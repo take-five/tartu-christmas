@@ -1,4 +1,4 @@
-// node tools/sound/render.mjs <output directory>
+// node tools/sound/render.mjs <output directory> [places]
 // Renders places of the city with the real mixer in Chrome, faster than real time, and writes WAV files and their levels.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -6,11 +6,11 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 
-const output = resolve(process.argv[2])
+const [output, ...wanted] = [resolve(process.argv[2]), ...process.argv.slice(3)]
 const RATE = 48000
 
 /** Runs in the page. Returns the levels of a place and its samples as base64. */
-async function render({ name, seconds, rate, only }) {
+async function render({ name, seconds, rate, only: part }) {
   const { Mixer } = await import('/src/sound/Mixer.js')
   const { decode, unpack } = await import('/src/sound/pack.js')
   const { place } = await import('/src/square/layout.js')
@@ -28,6 +28,9 @@ async function render({ name, seconds, rate, only }) {
   const PLACES = {
     market: { at: [mx, mz], yaw: 1.9 },
     marketWalk: { at: place(100, 0), to: place(40, 0), speed: 1.9 },
+    // Only the voices: the player turns once on the spot, and walks across the whole square.
+    voicesTurn: { at: [mx, mz], yaw: 0, turn: Math.PI / 10, only: 'Crowd' },
+    voicesWalk: { at: place(125, 0), to: place(0, 0), speed: 6.25, only: 'Crowd' },
     streetWalk: { at: [sx, sz], to: [-54, -177], speed: 1.9 },
     streetRun: { at: [sx, sz], to: [-54, -177], speed: 5.2 },
     quietStreet: { at: [-122, -152], yaw: 0 },
@@ -38,19 +41,20 @@ async function render({ name, seconds, rate, only }) {
     bell: { at: [-180, -284.8], yaw: -1.5, late: 30 },
     worst: { at: [mx, mz], yaw: 1.9, late: 30, vehicles: (t) => [0, 1, 2, 3].map((k) => bus(`${k}`, mx + 3 + k, mz + 3, { speed: 12, doors: (t * 0.7 + k * 0.2) % 1 })) },
   }
-  const { at, to, speed = 0, yaw, height = 0, seat = null, vehicles = () => [], late = 0 } = PLACES[name]
+  const { at, to, speed = 0, yaw, height = 0, seat = null, vehicles = () => [], late = 0, turn = 0, only = part } = PLACES[name]
   let [x, z] = at
   const length = to ? Math.hypot(to[0] - x, to[1] - z) : 1
   const dir = to ? [(to[0] - x) / length, (to[1] - z) / length] : [0, 0]
   const walker = { x, z, y: 0, floor: 0, yaw: yaw ?? Math.atan2(-dir[0], -dir[1]), stride: 0, free: height > 0, seat, speed: { x: dir[0] * speed, z: dir[1] * speed } }
   mixer.t = mixer.parts[3].time = late
-  if (only) mixer.parts = mixer.parts.filter((part) => part.constructor.name === only)
+  if (only) mixer.parts = mixer.parts.filter((p) => p.constructor.name === only)
   if (only) mixer.steps.update = () => {}
   let t = 0
   const step = (dt) => {
     t += dt
     walker.x += walker.speed.x * dt
     walker.z += walker.speed.z * dt
+    walker.yaw += turn * dt
     walker.stride += (speed * dt * Math.PI * 2) / 1.5
     walker.floor = city.terrain.walk(walker.x, walker.z, walker.floor || 60)
     walker.y = walker.floor + 1.68 + height
@@ -134,7 +138,7 @@ try {
   await page.evaluate(() => window.tartu.arrival)
   await page.evaluate(() => window.tartu.renderer.setAnimationLoop(null))
   console.log(await page.evaluate(joins))
-  const names = ['market', 'marketWalk', 'streetWalk', 'streetRun', 'quietStreet', 'river', 'flight', 'busPasses', 'busRide', 'bell', 'worst']
+  const names = wanted.length ? wanted : ['market', 'marketWalk', 'voicesTurn', 'voicesWalk', 'streetWalk', 'streetRun', 'quietStreet', 'river', 'flight', 'busPasses', 'busRide', 'bell', 'worst']
   const reports = []
   for (const name of names) {
     const report = await page.evaluate(render, { name, seconds: name === 'busRide' ? 30 : 20, rate: RATE })

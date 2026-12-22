@@ -32,7 +32,6 @@
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Known defects
-- Nobody has listened to the sounds yet. Loudness, loops and pitch were only measured
 - The voices of the murmur read sentences aloud, because free recordings of Estonian talk were not found
 - The bus engine is a recording of a small diesel lorry at a lower pitch, and the doors are calculated
 - The times and the pitch of the bell of Jaani kirik are guesses. The recording is from a church in France

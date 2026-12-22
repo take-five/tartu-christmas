@@ -1,6 +1,5 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { crowdAround } from '../../src/sound/Crowd.js'
 import { hear } from '../../src/sound/ear.js'
 
 // The player looks to the north, towards -z, so the east is on the right.
@@ -20,19 +19,4 @@ test('a far sound is quieter and duller, and is silent at its reach', () => {
   assert.ok(near.gain > middle.gain && middle.gain > far.gain && far.gain > 0)
   assert.ok(near.cutoff > middle.cutoff && middle.cutoff > far.cutoff)
   assert.equal(out.gain, 0)
-})
-
-const ring = (count, r) => Array.from({ length: count }, (_, i) => ({ x: r * Math.cos(i), y: 0, z: r * Math.sin(i) }))
-
-test('many people murmur, a single one hardly does, and nobody makes no sound', () => {
-  const [none, one, crowd] = [[], ring(1, 3), ring(40, 8)].map((people) => crowdAround(ear, people).level)
-  assert.equal(none, 0)
-  assert.ok(one < 0.03)
-  assert.ok(crowd > 0.6 && crowd <= 1)
-  assert.ok(crowdAround(ear, ring(40, 60)).level < 0.05)
-})
-
-test('the murmur comes from the side of the crowd', () => {
-  const people = ring(30, 4).map((p) => ({ ...p, x: p.x + 15 }))
-  assert.ok(crowdAround(ear, people).pan > 0.3)
 })

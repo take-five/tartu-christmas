@@ -1,39 +1,79 @@
 import { Channel, startLoop } from './Channel.js'
+import { hear } from './ear.js'
 
-/** A person at this distance, in metres, counts half. */
-const HALF = 7
-/** With this many people beside the player the murmur has half of its loudness. A few people alone are quiet. */
-const MANY = 9
-const LOUDNESS = 0.36
+/** People in the same square of this size, in metres, talk as one group. */
+const CELL = 12
+/** A group of this many people has half of the full loudness. A person alone hardly talks. */
+const MANY = 6
+const LOUDNESS = 0.8
+/** The size of a group and how far it is heard, in metres. */
+const [NEAR, REACH] = [3.5, 65]
+/** Only the loudest groups have a voice. */
+export const VOICES = 6
+/** A group with a voice counts as louder by this factor, so that two similar groups don't take turns. */
+const KEEPS = 1.4
+/** Seconds that a voice needs to become silent before it can move to another group. */
+const FADE = 1.6
 
-/** The talk around the player: { level, pan, cutoff }, with a level from 0 to 1. */
-export function crowdAround(ear, people) {
-  let [sum, side, far] = [0, 0, 0]
+/** Groups of people at their places: { key, x, y, z, count }. */
+function groupsOf(people) {
+  const groups = new Map()
   for (const { x, y, z } of people) {
-    const [dx, dy, dz] = [x - ear.x, y + 1.6 - ear.y, z - ear.z]
-    const distance = Math.hypot(dx, dy, dz)
-    const weight = 1 / (1 + (distance / HALF) ** 2)
-    sum += weight
-    far += weight * distance
-    side += (weight * (dx * Math.cos(ear.yaw) - dz * Math.sin(ear.yaw))) / Math.max(2, distance)
+    const key = `${Math.floor(x / CELL)}|${Math.floor(z / CELL)}`
+    const group = groups.get(key) ?? { key, x: 0, y: 0, z: 0, count: 0 }
+    groups.set(key, group)
+    group.count++
+    group.x += (x - group.x) / group.count
+    group.y += (y + 1.6 - group.y) / group.count
+    group.z += (z - group.z) / group.count
   }
-  if (!sum) return { level: 0, pan: 0, cutoff: 1200 }
-  const level = sum ** 1.6 / (sum ** 1.6 + MANY ** 1.6)
-  return { level, pan: side / sum, cutoff: Math.max(900, 9000 / (1 + (far / sum / 22) ** 2)) }
+  return [...groups.values()]
 }
 
-/** The murmur of voices. Two loops of different length do not repeat together for 6 minutes. */
+/** The loudest groups for the player, with { gain, pan, cutoff }. `held` has the keys of the groups that have a voice now. */
+export function groupsHeard(ear, people, held = new Set(), voices = VOICES) {
+  const rank = ({ key, gain }) => gain * (held.has(key) ? KEEPS : 1)
+  return groupsOf(people)
+    .map((group) => {
+      const size = group.count ** 1.6 / (group.count ** 1.6 + MANY ** 1.6)
+      const { gain, ...way } = hear(ear, { ...group, near: NEAR, reach: REACH })
+      return { ...group, ...way, gain: gain * size }
+    })
+    .filter(({ gain }) => gain > 0.002)
+    .sort((a, b) => rank(b) - rank(a))
+    .slice(0, voices)
+}
+
+/** The murmur of the people. Each voice stays at one group, so the player can walk past it and leave it behind. */
 export class Crowd {
   constructor({ context, sounds, world }) {
-    this.channels = ['murmur', 'murmur2'].map((name, i) => {
+    // The same recording starts at a different place in each voice, so no two of them say the same.
+    this.voices = Array.from({ length: VOICES }, (_, i) => {
       const channel = new Channel(context, world)
-      startLoop(context, sounds.get(name), channel.input, 0.3 * i)
-      return channel
+      startLoop(context, sounds.get(i % 2 ? 'murmur2' : 'murmur'), channel.input, i / VOICES)
+      return { channel, key: null, freeAt: 0 }
     })
   }
 
-  update({ ear, people }) {
-    const { level, pan, cutoff } = crowdAround(ear, people)
-    this.channels.forEach((channel, i) => channel.set({ gain: level * LOUDNESS, pan: 0.7 * pan + (i ? 0.45 : -0.45), cutoff }, 0.4))
+  update({ t, ear, people }) {
+    const heard = groupsHeard(ear, people, new Set(this.voices.map((v) => v.key)))
+    const byKey = new Map(heard.map((group) => [group.key, group]))
+    for (const voice of this.voices) {
+      if (voice.key === null || byKey.has(voice.key)) continue
+      voice.channel.set({ ...voice.last, gain: 0 }, FADE / 5)
+      Object.assign(voice, { key: null, freeAt: t + FADE })
+    }
+    for (const group of heard) {
+      let voice = this.voices.find((v) => v.key === group.key)
+      if (!voice) {
+        voice = this.voices.find((v) => v.key === null && v.freeAt <= t)
+        if (!voice) continue
+        voice.key = group.key
+        voice.channel.jumps = true
+      }
+      const { gain, pan, cutoff } = group
+      voice.last = { gain: gain * LOUDNESS, pan, cutoff }
+      voice.channel.set(voice.last, 0.25)
+    }
   }
 }
