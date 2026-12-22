@@ -26,6 +26,7 @@
 - Tasku from the evening photo of 2026: the stone panels to Turu street with the shop names, strings of white lights, canopy, shop windows, dark set-back glass and steel truss. Its roofs have the heights of the survey data, and the glass to Riia street is blue with a real hall and escalators behind it
 
 ## Next
+- Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. After the trial start with Raekoja plats, Rüütli and Küüni
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik

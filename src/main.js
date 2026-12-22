@@ -9,6 +9,7 @@ import { PlayerShadow } from './light/shadow.js'
 import { createMaterials } from './materials.js'
 import { loadPeople } from './people/people.js'
 import { Walker } from './player/Walker.js'
+import { createPace } from './render/framePace.js'
 import { Picture, createRenderer } from './render/Picture.js'
 import { Sound } from './sound/Sound.js'
 import { busesHeard } from './sound/Vehicles.js'
@@ -154,7 +155,9 @@ async function start() {
   frame(0.016)
   document.body.classList.add('ready')
   startSound()
+  const isDue = createPace(60)
   renderer.setAnimationLoop((now) => {
+    if (!isDue(now)) return
     clock.update(now)
     frame(Math.min(0.05, clock.getDelta()))
   })
