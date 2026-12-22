@@ -5,9 +5,9 @@ const SNOW = rgb('#c9d2e0')
 
 /**
  * Fence or railing along a line of points. It follows the ground. `rails` are heights of
- * the horizontal bars and `step` is the distance between the upright bars.
+ * the horizontal bars, `postThick` is half the width of a post, and `step` is the distance between the upright bars.
  */
-export function fence(ctx, site, line, { high = 1, rails = [0.12, high], step = 0, post = 2.4, thick = 0.02, colour, near, closed = false, collide = true, builder = ctx.metal }) {
+export function fence(ctx, site, line, { high = 1, rails = [0.12, high], step = 0, post = 2.4, thick = 0.02, postThick = thick * 1.6, colour, near, closed = false, collide = true, builder = ctx.metal }) {
   const points = closed ? [...line, line[0]] : line
   for (let k = 1; k < points.length; k++) {
     const [a, b] = [points[k - 1], points[k]]
@@ -19,8 +19,7 @@ export function fence(ctx, site, line, { high = 1, rails = [0.12, high], step = 
     for (let i = 0; i < n; i++) {
       const [s0, s1] = [(length * i) / n, (length * (i + 1)) / n]
       const [h0, h1] = [y(s0), y(s1)]
-      const p = thick * 1.6
-      builder.box(wall, s0 - p, s0 + p, h0 - 0.2, h0 + high + 0.06, -p, p, colour, { back: true })
+      builder.box(wall, s0 - postThick, s0 + postThick, h0 - 0.2, h0 + high + 0.06, -postThick, postThick, colour, { back: true })
       const bar = (h, t) => {
         for (const [d, sign] of [[t, 1], [-t, -1]]) builder.poly([wall.at(s0, h0 + h - t, d), wall.at(s1, h1 + h - t, d), wall.at(s1, h1 + h + t, d), wall.at(s0, h0 + h + t, d)], [wall.n[0] * sign, 0, wall.n[1] * sign], colour)
       }

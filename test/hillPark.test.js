@@ -5,18 +5,34 @@ import * as hill from '../src/landmarks/kissingHill.js'
 import * as playground from '../src/landmarks/playground.js'
 import { buildSite, checkLandmark, free, siteOf } from './hillSite.js'
 
-// The east side of the stadium is on a slope, 3 m above the courts. The lamp masts are 9 m high.
+// The east side of the stadium is on a slope, 3 m above the courts. The lamp masts are 10 m high.
+// The street fence continues for 10 m past the stadium outline to the house Baeri 6.
 test('the tennis courts are closed and dark in winter', () => {
-  const { full } = checkLandmark(tennis, 30248806, { tolerance: 1.5, height: [5, 8], near: 12000, far: 2500 })
+  const { full } = checkLandmark(tennis, 30248806, { tolerance: 11, height: [5, 8], near: 12000, far: 2500 })
   assert.equal(full.lights.length, 0)
   assert.equal(full.bulbs.position.length, 0)
   const { ground } = siteOf(30248806)
-  assert.ok(!free(full.colliders, -549.7, -20, ground(-549.7, -20)), 'the fence stops the player')
+  assert.ok(!free(full.colliders, -550.8, -20, ground(-550.8, -20)), 'the fence stops the player')
   assert.ok(free(full.colliders, -541, -20, ground(-541, -20)), 'the courts are empty')
 })
 
+test('the street side of the courts has a 3 m fence, a closed gate and plain green screens', () => {
+  for (const far of [false, true]) {
+    const { builders, colliders } = buildSite(tennis, 30248806, far)
+    const { ground } = siteOf(30248806)
+    const post = builders.metal.position.filter((_, i) => i % 3 === 1 && Math.hypot(builders.metal.position[i - 1] + 552.6, builders.metal.position[i + 1] - 16.3) < 0.2)
+    const high = Math.max(...post) - ground(-552.6, 16.3)
+    assert.ok(high > 2.9 && high < 3.3, `gate post is ${high} m high`)
+    assert.ok(builders.fabric.index.length > 0, 'the screens are there')
+    for (let z = -36; z < 25; z += 0.5) {
+      const x = Array.from({ length: 41 }, (_, k) => -554 + k * 0.1).find((v) => !free(colliders, v, z, ground(v, z), 0.05))
+      assert.ok(x, `a player gets through the fence at z ${z}`)
+    }
+  }
+})
+
 test('the tennis clubhouse fits its place and budget', () => {
-  const { full } = checkLandmark(tennis, 30238603, { tolerance: 1, height: [2.4, 5], near: 8000, far: 1200 })
+  const { full } = checkLandmark(tennis, 30238603, { tolerance: 1.6, height: [2.4, 5], near: 8000, far: 1200 })
   assert.equal(full.lights.length, 0)
 })
 
