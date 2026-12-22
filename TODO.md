@@ -14,6 +14,7 @@
 - A "Go to" menu with the places in groups, opened with G
 - All entrances to the underground car parks of Kvartal and Kaubamaja: ramps with walls, a lit opening and a closed door. Kaubamaja has one at Riia street, and a way in and a way out at Uueturu
 - Real fronts and lit names of Kaubamaja, Kvartal, Tasku, Hotel Tartu, Hotel Dorpat, Plasku, Vanemuine and Püssirohukelder
+- Kvartal towards Turu street from an evening photo of 2026: the two floors of 2024 with their outline from the aerial photo, the lit wooden soffit, curtains of light, canopies and shop names
 - Mostly clean roads, with snow at the edges
 - Signs with street names on houses in the centre
 - The whole city with less detail than the centre
@@ -21,10 +22,16 @@
 
 ## Next
 - Fronts around Tasku and Kvartal, from the evening photos of 2026 that the user sent:
-  - Kvartal towards Turu street, with the new dark upper floors, the wooden soffit, the light curtains and the shop names
   - Tasku towards Turu street: stone panels, names of the shops, strings of white lights, shop windows below the canopy
   - Swedbank at the corner of Turu and Soola: glass corner, dark bands, two lit names on the roof
   - Circle K at Turu 6: canopy with a red edge, pumps, shop, price sign
+- People obey the traffic lights: they wait at the kerb on red and cross on green. Away from the lights they cross at a crossing or after they look, and don't step in front of a moving car
+- The large crossing of Riia and Turu: people cross it in one place only, over Turu street between the entrances of Kvartal and Tasku. This is from the user, and the map has the same crossing at (408, 267) with its own lights. All other directions are for cars only:
+  - People's paths must not cross the street anywhere else there, and the paths file needs a test for it
+  - The lights of this crossing and of the large crossing must fit together, because the map lists them as two places
+  - Two other crossings with lights are near it, and the user confirmed both: over Vabaduse puiestee between Kaubamaja and Turuhoone at (352, 212), and over Riia street between Reval Café and the entrance of Kaubamaja at (276, 332)
+- Separate traffic lights for people at every crossing with lights, as in Tartu: a red standing figure and a green walking figure. 72 of the 75 places have lights for people now, but as plain round lamps that are hard to tell from the lights for cars. Check two of the other three: near (-828, -2340) and (150, -53). The third, Riia and Turu, is right without them
+- Lane markings on the asphalt roads: dashed and solid lines, stop lines, arrows before large crossings, and zebra crossings. Snow covers them in part. The evening photos of Turu street show the real ones
 - Driving a car. `Traffic.guests` and `VehicleRenderer.add` are ready for a car of the player
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
@@ -68,8 +75,10 @@
 - The opening of the Kaubamaja way in at Uueturu is a guess, because no photo shows it
 - The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
 - Passages through houses, which the map marks as tunnels, end at a closed wall. An example is the one at Raekoja plats
-- The backs of Kvartal, Hotel Tartu, Tasku and Vanemuise kontserdimaja are guesses, because no photo shows them
-- Kvartal has its look of about 2020. New floors were added later
+- The sides of Kvartal towards Soola and Aleksandri street and its courtyards are guesses, and so are the windows of its new floors above Riia street
+- The front of Kvartal to Riia street follows a photo of about 2020. The curtains of light there are a guess from Turu street
+- Some small or unclear names on Kvartal are missing. The rooms behind its white windows are flat pictures
+- The backs of Hotel Tartu, Tasku and Vanemuise kontserdimaja are guesses, because no photo shows them
 - The outside stairs beside Plasku cannot be climbed
 - Tasku looks too brown, because its glass is blue in the photo. Its escalators look like braces on the glass
 - Kaluri 2, beside Hotel Tartu, has red brick and should have dark glass
@@ -94,7 +103,7 @@
 - A phone has no way to take off
 - Visitors on a public link don't get the ground heights, the people and their paths, because of their file types
 - Some houses still have holes smaller than 1.2 m²
-- Kerbs are a soft line on the ground, and roads have no lane markings
+- Kerbs are a soft line on the ground
 - Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods
 - The houses on the square look too similar in colour
 - Snow beside the bridge walls has sharp edges

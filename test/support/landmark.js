@@ -28,12 +28,12 @@ export function buildLandmark(landmark, site) {
 }
 
 /** The rules that every landmark follows. `top` is the height above the ground in the source data. */
-export function checkLandmark(landmark, site, { top, within = 1, outside = 1, budget = 40000, rings = [] }) {
+export function checkLandmark(landmark, site, { top, within = 1, outside = 1, budget = 40000, farBudget = 5000, rings = [] }) {
   const near = buildLandmark(landmark, site)
   const far = buildLandmark(landmark, { ...site, far: true })
   assert.ok(near.numbers.every(Number.isFinite) && far.numbers.every(Number.isFinite), 'finite numbers')
   assert.ok(near.triangles <= budget, `near ${near.triangles}`)
-  assert.ok(far.triangles <= 5000 && far.triangles < near.triangles, `far ${far.triangles}`)
+  assert.ok(far.triangles <= farBudget && far.triangles < near.triangles, `far ${far.triangles}`)
   assert.ok(Math.abs(near.top - top) <= within, `top ${near.top}`)
   assert.deepEqual(far.ctx.field.lights, near.ctx.field.lights)
   assert.deepEqual(far.ctx.bulbs, near.ctx.bulbs)

@@ -4,7 +4,7 @@ const X = 0.7
 const STEPS = 10
 
 /** Part of an ellipse, from angle `a0` to `a1` in degrees. 0 is to the right and 90 is up. */
-const arc = (cx, cy, rx, ry, a0, a1) => {
+export const arc = (cx, cy, rx, ry, a0, a1) => {
   const n = Math.max(2, Math.ceil((Math.abs(a1 - a0) / 360) * STEPS))
   return Array.from({ length: n + 1 }, (_, k) => {
     const a = ((a0 + ((a1 - a0) * k) / n) * Math.PI) / 180

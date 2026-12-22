@@ -1,48 +1,37 @@
 import { rgb } from '../geo/MeshBuilder.js'
 import { SNOW } from '../city/building.js'
 import { wallOf } from '../city/facade.js'
-import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
+import { surfaceValue } from '../city/wallSurfaces.js'
 import { rng } from '../random.js'
-import { face, flat, footing, pane, roomLights } from './parts/building.js'
+import { face, flat, footing, roomLights } from './parts/building.js'
 import { WIDE } from './parts/glyphs.js'
 import { lettering } from './parts/lettering.js'
 import { recessed } from './parts/shapes.js'
+import { lightCurtain } from './kvartal/fairyLights.js'
+import { BLACK, FINISH, FRAME, MIRROR, RED, ROOF, STEEL, STRIP, WHITE, framed, shell } from './kvartal/look.js'
+import { topFloors } from './kvartal/topFloors.js'
+import { turuFront } from './kvartal/turuFront.js'
 
-// Shopping centre whose front looks like a row of narrow houses above a long black canopy. The front to
-// Riia street follows an evening photo. No photo shows the other sides, and they repeat the same houses.
+// Shopping centre whose fronts look like rows of narrow houses. The front to Turu street follows an evening
+// photo of 2026, and the front to Riia street an older one. No photo shows the backs, and they repeat the same houses.
 // Heights are scene heights, because the street rises by 3 m along the canopy.
 export const ids = [317128512]
-const ROOF = 15.4
 /** Tops of the windows: three floors above the canopy and two below it. */
-const TOPS = [14.3, 11.1, 7.9]
+const TOPS = [14.8, 11.5, 7.9]
 const CANOPY = { reach: 14.5, top: 5.7, low: 5, wall: 4.4, from: 1.2, to: 79 }
 const WEDGE = { from: -9.2, top: 6.85 }
 
-const FINISH = {
-  pale: { colour: rgb('#d3d5cc'), surface: SURFACE.plaster },
-  brick: { colour: rgb('#cf9058'), surface: SURFACE.brick },
-  copper: { colour: rgb('#6b4038'), surface: SURFACE.plaster, seams: true },
-  dark: { colour: rgb('#2c343b'), surface: SURFACE.plaster },
-}
-const BLACK = rgb('#1b1e21')
-const STEEL = rgb('#3c4348')
-const FRAME = rgb('#22272b')
 const SOFFIT = rgb('#c9c3b8')
-const MIRROR = rgb('#b9bec4')
 const GLASS_ROOF = rgb('#6c8496')
 const LIME = [0.95, 1, 0.22]
-const BANNER = [0.5, 0.46, 0.05]
-const WHITE = [1.05, 1.05, 1.02]
-const STRIP = [2.4, 2.4, 2.3]
-const RED = [1.3, 0.03, 0.02]
 
 // Houses from the corner with Turu street: end, finish, top, distance in front of the wall, windows in one floor, window width.
 const FIRST = [
-  [3.2, 'pale', 16.4, 0.3, 1, 2.2], [9.1, 'brick', 15.8, 0, 3, 0.95], [12.6, 'copper', 16.1, 0.35, 1, 1.9], [16, 'brick', 16, 0.15, 1, 0.95],
-  [18.9, 'copper', 15.5, 0, 1, 1.9], [23.2, 'pale', 15.9, 0.35, 2, 1], [27.1, 'copper', 15.2, 0, 1, 1.8], [32.4, 'pale', 15.7, 0.3, 4, 0.55],
+  [3.2, 'pale', 16.9, 0.3, 1, 2.2], [9.1, 'brick', 16.5, 0, 3, 0.95], [12.6, 'copper', 16.9, 0.35, 1, 1.9], [16, 'brick', 16.7, 0.15, 1, 0.95],
+  [18.9, 'copper', 16.4, 0, 1, 1.9], [23.2, 'pale', 16.7, 0.35, 2, 1], [27.1, 'copper', 16.4, 0, 1, 1.8], [32.4, 'pale', 16.6, 0.3, 4, 0.55],
 ]
-const SECOND = [[7, 'copper', 17, 0.3, 1, 1.4], [11, 'pale', 16.3, 0, 3, 0.5], [16.6, 'copper', 16.8, 0.35, 2, 0.8], [22.4, 'brick', 16.3, 0, 2, 1], [26.8, 'dark', 15.9, 0.2, 3, 0.8], [31.3, 'pale', 16.2, 0, 1, 1.8]]
-const SIDE = [[1.3, 'pale', 15.7, 0, 0, 0], [4.2, 'copper', 15.9, 0.2, 1, 2], [9.6, 'pale', 16.2, 0, 1, 2.2], [15, 'copper', 17, 0.3, 1, 2.8]]
+const SECOND = [[7, 'copper', 17.3, 0.3, 1, 1.4], [11, 'pale', 16.8, 0, 3, 0.5], [16.6, 'copper', 17.1, 0.35, 2, 0.8], [22.4, 'brick', 16.8, 0, 2, 1], [26.8, 'dark', 16.5, 0.2, 3, 0.8], [31.3, 'pale', 16.7, 0, 1, 1.8]]
+const SIDE = [[1.3, 'pale', 16.5, 0, 0, 0], [4.2, 'copper', 16.6, 0.2, 1, 2], [9.6, 'pale', 16.8, 0, 1, 2.2], [15, 'copper', 17.3, 0.3, 1, 2.8]]
 
 export function build(ctx, site) {
   const { far, ring, ground } = site
@@ -56,10 +45,12 @@ export function build(ctx, site) {
   middle(wallFrom(9))
   houses(wallFrom(8), mirrored(SIDE), 'canopy')
   houses(wallFrom(7), mirrored(SECOND), 'canopy')
-  for (const i of [12, 14, 16, 17, 0, 2, 4, 6]) houses(wallFrom(i), row(wallFrom(i).length), [12, 14, 16].includes(i) ? 'shops' : 'plain')
-  for (const i of [1, 3, 5, 10, 13, 15]) wallPart(wallFrom(i), 0, wallFrom(i).length, low - 0.5, ROOF - 0.45, FINISH.dark)
+  for (const i of [17, 0, 2, 4, 6]) houses(wallFrom(i), row(wallFrom(i).length), 'plain')
+  for (const i of [1, 3, 5, 10]) wallPart(wallFrom(i), 0, wallFrom(i).length, low - 0.5, ROOF - 0.45, FINISH.dark)
   roofs()
   canopy(wallFrom(11))
+  turuFront(ctx, wallFrom(12), { far, ground, random })
+  topFloors(ctx, wallFrom(12), { far, random })
 
   function wallPart(wall, s0, s1, y0, y1, { colour, surface }, d = 0) {
     ctx.plaster.surface = surfaceValue(surface, 0.4)
@@ -76,23 +67,16 @@ export function build(ctx, site) {
     }
   }
 
-  function house(wall, s0, s1, { colour, surface, seams, top, out, count, width, foot }) {
-    ctx.plaster.surface = surfaceValue(surface, 0.4)
-    face(ctx.plaster, wall, s0, s1, low - 0.5, top, colour, out)
-    for (const [s, sign] of [[s0, -1], [s1, 1]]) ctx.plaster.poly([wall.at(s, low - 0.5, -0.5), wall.at(s, low - 0.5, out), wall.at(s, top, out), wall.at(s, top, -0.5)], [wall.r[0] * sign, 0, wall.r[1] * sign], colour)
-    face(ctx.plaster, { ...wall, n: wall.n.map((v) => -v) }, s0, s1, ROOF - 0.5, top, colour, -0.5)
-    ctx.plaster.surface = 0
-    ctx.metal.box(wall, s0 - 0.03, s1 + 0.03, top, top + 0.09, -0.55, out + 0.06, FRAME)
-    ctx.snow.poly([[s0, -0.5], [s1, -0.5], [s1, out], [s0, out]].map(([s, d]) => wall.at(s, top + 0.1, d)), [0, 1, 0], SNOW)
-    if (seams && !far) for (let s = s0 + 0.5; s < s1 - 0.1; s += 0.5) ctx.plaster.box(wall, s, s + 0.03, low, top, out, out + 0.035, colour)
+  function house(wall, s0, s1, { top, out, count, width, foot, ...finish }) {
+    shell(ctx, wall, s0, s1, { ...finish, top, out, low: low - 0.5, far })
     if (count) for (const y of TOPS) windows(wall, s0, s1, y - 2, y, count, width, out, { lit: 0.3, relief: foot === 'canopy' })
     if (foot === 'plain') return count && windows(wall, s0, s1, 2.6, 4.6, count, width, out, { lit: 0.35 })
     // Tall lit windows of the shops, on two floors.
     const wide = Math.max(width, (s1 - s0) * 0.62 / Math.max(1, Math.min(count, 2)))
     const [x, , z] = wall.at((s0 + s1) / 2, 0, 1)
     const floor = ground(x, z)
-    windows(wall, s0, s1, floor + 3.9, 3.9, Math.max(1, Math.min(count, 2)), Math.min(wide, s1 - s0 - 0.5), out, { lit: 0.8, levels: [0.7, 1], relief: foot === 'canopy' })
-    windows(wall, s0, s1, floor + 0.25, Math.min(floor + 3, 3.5), Math.max(1, Math.min(count, 2)), Math.min(wide, s1 - s0 - 0.5), out, { lit: 1, levels: [1.15, 1.6], relief: foot === 'canopy' })
+    windows(wall, s0, s1, floor + 3.9, 3.9, Math.max(1, Math.min(count, 2)), Math.min(wide, s1 - s0 - 0.5), out, { lit: 0.8, levels: [0.7, 1], relief: true })
+    windows(wall, s0, s1, floor + 0.25, Math.min(floor + 3, 3.5), Math.max(1, Math.min(count, 2)), Math.min(wide, s1 - s0 - 0.5), out, { lit: 1, levels: [1.15, 1.6], relief: true })
   }
 
   function windows(wall, s0, s1, y0, y1, count, width, out, { lit, levels = [0.35, 0.8], relief = false }) {
@@ -100,12 +84,9 @@ export function build(ctx, site) {
     const step = (s1 - s0) / count
     roomLights(count, { random, lit, levels, run: 2, drapes: false }).forEach(({ seed, level }, k) => {
       const m = s0 + (k + 0.5) * step
-      const [a, b] = [m - width / 2, m + width / 2]
-      pane(ctx, wall, a, b, y0, y1, seed, level, out + 0.03)
-      if (far) return
-      if (!relief) return face(ctx.metal, wall, a - 0.08, b + 0.08, y0 - 0.08, y1 + 0.08, FRAME, out + 0.015)
-      for (const [p, q, u, v] of [[a - 0.07, a, y0, y1], [b, b + 0.07, y0, y1], [a - 0.07, b + 0.07, y0 - 0.07, y0], [a - 0.07, b + 0.07, y1, y1 + 0.07]]) ctx.metal.box(wall, p, q, u, v, out, out + 0.1, FRAME)
-      if (width > 1.5) ctx.metal.box(wall, m - 0.03, m + 0.03, y0, y1, out, out + 0.08, FRAME)
+      const box = [m - width / 2, m + width / 2, y0, y1]
+      framed(ctx, wall, box, { seed, level, out, far: far || !relief })
+      if (!far && !relief) face(ctx.metal, wall, box[0] - 0.08, box[1] + 0.08, y0 - 0.08, y1 + 0.08, FRAME, out + 0.015)
     })
   }
 
@@ -186,11 +167,12 @@ export function build(ctx, site) {
       ctx.metal.box(wall, s - 0.85, s + 0.85, 4.3, 4.85, reach - 0.5, reach - 0.35, BLACK, { back: true })
       if (s === 41.5) lettering(ctx.glow, wall, 'JUKU', { s, y: 4.42, height: 0.3, width: 1.2, weight: 0.2, d: reach - 0.35, depth: 0.03, colour: WHITE, sides: false })
     }
-    for (const [s, y0, y1, d] of [[13.3, 8.2, 12.6, 0.3], [19.5, 8, 12.3, 0.3], [27.5, 8, 12.3, 0.3], [62.6, 9.4, 13, 13.3], [68, 6.9, 13.9, 13.3], [75, 6.6, 13.5, 13.3]]) banner(s, y0, y1, d)
+    // Yellow cloths hung here in the older photo. In 2026 the same holders on Turu street carry curtains of light.
+    for (const [s, y0, y1, d] of [[13.3, 8.2, 12.6, 0.4], [19.5, 8, 12.3, 0.4], [27.5, 8, 12.3, 0.4], [62.6, 9.4, 13, 13.3], [68, 6.9, 13.9, 13.3], [75, 6.6, 13.5, 13.3]]) lightCurtain(ctx, wall, s, y0, y1, d, random, far)
     // Thin rail along the edge of the roof.
     for (const [a, b, d] of [[0, 32.4, 1.1], [60.3, 91.6, 14.1]]) {
-      ctx.metal.box(wall, a, b, 15.1, 15.16, d - 0.03, d + 0.03, MIRROR, { back: true })
-      if (!far) for (let s = a + 0.5; s < b; s += 3) ctx.metal.box(wall, s, s + 0.04, 15.1, 15.14, d - 1.1, d, MIRROR)
+      ctx.metal.box(wall, a, b, 16, 16.06, d - 0.03, d + 0.03, MIRROR, { back: true })
+      if (!far) for (let s = a + 0.5; s < b; s += 3) ctx.metal.box(wall, s, s + 0.04, 16, 16.04, d - 1.1, d, MIRROR)
     }
 
     function posts() {
@@ -252,14 +234,6 @@ export function build(ctx, site) {
       }
       for (const k of [0, parts]) ctx.plaster.poly([at(k, 0.05), at(k, 0.05, -0.3), at(k, under, -0.3), at(k, under)], r.map((v) => (k ? -v : v)), BLACK)
     }
-
-    /** Narrow cloth that stands out from the wall, with lamps above it. */
-    function banner(s, y0, y1, d) {
-      const side = r
-      for (const sign of [-1, 1]) ctx.glow.poly([[s + sign * 0.05, y0, d], [s + sign * 0.05, y0, d + 1.5], [s + sign * 0.05, y1, d + 1.5], [s + sign * 0.05, y1, d]].map((p) => wall.at(...p)), side.map((v) => v * sign), BANNER)
-      ctx.metal.box(wall, s - 0.06, s + 0.06, y1, y1 + 0.08, d, d + 1.6, STEEL, { back: true })
-      for (const e of [0.2, 0.75, 1.3]) ctx.glow.box(wall, s - 0.3, s + 0.3, y1 + 0.35, y1 + 0.41, d + e, d + e + 0.2, WHITE, { back: true })
-    }
   }
 
   /** Houses of the same kind for the sides without a photo. */
@@ -269,7 +243,7 @@ export function build(ctx, site) {
     const shift = Math.floor(random() * kinds.length)
     return Array.from({ length: count }, (_, k) => {
       const wide = random() < 0.4
-      return [((k + 1) * length) / count, kinds[(k + shift) % kinds.length], 15.5 + random() * 0.8, (k % 2) * 0.3, wide ? 1 : 2, wide ? 2 : 1]
+      return [((k + 1) * length) / count, kinds[(k + shift) % kinds.length], 16.4 + random() * 0.8, (k % 2) * 0.3, wide ? 1 : 2, wide ? 2 : 1]
     })
   }
 }
