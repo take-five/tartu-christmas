@@ -9,6 +9,12 @@
 - Driving a car
 - City sounds, and a murmur of voices in crowded places, in Estonian if possible
 - Signs with street names on buildings, where they are appropriate. The houses have number signs, but no street name is visible anywhere
+- Well-known buildings in the centre should look like the real ones, with their real facades and signs. Most important:
+  - Shopping malls: Tasku, Kaubamaja, Kvartal
+  - Hotels: Tartu, Dorpat
+  - Vanemuine theatre
+  - Püssirohukelder restaurant
+  - Other well-known places in the centre, to be listed
 - More people models. With the current 16, repeated people are visible right away
 
 ## Known defects

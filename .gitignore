@@ -3,3 +3,4 @@ dist
 .claude/worktrees
 measurements
 __pycache__
+reference/
