@@ -4,7 +4,6 @@ import { addDeck, addStairs } from '../city/crossings.js'
 import { addBench, addCourt, addStatue } from '../city/furniture.js'
 import { groundMesh } from '../city/groundMesh.js'
 import { addLamp } from '../city/lampPosts.js'
-import { outskirtHouses } from '../city/outskirts.js'
 import { MeshBuilder } from '../geo/MeshBuilder.js'
 import { boxOf } from '../geo/Lookup.js'
 import { crownBase, spruceCollider } from '../city/spruce/size.js'
@@ -13,6 +12,7 @@ import { Bulbs } from '../light/Bulbs.js'
 import { LightList } from '../light/LightList.js'
 import { addBoat } from '../river/boats.js'
 import { addQuay } from '../river/quayWall.js'
+import { addTown } from '../town/addTown.js'
 import { TILE } from './grid.js'
 
 export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick']
@@ -91,7 +91,6 @@ export function buildTile(tx, tz, near, city) {
 
   for (const site of of('landmarks')) landmark(ctx, site, near)
   for (const b of of('buildings')) placeBuilding(ctx, b, city, near)
-  for (const b of outskirtHouses(tx, tz, city)) placeBuilding(ctx, b, city, false)
   for (const deck of of('decks')) if (!deck.landmark) addDeck(ctx, deck, city.terrain, near)
   for (const stairs of of('stairs')) addStairs(ctx, stairs, near)
   for (const barrier of of('barriers')) addBarrier(ctx, barrier, city, near)
@@ -102,8 +101,9 @@ export function buildTile(tx, tz, near, city) {
   for (const bench of of('benches')) addBench(ctx, bench, city, near)
   for (const lamp of of('lamps')) addLamp(ctx, lamp, ground, near)
   water(ctx, city, tx, tz)
+  const more = addTown(ctx, city, tx, tz, near, lifted)
 
-  const trees = of('trees').map(([x, z, height, crown, conifer]) => ({ x, y: ground(x, z), z, height, crown, conifer: Boolean(conifer) }))
+  const trees = [...of('trees'), ...more].map(([x, z, height, crown, conifer]) => ({ x, y: ground(x, z), z, height, crown, conifer: Boolean(conifer) }))
   for (const t of trees) if (t.conifer) t.base = crownBase(t, city)
   for (const t of trees) ctx.colliders.push({ x: t.x, z: t.z, r: t.conifer ? spruceCollider(t) : t.height > 12 ? 0.4 : 0.25 })
 

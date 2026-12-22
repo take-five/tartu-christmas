@@ -1,5 +1,6 @@
 import { City } from '../city/City.js'
 import { wearMap } from '../city/wear.js'
+import { joinTown } from '../town/wholeCity.js'
 import { buildTile } from './buildTile.js'
 
 const WEAR_PX = { near: 768, far: 192 }
@@ -8,8 +9,11 @@ let city
 self.onmessage = ({ data }) => {
   if (data.map) {
     city = new City(JSON.parse(data.map), data.heights)
+    if (data.town) city = joinTown(city, data.town)
     return
   }
+  if (data.chunk) return void city.town.add(...data.chunk, JSON.parse(data.text))
+  if (data.drop) return city.town.drop(data.drop)
   const { tx, tz, near, job } = data
   const tile = buildTile(tx, tz, near, city)
   const wear = wearMap(near ? WEAR_PX.near : WEAR_PX.far, city, tx, tz, near)

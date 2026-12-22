@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { createGroundMaterial } from '../city/ground.js'
 import { toGeometry } from '../geo/MeshBuilder.js'
-import { centreTile, keyOf, tileOf, tilesAround } from './grid.js'
+import { TILE, centreTile, keyOf, tileOf, tilesAround } from './grid.js'
 
 // Paint is mostly window frames. Their shadows are too thin to see and cost 280,000 triangles.
 const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'paint'])
@@ -13,15 +13,24 @@ export class Tiles {
   swaps = []
   job = 0
 
-  constructor({ scene, field, materials, trees, shadow, anisotropy }) {
-    Object.assign(this, { scene, field, materials, trees, shadow, anisotropy })
+  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. */
+  constructor({ scene, field, materials, trees, shadow, anisotropy, loader, patches }) {
+    Object.assign(this, { scene, field, materials, trees, shadow, anisotropy, loader, patches })
     this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
     this.worker.onmessage = ({ data }) => this.receive(data)
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
   }
 
-  open(map, heights) {
-    this.worker.postMessage({ map, heights })
+  open(map, heights, town) {
+    this.worker.postMessage({ map, heights, town })
+  }
+
+  /** Builds the tiles that waited for a part of the city. Tiles that were built without it start again. */
+  arrivedChunk(box) {
+    const inBox = ({ tx, tz }) => tx * TILE >= box[0] && tx * TILE < box[1] && tz * TILE >= box[2] && tz * TILE < box[3]
+    for (const [key, tile] of this.tiles) if (tile.bare && inBox(tile)) this.unload(key)
+    this.request()
+    this.arrived?.()
   }
 
   /** Loads everything around a place and shows it at once. For the start and for jumps. */
@@ -56,13 +65,19 @@ export class Tiles {
     this.wanted = tilesAround(centre)
     const keys = new Set(this.wanted.map((w) => w.key))
     for (const key of this.tiles.keys()) if (!keys.has(key)) this.unload(key)
+    this.loader?.follow(x, z)
     this.request()
+    this.coverGaps()
+  }
+
+  coverGaps() {
+    this.patches?.show(this.wanted.filter((w) => !this.tiles.get(w.key)?.meshes.has('ground')))
   }
 
   /** One job at a time, because a jump changes what is needed next. */
   request() {
     if (this.waiting) return
-    const next = this.wanted.find((w) => !this.isCurrent(w))
+    const next = this.wanted.find((w) => !this.isCurrent(w) && (!this.loader || this.loader.ready(w.tx * TILE, w.tz * TILE)))
     if (!next) return
     this.waiting = { ...next, job: ++this.job }
     this.worker.postMessage(this.waiting)
@@ -76,7 +91,7 @@ export class Tiles {
     if (stillWanted) {
       let tile = this.tiles.get(key)
       if (!tile) {
-        tile = { tx, tz, meshes: new Map(), colliders }
+        tile = { tx, tz, meshes: new Map(), colliders, bare: this.loader?.failed.has(this.loader.keyAt(tx * TILE, tz * TILE)) }
         this.tiles.set(key, tile)
         this.field.addLights(key, lights)
         this.trees.add(key, trees)
@@ -84,7 +99,7 @@ export class Tiles {
       tile.near = near
       // An older swap would bring back the detail of before.
       this.swaps = this.swaps.filter((s) => s.tile !== tile)
-      const names = new Set([...Object.keys(parts), ...tile.meshes.keys()])
+      const names = new Set(['ground', ...Object.keys(parts), ...tile.meshes.keys()])
       for (const name of names) this.swaps.push({ tile, name, part: parts[name], wear: name === 'ground' ? wear : null })
       if (near) this.swaps.at(-1).last = true
     }
@@ -103,6 +118,7 @@ export class Tiles {
       tile.meshes.set(name, mesh)
       this.scene.add(mesh)
     }
+    if (name === 'ground') this.coverGaps()
     if (last) this.shadow.redraw()
   }
 

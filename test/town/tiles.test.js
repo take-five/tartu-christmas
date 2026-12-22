@@ -1,0 +1,113 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as THREE from 'three'
+import { FACADES } from '../../src/town/facades.js'
+import { ChunkLoader } from '../../src/town/ChunkLoader.js'
+import { GroundPatches } from '../../src/town/GroundPatches.js'
+import { Town } from '../../src/town/Town.js'
+import { TerrainWindow } from '../../src/light/TerrainWindow.js'
+import { buildTile, createContext } from '../../src/tiles/buildTile.js'
+import { addHouse } from '../../src/town/house.js'
+import { holesOf, worst } from '../support/holes.js'
+import { index, loadTown, read } from './town.js'
+
+const city = loadTown([3, 1], [2, 1], [1, 2], [-1, -2], [-1, 2], [0, 0])
+// Annelinn, Karlova, Supilinn, the railway station and the edge of the centre.
+const PLACES = { annelinn: [16, 10], karlova: [6, 12], supilinn: [-5, -8], station: [-6, 12], edge: [4, 4] }
+const triangles = ({ parts }) => Object.values(parts).reduce((sum, p) => sum + (p.arrays.index?.length ?? 0) / 3, 0)
+
+test('near and far tiles of the town have equal lights and obstacles, and cost little', () => {
+  for (const [name, [tx, tz]] of Object.entries(PLACES)) {
+    const [near, far] = [buildTile(tx, tz, true, city), buildTile(tx, tz, false, city)]
+    assert.ok(near.trees.length + near.lights.length > 5, `${name} is empty`)
+    assert.deepEqual(far.lights, near.lights)
+    assert.deepEqual(far.colliders, near.colliders)
+    for (const { arrays } of [...Object.values(near.parts), ...Object.values(far.parts)]) for (const list of Object.values(arrays)) assert.ok(list.every(Number.isFinite), name)
+    assert.ok(triangles(near) < 90_000, `${name} near: ${triangles(near)}`)
+    assert.ok(triangles(far) < 20_000, `${name} far: ${triangles(far)}`)
+  }
+})
+
+test('the districts have the buildings that make them known', () => {
+  const count = (cx, cz, type) => city.town.chunks.get(`${cx},${cz}`).houses.filter((h) => h.type === type).length
+  assert.ok(count(3, 1, 4) > 60, 'panel blocks in Annelinn')
+  assert.ok(count(-1, -2, 1) > 60, 'timber houses in Supilinn')
+  for (const chunk of city.town.chunks.values()) for (const { type, height, ring } of chunk.houses) {
+    assert.ok(FACADES[type])
+    assert.ok(height > 0 && height < 100 && ring.length > 2)
+  }
+})
+
+test('no building of the centre stands a second time in the town', () => {
+  const middle = (ring) => [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / ring.length)
+  const centre = Object.getPrototypeOf(city).buildings.map((b) => middle(b.ring))
+  const double = city.town.chunks.get('0,0').houses.filter((h) => {
+    const [x, z] = middle(h.ring)
+    return centre.some(([a, b]) => Math.hypot(a - x, b - z) < 1.5)
+  })
+  assert.deepEqual(double.map((h) => h.id), [])
+})
+
+test('the loader fetches near chunks first, tells the worker, and drops far ones', async () => {
+  const [town, asked, posted] = [new Town(index), [], []]
+  const loader = new ChunkLoader({ town, fetchText: async (name) => (asked.push(name), JSON.stringify(read(name.slice(0, -5)))), post: (m) => posted.push(m) })
+  assert.equal(loader.ready(1000, 1000), false)
+  await new Promise((done) => {
+    loader.onChange = () => loader.waiting.size === 0 && loader.wanted.every((w) => town.chunks.has(w.key)) && done()
+    loader.follow(1000, 1000)
+  })
+  assert.equal(asked[0], '1_1.json')
+  assert.equal(loader.ready(1000, 1000), true)
+  assert.deepEqual(posted.map((m) => `${m.chunk.join('_')}.json`).toSorted(), asked.toSorted())
+  loader.fetchText = () => new Promise(() => {})
+  loader.follow(-3000, 1000)
+  assert.equal(town.chunks.size, 0)
+  assert.equal(posted.filter((m) => m.drop).length, asked.length)
+})
+
+test('a chunk that cannot be fetched does not stop the tiles, and is asked for again later', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  let [time, calls] = [0, 0]
+  const town = new Town({ ...index, chunks: [[0, 0]] })
+  const loader = new ChunkLoader({ town, now: () => time, post: () => assert.fail('nothing to send'), fetchText: async () => { calls++; throw new Error('offline') } })
+  const settled = () => new Promise((done) => setTimeout(done, 5))
+  loader.follow(100, 100)
+  await settled()
+  assert.equal(calls, 1)
+  assert.equal(loader.ready(100, 100), true)
+  assert.equal(town.chunks.size, 0)
+  time = 5000
+  loader.follow(100, 100)
+  await settled()
+  assert.equal(calls, 2)
+})
+
+test('patches cover exactly the missing tiles', () => {
+  const patches = new GroundPatches(new THREE.Scene(), new THREE.MeshBasicMaterial(), (x) => x / 100)
+  patches.show([{ key: '3,4', tx: 3, tz: 4 }])
+  assert.equal(patches.mesh.visible, true)
+  assert.equal(patches.mesh.geometry.drawRange.count, 96)
+  const { position } = patches.mesh.geometry.attributes
+  assert.deepEqual([position.getX(0), position.getZ(0), position.getX(24), position.getZ(24)], [384, 512, 512, 640])
+  patches.show([])
+  assert.equal(patches.mesh.visible, false)
+})
+
+test('the ground of the shaders follows the viewer', () => {
+  const bed = (x, z) => (x + 2 * z) / 1000
+  const window = new TerrainWindow(bed)
+  for (const [x, z] of [[0, 0], [130, -70], [3000, -2000]]) {
+    window.moveTo(x, z)
+    window.fill()
+    for (const [dx, dz] of [[0, 0], [-440, 440], [440, -440]]) assert.ok(Math.abs(window.at(x + dx, z + dz) - bed(x + dx, z + dz)) < 0.01)
+  }
+})
+
+test('the houses of Annelinn have no hole in their walls or roof', () => {
+  const open = city.town.chunks.get('3,1').houses.filter((house) => {
+    const ctx = createContext()
+    addHouse(ctx, house, { near: false, others: [], ground: () => 0 })
+    return worst(holesOf(ctx.builders)) > 1.2
+  })
+  assert.deepEqual(open.map((h) => h.id), [])
+})

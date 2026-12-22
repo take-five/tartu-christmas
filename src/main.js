@@ -11,6 +11,9 @@ import { Walker } from './player/Walker.js'
 import { Picture, createRenderer } from './render/Picture.js'
 import { createSquare } from './square/square.js'
 import { Tiles } from './tiles/Tiles.js'
+import { ChunkLoader } from './town/ChunkLoader.js'
+import { GroundPatches } from './town/GroundPatches.js'
+import { joinTown } from './town/wholeCity.js'
 import { createViewButtons } from './ui/viewButtons.js'
 import { VIEWS } from './views.js'
 import { FOG, createSky } from './weather/sky.js'
@@ -36,15 +39,24 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(62, 1, 0.12, 1000)
 
   await step('Loading the map')
-  const [map, heights] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer')])
-  const city = new City(JSON.parse(map), heights)
+  const [map, heights, town] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json')])
+  const city = joinTown(new City(JSON.parse(map), heights), town)
   const field = new LightField(renderer, city.terrain)
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy)
   const shadow = new PlayerShadow()
   const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field))
-  const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy })
-  tiles.open(map, heights)
+  const loader = new ChunkLoader({
+    town: city.town,
+    fetchText: (name) => fetchFile(`./town/${name}`, 'text'),
+    post: (message) => tiles.worker.postMessage(message),
+    onChange: (box) => {
+      field.terrain.refresh(box)
+      tiles.arrivedChunk(box)
+    },
+  })
+  const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground) })
+  tiles.open(map, heights, town)
 
   // The worker builds the tiles while the page builds the square.
   const [first] = VIEWS

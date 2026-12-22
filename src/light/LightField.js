@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { LightList } from './LightList.js'
 import { ACROSS, BLOCK, LightWindow } from './LightWindow.js'
+import { TERRAIN_UV, TerrainWindow } from './TerrainWindow.js'
 
 // The city has far more lamps than WebGL can shade one by one, so all of them
 // are added into 3D grids. Surfaces, people and snowflakes all read these grids.
@@ -12,6 +13,7 @@ const DIFFUSE_SHARE = 0.5
 const BLEND = [100, 120]
 const END = [420, 480]
 const FRAME_BUDGET_MS = 2
+const TERRAIN_BUDGET_MS = 1
 
 export class LightField extends LightList {
   tiles = new Map()
@@ -24,7 +26,10 @@ export class LightField extends LightList {
   constructor(renderer, terrain) {
     super()
     const groundAt = terrain?.ground
-    if (terrain) Object.assign(this.uniforms, terrainUniforms(terrain))
+    if (terrain) {
+      this.terrain = new TerrainWindow(terrain.bed)
+      Object.assign(this.uniforms, { lfTerrain: { value: this.terrain.texture }, lfWater: { value: terrain.level } })
+    }
     this.levels = [['Fine', FINE], ['Coarse', COARSE]].map(([name, options]) => {
       const window = new LightWindow(options, groundAt)
       const pairs = [window.colour, window.direction].map((data) => [volume(data, window.height), volume(data, window.height)])
@@ -48,9 +53,24 @@ export class LightField extends LightList {
     for (const { window } of this.levels) window.remove(lights)
   }
 
+  followTerrain(x, z) {
+    const { terrain, renderer } = this
+    if (!terrain) return
+    if (terrain.moveTo(x, z) > 1) {
+      terrain.fill()
+      terrain.texture.needsUpdate = true
+    } else if (terrain.dirty.size) {
+      terrain.fill(TERRAIN_BUDGET_MS, (i, k, size) => {
+        const region = new THREE.Box2(new THREE.Vector2(i, k), new THREE.Vector2(i + size, k + size))
+        renderer.copyTextureToTexture(terrain.source, terrain.texture, region, region.min)
+      })
+    }
+  }
+
   /** Call once per frame. A walk is spread over frames. A jump is filled at once, because the light there would be wrong. */
   follow(x, z) {
     this.uniforms.lfCentre.value.set(x, z)
+    this.followTerrain(x, z)
     const end = performance.now() + FRAME_BUDGET_MS
     for (const { window, pairs } of this.levels) {
       if (window.moveTo(x, z) > 1) {
@@ -64,18 +84,6 @@ export class LightField extends LightList {
       }
     }
   }
-}
-
-/** The terrain for shaders. Half floats keep 3 cm at the top of the hill, and every WebGL 2 device can filter them. */
-function terrainUniforms({ bed, level, bounds: { x0, z0, x1, z1, step } }) {
-  const [nx, nz] = [(x1 - x0) / step + 1, (z1 - z0) / step + 1]
-  const data = new Uint16Array(nx * nz)
-  for (let k = 0, o = 0; k < nz; k++) for (let i = 0; i < nx; i++, o++) data[o] = THREE.DataUtils.toHalfFloat(bed(x0 + i * step, z0 + k * step))
-  const texture = new THREE.DataTexture(data, nx, nz, THREE.RedFormat, THREE.HalfFloatType)
-  texture.minFilter = texture.magFilter = THREE.LinearFilter
-  texture.needsUpdate = true
-  // The first texel is centred on x0, so the texture starts half a step before it.
-  return { lfTerrain: { value: texture }, lfTerrainBox: { value: new THREE.Vector4(x0 - step / 2, z0 - step / 2, nx * step, nz * step) }, lfWater: { value: level } }
 }
 
 /**
@@ -103,10 +111,9 @@ export const FIELD_PARS = /* glsl */ `
   uniform vec2 lfBlend;
   struct FieldLight { vec3 color; vec3 dir; };
   uniform highp sampler2D lfTerrain;
-  uniform vec4 lfTerrainBox;
   uniform float lfWater;
   /** Terrain height, below the water level in the river. */
-  float lfBed( vec2 xz ) { return textureLod( lfTerrain, ( xz - lfTerrainBox.xy ) / lfTerrainBox.zw, 0.0 ).r; }
+  float lfBed( vec2 xz ) { return textureLod( lfTerrain, ${TERRAIN_UV}, 0.0 ).r; }
   /** Height of the ground or the water. */
   float lfGround( vec2 xz ) { return max( lfWater, lfBed( xz ) ); }
   FieldLight fieldAt( vec3 worldPos ) {

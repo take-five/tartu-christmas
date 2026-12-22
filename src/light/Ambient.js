@@ -22,11 +22,13 @@ const ZONES = {
 const STRENGTH = { square: 1.25, street: 1.25, river: 1.4, park: 1.5, hill: 1.5 }
 
 /** The kind of place at a position. */
-export function zoneAt(x, y, z, { parks, terrain }) {
+export function zoneAt(x, y, z, { parks, terrain, centreArea }) {
   const [u, v] = locate(x, z)
   if (u > -45 && u < 124 && Math.abs(v) < 26) return 'square'
   // From above the roofs most of the light comes from the sky.
   if (y > terrain.ground(x, z) + 12) return 'river'
+  // Beyond the centre the streets are wide and have few lamps.
+  if (centreArea && !inside(centreArea, x, z)) return 'park'
   for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (terrain.bed(x + dx * RIVER_REACH, z + dz * RIVER_REACH) < terrain.level) return 'river'
   const park = parks.find((p) => inside(p.ring, x, z))
   if (!park) return 'street'
