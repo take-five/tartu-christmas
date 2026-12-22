@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { ICE, WARM, WHITE } from '../light/Bulbs.js'
-import { bench } from '../city/furniture.js'
 import { lantern } from '../city/lampPosts.js'
 import { rng } from '../random.js'
 import { FOUNTAIN, LANTERNS, PAVILIONS, RINK, STALLS, heading, place } from './layout.js'
@@ -318,11 +317,5 @@ function snowflake(ctx, x, y, z) {
     for (const [r, side] of [[0.4, 1], [0.4, -1], [0.58, 1], [0.58, -1]]) {
       for (const e of [0.1, 0.19]) dot(Math.sin(a) * r + Math.sin(a + side * 0.9) * e, Math.cos(a) * r + Math.cos(a + side * 0.9) * e)
     }
-  }
-}
-
-export function addBenches(ctx) {
-  for (const [u, v, dv] of [[6, -10.5, 1], [14, -10.6, 1], [33, -10.4, 1], [6, 11.6, -1], [33, 10.6, -1], [96, -9.6, 1], [96, 6.6, -1]]) {
-    bench(ctx, propFrame(u, v, 0, dv))
   }
 }

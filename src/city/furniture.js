@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
-import { closestOnSegment } from '../geo/polygon.js'
 
 const SNOW = rgb('#c9d2e0')
 const IRON = rgb('#1d2022')
@@ -20,20 +19,8 @@ export function bench(ctx, frame, near = true) {
   ctx.colliders.push({ x, z, r: 0.75 })
 }
 
-/** A mapped bench. Without a mapped direction it looks towards the nearest path. */
-export function addBench(ctx, { x, z, direction }, city, near) {
-  let facing = direction === undefined ? null : [Math.sin((direction * Math.PI) / 180), -Math.cos((direction * Math.PI) / 180)]
-  if (!facing) {
-    let best = 12
-    for (const { line } of city.roadLookup.at(x, z, 12)) {
-      for (let i = 1; i < line.length; i++) {
-        const p = closestOnSegment(x, z, line[i - 1], line[i])
-        const d = Math.hypot(p[0] - x, p[1] - z)
-        if (d < best && d > 0.05) [best, facing] = [d, [(p[0] - x) / d, (p[1] - z) / d]]
-      }
-    }
-  }
-  const n = facing ?? [0, 1]
+/** A mapped bench with the direction from aimBenches. */
+export function addBench(ctx, { x, z, facing: n }, city, near) {
   bench(ctx, wallFrame([x, z], [n[1], -n[0]], n, city.terrain.ground(x, z)), near)
 }
 

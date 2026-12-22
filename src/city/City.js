@@ -3,6 +3,7 @@ import { area } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
 import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { placeLamps } from './lamps.js'
+import { aimBenches } from './benches.js'
 import { withLandmarks } from './landmarks.js'
 import { placeTrunks } from './trunks.js'
 
@@ -30,6 +31,7 @@ export class City {
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])
     this.roadLookup = new Lookup(this.roads, (r) => r.line)
+    this.benches = aimBenches(map.benches, this.roads)
     this.lamps = placeLamps(this)
     this.trees = placeTrunks(this)
     const at = ({ x, z }) => [x, z]

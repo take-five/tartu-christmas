@@ -4,7 +4,7 @@ import { addKissingStudents } from '../people/crowd.js'
 import { createContext } from '../tiles/buildTile.js'
 import { createSteam } from '../weather/snowfall.js'
 import { place } from './layout.js'
-import { addBenches, addFountain, addLanterns, addLightStrings, addPavilions, addRink, addStalls } from './props.js'
+import { addFountain, addLanterns, addLightStrings, addPavilions, addRink, addStalls } from './props.js'
 import { Sight } from './sight.js'
 import { createTree } from './tree.js'
 import * as THREE from 'three'
@@ -40,7 +40,6 @@ export function createSquare(field, materials, city) {
   addRink(ctx, market, ice)
   addPavilions(ctx)
   addStalls(ctx)
-  addBenches(ctx)
   addLanterns(ctx)
   addLightStrings(ctx, market, lightStringAnchors(city))
   addKissingStudents(ctx, market)
