@@ -7,6 +7,9 @@ const [FLY, FLY_FAST] = [11, 24]
 /** Free height below the camera in a flight, and the height at which a flight ends. */
 const CLEARANCE = 1.5
 const CEILING = 120
+/** A short press of the key rises to this height above the ground. */
+const TAKE_OFF = 8
+const RISE = 'KeyF'
 /** The steepest climb is 45 degrees. A fall of more than 1.2 m is a wall or a bridge edge. */
 const [CLIMB, DROP] = [1, 1.2]
 const PROBE = 0.5
@@ -21,6 +24,9 @@ export class Walker {
   yaw = 0
   pitch = 0
   free = false
+  atEdge = false
+  /** The height of a climb that is still going on. */
+  goal = null
   held = new Set()
   speed = { x: 0, z: 0 }
   stride = 0
@@ -32,7 +38,7 @@ export class Walker {
     this.floor = 0
     camera.rotation.order = 'YXZ'
     addEventListener('keydown', (e) => {
-      if (!KEYS[e.code] && !e.code.startsWith('Shift')) return
+      if (!KEYS[e.code] && e.code !== RISE && !e.code.startsWith('Shift')) return
       this.held.add(e.code)
       if (e.code.startsWith('Arrow')) e.preventDefault()
     })
@@ -76,9 +82,11 @@ export class Walker {
     this.yaw = Math.atan2(-dx, -dz)
     this.pitch = Math.atan2(dy, Math.hypot(dx, dz))
     this.speed = { x: 0, z: 0 }
+    this.goal = null
   }
 
   update(dt) {
+    this.atEdge = false
     let [sx, sz] = this.push ?? [0, 0]
     for (const code of this.held) if (KEYS[code]) [sx, sz] = [sx + KEYS[code][0], sz + KEYS[code][1]]
     const size = Math.hypot(sx, sz)
@@ -89,6 +97,10 @@ export class Walker {
     const ease = 1 - Math.exp(-dt * 9)
     this.speed.x += ((sx * cos - sz * sin) * k - this.speed.x) * ease
     this.speed.z += ((-sx * sin - sz * cos) * k - this.speed.z) * ease
+    if (this.held.has(RISE)) {
+      this.free = true
+      this.goal = Math.max(this.floor + EYE + TAKE_OFF, this.y + FLY * dt)
+    }
     if (this.free) this.fly(dt)
     else {
       this.move(this.speed.x * dt, this.speed.z * dt)
@@ -103,6 +115,10 @@ export class Walker {
 
   /** Moves the camera where it looks. The flight becomes a walk near ground that a person can stand on. */
   fly(dt) {
+    if (this.goal !== null) {
+      this.y = Math.min(this.goal, CEILING, this.y + FLY * dt)
+      if (this.y >= Math.min(this.goal, CEILING)) this.goal = null
+    }
     // Speed is horizontal, so only its part along the view changes the height.
     const ahead = -this.speed.x * Math.sin(this.yaw) - this.speed.z * Math.cos(this.yaw)
     const slow = this.nearEdge(this.speed.x * dt, this.speed.z * dt) * Math.cos(this.pitch)
@@ -116,7 +132,7 @@ export class Walker {
     ;[this.x, this.z] = [x, z]
     this.floor = this.world.city.terrain.walk(x, z, this.y)
     this.y = Math.min(CEILING, Math.max(this.y + rise, Math.min(this.lowest(x, z), this.y + FLY * dt)))
-    if (rise < 0 && this.y < this.floor + EYE + CLEARANCE) this.land()
+    if (rise < 0 && this.goal === null && this.y < this.floor + EYE + CLEARANCE) this.land()
   }
 
   /** The lowest height of a flight at a place: above the ground, the water and the roofs. */
@@ -154,6 +170,7 @@ export class Walker {
     const distance = (x, z) => (inside(area, x, z) ? 1 : -1) * Math.min(...area.map((p, i) => distanceToSegment(x, z, p, area[(i + 1) % area.length])))
     const now = distance(this.x, this.z)
     if (now > EDGE || distance(this.x + dx, this.z + dz) >= now) return 1
+    this.atEdge = true
     return Math.max(0, now / EDGE)
   }
 

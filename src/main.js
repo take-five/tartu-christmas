@@ -86,6 +86,7 @@ async function start() {
     renderer.info.reset()
     t += dt
     walker.update(dt)
+    document.body.classList.toggle('at-edge', walker.atEdge)
     const { position } = camera
     tiles.update(position.x, position.z)
     trees.update(position, camera)

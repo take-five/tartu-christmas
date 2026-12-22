@@ -187,3 +187,29 @@ test('a flight goes over the houses and not through them', () => {
   })
   assert.ok(over > 0)
 })
+
+test('the player can take off from where they stand and land again', () => {
+  const w = walker(82, -31)
+  const { x, z, floor } = w
+  hold(w, 'KeyF', 0.1)
+  assert.equal(w.free, true)
+  hold(w, 'none', 2, ([, y]) => assert.ok(w.y - y < 0.6))
+  assert.deepEqual([w.x, w.z], [x, z])
+  assert.ok(w.y > floor + 6 && w.y < floor + 12)
+  const low = w.y
+  hold(w, 'KeyF', 2)
+  assert.ok(w.y > low + 15)
+  w.pitch = -1.2
+  hold(w, 'KeyW', 10)
+  assert.equal(w.free, false)
+})
+
+test('the walker tells when the edge of the area stops it', () => {
+  const w = walker(200, -560)
+  assert.equal(w.atEdge, false)
+  go(w, 260, -630, 30)
+  assert.equal(w.atEdge, true)
+  w.held.clear()
+  go(w, 200, -560, 5)
+  assert.equal(w.atEdge, false)
+})
