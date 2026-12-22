@@ -1,0 +1,28 @@
+{
+  "id": 30222232,
+  "address": "Rüütli 10",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_Streets_54269127542.jpg (Ninara, CC BY 2.0, 2025)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#e39a3c",
+  "surface": "plaster",
+  "trim": "#e4ddd2",
+  "frame": "#e8e4da",
+  "pipe": "#c05a45",
+  "roof": {"cover": "tile", "colour": "#a8503f"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 21.0,
+      "source": "photo",
+      "windows": [{"x": [3.75, 6.1, 10.1, 12.4, 14.4, 16.7, 18.7], "y": 1.2, "w": 1.1, "h": 2.35, "panes": "cross", "surround": "flat"}],
+      "doors": [{"x": 1.15, "y": 0.2, "w": 1.15, "h": 3.3, "colour": "#8a3a30", "surround": "flat"}, {"x": 7.9, "y": 0.2, "w": 1.2, "h": 3.4, "colour": "#8a3a30", "surround": "flat"}],
+      "plinth": {"to": 0.6, "colour": "#b0aca4", "source": "guess"},
+      "cornice": {"h": 0.6, "d": 0.4},
+      "pipes": [0.2, 20.7],
+      "lamps": [{"x": 1.9, "y": 3.75}],
+      "signs": [{"text": "EESTI OPTIK", "kind": "hanging", "x": 9.4, "y": 3.75, "w": 1.5, "h": 0.42, "colour": "#eef1f4", "source": "photo"}]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": 30224454,
+  "address": "Rüütli 17",
+  "sources": {"photo": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_(54270261159).jpg (Ninara, CC BY 2.0, 2025)"},
+  "colour": "#e8bd73",
+  "surface": "plaster",
+  "trim": "#eeeae0",
+  "frame": "#eeeae2",
+  "pipe": "#dcae5c",
+  "roof": {"cover": "sheet", "colour": "#7e4138"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 15.1,
+      "source": "photo",
+      "zones": [{"to": 8.15, "colour": "#e3b563"}],
+      "windows": [
+        {"x": [1.35, 3.7, 6.1, 10.85, 13.15], "y": 1.9, "w": 1.1, "h": 1.6, "panes": "cross", "surround": "flat"},
+        {"x": [1.35, 3.7, 6.1, 8.5, 10.85, 13.15], "y": 5.4, "w": 1.1, "h": 1.9, "panes": "cross", "surround": "sill", "hood": "flat"},
+        {"x": [1.35, 3.7, 6.1, 8.5, 10.85, 13.15], "y": 9.15, "w": 1.1, "h": 1.8, "panes": "cross", "surround": "sill", "hood": "flat"}
+      ],
+      "doors": [{"x": 8.5, "y": 0.2, "w": 1.2, "h": 3.3, "colour": "#7a4a28", "light": 0.8}],
+      "plinth": {"to": 1.0, "colour": "#a9b3bf"},
+      "bands": [{"y": 8.15, "h": 0.25, "d": 0.1}],
+      "cornice": {"h": 1.0, "d": 0.6, "dentils": true},
+      "pipes": [0.25, 14.85]
+    }
+  ]
+}

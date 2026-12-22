@@ -1,0 +1,33 @@
+{
+  "id": 3683691,
+  "address": "Rüütli 11",
+  "sources": {
+    "2015": "https://commons.wikimedia.org/wiki/File:6934Rüütli11fassaad.jpg (Sille Kink, CC BY-SA 4.0, 2015-09-26)",
+    "photo": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_(54269133167).jpg (Ninara, CC BY 2.0, 2025)",
+    "2019": "https://commons.wikimedia.org/wiki/File:Tartu_Landmarks_27.jpg (Scotch Mist, CC BY-SA 4.0, 2019-06-04)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#d9b9a4",
+  "surface": "plaster",
+  "trim": "#ece9e2",
+  "frame": "#eceae4",
+  "pipe": "#e2ded6",
+  "roof": {"cover": "sheet", "colour": "#9aa0a6", "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 40.4,
+      "source": "air",
+      "windows": [
+        {"x": [3, 5.5, 7.9, 10.3, 12.8, 15.3, 17.9, 20.5, 24, 27.2, 30, 33.2, 35.5, 38], "y": 7.6, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "sill"},
+        {"x": [5.5, 10.3, 15.3, 29, 34, 38], "y": 1.3, "w": 2.2, "h": 2.4, "kind": "shop", "source": "guess"}
+      ],
+      "doors": [{"x": 2.6, "y": 0.4, "w": 1.4, "h": 3.3, "colour": "#6b6a3a", "light": 0.8}],
+      "passages": [{"x": 23, "y": 0.3, "w": 2.6, "h": 3.0, "arch": true}],
+      "plinth": {"to": 1.1, "colour": "#dcdad4", "source": "2015"},
+      "bands": [{"y": 5.6, "h": 0.35, "d": 0.1, "source": "2015"}],
+      "cornice": {"h": 0.6, "d": 0.8, "colour": "#8a7f35", "source": "2015"},
+      "pipes": [0.3]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": 30231785,
+  "address": "Rüütli 13",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Rüütli_13,_Tartu_1.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)",
+    "corner": "https://commons.wikimedia.org/wiki/File:Tartu_streets_during_COVID-19_pandemic,_Rüütli_st.jpg (Mana Kaasik, CC BY-SA 4.0, 2020-03-18)",
+    "2018": "https://www.mapillary.com/app/?pKey=275298274305181 (richlv, CC BY-SA 4.0, 2018-04-30)"
+  },
+  "colour": "#cf7f66",
+  "surface": "plaster",
+  "trim": "#e8e0d0",
+  "frame": "#6e3024",
+  "pipe": "#c9c6c0",
+  "roof": {"cover": "sheet", "colour": "#7e3434"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 1.6,
+      "source": "2018",
+      "colour": "#e6decb",
+      "doors": [{"x": 0.8, "y": 0.6, "w": 1.05, "h": 3.1, "colour": "#8a5530", "kind": "glass"}],
+      "windows": [{"x": [0.8], "y": 5.2, "w": 1.05, "h": 2.5, "panes": "door", "surround": "none"}, {"x": [0.8], "y": 10.0, "w": 1.05, "h": 2.4, "panes": "door", "surround": "none"}],
+      "balconies": [{"x": 0.8, "y": 5.1, "w": 1.55, "d": 0.9, "colour": "#4a4440"}, {"x": 0.8, "y": 9.9, "w": 1.55, "d": 0.9, "colour": "#4a4440"}],
+      "cornice": {"h": 0.4, "d": 0.3}
+    }
+  ]
+}

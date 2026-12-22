@@ -1,0 +1,29 @@
+{
+  "id": 30224500,
+  "address": "Rüütli 19",
+  "sources": {
+    "street": "https://commons.wikimedia.org/wiki/File:Tartu_-_-i---i-_(33514030944).jpg (Sergei Gussev, CC BY 2.0, 2017-04-29), seen from the side",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#e3e0d8",
+  "surface": "plaster",
+  "trim": "#eeece6",
+  "frame": "#eeece6",
+  "pipe": "#c9c9c6",
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 16.1,
+      "source": "air",
+      "windows": [
+        {"x": {"from": 1.6, "to": 14.5, "count": 6}, "y": 1.7, "w": 1.1, "h": 1.8, "panes": "cross", "surround": "sill", "source": "guess"},
+        {"x": {"from": 1.6, "to": 14.5, "count": 6}, "y": 5.4, "w": 1.1, "h": 1.9, "panes": "cross", "surround": "sill"},
+        {"x": {"from": 1.6, "to": 14.5, "count": 6}, "y": 9.2, "w": 1.1, "h": 1.8, "panes": "cross", "surround": "sill"}
+      ],
+      "plinth": {"to": 0.9, "colour": "#a9a9a6", "source": "guess"},
+      "bands": [{"y": 4.5, "h": 0.25, "d": 0.1, "source": "guess"}],
+      "cornice": {"h": 0.8, "d": 0.5},
+      "pipes": [0.25]
+    }
+  ]
+}

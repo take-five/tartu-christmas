@@ -1,0 +1,40 @@
+{
+  "id": 30222085,
+  "address": "Rüütli 12",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Rüütli.JPG (author not named, Public domain, no date)",
+    "2025": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_Streets_54269127542.jpg (Ninara, CC BY 2.0, 2025)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#e3c27c",
+  "surface": "plaster",
+  "trim": "#e9e4da",
+  "frame": "#8f9185",
+  "pipe": "#e6d3a2",
+  "roof": {"cover": "tile", "colour": "#4f4540"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 24.8,
+      "source": "photo",
+      "windows": [
+        {"x": [4.95, 7.3, 11.5, 13.65, 15.9, 18.1, 20.5], "y": 3.05, "w": 1.1, "h": 2.2, "panes": "low", "surround": "flat"},
+        {"x": [9.25], "y": 3.05, "w": 1.1, "h": 2.2, "kind": "blind", "surround": "none", "hood": "flat"}
+      ],
+      "doors": [
+        {"x": 2.3, "y": 0.9, "w": 0.95, "h": 3.0, "colour": "#2f3d33", "surround": "flat", "hood": "flat"},
+        {"x": 22.85, "y": 1.3, "w": 1.25, "h": 2.9, "colour": "#e4dcc0", "light": 0.6, "surround": "flat", "hood": "flat"},
+        {"x": 4.75, "y": 0.2, "w": 1.25, "h": 1.8, "colour": "#33211c", "surround": "none"},
+        {"x": 7.1, "y": 0.2, "w": 1.25, "h": 1.8, "colour": "#33211c", "surround": "none"},
+        {"x": 11.4, "y": 0.2, "w": 1.25, "h": 1.8, "colour": "#33211c", "surround": "none"},
+        {"x": 13.65, "y": 0.2, "w": 1.25, "h": 1.8, "colour": "#33211c", "surround": "none"},
+        {"x": 18.2, "y": 0.2, "w": 1.25, "h": 1.8, "colour": "#33211c", "surround": "none"},
+        {"x": 20.5, "y": 0.2, "w": 1.25, "h": 1.8, "colour": "#33211c", "surround": "none"}
+      ],
+      "plinth": {"to": 2.1, "colour": "#b0ada6"},
+      "cornice": {"h": 0.85, "d": 0.5},
+      "pipes": [12.45, 24.5],
+      "lamps": [{"x": 24.0, "y": 4.3}]
+    }
+  ]
+}

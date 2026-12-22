@@ -1,0 +1,31 @@
+{
+  "id": 30224233,
+  "address": "Rüütli 5",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Tartu_Rüütli_tänav.jpg (Ireen Trummer, CC BY-SA 4.0, 2020-01-25)",
+    "2019": "https://www.mapillary.com/app/?pKey=314148736958478 (till, CC BY-SA 4.0, 2019-09-14)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#e2cf96",
+  "surface": "plaster",
+  "trim": "#e8dfc6",
+  "frame": "#7a3327",
+  "pipe": "#7a3327",
+  "roof": {"cover": "slick", "colour": "#a9aeb2", "eave": 7.4, "slope": 0.6, "rise": 3.2, "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 14.0,
+      "source": "air",
+      "zones": [{"to": 3.8, "colour": "#a3a19c", "surface": "roughcast", "source": "2019"}],
+      "windows": [
+        {"x": [2.4, 4.6, 6.9, 9.1, 12.3], "y": 4.65, "w": 1.1, "h": 1.7, "panes": "cross", "surround": "flat", "frame": "#e6e2d6"},
+        {"x": [3.0, 7.6, 12.4], "y": 0.1, "w": 2.6, "h": 2.7, "kind": "shop", "source": "2019"}
+      ],
+      "doors": [{"x": 10, "y": -0.4, "w": 1.2, "h": 3.2, "colour": "#7a3327", "kind": "glass", "source": "2019"}],
+      "bands": [{"y": 3.8, "h": 0.3, "d": 0.18, "colour": "#dcb95e", "source": "2019"}],
+      "cornice": {"h": 0.5, "d": 0.35},
+      "pipes": [0.3]
+    }
+  ]
+}

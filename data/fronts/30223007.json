@@ -1,0 +1,34 @@
+{
+  "id": 30223007,
+  "address": "Küüni 3",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Tartu_Küüni_3.jpg (Cayambe, CC BY-SA 4.0, 2015-07-22)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)",
+    "2013": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_-_panoramio_(11).jpg (Ben Bender, CC BY-SA 3.0, 2013)"
+  },
+  "colour": "#dba292",
+  "surface": "plaster",
+  "trim": "#ece6da",
+  "frame": "#f0eee8",
+  "pipe": "#b9bcc0",
+  "roof": {"cover": "tile", "colour": "#a8503a", "eave": 11.3, "slope": 0.75, "rise": 4.6, "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 20.1,
+      "source": "photo",
+      "windows": [
+        {"x": [1.75, 4.15, 6.55, 11.35, 13.7, 16.1, 18.5], "y": 0.85, "w": 1.2, "h": 2.0, "panes": "cross", "surround": "none"},
+        {"x": [1.75, 4.15, 6.55, 8.95, 11.35, 13.7, 16.1, 18.5], "y": 4.6, "w": 1.2, "h": 1.95, "panes": "cross", "surround": "none", "apron": "swag"},
+        {"x": [1.75, 4.15, 6.55, 8.95, 11.35, 13.7, 16.1, 18.5], "y": 8.4, "w": 1.2, "h": 1.4, "panes": "cross", "surround": "sill", "source": "2013"}
+      ],
+      "doors": [{"x": 9, "y": -1.05, "w": 1.3, "h": 3.1, "colour": "#cdbfa8", "light": 1.9, "arch": true, "surround": "flat", "hood": "flat"}],
+      "plinth": {"to": -0.3, "colour": "#93a0b3"},
+      "bands": [{"y": 3.6, "h": 0.2, "d": 0.08}],
+      "cornice": {"h": 0.6, "d": 0.45, "source": "2013"},
+      "pipes": [0.15, 19.95],
+      "lamps": [{"x": 5, "y": 3.0}, {"x": 12.7, "y": 3.0}],
+      "signs": [{"text": "TARTU LINNAVALITSUS", "kind": "board", "x": 7.75, "y": 0.55, "w": 0.75, "h": 0.38, "colour": "#8b929b", "source": "photo"}]
+    }
+  ]
+}

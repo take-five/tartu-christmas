@@ -1,0 +1,48 @@
+{
+  "id": 30230557,
+  "address": "Rüütli 9",
+  "sources": {
+    "2015": "https://commons.wikimedia.org/wiki/File:6934Rüütli11fassaad.jpg (Sille Kink, CC BY-SA 4.0, 2015-09-26)",
+    "photo": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_(54269133167).jpg (Ninara, CC BY 2.0, 2025)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#e2ddd0",
+  "surface": "plaster",
+  "trim": "#eeebe2",
+  "frame": "#3f4038",
+  "pipe": "#8d9196",
+  "roof": {"cover": "sheet", "colour": "#a3abb3", "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 11,
+      "length": 23.3,
+      "source": "air",
+      "zones": [{"to": 3.9, "colour": "#aeb0b0"}, {"to": 4.35, "colour": "#8a5244", "surface": "roughcast"}],
+      "windows": [
+        {"x": [1.3, 5.8, 8.4, 12.4, 15, 19.9], "y": 4.6, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "flat"},
+        {"x": [1.3, 5.8, 8.4, 12.4, 15, 19.9], "y": 8.6, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "flat"},
+        {"x": [1.3, 5.8, 8.4, 12.4, 15, 19.9], "y": 12.2, "w": 1.1, "h": 1.7, "panes": "cross", "surround": "flat"},
+        {"x": [5.8, 8.4, 12.4, 15, 19.9], "y": 1.6, "w": 1.7, "h": 2.0, "kind": "shop", "source": "guess"}
+      ],
+      "passages": [{"x": 1.4, "y": 1.1, "w": 2.2, "h": 1.5, "arch": true}],
+      "bands": [{"y": 3.9, "h": 0.25, "d": 0.15}, {"y": 7.7, "h": 0.2, "d": 0.1}],
+      "cornice": {"h": 0.5, "d": 0.5, "dentils": true}
+    },
+    {
+      "ringPoint": 9,
+      "length": 39.6,
+      "source": "air",
+      "zones": [{"to": 3.8, "colour": "#aeb0b0"}],
+      "windows": [
+        {"x": [4.3, 6.1, 9.4, 11.1, 14.5, 16.3, 19.8, 21.5, 24.9, 26.6, 29.8, 31.5, 35, 36.8], "y": 4.3, "w": 1.0, "h": 1.7, "panes": "cross", "surround": "none"},
+        {"x": [4.3, 6.1, 9.4, 11.1, 14.5, 16.3, 19.8, 21.5, 24.9, 26.6, 29.8, 31.5, 35, 36.8], "y": 8.2, "w": 1.0, "h": 1.9, "panes": "cross", "surround": "none"},
+        {"x": [4.3, 6.1, 9.4, 11.1, 14.5, 16.3, 19.8, 21.5, 24.9, 26.6, 29.8, 31.5, 35, 36.8], "y": 12.1, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "none"},
+        {"x": [5.2, 10.2, 15.4, 20.6, 25.7, 30.6], "y": 1.3, "w": 2.6, "h": 2.0, "kind": "shop", "source": "guess"}
+      ],
+      "doors": [{"x": 36.4, "y": 0.3, "w": 1.3, "h": 3.0, "colour": "#4a2f22", "light": 0.8}],
+      "bands": [{"y": 3.8, "h": 0.25, "d": 0.15}, {"y": 7.4, "h": 0.2, "d": 0.1}],
+      "cornice": {"h": 0.5, "d": 0.5},
+      "pipes": [0.4, 39.2]
+    }
+  ]
+}

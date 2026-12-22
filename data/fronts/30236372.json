@@ -1,0 +1,50 @@
+{
+  "id": 30236372,
+  "address": "Küüni 5",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Küüni_5,_Tartu.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)",
+    "2013": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_-_panoramio_(11).jpg (Ben Bender, CC BY-SA 3.0, 2013)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#e3d3a4",
+  "surface": "plaster",
+  "trim": "#e6d9b4",
+  "frame": "#eceae2",
+  "pipe": "#c4c6c8",
+  "roof": {"cover": "tile", "colour": "#b0523a", "eave": 11.8, "slope": 0.75, "rise": 5.0, "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 24.2,
+      "source": "photo",
+      "zones": [{"to": 3.55, "colour": "#e3d3a4"}, {"to": 4.75, "colour": "#dba98a"}],
+      "windows": [
+        {"x": [2.15, 4.35, 8.9, 14.6, 17, 19.35, 21.8], "y": 0.75, "w": 1.1, "h": 2.0, "panes": "cross", "surround": "none"},
+        {"x": [6.6], "y": 0.75, "w": 1.1, "h": 2.0, "kind": "blind", "surround": "none"},
+        {"x": [2.15, 4.35, 6.6, 8.9, 11.75, 14.6, 17, 19.35, 21.8], "y": 4.9, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "none"},
+        {"x": [2.15, 4.35, 6.6, 8.9, 11.75, 14.6, 17, 19.35, 21.8], "y": 9.2, "w": 1.1, "h": 1.45, "panes": "cross", "surround": "sill", "apron": "panel"}
+      ],
+      "doors": [{"x": 11.75, "y": -1.15, "w": 1.6, "h": 1.95, "colour": "#33241d", "arch": true}],
+      "plinth": {"to": -0.1, "colour": "#a39c8e", "cellar": {"x": [2.2, 4.3, 6.5, 8.9, 14.6, 17, 19.4], "y": -1.0, "w": 0.8, "h": 0.5}},
+      "bands": [{"y": 3.55, "h": 0.15, "d": 0.08}, {"y": 4.65, "h": 0.12, "d": 0.1}],
+      "cornice": {"h": 0.8, "d": 0.55, "dentils": true},
+      "pipes": [24],
+      "lamps": [{"x": 6.4, "y": 3.0}, {"x": 15.1, "y": 3.0}]
+    },
+    {
+      "ringPoint": 3,
+      "length": 23.5,
+      "source": "2013",
+      "zones": [{"to": 3.55, "colour": "#e3d3a4"}, {"to": 4.75, "colour": "#dba98a"}],
+      "windows": [
+        {"x": {"from": 2.9, "to": 20.9, "count": 9}, "y": 0.75, "w": 1.1, "h": 2.0, "panes": "cross", "surround": "none"},
+        {"x": {"from": 2.9, "to": 20.9, "count": 9}, "y": 4.9, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "none"},
+        {"x": {"from": 2.9, "to": 20.9, "count": 9}, "y": 9.2, "w": 1.1, "h": 1.45, "panes": "cross", "surround": "sill"}
+      ],
+      "plinth": {"to": -0.1, "colour": "#a39c8e"},
+      "bands": [{"y": 3.55, "h": 0.15, "d": 0.08}, {"y": 4.65, "h": 0.12, "d": 0.1}],
+      "cornice": {"h": 0.8, "d": 0.55, "dentils": true},
+      "gable": {"x": 11.9, "w": 12.4, "rise": 2.7, "source": "air"}
+    }
+  ]
+}

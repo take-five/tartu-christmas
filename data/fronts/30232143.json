@@ -1,0 +1,50 @@
+{
+  "id": 30232143,
+  "address": "Küüni 5B",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Tartu._Küüni_street_-_panoramio.jpg (Guntars Mednis, CC BY-SA 3.0, 2014-08-13)",
+    "2007": "https://commons.wikimedia.org/wiki/File:Tartu,_ulice.jpg (Dezidor, CC BY-SA 2.5, 2007-07-24)",
+    "2018": "https://www.mapillary.com/app/?pKey=1120219535112688 (richlv, CC BY-SA 4.0, 2018-04-30)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#3d4a4e",
+  "surface": "plaster",
+  "trim": "#4a5256",
+  "frame": "#59666c",
+  "roof": {"cover": "slick", "colour": "#5c6468", "eave": 13.0, "slope": 0.03, "rise": 0.3, "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 27.8,
+      "source": "photo",
+      "windows": [
+        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": -0.5, "w": 3.35, "h": 2.95, "kind": "shop", "panes": "pair"},
+        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 2.6, "w": 3.35, "h": 2.95, "kind": "shop", "panes": "pair"},
+        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 5.7, "w": 3.35, "h": 2.95, "kind": "shop", "panes": "pair"},
+        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 8.8, "w": 3.35, "h": 2.95, "kind": "shop", "panes": "pair"}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 11.6,
+      "source": "photo",
+      "zones": [{"to": 5.3, "colour": "#77777a", "surface": "granite"}],
+      "windows": [{"x": [8.6], "y": -0.4, "w": 3.4, "h": 2.6, "kind": "shop"}, {"x": [2.9, 8.4], "y": 6.0, "w": 4.6, "h": 5.6, "kind": "shop", "panes": "wideShop"}],
+      "doors": [{"x": 3.6, "y": -0.6, "w": 1.9, "h": 2.6, "colour": "#59666c", "kind": "glass"}],
+      "cornice": {"h": 0.3, "d": 0.15}
+    },
+    {
+      "ringPoint": 3,
+      "length": 21.6,
+      "source": "2018",
+      "zones": [{"to": 4.0, "colour": "#6d6a68", "surface": "granite"}],
+      "windows": [
+        {"x": [2.6, 8.0, 13.5, 18.9], "y": 0.1, "w": 4.4, "h": 2.6, "kind": "shop", "panes": "wideShop"},
+        {"x": [3.6, 10.8, 18.0], "y": 4.8, "w": 6.4, "h": 3.4, "kind": "shop", "panes": "wideShop"},
+        {"x": [3.6, 10.8, 18.0], "y": 8.7, "w": 6.4, "h": 3.4, "kind": "shop", "panes": "wideShop"}
+      ],
+      "signs": [{"text": "GMP PLAZA", "kind": "board", "x": 5.5, "y": 12.3, "w": 7.0, "h": 0.9, "colour": "#3b4247", "source": "photo"}],
+      "cornice": {"h": 0.25, "d": 0.2}
+    }
+  ]
+}

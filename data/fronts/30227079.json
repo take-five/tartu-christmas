@@ -1,0 +1,31 @@
+{
+  "id": 30227079,
+  "address": "Küüni 5a",
+  "sources": {"photo": "https://commons.wikimedia.org/wiki/File:Tartu_-_Hesburger.jpg (Vesahjr, CC BY-SA 4.0, 2017-01-03)"},
+  "colour": "#eccb84",
+  "surface": "plaster",
+  "trim": "#ebe7dc",
+  "frame": "#2f4238",
+  "pipe": "#2e2a28",
+  "roof": {"cover": "tile", "colour": "#a14f38"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 4.8,
+      "source": "photo",
+      "windows": [{"x": [1.4, 3.3], "y": 1.7, "w": 1.1, "h": 1.45, "panes": "cross", "surround": "sill"}],
+      "plinth": {"to": 1.1, "colour": "#aab3bd"},
+      "cornice": {"h": 0.35, "d": 0.3},
+      "signs": [{"text": "HESBURGER", "kind": "board", "x": 2.4, "y": 3.3, "w": 2.0, "h": 0.38, "colour": "#b8232a", "source": "photo"}]
+    },
+    {
+      "ringPoint": 4,
+      "length": 9.1,
+      "source": "guess",
+      "windows": [{"x": [1.9, 7.2], "y": 1.2, "w": 1.1, "h": 1.7, "panes": "cross", "surround": "sill"}],
+      "doors": [{"x": 4.5, "y": 0.4, "w": 1.3, "h": 2.5, "colour": "#2f4238", "kind": "glass"}],
+      "plinth": {"to": 0.8, "colour": "#aab3bd"},
+      "cornice": {"h": 0.35, "d": 0.3}
+    }
+  ]
+}

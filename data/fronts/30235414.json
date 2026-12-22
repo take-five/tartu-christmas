@@ -1,0 +1,14 @@
+{
+  "id": 30235414,
+  "address": "Küüni 7",
+  "sources": {
+    "2007": "https://commons.wikimedia.org/wiki/File:Küüni_street_2007_1.jpg (HendrixEesti, Public domain, 2007-08-05)",
+    "2023": "https://commons.wikimedia.org/wiki/File:Küüni_tänav_Tartus.jpg (Erlendergma, CC BY-SA 4.0, 2023-03-23)",
+    "2018": "https://www.mapillary.com/app/?pKey=551169202536855 (richlv, CC BY-SA 4.0, 2018-04-30)"
+  },
+  "colour": "#54504f",
+  "surface": "brick",
+  "trim": "#6a6664",
+  "frame": "#c9c6be",
+  "roof": {"colour": "#8a4535"}
+}

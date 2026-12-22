@@ -1,0 +1,69 @@
+{
+  "id": 30234902,
+  "address": "Küüni 2",
+  "sources": {"air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"},
+  "colour": "#e9d9b0",
+  "surface": "plaster",
+  "trim": "#ece6d6",
+  "frame": "#e9e5da",
+  "pipe": "#cfc3a0",
+  "roof": {"cover": "tile", "colour": "#8c3f2e", "eave": 14.5, "slope": 0.75, "rise": 5.0, "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 16,
+      "length": 17.4,
+      "source": "air",
+      "windows": [
+        {"x": [1.3, 3.3, 7.2, 10, 12.9, 16.1], "y": 5.3, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [1.3, 3.3, 7.2, 10, 12.9, 16.1], "y": 8.6, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [1.3, 3.3, 7.2, 10, 12.9, 16.1], "y": 11.9, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [2.3], "y": 0.6, "w": 2.8, "h": 3.0, "kind": "shop"},
+        {"x": [7.2, 10, 12.9], "y": 1.3, "w": 1.7, "h": 2.6, "kind": "shop"},
+        {"x": [16.1], "y": 1.5, "w": 1.2, "h": 1.7, "panes": "cross", "surround": "none", "source": "guess"}
+      ],
+      "bands": [{"y": 4.5, "h": 0.25, "d": 0.1}],
+      "cornice": {"h": 0.6, "d": 0.45},
+      "gable": {"x": 10, "w": 10, "rise": 2.8}
+    },
+    {
+      "ringPoint": 6,
+      "length": 15.2,
+      "source": "air",
+      "windows": [
+        {"x": [2.3, 5.7, 9, 12.4], "y": 5.3, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [2.3, 5.7, 9, 12.4], "y": 8.6, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [2.3, 5.7, 9, 12.4], "y": 11.9, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [2.3, 9, 12.4], "y": 1.2, "w": 2.3, "h": 2.4, "kind": "shop", "source": "guess"}
+      ],
+      "doors": [{"x": 5.7, "y": 0.8, "w": 1.3, "h": 2.8, "colour": "#5a3a28", "light": 0.5, "source": "guess"}],
+      "bands": [{"y": 4.5, "h": 0.25, "d": 0.1}],
+      "cornice": {"h": 0.6, "d": 0.45}
+    },
+    {
+      "ringPoint": 11,
+      "length": 6.7,
+      "source": "guess",
+      "windows": [
+        {"x": [1.8, 4.8], "y": 5.3, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [1.8, 4.8], "y": 8.6, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [1.8, 4.8], "y": 11.9, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [3.3], "y": 1.1, "w": 3.6, "h": 2.5, "kind": "shop"}
+      ],
+      "bands": [{"y": 4.5, "h": 0.25, "d": 0.1}],
+      "cornice": {"h": 0.6, "d": 0.45}
+    },
+    {
+      "ringPoint": 2,
+      "length": 8.0,
+      "source": "guess",
+      "windows": [
+        {"x": [2.2, 5.7], "y": 5.3, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [2.2, 5.7], "y": 8.6, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [2.2, 5.7], "y": 11.9, "w": 1.2, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [4], "y": 1.2, "w": 3.6, "h": 2.4, "kind": "shop"}
+      ],
+      "bands": [{"y": 4.5, "h": 0.25, "d": 0.1}],
+      "cornice": {"h": 0.6, "d": 0.45}
+    }
+  ]
+}

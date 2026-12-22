@@ -1,0 +1,34 @@
+{
+  "id": 30224257,
+  "address": "Rüütli 21",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Rüütli_21,_Tartu_1.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)",
+    "2022": "https://commons.wikimedia.org/wiki/File:Elamu_Tartus_(endine_Muinsusakaitseamet).jpg (SamuelMMäkimaa, CC BY-SA 4.0, 2022-03-25)"
+  },
+  "colour": "#e6b0aa",
+  "surface": "plaster",
+  "trim": "#ecdcc8",
+  "frame": "#eceae4",
+  "pipe": "#b8606a",
+  "roof": {"cover": "sheet", "colour": "#8d3a35"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 18.8,
+      "source": "photo",
+      "windows": [
+        {"x": [1.5, 16.85], "y": 1.3, "w": 2.5, "h": 2.4, "kind": "shop", "panes": "triple", "surround": "flat"},
+        {"x": [5.65, 12.6], "y": 1.25, "w": 1.15, "h": 2.35, "panes": "cross", "surround": "none", "hood": "tri"},
+        {"x": [1.85, 16.85], "y": 5.85, "w": 2.5, "h": 2.0, "panes": "triple", "surround": "none", "hood": "tri"},
+        {"x": [5.85, 9.25, 12.65], "y": 5.85, "w": 1.25, "h": 2.0, "panes": "cross", "surround": "none"},
+        {"x": [1.4, 2.85, 6.05, 9.3, 12.65, 15.95, 17.45], "y": 9.75, "w": 0.95, "h": 1.15, "panes": "cross", "surround": "none", "arch": true}
+      ],
+      "doors": [{"x": 9.05, "y": 0.15, "w": 1.75, "h": 3.4, "colour": "#56607a", "light": 0.7, "hood": "tri"}],
+      "plinth": {"to": 1.0, "colour": "#cf948f", "cellar": {"x": [7.1, 10.8], "y": 0.35, "w": 0.8, "h": 0.4}},
+      "bands": [{"y": 5.0, "h": 0.3, "d": 0.12, "colour": "#cf8a92"}, {"y": 9.35, "h": 0.25, "d": 0.15, "colour": "#cc858b"}],
+      "cornice": {"h": 1.2, "d": 0.5, "colour": "#cc858b", "dentils": true},
+      "pilasters": {"x": [3.95, 7.45, 10.95, 14.35], "w": 0.8, "d": 0.12, "colour": "#cf8a92"},
+      "lamps": [{"x": 7.7, "y": 3.8}]
+    }
+  ]
+}

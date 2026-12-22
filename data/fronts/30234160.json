@@ -1,0 +1,14 @@
+{
+  "id": 30234160,
+  "address": "Rüütli 22",
+  "sources": {
+    "street": "https://commons.wikimedia.org/wiki/File:Tartu_-_-i---i-_(33514030944).jpg (Sergei Gussev, CC BY 2.0, 2017-04-29)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#d38568",
+  "surface": "plaster",
+  "trim": "#eae6dc",
+  "frame": "#ebe7de",
+  "pipe": "#7c2f26",
+  "roof": {"cover": "sheet", "colour": "#6a6664", "source": "air"}
+}

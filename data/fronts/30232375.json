@@ -1,0 +1,54 @@
+{
+  "id": 30232375,
+  "address": "Küüni 1",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Raekoja_plats_3,_Tartu_2.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)",
+    "street": "https://commons.wikimedia.org/wiki/File:Raekoja_plats_3,_Tartu_1.JPG (Kyng, Public domain, 2012-09-29)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#e9c999",
+  "surface": "plaster",
+  "trim": "#eeebe3",
+  "frame": "#f0eee8",
+  "pipe": "#e8dcc4",
+  "roof": {"cover": "tile", "colour": "#7a4032", "eave": 12.3, "slope": 0.8, "rise": 5.2, "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 29.2,
+      "source": "photo",
+      "windows": [
+        {"x": [2.75, 8.95, 21.1, 27], "y": 1.85, "w": 1.25, "h": 2.05, "panes": "cross", "surround": "none"},
+        {"x": [2.75, 5.75, 8.9, 21.1, 24, 26.9], "y": 5.7, "w": 1.25, "h": 2.15, "panes": "cross", "surround": "sill"},
+        {"x": [11.95, 18], "y": 5.7, "w": 1.25, "h": 2.15, "panes": "cross", "surround": "none", "hood": "tri"},
+        {"x": [15], "y": 4.95, "w": 1.25, "h": 2.9, "panes": "door", "surround": "none", "hood": "tri"},
+        {"x": [2.75, 5.75, 8.9, 21.1, 24, 26.9], "y": 10, "w": 1.25, "h": 1.4, "panes": "cross", "surround": "none", "apron": "panel"},
+        {"x": [11.95, 15, 18], "y": 10, "w": 1.25, "h": 1.4, "panes": "cross", "surround": "none"}
+      ],
+      "doors": [{"x": 14.95, "y": 0, "w": 1.6, "h": 3.75, "colour": "#7fa286", "light": 0.6}],
+      "plinth": {"to": 0.55, "colour": "#a3a5aa"},
+      "bands": [{"y": 4.5, "h": 0.22, "d": 0.1}],
+      "cornice": {"h": 0.65, "d": 0.5},
+      "balconies": [{"x": 15, "y": 4.85, "w": 8.4, "d": 1.8, "colour": "#e4e0d6"}],
+      "pipes": [0.3, 28.9]
+    },
+    {
+      "ringPoint": 8,
+      "length": 35.8,
+      "source": "street",
+      "windows": [
+        {"x": [3, 6.6, 11, 20.7, 25.2, 29.2, 33], "y": 1.7, "w": 1.25, "h": 2.05, "panes": "cross", "surround": "none"},
+        {"x": [3, 6.6, 11, 25.2, 29.2, 33], "y": 5.7, "w": 1.25, "h": 2.15, "panes": "cross", "surround": "sill"},
+        {"x": [13.9, 17.3, 20.5], "y": 5.7, "w": 1.25, "h": 2.15, "panes": "cross", "surround": "sill", "hood": "tri"},
+        {"x": [3, 6.6, 11, 25.2, 29.2, 33], "y": 10, "w": 1.25, "h": 1.4, "panes": "cross", "surround": "none", "apron": "panel"},
+        {"x": [13.9, 17.3, 20.5], "y": 10, "w": 1.25, "h": 1.4, "panes": "cross", "surround": "none"}
+      ],
+      "passages": [{"x": 17.2, "y": -0.7, "w": 2.9, "h": 1.35, "arch": true}],
+      "plinth": {"to": 0.5, "colour": "#9a9ca2"},
+      "bands": [{"y": 4.5, "h": 0.22, "d": 0.1}],
+      "cornice": {"h": 0.65, "d": 0.5},
+      "pipes": [12.4, 23.0],
+      "lamps": [{"x": 13.4, "y": 3.2}, {"x": 24.2, "y": 3.2}]
+    }
+  ]
+}

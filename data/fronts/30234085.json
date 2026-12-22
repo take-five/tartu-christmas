@@ -1,0 +1,29 @@
+{
+  "id": 30234085,
+  "address": "Rüütli 23",
+  "sources": {"photo": "https://commons.wikimedia.org/wiki/File:Rüütli_23,_Tartu_01.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)"},
+  "colour": "#cfc69c",
+  "surface": "plaster",
+  "trim": "#dcc0a5",
+  "frame": "#e8e6de",
+  "pipe": "#4d6b3c",
+  "roof": {"cover": "sheet", "colour": "#8d3a35"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 20.8,
+      "source": "photo",
+      "windows": [
+        {"x": [2.0, 5.3, 8.6, 13.75, 16.5], "y": 1.9, "w": 0.95, "h": 1.8, "panes": "cross", "surround": "sill", "hood": "flat"},
+        {"x": [2.0, 5.3, 8.6, 11.25, 13.75, 16.5, 19.55], "y": 5.65, "w": 1.0, "h": 2.05, "panes": "cross", "surround": "sill", "hood": "flat"},
+        {"x": [2.0, 5.3, 8.6, 11.25, 13.75, 16.5, 19.55], "y": 10.0, "w": 0.95, "h": 1.4, "panes": "cross", "surround": "none"}
+      ],
+      "doors": [{"x": 11.3, "y": 0.15, "w": 1.4, "h": 3.2, "colour": "#5e6b38", "light": 0.7}, {"x": 19.55, "y": 0.1, "w": 1.4, "h": 3.6, "colour": "#5e6b38", "light": 0.7}],
+      "plinth": {"to": 0.85, "colour": "#a59a9b"},
+      "bands": [{"y": 4.7, "h": 0.3, "d": 0.15}, {"y": 9.0, "h": 0.75, "d": 0.45}],
+      "cornice": {"h": 0.7, "d": 0.5, "colour": "#dcc0a5"},
+      "pipes": [3.5, 17.6],
+      "signs": [{"text": "BIGBANK", "kind": "board", "x": 11.3, "y": 3.6, "w": 1.4, "h": 0.45, "colour": "#1f2f6b", "source": "photo"}]
+    }
+  ]
+}

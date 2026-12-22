@@ -1,0 +1,20 @@
+{
+  "id": 30223999,
+  "address": "Rüütli 3",
+  "sources": {"air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"},
+  "colour": "#c79a55",
+  "surface": "plaster",
+  "trim": "#d9cbb0",
+  "frame": "#4a4038",
+  "roof": {"cover": "sheet", "colour": "#4c5866", "eave": 4.6, "slope": 1.1, "rise": 4.5, "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 8.1,
+      "source": "air",
+      "windows": [{"x": [3.5, 6.5], "y": 0.7, "w": 1.2, "h": 1.7, "panes": "cross", "surround": "none", "source": "air"}],
+      "doors": [{"x": 1.2, "y": -0.4, "w": 1.1, "h": 2.8, "colour": "#4a3427", "light": 0.6, "source": "guess"}],
+      "cornice": {"h": 0.4, "d": 0.3, "source": "guess"}
+    }
+  ]
+}

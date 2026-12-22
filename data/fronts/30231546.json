@@ -1,0 +1,39 @@
+{
+  "id": 30231546,
+  "address": "Rüütli 24",
+  "sources": {
+    "street": "https://commons.wikimedia.org/wiki/File:Tartu_-_-i---i-_(33514030834).jpg (Sergei Gussev, CC BY 2.0, 2017-04-29)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#dcdce0",
+  "surface": "plaster",
+  "trim": "#e6e6e8",
+  "frame": "#4b4340",
+  "pipe": "#c4c6ca",
+  "roof": {"cover": "sheet", "colour": "#7d5750", "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 31.0,
+      "source": "street",
+      "zones": [{"to": 4.2, "colour": "#5d86b4"}],
+      "windows": [
+        {"x": [1.2, 3.9, 7, 10.2, 13.4, 16.6, 19.9, 23, 26.3], "y": 5.9, "w": 1.7, "h": 1.6, "panes": "pair", "surround": "none"},
+        {"x": [1.2, 3.9, 7, 10.2, 13.4, 16.6, 19.9, 23, 26.3], "y": 9.1, "w": 1.7, "h": 1.6, "panes": "pair", "surround": "none"},
+        {"x": [4.2], "y": 1.4, "w": 1.1, "h": 2.2, "panes": "side", "surround": "flat", "trim": "#e6e6e8"},
+        {"x": [7.1, 13.5, 16.6], "y": 1.2, "w": 2.3, "h": 2.4, "kind": "shop", "surround": "flat"},
+        {"x": [23, 26.3], "y": 1.2, "w": 2.3, "h": 2.4, "kind": "shop", "surround": "flat", "source": "guess"}
+      ],
+      "doors": [
+        {"x": 1.5, "y": 0.3, "w": 1.6, "h": 3.1, "colour": "#3f5268"},
+        {"x": 11, "y": 0.6, "w": 1.2, "h": 2.9, "colour": "#3f5268", "light": 0.7},
+        {"x": 19.8, "y": 0.5, "w": 1.2, "h": 2.9, "colour": "#3f5268", "light": 0.7, "source": "air"}
+      ],
+      "plinth": {"to": 1.0, "colour": "#9b9c9e"},
+      "bands": [{"y": 4.2, "h": 0.25, "d": 0.08, "colour": "#4a6f9c"}],
+      "cornice": {"h": 0.5, "d": 0.35},
+      "pipes": [14.95],
+      "lamps": [{"x": 8.9, "y": 3.7}]
+    }
+  ]
+}

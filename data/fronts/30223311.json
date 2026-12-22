@@ -1,0 +1,58 @@
+{
+  "id": 30223311,
+  "address": "Rüütli 18",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Rüütli_tn,_Tartu.jpg (stephane martin, CC BY-SA 2.0, 2010-08-10)",
+    "2018": "https://www.mapillary.com/app/?pKey=275298274305181 (richlv, CC BY-SA 4.0, 2018-04-30)",
+    "2022": "https://commons.wikimedia.org/wiki/File:Gambrinuse_sissepääs_Rüütli_tänaval_2022._aasta_sügisel.jpg (Sillerkiil, CC BY-SA 4.0, 2022-09-07)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
+  },
+  "colour": "#d6a043",
+  "surface": "plaster",
+  "trim": "#d9cdb4",
+  "frame": "#6e2f25",
+  "pipe": "#8b6a50",
+  "roof": {"cover": "sheet", "colour": "#4a4644"},
+  "walls": [
+    {
+      "ringPoint": 19,
+      "length": 25.8,
+      "source": "photo",
+      "zones": [{"to": 5.0, "colour": "#dccbb0", "surface": "peeling"}],
+      "windows": [
+        {"x": [2.1], "y": 6.0, "w": 1.15, "h": 1.9, "panes": "cross", "surround": "none", "source": "guess"},
+        {"x": [4.35, 6.5], "y": 6.0, "w": 1.15, "h": 1.9, "panes": "cross", "surround": "none"},
+        {"x": [9.8, 12.9, 16.55, 20.05, 23.1], "y": 6.45, "w": 1.15, "h": 1.8, "panes": "cross", "surround": "none"},
+        {"x": [4.35], "y": 1.5, "w": 1.2, "h": 2.5, "panes": "cross", "surround": "none"},
+        {"x": [2.1], "y": 1.5, "w": 1.2, "h": 2.5, "panes": "cross", "surround": "none", "source": "guess"},
+        {"x": [9.8, 12.9, 20.05, 23.1], "y": 2.6, "w": 1.15, "h": 2.4, "panes": "cross", "surround": "none"},
+        {"x": [16.55], "y": 2.0, "w": 1.3, "h": 3.0, "kind": "blind", "surround": "none"}
+      ],
+      "doors": [
+        {"x": 6.5, "y": 0.5, "w": 1.1, "h": 3.5, "colour": "#5a2c20", "light": 0.5},
+        {"x": 9.8, "y": 0.45, "w": 1.15, "h": 1.95, "colour": "#3b2a22", "surround": "none"},
+        {"x": 12.9, "y": 0.45, "w": 1.15, "h": 1.95, "colour": "#3b2a22", "surround": "none"},
+        {"x": 23.1, "y": 0.45, "w": 1.25, "h": 1.85, "colour": "#5d4838", "source": "2022"}
+      ],
+      "plinth": {"to": 1.2, "colour": "#b7aea5"},
+      "cornice": {"h": 0.6, "d": 0.45, "colour": "#cfa35c"},
+      "pipes": [8.2, 15.1, 25.5],
+      "lamps": [{"x": 9.0, "y": 4.2}, {"x": 25.2, "y": 4.3}],
+      "signs": [{"text": "GAMBRINUS", "kind": "board", "x": 23.1, "y": 2.32, "w": 1.1, "h": 0.26, "colour": "#ddd8cc", "source": "2022"}]
+    },
+    {
+      "ringPoint": 18,
+      "length": 13.5,
+      "source": "2018",
+      "zones": [{"to": 3.6, "colour": "#cfc0a6", "surface": "peeling"}],
+      "windows": [
+        {"x": [2.7, 5.4], "y": 5.6, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "none"},
+        {"x": [8.6], "y": 5.6, "w": 1.3, "h": 2.2, "kind": "blind", "surround": "none"},
+        {"x": [2.7, 5.4], "y": 1.3, "w": 1.15, "h": 1.9, "panes": "cross", "surround": "none", "frame": "#7a4434"},
+        {"x": [8.6, 11.2], "y": 1.3, "w": 1.15, "h": 1.9, "panes": "cross", "surround": "none", "source": "guess"}
+      ],
+      "cornice": {"h": 0.4, "d": 0.3},
+      "lamps": [{"x": 0.5, "y": 4.3}]
+    }
+  ]
+}
