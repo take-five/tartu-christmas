@@ -27,6 +27,18 @@ export const ROWS = [
   { z: 5.6, raise: 0.38, xs: [-0.96, -0.48, 0, 0.48, 0.96] },
 ]
 
+/**
+ * The panels with the next stop, in the axes of the bus. The one above the windscreen is for the front seat, which has the others behind it.
+ * Rails, poles and passengers stay out of the way between a seat of the player and its panel.
+ */
+export const NEWS = [
+  { x: [0.14, 0.7], y: [2.285, 2.425], z: SIDE[0] - 0.057 },
+  { x: [-0.56, 0.56], y: [2.145, 2.425], z: -3.617 },
+  { x: [-0.56, 0.56], y: [2.145, 2.425], z: 1.153 },
+]
+/** Height of the rails for people who stand. It is below the line from the eyes to a panel. */
+const RAIL = 1.86
+
 /** Everything that is seen through the windows and by a player on board. The lamps of the bus light it. */
 export function addCabin(solid, glass) {
   solid.as({ kind: KIND.inside }, () => {
@@ -36,10 +48,8 @@ export function addCabin(solid, glass) {
     addCab(solid, glass)
   })
   for (const x of [-0.74, 0.74]) solid.as({ kind: KIND.lamp }, () => solid.poly([[x - 0.07, TOP - 0.012, -4.6], [x + 0.07, TOP - 0.012, -4.6], [x + 0.07, TOP - 0.012, 5.7], [x - 0.07, TOP - 0.012, 5.7]], [0, -1, 0], [1, 0.97, 0.9]))
-  for (const z of [-3.62, 1.15]) {
-    solid.as({ kind: KIND.inside }, () => solid.block([-0.56, 0.56], [2.12, 2.4], [z - 0.08, z], DASH))
-    display(solid, [-0.52, 0.52], [2.165, 2.355], z + 0.003, [0, 0, 1], 1, KIND.news)
-  }
+  for (const { z } of NEWS.slice(1)) solid.as({ kind: KIND.inside }, () => solid.block([-0.6, 0.6], [2.12, TOP], [z - 0.083, z - 0.003], DASH))
+  for (const { x, y, z } of NEWS) display(solid, x, y, z, [0, 0, 1], 1, KIND.news)
 }
 
 /** The far bus has only a lit room behind its glass. */
@@ -91,15 +101,19 @@ function addSeat(solid, x, z, y) {
 function addPoles(solid) {
   const pole = (x, z, y0 = FLOOR_Y, y1 = TOP) => solid.bar([[x, y0, z], [x, y1, z]], 0.017, YELLOW)
   for (const [a, b] of OPENINGS) for (const z of [a - 0.09, b + 0.09]) if (z > -5) pole(0.88, z)
-  for (const { z, raise, xs } of ROWS.filter((r, i) => i % 2 === 0 && r.xs.length === 2)) pole(Math.sign(xs[0]) * 0.27, z + 0.33, FLOOR_Y + raise + 0.6)
+  for (const { z, raise, xs } of ROWS.filter((r, i) => i % 2 === 0 && r.xs.length === 2)) {
+    const side = Math.sign(xs[0])
+    pole(side * 0.27, z + 0.33, FLOOR_Y + raise + 0.6, RAIL)
+    solid.bar([[side * 0.27, RAIL, z + 0.33], [side * 0.5, RAIL, z + 0.33]], 0.016, YELLOW)
+  }
   pole(-0.55, -0.6)
   pole(-0.55, 0.95)
   for (const x of [-0.5, 0.5]) {
-    solid.bar([[x, 2.02, -3.4], [x, 2.02, 5]], 0.016, YELLOW)
-    for (const z of [-3.4, -1.2, 1, 3.2, 5]) solid.bar([[x, 2.02, z], [x, TOP, z]], 0.012, YELLOW, 5)
-    for (let z = -2.8; z < 4.8; z += 0.55) {
-      solid.block([x - 0.014, x + 0.014], [1.86, 2.03], [z - 0.02, z + 0.02], DASH, '+y')
-      solid.block([x - 0.06, x + 0.06], [1.83, 1.86], [z - 0.014, z + 0.014], YELLOW)
+    solid.bar([[x, RAIL, -1.9], [x, RAIL, 5]], 0.016, YELLOW)
+    for (const z of [-1.9, -0.4, 1, 3.2, 5]) solid.bar([[x, RAIL, z], [x, TOP, z]], 0.012, YELLOW, 5)
+    for (let z = -1.6; z < 4.8; z += 0.55) {
+      solid.block([x - 0.014, x + 0.014], [RAIL - 0.16, RAIL + 0.01], [z - 0.02, z + 0.02], DASH, '+y')
+      solid.block([x - 0.06, x + 0.06], [RAIL - 0.19, RAIL - 0.16], [z - 0.014, z + 0.014], YELLOW)
     }
   }
   // Rail at the place for prams, with a folded seat.

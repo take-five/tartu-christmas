@@ -99,16 +99,19 @@ test('nobody waits where a bus drives', () => {
 })
 
 test('people wait at stops, away from each other', () => {
-  const { bus, passengers, step } = ride(patterns[0])
-  let most = 0
-  for (let i = 0; i < 20 * 120; i++) {
-    step()
-    const waiting = [...passengers.platforms.values()].flatMap((p) => p.waiting)
-    most = Math.max(most, waiting.length)
-    waiting.forEach((p, k) => assert.ok(waiting.slice(k + 1).every((q) => Math.hypot(p.x - q.x, p.z - q.z) > 0.5)))
-  }
-  assert.ok(most > 3, `${most}`)
-  assert.ok(passengers.cabins.get(bus).people.size > 0)
+  const most = patterns.map((pattern) => {
+    const { bus, passengers, step } = ride(pattern)
+    let count = 0
+    for (let i = 0; i < 20 * 120; i++) {
+      step()
+      const waiting = [...passengers.platforms.values()].flatMap((p) => p.waiting)
+      count = Math.max(count, waiting.length)
+      waiting.forEach((p, k) => assert.ok(waiting.slice(k + 1).every((q) => Math.hypot(p.x - q.x, p.z - q.z) > 0.5)))
+    }
+    assert.ok(passengers.cabins.get(bus).people.size > 0)
+    return count
+  })
+  assert.ok(most.every((n) => n > 0) && Math.max(...most) > 3, `${most}`)
 })
 
 test('people who got off walk on along the paths', () => {

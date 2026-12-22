@@ -64,7 +64,7 @@ export function createSheet(rows) {
 /** The display inside the bus of the player. */
 export class News {
   constructor() {
-    this.canvas = Object.assign(document.createElement('canvas'), { width: 512, height: 96 })
+    this.canvas = Object.assign(document.createElement('canvas'), { width: 512, height: 128 })
     this.context = this.canvas.getContext('2d')
     this.texture = new THREE.CanvasTexture(this.canvas)
     this.write('', '')
@@ -77,8 +77,8 @@ export class News {
     context.fillStyle = '#000'
     context.fillRect(0, 0, width, height)
     context.fillStyle = '#fff'
-    if (small) fit(context, small, 14, 22, width - 28, 30)
-    if (large) fit(context, large, 14, 64, width - 28, 54)
+    if (small) fit(context, small, width / 2, 25, width - 28, 34, 'center')
+    if (large) fit(context, large, width / 2, 82, width - 28, 76, 'center')
     this.texture.needsUpdate = true
   }
 }

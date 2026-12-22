@@ -1,4 +1,4 @@
-import { ROWS } from '../bus/model/cabin.js'
+import { NEWS, ROWS } from '../bus/model/cabin.js'
 import { SEATS } from '../bus/seats.js'
 import { BUS, DOORS } from '../bus/size.js'
 
@@ -7,20 +7,32 @@ const HALF = BUS.width / 2
 const CUSHION = 0.455
 /** The feet of somebody who gets up stand this far before the middle of the seat, and the hips of somebody who sits are this far before it. */
 const [LEGS, HIPS] = [0.42, 0.02]
+/** Middle of the head above the cushion. */
+const HEAD = 0.82
 /** The place where people wait beside a door, and the edge of the floor inside. */
 export const BESIDE = HALF + 0.75
 export const EDGE = 1
 
 const isOfPlayer = (x, z) => SEATS.some((s) => Math.hypot(s.x - x, s.z - z) < 0.35)
 
+/** Somebody in this seat has the head between the eyes of the player and the panel with the next stop. */
+const coversNews = ({ x, cushion, hips }) => SEATS.some((eye) => {
+  const panel = NEWS.filter(({ z }) => z < eye.z - 1).sort((a, b) => b.z - a.z)[0]
+  const share = (eye.z - hips) / (eye.z - panel.z)
+  if (share <= 0 || share >= 1) return false
+  const outside = (at, from, [a, b]) => Math.max(from + (a - from) * share - at, at - from - (b - from) * share, 0)
+  return Math.hypot(outside(x, eye.x, panel.x), outside(cushion + HEAD, eye.y, panel.y)) < 0.2
+})
+
 /**
- * The seats for passengers, in the axes of the bus: { x, z, floor, cushion, front, hips, inner }. The seats of the player stay free.
+ * The seats for passengers, in the axes of the bus: { x, z, floor, cushion, front, hips, inner }. The seats of the player stay free,
+ * and so do those that would hide the panel with the next stop.
  * `inner` is the seat between this one and the aisle.
  */
 export const PLACES = ROWS.flatMap(({ z, raise, xs }) => xs.filter((x) => !isOfPlayer(x, z)).map((x) => {
   const floor = BUS.floor + raise
   return { x, z, floor, cushion: floor + CUSHION, front: z - LEGS, hips: z - HIPS }
-}))
+}).filter((place) => !coversNews(place)))
 for (const seat of PLACES) seat.inner = PLACES.find((s) => s.z === seat.z && Math.sign(s.x) === Math.sign(seat.x) && Math.abs(s.x) < Math.abs(seat.x))
 
 /** Points from a seat to the ground beside a door. */

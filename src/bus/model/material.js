@@ -112,7 +112,7 @@ const SURFACE = /* glsl */ `
   } else if ( kind == 6 ) {
     glow = diffuseColor.rgb * 1.7 * vMood.y;
   } else if ( kind == 7 ) {
-    glow = leds( vShow, vec2( 170.0, 32.0 ), vMood.z > 0.5 ) * 0.95;
+    glow = leds( vShow, vec2( 172.0, 43.0 ), vMood.z > 0.5 ) * 0.95;
     diffuseColor.rgb = vec3( 0.006 );
   } else if ( kind == 8 ) {
     glow = vec3( 1.0, 0.4, 0.04 ) * 2.2 * vMood.w;

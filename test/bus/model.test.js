@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import * as THREE from 'three'
 import { buildModel } from '../../src/bus/BusRenderer.js'
 import { KIND, MOVE } from '../../src/bus/model/Shape.js'
 import { STRIPS, stripUv } from '../../src/bus/model/prints.js'
@@ -7,6 +8,7 @@ import { SHEET, rowsOf, twoLines } from '../../src/bus/model/sheet.js'
 import { axesOf, within } from '../../src/bus/pose.js'
 import { BUS, DOORS, FRONT, REAR } from '../../src/bus/size.js'
 import { SEATS } from '../../src/bus/seats.js'
+import { PLACES } from '../../src/passengers/plan.js'
 import { rides } from './rides.js'
 
 const [near, far] = [await buildModel(true), await buildModel(false)]
@@ -59,4 +61,32 @@ test('the seats of the player are inside the bus, and the axes of the bus are at
   for (const [a, b] of [['right', 'up'], ['up', 'forward'], ['right', 'forward']]) assert.ok(Math.abs(dot(axes[a], axes[b])) < 1e-9)
   assert.deepEqual(within(axes, { x: 0, y: 0, z: 0 }), [10, 5, 20])
   assert.ok(within(axes, { x: 0, y: 0, z: -3 })[1] > 5, 'the front is higher on a way up')
+})
+
+/** The panels with the next stop: { x: [from, to], y: [from, to], z }. */
+function newsPanels() {
+  const points = corners(near[0], (kind) => kind === KIND.news)
+  return [...new Set(points.map(([, , z]) => z))].map((z) => {
+    const at = (k) => points.filter((p) => p[2] === z).map((p) => p[k])
+    return { x: [Math.min(...at(0)), Math.max(...at(0))], y: [Math.min(...at(1)), Math.max(...at(1))], z }
+  })
+}
+
+test('from every seat of the player nothing covers the panel with the next stop', () => {
+  const cabin = new THREE.Mesh(near[0], new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+  // The heads of passengers who sit, with their hats.
+  const heads = PLACES.map((p) => new THREE.Sphere(new THREE.Vector3(p.x, p.cushion + 0.82, p.hips), 0.17))
+  for (const seat of SEATS) {
+    const eye = new THREE.Vector3(seat.x, seat.y, seat.z)
+    const panel = newsPanels().filter(({ z }) => z < seat.z - 1).sort((a, b) => b.z - a.z)[0]
+    assert.ok(panel, `${seat.name} has a panel ahead`)
+    const covered = []
+    for (let i = 0; i <= 20; i++) for (const k of [0.1, 0.35, 0.65, 0.9]) {
+      const [x, y] = [panel.x[0] + (panel.x[1] - panel.x[0]) * (0.02 + 0.048 * i), panel.y[0] + (panel.y[1] - panel.y[0]) * k]
+      const way = new THREE.Vector3(x, y, panel.z).sub(eye)
+      const ray = new THREE.Raycaster(eye, way.clone().normalize(), 0.05, way.length() - 0.01)
+      if (ray.intersectObject(cabin).length || heads.some((head) => ray.ray.intersectsSphere(head))) covered.push(`${x.toFixed(2)}, ${y.toFixed(2)}`)
+    }
+    assert.deepEqual(covered, [], seat.name)
+  }
 })
