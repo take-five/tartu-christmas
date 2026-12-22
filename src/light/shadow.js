@@ -5,6 +5,17 @@ export const REDRAW_DISTANCE = 24
 
 const DIRECTION = new THREE.Vector3(45, -95, -60)
 
+/**
+ * The map that three.js would make itself for PCFShadowMap, but with one byte of colour for each texel instead of four.
+ * Nothing reads the colour, and four bytes take 67 MB.
+ */
+function depthOnly({ x, y }) {
+  const map = new THREE.WebGLRenderTarget(x, y, { format: THREE.RedFormat })
+  const depth = new THREE.DepthTexture(x, y, THREE.UnsignedIntType)
+  map.depthTexture = Object.assign(depth, { compareFunction: THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
+  return map
+}
+
 /** Soft light from the cloudy sky, with a shadow map that moves with the player. */
 export class PlayerShadow {
   light = new THREE.DirectionalLight('#9db4ea', 0.24)
@@ -15,6 +26,8 @@ export class PlayerShadow {
     this.light.castShadow = true
     shadow.mapSize.set(4096, 4096)
     Object.assign(shadow.camera, { left: -115, right: 115, top: 70, bottom: -70, near: 10, far: 200 })
+    shadow.camera.updateProjectionMatrix()
+    shadow.map = depthOnly(shadow.mapSize)
     shadow.radius = 9
     shadow.normalBias = 0.12
     shadow.autoUpdate = false

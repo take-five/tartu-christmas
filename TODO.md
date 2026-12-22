@@ -30,6 +30,7 @@
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Known defects
+- The music at the market sounds unnatural, because the page calculates it and it has no visible source. The user wants to keep it for now. An idea for later: free recordings from small speakers on the stalls
 - The voices of the murmur read sentences aloud, because free recordings of Estonian talk were not found
 - The bus engine is a recording of a small diesel lorry at a lower pitch, and the doors are calculated
 - The times and the pitch of the bell of Jaani kirik are guesses. The recording is from a church in France

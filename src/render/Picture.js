@@ -38,6 +38,9 @@ export class Picture {
   constructor(renderer, scene, camera, points) {
     Object.assign(this, { renderer, camera, points })
     this.composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
+    // The city is drawn into the second target, because the first pass does not swap them. The first one only
+    // receives finished pictures. Smooth edges and depth would take over 100 MB there without any use.
+    Object.assign(this.composer.renderTarget1, { samples: 0, depthBuffer: false })
     this.composer.addPass(new RenderPass(scene, camera))
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.62, 1.0))
     this.composer.addPass(new OutputPass())
