@@ -32,14 +32,14 @@ const PLACES = {
   ],
   Churches: [
     { name: 'Jaani kirik', from: [-188.5, 2, -284.8], to: [-155, 12, -284.8] },
-    { name: 'Maarja kirik', from: [-389, 30.5, 376], to: [-347, 47.4, 408] },
+    { name: 'Maarja kirik', from: [-389, 29, 376], to: [-347, 45.5, 408] },
     { name: 'Pauluse kirik', from: [-357.6, 21.9, 975.4], to: [-388, 35, 938] },
     { name: 'Peetri kirik', from: [322, 12, -1078], to: [346.6, 28, -1123] },
     { name: 'Püha Georgi kirik', from: [258, -1.7, -757.5], to: [277, 4.5, -774] },
   ],
   'Museums and culture': [
     { name: 'Vanemuine theatre', from: [168, 6, 371.5], to: [117, 13, 412] },
-    { name: 'Vanemuise kontserdimaja', from: [92, 19.5, 347], to: [76, 20, 385] },
+    { name: 'Vanemuise kontserdimaja', from: [92, 10.7, 347], to: [76, 22, 390] },
     { name: 'AHHAA', from: [762.3, -2.4, 396.1], to: [735, 2, 396.1] },
     { name: 'Eesti Rahva Muuseum', from: [1165, 17.6, -1691.5], to: [1276, 23.5, -1692] },
     { name: 'Raadi manor', from: [1150, 23, -2128], to: [1190, 25.5, -2158] },

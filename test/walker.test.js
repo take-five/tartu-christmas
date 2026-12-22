@@ -179,3 +179,9 @@ test('the walker tells when the edge of the area stops it', () => {
   go(w, 200, -560, 5)
   assert.equal(w.atEdge, false)
 })
+
+test('each shortcut in the centre puts the player on the ground, except the two views from the air', async () => {
+  const { VIEWS } = await import('../src/views.js')
+  const flying = VIEWS.filter(({ from: [x, y, z] }) => inside(city.centreArea, x, z) && y > city.terrain.walk(x, z, y - 1.68) + 1.68 + 0.5)
+  assert.deepEqual(flying.map((v) => v.name), ['Above the roofs', 'Over the city'])
+})
