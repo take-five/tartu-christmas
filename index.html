@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tartu Christmas walk</title>
+<meta name="claude:search" content="A 3D winter evening on Raekoja plats, the town hall square in Tartu, Estonia. The visitor walks between a lit Christmas tree, market stalls, an ice rink and the town hall in light snow. First-person browser game preview.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Alegreya:wght@500&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #10172a; color: #f3ece0; font: 17px/1.4 'Alegreya Sans', system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; display: block; opacity: 0; transition: opacity 1.4s; touch-action: none; cursor: grab; }
+  .ready canvas { opacity: 1; }
+  header { position: fixed; left: 24px; top: 18px; pointer-events: none; text-shadow: 0 1px 12px #0009; }
+  h1 { margin: 0; font: 500 30px/1.1 Alegreya, Georgia, serif; }
+  header p { margin: 4px 0 0; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; font-size: 20px; pointer-events: none; transition: opacity .6s; }
+  .ready #status { opacity: 0; }
+  footer { position: fixed; left: 24px; right: 24px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; opacity: 0; transition: opacity 1s; pointer-events: none; }
+  .ready footer { opacity: 1; }
+  #views { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+  button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #10172ab8; color: inherit; font: inherit; cursor: pointer; }
+  button:hover { background: #26345ad9; }
+  button[aria-pressed=true] { background: #f3ece0; color: #18203a; }
+  button:focus-visible { outline: 2px solid #ffc27a; outline-offset: 2px; }
+  small { font-size: 13px; text-shadow: 0 1px 6px #000; }
+  small a { color: inherit; pointer-events: auto; }
+  @media (max-width: 600px) { header { left: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Raekoja plats, Tartu</h1>
+  <p id="hint">Walk with W A S D, hold Shift to run, click or drag to look</p>
+</header>
+<div id="status" role="status">Loading</div>
+<footer>
+  <nav id="views" aria-label="Views"></nav>
+  <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Textures: Poly Haven, CC0.</small>
+</footer>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

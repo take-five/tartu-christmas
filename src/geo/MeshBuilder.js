@@ -1,0 +1,103 @@
+import * as THREE from 'three'
+
+const v = new THREE.Vector3()
+
+/** Collects many small parts that share one material into a single draw call. */
+export class MeshBuilder {
+  position = []
+  normal = []
+  uv = []
+  color = []
+  win = []
+  index = []
+
+  constructor({ windows = false } = {}) {
+    this.windows = windows
+  }
+
+  /** Flat polygon. It is wound to face `n`. UVs are metres unless given. */
+  poly(points, n, colour, uvs, win) {
+    const base = this.position.length / 3
+    const [a, b, c] = points
+    const cross = [
+      (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]),
+      (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]),
+      (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]),
+    ]
+    const flip = cross[0] * n[0] + cross[1] * n[1] + cross[2] * n[2] < 0
+    points.forEach((p, i) => {
+      this.position.push(...p)
+      this.normal.push(...n)
+      this.color.push(...colour)
+      if (uvs) this.uv.push(...uvs[i])
+      else if (Math.abs(n[1]) > 0.7) this.uv.push(p[0], p[2])
+      else {
+        const h = Math.hypot(n[0], n[2])
+        this.uv.push((p[0] * n[2] - p[2] * n[0]) / h, p[1] / Math.max(0.3, h))
+      }
+      if (this.windows) this.win.push(...(win ?? [1, 1, 0, 0]))
+    })
+    for (let i = 1; i < points.length - 1; i++) {
+      if (flip) this.index.push(base, base + i + 1, base + i)
+      else this.index.push(base, base + i, base + i + 1)
+    }
+  }
+
+  /** Box in the local frame of a wall: s along it, y up, d outwards. */
+  box(wall, s0, s1, y0, y1, d0, d1, colour, { back = false, topColour = colour } = {}) {
+    const p = (s, y, d) => wall.at(s, y, d)
+    const { r, n } = wall
+    this.poly([p(s0, y0, d1), p(s1, y0, d1), p(s1, y1, d1), p(s0, y1, d1)], [n[0], 0, n[1]], colour)
+    this.poly([p(s0, y0, d0), p(s0, y0, d1), p(s0, y1, d1), p(s0, y1, d0)], [-r[0], 0, -r[1]], colour)
+    this.poly([p(s1, y0, d0), p(s1, y0, d1), p(s1, y1, d1), p(s1, y1, d0)], [r[0], 0, r[1]], colour)
+    this.poly([p(s0, y1, d0), p(s1, y1, d0), p(s1, y1, d1), p(s0, y1, d1)], [0, 1, 0], topColour)
+    this.poly([p(s0, y0, d0), p(s1, y0, d0), p(s1, y0, d1), p(s0, y0, d1)], [0, -1, 0], colour)
+    if (back) this.poly([p(s0, y0, d0), p(s1, y0, d0), p(s1, y1, d0), p(s0, y1, d0)], [-n[0], 0, -n[1]], colour)
+  }
+
+  /** Any three.js geometry, moved by `matrix`. */
+  add(geometry, matrix, colour) {
+    const base = this.position.length / 3
+    const { position, normal, uv } = geometry.attributes
+    const normalMatrix = new THREE.Matrix3().getNormalMatrix(matrix)
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i).applyMatrix4(matrix)
+      this.position.push(v.x, v.y, v.z)
+      v.fromBufferAttribute(normal, i).applyMatrix3(normalMatrix).normalize()
+      this.normal.push(v.x, v.y, v.z)
+      this.uv.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0)
+      this.color.push(...colour)
+      if (this.windows) this.win.push(1, 1, 0, 0)
+    }
+    if (geometry.index) for (const i of geometry.index.array) this.index.push(base + i)
+    else for (let i = 0; i < position.count; i++) this.index.push(base + i)
+  }
+
+  geometry() {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3))
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3))
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2))
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.color, 3))
+    if (this.windows) g.setAttribute('win', new THREE.Float32BufferAttribute(this.win, 4))
+    g.setIndex(this.index)
+    return g
+  }
+
+  mesh(material, { cast = true, receive = true } = {}) {
+    const mesh = new THREE.Mesh(this.geometry(), material)
+    mesh.castShadow = cast
+    mesh.receiveShadow = receive
+    return mesh
+  }
+}
+
+/** Local frame of a wall that starts at `a` and runs along unit vector `r`. */
+export const wallFrame = (a, r, n, y = 0) => ({ r, n, at: (s, h, d = 0) => [a[0] + r[0] * s + n[0] * d, y + h, a[1] + r[1] * s + n[1] * d] })
+
+const cache = new Map()
+/** sRGB hex to a linear [r, g, b]. */
+export function rgb(hex) {
+  if (!cache.has(hex)) cache.set(hex, new THREE.Color(hex).toArray())
+  return cache.get(hex)
+}

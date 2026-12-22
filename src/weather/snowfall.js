@@ -1,0 +1,95 @@
+import * as THREE from 'three'
+import { FIELD_PARS } from '../light/LightField.js'
+
+const BOX = new THREE.Vector3(44, 22, 44)
+
+/** Light snow in a box that wraps around the camera. Flakes take their light from the light field. */
+export function createSnowfall(field, count = 9000) {
+  const seeds = new Float32Array(count * 3).map(() => Math.random())
+  const extra = new Float32Array(count * 2).map(() => Math.random())
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(seeds, 3))
+  geometry.setAttribute('extra', new THREE.BufferAttribute(extra, 2))
+  const uniforms = { ...field.uniforms, time: { value: 0 }, viewHeight: { value: 1000 }, box: { value: BOX } }
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      precision highp sampler3D;
+      attribute vec2 extra;
+      uniform float time, viewHeight;
+      uniform vec3 box;
+      ${FIELD_PARS}
+      varying vec4 vColor;
+      void main() {
+        float fall = mix( 0.55, 1.05, extra.x );
+        vec3 p = position * box;
+        p += vec3( time * 0.28, - time * fall, time * 0.12 );
+        p.x += sin( time * ( 0.5 + extra.y ) + extra.x * 40.0 ) * 0.4;
+        p.z += cos( time * ( 0.4 + extra.x ) + extra.y * 40.0 ) * 0.4;
+        p = mod( p - cameraPosition, box ) - box * 0.5 + cameraPosition;
+        vec4 mv = viewMatrix * vec4( p, 1.0 );
+        gl_Position = projectionMatrix * mv;
+        float size = mix( 0.016, 0.036, extra.y * extra.y );
+        float px = size * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.2, - mv.z );
+        gl_PointSize = clamp( px, 1.9, 26.0 );
+        vec3 light = textureLod( lfColor, ( p - lfMin ) / lfSize, 0.0 ).rgb;
+        float near = smoothstep( 0.35, 1.6, - mv.z );
+        float far = 1.0 - smoothstep( 15.0, 22.0, - mv.z );
+        vColor = vec4( vec3( 0.26, 0.3, 0.4 ) + light * 0.4, near * far * clamp( px / 1.5, 0.45, 0.9 ) * step( 0.0, p.y ) );
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec4 vColor;
+      void main() {
+        float d = length( gl_PointCoord - 0.5 ) * 2.0;
+        gl_FragColor = vec4( vColor.rgb, vColor.a * smoothstep( 1.0, 0.25, d ) );
+      }`,
+  })
+  const points = new THREE.Points(geometry, material)
+  points.frustumCulled = false
+  points.renderOrder = 5
+  return points
+}
+
+/** Steam above the pots of mulled wine. */
+export function createSteam(field, sources) {
+  const each = 14
+  const position = []
+  const seed = []
+  for (const s of sources) for (let k = 0; k < each; k++) {
+    position.push(...s)
+    seed.push(k / each)
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
+  geometry.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1))
+  const material = new THREE.ShaderMaterial({
+    uniforms: { ...field.uniforms, time: { value: 0 }, viewHeight: { value: 1000 } },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      precision highp sampler3D;
+      attribute float seed;
+      uniform float time, viewHeight;
+      ${FIELD_PARS}
+      varying vec4 vColor;
+      void main() {
+        float life = fract( time * 0.22 + seed );
+        vec3 p = position + vec3( 0.13 * sin( life * 5.0 + seed * 20.0 ) + life * 0.15, life * 1.1, 0.1 * cos( life * 4.0 + seed * 30.0 ) );
+        vec4 mv = viewMatrix * vec4( p, 1.0 );
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = min( 220.0, ( 0.14 + life * 0.42 ) * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.3, - mv.z ) );
+        vColor = vec4( texture( lfColor, ( p - lfMin ) / lfSize ).rgb * 0.16 + 0.03, 0.16 * smoothstep( 0.0, 0.15, life ) * ( 1.0 - life ) );
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec4 vColor;
+      void main() {
+        float d = length( gl_PointCoord - 0.5 ) * 2.0;
+        gl_FragColor = vec4( vColor.rgb, vColor.a * pow( clamp( 1.0 - d, 0.0, 1.0 ), 1.5 ) );
+      }`,
+  })
+  const points = new THREE.Points(geometry, material)
+  points.frustumCulled = false
+  return points
+}
