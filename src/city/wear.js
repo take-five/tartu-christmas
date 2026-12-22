@@ -32,11 +32,13 @@ function beside(line, distance) {
 const MAIN = { street: 200, track: 55 }
 const SMALL = { street: 158, track: 60 }
 const YARD = { street: 92, track: 50 }
+/** Ramps are salted, because no car could climb them on snow. */
+const RAMP = { street: 235, track: 20 }
 /** Cobbled streets with cars are cleared too, but the joints keep their snow. */
 const COBBLED = 128
 /** The shopping streets are swept each day. */
 const swept = (road) => surfaceOf(road) === SLAB && road.kind !== 'footway' && road.kind !== 'service'
-const useOf = (road) => (isMain(road) ? MAIN : road.kind === 'service' ? YARD : SMALL)
+const useOf = (road) => (road.ramp ? RAMP : isMain(road) ? MAIN : road.kind === 'service' ? YARD : SMALL)
 
 /** Drawing tools for one canvas that shows a tile from above. */
 function brush(c, px, tx, tz, near) {

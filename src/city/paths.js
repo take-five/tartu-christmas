@@ -66,7 +66,7 @@ function sidesOfArch(city, road) {
 export function cityPaths(city, colliders = cityColliders(city)) {
   const clear = clearInCity(city, colliders)
   const free = (x, z, y) => !onSquare(x, z) && inside(city.area, x, z) && clear(x, z, y)
-  const roads = city.roads.filter((r) => WALKED.has(r.kind) && !r.area && !r.tunnel)
+  const roads = city.roads.filter((r) => WALKED.has(r.kind) && !r.area && !r.tunnel && !r.ramp)
   const pieces = splitAtJunctions(roads.flatMap((r) => sidesOfArch(city, r))).flatMap((road) => {
     const found = walkable({ ...road, width: road.width ?? (roadWidth(road) || STEPS_WIDTH) }, { free, walk: city.terrain.walk })
     return found.map((piece) => ({ ...piece, crowd: busyness(city, road, piece.line[piece.line.length >> 1]) }))

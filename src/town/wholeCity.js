@@ -20,7 +20,7 @@ export function joinTerrain(centre, town) {
     const t = town.bed(x, z)
     return s === 0 ? t : t + (own(x, z) - t) * s
   }
-  const [bed, land] = [blend(centre.bed), blend(centre.land)]
+  const [bed, surface, land] = [blend(centre.bed), blend(centre.surface), blend(centre.land)]
   const ground = (x, z) => Math.max(centre.level, bed(x, z))
 
   function walk(x, z, fromY) {
@@ -42,7 +42,7 @@ export function joinTerrain(centre, town) {
     return chunk ? chunk.inRiver(x, z) && !chunk.decksAt(x, z).length : bed(x, z) < centre.level
   }
 
-  return { ...centre, ground, bed, land, walk, water }
+  return { ...centre, ground, bed, surface, land, walk, water }
 }
 
 const joinLookup = (centre, town, name) => {

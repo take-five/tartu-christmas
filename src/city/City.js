@@ -3,6 +3,7 @@ import { area } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
 import { quayLamps, quayPieces } from '../river/pieces.js'
 import { withRiverEdge } from '../river/riverEdge.js'
+import { withCarParks } from '../parking/withCarParks.js'
 import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { placeLamps } from './lamps.js'
 import { aimBenches } from './benches.js'
@@ -27,7 +28,8 @@ function withHeight(building) {
 
 /** The map of the centre with quick access by place. It is used by the page and by the worker. */
 export class City {
-  constructor(data, heights, withEdge = withRiverEdge) {
+  constructor(source, heights, withEdge = withRiverEdge) {
+    const data = withCarParks(source)
     // The decks of the landmarks start from the bare ground, and the terrain then needs those decks.
     const map = withEdge(withLandmarks(data, createTerrain(heights, data).ground))
     Object.assign(this, map)
@@ -64,6 +66,7 @@ export class City {
       courts: this.split(this.courts, (c) => middle(c.ring)),
       quayPieces: this.split(this.quayPieces, at),
       boats: this.split(this.boats, at),
+      carParks: this.split(this.carParks, at),
       barriers: this.split(this.barriers, (b) => middle(b.line)),
     }
   }

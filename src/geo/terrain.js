@@ -1,3 +1,4 @@
+import { Cuttings } from '../parking/Cuttings.js'
 import { Banks, NEAR } from '../river/Banks.js'
 import { inside } from './polygon.js'
 
@@ -46,7 +47,7 @@ function between(heights, t) {
   return heights[k] + (heights[k + 1] - heights[k]) * (t * (heights.length - 1) - k)
 }
 
-function surface(ring, line, heights) {
+function deckSurface(ring, line, heights) {
   const [covers, along] = [within(ring), share(line)]
   return { covers, height: (x, z) => between(heights, along(x, z)) }
 }
@@ -92,9 +93,11 @@ export function createTerrain(heights, city) {
   const banks = new Banks(city.quays ?? [])
   const behind = banks.level(grid, { x0, z0, step, nx, nz }, river.level)
   for (const deck of city.decks) if (deck.landmark) raiseBanks(grid, banks, { x0, z0, step, nx, nz }, deck)
+  const cuttings = new Cuttings(city.carParks ?? [])
+  cuttings.level(grid, { x0, z0, step, nx, nz })
   const inRiver = within(river.ring)
-  const decks = city.decks.map((d) => surface(d.landmark ? withEnds(d) : d.ring, [d.from, d.to], d.heights))
-  const raised = [...decks, ...city.stairs.map((s) => surface(s.ring, s.line, [s.bottom, s.top]))]
+  const decks = city.decks.map((d) => deckSurface(d.landmark ? withEnds(d) : d.ring, [d.from, d.to], d.heights))
+  const raised = [...decks, ...city.stairs.map((s) => deckSurface(s.ring, s.line, [s.bottom, s.top])), ...cuttings.ramps.map((r) => ({ covers: r.isBelowGround, height: surface }))]
 
   function bilinear(x, z, at) {
     const column = Math.max(0, Math.min(nx - 1, (x - x0) / step))
@@ -108,13 +111,16 @@ export function createTerrain(heights, city) {
   /** The land as if it went on behind the wall of a quay. Only for places close to a quay. */
   const land = (x, z) => bilinear(x, z, (i) => behind.get(i) ?? grid[i])
 
-  /** Like `ground`, but goes below the water level in the river. A mesh of `bed` cuts a flat water surface along the shoreline. */
-  function bed(x, z) {
+  /** Like `bed`, but without the ramps and tunnels of the car parks. */
+  function surface(x, z) {
     const natural = bilinear(x, z, (i) => grid[i])
     const edge = banks.at(x, z)
     if (!edge || Math.abs(edge.d) > NEAR) return natural
     return edge.d < 0 ? Math.min(natural, river.level - 0.3) : land(x, z)
   }
+
+  /** Like `ground`, but goes below the water level in the river. A mesh of `bed` cuts a flat water surface along the shoreline. */
+  const bed = (x, z) => cuttings.floor(x, z) ?? surface(x, z)
 
   /** Terrain height without bridges and stairs. The river is flat. */
   const ground = (x, z) => Math.max(river.level, bed(x, z))
@@ -133,5 +139,5 @@ export function createTerrain(heights, city) {
 
   const water = (x, z) => inRiver(x, z) && !decks.some((d) => d.covers(x, z)) && !(banks.at(x, z)?.built && banks.at(x, z).d >= 0)
 
-  return { ground, bed, land, banks, walk, water, level: river.level, bounds: { x0, z0, x1: x0 + (nx - 1) * step, z1: z0 + (nz - 1) * step, step } }
+  return { ground, bed, surface, land, banks, cuttings, walk, water, level: river.level, bounds: { x0, z0, x1: x0 + (nx - 1) * step, z1: z0 + (nz - 1) * step, step } }
 }

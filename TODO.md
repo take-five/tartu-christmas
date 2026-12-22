@@ -1,12 +1,12 @@
 # TODO
 
 ## In progress
-- Entrances to the underground car parks of Kvartal and Kaubamaja: now the road leads into a pit. Build a ramp with side walls, a lit opening and a door or barrier
 - City buses on the official routes and timetables, with rides between real stops
 - More people models. With the current 16, repeated people are visible right away
 
 ## Done
 - A "Go to" menu with the places in groups, opened with G
+- Entrances to the underground car parks of Kvartal and Kaubamaja: ramps with walls, a lit opening and a closed door
 - Real fronts and lit names of Kaubamaja, Kvartal, Tasku, Hotel Tartu, Hotel Dorpat, Plasku, Vanemuine and Püssirohukelder
 - Mostly clean roads, with snow at the edges
 - Signs with street names on houses in the centre
@@ -29,6 +29,8 @@
   - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Lydia, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 
 ## Known defects
+- The opening of the Kaubamaja car park and its signs are guesses. Photos show only the orange wall, an orange board and the inside
+- Passages through houses, which the map marks as tunnels, end at a closed wall. An example is the one at Raekoja plats
 - The backs of Kvartal, Hotel Tartu, Tasku and the concert hall side of Vanemuine are guesses, because no photo shows them
 - Kvartal has its look of about 2020. New floors were added later
 - The outside stairs beside Plasku cannot be climbed

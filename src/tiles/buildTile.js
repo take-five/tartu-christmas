@@ -11,6 +11,7 @@ import { inside } from '../geo/polygon.js'
 import { Bulbs } from '../light/Bulbs.js'
 import { LightList } from '../light/LightList.js'
 import { addBoat } from '../river/boats.js'
+import { addCarPark } from '../parking/addCarPark.js'
 import { addQuay } from '../river/quayWall.js'
 import { addTown } from '../town/addTown.js'
 import { TILE } from './grid.js'
@@ -95,6 +96,7 @@ export function buildTile(tx, tz, near, city) {
   for (const stairs of of('stairs')) addStairs(ctx, stairs, near)
   for (const barrier of of('barriers')) addBarrier(ctx, barrier, city, near)
   for (const piece of of('quayPieces')) addQuay(ctx, piece, city.terrain, near)
+  for (const entrance of of('carParks')) addCarPark(ctx, entrance, near)
   for (const boat of of('boats')) addBoat(ctx, boat, near)
   for (const statue of of('statues')) addStatue(ctx, statue, ground, near)
   for (const court of of('courts')) addCourt(ctx, court, ground, near)

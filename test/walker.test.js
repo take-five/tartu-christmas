@@ -1,46 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import * as THREE from 'three'
 import { inside } from '../src/geo/polygon.js'
-import { buildTile } from '../src/tiles/buildTile.js'
-import { keyOf, tileOf } from '../src/tiles/grid.js'
 import { loadCity } from './centre.js'
+import { go, walkerIn } from './support/walk.js'
 
-globalThis.addEventListener ??= () => {}
-globalThis.document ??= {}
-const { Walker } = await import('../src/player/Walker.js')
 const city = loadCity()
 const { ground, level, bed } = city.terrain
-
-const loaded = new Map()
-const collidersAt = (tx, tz) => {
-  const key = keyOf(tx, tz)
-  if (!loaded.has(key)) loaded.set(key, buildTile(tx, tz, false, city).colliders)
-  return loaded.get(key)
-}
-const world = {
-  city,
-  isOpen: () => true,
-  collidersAround: (x, z) => {
-    const [tx, tz] = tileOf(x, z)
-    return [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((k) => collidersAt(tx + i, tz + k)))
-  },
-}
-const walker = (x, z, extra = {}) => {
-  const w = new Walker(new THREE.PerspectiveCamera(), { addEventListener() {} }, { ...world, ...extra })
-  w.show({ from: [x, city.terrain.walk(x, z, 50) + 1.68, z], to: [x + 1, 0, z] })
-  return w
-}
-/** Walks towards a point until it is reached or the time is over. */
-function go(w, x, z, seconds = 60) {
-  w.held.add('KeyW')
-  for (let t = 0; t < seconds * 60; t++) {
-    if (Math.hypot(x - w.x, z - w.z) < 0.5) return true
-    w.yaw = Math.atan2(w.x - x, w.z - z)
-    w.update(1 / 60)
-  }
-  return false
-}
+const walker = walkerIn(city)
 
 test('water stops the player, and the Kaarsild leads over it', () => {
   const swimmer = walker(152, -75)
