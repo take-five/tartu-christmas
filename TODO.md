@@ -2,9 +2,9 @@
 
 ## In progress
 - Real facades and signs of the malls, hotels, Vanemuine and Püssirohukelder
-- Signs with street names on houses
 
 ## Done
+- Signs with street names on houses in the centre
 - The whole city with less detail than the centre
 
 ## Next
@@ -12,7 +12,6 @@
 - City traffic: cars, lorries, buses and other vehicles
 - Driving a car
 - City sounds, and a murmur of voices in crowded places, in Estonian if possible
-- Signs with street names on buildings, where they are appropriate. The houses have number signs, but no street name is visible anywhere
 - Well-known buildings in the centre should look like the real ones, with their real facades and signs. Most important:
   - Shopping malls: Tasku, Kaubamaja, Kvartal
   - Hotels: Tartu, Dorpat
@@ -23,6 +22,8 @@
 - More people models. With the current 16, repeated people are visible right away
 
 ## Known defects
+- Sauna, Taara puiestee, Väike-Turu, Hermanni and Hezeli have no street sign, because no suitable house stands beside them
+- Landmarks, and houses outside the centre, have no street signs
 - The playground on Toome hill shows its state of 2024. The aerial photo shows a new one
 - A lantern next to that playground is not in the aerial photo of 2024
 - No people, fences or playgrounds outside the centre

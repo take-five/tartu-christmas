@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { createWaterMaterial } from './city/ground.js'
-import { SHEET, TEXT_V, drawLabels } from './city/facade/labels.js'
+import { BRIGHT, SHEET, TEXT_V, drawLabels } from './city/facade/labels.js'
 import { WALL, loadWalls } from './city/walls.js'
 import { createBrickMaterial } from './landmarks/brick.js'
 import { createBulbMaterial } from './light/Bulbs.js'
@@ -29,15 +29,22 @@ const NORMAL_FROM_MAP = /* glsl */ `
   }
 `
 
-function labelSheet(anisotropy) {
-  const canvas = Object.assign(document.createElement('canvas'), { width: SHEET.width, height: SHEET.height })
-  drawLabels(canvas.getContext('2d'))
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.anisotropy = anisotropy
+/** The text sheet as one channel, which needs a quarter of the memory of a picture with colours. */
+function labelSheet(names, anisotropy) {
+  const { width, height } = SHEET
+  const canvas = Object.assign(document.createElement('canvas'), { width, height })
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  drawLabels(context, names)
+  const { data } = context.getImageData(0, 0, width, height)
+  // The first row of a data texture is at the bottom.
+  const ink = new Uint8Array(width * height)
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) ink[(height - 1 - y) * width + x] = data[(y * width + x) * 4 + 3]
+  const texture = new THREE.DataTexture(ink, width, height, THREE.RedFormat)
+  Object.assign(texture, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy, needsUpdate: true })
   return texture
 }
 
-export async function createMaterials(field, anisotropy) {
+export async function createMaterials(field, anisotropy, streetNames) {
   const files = ['snow_c.jpg', 'snow_n.jpg', 'cobble_c.jpg', 'cobble_n.jpg', 'cobble_h.jpg', 'asphalt.jpg', 'slab.jpg', 'roof_c.avif', 'roof_n.avif', 'wood_c.avif', 'wood_n.avif']
   const names = files.map((f) => f.split('.')[0])
   const [walls, ...loaded] = await Promise.all([loadWalls(anisotropy), ...files.map((f, i) => texture(f, names[i].endsWith('_c'), anisotropy))])
@@ -107,11 +114,12 @@ export async function createMaterials(field, anisotropy) {
 
   const paint = lit(standard({ roughness: 0.55 }), field, {
     ...varyUv,
-    uniforms: { labels: { value: labelSheet(anisotropy) } },
+    uniforms: { labels: { value: labelSheet(streetNames, anisotropy) } },
     pars: 'varying vec2 vM;\nuniform sampler2D labels;',
     surface: /* glsl */ `
-      vec4 ink = texture2D( labels, vM - vec2( 0.0, ${TEXT_V}.0 ) );
-      if ( vM.y > ${TEXT_V - 1}.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.83, 0.78, 0.66 ), ink.a );
+      float ink = texture2D( labels, vM - vec2( 0.0, ${TEXT_V}.0 ) ).r;
+      vec3 letters = dot( diffuseColor.rgb, vec3( 0.333 ) ) > ${BRIGHT} ? vec3( 0.025, 0.02, 0.018 ) : vec3( 0.83, 0.78, 0.66 );
+      if ( vM.y > ${TEXT_V - 1}.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, letters, ink );
       else diffuseColor.rgb *= 0.86 + 0.28 * fbm( vec2( vM.x * 3.0, vM.y * 1.3 ) );
     `,
   })

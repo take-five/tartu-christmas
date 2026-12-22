@@ -8,10 +8,11 @@ import { locate, heading } from '../square/layout.js'
 import { gable, moulding, opening, wallOf, windowTrim } from './facade.js'
 import { cellarWindow, cornerBoards, dentils, downpipe, quoins } from './facade/details.js'
 import { panelDoor } from './facade/doors.js'
-import { WORDS, numberPlate } from './facade/labels.js'
+import { DARK_PLATE, WHITE_PLATE, WORDS, numberPlate, streetSign } from './facade/labels.js'
 import { SHOP_COLOURS, hangingSign, shopfront } from './facade/shopfront.js'
 import { sash, shutters, surround } from './facade/windows.js'
-import { streetInFront } from './street.js'
+import { FROM_CORNER, freePlace } from './signs/freePlace.js'
+import { sharedWith, streetInFront } from './street.js'
 import { styleOf } from './styles.js'
 import { SURFACE, surfaceValue } from './wallSurfaces.js'
 
@@ -19,23 +20,14 @@ export const SNOW = rgb('#c9d2e0')
 const PIPES = ['#8a857a', '#6f757a', '#5a3a30'].map(rgb)
 // The wood texture is dark, and doors are painted.
 const DOOR_LIGHT = 1.9
-const PLATE = rgb('#16264d')
 const AWNINGS = ['#5f1f22', '#24402f', '#7c6a4a', '#2b3648'].map(rgb)
 /** A larger step in the height of a wall starts a new part. */
 const STEP = 2.5
 /** Far enough from the wall behind that the glass of a window is in front of it. */
 const COURT = 0.22
+/** The plinth stands out from the wall by this much. */
+const PLINTH = 0.09
 const SQUARE = { shops: true, light: 7.5 }
-
-/** A wall that a neighbour covers has no windows and no eaves. */
-function sharedWith(ring, i, others) {
-  const { a, b, normal, length } = edge(ring, i)
-  const covered = [0.2, 0.5, 0.8].map((t) => {
-    const [x, z] = [a[0] + (b[0] - a[0]) * t + normal[0] * 0.7, a[1] + (b[1] - a[1]) * t + normal[1] * 0.7]
-    return others.find((o) => inside(o.ring, x, z))
-  }).filter(Boolean)
-  return covered.length >= 2 || (length < 2 && covered.length) ? covered[0] : null
-}
 
 /** The market area is flat at this height. */
 export const SQUARE_BASE = 0
@@ -104,8 +96,9 @@ function mainEave(walls, eaves) {
  * `near` adds small parts only. Random choices are made in the same order at both
  * levels, so a building does not change when the player comes closer. Choices
  * for near parts only, such as chimneys, must come last.
+ * `signs` are street signs from `City.signsOf`.
  */
-export function addBuilding(ctx, building, { buildings, roads, near, ground = () => 0 }) {
+export function addBuilding(ctx, building, { buildings, roads, near, signs = [], ground = () => 0 }) {
   const random = rng(building.id)
   const others = buildings.filter((b) => b.id !== building.id)
   const ring = simplify(building.ring)
@@ -131,19 +124,23 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
   const pipe = small.pick(PIPES)
   const shopColour = small.pick(SHOP_COLOURS)
   const shopWord = small.pick(WORDS)
-  let signs = 0
+  let boards = 0
   // A plinth ends below the ground floor windows.
   const plinthTop = Math.min(style.plinthHeight, style.groundKind === 'window' ? 0.62 : 0.36)
   const timber = style.finish === 'wood'
+  const plate = timber ? DARK_PLATE : WHITE_PLATE
   let numbered = false
 
   walls.forEach((whole, i) => {
     const parts = tops?.[i].length ? spansOf(whole, tops[i]) : [{ part: whole, eave: eaves ? eaves[i] : style.eave, tops: [] }]
-    for (const { part, eave, tops: top } of parts) facade(part, i, eave, top)
+    const high = parts.filter((p) => p.eave > 2.8 && p.part.length > 2.2)
+    for (const { part, eave, tops: top } of parts) {
+      facade(part, i, eave, top, signs.filter((sign) => sign.wall === i && part === high.at(sign.end ? -1 : 0)?.part))
+    }
   })
   if (roof) for (const { wall, eave } of courtyard(roof, walls)) facade(wall, null, eave, [])
 
-  function facade(wall, i, eave, top) {
+  function facade(wall, i, eave, top, names = []) {
     const out = [wall.n[0], 0, wall.n[1]]
     const { levels, groundTop, upper } = storeys(style, eave)
     const plain = (y0, y1, colour, s0 = 0, s1 = wall.length, surface = skin.wall) => {
@@ -170,6 +167,8 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
     const step = wall.length / bays
     const door = Math.floor(random() * bays)
     const doors = []
+    // Parts of the wall where a street sign has no room: [s0, s1, y0, y1].
+    const taken = []
     const pedimentBays = front && style.pediment && bays >= style.pediment + 2 ? style.pediment : 0
 
     for (let level = 0; level < levels; level++) {
@@ -208,12 +207,15 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
           ctx.field.add(x, Math.max(0, soil) + 1.5, z, '#ffb060', 1.9, 6)
         }
         if (!near) continue
+        taken.push(outline(o, { shop: shop && shops, shutters: style.shutters && level === 0, hood: style.known && level === 1, deep: !style.known && /boards|ears/.test(style.surround) }))
         ctx.plaster.surface = skin.trim
         if (isDoor) {
           panelDoor(ctx, wall, o, rgb(style.door), soil)
           if (!o.arch && (!shops || style.groundKind === 'window')) surround(ctx, wall, { ...o, y: o.y + 0.02 }, trim, timber ? 'door boards' : 'door')
           if (front && building.number && !numbered) {
-            numberPlate(ctx.paint, wall, building.number, o.s + o.w / 2 + 0.45, Math.min(2.25 + o.y, groundTop - 0.5), PLATE)
+            const [s, y] = [o.s + o.w / 2 + 0.45, Math.min(2.25 + o.y, groundTop - 0.5)]
+            numberPlate(ctx.paint, wall, building.number, s, y, plate)
+            taken.push([s - 0.35, s + 0.35, y, y + 0.25])
             numbered = true
           }
         } else {
@@ -221,9 +223,12 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
           sash(ctx, wall, o, dark ? shopColour : frame, shop ? (o.w > 2 ? 'wideShop' : 'shop') : style.panes)
         }
         if (shop && shops && !o.arch && !awningColour) {
-          const text = signs++ % 2 ? null : shopWord
+          const text = boards++ % 2 ? null : shopWord
           shopfront(ctx, wall, o, shopColour, text)
-          if (signs === 1) hangingSign(ctx, wall, k * step, Math.min(groundTop - 0.75, 3), shopColour, text)
+          if (boards === 1) {
+            hangingSign(ctx, wall, k * step, Math.min(groundTop - 0.75, 3), shopColour, text)
+            taken.push([k * step - 0.4, k * step + 0.4, 0, groundTop])
+          }
         }
         if (!isDoor && (level || style.groundKind === 'window')) {
           if (style.known) windowTrim(ctx, wall, o, trim, level === 1 && front ? style.hood : null)
@@ -259,6 +264,25 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
         ctx.plaster.box(wall, s - w, s + w, groundTop + 0.3, style.eave - 0.55, 0, 0.12, trim)
         ctx.plaster.box(wall, s - w - 0.08, s + w + 0.08, style.eave - 0.55, style.eave - 0.3, 0, 0.18, trim)
         ctx.plaster.box(wall, s - w - 0.06, s + w + 0.06, groundTop + 0.3, groundTop + 0.6, 0, 0.17, trim)
+      }
+    }
+    if (names.length) {
+      const end = wall.length
+      const corner = timber ? 0.2 : style.quoins ? 0.56 : 0
+      const pipes = [0.3, ...(end > 14 ? [end - 0.3] : [])]
+      taken.push([0, corner, 0, eave], [end - corner, end, 0, eave], ...pipes.map((s) => [s - 0.18, s + 0.18, 0, eave]))
+      // On a slope a sign can hang on the masonry below the plinth, which stands out from the wall.
+      taken.push([0, end, plinthTop - 0.4, plinthTop + 0.07])
+      // The moulding between the storeys hides what is just above it from a person below. Pilasters stand on it.
+      if (style.levels > 1 && !timber && !style.modern) taken.push([0, end, groundTop - 0.17, groundTop + 0.3])
+      if (style.pilasters) taken.push([0, end, groundTop, eave])
+      for (const { name, end: far } of names) {
+        const aim = far ? end - FROM_CORNER : FROM_CORNER
+        const [x, , z] = wall.at(aim, 0, 0.4)
+        const place = freePlace({ length: end, taken, aim, soil: ground(x, z), top: eave - 0.42 }, name)
+        if (!place) continue
+        streetSign(ctx.paint, wall, name, place, place.y < plinthTop ? PLINTH : 0, plate)
+        taken.push([place.s - 2, place.s + 2, place.y, place.y + place.height])
       }
     }
     if (pedimentBays) {
@@ -302,6 +326,13 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
   ctx.plaster.surface = ctx.roof.surface = 0
 }
 
+/** The part of a wall that an opening takes with its frame: [s0, s1, y0, y1]. */
+function outline(o, { shop, shutters, hood, deep }) {
+  const side = o.w / 2 + (shutters ? 0.2 + o.w * 0.48 : 0.28)
+  const above = (o.arch ? o.w / 2 + 0.22 : shop ? 0.55 : 0.3) + (hood ? 0.6 : 0)
+  return [o.s - side, o.s + side, o.y - (deep || shop ? 0.32 : 0.14), o.y + o.h + above]
+}
+
 /** The surface of each part of a house, for the plaster mesh. */
 function skinsOf({ surface, gable: top, plinthSurface, seed, finish }) {
   return {
@@ -320,7 +351,7 @@ function base(ctx, wall, top, doors, colour, surface, near) {
   ctx.plaster.surface = surface
   const { n, r, at } = wall
   const out = [n[0], 0, n[1]]
-  const d = 0.09
+  const d = PLINTH
   const ends = [-d, ...doors.flatMap(([a, b]) => [a - 0.14, b + 0.14]), wall.length + d]
   for (let k = 0; k < ends.length; k += 2) {
     const [s0, s1] = [ends[k], ends[k + 1]]

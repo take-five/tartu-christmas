@@ -43,7 +43,7 @@ async function start() {
   const city = joinTown(new City(JSON.parse(map), heights), town)
   const field = new LightField(renderer, city.terrain)
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
-  const materials = await createMaterials(field, anisotropy)
+  const materials = await createMaterials(field, anisotropy, city.streetNames)
   const shadow = new PlayerShadow()
   const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field))
   const loader = new ChunkLoader({

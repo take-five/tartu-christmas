@@ -6,7 +6,10 @@ import { withRiverEdge } from '../river/riverEdge.js'
 import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { placeLamps } from './lamps.js'
 import { aimBenches } from './benches.js'
+import { packNames } from './facade/labels.js'
 import { withLandmarks } from './landmarks.js'
+import { signTexts } from './signs/names.js'
+import { placeSigns } from './signs/placeSigns.js'
 import { placeTrunks } from './trunks.js'
 
 // A wall can look onto a street that is 24 m away. Neighbours within that distance can block the view.
@@ -33,10 +36,21 @@ export class City {
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])
     this.roadLookup = new Lookup(this.roads, (r) => r.line)
+    /** The place of each street name on the text sheet. */
+    this.streetNames = packNames(signTexts(this.roads))
     this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps] })
     this.benches = aimBenches(map.benches, this.roads)
     this.trees = placeTrunks(this)
     this.quayPieces = quayPieces(this.terrain.banks)
+    let signs
+    /**
+     * The street signs of one house. Only the worker needs them, so the page does not search for their places.
+     * This uses the centre alone, also when the town is joined to it, because the loaded part of the town changes.
+     */
+    this.signsOf = ({ id }) => {
+      signs ??= placeSigns(this)
+      return (signs.get(id) ?? []).map((sign) => ({ ...sign, name: this.streetNames.get(sign.text) }))
+    }
     const at = ({ x, z }) => [x, z]
     this.byTile = {
       buildings: this.split(this.buildings, (b) => middle(b.ring)),
