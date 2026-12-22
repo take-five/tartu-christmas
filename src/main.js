@@ -6,6 +6,7 @@ import { Ambient } from './light/Ambient.js'
 import { LightField } from './light/LightField.js'
 import { PlayerShadow } from './light/shadow.js'
 import { createMaterials } from './materials.js'
+import { loadPeople } from './people/people.js'
 import { Walker } from './player/Walker.js'
 import { Picture, createRenderer } from './render/Picture.js'
 import { createSquare } from './square/square.js'
@@ -63,8 +64,6 @@ async function start() {
     sky.position.copy(eye)
   })
 
-  await step('Inviting people')
-  const crowd = square.createCrowd()
   const snowfall = createSnowfall(field)
   scene.add(snowfall)
 
@@ -82,6 +81,7 @@ async function start() {
 
   const clock = new THREE.Timer()
   let t = 0
+  let people = null
   const frame = (dt) => {
     renderer.info.reset()
     t += dt
@@ -94,11 +94,11 @@ async function start() {
     field.follow(position.x, position.z)
     ambient.follow(position, dt)
     sky.position.copy(position)
-    crowd.update(t, dt)
+    people?.update(t, dt, walker)
     picture.draw(t, dt)
   }
   // Used by tools/measure.mjs.
-  window.tartu = { show, frame, walker, renderer, scene, crowd, field, shadow, tiles, ambient, city }
+  window.tartu = { show, frame, walker, renderer, scene, field, shadow, tiles, ambient, city }
   await show(0)
   await step('Ready')
   frame(0.016)
@@ -107,6 +107,10 @@ async function start() {
     clock.update(now)
     frame(Math.min(0.05, clock.getDelta()))
   })
+  // People come last, so that the player can walk while they load. The city also works without them.
+  window.tartu.arrival = loadPeople({ renderer, scene, camera, field, city, square })
+    .then((loaded) => { window.tartu.people = people = loaded })
+    .catch((error) => console.warn('The town has no people:', error))
 }
 
 start().catch((error) => {

@@ -1,0 +1,71 @@
+import * as THREE from 'three'
+
+const FPS = 30
+const SEAM = 12
+const NEARLY = 0.1
+const FLOATS = 12
+
+/**
+ * Samples clips into one texture, so that the vertex shader can pose hundreds of
+ * people without a skeleton on the CPU. A row is a frame. Three texels are the
+ * top rows of one bone matrix. Each clip has one more row that repeats its start.
+ * `pause()` runs between clips and lets the page draw a frame.
+ */
+export async function bakeClips(root, bones, inverses, clips, pause = () => {}) {
+  const width = bones.length * 3
+  const index = {}
+  const rows = []
+  for (const clip of clips) {
+    const frames = closeLoop(sample(root, bones, inverses, clip))
+    index[clip.name] = { row: rows.length, frames: frames.length - 1, duration: (frames.length - 1) / FPS }
+    rows.push(...frames)
+    await pause()
+  }
+  const data = new Uint16Array(rows.length * width * 4)
+  rows.forEach((frame, r) => frame.forEach((v, i) => { data[r * width * 4 + i] = THREE.DataUtils.toHalfFloat(v) }))
+  return { data, width, height: rows.length, clips: index }
+}
+
+export function boneTexture({ data, width, height }) {
+  // Linear filtering gives the poses between two frames for free.
+  const texture = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.HalfFloatType)
+  texture.minFilter = texture.magFilter = THREE.LinearFilter
+  texture.needsUpdate = true
+  return texture
+}
+
+function sample(root, bones, inverses, clip) {
+  const mixer = new THREE.AnimationMixer(root)
+  const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce)
+  action.clampWhenFinished = true
+  action.play()
+  const m = new THREE.Matrix4()
+  const frames = Array.from({ length: Math.round(clip.duration * FPS) + 1 }, (_, f) => {
+    mixer.setTime(Math.min(f / FPS, clip.duration))
+    root.updateMatrixWorld(true)
+    const frame = new Float32Array(bones.length * FLOATS)
+    bones.forEach((bone, b) => {
+      const e = m.multiplyMatrices(bone.matrixWorld, inverses[b]).elements
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) frame[b * FLOATS + r * 4 + c] = e[c * 4 + r]
+    })
+    return frame
+  })
+  mixer.stopAllAction()
+  mixer.uncacheRoot(root)
+  return frames
+}
+
+/**
+ * Makes the last frame equal to the first. A walk ends almost where it starts, and
+ * the small rest is spread over all frames, because a cut would shorten one step.
+ * Recordings of idle people end in another pose. Their end is blended into the start.
+ */
+function closeLoop(frames) {
+  const last = frames.length - 1
+  const rest = frames[0].map((v, i) => v - frames[last][i])
+  if (rest.every((v) => Math.abs(v) < NEARLY)) return frames.map((frame, f) => frame.map((v, i) => v + (rest[i] * f) / last))
+  const seam = Math.min(SEAM, Math.floor(last / 3))
+  const looped = frames.slice(0, last - seam)
+  for (let f = 0; f < seam; f++) looped[f] = frames[f].map((v, i) => THREE.MathUtils.lerp(frames[last - seam + f][i], v, f / seam))
+  return [...looped, looped[0]]
+}

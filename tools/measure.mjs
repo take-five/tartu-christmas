@@ -13,6 +13,7 @@ import { ROUTE } from './route.mjs'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const output = resolve(process.argv[2] ?? join(root, 'measurements'))
 const SETTLE_MS = 500
+const ARRIVAL_SECONDS = 8
 const megabytes = (bytes) => Math.round(bytes / 1e4) / 100
 
 async function openPage(browser) {
@@ -59,6 +60,10 @@ async function measureView(page, index) {
 async function measure(browser, url) {
   const { page, consoleErrors, network } = await openPage(browser)
   const loadSeconds = await load(page, url, consoleErrors)
+  // The people load after the city, while the player can already walk.
+  const arrival = await page.evaluate(recordFrames, { seconds: ARRIVAL_SECONDS })
+  await page.evaluate(() => window.tartu.arrival)
+  if (!(await page.evaluate(() => Boolean(window.tartu.people)))) consoleErrors.push('The people did not load')
   // The route is first, because visiting the views would prepare the scene for it.
   const route = await measureRoute(page)
   const views = []
@@ -70,6 +75,7 @@ async function measure(browser, url) {
     downloadMB: megabytes(network.bytes),
     gpuMemoryTotalMB: megabytes(Object.values(memory).reduce((sum, bytes) => sum + bytes, 0)),
     gpuMemoryMB: { ...Object.fromEntries(Object.entries(memory).map(([kind, bytes]) => [kind, megabytes(bytes)])), unknownFormats },
+    arrival,
     route,
     views,
     consoleErrors,

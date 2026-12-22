@@ -1,0 +1,25 @@
+export const NEAREST = 20
+export const MIDDLE = 40
+/** A person is 7 pixels high at this distance. */
+export const FAR = 160
+
+// A person counts as a little nearer while a better level is in use. Without
+// this, two people at the same distance would swap levels in every frame.
+const KEEP = [0.85, 0.95, 1]
+
+/** Sets `level` on every person (-1 is not drawn) and returns those to draw. */
+export function pickLevels(people, eye, sees) {
+  const drawn = []
+  for (const p of people) {
+    const distance = Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z)
+    if (distance > FAR || !sees(p)) {
+      p.level = -1
+      continue
+    }
+    p.reach = distance * (KEEP[p.level] ?? 1)
+    drawn.push(p)
+  }
+  drawn.sort((a, b) => a.reach - b.reach)
+  drawn.forEach((p, i) => { p.level = p.reach >= MIDDLE ? 2 : i < NEAREST ? 0 : 1 })
+  return drawn
+}

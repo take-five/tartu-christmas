@@ -6,7 +6,7 @@ const SCENE = {
   p95Ms: 20,
 }
 const ROUTE = { ...SCENE, maxMs: 33 }
-const PAGE = { loadSeconds: 6.5, downloadMB: 10, gpuMemoryTotalMB: 900 }
+const PAGE = { loadSeconds: 6.5, downloadMB: 16, gpuMemoryTotalMB: 900 }
 
 // The negated comparison also catches a value that is missing or NaN.
 const over = (values, limits, prefix = '') =>
@@ -18,6 +18,7 @@ const over = (values, limits, prefix = '') =>
 export const violations = (report) => [
   ...over(report, PAGE),
   ...report.views.flatMap((view) => over(view, SCENE, `${view.name}: `)),
+  ...over(report.arrival, ROUTE, 'arrival of the people: '),
   ...over(report.route, ROUTE, 'route: '),
   ...report.consoleErrors.map((text) => `console error: ${text}`),
 ]

@@ -1,0 +1,1248 @@
+{
+ "units": "metres, metres per second, seconds",
+ "forward": "+z",
+ "characters": [
+  {
+   "id": "w1",
+   "file": "w1.glb",
+   "sex": "female",
+   "age": "adult",
+   "height": 1.739,
+   "animations": "animations-women.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.214,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.322,
+     "loop": true,
+     "duration": 1.2333
+    },
+    "walk_slow": {
+     "speed": 0.888,
+     "loop": true,
+     "duration": 1.5
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.531,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11899,
+    "LOD1": 2995,
+    "LOD2": 996
+   },
+   "colours": {
+    "coat": "#7a2a30",
+    "scarf": "#c9b58c",
+    "hat": "#d8cfc0"
+   },
+   "hat": true,
+   "source": "Female_Adult_14"
+  },
+  {
+   "id": "w2",
+   "file": "w2.glb",
+   "sex": "female",
+   "age": "adult",
+   "height": 1.74,
+   "animations": "animations-women.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.214,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.322,
+     "loop": true,
+     "duration": 1.2333
+    },
+    "walk_slow": {
+     "speed": 0.888,
+     "loop": true,
+     "duration": 1.5
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.531,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11899,
+    "LOD1": 2996,
+    "LOD2": 997
+   },
+   "colours": {
+    "coat": "#b08a5a",
+    "scarf": "#e6ddd0"
+   },
+   "hat": false,
+   "source": "Business_Female_01"
+  },
+  {
+   "id": "w3",
+   "file": "w3.glb",
+   "sex": "female",
+   "age": "adult",
+   "height": 1.748,
+   "animations": "animations-women.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.214,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.322,
+     "loop": true,
+     "duration": 1.2333
+    },
+    "walk_slow": {
+     "speed": 0.888,
+     "loop": true,
+     "duration": 1.5
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.531,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11092,
+    "LOD1": 2986,
+    "LOD2": 991
+   },
+   "colours": {
+    "coat": "#4f5b3c",
+    "scarf": "#3c4a5c",
+    "hat": "#b0552f"
+   },
+   "hat": true,
+   "source": "Female_Adult_03"
+  },
+  {
+   "id": "w4",
+   "file": "w4.glb",
+   "sex": "female",
+   "age": "older",
+   "height": 1.748,
+   "animations": "animations-women.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.214,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.322,
+     "loop": true,
+     "duration": 1.2333
+    },
+    "walk_slow": {
+     "speed": 0.888,
+     "loop": true,
+     "duration": 1.5
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.531,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11665,
+    "LOD1": 3000,
+    "LOD2": 995
+   },
+   "colours": {
+    "coat": "#27324c",
+    "scarf": "#a8a4a0",
+    "hat": "#8c3440"
+   },
+   "hat": true,
+   "source": "Business_Female_02"
+  },
+  {
+   "id": "w5",
+   "file": "w5.glb",
+   "sex": "female",
+   "age": "adult",
+   "height": 1.766,
+   "animations": "animations-women.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.214,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.322,
+     "loop": true,
+     "duration": 1.2333
+    },
+    "walk_slow": {
+     "speed": 0.888,
+     "loop": true,
+     "duration": 1.5
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.531,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11894,
+    "LOD1": 2998,
+    "LOD2": 955
+   },
+   "colours": {
+    "coat": "#2f6468",
+    "scarf": "#d9c9a4"
+   },
+   "hat": false,
+   "source": "Female_Adult_04"
+  },
+  {
+   "id": "w6",
+   "file": "w6.glb",
+   "sex": "female",
+   "age": "adult",
+   "height": 1.735,
+   "animations": "animations-women.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.214,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.322,
+     "loop": true,
+     "duration": 1.2333
+    },
+    "walk_slow": {
+     "speed": 0.888,
+     "loop": true,
+     "duration": 1.5
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.531,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11899,
+    "LOD1": 2996,
+    "LOD2": 998
+   },
+   "colours": {
+    "coat": "#35503f",
+    "scarf": "#7d3038",
+    "hat": "#cfc4b0"
+   },
+   "hat": true,
+   "source": "Female_Adult_07"
+  },
+  {
+   "id": "m1",
+   "file": "m1.glb",
+   "sex": "male",
+   "age": "adult",
+   "height": 1.816,
+   "animations": "animations-men.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.012,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.349,
+     "loop": true,
+     "duration": 1.0667
+    },
+    "walk_slow": {
+     "speed": 0.821,
+     "loop": true,
+     "duration": 1.4667
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.523,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11221,
+    "LOD1": 2998,
+    "LOD2": 992
+   },
+   "colours": {
+    "coat": "#6b5a3c",
+    "scarf": "#5a2430",
+    "hat": "#30384a"
+   },
+   "hat": true,
+   "source": "Male_Adult_12"
+  },
+  {
+   "id": "m2",
+   "file": "m2.glb",
+   "sex": "male",
+   "age": "older",
+   "height": 1.816,
+   "animations": "animations-men.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.012,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.349,
+     "loop": true,
+     "duration": 1.0667
+    },
+    "walk_slow": {
+     "speed": 0.821,
+     "loop": true,
+     "duration": 1.4667
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.523,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11063,
+    "LOD1": 2998,
+    "LOD2": 999
+   },
+   "colours": {
+    "coat": "#3a3a40",
+    "scarf": "#7c6a4c",
+    "hat": "#4c4840"
+   },
+   "hat": true,
+   "source": "Male_Adult_03"
+  },
+  {
+   "id": "m3",
+   "file": "m3.glb",
+   "sex": "male",
+   "age": "older",
+   "height": 1.816,
+   "animations": "animations-men.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.012,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.349,
+     "loop": true,
+     "duration": 1.0667
+    },
+    "walk_slow": {
+     "speed": 0.821,
+     "loop": true,
+     "duration": 1.4667
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.523,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11357,
+    "LOD1": 2999,
+    "LOD2": 996
+   },
+   "colours": {
+    "coat": "#3f4a3a",
+    "scarf": "#3a4a40",
+    "hat": "#5a4636"
+   },
+   "hat": true,
+   "source": "Male_Adult_05"
+  },
+  {
+   "id": "m4",
+   "file": "m4.glb",
+   "sex": "male",
+   "age": "adult",
+   "height": 1.831,
+   "animations": "animations-men.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.012,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.349,
+     "loop": true,
+     "duration": 1.0667
+    },
+    "walk_slow": {
+     "speed": 0.821,
+     "loop": true,
+     "duration": 1.4667
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.523,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11448,
+    "LOD1": 3000,
+    "LOD2": 990
+   },
+   "colours": {
+    "coat": "#41454f",
+    "scarf": "#a33a2c"
+   },
+   "hat": false,
+   "source": "Male_Adult_10"
+  },
+  {
+   "id": "m5",
+   "file": "m5.glb",
+   "sex": "male",
+   "age": "adult",
+   "height": 1.83,
+   "animations": "animations-men.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.012,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.349,
+     "loop": true,
+     "duration": 1.0667
+    },
+    "walk_slow": {
+     "speed": 0.821,
+     "loop": true,
+     "duration": 1.4667
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.523,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11495,
+    "LOD1": 2997,
+    "LOD2": 1000
+   },
+   "colours": {
+    "coat": "#2c3a5e",
+    "scarf": "#9a9288",
+    "hat": "#7a3a2a"
+   },
+   "hat": true,
+   "source": "Male_Adult_04"
+  },
+  {
+   "id": "m6",
+   "file": "m6.glb",
+   "sex": "male",
+   "age": "adult",
+   "height": 1.816,
+   "animations": "animations-men.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.012,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.349,
+     "loop": true,
+     "duration": 1.0667
+    },
+    "walk_slow": {
+     "speed": 0.821,
+     "loop": true,
+     "duration": 1.4667
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.523,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11179,
+    "LOD1": 2999,
+    "LOD2": 999
+   },
+   "colours": {
+    "coat": "#51677c",
+    "scarf": "#2f3438",
+    "hat": "#4a4a4c"
+   },
+   "hat": true,
+   "source": "Male_Adult_02"
+  },
+  {
+   "id": "m7",
+   "file": "m7.glb",
+   "sex": "male",
+   "age": "adult",
+   "height": 1.816,
+   "animations": "animations-men.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 1.012,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.349,
+     "loop": true,
+     "duration": 1.0667
+    },
+    "walk_slow": {
+     "speed": 0.821,
+     "loop": true,
+     "duration": 1.4667
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.523,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 2.4,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11247,
+    "LOD1": 3000,
+    "LOD2": 999
+   },
+   "colours": {
+    "coat": "#7a4428",
+    "scarf": "#4e5a3e"
+   },
+   "hat": false,
+   "source": "Delivery_Male_01"
+  },
+  {
+   "id": "c1",
+   "file": "c1.glb",
+   "sex": "female",
+   "age": "child",
+   "height": 1.468,
+   "animations": "animations-girls.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 0.996,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.085,
+     "loop": true,
+     "duration": 1.2333
+    },
+    "walk_slow": {
+     "speed": 0.728,
+     "loop": true,
+     "duration": 1.5
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.433,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 1.97,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11900,
+    "LOD1": 2998,
+    "LOD2": 998
+   },
+   "colours": {
+    "coat": "#b03a5a",
+    "scarf": "#8a9fc4",
+    "hat": "#e8d8d0"
+   },
+   "hat": true,
+   "source": "Female_Child_01"
+  },
+  {
+   "id": "c2",
+   "file": "c2.glb",
+   "sex": "male",
+   "age": "child",
+   "height": 1.471,
+   "animations": "animations-boys.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 0.799,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.065,
+     "loop": true,
+     "duration": 1.0667
+    },
+    "walk_slow": {
+     "speed": 0.649,
+     "loop": true,
+     "duration": 1.4667
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.413,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 1.9,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 11571,
+    "LOD1": 2999,
+    "LOD2": 999
+   },
+   "colours": {
+    "coat": "#2f5a94",
+    "scarf": "#d0a840",
+    "hat": "#c0392e"
+   },
+   "hat": true,
+   "source": "Male_Child_01"
+  },
+  {
+   "id": "c3",
+   "file": "c3.glb",
+   "sex": "female",
+   "age": "child",
+   "height": 1.438,
+   "animations": "animations-girls.glb",
+   "clips": {
+    "walk_a": {
+     "speed": 0.996,
+     "loop": true,
+     "duration": 1.2
+    },
+    "walk_b": {
+     "speed": 1.085,
+     "loop": true,
+     "duration": 1.2333
+    },
+    "walk_slow": {
+     "speed": 0.728,
+     "loop": true,
+     "duration": 1.5
+    },
+    "idle_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "idle_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_a": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "talk_b": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.6667
+    },
+    "drink": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "sit": {
+     "speed": 0,
+     "loop": true,
+     "seat_height": 0.433,
+     "duration": 5.0
+    },
+    "serve": {
+     "speed": 0,
+     "loop": true,
+     "duration": 5.0
+    },
+    "skate": {
+     "speed": 1.97,
+     "loop": true,
+     "duration": 2.6
+    }
+   },
+   "triangles": {
+    "LOD0": 9886,
+    "LOD1": 2998,
+    "LOD2": 1000
+   },
+   "colours": {
+    "coat": "#b98a2e"
+   },
+   "hat": false,
+   "source": "Female_Child_02"
+  }
+ ]
+}

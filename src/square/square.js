@@ -1,6 +1,6 @@
 import { createIceMaterial } from '../city/ground.js'
 import { inside } from '../geo/polygon.js'
-import { Crowd, addKissingStudents } from '../people/crowd.js'
+import { addKissingStudents } from '../people/crowd.js'
 import { createContext } from '../tiles/buildTile.js'
 import { createSteam } from '../weather/snowfall.js'
 import { place } from './layout.js'
@@ -31,7 +31,7 @@ function lightStringAnchors(city) {
 
 /** The market, the tree, the rink and their visitors. This part is always loaded. */
 export function createSquare(field, materials, city) {
-  const [market, people] = [new THREE.Group(), new THREE.Group()]
+  const market = new THREE.Group()
   const sight = new Sight(city.buildingLookup)
   const ctx = { ...createContext(), field }
   const ice = createIceMaterial(field, materials)
@@ -60,7 +60,6 @@ export function createSquare(field, materials, city) {
   const follow = (eye) => {
     sight.update(eye)
     market.visible = sight.market
-    people.visible = sight.people
   }
-  return { ice, steam: steam.material, colliders: ctx.colliders, createCrowd: () => new Crowd(ctx, people), objects: [market, people], follow }
+  return { ice, steam: steam.material, colliders: ctx.colliders, vendors: ctx.vendors, sight, objects: [market], follow }
 }

@@ -4,9 +4,12 @@ import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
 import { FOUNTAIN, RINK, TREE, heading, place } from '../square/layout.js'
 import { bodyGeometry, createPerson, randomLook } from './body.js'
-import { embrace, skate, stand, walk } from './poses.js'
-
-const STRIDE = 1.45
+import { casting } from './cast.js'
+import { advance, createMotion, play } from './playback.js'
+import { walkable } from './network.js'
+import { clearOf } from './obstacles.js'
+import { embrace } from './poses.js'
+import { Strollers, neighbours } from './strollers.js'
 
 // Closed walking loops in (u, v). They go around the rink, the tree and between the stalls.
 const LOOPS = [
@@ -33,127 +36,95 @@ const STANDERS = [
   ...[[-1, -10.2], [0.6, -9], [-3, 10.8], [-24, 10.6]].map(([u, v]) => ({ u, v, facing: [RINK.u, RINK.v], mood: 0 })),
 ]
 
-function peopleMaterial(field) {
-  return lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }), field, {
-    vertexPars: 'varying vec3 vRest;',
-    vertex: 'vRest = position;',
-    pars: 'varying vec3 vRest;',
-    surface: /* glsl */ `
-      // Cloth folds and weave, fixed to the body in its rest pose.
-      vec2 q = vec2( atan( vRest.x, vRest.z ) * 2.2, vRest.y * 7.0 );
-      float folds = fbm( q * vec2( 1.5, 1.0 ) + vRest.y * 3.0 );
-      vec3 px = dFdx( - vViewPosition ), py = dFdy( - vViewPosition );
-      vec3 g = cross( py, normal ) * dFdx( folds ) + cross( normal, px ) * dFdy( folds );
-      float below = 1.0 - step( 1.46, vRest.y );
-      normal = normalize( normal - g / max( 1e-6, abs( dot( px, cross( py, normal ) ) ) ) * 0.03 * below );
-      diffuseColor.rgb *= mix( 1.0, 0.72 + 0.5 * folds, below );
-      diffuseColor.rgb *= 0.94 + 0.12 * hash21( floor( vec2( q.x * 60.0, vRest.y * 260.0 ) ) );
-      occlusion = mix( 0.55, 1.0, smoothstep( 0.0, 0.9, vWPos.y - lfGround( vWPos.xz ) ) );
-      // Snow settles on shoulders and hats.
-      float up = inverseTransformDirection( normal, viewMatrix ).y;
-      float dusted = smoothstep( 0.62, 0.95, up ) * step( 1.3, vRest.y ) * step( 0.42, hash21( floor( vRest.xz * 140.0 ) ) );
-      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.84, 0.92 ), dusted * 0.65 );
-    `,
+const LOOP_WIDTH = 3
+const SKATERS = 13
+/** Skaters slow down when somebody is this close in front of them. */
+const SKATE_GAP = 2.2
+
+/** Closed lines through the points of the loops, as walkable paths between the obstacles of the square. */
+function loopPaths(colliders, ground) {
+  return LOOPS.flatMap((loop) => {
+    const curve = new THREE.CatmullRomCurve3(loop.map(([u, v]) => new THREE.Vector3(...place(u, v))), true, 'centripetal')
+    const line = curve.getSpacedPoints(Math.round(curve.getLength())).map((p) => [p.x, p.y])
+    return walkable({ kind: 'pedestrian', width: LOOP_WIDTH, line }, { free: clearOf(colliders), walk: ground })
   })
 }
 
+/** The people on the square: walkers on loops, standers, vendors and skaters. */
 export class Crowd {
   people = []
 
-  constructor(ctx, scene) {
+  constructor({ vendors, colliders, ground = () => 0 }, characters) {
     const random = rng(2026)
-    const material = peopleMaterial(ctx.field)
-    const spawn = (extra, tweak = {}) => {
-      const look = { ...randomLook(random), ...tweak }
-      const person = createPerson(bodyGeometry(look), material, look.scale)
-      person.mesh.frustumCulled = true
-      scene.add(person.mesh)
-      this.people.push({ ...person, look, seed: random(), ...extra })
+    const cast = casting(characters, random)
+    this.ground = ground
+    const spawn = (extra, who) => {
+      const p = cast(who)
+      const person = { ...p, seed: random(), motion: createMotion(p.acts.idle, random()), x: 0, y: 0, z: 0, heading: 0, ...extra }
+      this.people.push(person)
+      return person
     }
 
-    LOOPS.forEach((loop, i) => {
-      const curve = new THREE.CatmullRomCurve3(loop.map(([u, v]) => {
-        const [x, z] = place(u, v)
-        return new THREE.Vector3(x, 0, z)
-      }), true, 'centripetal')
-      const length = curve.getLength()
-      const count = Math.max(3, Math.round(length / 17))
-      for (let k = 0; k < count; k++) {
-        const pace = random.range(0.85, 1.3)
-        const start = random() * length
-        const side = random.range(-0.7, 0.7)
-        spawn({ kind: 'walk', curve, length, pace, s: start, side, reverse: (k + i) % 2 === 1 })
-        // Some people walk in pairs.
-        if (random() < 0.35) spawn({ kind: 'walk', curve, length, pace, s: start, side: side + (side > 0 ? -0.65 : 0.65), reverse: (k + i) % 2 === 1 })
-      }
-    })
-    // A bag on a bent arm would stick out sideways.
-    for (const s of STANDERS) spawn({ kind: 'stand', ...s }, s.mood === 1 || s.mood === 2 ? { bag: null } : {})
-    for (const v of ctx.vendors) spawn({ kind: 'vendor', ...v, mood: 2 }, { child: false, scale: 1, bag: null, hat: random.pick(['santa', 'pompom', 'beanie']) })
-    for (let k = 0; k < 13; k++) {
-      const ring = random.range(0.56, 0.88)
-      spawn({ kind: 'skate', ring, a: random() * Math.PI * 2, pace: random.range(1.7, 3.6) }, { bag: null, cut: random.pick(['puffer', 'parka']) })
+    for (const { u, v, facing, mood } of STANDERS) {
+      const [x, z] = place(u, v)
+      spawn({ kind: 'stand', x, z, facing: heading(facing[0] - u, facing[1] - v), act: ['idle', 'drink', 'talk', 'idle', 'idle'][mood] })
     }
+    for (const { position: [x, y, z], angle } of vendors) spawn({ kind: 'stand', x, y, z, facing: angle, turns: 0.3, act: 'serve', raised: y }, { adult: true })
+    this.skaters = Array.from({ length: SKATERS }, (_, k) => spawn({ kind: 'skate', ring: random.range(0.56, 0.88), a: ((k + random() * 0.4) / SKATERS) * Math.PI * 2, pace: random.range(1.7, 3.6), speed: 0 }, { adult: true }))
 
-    this.shadows = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), blobMaterial(), this.people.length)
-    this.shadows.frustumCulled = false
-    this.shadows.renderOrder = 1
-    scene.add(this.shadows)
-    this.update(0, 0)
+    this.strollers = new Strollers({ paths: loopPaths(colliders, ground), walk: ground, random })
+    for (const edge of this.strollers.network.edges) {
+      const count = Math.round(edge.length / 13)
+      for (let k = 0; k < count; k++) this.people.push({ ...this.strollers.create(cast(), edge, ((k + random() * 0.5) / count) * edge.length), kind: 'walk' })
+    }
+    this.update(0, 0, { x: 1e6, z: 1e6 })
   }
 
-  update(t, dt) {
-    const m = new THREE.Matrix4()
-    this.people.forEach((p, i) => {
-      this[p.kind](p, t, dt)
-      const { x, y, z } = p.mesh.position
-      this.shadows.setMatrixAt(i, m.makeScale(p.look.scale, 1, p.look.scale).setPosition(x, y + 0.022, z))
-    })
-    this.shadows.instanceMatrix.needsUpdate = true
+  update(t, dt, player) {
+    const near = neighbours(this.people)
+    for (const p of this.people) this[p.kind](p, t, dt, player, near)
   }
 
-  walk(p, t, dt) {
-    p.s = (p.s + (p.reverse ? -1 : 1) * p.pace * dt + p.length) % p.length
-    const u = p.s / p.length
-    const at = p.curve.getPointAt(u)
-    const dir = p.curve.getTangentAt(u).multiplyScalar(p.reverse ? -1 : 1)
-    p.mesh.position.set(at.x + dir.z * p.side, 0, at.z - dir.x * p.side)
-    p.mesh.rotation.y = Math.atan2(dir.x, dir.z)
-    walk(p.bones, (t * p.pace * Math.PI * 2) / (STRIDE * p.look.scale) + p.seed * 6, p.pace / 1.15)
+  walk(p, t, dt, player, near) {
+    this.strollers.step(p, dt, player, near(p))
   }
 
-  stand(p, t) {
-    const [x, z] = place(p.u, p.v)
-    p.mesh.position.set(x, 0, z)
-    p.mesh.rotation.y = heading(p.facing[0] - p.u, p.facing[1] - p.v)
-    stand(p.bones, t, p.seed, p.mood)
-  }
-
-  vendor(p, t) {
-    p.mesh.position.set(...p.position)
-    p.mesh.rotation.y = p.angle + 0.3 * Math.sin(t * 0.2 + p.seed * 9)
-    stand(p.bones, t, p.seed, p.mood)
+  stand(p, t, dt) {
+    this.put(p, p.x, p.z, p.raised)
+    p.heading = p.facing + (p.turns ?? 0) * Math.sin(t * 0.2 + p.seed * 9)
+    play(p.motion, p.acts[p.act])
+    advance(p.motion, p.character.clips, dt, 0)
+    // The recorded person leans over a low table. Half of the standing pose lifts the vendor to the counter.
+    if (p.act === 'serve') Object.assign(p.motion, { from: p.acts.idle, fade: 0.5 })
   }
 
   skate(p, t, dt) {
     const [ru, rv] = [RINK.ru * p.ring, RINK.rv * p.ring]
-    p.a += (p.pace * dt) / Math.hypot(ru * Math.sin(p.a), rv * Math.cos(p.a))
-    const [x, z] = place(FOUNTAIN.u + Math.cos(p.a) * ru, FOUNTAIN.v + Math.sin(p.a) * rv)
-    p.mesh.position.set(x, 0.08, z)
-    p.mesh.rotation.y = heading(-Math.sin(p.a) * ru, Math.cos(p.a) * rv) + Math.sin(t * 1.9 + p.seed * 6) * 0.14
-    skate(p.bones, t * (1.5 + p.pace * 0.25) + p.seed * 6)
+    const along = heading(-Math.sin(p.a) * ru, Math.cos(p.a) * rv)
+    p.speed += (Math.min(p.pace, this.#room(p, along)) - p.speed) * Math.min(1, dt * 4)
+    p.a += (p.speed * dt) / Math.hypot(ru * Math.sin(p.a), rv * Math.cos(p.a))
+    this.put(p, ...place(FOUNTAIN.u + Math.cos(p.a) * ru, FOUNTAIN.v + Math.sin(p.a) * rv), 0.08)
+    p.heading = along + Math.sin(t * 1.9 + p.seed * 6) * 0.14
+    play(p.motion, p.acts.skate)
+    advance(p.motion, p.character.clips, dt, (p.speed * dt) / p.scale)
   }
-}
 
-function blobMaterial() {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: 'varying vec2 vUv; void main() { float d = length( vUv - 0.5 ) * 2.0; gl_FragColor = vec4( 0.004, 0.006, 0.012, 0.62 * pow( clamp( 1.0 - d, 0.0, 1.0 ), 1.6 ) ); }',
-  })
+  /** The speed at which a skater does not run into the next one. */
+  #room(p, along) {
+    const [fx, fz] = [Math.sin(along), Math.cos(along)]
+    let speed = Infinity
+    for (const q of this.skaters) {
+      const [dx, dz] = [q.x - p.x, q.z - p.z]
+      const front = dx * fx + dz * fz
+      if (q === p || front <= 0 || front > SKATE_GAP || Math.abs(dz * fx - dx * fz) > 0.8) continue
+      speed = Math.min(speed, q.speed * Math.max(0, (front - 0.8) / (SKATE_GAP - 0.8)))
+    }
+    return speed
+  }
+
+  put(p, x, z, raised = 0) {
+    Object.assign(p, { x, z, y: this.ground(x, z) + raised })
+  }
 }
 
 /** "Kissing Students", the bronze group in the fountain, under their umbrella. */

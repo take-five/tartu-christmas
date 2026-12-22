@@ -98,10 +98,10 @@ class BodyBuilder {
 
 const SKIN = ['#e3b596', '#d9a585', '#efc7ab', '#b98262', '#8a5a40', '#e8bd9f']
 const HAIR = ['#2a1d15', '#5a3b22', '#a57c48', '#c9a56a', '#1b1716', '#7d4a2a', '#9b9894']
-const COATS = ['#3b414d', '#5a463e', '#7d2c33', '#446353', '#a08f73', '#40587f', '#83868c', '#bfa884', '#96503b', '#5e4b6c', '#cbc6bb', '#b8673a', '#2f6673']
+export const COATS = ['#3b414d', '#5a463e', '#7d2c33', '#446353', '#a08f73', '#40587f', '#83868c', '#bfa884', '#96503b', '#5e4b6c', '#cbc6bb', '#b8673a', '#2f6673']
 const LEGS = ['#36405a', '#403c38', '#4a5a75', '#5a5853', '#34343a', '#6b6052']
 const BOOTS = ['#1b1715', '#3d2819', '#5a3c24', '#22242a']
-const KNITS = ['#a3262a', '#d9d2c4', '#2f5a44', '#31466b', '#c08a2f', '#3a3a3e', '#7f8b96', '#8c4a5e']
+export const KNITS = ['#a3262a', '#d9d2c4', '#2f5a44', '#31466b', '#c08a2f', '#3a3a3e', '#7f8b96', '#8c4a5e']
 
 /** A random outfit. Every person gets a different combination and build. */
 export function randomLook(random) {
