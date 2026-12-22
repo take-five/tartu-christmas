@@ -100,7 +100,7 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(62, 1, 0.12, 1000)
 
   await step('Loading textures')
-  const field = new LightField()
+  const field = new LightField(renderer)
   const materials = await createMaterials(field, Math.min(8, renderer.capabilities.getMaxAnisotropy()))
   const solid = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane']
   const builders = Object.fromEntries(solid.map((n) => [n, new MeshBuilder()]))
@@ -131,7 +131,7 @@ async function start() {
   const trees = addTrees(ctx, scene, plats.trees, plats.buildings)
 
   await step('Lighting the lamps')
-  field.bake()
+  field.addLights('square', field.lights)
   for (const [name, builder] of Object.entries(builders)) {
     const quiet = ['glow', 'pane', 'window'].includes(name)
     const mesh = builder.mesh(materials[name], { cast: !quiet, receive: name !== 'glow' })
@@ -158,6 +158,7 @@ async function start() {
   scene.add(eye)
   trees.update(eye.position)
   shadow.follow(eye.position)
+  field.follow(px, pz)
   eye.update(renderer, scene)
   const pmrem = new THREE.PMREMGenerator(renderer)
   const environment = pmrem.fromCubemap(probe.texture).texture
@@ -221,6 +222,7 @@ async function start() {
     walker.update(dt)
     trees.update(camera.position)
     shadow.follow(camera.position)
+    field.follow(camera.position.x, camera.position.z)
     sky.position.copy(camera.position)
     crowd.update(t, dt)
     for (const p of [bulbs, snowfall, steam]) p.material.uniforms.time.value = t
@@ -228,7 +230,7 @@ async function start() {
     composer.render(dt)
   }
   // Used by tools/measure.mjs.
-  window.tartu = { show, frame, walker, renderer, scene, crowd, shadow }
+  window.tartu = { show, frame, walker, renderer, scene, crowd, field, shadow }
   await step('Ready')
   frame(0.016)
   document.body.classList.add('ready')

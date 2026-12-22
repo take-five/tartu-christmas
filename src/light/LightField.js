@@ -1,22 +1,37 @@
 import * as THREE from 'three'
+import { ACROSS, BLOCK, LightWindow } from './LightWindow.js'
 
-// The square has more than 100 lamps. WebGL cannot shade that many separate
-// lights per pixel, so all of them are added into one 3D grid at load time.
-// Each cell stores the summed colour and the average direction to the light.
-// Surfaces, people and snowflakes all read the same grid.
-const MIN = new THREE.Vector3(-110, 0, -125)
-const SIZE = new THREE.Vector3(290, 30, 210)
-const CELLS = [290, 30, 210]
+// The city has far more lamps than WebGL can shade one by one, so all of them
+// are added into 3D grids. Surfaces, people and snowflakes all read these grids.
+// One grid for the city would need 2.3 GB, so two windows follow the viewer.
+const FINE = { cell: [1, 1, 1], height: 32 }
+const COARSE = { cell: [4, 2, 4], height: 16, samples: [2, 1, 2] }
 const DIFFUSE_SHARE = 0.5
+// Both ends must stay one block (8 m, 32 m) inside the half width of their window (128 m, 512 m).
+const BLEND = [100, 120]
+const END = [420, 480]
+const FRAME_BUDGET_MS = 2
 
 export class LightField {
+  /** Lamps added one by one. The caller gives them to addLights together. */
   lights = []
+  tiles = new Map()
 
   uniforms = {
-    lfColor: { value: null },
-    lfDir: { value: null },
-    lfMin: { value: MIN },
-    lfSize: { value: SIZE },
+    lfCentre: { value: new THREE.Vector2() },
+    lfBlend: { value: new THREE.Vector2(...BLEND) },
+  }
+
+  /** `groundAt(x, z)` must give the same height as lfGround in FIELD_PARS. */
+  constructor(renderer, groundAt) {
+    this.levels = [['Fine', FINE], ['Coarse', COARSE]].map(([name, options]) => {
+      const window = new LightWindow(options, groundAt)
+      const pairs = [window.colour, window.direction].map((data) => [volume(data, window.height), volume(data, window.height)])
+      this.uniforms[`lfColor${name}`] = { value: pairs[0][1] }
+      this.uniforms[`lfDir${name}`] = { value: pairs[1][1] }
+      return { window, pairs }
+    })
+    this.renderer = renderer
   }
 
   add(x, y, z, colour, intensity, radius = 14) {
@@ -24,72 +39,88 @@ export class LightField {
     this.lights.push({ x, y, z, c: [c.r * intensity, c.g * intensity, c.b * intensity], radius })
   }
 
-  bake() {
-    const [nx, ny, nz] = CELLS
-    const count = nx * ny * nz
-    const colour = new Float32Array(count * 4)
-    const dir = new Float32Array(count * 4)
-    const cell = [SIZE.x / nx, SIZE.y / ny, SIZE.z / nz]
-    for (const l of this.lights) {
-      const lum = l.c[0] * 0.3 + l.c[1] * 0.6 + l.c[2] * 0.1
-      const from = (p, min, size, n) => Math.max(0, Math.min(n - 1, Math.floor((p - min) / size)))
-      const [x0, x1] = [from(l.x - l.radius, MIN.x, cell[0], nx), from(l.x + l.radius, MIN.x, cell[0], nx)]
-      const [y0, y1] = [from(l.y - l.radius, MIN.y, cell[1], ny), from(l.y + l.radius, MIN.y, cell[1], ny)]
-      const [z0, z1] = [from(l.z - l.radius, MIN.z, cell[2], nz), from(l.z + l.radius, MIN.z, cell[2], nz)]
-      for (let k = z0; k <= z1; k++) for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
-        const dx = l.x - (MIN.x + (i + 0.5) * cell[0])
-        const dy = l.y - (MIN.y + (j + 0.5) * cell[1])
-        const dz = l.z - (MIN.z + (k + 0.5) * cell[2])
-        const d2 = dx * dx + dy * dy + dz * dz
-        const fade = 1 - d2 / (l.radius * l.radius)
-        if (fade <= 0) continue
-        const a = (fade * fade) / (d2 + 0.8)
-        const o = (i + nx * (j + ny * k)) * 4
-        colour[o] += l.c[0] * a
-        colour[o + 1] += l.c[1] * a
-        colour[o + 2] += l.c[2] * a
-        const w = (lum * a) / Math.sqrt(d2 + 1e-4)
-        dir[o] += dx * w
-        dir[o + 1] += dy * w
-        dir[o + 2] += dz * w
-        dir[o + 3] += lum * a
+  addLights(tileKey, lights) {
+    this.removeLights(tileKey)
+    this.tiles.set(tileKey, lights)
+    for (const { window } of this.levels) window.add(lights)
+  }
+
+  removeLights(tileKey) {
+    const lights = this.tiles.get(tileKey)
+    if (!lights) return
+    this.tiles.delete(tileKey)
+    for (const { window } of this.levels) window.remove(lights)
+  }
+
+  /** Call once per frame. A walk is spread over frames. A jump is filled at once, because the light there would be wrong. */
+  follow(x, z) {
+    this.uniforms.lfCentre.value.set(x, z)
+    const end = performance.now() + FRAME_BUDGET_MS
+    for (const { window, pairs } of this.levels) {
+      if (window.moveTo(x, z) > 1) {
+        window.fill()
+        for (const [, texture] of pairs) texture.needsUpdate = true
+      } else if (window.dirty.size && performance.now() < end) {
+        window.fill(end - performance.now(), (i, k) => {
+          const region = new THREE.Box3(new THREE.Vector3(i, 0, k), new THREE.Vector3(i + BLOCK, window.height, k + BLOCK))
+          for (const [source, texture] of pairs) this.renderer.copyTextureToTexture(source, texture, region, region.min)
+        })
       }
     }
-    for (let o = 0; o < dir.length; o += 4) {
-      const w = dir[o + 3] || 1
-      dir[o] /= w
-      dir[o + 1] /= w
-      dir[o + 2] /= w
-    }
-    this.uniforms.lfColor.value = volume(colour)
-    this.uniforms.lfDir.value = volume(dir)
   }
 }
 
-function volume(data) {
-  const half = new Uint16Array(data.length)
-  for (let i = 0; i < data.length; i++) if (data[i] !== 0) half[i] = THREE.DataUtils.toHalfFloat(data[i])
-  const texture = new THREE.Data3DTexture(half, ...CELLS)
+/**
+ * copyTextureToTexture uploads from memory only if its source was never used
+ * for drawing. Each volume is therefore two textures that share one array.
+ */
+function volume(data, height) {
+  const texture = new THREE.Data3DTexture(data, ACROSS, height, ACROSS)
   texture.type = THREE.HalfFloatType
   texture.minFilter = texture.magFilter = THREE.LinearFilter
+  // Repeat makes the filter read the right neighbour across the wrap border.
+  texture.wrapS = texture.wrapR = THREE.RepeatWrapping
   texture.needsUpdate = true
   return texture
 }
 
+const size = ({ cell, height }) => `vec3( ${[cell[0] * ACROSS, cell[1] * height, cell[2] * ACROSS].map((v) => v.toFixed(1)).join(', ')} )`
+
 export const FIELD_PARS = /* glsl */ `
-  uniform highp sampler3D lfColor;
-  uniform highp sampler3D lfDir;
-  uniform vec3 lfMin;
-  uniform vec3 lfSize;
+  uniform highp sampler3D lfColorFine;
+  uniform highp sampler3D lfDirFine;
+  uniform highp sampler3D lfColorCoarse;
+  uniform highp sampler3D lfDirCoarse;
+  uniform vec2 lfCentre;
+  uniform vec2 lfBlend;
+  struct FieldLight { vec3 color; vec3 dir; };
+  float lfGround( vec2 xz ) { return 0.0; }
+  FieldLight fieldAt( vec3 worldPos ) {
+    vec3 p = vec3( worldPos.x, worldPos.y - lfGround( worldPos.xz ), worldPos.z );
+    float away = distance( p.xz, lfCentre );
+    float far = smoothstep( lfBlend.x, lfBlend.y, away );
+    FieldLight here = FieldLight( vec3( 0.0 ), vec3( 0.0 ) );
+    if ( far < 1.0 ) {
+      vec3 at = p / ${size(FINE)};
+      here.color = textureLod( lfColorFine, at, 0.0 ).rgb * ( 1.0 - far );
+      here.dir = textureLod( lfDirFine, at, 0.0 ).xyz * ( 1.0 - far );
+    }
+    if ( far > 0.0 ) {
+      vec3 at = p / ${size(COARSE)};
+      here.color += textureLod( lfColorCoarse, at, 0.0 ).rgb * far * ( 1.0 - smoothstep( ${END[0]}.0, ${END[1]}.0, away ) );
+      here.dir += textureLod( lfDirCoarse, at, 0.0 ).xyz * far;
+    }
+    return here;
+  }
 `
 
 const FIELD_SHADE = /* glsl */ `
   {
     // Sampling a little in front of the surface keeps light from the far side of a wall out.
     vec3 lfWorldNormal = inverseTransformDirection( normal, viewMatrix );
-    vec3 lfAt = ( vWPos + lfWorldNormal * 0.55 - lfMin ) / lfSize;
-    vec3 lfC = texture( lfColor, lfAt ).rgb * occlusion;
-    vec3 lfD = texture( lfDir, lfAt ).xyz;
+    FieldLight lfHere = fieldAt( vWPos + lfWorldNormal * 0.55 );
+    vec3 lfC = lfHere.color * occlusion;
+    vec3 lfD = lfHere.dir;
     float lfFocus = clamp( length( lfD ), 0.0, 1.0 );
     IncidentLight lfLight;
     lfLight.direction = normalize( ( viewMatrix * vec4( lfD + 1e-5, 0.0 ) ).xyz );

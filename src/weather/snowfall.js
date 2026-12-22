@@ -34,7 +34,7 @@ export function createSnowfall(field, count = 9000) {
         float size = mix( 0.016, 0.036, extra.y * extra.y );
         float px = size * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.2, - mv.z );
         gl_PointSize = clamp( px, 1.9, 26.0 );
-        vec3 light = textureLod( lfColor, ( p - lfMin ) / lfSize, 0.0 ).rgb;
+        vec3 light = fieldAt( p ).color;
         float near = smoothstep( 0.35, 1.6, - mv.z );
         float far = 1.0 - smoothstep( 15.0, 22.0, - mv.z );
         vColor = vec4( vec3( 0.26, 0.3, 0.4 ) + light * 0.4, near * far * clamp( px / 1.5, 0.45, 0.9 ) * step( 0.0, p.y ) );
@@ -80,7 +80,7 @@ export function createSteam(field, sources) {
         vec4 mv = viewMatrix * vec4( p, 1.0 );
         gl_Position = projectionMatrix * mv;
         gl_PointSize = min( 220.0, ( 0.14 + life * 0.42 ) * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.3, - mv.z ) );
-        vColor = vec4( texture( lfColor, ( p - lfMin ) / lfSize ).rgb * 0.16 + 0.03, 0.16 * smoothstep( 0.0, 0.15, life ) * ( 1.0 - life ) );
+        vColor = vec4( fieldAt( p ).color * 0.16 + 0.03, 0.16 * smoothstep( 0.0, 0.15, life ) * ( 1.0 - life ) );
       }`,
     fragmentShader: /* glsl */ `
       varying vec4 vColor;

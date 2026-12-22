@@ -1,0 +1,105 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { DataUtils } from 'three'
+import { LightField } from '../src/light/LightField.js'
+import { LightWindow } from '../src/light/LightWindow.js'
+import { rng } from '../src/random.js'
+
+const FINE = { cell: [1, 1, 1], height: 32 }
+const COARSE = { cell: [4, 2, 4], height: 16 }
+
+const random = rng(7)
+const street = (count, x0 = -200, x1 = 260) => Array.from({ length: count }, () => ({
+  x: x0 + random() * (x1 - x0), y: 0.5 + Math.floor(random() * 9), z: -160 + random() * 320, c: [5 + random() * 30, 8, 3], radius: 6 + random() * 14,
+}))
+
+function windowAt(options, x, z, lights, groundAt) {
+  const w = new LightWindow(options, groundAt)
+  w.add(lights)
+  w.moveTo(x, z)
+  w.fill()
+  return w
+}
+const value = (w, x, y, z) => Array.from(w.colour.subarray(w.offsetAt(x, y, z), w.offsetAt(x, y, z) + 3), DataUtils.fromHalfFloat)
+
+for (const [name, options] of Object.entries({ fine: FINE, coarse: COARSE })) {
+  test(`${name} window moved in steps equals a window computed at the end position`, () => {
+    const lights = street(120)
+    const moved = windowAt(options, -90, 40, lights)
+    for (let i = 0; i <= 60; i++) {
+      moved.moveTo(-90 + i * 3, 40 - i * 2)
+      moved.fill()
+    }
+    const direct = windowAt(options, 90, -80, lights)
+    assert.ok(direct.colour.some((v) => v > 0))
+    assert.deepEqual(moved.colour, direct.colour)
+    assert.deepEqual(moved.direction, direct.direction)
+  })
+
+  test(`${name} window has its earlier values after lights are added and removed`, () => {
+    const w = windowAt(options, 0, 0, street(60))
+    const [colour, direction] = [w.colour.slice(), w.direction.slice()]
+    const extra = street(40)
+    w.add(extra)
+    w.fill()
+    assert.notDeepEqual(w.colour, colour)
+    w.remove(extra)
+    w.fill()
+    // Each block is summed again from its lights, so the tolerance is zero.
+    assert.deepEqual(w.colour, colour)
+    assert.deepEqual(w.direction, direction)
+  })
+}
+
+test('a light at negative coordinates is brightest in its own cell', () => {
+  const at = [-300.5, 4.5, -513.5]
+  const w = windowAt(FINE, -310, -500, [{ x: at[0], y: at[1], z: at[2], c: [8, 4, 2], radius: 10 }])
+  assert.deepEqual(value(w, ...at), [10, 5, 2.5])
+  // Cell -301 is in slot 211, and cell -514 is in slot 254.
+  assert.equal(w.offsetAt(...at), 4 * (211 + 256 * (4 + 32 * 254)))
+  assert.deepEqual(value(w, at[0] + 2, at[1], at[2]), value(w, at[0] - 2, at[1], at[2]))
+  assert.deepEqual(value(w, at[0] + 11, at[1], at[2]), [0, 0, 0])
+})
+
+test('neighbour cells on both sides of the wrap border are neighbours in the world', () => {
+  const w = windowAt(FINE, 0, 0, [{ x: 0, y: 4.5, z: 0.5, c: [8, 4, 2], radius: 10 }])
+  assert.equal(w.offsetAt(-0.5, 0, 0) - w.offsetAt(0.5, 0, 0), 255 * 4)
+  assert.deepEqual(value(w, -0.5, 4.5, 0.5), value(w, 0.5, 4.5, 0.5))
+})
+
+test('a step of 8 m makes one strip dirty, and a budget fills it in parts', () => {
+  const w = windowAt(FINE, 0, 0, street(60))
+  w.moveTo(8, 0)
+  assert.equal(w.dirty.size, 32)
+  const filled = []
+  w.fill(0, (block) => filled.push(block))
+  assert.equal(filled.length, 1)
+  assert.equal(w.dirty.size, 31)
+})
+
+test('height is measured from the local ground', () => {
+  const lights = street(60)
+  const flat = windowAt(FINE, 0, 0, lights)
+  const raised = windowAt(FINE, 0, 0, lights.map((l) => ({ ...l, y: l.y + 32 })), () => 32)
+  assert.deepEqual(raised.colour, flat.colour)
+})
+
+test('a tile replaces its own lights, and other tiles keep theirs', () => {
+  const field = new LightField()
+  const snapshot = () => {
+    field.follow(1000, 1000)
+    field.follow(0, 0)
+    return field.levels.map(({ window }) => window.colour.slice())
+  }
+  const [a, b] = [street(30), street(30)]
+  field.addLights('a', a)
+  const onlyA = snapshot()
+  field.addLights('b', b)
+  field.addLights('b', b)
+  const both = snapshot()
+  assert.notDeepEqual(both, onlyA)
+  field.removeLights('unknown')
+  assert.deepEqual(snapshot(), both)
+  field.removeLights('b')
+  assert.deepEqual(snapshot(), onlyA)
+})

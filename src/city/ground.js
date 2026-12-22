@@ -91,7 +91,7 @@ export function createGround(field, materials, buildings, roads) {
       vec3 toEye = normalize( cameraPosition - vWPos );
       float spark = pow( clamp( sin( hash21( cell ) * 400.0 + dot( toEye, vec3( 37.0, 11.0, 29.0 ) ) * 6.0 ), 0.0, 1.0 ), 60.0 ) * step( 0.93, hash21( cell + 7.0 ) );
       float reach = exp( - length( cameraPosition - vWPos ) * 0.22 );
-      totalEmissiveRadiance += spark * reach * cover * texture( lfColor, ( vWPos + vec3( 0.0, 1.0, 0.0 ) - lfMin ) / lfSize ).rgb * 0.5;
+      totalEmissiveRadiance += spark * reach * cover * fieldAt( vWPos + vec3( 0.0, 1.0, 0.0 ) ).color * 0.5;
     `,
   })
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), material)
