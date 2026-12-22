@@ -11,6 +11,7 @@
 - Mostly clean roads, with snow at the edges
 - Signs with street names on houses in the centre
 - The whole city with less detail than the centre
+- The real look of Peetri kirik, Püha Georgi kirik, Pauluse kirik, Maarja kirik, Vanemuise kontserdimaja and the railway station with its platforms, each with a shortcut
 
 ## Next
 - City traffic: cars, lorries and other vehicles
@@ -19,11 +20,9 @@
 - People outside the centre: more near shops, bus stops and blocks of flats, few in quiet streets
 - Parked cars, in the centre too: along streets, in yards and in car parks, with snow on them
 - Landmarks outside the old town with their real look, and a shortcut to each one:
-  - Asked for: Peetri kirik (Narva mnt 104), Vanemuise kontserdimaja (Vanemuise 6), railway station (Vaksali 6)
-  - Püha Georgi kirik on Narva mnt, photo `georgi-kirik-spring.png`: pink walls with white panels, a stepped tower with a small metal dome and cross, a pointed white arch over the door, small side turrets, pink gate posts with white crosses and a green metal fence
-  - Suggested first: Pauluse kirik (Riia 27), Maarja kirik (Pepleri 1), song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
+  - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
-  - Shortcuts exist, except for Maarja kirik and the places under "later". They get one together with their model
+  - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
   - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Lydia, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
@@ -52,7 +51,7 @@
 - The opening of the Kaubamaja way in at Uueturu is a guess, because no photo shows it
 - The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
 - Passages through houses, which the map marks as tunnels, end at a closed wall. An example is the one at Raekoja plats
-- The backs of Kvartal, Hotel Tartu, Tasku and the concert hall side of Vanemuine are guesses, because no photo shows them
+- The backs of Kvartal, Hotel Tartu, Tasku and Vanemuise kontserdimaja are guesses, because no photo shows them
 - Kvartal has its look of about 2020. New floors were added later
 - The outside stairs beside Plasku cannot be climbed
 - Tasku looks too brown, because its glass is blue in the photo. Its escalators look like braces on the glass
@@ -63,7 +62,11 @@
 - The playground on Toome hill shows its state of 2024. The aerial photo shows a new one
 - A lantern next to that playground is not in the aerial photo of 2024
 - No fences or playgrounds outside the centre
-- The walls of Lõunakeskus and the railway station are guesses
+- The walls of Lõunakeskus are guesses
+- The choir ends of Peetri kirik, Püha Georgi kirik and Pauluse kirik are guesses, and so is the garden side of Pauluse kirik
+- The floodlight of the churches is a guess, except the orange light on the tower of Pauluse kirik, which is from a photo of 2008
+- The south end of the railway station, the middle of the island roof and the places of the platform lamps are guesses
+- Maarja kirik shows its state of May 2026, with the old roof and plaster of the hall. Change it when the new roof is built
 - Large open areas without streets are very dark
 - Sõpruse bridge has some doubled railings
 - Pedestrian tunnels below embankments cannot be walked

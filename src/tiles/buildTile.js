@@ -49,10 +49,10 @@ function landmark(ctx, { module, ...item }, near) {
   const site = { ...item, far: !near }
   const from = ctx.colliders.length
   module.build(ctx, site)
-  const deck = module.deck?.(site)
-  if (!deck) return
+  const decks = [module.deck?.(site) ?? []].flat()
+  if (!decks.length) return
   // A railing does not stop a person who walks under the bridge.
-  const low = Math.min(...deck.ring.map(([x, z]) => deck.height(x, z))) - 1
+  const low = Math.min(...decks.flatMap(({ ring, height }) => ring.map(([x, z]) => height(x, z)))) - 1
   for (const c of ctx.colliders.slice(from)) if (c.y0 === undefined && c.y1 === undefined) c.y0 = low
 }
 

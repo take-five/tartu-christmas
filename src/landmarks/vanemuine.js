@@ -4,12 +4,13 @@ import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
 import { columnAt, curtain, face, flatRoof, footing, frontFrame, pane, plainSeed, punched, rectangle } from './parts/building.js'
+import { concertHall, openPorch } from './parts/concertHall.js'
 import { lettering } from './parts/lettering.js'
 import { disc } from './parts/shapes.js'
 import { SITES } from './sites.js'
 
 // Vanemuine theatre from 1967. Its front looks north-east over a lawn that goes down to the street. The front follows
-// an evening photo, and the blocks follow the 3D building model. The concert hall on the other side is mostly a guess.
+// an evening photo, and the blocks follow the 3D building model. The concert hall is in parts/concertHall.js.
 export const ids = [30229939]
 /** Edge of the outline below the front of the long canopy. The axis of the theatre is at its middle. */
 const FRONT_EDGE = 20
@@ -34,8 +35,7 @@ const HALL = [2, 24.2, 14.5, 37, 18.1]
 const HALL_TOP = 19.6
 const STAGE = [1.5, 25.7, 39.2, 58.6, 31.2]
 const STAGE_TOP = 32.2
-const BRICKS = [[28.3, 42.8, 37.4, 71.6, 21], [-2.9, 32.5, 58, 80.9, 21], [-26.7, -2.9, 62, 80.9, 18.5], [-41.5, 1.5, 37.4, 62, 21.4]]
-const LOW = [-46.3, -4, 28.4, 69, 13.6]
+const BRICKS = [[28.3, 42.8, 37.4, 71.6, 21], [-2.9, 32.5, 58, 80.9, 21], [-26.7, -2.9, 62, 80.9, 18.5]]
 const CANOPY = { s0: -9.4, s1: 36.8, y: 4.1, thick: 0.4 }
 
 /** Low wall with gongs between the two stairs to the lawn, and three light posts in the lawn. */
@@ -46,10 +46,10 @@ export const keepOut = () => [rectangle(front(), ...GONGS)]
 export const lawnPosts = () => POSTS.map(([s, d]) => rectangle(front(), s - 0.2, s + 0.2, -d - 0.2, -d + 0.2))
 
 export function build(ctx, site) {
-  ctx.colliders.push({ ring: site.ring })
   const { far } = site
   const random = rng(ids[0])
   const f = front()
+  ctx.colliders.push({ ring: openPorch(site.ring, f) })
   const { low } = footing(site)
   const groundAt = (wall, s = wall.length / 2, d = 0.5) => {
     const [x, , z] = wall.at(s, 0, d)
@@ -65,7 +65,7 @@ export function build(ctx, site) {
   hall()
   stage()
   for (const block of BRICKS) brick(block)
-  concertFoyer()
+  concertHall(ctx, { frame: f, low, foot, ground: site.ground, far, random })
   canopy()
   gongs()
   posts()
@@ -188,21 +188,6 @@ export function build(ctx, site) {
     })
     ctx.plaster.surface = 0
     flatRoof(ctx, ring, top - 0.4, ROOF, { rim: 0.4, over: 0.3 })
-  }
-
-  /** Low glass foyer around the concert hall, with a restaurant on the side of the lawn. */
-  function concertFoyer() {
-    const { ring, list } = sides(LOW)
-    const top = low + LOW[4]
-    list.forEach((wall) => {
-      const L = wall.length
-      const g = Math.min(Math.max(groundAt(wall, 2), groundAt(wall), groundAt(wall, L - 2)), top - 5)
-      face(ctx.plaster, wall, 0, L, foot, g + 0.4, GREY)
-      curtain(ctx, wall, { y0: g + 0.4, y1: top - 1.4, floors: 2, spandrel: 0.08, bay: 2.4, random, lit: 0.6, levels: [0.4, 0.85], run: 5, colour: DARK, far })
-      face(ctx.plaster, wall, 0, L, top - 1.4, top - 0.4, PANEL)
-      for (const t of [0.2, 0.5, 0.8]) ctx.field.add(...wall.at(L * t, g + 3.4, 3.4), '#ffe2ba', 13, 13)
-    })
-    flatRoof(ctx, ring, top - 0.4, PANEL, { rim: 0.4, over: 0.3 })
   }
 
   /** Long thin roof across the whole front. Its ends reach over the stairs on both sides. */

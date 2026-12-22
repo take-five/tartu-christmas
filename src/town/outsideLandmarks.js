@@ -8,8 +8,8 @@ const within = (ring) => {
 
 /**
  * What the landmarks outside the detailed map change in the town: the houses that they replace, places without
- * trees and lamps, and decks to walk on. The ground of the town arrives in parts, so a `deck` out here
- * must not ask for it before someone calls its `height`.
+ * trees and lamps, and decks to walk on. The ground of the town arrives in parts, so a `deck` out here,
+ * which can also be a list of decks, must not ask for it before someone calls its `height`.
  */
 export function outsideLandmarks({ landmarks, replaced }) {
   const sites = landmarks.filter((l) => l.outside)

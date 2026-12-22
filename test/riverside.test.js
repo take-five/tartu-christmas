@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { inside } from '../src/geo/polygon.js'
 import * as atlantis from '../src/landmarks/atlantis.js'
 import * as dorpat from '../src/landmarks/dorpat.js'
 import * as plasku from '../src/landmarks/plasku.js'
@@ -51,6 +52,15 @@ test('Vanemuine has its stage tower and a canopy in front', () => {
   const { near } = checkLandmark(vanemuine, siteOf(vanemuine.ids[0]), { top: 32.2, outside: 10.5, rings: [...vanemuine.keepOut(), ...vanemuine.lawnPosts()] })
   assert.ok(litShare(near) > 0.2 && litShare(near) < 0.75, `lit ${litShare(near)}`)
   checkSlope(vanemuine)
+})
+
+test('people walk below the glass box of the concert hall up to its doors', () => {
+  const site = siteOf(vanemuine.ids[0])
+  const { near } = checkLandmark(vanemuine, site, { top: 32.2, outside: 10.5, rings: [...vanemuine.keepOut(), ...vanemuine.lawnPosts()] })
+  const solid = (x, z) => near.ctx.colliders.some((c) => c.ring && inside(c.ring, x, z))
+  // Between the columns, then inside the foyer above the street, the hall and the theatre.
+  assert.ok(!solid(78.3, 376))
+  for (const place of [[62, 385], [75, 395], [100, 420], [113, 402]]) assert.ok(solid(...place), String(place))
 })
 
 test('Tigutorn is a cheap shape for the skyline', () => {

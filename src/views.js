@@ -32,12 +32,14 @@ const PLACES = {
   ],
   Churches: [
     { name: 'Jaani kirik', from: [-188.5, 2, -284.8], to: [-155, 12, -284.8] },
-    { name: 'Pauluse kirik', from: [-357.6, 21.9, 975.4], to: [-385, 31, 945] },
-    { name: 'Peetri kirik', from: [407.4, 13.7, -1138.4], to: [368, 24, -1138.4] },
+    { name: 'Maarja kirik', from: [-389, 30.5, 376], to: [-347, 47.4, 408] },
+    { name: 'Pauluse kirik', from: [-357.6, 21.9, 975.4], to: [-388, 35, 938] },
+    { name: 'Peetri kirik', from: [322, 12, -1078], to: [346.6, 28, -1123] },
+    { name: 'Püha Georgi kirik', from: [258, -1.7, -757.5], to: [277, 4.5, -774] },
   ],
   'Museums and culture': [
     { name: 'Vanemuine theatre', from: [168, 6, 371.5], to: [117, 13, 412] },
-    { name: 'Vanemuise kontserdimaja', from: [44.5, 18.3, 369.2], to: [67, 22, 392] },
+    { name: 'Vanemuise kontserdimaja', from: [92, 19.5, 347], to: [76, 20, 385] },
     { name: 'AHHAA', from: [762.3, -2.4, 396.1], to: [735, 2, 396.1] },
     { name: 'Eesti Rahva Muuseum', from: [1165, 17.6, -1691.5], to: [1276, 23.5, -1692] },
     { name: 'Raadi manor', from: [1150, 23, -2128], to: [1190, 25.5, -2158] },
@@ -54,7 +56,7 @@ const PLACES = {
     { name: 'Hotel Dorpat', from: [547.7, -5.1, 52.3], to: [537, 12, 152] },
   ],
   'Districts and travel': [
-    { name: 'Railway station', from: [-872.4, 25, 655.2], to: [-902, 29, 685] },
+    { name: 'Railway station', from: [-896, 25.6, 678], to: [-915.5, 29, 700] },
     { name: 'Supilinn', from: [-446, -3.7, -654], to: [-500, -2.4, -690] },
     { name: 'Karlova', from: [612, 4.5, 931], to: [640, 5.8, 1000] },
     { name: 'Annelinn', from: [2750, 7.3, 823], to: [2650, 17.6, 700] },

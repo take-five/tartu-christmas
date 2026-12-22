@@ -140,15 +140,15 @@ export const polygonAt = (cx, y, cz, radius, sides, turn) => Array.from({ length
   return [cx + Math.sin(a) * radius, y, cz + Math.cos(a) * radius]
 })
 
-/** Outline of an opening from its sill, with `s, w, y, h` as in facade.js. `h` ends where the arch starts. */
-export function outline({ s, w, y, h, kind = 'flat' }, grow = 0, steps = 5) {
+/** Outline of an opening from its sill, with `s, w, y, h` as in facade.js. `h` ends where the arch starts. `low` below 1 presses a pointed arch down. */
+export function outline({ s, w, y, h, kind = 'flat', low = 1 }, grow = 0, steps = 5) {
   const [l, r, top] = [s - w / 2 - grow, s + w / 2 + grow, y + h]
   const points = [[l, y], [r, y], [r, top]]
   if (kind === 'flat') return [[l, y], [r, y], [r, top + grow], [l, top + grow]]
   if (kind === 'round') for (let k = 1; k < 2 * steps; k++) points.push([s + (w / 2 + grow) * Math.cos((k / (2 * steps)) * Math.PI), top + (w / 2 + grow) * Math.sin((k / (2 * steps)) * Math.PI)])
   else {
     // Each side of a pointed arch is an arc around the opposite springing point.
-    const arc = (k) => [Math.cos((k / steps) * Math.PI / 3) * (w + grow), Math.sin((k / steps) * Math.PI / 3) * (w + grow)]
+    const arc = (k) => [Math.cos((k / steps) * Math.PI / 3) * (w + grow), Math.sin((k / steps) * Math.PI / 3) * (w + grow) * low]
     const cut = (x) => Math.max(0, x - w / 2)
     for (let k = 1; k <= steps; k++) points.push([s + cut(arc(k)[0]), top + arc(k)[1]])
     for (let k = steps - 1; k >= 1; k--) points.push([s - cut(arc(k)[0]), top + arc(k)[1]])
@@ -157,7 +157,7 @@ export function outline({ s, w, y, h, kind = 'flat' }, grow = 0, steps = 5) {
   return points
 }
 
-const total = (o) => o.h + (o.kind === 'round' ? o.w / 2 : o.kind === 'pointed' ? o.w * 0.866 : 0)
+const total = (o) => o.h + (o.kind === 'round' ? o.w / 2 : o.kind === 'pointed' ? o.w * 0.866 * (o.low ?? 1) : 0)
 
 /**
  * A window, door or niche set on a wall. The surround stands out by `depth`,
@@ -190,7 +190,7 @@ export function bars(ctx, wall, o, colour, columns, rows, size = 0.05) {
   const rise = (s) => {
     const x = Math.abs(s - o.s)
     if (o.kind === 'round') return Math.sqrt(Math.max(0, (o.w / 2) ** 2 - x * x))
-    if (o.kind === 'pointed') return Math.sqrt(Math.max(0, o.w ** 2 - (x + o.w / 2) ** 2))
+    if (o.kind === 'pointed') return Math.sqrt(Math.max(0, o.w ** 2 - (x + o.w / 2) ** 2)) * (o.low ?? 1)
     return 0
   }
   for (let k = 1; k < columns; k++) {
