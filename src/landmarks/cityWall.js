@@ -12,7 +12,7 @@ const WALLS = {
   1418996446: { half: 0.55, top: [[0, 2.2], [6, 1.6], [13, 1.9], [20, 1.2], [29, 1.5], [38.9, 0.7]] },
   1419108920: { half: 0.35, top: [[0, 0.35], [6, -0.45], [16, -0.7], [27.9, -0.4]], slabs: true },
 }
-export const IDS = Object.keys(WALLS).map(Number)
+export const ids = Object.keys(WALLS).map(Number)
 
 const MORTAR = rgb('#a3978a')
 const STONES = ['#b3aeaa', '#c4bcb5', '#a19b98', '#b99f97', '#cfc6bc', '#a8a29a'].map(rgb)

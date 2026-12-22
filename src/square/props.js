@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { ICE, WARM, WHITE } from '../light/Bulbs.js'
+import { bench } from '../city/furniture.js'
+import { lantern } from '../city/lampPosts.js'
 import { rng } from '../random.js'
 import { FOUNTAIN, LANTERNS, PAVILIONS, RINK, STALLS, heading, place } from './layout.js'
 
@@ -17,26 +19,11 @@ function propFrame(u, v, du, dv) {
   return { ...wallFrame([x, z], [n[1], -n[0]], n), angle: a, x, z }
 }
 
-const POST = lathe([[0.2, 0], [0.2, 0.12], [0.13, 0.2], [0.13, 0.7], [0.16, 0.76], [0.075, 0.95], [0.055, 2.9], [0.09, 2.95], [0.055, 3.05], [0.05, 3.3], [0.13, 3.42]])
-const GLASS = lathe([[0.12, 0], [0.21, 0.42], [0.2, 0.44]], 6)
-const CAP = lathe([[0.27, 0], [0.22, 0.08], [0.08, 0.22], [0.03, 0.3], [0.03, 0.42], [0, 0.42]], 6)
-
-export function lantern(ctx, x, z, { colour = '#ffa64d', power = 44 } = {}) {
-  ctx.metal.add(POST, at(x, 0, z), IRON)
-  ctx.glow.add(GLASS, at(x, 3.44, z), [5.2, 2.9, 1.15])
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2
-    const bar = new THREE.CylinderGeometry(0.012, 0.012, 0.46, 4).rotateX(0.2).translate(0, 0.22, 0.17).rotateY(a)
-    ctx.metal.add(bar, at(x, 3.44, z), IRON)
-  }
-  ctx.metal.add(CAP, at(x, 3.88, z), IRON)
-  ctx.snow.add(lathe([[0.27, 0.03], [0.24, 0.12], [0.1, 0.27], [0, 0.33]], 8), at(x, 3.88, z), SNOW)
-  ctx.field.add(x, 3.6, z, colour, power, 20)
-  ctx.colliders.push({ x, z, r: 0.25 })
-}
-
 export function addLanterns(ctx) {
-  for (const { u, v } of LANTERNS) lantern(ctx, ...place(u, v))
+  for (const { u, v } of LANTERNS) {
+    const [x, z] = place(u, v)
+    lantern(ctx, { x, z })
+  }
 }
 
 export function addFountain(ctx) {
@@ -336,12 +323,6 @@ function snowflake(ctx, x, y, z) {
 
 export function addBenches(ctx) {
   for (const [u, v, dv] of [[6, -10.5, 1], [14, -10.6, 1], [33, -10.4, 1], [6, 11.6, -1], [33, 10.6, -1], [96, -9.6, 1], [96, 6.6, -1]]) {
-    const f = propFrame(u, v, 0, dv)
-    for (const s of [-0.75, 0.75]) ctx.metal.box(f, s - 0.04, s + 0.04, 0, 0.44, -0.22, 0.22, IRON, { back: true })
-    for (const d of [-0.17, 0, 0.17]) ctx.wood.box(f, -0.95, 0.95, 0.44, 0.48, d - 0.07, d + 0.07, rgb('#7c5a3a'), { back: true })
-    for (const y of [0.66, 0.84]) ctx.wood.box(f, -0.95, 0.95, y, y + 0.12, -0.27, -0.23, rgb('#7c5a3a'), { back: true })
-    ctx.snow.box(f, -0.93, 0.93, 0.48, 0.55, -0.22, 0.22, SNOW, { back: true })
-    const [x, , z] = f.at(0, 0, 0)
-    ctx.colliders.push({ x, z, r: 0.75 })
+    bench(ctx, propFrame(u, v, 0, dv))
   }
 }

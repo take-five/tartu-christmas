@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
 import { distanceToSegment, inside } from '../../src/geo/polygon.js'
 import { Bulbs } from '../../src/light/Bulbs.js'
+import { SITES } from '../../src/landmarks/sites.js'
 import { LightField } from '../../src/light/LightField.js'
 
-const SITES = JSON.parse(readFileSync(new URL('./riverSites.json', import.meta.url)))
 
-export const siteOf = (id, options = {}) => ({ id, ring: SITES[id].ring, ground: () => 0, water: -5, ...options })
+export const siteOf = (id, options = {}) => ({ id, ring: SITES[id], ground: () => 0, water: -5, ...options })
 
 export function buildLandmark(landmark, site) {
   const names = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane']
@@ -22,7 +21,7 @@ export function buildLandmark(landmark, site) {
     ctx, position,
     triangles: all.reduce((sum, b) => sum + b.index.length / 3, 0),
     top: heights.reduce((a, b) => Math.max(a, b), -Infinity),
-    numbers: [...all.flatMap((b) => [...b.position, ...b.normal, ...b.uv, ...b.color, ...b.win]), ...ctx.bulbs.position, ...ctx.bulbs.color, ...ctx.field.lights.flatMap((l) => [l.x, l.y, l.z, ...l.c, l.radius]), ...ctx.colliders.flatMap((c) => [c.x, c.z, c.r])],
+    numbers: [...all.flatMap((b) => [...b.position, ...b.normal, ...b.uv, ...b.color, ...b.win]), ...ctx.bulbs.position, ...ctx.bulbs.color, ...ctx.field.lights.flatMap((l) => [l.x, l.y, l.z, ...l.c, l.radius]), ...ctx.colliders.flatMap((c) => c.ring?.flat() ?? [c.x, c.z, c.r])],
   }
 }
 

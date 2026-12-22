@@ -2,6 +2,8 @@ import { inside } from './polygon.js'
 
 const HEADER = 5 * Int32Array.BYTES_PER_ELEMENT
 const STEP_UP = 0.5
+/** Length of the bank that is filled in front of a bridge. */
+const BANK = 8
 
 const boxOf = (ring) => {
   const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
@@ -48,12 +50,34 @@ function surface(ring, line, heights) {
 }
 
 /**
+ * The ground model is cut away under a bridge and for some metres in front of it.
+ * The banks are filled up to the deck, or a person would walk under the bridge.
+ */
+function raiseBanks(grid, { x0, z0, step, nx, nz }, { from, to, width, heights }) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1])
+  const dir = [(to[0] - from[0]) / length, (to[1] - from[1]) / length]
+  for (const [end, sign, level] of [[from, 1, heights[0]], [to, -1, heights.at(-1)]]) {
+    const [c, r] = [Math.round((end[0] - x0) / step), Math.round((end[1] - z0) / step)]
+    const reach = Math.ceil((width / 2 + BANK) / step) + 1
+    for (let k = Math.max(0, r - reach); k <= Math.min(nz - 1, r + reach); k++) {
+      for (let i = Math.max(0, c - reach); i <= Math.min(nx - 1, c + reach); i++) {
+        const [dx, dz] = [x0 + i * step - end[0], z0 + k * step - end[1]]
+        const along = (dx * dir[0] + dz * dir[1]) * sign
+        if (along < -BANK || along > 2.5 || Math.abs(dz * dir[0] - dx * dir[1]) > width / 2 + 1.5) continue
+        grid[k * nx + i] = Math.max(grid[k * nx + i], Math.round(level * 100) - 3)
+      }
+    }
+  }
+}
+
+/**
  * The ground of the centre. `heights` is the ArrayBuffer of heights.bin and `city` is the parsed city.json.
  * It has no DOM use, because the city is also built in a Web Worker.
  */
 export function createTerrain(heights, city) {
   const [x0, z0, step, nx, nz] = new Int32Array(heights, 0, 5)
-  const grid = new Int16Array(heights, HEADER, nx * nz)
+  const grid = new Int16Array(heights, HEADER, nx * nz).slice()
+  for (const deck of city.decks) if (deck.landmark) raiseBanks(grid, { x0, z0, step, nx, nz }, deck)
   const river = city.water.find((w) => w.kind === 'river')
   const inRiver = within(river.ring)
   const decks = city.decks.map((d) => surface(d.ring, [d.from, d.to], d.heights))

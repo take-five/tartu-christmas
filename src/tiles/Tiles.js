@@ -1,0 +1,163 @@
+import * as THREE from 'three'
+import { createGroundMaterial } from '../city/ground.js'
+import { toGeometry } from '../geo/MeshBuilder.js'
+import { centreTile, keyOf, tileOf, tilesAround } from './grid.js'
+
+// Paint is mostly window frames. Their shadows are too thin to see and cost 280,000 triangles.
+const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'paint'])
+const ORDER = { pane: 2, bulbs: 3 }
+
+/** Loads the tiles around the player from the worker and removes those that are far behind. */
+export class Tiles {
+  tiles = new Map()
+  swaps = []
+  job = 0
+
+  constructor({ scene, field, materials, trees, shadow, anisotropy }) {
+    Object.assign(this, { scene, field, materials, trees, shadow, anisotropy })
+    this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
+    this.worker.onmessage = ({ data }) => this.receive(data)
+    this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
+  }
+
+  open(map, heights) {
+    this.worker.postMessage({ map, heights })
+  }
+
+  /** Loads everything around a place and shows it at once. For the start and for jumps. */
+  async load(x, z, onProgress = () => {}) {
+    this.follow(x, z)
+    while (this.wanted.some((w) => !this.isCurrent(w))) {
+      onProgress(this.wanted.filter((w) => this.isCurrent(w)).length / this.wanted.length)
+      await new Promise((resolve, reject) => Object.assign(this, { arrived: resolve, failed: reject }))
+    }
+    while (this.swaps.length) this.swapOne()
+  }
+
+  isCurrent({ key, near }) {
+    return this.tiles.get(key)?.near === near
+  }
+
+  /** True when the near tiles around a place have their obstacles. */
+  isOpen(x, z) {
+    return Boolean(this.tiles.get(keyOf(...tileOf(x, z)))?.colliders)
+  }
+
+  /** Call once per frame. */
+  update(x, z) {
+    this.follow(x, z)
+    this.swapOne()
+  }
+
+  follow(x, z) {
+    const centre = centreTile(x, z, this.centre)
+    if (centre === this.centre) return
+    this.centre = centre
+    this.wanted = tilesAround(centre)
+    const keys = new Set(this.wanted.map((w) => w.key))
+    for (const key of this.tiles.keys()) if (!keys.has(key)) this.unload(key)
+    this.request()
+  }
+
+  /** One job at a time, because a jump changes what is needed next. */
+  request() {
+    if (this.waiting) return
+    const next = this.wanted.find((w) => !this.isCurrent(w))
+    if (!next) return
+    this.waiting = { ...next, job: ++this.job }
+    this.worker.postMessage(this.waiting)
+  }
+
+  receive({ job, parts, wear, lights, colliders, trees }) {
+    const { key, near, tx, tz } = this.waiting
+    if (job !== this.waiting.job) return
+    this.waiting = null
+    const stillWanted = this.wanted.some((w) => w.key === key && w.near === near)
+    if (stillWanted) {
+      let tile = this.tiles.get(key)
+      if (!tile) {
+        tile = { tx, tz, meshes: new Map(), colliders }
+        this.tiles.set(key, tile)
+        this.field.addLights(key, lights)
+        this.trees.add(key, trees)
+      }
+      tile.near = near
+      // An older swap would bring back the detail of before.
+      this.swaps = this.swaps.filter((s) => s.tile !== tile)
+      const names = new Set([...Object.keys(parts), ...tile.meshes.keys()])
+      for (const name of names) this.swaps.push({ tile, name, part: parts[name], wear: name === 'ground' ? wear : null })
+      if (near) this.swaps.at(-1).last = true
+    } else wear.close()
+    this.request()
+    this.arrived?.()
+  }
+
+  /** Changes one mesh to its new detail. More uploads in one frame would delay it. */
+  swapOne() {
+    const swap = this.swaps.shift()
+    if (!swap) return
+    const { tile, name, part, wear, last } = swap
+    this.drop(tile, name)
+    if (part) {
+      const mesh = this.mesh(name, part, tile, wear)
+      tile.meshes.set(name, mesh)
+      this.scene.add(mesh)
+    }
+    if (last) this.shadow.redraw()
+  }
+
+  mesh(name, { arrays, sphere }, { tx, tz, near }, wear) {
+    const geometry = toGeometry(arrays)
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(...sphere.slice(0, 3)), sphere[3])
+    // The graphics card has its own copy after the first frame.
+    for (const attribute of [...Object.values(geometry.attributes), geometry.index]) {
+      attribute?.onUpload(function () {
+        this.array = null
+      })
+    }
+    const material = name === 'ground' ? createGroundMaterial(this.field, this.materials, this.wearTexture(wear), tx, tz) : this.materials[name]
+    const mesh = name === 'bulbs' ? new THREE.Points(geometry, material) : new THREE.Mesh(geometry, material)
+    mesh.castShadow = near && !QUIET.has(name)
+    mesh.receiveShadow = name !== 'glow' && name !== 'bulbs'
+    mesh.renderOrder = ORDER[name] ?? 0
+    mesh.matrixAutoUpdate = false
+    return mesh
+  }
+
+  wearTexture(bitmap) {
+    const texture = new THREE.Texture(bitmap)
+    texture.flipY = false
+    texture.anisotropy = this.anisotropy
+    texture.needsUpdate = true
+    texture.onUpdate = () => bitmap.close()
+    return texture
+  }
+
+  drop(tile, name) {
+    const mesh = tile.meshes.get(name)
+    if (!mesh) return
+    tile.meshes.delete(name)
+    mesh.removeFromParent()
+    mesh.geometry.dispose()
+    if (name !== 'ground') return
+    mesh.material.userData.wear.dispose()
+    mesh.material.dispose()
+  }
+
+  unload(key) {
+    const tile = this.tiles.get(key)
+    this.tiles.delete(key)
+    this.swaps = this.swaps.filter((s) => s.tile !== tile)
+    for (const name of [...tile.meshes.keys()]) this.drop(tile, name)
+    this.field.removeLights(key)
+    this.trees.remove(key)
+  }
+
+  /** Obstacles of the tile at a place and of its neighbours. */
+  collidersAround(x, z) {
+    const [tx, tz] = tileOf(x, z)
+    const found = []
+    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) found.push(this.tiles.get(keyOf(tx + i, tz + k))?.colliders ?? [])
+    return found.flat()
+  }
+}

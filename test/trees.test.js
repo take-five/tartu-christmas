@@ -1,9 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
+import { roadWidth } from '../src/city/roads.js'
 import { FAR, NEAR, Trees, bareTree } from '../src/city/trees.js'
+import { distanceToSegment, inside } from '../src/geo/polygon.js'
+import { loadCity } from './centre.js'
 
-const grove = Array.from({ length: 30 }, (_, i) => [i % 6, 2, Math.floor(i / 6)])
+const tree = (x, y, z) => ({ x, y, z, height: 15, crown: 7, conifer: false })
+const grove = Array.from({ length: 30 }, (_, i) => tree(i % 6, 2, Math.floor(i / 6)))
 const create = () => {
   const scene = new THREE.Scene()
   return { scene, trees: new Trees(scene, new THREE.MeshBasicMaterial()) }
@@ -32,7 +36,7 @@ test('both levels are the same tree, so nothing moves at the switch', () => {
 
 test('the level of a tree depends on its distance to the camera', () => {
   const { scene, trees } = create()
-  trees.add('a', [[0, 0, 0]])
+  trees.add('a', [tree(0, 0, 0)])
   const at = (x, y = 0) => {
     trees.update(new THREE.Vector3(x, y, 0))
     return drawn(scene)
@@ -54,7 +58,7 @@ test('each tree stands at its own x, y and z', () => {
     for (let i = 0; i < (o.count ?? 0); i++) found.push(new THREE.Vector3().setFromMatrixPosition(o.getMatrixAt(i, new THREE.Matrix4())).toArray())
   })
   const sorted = (list) => list.map(String).sort()
-  assert.deepEqual(sorted(found), sorted(grove))
+  assert.deepEqual(sorted(found), sorted(grove.map(({ x, y, z }) => [x, y, z])))
 })
 
 test('removing a key removes its trees and no others', () => {
@@ -71,17 +75,43 @@ test('removing a key removes its trees and no others', () => {
   trees.remove('b')
   trees.update(here)
   assert.deepEqual(drawn(scene), { near: 0, far: 0 })
-  assert.equal(scene.children.length, 0)
+})
+
+test('a group behind the camera is not drawn', () => {
+  const { scene, trees } = create()
+  trees.add('ahead', [tree(0, 0, -60)])
+  trees.add('behind', [tree(0, 0, 60), tree(4, 0, 60)])
+  const camera = new THREE.PerspectiveCamera()
+  trees.update(camera.position, camera)
+  assert.deepEqual(drawn(scene), { near: 0, far: 1 })
+  camera.rotation.y = Math.PI
+  trees.update(camera.position, camera)
+  assert.deepEqual(drawn(scene), { near: 0, far: 2 })
 })
 
 test('a tree looks the same after its tile is loaded again', () => {
   const { scene, trees } = create()
-  const matrices = () => scene.children.map((o) => [...o.instanceMatrix.array])
+  const matrices = () => {
+    trees.update(new THREE.Vector3())
+    return scene.children.map((o) => [...o.instanceMatrix.array.slice(0, o.count * 16)])
+  }
   trees.add('a', grove)
   const before = matrices()
   trees.remove('a')
-  trees.add('b', [[50, 0, 50]])
+  trees.add('b', [tree(50, 0, 50)])
   trees.remove('b')
   trees.add('a', grove)
   assert.deepEqual(matrices(), before)
+})
+
+test('no trunk is on a street or a path, in a fence, in a building or in the river', () => {
+  const city = loadCity()
+  assert.ok(city.trees.length > 5400, `${city.trees.length} trees are left`)
+  for (const [x, z] of city.trees) {
+    const near = (line, reach) => line.some((p, i) => i && distanceToSegment(x, z, line[i - 1], p) < reach)
+    assert.ok(!city.roadLookup.at(x, z, 8).some((r) => !r.area && !r.bridge && !r.tunnel && near(r.line, roadWidth(r) / 2 + 0.4)), `street at ${x}, ${z}`)
+    assert.ok(!city.barriers.some((b) => near(b.line, 0.5)), `fence at ${x}, ${z}`)
+    assert.ok(!city.buildingLookup.at(x, z).some((b) => inside(b.ring, x, z)), `building at ${x}, ${z}`)
+    assert.ok(city.terrain.bed(x, z) > city.terrain.level, `river at ${x}, ${z}`)
+  }
 })

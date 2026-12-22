@@ -3,7 +3,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
 import { across, axisFrame, bars, brickwork, buttress, finial, hipRoof, inset, loft, lowest, mirrored, plain, saddleRoof, wallsOf } from './masonry.js'
 
-export const ID = 30236549
+export const ids = [30236549]
 
 const BRICK = rgb('#c47a58')
 const DEEP = rgb('#a55d42')
@@ -22,6 +22,7 @@ const TOWER = { s0: 24.1, s1: 31.0, top: 27.0, collar: 41.8, tip: 46.2 }
 const NAVE = { s0: 5, s1: 25.5, half: 6.2, eave: 12.0, ridge: 20.6 }
 
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const random = rng(site.id)
   const near = !site.far
   const base = site.ground(-733, -264.2)

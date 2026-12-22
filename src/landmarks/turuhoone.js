@@ -7,7 +7,7 @@ import { pig } from './parts/pig.js'
 
 // Market hall from the 1930s: a dark hall with columns on a low pink base.
 // Heights are above the ground and come from the 3D building model.
-export const ID = 30230139
+export const ids = [30230139]
 const [LOW, EAVE, ROOF, TOP] = [4.0, 11.5, 12.6, 15.2]
 const PINK = rgb('#d3a58c')
 const STONE = rgb('#857767')
@@ -17,9 +17,13 @@ const METAL = rgb('#5d666d')
 const RED = rgb('#6b2d22')
 const DOOR = rgb('#5b2a1c')
 
+/** The bronze pig. */
+export const replaces = [1208773047]
+
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const { far } = site
-  const random = rng(ID)
+  const random = rng(ids[0])
   const front = frontFrame(site.ring, 0)
   const { base, low } = footing(site)
   // The first two edges of the footprint are one straight front.

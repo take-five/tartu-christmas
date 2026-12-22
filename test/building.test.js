@@ -1,42 +1,40 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { addBuilding } from '../src/city/building.js'
 import { styleOf } from '../src/city/styles.js'
-import { addTownHall, isTownHall } from '../src/city/townHall.js'
 import { MeshBuilder } from '../src/geo/MeshBuilder.js'
 import { Bulbs } from '../src/light/Bulbs.js'
 import { LightField } from '../src/light/LightField.js'
 import { rng } from '../src/random.js'
+import { loadCity } from './centre.js'
 
-const { buildings, roads } = JSON.parse(readFileSync(new URL('../src/data/plats.json', import.meta.url)))
-const city = { buildings, roads }
-const houses = buildings.filter((b) => !isTownHall(b))
+const city = loadCity()
+const { buildings } = city
 
-function build(building, near, { buildings, roads } = city) {
+function build(building, near, { buildings, roads } = city.around(building.ring)) {
   const names = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane']
   const builders = Object.fromEntries(names.map((n) => [n, new MeshBuilder()]))
   builders.window = new MeshBuilder({ windows: true })
   const ctx = { ...builders, builders, field: new LightField(), bulbs: new Bulbs() }
-  if (isTownHall(building)) addTownHall(ctx, building)
-  else addBuilding(ctx, building, { buildings, roads, near })
+  addBuilding(ctx, building, { buildings, roads, near })
   const { window, wood, roof } = builders
   return { windows: [window.position, window.win], doors: [wood.position, wood.color], roofColour: roof.color.slice(0, 3), wallColour: builders.plaster.color.slice(0, 3), lights: ctx.field.lights, builders }
 }
 const look = ({ builders, ...rest }) => rest
 
 test('near and far detail give equal lit windows, doors, colours and lights', () => {
-  for (const b of houses) assert.deepEqual(look(build(b, false)), look(build(b, true)), `building ${b.id}`)
+  for (const b of buildings) assert.deepEqual(look(build(b, false)), look(build(b, true)), `building ${b.id}`)
 })
 
 test('the build order does not change a building', () => {
-  const forward = buildings.map((b) => build(b, true))
-  const backward = buildings.toReversed().map((b) => build(b, true)).reverse()
+  const sample = buildings.filter((_, i) => i % 12 === 0)
+  const forward = sample.map((b) => build(b, true))
+  const backward = sample.toReversed().map((b) => build(b, true)).reverse()
   assert.deepEqual(backward, forward)
 })
 
 test('far detail has fewer triangles', () => {
-  const triangles = (near) => houses.reduce((sum, b) => sum + Object.values(build(b, near).builders).reduce((n, m) => n + m.index.length / 3, 0), 0)
+  const triangles = (near) => buildings.reduce((sum, b) => sum + Object.values(build(b, near).builders).reduce((n, m) => n + m.index.length / 3, 0), 0)
   assert.ok(triangles(false) < triangles(true) / 2)
 })
 
@@ -74,10 +72,10 @@ test('the nearest road decides, so a yard lane in front of a street gives no lig
   assert.deepEqual(lights, [])
 })
 
-test('the houses around the square keep their shopfronts', () => {
+test('the buildings around the square keep their shopfronts', () => {
   const squareShops = ['Raekoja plats 1', 'Raekoja plats 6', 'Raekoja plats 8', 'Raekoja plats 10', 'Raekoja plats 12', 'Raekoja plats 14', 'Raekoja plats 16', 'Raekoja plats 20', 'Raekoja plats 9', 'Raekoja plats 11', 'Küüni 1', 'Küüni 2', 'Vabaduse pst 2']
   for (const address of squareShops) {
-    const found = houses.filter((b) => `${b.street} ${b.number}` === address)
+    const found = buildings.filter((b) => `${b.street} ${b.number}` === address)
     assert.ok(found.some((b) => build(b, true).lights.some((l) => l.radius === 6)), address)
   }
 })

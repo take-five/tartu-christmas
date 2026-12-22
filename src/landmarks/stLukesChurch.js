@@ -3,7 +3,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
 import { SNOW, bars, inset, plain, wallsOf } from './masonry.js'
 
-export const ID = 30222479
+export const ids = [30222479]
 
 const WHITE = rgb('#e9eaea')
 const PANEL = rgb('#cfd0cd')
@@ -25,6 +25,7 @@ const eastRoof = (x, z) => 31.8 - ((x + 373.23) * 0.595 + (z - 298.25) * 0.804) 
 const TOWER = 43.9
 
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const near = !site.far
   const random = rng(site.id)
   const base = site.ground(-381, 283.4)

@@ -57,7 +57,7 @@ const distanceOutside = (ring, x, z) => inside(ring, x, z) ? 0 : Math.min(...rin
 }))
 
 for (const { name, module, top, reach, triangles } of LANDMARKS) {
-  for (const id of [module.ID ?? module.IDS].flat()) {
+  for (const id of module.ids) {
     const near = build(module, id, false)
     const far = build(module, id, true)
 

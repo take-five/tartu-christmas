@@ -68,6 +68,7 @@ async function measure(browser, url) {
     gpu: await page.evaluate(gpuName),
     loadSeconds,
     downloadMB: megabytes(network.bytes),
+    gpuMemoryTotalMB: megabytes(Object.values(memory).reduce((sum, bytes) => sum + bytes, 0)),
     gpuMemoryMB: { ...Object.fromEntries(Object.entries(memory).map(([kind, bytes]) => [kind, megabytes(bytes)])), unknownFormats },
     route,
     views,

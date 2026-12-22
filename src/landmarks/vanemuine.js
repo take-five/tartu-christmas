@@ -7,7 +7,7 @@ import { columnAt, curtain, face, flatRoof, footing, frontFrame, pane, punched, 
 // Vanemuine theatre from 1967 on a slope: a white foyer with tall windows, a
 // curved roof over the hall, a stage tower and brick wings on both sides.
 // Heights count from the lowest ground, because the ground rises 5 m along the building.
-export const ID = 30229939
+export const ids = [30229939]
 const WHITE = rgb('#d6d2c6')
 const TOWER = rgb('#b9b5a6')
 const BRICK = rgb('#c2764e')
@@ -28,8 +28,9 @@ const HALL = [9.6, 32, 5, 48]
 const [HALL_WALL, HALL_TOP, STAGE] = [20.4, 22.7, 31.3]
 
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const { far } = site
-  const random = rng(ID)
+  const random = rng(ids[0])
   const front = frontFrame(site.ring, 5)
   const { low } = footing(site)
   const groundAt = (wall) => Math.max(...[0, 0.5, 1].map((t) => {

@@ -6,7 +6,7 @@ import { bar, spanOf, steps, sweep, waterOf } from './parts/span.js'
 
 // One white steel arch crosses the road diagonally from bank to bank. Cables
 // from its crown hold the middle of the deck. Sizes come from the laser scan.
-export const ID = 730849788
+export const ids = [730849788]
 const ARCH_AT = 0.434
 const HALF_SPAN = 31.3
 const TOP = 20.2

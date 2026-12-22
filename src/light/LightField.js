@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { LightList } from './LightList.js'
 import { ACROSS, BLOCK, LightWindow } from './LightWindow.js'
 
 // The city has far more lamps than WebGL can shade one by one, so all of them
@@ -12,9 +13,7 @@ const BLEND = [100, 120]
 const END = [420, 480]
 const FRAME_BUDGET_MS = 2
 
-export class LightField {
-  /** Lamps added one by one. The caller gives them to addLights together. */
-  lights = []
+export class LightField extends LightList {
   tiles = new Map()
 
   uniforms = {
@@ -22,8 +21,10 @@ export class LightField {
     lfBlend: { value: new THREE.Vector2(...BLEND) },
   }
 
-  /** `groundAt(x, z)` must give the same height as lfGround in FIELD_PARS. */
-  constructor(renderer, groundAt) {
+  constructor(renderer, terrain) {
+    super()
+    const groundAt = terrain?.ground
+    if (terrain) Object.assign(this.uniforms, terrainUniforms(terrain))
     this.levels = [['Fine', FINE], ['Coarse', COARSE]].map(([name, options]) => {
       const window = new LightWindow(options, groundAt)
       const pairs = [window.colour, window.direction].map((data) => [volume(data, window.height), volume(data, window.height)])
@@ -32,11 +33,6 @@ export class LightField {
       return { window, pairs }
     })
     this.renderer = renderer
-  }
-
-  add(x, y, z, colour, intensity, radius = 14) {
-    const c = new THREE.Color(colour)
-    this.lights.push({ x, y, z, c: [c.r * intensity, c.g * intensity, c.b * intensity], radius })
   }
 
   addLights(tileKey, lights) {
@@ -70,6 +66,18 @@ export class LightField {
   }
 }
 
+/** The terrain for shaders. Half floats keep 3 cm at the top of the hill, and every WebGL 2 device can filter them. */
+function terrainUniforms({ bed, level, bounds: { x0, z0, x1, z1, step } }) {
+  const [nx, nz] = [(x1 - x0) / step + 1, (z1 - z0) / step + 1]
+  const data = new Uint16Array(nx * nz)
+  for (let k = 0, o = 0; k < nz; k++) for (let i = 0; i < nx; i++, o++) data[o] = THREE.DataUtils.toHalfFloat(bed(x0 + i * step, z0 + k * step))
+  const texture = new THREE.DataTexture(data, nx, nz, THREE.RedFormat, THREE.HalfFloatType)
+  texture.minFilter = texture.magFilter = THREE.LinearFilter
+  texture.needsUpdate = true
+  // The first texel is centred on x0, so the texture starts half a step before it.
+  return { lfTerrain: { value: texture }, lfTerrainBox: { value: new THREE.Vector4(x0 - step / 2, z0 - step / 2, nx * step, nz * step) }, lfWater: { value: level } }
+}
+
 /**
  * copyTextureToTexture uploads from memory only if its source was never used
  * for drawing. Each volume is therefore two textures that share one array.
@@ -94,7 +102,13 @@ export const FIELD_PARS = /* glsl */ `
   uniform vec2 lfCentre;
   uniform vec2 lfBlend;
   struct FieldLight { vec3 color; vec3 dir; };
-  float lfGround( vec2 xz ) { return 0.0; }
+  uniform highp sampler2D lfTerrain;
+  uniform vec4 lfTerrainBox;
+  uniform float lfWater;
+  /** Terrain height, below the water level in the river. */
+  float lfBed( vec2 xz ) { return textureLod( lfTerrain, ( xz - lfTerrainBox.xy ) / lfTerrainBox.zw, 0.0 ).r; }
+  /** Height of the ground or the water. */
+  float lfGround( vec2 xz ) { return max( lfWater, lfBed( xz ) ); }
   FieldLight fieldAt( vec3 worldPos ) {
     vec3 p = vec3( worldPos.x, worldPos.y - lfGround( worldPos.xz ), worldPos.z );
     float away = distance( p.xz, lfCentre );

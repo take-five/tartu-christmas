@@ -1,0 +1,66 @@
+import { createIceMaterial } from '../city/ground.js'
+import { inside } from '../geo/polygon.js'
+import { Crowd, addKissingStudents } from '../people/crowd.js'
+import { createContext } from '../tiles/buildTile.js'
+import { createSteam } from '../weather/snowfall.js'
+import { place } from './layout.js'
+import { addBenches, addFountain, addLanterns, addLightStrings, addPavilions, addRink, addStalls } from './props.js'
+import { Sight } from './sight.js'
+import { createTree } from './tree.js'
+import * as THREE from 'three'
+
+/** Distance from the middle line to the facade on one side, or null in a street opening. */
+function facadeAt(city, u, side) {
+  for (let v = 8; v < 27; v += 0.25) {
+    const [x, z] = place(u, v * side)
+    if (city.buildingLookup.at(x, z).some((b) => inside(b.ring, x, z))) return v
+  }
+  return null
+}
+
+function lightStringAnchors(city) {
+  const anchors = []
+  for (let u = -25; u < 104; u += 8.5) {
+    const [n, s] = [facadeAt(city, u, -1), facadeAt(city, u, 1)]
+    if (n === null || s === null) continue
+    const [a, b] = [place(u, -n + 0.1), place(u, s - 0.1)]
+    anchors.push([[a[0], 11.2, a[1]], [b[0], 9.2, b[1]]])
+  }
+  return anchors
+}
+
+/** The market, the tree, the rink and their visitors. This part is always loaded. */
+export function createSquare(field, materials, city) {
+  const [market, people] = [new THREE.Group(), new THREE.Group()]
+  const sight = new Sight(city.buildingLookup)
+  const ctx = { ...createContext(), field }
+  const ice = createIceMaterial(field, materials)
+  createTree(ctx, market)
+  addFountain(ctx)
+  addRink(ctx, market, ice)
+  addPavilions(ctx)
+  addStalls(ctx)
+  addBenches(ctx)
+  addLanterns(ctx)
+  addLightStrings(ctx, market, lightStringAnchors(city))
+  addKissingStudents(ctx, market)
+  field.addLights('square', field.lights)
+  for (const [name, builder] of Object.entries(ctx.builders)) {
+    if (!builder.index.length) continue
+    const mesh = builder.mesh(materials[name], { cast: !['glow', 'pane', 'window'].includes(name), receive: name !== 'glow' })
+    if (name === 'pane') mesh.renderOrder = 2
+    market.add(mesh)
+  }
+  const bulbs = new THREE.Points(ctx.bulbs.geometry(), materials.bulbs)
+  bulbs.renderOrder = 3
+  bulbs.frustumCulled = false
+  const steam = createSteam(field, ctx.steam)
+  market.add(bulbs, steam)
+
+  const follow = (eye) => {
+    sight.update(eye)
+    market.visible = sight.market
+    people.visible = sight.people
+  }
+  return { ice, steam: steam.material, colliders: ctx.colliders, createCrowd: () => new Crowd(ctx, people), objects: [market, people], follow }
+}

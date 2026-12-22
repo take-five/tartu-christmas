@@ -48,7 +48,7 @@ function peopleMaterial(field) {
       normal = normalize( normal - g / max( 1e-6, abs( dot( px, cross( py, normal ) ) ) ) * 0.03 * below );
       diffuseColor.rgb *= mix( 1.0, 0.72 + 0.5 * folds, below );
       diffuseColor.rgb *= 0.94 + 0.12 * hash21( floor( vec2( q.x * 60.0, vRest.y * 260.0 ) ) );
-      occlusion = mix( 0.55, 1.0, smoothstep( 0.0, 0.9, vWPos.y ) );
+      occlusion = mix( 0.55, 1.0, smoothstep( 0.0, 0.9, vWPos.y - lfGround( vWPos.xz ) ) );
       // Snow settles on shoulders and hats.
       float up = inverseTransformDirection( normal, viewMatrix ).y;
       float dusted = smoothstep( 0.62, 0.95, up ) * step( 1.3, vRest.y ) * step( 0.42, hash21( floor( vRest.xz * 140.0 ) ) );

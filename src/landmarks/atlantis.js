@@ -8,7 +8,7 @@ import { columnAt, curtain, face, flat, flatRoof, footing, frontFrame, rectangle
 // White restaurant building from 1969 on the bank opposite the old town, with a
 // round pavilion that stands on columns towards the river. The map does not
 // have the pavilion, so its place comes from the 3D building model.
-export const ID = 30224211
+export const ids = [30224211]
 const [FLOOR, EAVE, UPPER, STAIR] = [3.1, 7.8, 11.7, 8.8]
 const PAVILION = { s: -5.4, p: 30.6, r: 10 }
 const SIDES = 28
@@ -29,9 +29,12 @@ export function pavilion(site, grow = 0) {
   }).reverse()
 }
 
+export const keepOut = (site) => [pavilion(site)]
+
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const { far } = site
-  const random = rng(ID)
+  const random = rng(ids[0])
   const front = frameOf(site)
   const { base, low } = footing(site)
   const main = rectangle(front, 0, 30.6, 0, 36.7)

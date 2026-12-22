@@ -6,7 +6,7 @@ const SCENE = {
   p95Ms: 20,
 }
 const ROUTE = { ...SCENE, maxMs: 33 }
-const PAGE = { loadSeconds: 6.5, downloadMB: 10 }
+const PAGE = { loadSeconds: 6.5, downloadMB: 10, gpuMemoryTotalMB: 900 }
 
 // The negated comparison also catches a value that is missing or NaN.
 const over = (values, limits, prefix = '') =>

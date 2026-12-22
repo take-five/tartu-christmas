@@ -28,6 +28,7 @@ const WINDOWS = [{ y: 5.2, h: 2.45 }, { y: 9.75, h: 1.7 }]
 const BAYS = { edges: [0, 3, 6.5, 10.1, 13.6, 17.2, 20.8, 25.3, 29.8], windows: [1.25, 4.75, 8.3, 12, 15.45, 18.9, 23, 27.5, 32.2], closed: 1, middle: [3, 6] }
 
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const near = !site.far
   const walls = frames(site)
   const c = { ctx, near, random: rng(site.id), base: walls.base, low: lowest(site) - walls.base }

@@ -5,7 +5,7 @@ import { kerbedRoad } from './parts/road.js'
 import { bar, spanOf, steps, sweep, waterOf } from './parts/span.js'
 
 // Concrete beam bridge with three spans. The beam is deeper over the two pairs of piers.
-export const ID = 730849785
+export const ids = [730849785]
 const CONCRETE = rgb('#a6a39b')
 const RAIL = rgb('#5d7894')
 const GREY = rgb('#9da2a8')

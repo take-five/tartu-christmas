@@ -12,7 +12,6 @@ export const STYLES = {
   'Raekoja plats 12': { ...cream, wall: '#ecd79c', eave: 12.8, groundKind: 'arch', pediment: 5, pilasters: true, hood: 'flat' },
   'Raekoja plats 14': { ...cream, wall: '#f0e3cf', eave: 12.2, groundKind: 'shop', hood: 'tri' },
   'Raekoja plats 16': { ...cream, wall: '#ece6da', ground: '#dcd5c5', eave: 12.6, groundKind: 'arch', pediment: 5, pilasters: true, hood: 'flat' },
-  'Raekoja plats 18': { wall: '#efe0d4', trim: '#f7f3ec', ground: '#cfc8b4', eave: 15.2, frame: '#f2f0ea', roof: '#5b6168', groundKind: 'window', pilasters: 'ends', lean: 0.075, spot: '#dfe6ff' },
   'Raekoja plats 20': { wall: '#dcb673', trim: '#8f9078', ground: '#c9a466', eave: 15, frame: '#5a4a38', roof: '#8c2f2a', groundKind: 'arch', hood: 'tri' },
   'Raekoja plats 1': { ...cream, wall: '#ecdcb4', eave: 9.4, groundKind: 'shop', hood: 'flat', roof: '#8f3a26' },
   'Küüni 1': { ...cream, wall: '#eacfae', eave: 12.2, groundKind: 'shop', hood: 'flat' },
@@ -25,17 +24,29 @@ export const STYLES = {
 const WALLS = ['#e6d3b0', '#d9c4a3', '#cfd2c2', '#e4cdb8', '#d8d4cb', '#c9b48e', '#dcc7ae', '#e8dcc4']
 const ROOFS = ['#7d3626', '#8b4430', '#4e5359', '#6e3a2d']
 
-export function styleOf(building, random) {
+const SMALL = new Set(['garage', 'garages', 'shed', 'carport', 'kiosk', 'service', 'greenhouse', 'parking'])
+const RUIN = new Set(['ruins', 'cathedral'])
+const BRICK = { wall: '#8a4b3a', ground: '#7d4536', trim: '#8a4b3a', frame: '#3a2a24' }
+const colour = (value) => (/^(#[0-9a-f]{3,6}|[a-z]+)$/i.test(value ?? '') ? value : undefined)
+
+/** `eave` is the measured height of the walls, if there is one. */
+export function styleOf(building, random, eave) {
   const known = STYLES[`${building.street} ${building.number}`]
   // Outbuildings share an address with the main house. They keep the generic look.
   const main = known && !(building.levels === undefined && building.street === 'Raekoja plats')
-  const levels = building.levels ?? (building.height ? Math.max(1, Math.round((building.height - 4) / 3.6)) : 2)
-  return {
+  let levels = building.levels ?? (building.height ? Math.max(1, Math.round((building.height - 4) / 3.6)) : 2)
+  // The map sometimes counts attics or cellars, and a storey is 2.6 to 5.5 m high.
+  if (eave !== undefined && (eave / levels < 2.6 || eave / levels > 5.5)) levels = Math.max(1, Math.round(eave / 3.5))
+  const style = {
     trim: '#efe8da', ground: '#b9ae97', frame: '#ddd8cc', roof: random.pick(ROOFS), groundKind: random() < 0.5 ? 'shop' : 'window',
-    wall: building.colour ?? random.pick(WALLS),
-    eave: Math.min(26, building.height ? Math.max(3.4, building.height - 4.5) : levels * 3.5 + 0.8),
+    wall: colour(building.colour) ?? random.pick(WALLS),
+    eave: eave ?? Math.min(26, building.height ? Math.max(3.4, building.height - 4.5) : levels * 3.5 + 0.8),
     ...(main ? known : {}),
     levels,
     known: Boolean(main),
   }
+  if (RUIN.has(building.kind)) return { ...style, ...BRICK, dark: true, groundKind: 'window' }
+  // Sheds and garages have walls and one door.
+  if (SMALL.has(building.kind) || (levels === 1 && style.eave < 2.8)) return { ...style, levels: 1, blank: true, groundKind: 'window' }
+  return style
 }

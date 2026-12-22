@@ -6,14 +6,15 @@ import { curtain, face, flatRoof, footing, punched, sign } from './parts/buildin
 
 // Shopping centre with a long curved glass front towards the street. The south
 // side has light stone panels and a tall stone slab at the corner.
-export const ID = 30237894
+export const ids = [30237894]
 const [ROOF, FLOORS] = [23.5, 5]
 const STONE = rgb('#a69e90')
 const STEEL = rgb('#5d6972')
 
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const { far } = site
-  const random = rng(ID)
+  const random = rng(ids[0])
   const { base, low } = footing(site)
   const ring = simplify(site.ring, 0.15)
   const walls = ring.map((_, i) => wallOf(ring, i))

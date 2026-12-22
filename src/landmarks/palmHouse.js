@@ -3,7 +3,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
 import { SNOW, axisFrame, inset, lowest, plain, wallsOf } from './masonry.js'
 
-export const ID = 30222487
+export const ids = [30222487]
 
 const STEEL = rgb('#a9b3b5')
 const WALL = rgb('#cfc8b8')
@@ -18,6 +18,7 @@ const HOUSES = [
 ]
 
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const near = !site.far
   const c = { ctx, near, random: rng(site.id), low: lowest(site), frame: axisFrame([-100.7, -447.9], [0.977, -0.211], 0) }
   HOUSES.forEach((house, i) => greenhouse(c, house, HOUSES[i + 1]))

@@ -6,7 +6,7 @@ import { curtain, face, flatRoof, footing, pane, sign } from './parts/building.j
 
 // Glass office tower with a curved front and a round stair tower at one end.
 // The roof is 48.5 m above the ground in the 3D building model.
-export const ID = 240610636
+export const ids = [240610636]
 const [ROOF, STAIR, FLOORS] = [48.5, 51.8, 14]
 const TOWER = { x: 482.3, z: 183.9, r: 2.15 }
 const SIDES = 14
@@ -19,9 +19,12 @@ export const stairTower = () => Array.from({ length: SIDES }, (_, k) => {
   return [TOWER.x + Math.cos(a) * TOWER.r, TOWER.z + Math.sin(a) * TOWER.r]
 })
 
+export const keepOut = (site) => [site.ring, stairTower()]
+
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring }, { ring: stairTower() })
   const { far } = site
-  const random = rng(ID)
+  const random = rng(ids[0])
   const { base, low } = footing(site)
   // The walls continue through the notch and end inside the round tower.
   const ring = site.ring.filter(([x, z]) => Math.hypot(x - TOWER.x, z - TOWER.z) > 2.6)

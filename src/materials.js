@@ -1,4 +1,7 @@
 import * as THREE from 'three'
+import { createWaterMaterial } from './city/ground.js'
+import { createBrickMaterial } from './landmarks/brick.js'
+import { createBulbMaterial } from './light/Bulbs.js'
 import { lit } from './light/LightField.js'
 
 const loader = new THREE.TextureLoader()
@@ -44,9 +47,10 @@ export async function createMaterials(field, anisotropy) {
       // Lime paint is less saturated than the photos suggest under warm lamps.
       diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.74 );
       // Damp and splashed dirt near the ground.
-      float low = 1.0 - smoothstep( 0.0, 1.5 + stain, vWPos.y );
+      float above = vWPos.y - lfGround( vWPos.xz );
+      float low = 1.0 - smoothstep( 0.0, 1.5 + stain, above );
       diffuseColor.rgb *= 1.0 - low * 0.3;
-      occlusion = mix( 1.0, 0.6, 1.0 - smoothstep( 0.0, 0.9, vWPos.y ) );
+      occlusion = mix( 1.0, 0.6, 1.0 - smoothstep( 0.0, 0.9, above ) );
       normal = bump( normal, texture2D( plaster_n, vM * 0.33 ).xyz, vM, 0.5 );
     `,
   })
@@ -70,6 +74,8 @@ export async function createMaterials(field, anisotropy) {
     uniforms: use('snow_n'),
     pars: samplers('snow_n'),
     surface: 'normal = bump( normal, texture2D( snow_n, vWPos.xz * 0.45 ).xyz, vWPos.xz, 0.8 );',
+    // Distant tiles draw lamp glass with this material. Its colours are brighter than white.
+    emissive: 'totalEmissiveRadiance += max( vColor.rgb - 1.0, 0.0 );\ndiffuseColor.rgb = min( diffuseColor.rgb, 1.0 );',
   })
 
   const wood = lit(standard({ roughness: 0.75 }), field, {
@@ -87,7 +93,8 @@ export async function createMaterials(field, anisotropy) {
   const fabric = lit(standard({ roughness: 0.95, side: THREE.DoubleSide }), field)
   const glow = new THREE.MeshBasicMaterial({ vertexColors: true })
 
-  return { tex, samplers, plaster, roof, snow, wood, paint, metal, fabric, glow, window: windowMaterial(field), pane: paneMaterial(field) }
+  const materials = { tex, samplers, plaster, roof, snow, wood, paint, metal, fabric, glow, window: windowMaterial(field), pane: paneMaterial(field), bulbs: createBulbMaterial() }
+  return { ...materials, water: createWaterMaterial(field, materials), brick: createBrickMaterial(field, materials) }
 }
 
 /** Clear glass for pavilions and lanterns. */

@@ -1,0 +1,137 @@
+import { addBarrier } from '../city/barriers.js'
+import { addBuilding, SQUARE_BASE, facesSquare } from '../city/building.js'
+import { addDeck, addStairs } from '../city/crossings.js'
+import { addBench, addCourt, addStatue } from '../city/furniture.js'
+import { groundMesh } from '../city/groundMesh.js'
+import { addLamp } from '../city/lampPosts.js'
+import { outskirtHouses } from '../city/outskirts.js'
+import { MeshBuilder } from '../geo/MeshBuilder.js'
+import { boxOf } from '../geo/Lookup.js'
+import { inside } from '../geo/polygon.js'
+import { Bulbs } from '../light/Bulbs.js'
+import { LightList } from '../light/LightList.js'
+import { TILE } from './grid.js'
+
+export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick']
+// A distant tile has fewer draw calls when small parts share the snow material, which is plain apart from a
+// small relief. That material takes a vertex colour above 1 as light, and lamp glass has such colours.
+const [SNOW, ROOF_SNOW] = [[0.78, 0.82, 0.9], 0.72]
+const MERGED = ['wood', 'metal', 'fabric', 'paint', 'glow']
+
+export function createContext({ merged = false } = {}) {
+  const builders = Object.fromEntries(SOLID.filter((n) => !merged || !MERGED.includes(n)).map((n) => [n, new MeshBuilder()]))
+  builders.window = new MeshBuilder({ windows: true })
+  const stand = merged ? Object.fromEntries(MERGED.map((n) => [n, builders.snow])) : {}
+  return { ...builders, ...stand, builders, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [] }
+}
+
+/** Runs a builder that works from height 0, and lifts everything it made. */
+function lifted(ctx, y, build) {
+  const lists = [...Object.values(ctx.builders).map((b) => b.position), ctx.bulbs.position]
+  const from = lists.map((l) => l.length)
+  const lights = ctx.field.lights.length
+  build()
+  lists.forEach((list, i) => {
+    for (let k = from[i] + 1; k < list.length; k += 3) list[k] += y
+  })
+  for (const light of ctx.field.lights.slice(lights)) light.y += y
+}
+
+/** Height of the lowest floor. Measured roofs have their own base. The market stays at 0. */
+export function baseOf(building, ground) {
+  if (building.roof) return building.base
+  if (building.ring.some((_, i) => facesSquare(building.ring, i))) return SQUARE_BASE
+  return Math.max(...building.ring.map(([x, z]) => ground(x, z)))
+}
+
+function placeBuilding(ctx, building, city, near) {
+  const { ground } = city.terrain
+  const base = baseOf(building, ground)
+  lifted(ctx, base, () => addBuilding(ctx, building, { ...city.around(building.ring), near, ground: (x, z) => ground(x, z) - base }))
+}
+
+/** Landmarks work with real heights. */
+function landmark(ctx, { module, ...item }, near) {
+  const site = { ...item, far: !near }
+  const from = ctx.colliders.length
+  module.build(ctx, site)
+  const deck = module.deck?.(site)
+  if (!deck) return
+  // A railing does not stop a person who walks under the bridge.
+  const low = Math.min(...deck.ring.map(([x, z]) => deck.height(x, z))) - 1
+  for (const c of ctx.colliders.slice(from)) if (c.y0 === undefined && c.y1 === undefined) c.y0 = low
+}
+
+function water(ctx, city, tx, tz) {
+  const { bed, level } = city.terrain
+  const [x0, z0] = [tx * TILE, tz * TILE]
+  const up = [0, 1, 0]
+  let wet = false
+  for (let x = 0; x <= TILE && !wet; x += 4) for (let z = 0; z <= TILE && !wet; z += 4) wet = bed(x0 + x, z0 + z) < level
+  if (wet) ctx.water.poly([[x0, level, z0], [x0 + TILE, level, z0], [x0 + TILE, level, z0 + TILE], [x0, level, z0 + TILE]], up, [1, 1, 1])
+  for (const { kind, ring, level: height } of city.water) {
+    if (kind === 'river' || !inside([[x0, z0], [x0 + TILE, z0], [x0 + TILE, z0 + TILE], [x0, z0 + TILE]], ...ring[0])) continue
+    ctx.water.concave(ring.map(([x, z]) => [x, height + 0.05, z]), up, [1, 1, 1])
+  }
+}
+
+/**
+ * Everything that stands in one tile, without any use of the DOM.
+ * `lights` and `colliders` are equal for near and far, so only the look changes.
+ */
+export function buildTile(tx, tz, near, city) {
+  const ctx = createContext({ merged: !near })
+  ctx.water = ctx.builders.water = new MeshBuilder()
+  const { ground } = city.terrain
+  const of = (kind) => city.of(kind, tx, tz)
+
+  for (const site of of('landmarks')) landmark(ctx, site, near)
+  for (const b of of('buildings')) placeBuilding(ctx, b, city, near)
+  for (const b of outskirtHouses(tx, tz, city)) placeBuilding(ctx, b, city, false)
+  for (const deck of of('decks')) if (!deck.landmark) addDeck(ctx, deck, city.terrain, near)
+  for (const stairs of of('stairs')) addStairs(ctx, stairs, near)
+  for (const barrier of of('barriers')) addBarrier(ctx, barrier, city, near)
+  for (const statue of of('statues')) addStatue(ctx, statue, ground, near)
+  for (const court of of('courts')) addCourt(ctx, court, ground, near)
+  for (const bench of of('benches')) addBench(ctx, bench, city, near)
+  for (const lamp of of('lamps')) addLamp(ctx, lamp, ground, near)
+  water(ctx, city, tx, tz)
+
+  const trees = of('trees').map(([x, z, height, crown, conifer]) => ({ x, y: ground(x, z), z, height, crown, conifer: Boolean(conifer) }))
+  for (const { x, z, height } of trees) ctx.colliders.push({ x, z, r: height > 12 ? 0.4 : 0.25 })
+
+  if (!near) mergeRoofs(ctx.builders)
+
+  const parts = {}
+  for (const [name, builder] of Object.entries(ctx.builders)) if (builder.index.length) parts[name] = withSphere(builder.arrays())
+  parts.ground = withSphere(groundMesh(city.terrain, tx, tz, near ? 2 : 8))
+  if (ctx.bulbs.position.length) parts.bulbs = withSphere(ctx.bulbs.arrays())
+  // The box lets the walker skip distant walls quickly.
+  const colliders = ctx.colliders.map((c) => (c.ring ? { ...c, box: boxOf(c.ring, 1) } : c))
+  return { parts, lights: ctx.field.lights, colliders, trees }
+}
+
+/** From afar a roof is mostly snow with some tile colour, so it can share the mesh of the snow. */
+function mergeRoofs(builders) {
+  const { roof, snow } = builders
+  const first = snow.position.length / 3
+  const push = (to, from) => {
+    for (const v of from) to.push(v)
+  }
+  for (const list of ['position', 'normal', 'uv']) push(snow[list], roof[list])
+  push(snow.color, roof.color.map((v, i) => v * (1 - ROOF_SNOW) + SNOW[i % 3] * ROOF_SNOW))
+  push(snow.index, roof.index.map((i) => i + first))
+  delete builders.roof
+}
+
+/** The page needs a sphere around each mesh to skip meshes out of view. The worker has more time for it. */
+function withSphere(arrays) {
+  const { position } = arrays
+  const [low, high] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]]
+  for (let i = 0; i < position.length; i++) {
+    low[i % 3] = Math.min(low[i % 3], position[i])
+    high[i % 3] = Math.max(high[i % 3], position[i])
+  }
+  const centre = low.map((v, i) => (v + high[i]) / 2)
+  return { arrays, sphere: [...centre, Math.hypot(...high.map((v, i) => v - centre[i]))] }
+}

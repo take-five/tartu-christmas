@@ -43,6 +43,15 @@ export class MeshBuilder {
     }
   }
 
+  /** Like `poly`, for an outline that may have corners that point inwards. */
+  concave(points, n, colour) {
+    if (points.length < 5) return this.poly(points, n, colour)
+    // Projection along the largest axis of the normal keeps the outline from collapsing.
+    const [ax, ay, az] = n.map(Math.abs)
+    const flat = points.map(([x, y, z]) => (ay >= ax && ay >= az ? new THREE.Vector2(x, z) : ax > az ? new THREE.Vector2(y, z) : new THREE.Vector2(x, y)))
+    for (const triangle of THREE.ShapeUtils.triangulateShape(flat, [])) this.poly(triangle.map((i) => points[i]), n, colour)
+  }
+
   /** Box in the local frame of a wall: s along it, y up, d outwards. */
   box(wall, s0, s1, y0, y1, d0, d1, colour, { back = false, topColour = colour } = {}) {
     const p = (s, y, d) => wall.at(s, y, d)
@@ -73,15 +82,15 @@ export class MeshBuilder {
     else for (let i = 0; i < position.count; i++) this.index.push(base + i)
   }
 
+  /** Typed arrays that a worker can hand over without a copy. */
+  arrays() {
+    const part = { position: new Float32Array(this.position), normal: new Float32Array(this.normal), uv: new Float32Array(this.uv), color: new Float32Array(this.color), index: new Uint32Array(this.index) }
+    if (this.windows) part.win = new Float32Array(this.win)
+    return part
+  }
+
   geometry() {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3))
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3))
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2))
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.color, 3))
-    if (this.windows) g.setAttribute('win', new THREE.Float32BufferAttribute(this.win, 4))
-    g.setIndex(this.index)
-    return g
+    return toGeometry(this.arrays())
   }
 
   mesh(material, { cast = true, receive = true } = {}) {
@@ -90,6 +99,16 @@ export class MeshBuilder {
     mesh.receiveShadow = receive
     return mesh
   }
+}
+
+const SIZE = { position: 3, normal: 3, uv: 2, color: 3, win: 4, shape: 2 }
+
+/** Geometry from named typed arrays. */
+export function toGeometry({ index, ...attributes }) {
+  const g = new THREE.BufferGeometry()
+  for (const [name, array] of Object.entries(attributes)) g.setAttribute(name, new THREE.BufferAttribute(array, SIZE[name]))
+  if (index) g.setIndex(new THREE.BufferAttribute(index, 1))
+  return g
 }
 
 /** Local frame of a wall that starts at `a` and runs along unit vector `r`. */

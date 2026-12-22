@@ -8,7 +8,7 @@ import { bar, spanOf, steps, sweep, waterOf } from './parts/span.js'
 
 // Concrete arch below the road, with open spandrels and an obelisk at each
 // corner. At Christmas the obelisks carry garlands and the arch is lit blue.
-export const ID = 730852867
+export const ids = [730852867]
 const RIBS = [-6.9, -2.3, 2.3, 6.9]
 const OBELISK = 9
 

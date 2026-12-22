@@ -37,7 +37,7 @@ export function createSnowfall(field, count = 9000) {
         vec3 light = fieldAt( p ).color;
         float near = smoothstep( 0.35, 1.6, - mv.z );
         float far = 1.0 - smoothstep( 15.0, 22.0, - mv.z );
-        vColor = vec4( vec3( 0.26, 0.3, 0.4 ) + light * 0.4, near * far * clamp( px / 1.5, 0.45, 0.9 ) * step( 0.0, p.y ) );
+        vColor = vec4( vec3( 0.26, 0.3, 0.4 ) + light * 0.4, near * far * clamp( px / 1.5, 0.45, 0.9 ) * step( lfGround( p.xz ), p.y ) );
       }`,
     fragmentShader: /* glsl */ `
       varying vec4 vColor;

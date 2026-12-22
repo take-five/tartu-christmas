@@ -14,11 +14,11 @@ const TRIM = rgb('#f6efe6')
 const FRAME = rgb('#f1ece4')
 const COPPER = rgb('#4d6f63')
 
-export const isTownHall = (b) => b.id === 30236407
+export const ids = [30236407]
 
-export function addTownHall(ctx, building) {
-  const random = rng(building.id)
-  const ring = building.ring
+export function build(ctx, { id, ring }) {
+  ctx.colliders.push({ ring })
+  const random = rng(id)
   if (area(ring) <= 0) throw new Error('town hall ring must have positive area')
   // The main facade is the long wall that looks east, down the square.
   const walls = ring.map((_, i) => wallOf(ring, i))

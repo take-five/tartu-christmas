@@ -1,28 +1,18 @@
 import * as THREE from 'three'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
-import plats from './data/plats.json'
-import { addBuilding } from './city/building.js'
-import { createGround, createIceMaterial } from './city/ground.js'
-import { addRiver, addTrees } from './city/nature.js'
-import { addTownHall, isTownHall } from './city/townHall.js'
-import { MeshBuilder } from './geo/MeshBuilder.js'
-import { edge, inside } from './geo/polygon.js'
-import { Bulbs } from './light/Bulbs.js'
+import { City } from './city/City.js'
+import { Trees, createTreeMaterial } from './city/trees.js'
+import { Ambient } from './light/Ambient.js'
 import { LightField } from './light/LightField.js'
 import { PlayerShadow } from './light/shadow.js'
 import { createMaterials } from './materials.js'
-import { Crowd, addKissingStudents } from './people/crowd.js'
 import { Walker } from './player/Walker.js'
-import { FOUNTAIN, locate, place } from './square/layout.js'
-import { addBenches, addFountain, addLanterns, addLightStrings, addPavilions, addRink, addStalls, lantern } from './square/props.js'
-import { createTree } from './square/tree.js'
+import { Picture, createRenderer } from './render/Picture.js'
+import { createSquare } from './square/square.js'
+import { Tiles } from './tiles/Tiles.js'
+import { createViewButtons } from './ui/viewButtons.js'
 import { VIEWS } from './views.js'
 import { FOG, createSky } from './weather/sky.js'
-import { createSnowfall, createSteam } from './weather/snowfall.js'
+import { createSnowfall } from './weather/snowfall.js'
 
 const status = document.querySelector('#status')
 const step = (text) => {
@@ -30,207 +20,85 @@ const step = (text) => {
   return new Promise((done) => setTimeout(done, 16))
 }
 
-/** Distance from the middle line to the facade on one side, or null in a street opening. */
-function facadeAt(u, side) {
-  for (let v = 8; v < 27; v += 0.25) {
-    const [x, z] = place(u, v * side)
-    if (plats.buildings.some((b) => inside(b.ring, x, z))) return v
-  }
-  return null
-}
-
-function lightStringAnchors() {
-  const anchors = []
-  for (let u = -25; u < 104; u += 8.5) {
-    const [n, s] = [facadeAt(u, -1), facadeAt(u, 1)]
-    if (n === null || s === null) continue
-    const [a, b] = [place(u, -n + 0.1), place(u, s - 0.1)]
-    anchors.push([[a[0], 11.2, a[1]], [b[0], 9.2, b[1]]])
-  }
-  return anchors
-}
-
-/** Street lamps on the roads around the square, taken from the map. */
-function addStreetLamps(ctx) {
-  const placed = []
-  for (const road of plats.roads) {
-    if (!['secondary', 'residential', 'living_street', 'pedestrian'].includes(road.kind) || road.area) continue
-    for (let i = 1; i < road.line.length; i++) {
-      const e = edge([road.line[i - 1], road.line[i]], 0)
-      for (let s = 6; s < e.length; s += 24) {
-        const reach = road.kind === 'secondary' ? 7 : 3.4
-        const [x, z] = [e.a[0] + e.dir[0] * s + e.normal[0] * reach, e.a[1] + e.dir[1] * s + e.normal[1] * reach]
-        const [u, v] = locate(x, z)
-        if (u > -38 && u < 116 && Math.abs(v) < 24) continue
-        if (x < -105 || x > 172 || z < -120 || z > 80) continue
-        if (placed.some(([px, pz]) => Math.hypot(px - x, pz - z) < 17) || plats.buildings.some((b) => inside(b.ring, x, z))) continue
-        placed.push([x, z])
-        lantern(ctx, x, z, { power: 34 })
-      }
-    }
-  }
-}
-
-const FINISH = {
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
-  fragmentShader: /* glsl */ `
-    uniform sampler2D tDiffuse;
-    uniform float time;
-    varying vec2 vUv;
-    void main() {
-      vec3 c = texture2D( tDiffuse, vUv ).rgb;
-      vec2 d = vUv - 0.5;
-      c *= 1.0 - dot( d, d ) * 0.55;
-      float grain = fract( sin( dot( gl_FragCoord.xy + time, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-      gl_FragColor = vec4( c + ( grain - 0.5 ) * 0.014, 1.0 );
-    }`,
+async function fetchFile(path, read) {
+  const response = await fetch(path)
+  if (!response.ok) throw new Error(`${path} is missing (${response.status})`)
+  return response[read]()
 }
 
 async function start() {
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFShadowMap
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.05
+  const renderer = createRenderer()
   document.body.prepend(renderer.domElement)
-
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2(FOG, 0.0052)
   const camera = new THREE.PerspectiveCamera(62, 1, 0.12, 1000)
 
-  await step('Loading textures')
-  const field = new LightField(renderer)
-  const materials = await createMaterials(field, Math.min(8, renderer.capabilities.getMaxAnisotropy()))
-  const solid = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane']
-  const builders = Object.fromEntries(solid.map((n) => [n, new MeshBuilder()]))
-  builders.window = new MeshBuilder({ windows: true })
-  const ctx = { ...builders, builders, field, bulbs: new Bulbs(), colliders: [], vendors: [], steam: [] }
+  await step('Loading the map')
+  const [map, heights] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer')])
+  const city = new City(JSON.parse(map), heights)
+  const field = new LightField(renderer, city.terrain)
+  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+  const materials = await createMaterials(field, anisotropy)
+  const shadow = new PlayerShadow()
+  const trees = new Trees(scene, createTreeMaterial(field))
+  const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy })
+  tiles.open(map, heights)
 
-  await step('Building the old town')
-  for (const building of plats.buildings) {
-    if (isTownHall(building)) addTownHall(ctx, building)
-    else {
-      const [u, v] = locate(...building.ring[0])
-      addBuilding(ctx, building, { ...plats, near: u > -75 && u < 150 && Math.abs(v) < 75 })
-    }
-  }
-
+  // The worker builds the tiles while the page builds the square.
+  const [first] = VIEWS
+  const loading = tiles.load(first.from[0], first.from[2], (share) => (status.textContent = `Building the town, ${Math.round(share * 100)}%`))
   await step('Decorating the square')
-  const ice = createIceMaterial(field, materials)
-  createTree(ctx, scene)
-  addFountain(ctx)
-  addRink(ctx, scene, ice)
-  addPavilions(ctx)
-  addStalls(ctx)
-  addBenches(ctx)
-  addLanterns(ctx)
-  addStreetLamps(ctx)
-  addLightStrings(ctx, scene, lightStringAnchors())
-  addRiver(ctx, scene, ice)
-  const trees = addTrees(ctx, scene, plats.trees, plats.buildings)
+  const square = createSquare(field, materials, city)
+  const sky = createSky()
+  scene.add(...square.objects, sky, shadow.light, shadow.light.target)
+  await loading
 
   await step('Lighting the lamps')
-  field.addLights('square', field.lights)
-  for (const [name, builder] of Object.entries(builders)) {
-    const quiet = ['glow', 'pane', 'window'].includes(name)
-    const mesh = builder.mesh(materials[name], { cast: !quiet, receive: name !== 'glow' })
-    if (name === 'pane') mesh.renderOrder = 2
-    scene.add(mesh)
-  }
-  scene.add(createGround(field, materials, plats.buildings, plats.roads))
-  const bulbs = ctx.bulbs.build()
-  bulbs.renderOrder = 3
-  const sky = createSky()
-  scene.add(bulbs, sky)
-  addKissingStudents(ctx, scene)
-
-  const shadow = new PlayerShadow()
-  scene.add(shadow.light, shadow.light.target)
-
-  // Reflections and ambient light come from a photo of the finished square,
-  // taken from the ice.
-  scene.environmentIntensity = 0
-  const probe = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })
-  const eye = new THREE.CubeCamera(0.3, 1000, probe)
-  const [px, pz] = place(FOUNTAIN.u + 9, FOUNTAIN.v + 3)
-  eye.position.set(px, 3.2, pz)
-  scene.add(eye)
-  trees.update(eye.position)
-  shadow.follow(eye.position)
-  field.follow(px, pz)
-  eye.update(renderer, scene)
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  const environment = pmrem.fromCubemap(probe.texture).texture
-  scene.environment = environment
-  scene.environmentIntensity = 1.25
-  for (const m of [ice, materials.window, materials.pane]) {
-    m.envMap = environment
-    m.needsUpdate = true
-  }
+  const ambient = new Ambient(renderer, scene, city, [square.ice, materials.window, materials.pane, materials.water])
+  ambient.capture((eye) => {
+    trees.update(eye)
+    shadow.follow(eye)
+    field.follow(eye.x, eye.z)
+    sky.position.copy(eye)
+  })
 
   await step('Inviting people')
-  const crowd = new Crowd(ctx, scene)
+  const crowd = square.createCrowd()
   const snowfall = createSnowfall(field)
-  const steam = createSteam(field, ctx.steam)
-  scene.add(snowfall, steam)
+  scene.add(snowfall)
 
-  const walker = new Walker(camera, renderer.domElement, { rings: plats.buildings.map((b) => b.ring), circles: ctx.colliders })
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
-  composer.addPass(new RenderPass(scene, camera))
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.62, 1.0))
-  composer.addPass(new OutputPass())
-  const finish = new ShaderPass(FINISH)
-  composer.addPass(finish)
-
-  const resize = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
-    renderer.setSize(innerWidth, innerHeight)
-    composer.setPixelRatio(renderer.getPixelRatio())
-    composer.setSize(innerWidth, innerHeight)
-    camera.aspect = innerWidth / innerHeight
-    camera.fov = innerWidth < innerHeight ? 76 : 62
-    camera.updateProjectionMatrix()
-    for (const p of [bulbs, snowfall, steam]) p.material.uniforms.viewHeight.value = innerHeight * renderer.getPixelRatio()
-  }
-  addEventListener('resize', resize)
-  resize()
-
-  const views = document.querySelector('#views')
-  const show = (i) => {
-    walker.show(VIEWS[i])
-    ;[...views.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i))
-  }
-  VIEWS.forEach((view, i) => {
-    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: view.name })
-    button.addEventListener('click', () => show(i))
-    views.append(button)
+  const walker = new Walker(camera, renderer.domElement, {
+    city,
+    isOpen: (x, z) => tiles.isOpen(x, z),
+    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z)],
   })
-  addEventListener('keydown', (e) => {
-    const i = Number(e.key) - 1
-    if (VIEWS[i]) show(i)
+  const picture = new Picture(renderer, scene, camera, [materials.bulbs, snowfall.material, square.steam])
+  const show = createViewButtons(VIEWS, (view) => {
+    walker.show(view)
+    ambient.jump()
+    return tiles.load(walker.x, walker.z)
   })
-  show(0)
 
   const clock = new THREE.Timer()
   let t = 0
-  // The composer renders several passes, and the counts must cover all of them.
-  renderer.info.autoReset = false
   const frame = (dt) => {
     renderer.info.reset()
     t += dt
     walker.update(dt)
-    trees.update(camera.position)
-    shadow.follow(camera.position)
-    field.follow(camera.position.x, camera.position.z)
-    sky.position.copy(camera.position)
+    const { position } = camera
+    tiles.update(position.x, position.z)
+    trees.update(position, camera)
+    square.follow(position)
+    shadow.follow(position)
+    field.follow(position.x, position.z)
+    ambient.follow(position, dt)
+    sky.position.copy(position)
     crowd.update(t, dt)
-    for (const p of [bulbs, snowfall, steam]) p.material.uniforms.time.value = t
-    finish.uniforms.time.value = t % 10
-    composer.render(dt)
+    picture.draw(t, dt)
   }
   // Used by tools/measure.mjs.
-  window.tartu = { show, frame, walker, renderer, scene, crowd, field, shadow }
+  window.tartu = { show, frame, walker, renderer, scene, crowd, field, shadow, tiles, ambient, city }
+  await show(0)
   await step('Ready')
   frame(0.016)
   document.body.classList.add('ready')

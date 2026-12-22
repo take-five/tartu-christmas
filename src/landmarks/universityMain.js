@@ -5,7 +5,7 @@ import { WARM, WHITE } from '../light/Bulbs.js'
 import { rng } from '../random.js'
 import { SNOW, band, cell, hipRoof, lowest, plain, saddleRoof, wallsOf } from './masonry.js'
 
-export const ID = 245967087
+export const ids = [245967087]
 
 // Volumes from the building parts in OpenStreetMap. Roof heights from the LOD2 model.
 const MAIN = [[-147.31, -145.39], [-138.47, -76.24], [-157.69, -73.78], [-166.53, -142.93]]
@@ -31,6 +31,7 @@ const [STOREY1, STOREY2, FRIEZE, EAVE] = [2.1, 5.4, 13.8, 15.4]
 const PORTICO = { s0: 23.3, s1: 46.3, depth: 3.4, floor: 0.75, columns: 6, foot: 1.95, head: 13.3 }
 
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const random = rng(site.id)
   const near = !site.far
   const base = site.ground(-139.5, -111.2)

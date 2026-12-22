@@ -7,16 +7,19 @@ import { columnAt, face, flat, footing, pane } from './parts/building.js'
 
 // Tigutorn, the "snail tower": a white spiral with scattered windows. It is
 // far from the old town, so only its shape and its lit windows matter.
-export const ID = 240612087
+export const ids = [240612087]
 const [OPEN, RIM_LOW, RIM_HIGH, DRUM, CROWN, TOP] = [6, 62.8, 71.8, 77.4, 84, 89.9]
 const FLOOR = 3.05
 const CENTRE = [779, 399.5]
 const WHITE = rgb('#e2dfd8')
 const STEEL = rgb('#aeb2b4')
 
+export const keepOut = (site) => [site.ring]
+
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const { far, ring } = site
-  const random = rng(ID)
+  const random = rng(ids[0])
   const { base, low } = footing(site)
   // The roof climbs along the spiral, from its outer end to its inner end.
   const start = ring.reduce((best, p, i) => (p[1] < ring[best][1] ? i : best), 0)

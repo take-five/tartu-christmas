@@ -1,0 +1,83 @@
+import { rgb, wallFrame } from '../geo/MeshBuilder.js'
+import { boxOf } from '../geo/Lookup.js'
+import { edge } from '../geo/polygon.js'
+import { roadWidth } from './roads.js'
+
+const SNOW = rgb('#c9d2e0')
+const IRON = rgb('#22272a')
+const STONE = rgb('#8c867b')
+const BRICK = rgb('#7f4a3b')
+const HEDGE = rgb('#2a2620')
+
+const SHAPES = {
+  fence: { height: 1.3 },
+  guard_rail: { height: 0.75 },
+  wall: { height: 1.4, thick: 0.35 },
+  retaining_wall: { height: 0.5, thick: 0.4 },
+  city_wall: { height: 2.6, thick: 1.4 },
+  hedge: { height: 1.1, thick: 0.8 },
+}
+
+/** Splits a barrier where a road or path goes through it, because gates are not on the map. */
+export function openParts(line, roads) {
+  const parts = []
+  for (let i = 1; i < line.length; i++) {
+    const e = edge([line[i - 1], line[i]], 0)
+    if (!(e.length > 0.05)) continue
+    const gaps = []
+    for (const road of roads) {
+      const half = roadWidth(road) / 2 + 0.6
+      for (let k = 1; k < road.line.length; k++) {
+        const [p, q] = [road.line[k - 1], road.line[k]]
+        const side = ([x, z]) => (x - e.a[0]) * e.normal[0] + (z - e.a[1]) * e.normal[1]
+        const [dp, dq] = [side(p), side(q)]
+        if (dp * dq > 0 || dp === dq) continue
+        const t = dp / (dp - dq)
+        const s = (p[0] + (q[0] - p[0]) * t - e.a[0]) * e.dir[0] + (p[1] + (q[1] - p[1]) * t - e.a[1]) * e.dir[1]
+        if (s > -half && s < e.length + half) gaps.push([s - half, s + half])
+      }
+    }
+    gaps.sort((a, b) => a[0] - b[0])
+    let from = 0
+    for (const [s0, s1] of [...gaps, [e.length, e.length]]) {
+      if (s0 - from > 0.3) parts.push({ e, s0: from, s1: Math.min(s0, e.length) })
+      from = Math.max(from, s1)
+    }
+  }
+  return parts
+}
+
+export function addBarrier(ctx, { kind, height, material, line }, city, near) {
+  const shape = SHAPES[kind] ?? SHAPES.fence
+  const tall = height ?? shape.height
+  const { ground } = city.terrain
+  for (const { e, s0, s1 } of openParts(line, city.roadLookup.near(boxOf(line, 2)))) {
+    const point = (s) => [e.a[0] + e.dir[0] * s, e.a[1] + e.dir[1] * s]
+    ctx.colliders.push({ from: point(s0), to: point(s1), r: (shape.thick ?? 0.1) / 2 })
+    if (!near && !shape.thick) continue
+    // Short pieces follow the slope in steps.
+    const count = Math.max(1, Math.round((s1 - s0) / 2.4))
+    for (let k = 0; k < count; k++) {
+      const [a, b] = [s0 + ((s1 - s0) * k) / count, s0 + ((s1 - s0) * (k + 1)) / count]
+      const y = ground(...point((a + b) / 2))
+      const frame = wallFrame(point(0), e.dir, e.normal, y)
+      const drop = Math.max(0.15, Math.abs(ground(...point(a)) - ground(...point(b))))
+      if (shape.thick) {
+        const half = shape.thick / 2
+        const [builder, colour] = kind === 'hedge' ? [ctx.fabric, HEDGE] : [ctx.plaster, /brick/.test(material ?? '') || kind === 'city_wall' ? BRICK : STONE]
+        builder.box(frame, a, b, -drop, tall, -half, half, colour, { back: true })
+        ctx.snow.box(frame, a, b, tall, tall + 0.1, -half - 0.03, half + 0.03, SNOW, { back: true })
+      } else fencePanel(ctx, frame, a, b, tall, drop, /wood/.test(material ?? ''))
+    }
+  }
+}
+
+function fencePanel(ctx, frame, a, b, tall, drop, wooden) {
+  const [builder, colour] = wooden ? [ctx.wood, rgb('#5d4a38')] : [ctx.metal, IRON]
+  const bar = (s0, s1, y0, y1, k = 0.02) => builder.box(frame, s0, s1, y0, y1, -k, k, colour, { back: true })
+  bar(a - 0.035, a + 0.035, -drop, tall + 0.06, 0.035)
+  bar(a, b, tall - 0.08, tall - 0.03)
+  bar(a, b, 0.14, 0.19)
+  const step = wooden ? 0.16 : 0.2
+  for (let s = a + step; s < b - 0.03; s += step) bar(s - (wooden ? 0.05 : 0.009), s + (wooden ? 0.05 : 0.009), 0.05, tall, 0.009)
+}

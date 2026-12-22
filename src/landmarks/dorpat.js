@@ -5,15 +5,16 @@ import { curtain, face, flatRoof, footing, frontFrame, punched, rectangle, sign 
 
 // Hotel by the river: a dark panel front, a rounded corner with bands of
 // windows, a long glass side and a restaurant on the ground floor.
-export const ID = 30234913
+export const ids = [30234913]
 const [ROOF, UPPER, GROUND, FLOORS] = [20.4, 22.3, 3.9, 6]
 const PANEL = rgb('#2d3337')
 const BRICK = rgb('#6b4436')
 const STEEL = rgb('#59626a')
 
 export function build(ctx, site) {
+  ctx.colliders.push({ ring: site.ring })
   const { far } = site
-  const random = rng(ID)
+  const random = rng(ids[0])
   const { base, low } = footing(site)
   const { ring } = site
   const walls = ring.map((_, i) => wallOf(ring, i))

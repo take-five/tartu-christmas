@@ -11,20 +11,20 @@ import { buildLandmark, checkLandmark, siteOf } from './support/landmark.js'
 
 /** A building on a slope keeps its walls down to the lowest ground. */
 function checkSlope(landmark) {
-  const { position } = buildLandmark(landmark, siteOf(landmark.ID, { ground: (x) => x * 0.03 }))
-  const low = Math.min(...siteOf(landmark.ID).ring.map(([x]) => x * 0.03))
+  const { position } = buildLandmark(landmark, siteOf(landmark.ids[0], { ground: (x) => x * 0.03 }))
+  const low = Math.min(...siteOf(landmark.ids[0]).ring.map(([x]) => x * 0.03))
   assert.ok(position.some((v, i) => i % 3 === 1 && v < low), 'reaches the low side')
 }
 
 test('the market hall has its sign, its hall and the pig in front', () => {
   // The pig stands 8 m in front of the hall.
-  const { near } = checkLandmark(turuhoone, siteOf(turuhoone.ID), { top: 15.2, outside: 8 })
-  assert.equal(near.ctx.colliders.length, 1)
+  const { near } = checkLandmark(turuhoone, siteOf(turuhoone.ids[0]), { top: 15.2, outside: 8 })
+  assert.equal(near.ctx.colliders.filter((c) => c.r).length, 1)
   checkSlope(turuhoone)
 })
 
 test('Atlantis has the round pavilion on columns towards the river', () => {
-  const site = siteOf(atlantis.ID)
+  const site = siteOf(atlantis.ids[0])
   // The 3D model is 2 m wider than the map at one corner.
   const { near } = checkLandmark(atlantis, site, { top: 11.7, outside: 2.3, rings: [atlantis.pavilion(site)] })
   assert.ok(near.ctx.colliders.length >= 4)
@@ -39,7 +39,7 @@ const litShare = ({ ctx }) => {
 
 for (const [name, landmark, top] of [['Plasku', plasku, 52], ['Tasku', tasku, 25.5], ['Hotel Dorpat', dorpat, 22.3]]) {
   test(`${name} has a natural pattern of lit rooms`, () => {
-    const { near } = checkLandmark(landmark, siteOf(landmark.ID), { top, outside: 1.2, rings: landmark.stairTower ? [landmark.stairTower()] : [] })
+    const { near } = checkLandmark(landmark, siteOf(landmark.ids[0]), { top, outside: 1.2, rings: landmark.stairTower ? [landmark.stairTower()] : [] })
     assert.ok(litShare(near) > 0.2 && litShare(near) < 0.75, `lit ${litShare(near)}`)
     checkSlope(landmark)
   })
@@ -47,12 +47,12 @@ for (const [name, landmark, top] of [['Plasku', plasku, 52], ['Tasku', tasku, 25
 
 test('Vanemuine has its stage tower and a canopy in front', () => {
   // The canopy reaches 4.2 m out from the foyer.
-  const { near } = checkLandmark(vanemuine, siteOf(vanemuine.ID), { top: 31.3, outside: 4.6 })
+  const { near } = checkLandmark(vanemuine, siteOf(vanemuine.ids[0]), { top: 31.3, outside: 4.6 })
   assert.ok(litShare(near) > 0.2 && litShare(near) < 0.75, `lit ${litShare(near)}`)
   checkSlope(vanemuine)
 })
 
 test('Tigutorn is a cheap shape for the skyline', () => {
-  checkLandmark(tigutorn, siteOf(tigutorn.ID), { top: 89.9, budget: 6000 })
+  checkLandmark(tigutorn, siteOf(tigutorn.ids[0]), { top: 89.9, budget: 6000 })
   checkSlope(tigutorn)
 })

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { toGeometry } from '../geo/MeshBuilder.js'
 
 /**
  * Every small light: garlands, tree lights and the outlines on the town hall.
@@ -31,44 +32,43 @@ export class Bulbs {
     }
   }
 
-  build() {
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3))
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.color, 3))
-    geometry.setAttribute('shape', new THREE.Float32BufferAttribute(this.shape, 2))
-    this.material = new THREE.ShaderMaterial({
-      uniforms: { time: { value: 0 }, viewHeight: { value: 1000 } },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      vertexShader: /* glsl */ `
-        attribute vec3 color;
-        attribute vec2 shape;
-        uniform float time, viewHeight;
-        varying vec3 vColor;
-        void main() {
-          vec4 mv = modelViewMatrix * vec4( position, 1.0 );
-          gl_Position = projectionMatrix * mv;
-          float px = shape.x * 2.6 * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.1, - mv.z );
-          float shown = max( px, 2.2 );
-          gl_PointSize = shown;
-          float phase = fract( sin( dot( position.xz, vec2( 12.9, 78.2 ) ) ) * 4375.5 );
-          float wink = 1.0 - shape.y * ( 0.5 + 0.5 * sin( time * ( 0.7 + phase ) + phase * 40.0 ) );
-          vColor = color * wink * clamp( px / shown, 0.22, 1.0 ) * exp( mv.z * 0.0035 );
-        }`,
-      fragmentShader: /* glsl */ `
-        varying vec3 vColor;
-        void main() {
-          float d = length( gl_PointCoord - 0.5 ) * 2.0;
-          float core = smoothstep( 0.75, 0.35, d );
-          gl_FragColor = vec4( vColor * ( core + 0.18 * smoothstep( 1.0, 0.2, d ) ), 1.0 );
-        }`,
-    })
-    const points = new THREE.Points(geometry, this.material)
-    points.frustumCulled = false
-    return points
+  geometry() {
+    return toGeometry(this.arrays())
+  }
+
+  arrays() {
+    return { position: new Float32Array(this.position), color: new Float32Array(this.color), shape: new Float32Array(this.shape) }
   }
 }
+
+export const createBulbMaterial = () => new THREE.ShaderMaterial({
+  uniforms: { time: { value: 0 }, viewHeight: { value: 1000 } },
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  vertexShader: /* glsl */ `
+    attribute vec3 color;
+    attribute vec2 shape;
+    uniform float time, viewHeight;
+    varying vec3 vColor;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4( position, 1.0 );
+      gl_Position = projectionMatrix * mv;
+      float px = shape.x * 2.6 * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.1, - mv.z );
+      float shown = max( px, 2.2 );
+      gl_PointSize = shown;
+      float phase = fract( sin( dot( position.xz, vec2( 12.9, 78.2 ) ) ) * 4375.5 );
+      float wink = 1.0 - shape.y * ( 0.5 + 0.5 * sin( time * ( 0.7 + phase ) + phase * 40.0 ) );
+      vColor = color * wink * clamp( px / shown, 0.22, 1.0 ) * exp( mv.z * 0.0035 - pow( mv.z / 260.0, 4.0 ) );
+    }`,
+  fragmentShader: /* glsl */ `
+    varying vec3 vColor;
+    void main() {
+      float d = length( gl_PointCoord - 0.5 ) * 2.0;
+      float core = smoothstep( 0.75, 0.35, d );
+      gl_FragColor = vec4( vColor * ( core + 0.18 * smoothstep( 1.0, 0.2, d ) ), 1.0 );
+    }`,
+})
 
 export const WARM = [7, 4.1, 1.7]
 export const WHITE = [5.6, 5.2, 4.6]

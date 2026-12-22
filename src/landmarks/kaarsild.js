@@ -6,7 +6,7 @@ import { spanOf, steps, sweep, waterOf } from './parts/span.js'
 
 // The laser scan shows a level deck and one arch along the middle of it. A low
 // wall under the arch divides the deck into two paths.
-export const ID = 730852866
+export const ids = [730852866]
 const CROWN = 7.8
 const CENTRE = 30.8
 const REACH = 26.5
