@@ -2,3 +2,4 @@ node_modules
 dist
 .claude/worktrees
 measurements
+__pycache__
