@@ -28,10 +28,12 @@ function beside(line, distance) {
   })
 }
 
-/** Wheels and feet on asphalt, from 0 to 255. Ploughs clear the main streets, and small streets keep a thin slush. */
-const MAIN = { street: 118, track: 120 }
-const SMALL = { street: 98, track: 30 }
-const YARD = { street: 62, track: 26 }
+/** Wheels and feet on asphalt, from 0 to 255. Ploughs and salt keep the streets bare, and small streets keep some snow between the tracks. */
+const MAIN = { street: 200, track: 55 }
+const SMALL = { street: 158, track: 60 }
+const YARD = { street: 92, track: 50 }
+/** Cobbled streets with cars are cleared too, but the joints keep their snow. */
+const COBBLED = 128
 /** The shopping streets are swept each day. */
 const swept = (road) => surfaceOf(road) === SLAB && road.kind !== 'footway' && road.kind !== 'service'
 const useOf = (road) => (isMain(road) ? MAIN : road.kind === 'service' ? YARD : SMALL)
@@ -97,11 +99,12 @@ function drawUse(c, px, city, tx, tz, near) {
   const group = (list, width, level, blur) => lines(list, width, `rgb(${level},0,0)`, blur)
   const streets = city.roadLookup.near(box).filter((r) => !r.steps && !r.bridge && !r.area && roadWidth(r))
   const wheeled = (r) => hasVehicles(r) && surfaceOf(r) === ASPHALT
-  for (const [key, list] of Map.groupBy(streets, (r) => `${roadWidth(r)}|${wheeled(r)}|${wheeled(r) && useOf(r).street}|${swept(r)}`)) {
+  for (const [key, list] of Map.groupBy(streets, (r) => `${roadWidth(r)}|${wheeled(r)}|${wheeled(r) && useOf(r).street}|${swept(r)}|${hasVehicles(r) && r.kind !== 'service'}`)) {
     const width = parseFloat(key)
     const own = list.map((r) => r.line)
     if (!wheeled(list[0])) {
-      group(own, width * 0.8, swept(list[0]) ? 108 : 80, 0.5)
+      const level = swept(list[0]) ? 108 : hasVehicles(list[0]) && list[0].kind !== 'service' ? COBBLED : 80
+      group(own, width * 0.8, level, 0.5)
       continue
     }
     const { street, track } = useOf(list[0])

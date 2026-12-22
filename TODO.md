@@ -1,15 +1,18 @@
 # TODO
 
 ## In progress
+- City buses on the official routes and timetables, with rides between real stops
+- More people models. With the current 16, repeated people are visible right away
 - Real facades and signs of the malls, hotels, Vanemuine and Püssirohukelder
 
 ## Done
+- Mostly clean roads, with snow at the edges
 - Signs with street names on houses in the centre
 - The whole city with less detail than the centre
 
 ## Next
-- City buses on the official routes and timetables, with rides between real stops
 - City traffic: cars, lorries, buses and other vehicles
+- Traffic lights at the real crossings, which buses and cars obey
 - Driving a car
 - City sounds, and a murmur of voices in crowded places, in Estonian if possible
 - Well-known buildings in the centre should look like the real ones, with their real facades and signs. Most important:
@@ -19,7 +22,6 @@
   - Püssirohukelder restaurant
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
   - Other well-known places in the centre, to be listed
-- More people models. With the current 16, repeated people are visible right away
 
 ## Known defects
 - Sauna, Taara puiestee, Väike-Turu, Hermanni and Hezeli have no street sign, because no suitable house stands beside them
