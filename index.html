@@ -21,25 +21,33 @@
   .ready #status { opacity: 0; }
   footer { position: fixed; left: 24px; right: 24px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; opacity: 0; transition: opacity 1s; pointer-events: none; }
   .ready footer { opacity: 1; }
-  #views { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+  #menu { pointer-events: auto; }
+  .ready #places { display: flex; flex-wrap: wrap; gap: 14px 28px; max-height: calc(100vh - 190px); margin-bottom: 8px; padding: 16px 18px; overflow-y: auto; border-radius: 8px; background: #10172ae6; }
+  .ready #places[hidden] { display: none; }
+  #places section { display: flex; flex-direction: column; align-items: start; }
+  #places h2 { margin: 0 0 4px; padding: 0 10px; font: 500 16px/1.3 Alegreya, Georgia, serif; color: #ffc27a; }
+  #places button { min-height: 32px; padding: 0 10px; background: none; }
   button { min-height: 44px; padding: 0 11px; border: 0; border-radius: 6px; background: #10172ab8; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
-  button:hover { background: #26345ad9; }
-  button[aria-pressed=true] { background: #f3ece0; color: #18203a; }
+  button:hover, #places button:hover { background: #26345a; }
+  #places button[aria-current] { background: #f3ece0; color: #18203a; }
   button:focus-visible { outline: 2px solid #ffc27a; outline-offset: 2px; }
   small { font-size: 13px; text-shadow: 0 1px 6px #000; }
   small a { color: inherit; pointer-events: auto; }
-  @media (max-width: 600px) { header { left: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } }
+  @media (max-width: 600px) { header { left: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } #places button { min-height: 44px; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Tartu at Christmas</h1>
-  <p id="hint">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land</p>
+  <p id="hint">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to</p>
   <p id="edge" role="status">The map of Tartu ends here.</p>
 </header>
 <div id="status" role="status">Loading</div>
 <footer>
-  <nav id="views" aria-label="Views"></nav>
+  <nav id="menu" aria-label="Places">
+    <div id="places" hidden></div>
+    <button type="button" id="go-to" aria-expanded="false" aria-controls="places">Go to (G)</button>
+  </nav>
   <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Buildings (LOD2, 14.11.2026), trees (27.08.2025) and ground heights (DTM and DSM 1 m, downloaded 22.12.2026): Maa- ja Ruumiamet, Estonian Land and Spatial Development Board, <a href="https://geoportaal.maaruum.ee/avaandmete-litsents">open data licence</a>. Wall and roof materials of houses: Estonian Building Registry, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, changed. Textures: Poly Haven, CC0. People: <a href="./people/CREDITS.md">Microsoft Rocketbox and others</a>, MIT and CC BY 4.0.</small>
 </footer>
 <script type="module" src="./src/main.js"></script>

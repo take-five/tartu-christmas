@@ -1,10 +1,12 @@
 # TODO
 
 ## In progress
+- Entrances to the underground car parks of Kvartal and Kaubamaja: now the road leads into a pit. Build a ramp with side walls, a lit opening and a door or barrier
 - City buses on the official routes and timetables, with rides between real stops
 - More people models. With the current 16, repeated people are visible right away
 
 ## Done
+- A "Go to" menu with the places in groups, opened with G
 - Real fronts and lit names of Kaubamaja, Kvartal, Tasku, Hotel Tartu, Hotel Dorpat, Plasku, Vanemuine and Püssirohukelder
 - Mostly clean roads, with snow at the edges
 - Signs with street names on houses in the centre
@@ -16,15 +18,22 @@
 - Driving a car
 - People outside the centre: more near shops, bus stops and blocks of flats, few in quiet streets
 - Parked cars, in the centre too: along streets, in yards and in car parks, with snow on them
+- Landmarks outside the old town with their real look, and a shortcut to each one:
+  - Asked for: Peetri kirik (Narva mnt 104), Eesti Rahva Muuseum (Muuseumi tee 2), Vanemuise kontserdimaja (Vanemuise 6), railway station (Vaksali 6)
+  - Suggested first: Pauluse kirik (Riia 27), Maarja kirik (Pepleri 1), Raadi manor (Narva mnt 177), song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
+  - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
+  - Shortcuts exist, except for Maarja kirik and the places under "later". They get one together with their model
 - City sounds, and a murmur of voices in crowded places, in Estonian if possible
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
-  - Other well-known places in the centre, to be listed
+  - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Lydia, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 
 ## Known defects
 - The backs of Kvartal, Hotel Tartu, Tasku and the concert hall side of Vanemuine are guesses, because no photo shows them
 - Kvartal has its look of about 2020. New floors were added later
 - The outside stairs beside Plasku cannot be climbed
+- Tasku looks too brown, because its glass is blue in the photo. Its escalators look like braces on the glass
+- Kaluri 2, beside Hotel Tartu, has red brick and should have dark glass
 - Snow lies high against the wall inside the shed of Püssirohukelder, because the ground model has a bank there
 - Sauna, Taara puiestee, Väike-Turu, Hermanni and Hezeli have no street sign, because no suitable house stands beside them
 - Landmarks, and houses outside the centre, have no street signs

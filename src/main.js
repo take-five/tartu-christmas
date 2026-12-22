@@ -14,7 +14,7 @@ import { Tiles } from './tiles/Tiles.js'
 import { ChunkLoader } from './town/ChunkLoader.js'
 import { GroundPatches } from './town/GroundPatches.js'
 import { joinTown } from './town/wholeCity.js'
-import { createViewButtons } from './ui/viewButtons.js'
+import { createGoToMenu } from './ui/goToMenu.js'
 import { VIEWS } from './views.js'
 import { FOG, createSky } from './weather/sky.js'
 import { createSnowfall } from './weather/snowfall.js'
@@ -85,10 +85,13 @@ async function start() {
     collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z)],
   })
   const picture = new Picture(renderer, scene, camera, [materials.bulbs, snowfall.material, square.steam])
-  const show = createViewButtons(VIEWS, (view) => {
+  const show = createGoToMenu(VIEWS, async (view) => {
+    const [x, , z] = view.from
     walker.show(view)
     ambient.jump()
-    return tiles.load(walker.x, walker.z)
+    await tiles.load(x, z)
+    // A place outside the centre gets its exact ground only now, and the player must stand on it.
+    if (walker.x === x && walker.z === z) walker.show(view)
   })
 
   const clock = new THREE.Timer()
