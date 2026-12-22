@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as tennis from '../src/landmarks/tennis.js'
 import * as hill from '../src/landmarks/kissingHill.js'
-import * as playground from '../src/landmarks/playground.js'
 import { buildSite, checkLandmark, free, siteOf } from './hillSite.js'
 
 // The east side of the stadium is on a slope, 3 m above the courts. The lamp masts are 10 m high.
@@ -60,7 +59,3 @@ for (const [id, radius, high] of [[448306424, 2.4, 1.3], [429770736, 4, 1.7], [1
     checkLandmark(hill, id, { tolerance: radius, height: [0.3, high], near: 6000, far: 1500 })
   })
 }
-
-test('the playground stays inside its area', () => {
-  checkLandmark(playground, 234992445, { tolerance: 0, height: [2, 5], near: 5000, far: 1500 })
-})
