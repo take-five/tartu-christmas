@@ -221,7 +221,10 @@ async function start() {
 
   const clock = new THREE.Timer()
   let t = 0
+  // The composer renders several passes, and the counts must cover all of them.
+  renderer.info.autoReset = false
   const frame = (dt) => {
+    renderer.info.reset()
     t += dt
     walker.update(dt)
     sky.position.copy(camera.position)
@@ -230,7 +233,7 @@ async function start() {
     finish.uniforms.time.value = t % 10
     composer.render(dt)
   }
-  // Used by the screenshot script.
+  // Used by tools/measure.mjs.
   window.tartu = { show, frame, walker, renderer, scene, crowd }
   await step('Ready')
   frame(0.016)
