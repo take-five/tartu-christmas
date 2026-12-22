@@ -1,6 +1,11 @@
 # TODO
 
 ## In progress
+- Real facades and signs of the malls, hotels, Vanemuine and Püssirohukelder
+- Signs with street names on houses
+- Playground on Toome hill
+
+## Done
 - The whole city with less detail than the centre
 
 ## Next
@@ -18,6 +23,11 @@
 - More people models. With the current 16, repeated people are visible right away
 
 ## Known defects
+- No people, fences or playgrounds outside the centre
+- The walls of Lõunakeskus, the Estonian National Museum and the railway station are guesses
+- Large open areas without streets are very dark
+- Sõpruse bridge has some doubled railings
+- Pedestrian tunnels below embankments cannot be walked
 - The hair of person w2 has gaps at the back
 - People with a warm drink have no cup
 - People don't walk over Kuradisild

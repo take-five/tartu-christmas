@@ -20,4 +20,7 @@ export const VIEWS = [
   { name: 'Kaarsild', from: [245.9, -5.5, -41.7], to: [193, -1, -78] },
   { name: 'Ülejõe park', from: [230, -2.6, -200], to: [236, -1.5, -300] },
   { name: 'Over the city', from: [215, 46, -122], to: [-20, 2, -10] },
+  { name: 'Supilinn', from: [-446, -3.7, -654], to: [-500, -2.4, -690] },
+  { name: 'Karlova', from: [612, 4.5, 931], to: [640, 5.8, 1000] },
+  { name: 'Annelinn', from: [2750, 7.3, 823], to: [2650, 17.6, 700] },
 ]

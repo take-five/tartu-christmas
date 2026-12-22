@@ -36,3 +36,22 @@ test('the new border stops the player with the message', () => {
   assert.ok(inside(city.area, w.x, w.z))
   assert.ok(warned > 0)
 })
+
+test('each view outside the centre puts the player on open ground', async () => {
+  const { VIEWS } = await import('../../src/views.js')
+  const chunks = (x, z) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => [Math.floor(x / 768) + i, Math.floor(z / 768) + k]))
+  const outside = VIEWS.filter(({ from: [x, , z] }) => !inside(city.centreArea, x, z))
+  assert.deepEqual(outside.map((v) => v.name), ['Supilinn', 'Karlova', 'Annelinn'])
+  for (const view of outside) {
+    const [x, , z] = view.from
+    const there = loadTown(...chunks(x, z))
+    const w = new Walker(new THREE.PerspectiveCamera(), { addEventListener() {} }, { city: there, isOpen: () => true, collidersAround: () => [] })
+    w.show(view)
+    assert.equal(w.free, false, view.name)
+    assert.ok(Math.abs(w.y - w.floor - 1.68) < 0.3, `${view.name}: eye at ${w.y - w.floor}`)
+    assert.deepEqual(w.pushed(x, z), [x, z], view.name)
+    w.held.add('KeyS')
+    for (let t = 0; t < 90; t++) w.update(1 / 60)
+    assert.ok(Math.hypot(w.x - x, w.z - z) > 1.5, view.name)
+  }
+})
