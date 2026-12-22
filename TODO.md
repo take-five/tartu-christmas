@@ -24,6 +24,7 @@
 - The whole city with less detail than the centre
 - The real look of Peetri kirik, Püha Georgi kirik, Pauluse kirik, Maarja kirik, Vanemuise kontserdimaja and the railway station with its platforms, each with a shortcut
 - Tasku from the evening photo of 2026: the stone panels to Turu street with the shop names, strings of white lights, canopy, shop windows, dark set-back glass and steel truss. Its roofs have the heights of the survey data, and the glass to Riia street is blue with a real hall and escalators behind it
+- Evidence sheets for a house (`tools/evidence/evidence.py`): straightened aerial photos of each outer wall with a grid of 1 m, a view from above, street photos and known facts
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. After the trial start with Raekoja plats, Rüütli and Küüni
@@ -38,6 +39,7 @@
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Known defects
+- Evidence sheets: walls in narrow yards and behind trees have no useful picture, and the ground floor is often in shadow. Signs, ornaments and window frames cannot be read from the aerial photos
 - Swedbank: the yard side and the end of the front to Soola street are guesses. The stairs in the hall are flat shapes on the glass, and the doors do not open
 - Turu street has no street sign in the centre, because its only sign was on the plain house at the place of Swedbank
 - Circle K: the back and the far end of the shop, the name on the south-east side of the canopy and the flagpoles without flags are guesses. The shop cannot be entered
