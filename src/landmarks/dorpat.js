@@ -1,14 +1,17 @@
 import { rgb } from '../geo/MeshBuilder.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
-import { curtain, face, flatRoof, footing, frontFrame, punched, rectangle, sign } from './parts/building.js'
+import { curtain, face, flatRoof, footing, frontFrame, punched, rectangle } from './parts/building.js'
+import { SERIF } from './parts/glyphs.js'
+import { lettering } from './parts/lettering.js'
 
 // Hotel by the river: a dark panel front, a rounded corner with bands of
 // windows, a long glass side and a restaurant on the ground floor.
 export const ids = [30234913]
 const [ROOF, UPPER, GROUND, FLOORS] = [20.4, 22.3, 3.9, 6]
-const PANEL = rgb('#2d3337')
+const PANEL = rgb('#66798a')
 const BRICK = rgb('#6b4436')
+const RED = [1.5, 0.05, 0.04]
 const STEEL = rgb('#59626a')
 
 export function build(ctx, site) {
@@ -49,7 +52,26 @@ export function build(ctx, site) {
   upper.forEach((_, i) => face(ctx.plaster, wallOf(upper, i), 0, wallOf(upper, i).length, base + ROOF - 0.4, base + UPPER - 0.3, STEEL))
   flatRoof(ctx, upper, base + UPPER - 0.3, STEEL, { rim: 0.3 })
 
-  sign(ctx, main, { s: 17, y: base + ROOF + 0.7, height: 1.25, count: 12, breakAt: 6, gap: 0.3, glow: [1.1, 0.03, 0.03], d: 0.1 })
+  // Cool light from the river front shows the blue-grey panels.
+  for (const t of [0.3, 0.75]) ctx.field.add(...main.at(main.length * t, base + 12, 8), '#a9c4ec', 26, 17)
+  name(ctx, main, base + ROOF, far)
+}
+
+/** Red letters on the roof edge, with a flame between the two words. */
+function name(ctx, wall, roof, far) {
+  const [y, height] = [roof + 0.75, 1.35]
+  const options = { y, height, weight: 0.15, d: 0.1, depth: 0.14, colour: RED, font: SERIF, sides: !far, back: true }
+  const middle = 15.2
+  lettering(ctx.glow, wall, 'HOTELL', { ...options, s: middle + 6, width: 9 })
+  lettering(ctx.glow, wall, 'DORPAT', { ...options, s: middle - 6, width: 9 })
+  // The flame has five leaves that start at one point.
+  for (const lean of [-1, -0.5, 0, 0.5, 1]) {
+    const [u, v] = [Math.sin(lean) * 1.15, Math.cos(lean) * (1.9 - Math.abs(lean) * 0.4)]
+    const [a, b] = [-v * 0.13, u * 0.13]
+    const leaf = [[0, 0], [u * 0.55 + a, v * 0.55 + b], [u, v], [u * 0.55 - a, v * 0.55 - b]]
+    for (const [d, sign] of [[0.24, 1], [0.1, -1]]) ctx.glow.poly(leaf.map(([s, h]) => wall.at(middle + s, y - 0.15 + h, d)), [wall.n[0] * sign, 0, wall.n[1] * sign], RED)
+  }
+  for (let s = middle - 10; s <= middle + 10.1; s += 4) ctx.metal.box(wall, s - 0.04, s + 0.04, roof - 0.1, y + 0.1, 0.1, 0.18, STEEL, { back: true })
 }
 
 /** Ground floor glass with an icicle garland above it. */

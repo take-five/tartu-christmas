@@ -5,6 +5,8 @@ import { SNOW } from '../../city/building.js'
 
 const FRAME = rgb('#3a4046')
 const SKY_GLASS = rgb('#6c8496')
+/** Light of the evening sky in a glass front. The lamps of the street do not reach high walls. */
+export const EVENING = [0.035, 0.075, 0.17]
 
 /** Highest and lowest ground along the footprint. */
 export function footing(site, ring = site.ring) {
@@ -50,27 +52,37 @@ export function pane(ctx, wall, s0, s1, y0, y1, seed, level, d = 0) {
   ctx.window.poly([wall.at(s0, y0, d), wall.at(s1, y0, d), wall.at(s1, y1, d), wall.at(s0, y1, d)], [wall.n[0], 0, wall.n[1]], [1, 1, 1], [[1, 0], [0, 0], [0, 1], [1, 1]], [s1 - s0, y1 - y0, seed, level])
 }
 
+/**
+ * The window shader hangs curtains and Christmas stars for most seeds. Offices and shops need one of the others.
+ * An open hall also has no book shelves and no red walls.
+ */
+export function plainSeed(random, shelves) {
+  for (;;) {
+    const seed = (Math.floor(random() * 23) + 0.84 + random() * 0.14) / 23
+    if ((seed * 131) % 1 > 0.62 && (shelves || ((seed * 29) % 1 > 0.66 && (seed * 37) % 1 < 0.78))) return seed
+  }
+}
+
 /** Rooms are several panes wide, so neighbouring panes are lit together. */
-export function roomLights(count, { random, lit, levels = [0.35, 0.95], run = 4, drapes = true }) {
+export function roomLights(count, { random, lit, levels = [0.35, 0.95], run = 4, drapes = true, shelves = true }) {
   const out = []
   while (out.length < count) {
     const size = 1 + Math.floor(random() * run)
-    // The window shader hangs curtains only for some seeds. Offices and shops have none.
-    const seed = drapes ? random() : (Math.floor(random() * 23) + 0.02 + random() * 0.3) / 23
+    const seed = drapes ? random() : plainSeed(random, shelves)
     const room = { seed, level: random() < lit ? random.range(...levels) : 0.012 }
     for (let k = 0; k < size && out.length < count; k++) out.push(room)
   }
   return out
 }
 
-/** Glass curtain wall. `spandrel` is the part of each floor height that has opaque glass, which mirrors the sky. */
-export function curtain(ctx, wall, { s0 = 0, s1 = wall.length, y0, y1, bay = 1.5, floors, spandrel = 0.3, random, lit = 0.35, levels, run, colour = FRAME, far, d = 0, drapes = false }) {
+/** Glass curtain wall. `spandrel` is the part of each floor height that has opaque glass, which mirrors the sky. `sky` gives it a light of its own. */
+export function curtain(ctx, wall, { s0 = 0, s1 = wall.length, y0, y1, bay = 1.5, floors, spandrel = 0.3, random, lit = 0.35, levels, run, colour = FRAME, far, d = 0, drapes = false, shelves = true, sky }) {
   const bays = Math.max(1, Math.round((s1 - s0) / bay))
   const [w, h] = [(s1 - s0) / bays, (y1 - y0) / floors]
   for (let f = 0; f < floors; f++) {
     const y = y0 + f * h
-    const rooms = roomLights(bays, { random, lit, levels, run, drapes })
-    if (spandrel) face(ctx.metal, wall, s0, s1, y, y + h * spandrel, SKY_GLASS, d)
+    const rooms = roomLights(bays, { random, lit, levels, run, drapes, shelves })
+    if (spandrel) face(sky ? ctx.glow : ctx.metal, wall, s0, s1, y, y + h * spandrel, sky ?? SKY_GLASS, d)
     rooms.forEach(({ seed, level }, k) => {
       const [a, b] = [s0 + k * w, s0 + (k + 1) * w]
       pane(ctx, wall, a, b, y + h * spandrel, y + h, seed, level, d)

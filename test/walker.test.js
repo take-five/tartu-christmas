@@ -114,7 +114,7 @@ test('a wall blocks only its range of heights', () => {
 })
 
 test('every large bridge can be crossed on both sides, in both directions', () => {
-  for (const deck of city.decks.filter((d) => d.landmark && d.width > 7)) {
+  for (const deck of city.decks.filter((d) => d.landmark && d.kind !== 'terrace' && d.width > 7)) {
     const { from, to, width, name } = deck
     const length = Math.hypot(to[0] - from[0], to[1] - from[1])
     const r = [(to[0] - from[0]) / length, (to[1] - from[1]) / length]

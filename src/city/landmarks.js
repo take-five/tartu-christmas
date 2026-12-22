@@ -19,6 +19,11 @@ function deckOf(item, { ring, height }) {
   return { ...item, ring, from, to, heights, width: edge([ring[0], ring[3]], 0).length, landmark: true }
 }
 
+function deckAt(site, item) {
+  const deck = site?.module.deck?.(site)
+  return deck && deckOf(item, deck)
+}
+
 /**
  * Takes the hand-made landmarks out of the map. The result has `landmarks`, the map without
  * the items they replace, and `footprints`, which are the outlines that they cover.
@@ -50,10 +55,6 @@ export function withLandmarks(map, ground) {
     barriers: map.barriers.filter((b) => !drawn(b.line)),
     trees: map.trees.filter(([x, z]) => open(x, z)),
     benches: map.benches.filter(({ x, z }) => open(x, z)),
-    decks: map.decks.map((item) => {
-      const site = landmarks.find((l) => l.id === item.id)
-      const deck = site?.module.deck?.(site)
-      return deck ? deckOf(item, deck) : item
-    }),
+    decks: [...map.decks.map((item) => deckAt(landmarks.find((l) => l.id === item.id), item) ?? item), ...landmarks.filter((l) => !decks.has(l.id)).flatMap((site) => deckAt(site, { id: site.id, kind: 'terrace' }) ?? [])],
   }
 }

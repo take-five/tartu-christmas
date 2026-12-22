@@ -21,7 +21,7 @@ export function buildLandmark(landmark, site) {
     ctx, position,
     triangles: all.reduce((sum, b) => sum + b.index.length / 3, 0),
     top: heights.reduce((a, b) => Math.max(a, b), -Infinity),
-    numbers: [...all.flatMap((b) => [...b.position, ...b.normal, ...b.uv, ...b.color, ...b.win]), ...ctx.bulbs.position, ...ctx.bulbs.color, ...ctx.field.lights.flatMap((l) => [l.x, l.y, l.z, ...l.c, l.radius]), ...ctx.colliders.flatMap((c) => c.ring?.flat() ?? [c.x, c.z, c.r])],
+    numbers: [...all.flatMap((b) => [...b.position, ...b.normal, ...b.uv, ...b.color, ...b.win]), ...ctx.bulbs.position, ...ctx.bulbs.color, ...ctx.field.lights.flatMap((l) => [l.x, l.y, l.z, ...l.c, l.radius]), ...ctx.colliders.flatMap((c) => c.ring?.flat() ?? (c.from ? [...c.from, ...c.to, c.r] : [c.x, c.z, c.r]))],
   }
 }
 

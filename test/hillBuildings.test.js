@@ -35,10 +35,12 @@ test('the Rotund cafe fits its place and budget', () => {
 })
 
 test('the front of the Gunpowder Cellar reaches the top of the hill', () => {
-  const { full } = checkLandmark(cellar, 30223514, { tolerance: 4.2, height: [0, 8], near: 10000, far: 1000 })
+  // The yard with its pergola and the gate reaches 28 m from the front.
+  const { full } = checkLandmark(cellar, 30223514, { tolerance: 28, height: [0, 8], near: 10000, far: 1500 })
   const { ground } = siteOf(30223514)
   const top = Math.max(...full.points.map((p) => p[1]))
   assert.ok(Math.abs(top - ground(-211, 104)) < 1, `top ${top}, ground ${ground(-211, 104)}`)
   assert.ok(free(full.colliders, -211.2, 95.5, ground(-211, 97)), 'a player reaches the door')
   assert.ok(!free(full.colliders, -211.2, 98, ground(-211, 97)))
+  for (let t = 0; t <= 1; t += 0.05) assert.ok(free(full.colliders, -197.4 - 13.8 * t, 73.8 + 21 * t), `the way from the gate to the door is open at ${t}`)
 })

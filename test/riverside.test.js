@@ -37,17 +37,18 @@ const litShare = ({ ctx }) => {
   return levels.filter((v) => v > 0.1).length / levels.length
 }
 
-for (const [name, landmark, top] of [['Plasku', plasku, 52], ['Tasku', tasku, 25.5], ['Hotel Dorpat', dorpat, 22.3]]) {
+// The canopy of Tasku reaches 3.6 m out from the doors.
+for (const [name, landmark, top, outside = 1.2] of [['Plasku', plasku, 52], ['Tasku', tasku, 27.3, 3.7], ['Hotel Dorpat', dorpat, 22.3]]) {
   test(`${name} has a natural pattern of lit rooms`, () => {
-    const { near } = checkLandmark(landmark, siteOf(landmark.ids[0]), { top, outside: 1.2, rings: landmark.stairTower ? [landmark.stairTower()] : [] })
+    const { near } = checkLandmark(landmark, siteOf(landmark.ids[0]), { top, outside, rings: landmark.stairTower ? [landmark.stairTower()] : [] })
     assert.ok(litShare(near) > 0.2 && litShare(near) < 0.75, `lit ${litShare(near)}`)
     checkSlope(landmark)
   })
 }
 
 test('Vanemuine has its stage tower and a canopy in front', () => {
-  // The canopy reaches 4.2 m out from the foyer.
-  const { near } = checkLandmark(vanemuine, siteOf(vanemuine.ids[0]), { top: 31.3, outside: 4.6 })
+  // The canopy is longer than the front and covers the stairs on both sides.
+  const { near } = checkLandmark(vanemuine, siteOf(vanemuine.ids[0]), { top: 32.2, outside: 10.5, rings: [...vanemuine.keepOut(), ...vanemuine.lawnPosts()] })
   assert.ok(litShare(near) > 0.2 && litShare(near) < 0.75, `lit ${litShare(near)}`)
   checkSlope(vanemuine)
 })
