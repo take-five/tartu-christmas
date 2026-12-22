@@ -2,7 +2,6 @@
 
 ## In progress
 - City buses on the official routes and timetables, with rides between real stops
-- More people models. With the current 16, repeated people are visible right away
 
 ## Done
 - A "Go to" menu with the places in groups, opened with G
@@ -46,8 +45,9 @@
 - Large open areas without streets are very dark
 - Sõpruse bridge has some doubled railings
 - Pedestrian tunnels below embankments cannot be walked
-- The hair of person w2 has gaps at the back
-- People with a warm drink have no cup
+- The eight children have only four faces, and their bodies have the proportions of older children
+- Some women wear high heels in the snow
+- The coats of w1, w2, w6, w7 and w11 open or fold at the leg when they walk, and the scarf of m2 has a flat end at the back
 - People don't walk over Kuradisild
 - Some footpaths and service roads are blocked for the player
 - A phone has no way to take off

@@ -1,29 +1,38 @@
 import * as THREE from 'three'
-import { TINTED } from './characters.js'
-import { pickLevels } from './levels.js'
+import { NEAREST, pickLevels } from './levels.js'
+import { packLook } from './look.js'
 import { contactMaterial } from './material.js'
 import { rows } from './playback.js'
 
 const CONTACT_RANGE = 90
 
 /**
- * Draws people: { character, x, y, z, heading, scale, tint, motion }.
+ * Draws people: { character, x, y, z, heading, scale, width, look, act, motion }.
  * Behaviour modules own those objects. This class only reads them and sets `level`.
  */
 export class PeopleRenderer {
   frustum = new THREE.Frustum()
   body = new THREE.Sphere(new THREE.Vector3(), 1.3)
-
+  batches = new Map()
   /** The first draw of a character sends its meshes to the GPU, so only one more character is drawn in each frame. */
   ready = new Set()
+  waiting = []
 
-  constructor(characters, scene, { capacity = 300 } = {}) {
-    this.batches = new Map(characters.map((c) => [c, c.levels.map((parts) => new Batch(parts, scene, capacity))]))
-    this.waiting = [...characters]
+  constructor(scene, { capacity = 300 } = {}) {
+    Object.assign(this, { scene, capacity })
     this.contacts = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), contactMaterial(), capacity)
     this.contacts.frustumCulled = false
     this.contacts.renderOrder = 1
     scene.add(this.contacts)
+  }
+
+  /** People with this character stay invisible until this call. Returns the new meshes. */
+  add(character) {
+    const batches = character.levels.map((geometry, level) => new Batch(geometry, character.material, level ? this.capacity : NEAREST))
+    this.scene.add(...batches.map((b) => b.mesh))
+    this.batches.set(character, batches)
+    this.waiting.push(character)
+    return batches.map((b) => b.mesh)
   }
 
   /** Whether a person at this place is inside the view. Set by the last update. */
@@ -43,7 +52,8 @@ export class PeopleRenderer {
     for (const p of drawn) {
       placed.position.set(p.x, p.y, p.z)
       placed.rotation.y = p.heading
-      placed.scale.setScalar(p.scale)
+      // A step keeps its length, or feet would slide. So a wide person is not deeper.
+      placed.scale.set(p.scale * p.width, p.scale, p.scale)
       placed.updateMatrix()
       this.batches.get(p.character)[p.level].add(p, placed.matrix)
       if (p.reach < CONTACT_RANGE) this.contacts.setMatrixAt(contacts++, flat.makeScale(p.scale, 1, p.scale).setPosition(p.x, p.y + 0.022, p.z))
@@ -54,41 +64,34 @@ export class PeopleRenderer {
   }
 }
 
-/** One character at one level. All its parts share the matrices and the poses. */
+/** One character at one level, in one draw call. */
 class Batch {
   count = 0
 
-  constructor(parts, scene, capacity) {
-    this.matrices = instanced(capacity, 16)
+  constructor(geometry, material, capacity) {
     this.poses = instanced(capacity, 3)
-    this.meshes = parts.map(({ name, geometry, material }) => {
-      geometry.setAttribute('pose', this.poses)
-      const mesh = new THREE.InstancedMesh(geometry, material, 0)
-      mesh.name = name
-      mesh.instanceMatrix = this.matrices
-      if (TINTED.includes(name)) mesh.instanceColor = instanced(capacity, 3)
-      mesh.receiveShadow = true
-      mesh.frustumCulled = false
-      scene.add(mesh)
-      return mesh
-    })
+    this.dressA = instanced(capacity, 4)
+    this.dressB = instanced(capacity, 4)
+    geometry.setAttribute('pose', this.poses).setAttribute('dressA', this.dressA).setAttribute('dressB', this.dressB)
+    this.mesh = new THREE.InstancedMesh(geometry, material, 0)
+    this.matrices = this.mesh.instanceMatrix = instanced(capacity, 16)
+    this.mesh.receiveShadow = true
+    this.mesh.frustumCulled = this.mesh.visible = false
   }
 
   add(person, matrix) {
     const i = this.count++
     matrix.toArray(this.matrices.array, i * 16)
     this.poses.array.set(rows(person.motion, person.character.clips), i * 3)
-    for (const { name, instanceColor } of this.meshes) if (instanceColor) instanceColor.array.set(person.tint[name], i * 3)
+    const numbers = packLook(person.look, person.act === 'drink')
+    this.dressA.array.set(numbers.slice(0, 4), i * 4)
+    this.dressB.array.set(numbers.slice(4), i * 4)
   }
 
   flush() {
-    upload(this.matrices, this.count)
-    upload(this.poses, this.count)
-    for (const mesh of this.meshes) {
-      mesh.count = this.count
-      mesh.visible = this.count > 0
-      if (mesh.instanceColor) upload(mesh.instanceColor, this.count)
-    }
+    for (const attribute of [this.matrices, this.poses, this.dressA, this.dressB]) upload(attribute, this.count)
+    this.mesh.count = this.count
+    this.mesh.visible = this.count > 0
     this.count = 0
   }
 }

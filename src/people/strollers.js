@@ -27,7 +27,7 @@ export class Strollers {
     Object.assign(this, { walk, random, network: connect(paths) })
   }
 
-  /** `who` is { character, acts, scale, tint }. */
+  /** `who` is { character, acts, scale, width, look }. */
   create(who, edge, s) {
     const { random } = this
     const { speed, duration } = who.character.clips[who.acts.walk]

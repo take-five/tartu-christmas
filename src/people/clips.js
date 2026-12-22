@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 
-const FPS = 30
-const SEAM = 12
+/** Steps need every recorded frame. People who stand move slowly, and their recordings have 15 frames per second. */
+const RATES = { walk: 30, others: 15 }
+/** Seconds. */
+const SEAM = 0.4
 const NEARLY = 0.1
 const FLOATS = 12
 
@@ -11,13 +13,14 @@ const FLOATS = 12
  * top rows of one bone matrix. Each clip has one more row that repeats its start.
  * `pause()` runs between clips and lets the page draw a frame.
  */
-export async function bakeClips(root, bones, inverses, clips, pause = () => {}) {
+export async function bakeClips(root, bones, inverses, clips, { pause = () => {}, rates = RATES } = {}) {
   const width = bones.length * 3
   const index = {}
   const rows = []
   for (const clip of clips) {
-    const frames = closeLoop(sample(root, bones, inverses, clip))
-    index[clip.name] = { row: rows.length, frames: frames.length - 1, duration: (frames.length - 1) / FPS }
+    const fps = clip.name.startsWith('walk') ? rates.walk : rates.others
+    const frames = closeLoop(sample(root, bones, inverses, clip, fps), Math.round(SEAM * fps))
+    index[clip.name] = { row: rows.length, frames: frames.length - 1, duration: (frames.length - 1) / fps }
     rows.push(...frames)
     await pause()
   }
@@ -34,14 +37,14 @@ export function boneTexture({ data, width, height }) {
   return texture
 }
 
-function sample(root, bones, inverses, clip) {
+function sample(root, bones, inverses, clip, fps) {
   const mixer = new THREE.AnimationMixer(root)
   const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce)
   action.clampWhenFinished = true
   action.play()
   const m = new THREE.Matrix4()
-  const frames = Array.from({ length: Math.round(clip.duration * FPS) + 1 }, (_, f) => {
-    mixer.setTime(Math.min(f / FPS, clip.duration))
+  const frames = Array.from({ length: Math.round(clip.duration * fps) + 1 }, (_, f) => {
+    mixer.setTime(Math.min(f / fps, clip.duration))
     root.updateMatrixWorld(true)
     const frame = new Float32Array(bones.length * FLOATS)
     bones.forEach((bone, b) => {
@@ -60,11 +63,11 @@ function sample(root, bones, inverses, clip) {
  * the small rest is spread over all frames, because a cut would shorten one step.
  * Recordings of idle people end in another pose. Their end is blended into the start.
  */
-function closeLoop(frames) {
+function closeLoop(frames, longestSeam) {
   const last = frames.length - 1
   const rest = frames[0].map((v, i) => v - frames[last][i])
   if (rest.every((v) => Math.abs(v) < NEARLY)) return frames.map((frame, f) => frame.map((v, i) => v + (rest[i] * f) / last))
-  const seam = Math.min(SEAM, Math.floor(last / 3))
+  const seam = Math.min(longestSeam, Math.floor(last / 3))
   const looped = frames.slice(0, last - seam)
   for (let f = 0; f < seam; f++) looped[f] = frames[f].map((v, i) => THREE.MathUtils.lerp(frames[last - seam + f][i], v, f / seam))
   return [...looped, looped[0]]

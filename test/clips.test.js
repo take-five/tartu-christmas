@@ -45,7 +45,7 @@ const gap = (a, b) => Math.max(...a.elements.map((v, i) => Math.abs(v - b.elemen
 
 test('baked matrices equal the pose of the skeleton', async () => {
   const a = rig()
-  const bake = await bakeClips(a.root, a.bones, a.inverses, [drift, swing])
+  const bake = await bakeClips(a.root, a.bones, a.inverses, [drift, swing], { rates: { walk: 30, others: 30 } })
   const b = rig()
   const mixer = new THREE.AnimationMixer(b.root)
   mixer.clipAction(swing).play()
@@ -64,12 +64,12 @@ test('baked matrices equal the pose of the skeleton', async () => {
 
 test('every clip ends in the pose it starts with', async () => {
   const { root, bones, inverses } = rig()
-  const bake = await bakeClips(root, bones, inverses, [swing, uneven, drift])
+  const bake = await bakeClips(root, bones, inverses, [swing, uneven, drift], { rates: { walk: 30, others: 15 } })
   assert.equal(bake.clips.step.duration, DURATION, 'a step keeps its length')
   for (const { row, frames } of Object.values(bake.clips)) {
     for (const k of bones.keys()) assert.ok(gap(read(bake, row, k), read(bake, row + frames, k)) < 0.002)
   }
   // The recording that does not loop has no visible jump inside it either.
   const { row, frames } = bake.clips.idle
-  for (let i = 0; i < frames; i++) assert.ok(gap(read(bake, row + i, 2), read(bake, row + i + 1, 2)) < 0.12)
+  for (let i = 0; i < frames; i++) assert.ok(gap(read(bake, row + i, 2), read(bake, row + i + 1, 2)) < 0.24)
 })

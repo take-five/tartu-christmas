@@ -1,26 +1,88 @@
-import { rgb } from '../geo/MeshBuilder.js'
-import { COATS, KNITS } from './body.js'
+import { dress } from './look.js'
 
-const CHILD_COATS = ['#b3262c', '#2f6f8a', '#c98a24', '#6a3f7a', '#2f6a4a', '#c4587a']
+/** Two people with one face must not stand nearer than this. */
+export const APART = 25
+const AWARE = 60
+const CHILDREN = 0.16
+/** A change of a person this close would be noticed when the player turns back. */
+const UNNOTICED = 12
+const CHECKED_PER_FRAME = 16
 
-/** Returns a function that picks a character and its colours for a new person. */
-export function casting(characters, random) {
-  const adults = characters.filter((c) => c.age !== 'child')
-  let turn = 0
-  return ({ adult = false } = {}) => {
-    // Taking turns keeps two people with one face from standing side by side.
-    const list = adult ? adults : characters
-    const character = list[turn++ % list.length]
-    const coat = random.pick(character.age === 'child' ? CHILD_COATS : COATS)
+const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
+/** Some children share a face, but differ in size and clothes. */
+const FACE_ONLY = 0.4
+
+/** Gives characters and clothes to people so that copies of one character stay apart. */
+export class Cast {
+  /** Everybody in the town now, with x and z. */
+  people = []
+  #next = 0
+
+  constructor(characters, random) {
+    this.random = random
+    this.groups = { child: characters.filter((c) => c.age === 'child'), adult: characters.filter((c) => c.age !== 'child') }
+  }
+
+  /** A new person for a place { x, z }. */
+  choose(place, { adult = false, carries = true } = {}) {
+    const group = !adult && this.groups.child.length && this.random() < CHILDREN ? 'child' : 'adult'
+    const person = { group, carries, ...this.#look(place, group, carries) }
+    this.people.push({ ...person, x: place.x, z: place.z })
+    return person
+  }
+
+  #look(place, group, carries, self) {
+    const { random } = this
+    const crowding = new Map(this.groups[group].map((c) => [c, random() * 0.05]))
+    const worn = new Map()
+    for (const q of this.people) {
+      if (q === self) continue
+      const distance = between(q, place)
+      if (!worn.has(q.character)) worn.set(q.character, new Map())
+      const coats = worn.get(q.character)
+      coats.set(q.look.coat, Math.min(distance, coats.get(q.look.coat) ?? Infinity))
+      const near = AWARE - distance
+      if (near <= 0) continue
+      const weight = (near / AWARE) ** 2 + (near > AWARE - APART ? 10 : 0)
+      for (const [c, sum] of crowding) {
+        if (c === q.character) crowding.set(c, sum + weight)
+        else if (c.face && c.face === q.character.face) crowding.set(c, sum + weight * FACE_ONLY)
+      }
+    }
+    const [character] = [...crowding].reduce((best, entry) => (entry[1] < best[1] ? entry : best))
     // Each person keeps one variant of every act. An act without a clip falls back to standing.
-    const { idle, ...rest } = character.acts
-    const acts = { idle: random.pick(idle) }
-    for (const act of ['walk', 'talk', 'drink', 'serve', 'skate']) acts[act] = rest[act] ? random.pick(rest[act]) : acts.idle
+    const { idle, walk, ...rest } = character.acts
+    const slow = character.age === 'older' ? walk?.filter((name) => name.endsWith('slow')) : null
+    const acts = { idle: random.pick(idle), walk: random.pick(slow?.length ? slow : walk ?? idle) }
+    for (const act of ['talk', 'drink', 'serve', 'skate']) acts[act] = rest[act] ? random.pick(rest[act]) : acts.idle
     return {
       character,
       acts,
-      scale: random.range(0.95, 1.05),
-      tint: { coat: rgb(coat), hat: rgb(random.pick(KNITS)), scarf: rgb(random.pick(KNITS)) },
+      scale: (character.size ?? 1) * random.range(0.94, 1.05),
+      width: random.range(0.94, 1.08),
+      look: dress(character, random, { worn: worn.get(character), carries }),
     }
+  }
+
+  /** Whether somebody with the same character is too close. */
+  #crowded(p) {
+    return this.people.some((q) => q !== p && q.character === p.character && between(p, q) < APART)
+  }
+
+  /** People walk, so copies meet. Those that the player does not see become somebody else. */
+  update(player, sees, checks = CHECKED_PER_FRAME) {
+    const { people } = this
+    for (let i = 0; i < Math.min(checks, people.length); i++) {
+      const p = people[this.#next++ % people.length]
+      if (between(p, player) < UNNOTICED || sees(p.x, p.y, p.z) || !this.#crowded(p)) continue
+      const { scale } = p
+      Object.assign(p, this.#look(p, p.group, p.carries, p))
+      if (p.pace) p.pace *= p.scale / scale
+    }
+  }
+
+  /** Checks everybody at once. For moments when the player has not seen the place yet. */
+  settle() {
+    this.update({ x: Infinity, z: Infinity }, () => false, this.people.length * 2)
   }
 }

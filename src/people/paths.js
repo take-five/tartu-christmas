@@ -14,7 +14,7 @@ const ROOM = 20
 
 /**
  * People who walk on the streets around the player.
- * `paths` is a list of walkable pieces with `crowd`, their busyness. `cast()` returns { character, acts, scale, tint }.
+ * `paths` is a list of walkable pieces with `crowd`, their busyness. `cast` chooses a character for a place.
  */
 export class PathPool {
   people = []
@@ -28,7 +28,8 @@ export class PathPool {
 
   /** `sees(x, y, z)` tells whether the player could see a person there. `others` are people that this pool does not move. */
   update(dt, player, sees, others = []) {
-    const jumped = !this.#last || Math.hypot(player.x - this.#last.x, player.z - this.#last.z) > JUMP
+    /** The player came here at once and has not seen the place yet. */
+    const jumped = this.jumped = !this.#last || Math.hypot(player.x - this.#last.x, player.z - this.#last.z) > JUMP
     this.#last = { x: player.x, z: player.z }
     this.people = jumped ? [] : this.people.filter((p) => Math.hypot(p.x - player.x, p.z - player.z) < FADE_RANGE)
     this.#fill(player, jumped ? () => false : sees, others, jumped)
@@ -46,7 +47,7 @@ export class PathPool {
       const s = this.random() * edge.length
       const spot = pointOn(edge, s)
       if (Math.hypot(spot.x - player.x, spot.z - player.z) > SPAWN_RANGE) continue
-      const person = this.strollers.create(this.cast(), edge, s)
+      const person = this.strollers.create(this.cast.choose(spot), edge, s)
       const distance = Math.hypot(person.x - player.x, person.z - player.z)
       if (distance > SPAWN_RANGE || distance < (atOnce ? 2 : NEAREST_SPAWN)) continue
       if (distance < VISIBLE_RANGE && sees(person.x, person.y, person.z)) continue

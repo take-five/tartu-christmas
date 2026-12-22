@@ -2,18 +2,33 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { bakeClips, boneTexture } from './clips.js'
-import { partMaterials } from './material.js'
-
-/** Parts that take a colour per person. The other parts keep their textures. */
-export const TINTED = ['coat', 'hat', 'scarf']
+import { REACH, personMaterial } from './material.js'
 
 const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate']
 const actOf = (name) => name.split('_')[0]
 
 /**
- * Loads manifest.json: { characters: [{ id, file, age, animations, clips: { walk_a: { speed }, ... } }] }.
- * `animations` is a GLB with clips, shared by characters with the same rig.
+ * What is known about a character before its file arrives, from an entry of manifest.json:
+ * { id, file, face, sex, age, size, animations, clips: { walk_a: { speed, duration }, ... } }.
  * The part of a clip name before "_" is its act. The rest tells variants apart.
+ */
+export function describe(entry) {
+  const names = Object.keys(entry.clips).filter((name) => ACTS.includes(actOf(name)))
+  const clips = Object.fromEntries(names.map((name) => [name, { ...entry.clips[name] }]))
+  return { ...entry, clips, acts: Object.groupBy(names, actOf) }
+}
+
+/** The files are packed with gzip. Some servers tell the browser to unpack them, and others send them as they are. */
+export async function unpacked(buffer) {
+  const [a, b] = new Uint8Array(buffer, 0, 2)
+  if (a !== 0x1f || b !== 0x8b) return buffer
+  return new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+
+/**
+ * Reads manifest.json: { sheet, first, characters }. `characters` are complete from the start for everything
+ * but drawing. `arrivals` gives them one by one when they can be drawn. The files of the first ones are
+ * fetched before all others, so that the first people come early.
  * `pause()` runs between small steps of work, so that the page can draw frames while people load.
  */
 export async function loadCharacters(field, { folder = './people/', pause } = {}) {
@@ -22,82 +37,70 @@ export async function loadCharacters(field, { folder = './people/', pause } = {}
     if (!response.ok) throw new Error(`${folder}${file} is missing (${response.status})`)
     return response[as]()
   }
-  const { characters } = await read('manifest.json', 'json')
-  const names = [...new Set(characters.flatMap((c) => [c.file, c.animations]))]
-  const files = new Map(await Promise.all(names.map(async (name) => [name, await read(name)])))
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-  const animations = new Map()
-  const shared = { textures: new Map(), rigs: new Map() }
-  const loaded = []
-  for (const entry of characters) {
-    if (!animations.has(entry.animations)) animations.set(entry.animations, (await loader.parseAsync(files.get(entry.animations), folder)).animations)
-    const gltf = await loader.parseAsync(files.get(entry.file), folder)
-    await pause?.()
-    await shareTextures(gltf, shared.textures)
-    loaded.push(await createCharacter(entry, gltf.scene, animations.get(entry.animations), field, { rigs: shared.rigs, pause }))
-  }
-  return loaded
-}
+  const { characters: entries, first = entries.length, sheet: images } = await read('manifest.json', 'json')
+  const characters = entries.map(describe)
+  const files = new Map()
+  const fetchFor = (list) => Promise.all(list.flatMap((c) => [c.file, c.animations]).map((name) => {
+    if (!files.has(name)) files.set(name, read(name))
+    return files.get(name)
+  }))
+  const [sheet] = await Promise.all([images && readSheet(images, read), fetchFor(characters.slice(0, first))])
 
-/** Several characters wear the same coat, hat or scarf. Each file has its own copy of the image. */
-async function shareTextures({ scene, parser }, known) {
-  const materials = new Set()
-  scene.traverse((o) => { if (o.isMesh) materials.add(o.material) })
-  for (const material of materials) {
-    for (const slot of ['map', 'normalMap']) {
-      const texture = material[slot]
-      if (!texture) continue
-      const { extensions, source } = parser.json.textures[parser.associations.get(texture).textures]
-      const image = parser.json.images[extensions?.EXT_texture_webp?.source ?? source]
-      const key = `${slot} ${hash(await parser.getDependency('bufferView', image.bufferView))}`
-      if (known.has(key) && known.get(key) !== texture) {
-        texture.dispose()
-        texture.image?.close?.()
-        material[slot] = known.get(key)
-      } else known.set(key, texture)
+  async function* arrivals() {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    const parse = async (name) => loader.parseAsync(await unpacked(await files.get(name)), folder)
+    const animations = new Map()
+    const rigs = new Map()
+    for (const [i, character] of characters.entries()) {
+      if (i === first) await fetchFor(characters.slice(first))
+      const { file, animations: moves } = character
+      if (!animations.has(moves)) animations.set(moves, (await parse(moves)).animations)
+      const { scene } = await parse(file)
+      files.delete(file)
+      await pause?.()
+      yield await complete(character, scene, animations.get(moves), field, { rigs, sheet, pause })
     }
   }
+  return { characters, first, arrivals: arrivals() }
 }
 
-/** FNV-1a with the size. The browser has SHA only on secure pages. */
-function hash(buffer) {
-  let h = 0x811c9dc5
-  for (const byte of new Uint8Array(buffer)) h = Math.imul(h ^ byte, 0x01000193)
-  return `${buffer.byteLength}:${h >>> 0}`
+/** All cloth is grey in one image, and people bring the colours. One byte per pixel is enough for that. */
+async function readSheet({ colour, normal }, read) {
+  const texture = async (file, format) => {
+    const image = await createImageBitmap(await read(file, 'blob'), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+    return Object.assign(new THREE.Texture(image), { format, flipY: false, anisotropy: 4, needsUpdate: true })
+  }
+  const [grey, bumps] = await Promise.all([texture(colour, THREE.RedFormat), texture(normal, THREE.RGFormat)])
+  return { colour: grey, normal: bumps }
 }
 
-/** `rigs` keeps the baked clips for the next characters with the same skeleton. */
-export async function createCharacter(entry, scene, animations, field, { rigs = new Map(), pause } = {}) {
+/** Adds the drawable part to a character. `rigs` keeps the baked clips for the next characters with the same skeleton. */
+export async function complete(character, scene, animations, field, { rigs = new Map(), sheet, pause } = {}) {
   scene.updateMatrixWorld(true)
   const meshes = []
   scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o) })
   const { bones } = meshes[0].skeleton
+  if (meshes.some(({ skeleton }) => skeleton.bones.some((b, i) => b !== bones[i]))) throw new Error(`${character.id}: the meshes use different bone lists`)
   // The files hold the skeleton in the pose in which the clothes were fitted.
   const rest = bones.map((b) => b.matrixWorld.clone())
-  const key = `${entry.animations} ${rest.flatMap((m) => m.elements.map((v) => v.toFixed(3)))}`
+  const key = `${character.animations} ${rest.flatMap((m) => m.elements.map((v) => v.toFixed(3)))}`
   if (!rigs.has(key)) {
     const played = animations.filter(({ name }) => ACTS.includes(actOf(name)))
-    const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, pause)
+    const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, { pause })
     rigs.set(key, { bake, texture: boneTexture(bake) })
   }
   const { bake, texture } = rigs.get(key)
+  for (const [name, clip] of Object.entries(character.clips)) Object.assign(clip, bake.clips[name])
 
-  const acts = {}
-  const clips = {}
-  for (const [name, clip] of Object.entries(bake.clips)) {
-    clips[name] = { ...clip, speed: entry.clips[name]?.speed ?? 0 }
-    acts[actOf(name)] = [...(acts[actOf(name)] ?? []), name]
-  }
-  const materials = new Map()
-  const levels = [[], [], []]
-  for (const mesh of meshes) {
-    if (mesh.skeleton.bones.some((b, i) => b !== bones[i])) throw new Error(`${entry.id}: the meshes use different bone lists`)
-    const { name } = mesh.material
-    if (!materials.has(name)) materials.set(name, partMaterials(mesh.material, texture, field, TINTED.includes(name)))
-    const geometry = partGeometry(mesh, new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0]))
-    levels[levelOf(mesh)].push({ name, geometry, ...materials.get(name) })
-  }
-  return { ...entry, bake, bones: texture, clips, acts, levels }
+  const { map, normalMap } = meshes[0].material
+  if (map) map.anisotropy = 4
+  // The third part of a normal follows from the other two.
+  if (normalMap) Object.assign(normalMap, { format: THREE.RGFormat, needsUpdate: true })
+  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye }, field)
+  const levels = meshes
+    .toSorted((a, b) => levelOf(a) - levelOf(b))
+    .map((mesh) => personGeometry(mesh, new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])))
+  return Object.assign(character, { bake, bones: texture, material, levels })
 }
 
 function levelOf(object) {
@@ -108,14 +111,19 @@ function levelOf(object) {
   return 0
 }
 
-/** Moves a mesh from its own compressed number range to the range that all parts share. */
-function partGeometry({ geometry: source }, matrix) {
-  const { position, normal, uv, skinIndex, skinWeight } = source.attributes
+/** Moves a mesh from its own compressed number range to the range of the skeleton. The part of the person fills the fourth number. */
+function personGeometry({ geometry: source }, matrix) {
+  const { position, normal, uv, skinIndex, skinWeight, _part: part } = source.attributes
   const at = new THREE.Vector3()
-  const points = new Float32Array(position.count * 3)
-  for (let i = 0; i < position.count; i++) at.fromBufferAttribute(position, i).applyMatrix4(matrix).toArray(points, i * 3)
+  const points = new Int16Array(position.count * 4)
+  for (let i = 0; i < position.count; i++) {
+    at.fromBufferAttribute(position, i).applyMatrix4(matrix).multiplyScalar(32767 / REACH).round().toArray(points, i * 4)
+    points[i * 4 + 3] = part?.getX(i) ?? 0
+  }
+  const shared = new THREE.InterleavedBuffer(points, 4)
   const geometry = new THREE.BufferGeometry().setIndex(source.index)
-  geometry.setAttribute('position', new THREE.BufferAttribute(points, 3))
+  geometry.setAttribute('position', new THREE.InterleavedBufferAttribute(shared, 3, 0, true))
+  geometry.setAttribute('part', new THREE.InterleavedBufferAttribute(shared, 1, 3))
   for (const [name, attribute] of Object.entries({ normal, uv, skinIndex, skinWeight })) geometry.setAttribute(name, attribute)
   return geometry
 }

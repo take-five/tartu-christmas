@@ -12,7 +12,7 @@ const roads = at.flatMap((c) => [
   { kind: 'footway', width: 3, line: at.map((z) => [c, z]) },
 ])
 const character = { id: 'a', age: 'adult', clips: { walk: { row: 0, frames: 30, duration: 1, speed: 1.2 }, idle: { row: 31, frames: 60, duration: 2 }, talk: { row: 92, frames: 60, duration: 2 } } }
-const cast = () => ({ character, acts: { walk: 'walk', idle: 'idle', talk: 'talk' }, scale: 1, tint: {} })
+const cast = { choose: () => ({ character, acts: { walk: 'walk', idle: 'idle', talk: 'talk' }, scale: 1 }) }
 const slope = (x, z) => x * 0.1 + z * 0.01
 const open = { free: () => true, walk: slope }
 const pieces = splitAtJunctions(roads).flatMap((road) => walkable(road, open))

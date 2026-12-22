@@ -4,9 +4,8 @@ import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
 import { FOUNTAIN, RINK, TREE, heading, place } from '../square/layout.js'
 import { bodyGeometry, createPerson, randomLook } from './body.js'
-import { casting } from './cast.js'
 import { advance, createMotion, play } from './playback.js'
-import { walkable } from './network.js'
+import { pointOn, walkable } from './network.js'
 import { clearOf } from './obstacles.js'
 import { embrace } from './poses.js'
 import { Strollers, neighbours } from './strollers.js'
@@ -54,12 +53,11 @@ function loopPaths(colliders, ground) {
 export class Crowd {
   people = []
 
-  constructor({ vendors, colliders, ground = () => 0 }, characters) {
+  constructor({ vendors, colliders, ground = () => 0 }, cast) {
     const random = rng(2026)
-    const cast = casting(characters, random)
     this.ground = ground
     const spawn = (extra, who) => {
-      const p = cast(who)
+      const p = cast.choose(extra, who)
       const person = { ...p, seed: random(), motion: createMotion(p.acts.idle, random()), x: 0, y: 0, z: 0, heading: 0, ...extra }
       this.people.push(person)
       return person
@@ -69,13 +67,20 @@ export class Crowd {
       const [x, z] = place(u, v)
       spawn({ kind: 'stand', x, z, facing: heading(facing[0] - u, facing[1] - v), act: ['idle', 'drink', 'talk', 'idle', 'idle'][mood] })
     }
-    for (const { position: [x, y, z], angle } of vendors) spawn({ kind: 'stand', x, y, z, facing: angle, turns: 0.3, act: 'serve', raised: y }, { adult: true })
-    this.skaters = Array.from({ length: SKATERS }, (_, k) => spawn({ kind: 'skate', ring: random.range(0.56, 0.88), a: ((k + random() * 0.4) / SKATERS) * Math.PI * 2, pace: random.range(1.7, 3.6), speed: 0 }, { adult: true }))
+    for (const { position: [x, y, z], angle } of vendors) spawn({ kind: 'stand', x, y, z, facing: angle, turns: 0.3, act: 'serve', raised: y }, { adult: true, carries: false })
+    this.skaters = Array.from({ length: SKATERS }, (_, k) => {
+      const [ring, a] = [random.range(0.56, 0.88), ((k + random() * 0.4) / SKATERS) * Math.PI * 2]
+      const [x, z] = place(RINK.u + Math.cos(a) * RINK.ru * ring, RINK.v + Math.sin(a) * RINK.rv * ring)
+      return spawn({ kind: 'skate', ring, a, x, z, pace: random.range(1.7, 3.6), speed: 0 }, { adult: true, carries: false })
+    })
 
     this.strollers = new Strollers({ paths: loopPaths(colliders, ground), walk: ground, random })
     for (const edge of this.strollers.network.edges) {
       const count = Math.round(edge.length / 13)
-      for (let k = 0; k < count; k++) this.people.push({ ...this.strollers.create(cast(), edge, ((k + random() * 0.5) / count) * edge.length), kind: 'walk' })
+      for (let k = 0; k < count; k++) {
+        const s = ((k + random() * 0.5) / count) * edge.length
+        this.people.push({ ...this.strollers.create(cast.choose(pointOn(edge, s)), edge, s), kind: 'walk' })
+      }
     }
     this.update(0, 0, { x: 1e6, z: 1e6 })
   }

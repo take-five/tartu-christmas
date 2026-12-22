@@ -14,7 +14,7 @@ const city = loadCity()
 const colliders = cityColliders(city)
 const paths = JSON.parse(readFileSync(new URL('../public/paths.json', import.meta.url)))
 const clips = { walk: { row: 0, frames: 30, duration: 1, speed: 1.2 }, idle: { row: 31, frames: 60, duration: 2, speed: 0 } }
-const cast = () => ({ character: { clips }, acts: { walk: 'walk', idle: 'idle', talk: 'idle' }, scale: 1, tint: {} })
+const cast = { choose: () => ({ character: { clips }, acts: { walk: 'walk', idle: 'idle', talk: 'idle' }, scale: 1 }) }
 
 /** People in the streets around a view after some seconds. */
 function around(name, seconds, check = () => {}) {

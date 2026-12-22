@@ -1,14 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Cast } from '../src/people/cast.js'
 import { Crowd } from '../src/people/crowd.js'
 import { FOUNTAIN, RINK, locate, place } from '../src/square/layout.js'
+import { rng } from '../src/random.js'
 
 const at = (u, v) => Object.fromEntries(place(u, v).map((n, i) => ['xz'[i], n]))
 const clips = { walk: { row: 0, frames: 30, duration: 1, speed: 1.2 }, idle: { row: 31, frames: 60, duration: 2, speed: 0 }, skate: { row: 92, frames: 60, duration: 2, speed: 2.4 } }
 const character = (age) => ({ id: age, age, clips, acts: { walk: ['walk'], idle: ['idle'], skate: ['skate'] } })
 const colliders = [{ ...at(25, 0), r: 4.3 }, { ...at(51, -6.6), r: 1.6 }]
 const vendors = [{ position: [20, 0.1, -10], angle: 1 }]
-const create = () => new Crowd({ vendors, colliders }, [character('adult'), character('child')])
+const create = () => new Crowd({ vendors, colliders }, new Cast([character('adult'), character('child')], rng(1)))
 
 test('everyone has a place, and vendors are adults behind their counters', () => {
   const { people } = create()
@@ -57,7 +59,7 @@ test('skaters stay on the ice', () => {
 test('vendors stand half upright behind the counter', () => {
   const adult = character('adult')
   const serving = { ...adult, clips: { ...clips, serve: { row: 155, frames: 60, duration: 2, speed: 0 } }, acts: { ...adult.acts, serve: ['serve'] } }
-  const crowd = new Crowd({ vendors, colliders }, [serving])
+  const crowd = new Crowd({ vendors, colliders }, new Cast([serving], rng(1)))
   for (let i = 0; i < 60; i++) crowd.update(i / 30, 1 / 30, { x: 1e6, z: 0 })
   const { motion } = crowd.people.find((p) => p.act === 'serve')
   assert.deepEqual([motion.clip, motion.from, motion.fade], ['serve', 'idle', 0.5])

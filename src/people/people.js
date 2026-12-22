@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { rng } from '../random.js'
 import { PeopleRenderer } from './PeopleRenderer.js'
-import { casting } from './cast.js'
+import { Cast } from './cast.js'
 import { loadCharacters } from './characters.js'
 import { Crowd } from './crowd.js'
 import { PathPool } from './paths.js'
@@ -31,12 +31,7 @@ function compile(renderer, group, camera, scene) {
  * Each kind of material is drawn once in its own frame, with matrices of zero size.
  */
 async function warmUp(meshes) {
-  const kinds = new Set()
   for (const mesh of meshes) {
-    const { type, alphaTest, alphaToCoverage, normalMap } = mesh.material
-    const kind = [type, alphaTest > 0, alphaToCoverage, Boolean(normalMap), Boolean(mesh.instanceColor)].join()
-    if (kinds.has(kind)) continue
-    kinds.add(kind)
     Object.assign(mesh, { count: 1, visible: true })
     await nextFrame()
     mesh.visible = false
@@ -44,40 +39,64 @@ async function warmUp(meshes) {
   }
 }
 
-/** Loads everyone in small steps between the frames of the city. */
+async function uploadTextures(renderer, { bones, material }, uploaded) {
+  const { clothes, clothesNormals } = material.userData.shared
+  for (const texture of [bones, material.map, material.normalMap, clothes, clothesNormals]) {
+    if (uploaded.has(texture)) continue
+    uploaded.add(texture)
+    renderer.initTexture(texture)
+    await nextFrame()
+  }
+}
+
+/**
+ * Loads people in small steps between the frames of the city. The result comes when the first
+ * characters are there. `complete` tells when the rest has followed.
+ */
 export async function loadPeople({ renderer, scene, camera, field, city, square }) {
-  const [paths, characters] = await Promise.all([loadPaths(), loadCharacters(field, { pause: nextFrame })])
+  const [paths, { characters, first, arrivals }] = await Promise.all([loadPaths(), loadCharacters(field, { pause: nextFrame })])
+  const group = new THREE.Group()
+  const drawing = new PeopleRenderer(group, { capacity: CAPACITY })
   const uploaded = new Set()
-  for (const { bones, levels } of characters) {
-    for (const texture of [bones, ...levels[0].flatMap(({ material }) => [material.map, material.normalMap])]) {
-      if (!texture || uploaded.has(texture)) continue
-      uploaded.add(texture)
-      renderer.initTexture(texture)
-      await nextFrame()
+  const receive = async (count = Infinity) => {
+    for (let i = 0; i < count; i++) {
+      const { value: character, done } = await arrivals.next()
+      if (done) return
+      await uploadTextures(renderer, character, uploaded)
+      const meshes = drawing.add(character)
+      if (i === 0 && !scene.children.includes(group)) {
+        await compile(renderer, group, camera, scene)
+        scene.add(group)
+        await warmUp([meshes[0], drawing.contacts])
+      }
     }
   }
+  await receive(first)
 
-  const group = new THREE.Group()
-  const drawing = new PeopleRenderer(characters, group, { capacity: CAPACITY })
   const { walk } = city.terrain
+  const cast = new Cast(characters, rng(77))
+  const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground }, cast)
   await nextFrame()
-  const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground }, characters)
+  const pool = new PathPool({ paths, walk, cast })
   await nextFrame()
-  const pool = new PathPool({ paths, walk, cast: casting(characters, rng(77)) })
-  await nextFrame()
-  await compile(renderer, group, camera, scene)
-  scene.add(group)
-  await warmUp(group.children)
 
-  return {
+  const people = {
     visitors,
     pool,
     drawing,
     characters,
+    cast,
     update(t, dt, player) {
+      const sees = (x, y, z) => drawing.sees(x, y, z)
       visitors.update(t, dt, player)
-      pool.update(dt, player, (x, y, z) => drawing.sees(x, y, z), visitors.people)
-      drawing.update(square.sight.people ? [...visitors.people, ...pool.people] : pool.people, camera)
+      pool.update(dt, player, sees, visitors.people)
+      cast.people = [...visitors.people, ...pool.people]
+      if (pool.jumped) cast.settle()
+      else cast.update(player, sees)
+      drawing.update(square.sight.people ? cast.people : pool.people, camera)
     },
   }
+  // A missing file leaves some people invisible, but the others stay.
+  people.complete = receive().catch((error) => console.warn('Some people are missing:', error))
+  return people
 }
