@@ -37,7 +37,7 @@ const RAMP = { street: 235, track: 20 }
 /** Cobbled streets with cars are cleared too, but the joints keep their snow. */
 const COBBLED = 128
 /** The shopping streets are swept each day. */
-const swept = (road) => surfaceOf(road) === SLAB && road.kind !== 'footway' && road.kind !== 'service'
+export const swept = (road) => surfaceOf(road) === SLAB && road.kind !== 'footway' && road.kind !== 'service'
 const useOf = (road) => (road.ramp ? RAMP : isMain(road) ? MAIN : road.kind === 'service' ? YARD : SMALL)
 
 /** Drawing tools for one canvas that shows a tile from above. */

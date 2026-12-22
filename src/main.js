@@ -10,12 +10,15 @@ import { createMaterials } from './materials.js'
 import { loadPeople } from './people/people.js'
 import { Walker } from './player/Walker.js'
 import { Picture, createRenderer } from './render/Picture.js'
+import { Sound } from './sound/Sound.js'
+import { busesHeard } from './sound/Vehicles.js'
 import { createSquare } from './square/square.js'
 import { Tiles } from './tiles/Tiles.js'
 import { ChunkLoader } from './town/ChunkLoader.js'
 import { GroundPatches } from './town/GroundPatches.js'
 import { joinTown } from './town/wholeCity.js'
 import { createGoToMenu } from './ui/goToMenu.js'
+import { createSoundButton } from './ui/soundButton.js'
 import { VIEWS } from './views.js'
 import { FOG, createSky } from './weather/sky.js'
 import { createSnowfall } from './weather/snowfall.js'
@@ -66,6 +69,8 @@ async function start() {
   const square = createSquare(field, materials, city)
   const sky = createSky()
   scene.add(...square.objects, sky, shadow.light, shadow.light.target)
+  let startSound
+  const sound = new Sound({ city, fetchPack: () => fetchFile('./sound.bin', 'arrayBuffer'), ready: new Promise((done) => { startSound = done }) })
   await loading
 
   await step('Lighting the lamps')
@@ -101,6 +106,14 @@ async function start() {
     return goTo(view)
   })
 
+  createSoundButton(sound)
+  const heard = {
+    walker,
+    people: () => people?.cast.people ?? [],
+    // Every kind of vehicle can add its list here.
+    vehicles: () => (buses ? busesHeard(buses) : []),
+  }
+
   const clock = new THREE.Timer()
   let t = 0
   let people = null
@@ -123,14 +136,16 @@ async function start() {
     camera.updateMatrixWorld()
     buses?.draw(t)
     snowfall.keepOut(buses?.ride.bus)
+    sound.update(dt, heard)
     picture.draw(t, dt)
   }
   // Used by tools/measure.mjs.
-  window.tartu = { show, frame, walker, renderer, scene, field, shadow, tiles, ambient, city }
+  window.tartu = { show, frame, walker, renderer, scene, field, shadow, tiles, ambient, city, sound }
   await show(0)
   await step('Ready')
   frame(0.016)
   document.body.classList.add('ready')
+  startSound()
   renderer.setAnimationLoop((now) => {
     clock.update(now)
     frame(Math.min(0.05, clock.getDelta()))

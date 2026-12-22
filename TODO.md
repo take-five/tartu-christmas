@@ -1,6 +1,7 @@
 # TODO
 
 ## Done
+- Sounds: a murmur of Estonian voices near people, steps on snow, paving and wood, wind, the city, water at the river, buses, a kannel at the market and the bell of Jaani kirik. M or the button switches them off
 - City buses on the official routes and timetable of 23.12.2026, with rides between real stops. B opens the list of lines
 - The real slope of Raekoja plats, about 3.5 m from the town hall to the river, so the foot of the tree is visible from Kaarsild
 - A "Go to" menu with the places in groups, opened with G
@@ -21,19 +22,31 @@
   - Eesti Rahva Muuseum, photo `erm-entrance-summer.png`: the thin roof that rises over a deep open entrance, glass walls with a printed pattern, the straight paved path with low bollard lamps
   - Raadi manor gate on Narva mnt, photo `raadi-gate-narva-mnt.png`: the plaster arch with side doors, the yellow gatehouse with white columns, the wall with arched panels and a tiled top. That photo is from before the restoration. Colours from `raadi-gate-restored.png`: arch, wall and gatehouse in the same pale cream yellow, white columns and trim. It is only 250 px wide, look for a larger one
   - Raadi manor park, photo `raadi-manor-aerial.png`: the long white wings with blue metal roofs around a lawn, the brick house, the roofless manor ruin, the brick tower with a blue roof, the large old trees
+  - Püha Georgi kirik on Narva mnt, photo `georgi-kirik-spring.png`: pink walls with white panels, a stepped tower with a small metal dome and cross, a pointed white arch over the door, small side turrets, pink gate posts with white crosses and a green metal fence
   - Suggested first: Pauluse kirik (Riia 27), Maarja kirik (Pepleri 1), song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for Maarja kirik and the places under "later". They get one together with their model
-- City sounds, and a murmur of voices in crowded places, in Estonian if possible
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
   - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Lydia, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
+- Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Known defects
+- Nobody has listened to the sounds yet. Loudness, loops and pitch were only measured
+- The voices of the murmur read sentences aloud, because free recordings of Estonian talk were not found
+- The bus engine is a recording of a small diesel lorry at a lower pitch, and the doors are calculated
+- The times and the pitch of the bell of Jaani kirik are guesses. The recording is from a church in France
+- The ice of the rink sounds like wood. Other people and skaters have no steps
+- Sounds go through houses, because walls don't make them quieter
+- The sounds were not tried in Safari or on a phone
 - No passengers in the buses and nobody waits at the stops
 - A bus that is early waits at its stop for the time of the timetable, up to 4 minutes at Kesklinn I
 - The buses have no small stickers and no fleet numbers, and all have the same invented number plate
 - Night lines 21, 22 and 31R are missing, because parts of them are outside the map
+- Buses touch two trees and two pieces of railing on Sõpruse bridge. The steepest road is 18 % on line 7
+- Some stop signs stand up to 9 m from the front door of the bus
+- The help text at the top stays on the screen during a ride
+- About one start in four has a late frame of 33 ms when the buses load
 - Bus lines 6 and 13 pass one house each with a corner of the bus inside the wall, because the matched road is too close
 - The seat colours, the driver's place and the back wall inside the bus are guesses
 - The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses

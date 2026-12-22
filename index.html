@@ -61,7 +61,7 @@
 <body>
 <header>
   <h1>Tartu at Christmas</h1>
-  <p id="hint">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus, B to choose one</p>
+  <p id="hint">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus, B to choose one. M for sound</p>
   <p id="edge" role="status">The map of Tartu ends here.</p>
 </header>
 <section id="bus" aria-label="Bus" aria-live="polite" hidden></section>
@@ -72,8 +72,9 @@
     <div id="lines" role="group" aria-label="Bus lines" hidden></div>
     <button type="button" id="go-to" aria-expanded="false" aria-controls="places">Go to (G)</button>
     <button type="button" id="ride" aria-expanded="false" aria-controls="lines" hidden>Ride a bus (B)</button>
+    <button type="button" id="sound">Sound on (M)</button>
   </nav>
-  <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Buildings (LOD2, 14.11.2026), trees (27.08.2025) and ground heights (DTM and DSM 1 m, downloaded 22.12.2026): Maa- ja Ruumiamet, Estonian Land and Spatial Development Board, <a href="https://geoportaal.maaruum.ee/avaandmete-litsents">open data licence</a>. Wall and roof materials of houses: Estonian Building Registry, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, changed. Bus routes and times: Tartu city GTFS feed, timetable of 23.12.2026. Textures: Poly Haven, CC0. People: <a href="./people/CREDITS.md">Microsoft Rocketbox and others</a>, MIT and CC BY 4.0.</small>
+  <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Buildings (LOD2, 14.11.2026), trees (27.08.2025) and ground heights (DTM and DSM 1 m, downloaded 22.12.2026): Maa- ja Ruumiamet, Estonian Land and Spatial Development Board, <a href="https://geoportaal.maaruum.ee/avaandmete-litsents">open data licence</a>. Wall and roof materials of houses: Estonian Building Registry, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, changed. Bus routes and times: Tartu city GTFS feed, timetable of 23.12.2026. Textures: Poly Haven, CC0. People: <a href="./people/CREDITS.md">Microsoft Rocketbox and others</a>, MIT and CC BY 4.0. Sounds: voices from <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a>, Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, mixed. Steps, engine, water and bell: Joseph Sardin, <a href="https://bigsoundbank.com">BigSoundBank</a>, and Corsica_S, CC0.</small>
 </footer>
 <script type="module" src="./src/main.js"></script>
 </body>
