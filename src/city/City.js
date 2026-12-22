@@ -55,6 +55,13 @@ export class City {
     return this.byTile[kind].get(keyOf(tx, tz)) ?? []
   }
 
+  /** A height that no part of the roof exceeds. Without a measured height it is an upper estimate from the levels. */
+  roofTop({ ring, base, height, levels, roof }) {
+    const foot = base ?? Math.max(...ring.map(([x, z]) => this.terrain.ground(x, z)))
+    const measured = Math.max(height ?? 0, ...(roof?.points ?? []).map((p) => p[1]))
+    return foot + (measured || levels * 3.5 + 5.5)
+  }
+
   /** What a building needs to know about its street. */
   around(ring) {
     const box = boxOf(ring, REACH)

@@ -128,3 +128,62 @@ test('every large bridge can be crossed on both sides, in both directions', () =
     }
   }
 })
+
+const overCity = () => {
+  const w = walker(215, -122)
+  w.show({ from: [215, 46, -122], to: [-20, 2, -10] })
+  return w
+}
+const hold = (w, code, seconds, each = () => {}) => {
+  w.held.add(code)
+  for (let t = 0; t < seconds * 60; t++) {
+    const before = [w.x, w.y, w.z]
+    w.update(1 / 60)
+    each(before)
+  }
+  w.held.delete(code)
+}
+
+test('a key in a high view flies from there, without a jump to the ground', () => {
+  for (const code of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) {
+    const w = overCity()
+    hold(w, code, 1, ([x, y, z]) => assert.ok(Math.hypot(w.x - x, w.y - y, w.z - z) < 0.6))
+    assert.ok(Math.hypot(w.x - 215, w.z + 122) > 3, code)
+    assert.equal(w.free, true)
+    assert.ok(w.y > 35)
+  }
+})
+
+test('a flight does not land on the river or below its surface', () => {
+  const w = overCity()
+  w.pitch = -1.35
+  hold(w, 'KeyW', 20, () => {
+    if (city.terrain.water(w.x, w.z)) assert.ok(w.free && w.y > level + 2)
+  })
+})
+
+test('a flight that comes down over the ground becomes a walk', () => {
+  const w = walker(82, -31)
+  const floor = ground(82, -31)
+  w.show({ from: [82, floor + 20, -31], to: [70, floor, -27] })
+  hold(w, 'KeyW', 12)
+  assert.equal(w.free, false)
+  assert.ok(w.canStand(w.x, w.z))
+  const [x, z] = [w.x, w.z]
+  hold(w, 'KeyS', 3)
+  assert.ok(Math.hypot(w.x - x, w.z - z) > 1)
+})
+
+test('a flight goes over the houses and not through them', () => {
+  const w = walker(82, -31)
+  w.show({ from: [82, 6, -31], to: [60, 6, -110] })
+  let over = 0
+  hold(w, 'KeyW', 25, () => {
+    for (const b of city.buildingLookup.at(w.x, w.z, 0)) {
+      if (!inside(b.ring, w.x, w.z)) continue
+      over++
+      assert.ok(w.y > city.roofTop(b), `inside ${b.street} ${b.number}`)
+    }
+  })
+  assert.ok(over > 0)
+})

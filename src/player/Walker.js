@@ -3,6 +3,10 @@ import { closestOnSegment, distanceToSegment, inside, pushOut } from '../geo/pol
 const EYE = 1.68
 const RADIUS = 0.35
 const [WALK, RUN] = [1.9, 5.2]
+const [FLY, FLY_FAST] = [11, 24]
+/** Free height below the camera in a flight, and the height at which a flight ends. */
+const CLEARANCE = 1.5
+const CEILING = 120
 /** The steepest climb is 45 degrees. A fall of more than 1.2 m is a wall or a bridge edge. */
 const [CLIMB, DROP] = [1, 1.2]
 const PROBE = 0.5
@@ -30,7 +34,6 @@ export class Walker {
     addEventListener('keydown', (e) => {
       if (!KEYS[e.code] && !e.code.startsWith('Shift')) return
       this.held.add(e.code)
-      if (this.free && KEYS[e.code]) this.land()
       if (e.code.startsWith('Arrow')) e.preventDefault()
     })
     addEventListener('keyup', (e) => this.held.delete(e.code))
@@ -68,32 +71,26 @@ export class Walker {
   show({ from, to }) {
     ;[this.x, this.y, this.z] = from
     this.floor = this.world.city.terrain.walk(this.x, this.z, this.y - EYE)
-    this.free = this.y > this.floor + 2.5
+    this.free = this.y > this.floor + EYE + CLEARANCE
     const [dx, dy, dz] = to.map((v, i) => v - from[i])
     this.yaw = Math.atan2(-dx, -dz)
     this.pitch = Math.atan2(dy, Math.hypot(dx, dz))
     this.speed = { x: 0, z: 0 }
   }
 
-  /** Comes down from a high view to the ground at the same place. */
-  land() {
-    this.free = false
-    this.pitch = Math.max(this.pitch, -0.1)
-    this.floor = this.world.city.terrain.walk(this.x, this.z, this.y)
-    ;[this.x, this.z] = this.pushed(this.x, this.z)
-  }
-
   update(dt) {
     let [sx, sz] = this.push ?? [0, 0]
     for (const code of this.held) if (KEYS[code]) [sx, sz] = [sx + KEYS[code][0], sz + KEYS[code][1]]
     const size = Math.hypot(sx, sz)
-    const pace = this.held.has('ShiftLeft') || this.held.has('ShiftRight') ? RUN : WALK
+    const fast = this.held.has('ShiftLeft') || this.held.has('ShiftRight')
+    const pace = this.free ? (fast ? FLY_FAST : FLY) : fast ? RUN : WALK
     const k = size > 0 ? (pace * Math.min(1, size)) / size : 0
     const [sin, cos] = [Math.sin(this.yaw), Math.cos(this.yaw)]
     const ease = 1 - Math.exp(-dt * 9)
     this.speed.x += ((sx * cos - sz * sin) * k - this.speed.x) * ease
     this.speed.z += ((-sx * sin - sz * cos) * k - this.speed.z) * ease
-    if (!this.free) {
+    if (this.free) this.fly(dt)
+    else {
       this.move(this.speed.x * dt, this.speed.z * dt)
       this.y += (this.floor + EYE - this.y) * (1 - Math.exp(-dt * 14))
     }
@@ -102,6 +99,39 @@ export class Walker {
     const bob = this.free ? 0 : Math.min(1, v / WALK) * 0.022
     this.camera.position.set(this.x, this.y + Math.sin(this.stride * 2) * bob, this.z)
     this.camera.rotation.set(this.pitch, this.yaw, Math.sin(this.stride) * bob * 0.12)
+  }
+
+  /** Moves the camera where it looks. The flight becomes a walk near ground that a person can stand on. */
+  fly(dt) {
+    // Speed is horizontal, so only its part along the view changes the height.
+    const ahead = -this.speed.x * Math.sin(this.yaw) - this.speed.z * Math.cos(this.yaw)
+    const slow = this.nearEdge(this.speed.x * dt, this.speed.z * dt) * Math.cos(this.pitch)
+    const [x, z] = [this.x + this.speed.x * dt * slow, this.z + this.speed.z * dt * slow]
+    const rise = ahead * Math.sin(this.pitch) * dt
+    // In front of a house the camera first climbs above the roof.
+    if (this.lowest(x, z) - 1 > this.y) {
+      this.y += Math.hypot(this.speed.x, this.speed.z) * dt
+      return
+    }
+    ;[this.x, this.z] = [x, z]
+    this.floor = this.world.city.terrain.walk(x, z, this.y)
+    this.y = Math.min(CEILING, Math.max(this.y + rise, Math.min(this.lowest(x, z), this.y + FLY * dt)))
+    if (rise < 0 && this.y < this.floor + EYE + CLEARANCE) this.land()
+  }
+
+  /** The lowest height of a flight at a place: above the ground, the water and the roofs. */
+  lowest(x, z) {
+    const { city } = this.world
+    const roofs = city.buildingLookup.at(x, z, 0).filter((b) => inside(b.ring, x, z)).map((b) => city.roofTop(b))
+    return Math.max(city.terrain.walk(x, z, this.y) + EYE, ...roofs) + 1
+  }
+
+  land() {
+    const [x, z] = this.pushed(this.x, this.z)
+    if (!this.isGround(x, z)) return
+    ;[this.x, this.z] = [x, z]
+    this.free = false
+    this.speed = { x: 0, z: 0 }
   }
 
   move(dx, dz) {
@@ -127,13 +157,17 @@ export class Walker {
     return Math.max(0, now / EDGE)
   }
 
-  canStand(x, z) {
+  /** True where the place is loaded and is not the river. */
+  isGround(x, z) {
     const { isOpen, city: { terrain } } = this.world
     if (!isOpen(x, z) || terrain.water(x, z)) return false
-    const to = terrain.walk(x, z, this.floor)
     // The river bank under a bridge is not water on the map, but it is not a floor either.
-    if (to <= terrain.level + 0.02 && terrain.bed(x, z) < terrain.level) return false
-    if (to < this.floor - DROP) return false
+    return terrain.walk(x, z, this.floor) > terrain.level + 0.02 || terrain.bed(x, z) >= terrain.level
+  }
+
+  canStand(x, z) {
+    const { terrain } = this.world.city
+    if (!this.isGround(x, z) || terrain.walk(x, z, this.floor) < this.floor - DROP) return false
     // The slope over half a metre, because one frame is too short to tell a slope from a kerb.
     const d = Math.hypot(x - this.x, z - this.z) || 1
     const [px, pz] = [this.x + ((x - this.x) / d) * PROBE, this.z + ((z - this.z) / d) * PROBE]
