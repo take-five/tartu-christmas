@@ -4,13 +4,15 @@ import { SNOW } from '../city/building.js'
 import { WARM } from '../light/Bulbs.js'
 import { blockLine, railing } from './parts/railing.js'
 import { kerbedRoad } from './parts/road.js'
-import { bar, spanOf, steps, sweep, waterOf } from './parts/span.js'
+import { bar, blockBelow, spanOf, steps, sweep, waterOf } from './parts/span.js'
 
 // Concrete arch below the road, with open spandrels and an obelisk at each
 // corner. At Christmas the obelisks carry garlands and the arch is lit blue.
 export const ids = [730852867]
 const RIBS = [-6.9, -2.3, 2.3, 6.9]
 const OBELISK = 9
+/** The river path of the old town is wide, so the pier stands beside it in the water. */
+const OLD_TOWN_PIER = 11.4
 
 const PALE = rgb('#c4c1b8')
 const STONE = rgb('#a29d92')
@@ -27,8 +29,8 @@ export function build(ctx, site) {
   kerbedRoad(ctx, span, { walk: 2.4, thickness: 0.7, colour: PALE, far })
   for (const d of [-half, half]) sweep(ctx.plaster, span, steps(0, length, far ? 6 : 24).map((s) => [s, height(s)]), { below: 0.35, d0: d - 0.18, d1: d + 0.18, colour: PALE })
 
-  const [a, b] = [9.5, length - 9.5]
-  const middle = length / 2
+  const [a, b] = [OLD_TOWN_PIER + 2.3, length - 9.5]
+  const middle = (a + b) / 2
   const crown = height(middle) - 1.05
   const arch = (s) => crown - (crown - water - 0.5) * ((s - middle) / (middle - a)) ** 2
   for (const d of RIBS) {
@@ -51,8 +53,11 @@ export function build(ctx, site) {
     const between = (p, q) => [Math.min(p, q), Math.max(p, q)]
     // The bank wall and the pier leave a passage for the river path between them.
     const wall = between(post - inward * 2.5, post + inward * 1.6)
-    const pier = between(post + inward * 7.2, post + inward * 9.9)
-    for (const [s0, s1] of [wall, pier]) ctx.plaster.box(span, s0, s1, water - 1, y - 0.6, -half + 0.2, half - 0.2, STONE, { back: true })
+    const pier = end ? between(post - 9.9, post - 7.2) : [OLD_TOWN_PIER, OLD_TOWN_PIER + 2.7]
+    for (const [s0, s1] of [wall, pier]) {
+      ctx.plaster.box(span, s0, s1, water - 1, y - 0.6, -half + 0.2, half - 0.2, STONE, { back: true })
+      blockBelow(ctx, span, s0, s1, half - 0.2, y)
+    }
     for (const d of [-4.5, 4.5]) ctx.field.add(...span.at(post + inward * 4.4, y - 1.6, d), '#ffb45e', 9, 9)
     for (const side of [-1, 1]) obelisk(ctx, span, post, side * (half + 1), y, water, far)
   }

@@ -23,6 +23,9 @@ export function placeTrunks({ trees, barriers, buildingLookup, roadLookup, terra
   }
   const grows = (x, z) => terrain.bed(x, z) > terrain.level + 0.2 && !buildingLookup.at(x, z, 1).some((b) => inside(b.ring, x, z))
   return trees.flatMap(([x, z, ...rest]) => {
+    // A crown over the river belongs to a tree on the bank. On a quay the tree stands behind the promenade.
+    const edge = terrain.banks.at(x, z)
+    if (edge?.built && edge.d < edge.width) ({ x, z } = edge.line.at(edge.s, edge.width + VERGE))
     // A step away from one path can end on another one.
     for (let step = 0; step < 5; step++) {
       const hit = crossed(x, z)

@@ -83,6 +83,12 @@ export function sweep(builder, frame, path, { below = 0, above = 0, d0, d1, colo
   }
 }
 
+/** Stops people beside or below a bridge at a block of concrete, but not people on the deck above it. */
+export function blockBelow(ctx, frame, s0, s1, half, top) {
+  const corner = (s, d) => [frame.at(s, 0, d)[0], frame.at(s, 0, d)[2]]
+  ctx.colliders.push({ ring: [corner(s0, -half), corner(s1, -half), corner(s1, half), corner(s0, half)], y1: top - 0.8 })
+}
+
 /** Square bar between two [x, y, z] points, for cables and thin arms. */
 export function bar(builder, a, b, radius, colour) {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]

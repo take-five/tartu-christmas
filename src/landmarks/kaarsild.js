@@ -2,7 +2,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { ICE } from '../light/Bulbs.js'
 import { SNOW } from '../city/building.js'
 import { blockLine, railing } from './parts/railing.js'
-import { spanOf, steps, sweep, waterOf } from './parts/span.js'
+import { blockBelow, spanOf, steps, sweep, waterOf } from './parts/span.js'
 
 // The laser scan shows a level deck and one arch along the middle of it. A low
 // wall under the arch divides the deck into two paths.
@@ -12,6 +12,7 @@ const CENTRE = 30.8
 const REACH = 26.5
 const PILLARS = 11
 const STEP = 4.1
+const PASSAGE = 7.6
 
 const WHITE = rgb('#d9d7d0')
 const CONCRETE = rgb('#b9b6ae')
@@ -42,7 +43,8 @@ export function build(ctx, site) {
   }
   for (const [s0, s1] of [[0, 1.4], [length - 1.4, length]]) sweep(ctx.snow, span, [[s0, height(s0)], [s1, height(s1)]], { above: 0.015, d0: -0.5, d1: 0.5, colour: WALKED, caps: false })
   // Main beam and the ribs that carry the paths.
-  sweep(ctx.plaster, span, line(3, length - 3, 24, -0.42), { below: 0.75, d0: -0.9, d1: 0.9, colour: CONCRETE })
+  // It starts behind the river path, where people need the height.
+  sweep(ctx.plaster, span, line(PASSAGE, length - 3, 24, -0.42), { below: 0.75, d0: -0.9, d1: 0.9, colour: CONCRETE })
   if (!far) {
     for (let k = 0; k < PILLARS; k++) {
       const s = CENTRE + (k - (PILLARS - 1) / 2) * STEP
@@ -97,6 +99,7 @@ export function build(ctx, site) {
   for (const [s0, s1, post] of [[-1, 2.6, 0.5], [length - 2.6, length + 1, length - 0.5]]) {
     const y = height((s0 + s1) / 2)
     ctx.plaster.box(span, s0, s1, water - 1, y - 0.4, -half - 1.5, half + 1.5, CONCRETE, { back: true })
+    blockBelow(ctx, span, s0, s1, half + 1.5, y)
     for (const d of [-half - 0.65, half + 0.65]) {
       ctx.plaster.box(span, post - 0.55, post + 0.55, y - 0.4, y + 1.45, d - 0.55, d + 0.55, WHITE, { back: true })
       ctx.snow.box(span, post - 0.5, post + 0.5, y + 1.45, y + 1.55, d - 0.5, d + 0.5, SNOW, { back: true })

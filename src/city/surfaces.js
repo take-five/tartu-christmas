@@ -1,4 +1,5 @@
 import { boxOf } from '../geo/Lookup.js'
+import { edge } from '../geo/polygon.js'
 import { place } from '../square/layout.js'
 import { OLD_TOWN, inOldTown } from './oldTown.js'
 import { hasVehicles, roadWidth } from './roads.js'
@@ -36,6 +37,14 @@ export function surfaceOf({ name, kind, surface, line }) {
 
 const hasKerb = (road) => hasVehicles(road) && road.kind !== 'service' && surfaceOf(road) !== SOFT
 
+/** The promenades are paved from the wall to their inner side. The map has only a path along the middle. */
+const promenades = ({ quays }) => quays.flatMap(({ line }) => line.slice(1).map((b, i) => {
+  const a = line[i]
+  const { normal } = edge([a, b], 0)
+  const width = Math.min(a[3], b[3])
+  return { kind: SLAB, line: [a, b].map(([x, z]) => [x + (normal[0] * width) / 2, z + (normal[1] * width) / 2]), width }
+}))
+
 /** The ground around a tile from the bottom to the top layer: areas with a `ring`, or lines with a `width`. */
 export function surfaceLayers(city, box) {
   const seen = ({ ring }) => {
@@ -54,6 +63,7 @@ export function surfaceLayers(city, box) {
     // Grass beside cobblestone would give a kerb. A path in a park has a flat edging of slabs.
     ...layers.filter((l) => l.kind === STONE && l.line && !l.kerb).map(({ line, width }) => ({ kind: SLAB, line, width: width + 0.5 })),
     ...layers.filter((l) => l.kind === SLAB),
+    ...promenades(city).filter((l) => seen({ ring: l.line })),
     { kind: STONE, ring: SQUARE },
     ...layers.filter((l) => l.kind === ASPHALT || l.kind === STONE),
   ]

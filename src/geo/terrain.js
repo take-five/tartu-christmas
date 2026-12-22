@@ -1,9 +1,11 @@
+import { Banks, NEAR } from '../river/Banks.js'
 import { inside } from './polygon.js'
 
 const HEADER = 5 * Int32Array.BYTES_PER_ELEMENT
 const STEP_UP = 0.5
 /** Length of the bank that is filled in front of a bridge. */
 const BANK = 8
+const ABUTMENT = 2
 
 const boxOf = (ring) => {
   const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
@@ -51,9 +53,10 @@ function surface(ring, line, heights) {
 
 /**
  * The ground model is cut away under a bridge and for some metres in front of it.
- * The banks are filled up to the deck, or a person would walk under the bridge.
+ * The banks are filled up to the deck, or a person would walk under the bridge. Where a
+ * promenade goes under the bridge, the fill ends inside the abutment.
  */
-function raiseBanks(grid, { x0, z0, step, nx, nz }, { from, to, width, heights }) {
+function raiseBanks(grid, banks, { x0, z0, step, nx, nz }, { from, to, width, heights }) {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1])
   const dir = [(to[0] - from[0]) / length, (to[1] - from[1]) / length]
   for (const [end, sign, level] of [[from, 1, heights[0]], [to, -1, heights.at(-1)]]) {
@@ -63,11 +66,19 @@ function raiseBanks(grid, { x0, z0, step, nx, nz }, { from, to, width, heights }
       for (let i = Math.max(0, c - reach); i <= Math.min(nx - 1, c + reach); i++) {
         const [dx, dz] = [x0 + i * step - end[0], z0 + k * step - end[1]]
         const along = (dx * dir[0] + dz * dir[1]) * sign
-        if (along < -BANK || along > 2.5 || Math.abs(dz * dir[0] - dx * dir[1]) > width / 2 + 1.5) continue
+        if (along < -BANK || along > (banks.at(x0 + i * step, z0 + k * step) ? 0.9 : 2.5) || Math.abs(dz * dir[0] - dx * dir[1]) > width / 2 + 1.5) continue
         grid[k * nx + i] = Math.max(grid[k * nx + i], Math.round(level * 100) - 3)
       }
     }
   }
+}
+
+/** The floor of a bridge goes on over its abutments, because the grid of the ground is too coarse for their edge. */
+function withEnds({ ring, from, to }) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1])
+  const [dx, dz] = [((to[0] - from[0]) / length) * ABUTMENT, ((to[1] - from[1]) / length) * ABUTMENT]
+  const isStart = ([x, z]) => (x - from[0]) * dx + (z - from[1]) * dz < (length * ABUTMENT) / 2
+  return ring.map(([x, z]) => (isStart([x, z]) ? [x - dx, z - dz] : [x + dx, z + dz]))
 }
 
 /**
@@ -77,20 +88,32 @@ function raiseBanks(grid, { x0, z0, step, nx, nz }, { from, to, width, heights }
 export function createTerrain(heights, city) {
   const [x0, z0, step, nx, nz] = new Int32Array(heights, 0, 5)
   const grid = new Int16Array(heights, HEADER, nx * nz).slice()
-  for (const deck of city.decks) if (deck.landmark) raiseBanks(grid, { x0, z0, step, nx, nz }, deck)
   const river = city.water.find((w) => w.kind === 'river')
+  const banks = new Banks(city.quays ?? [])
+  const behind = banks.level(grid, { x0, z0, step, nx, nz }, river.level)
+  for (const deck of city.decks) if (deck.landmark) raiseBanks(grid, banks, { x0, z0, step, nx, nz }, deck)
   const inRiver = within(river.ring)
-  const decks = city.decks.map((d) => surface(d.ring, [d.from, d.to], d.heights))
+  const decks = city.decks.map((d) => surface(d.landmark ? withEnds(d) : d.ring, [d.from, d.to], d.heights))
   const raised = [...decks, ...city.stairs.map((s) => surface(s.ring, s.line, [s.bottom, s.top]))]
 
-  /** Like `ground`, but goes below the water level in the river. A mesh of `bed` cuts a flat water surface along the shoreline. */
-  function bed(x, z) {
+  function bilinear(x, z, at) {
     const column = Math.max(0, Math.min(nx - 1, (x - x0) / step))
     const row = Math.max(0, Math.min(nz - 1, (z - z0) / step))
     const [c, r] = [Math.min(nx - 2, Math.floor(column)), Math.min(nz - 2, Math.floor(row))]
     const [s, t] = [column - c, row - r]
     const i = r * nx + c
-    return ((grid[i] * (1 - s) + grid[i + 1] * s) * (1 - t) + (grid[i + nx] * (1 - s) + grid[i + nx + 1] * s) * t) / 100
+    return ((at(i) * (1 - s) + at(i + 1) * s) * (1 - t) + (at(i + nx) * (1 - s) + at(i + nx + 1) * s) * t) / 100
+  }
+
+  /** The land as if it went on behind the wall of a quay. Only for places close to a quay. */
+  const land = (x, z) => bilinear(x, z, (i) => behind.get(i) ?? grid[i])
+
+  /** Like `ground`, but goes below the water level in the river. A mesh of `bed` cuts a flat water surface along the shoreline. */
+  function bed(x, z) {
+    const natural = bilinear(x, z, (i) => grid[i])
+    const edge = banks.at(x, z)
+    if (!edge || Math.abs(edge.d) > NEAR) return natural
+    return edge.d < 0 ? Math.min(natural, river.level - 0.3) : land(x, z)
   }
 
   /** Terrain height without bridges and stairs. The river is flat. */
@@ -108,7 +131,7 @@ export function createTerrain(heights, city) {
     return best === -Infinity ? floor : best
   }
 
-  const water = (x, z) => inRiver(x, z) && !decks.some((d) => d.covers(x, z))
+  const water = (x, z) => inRiver(x, z) && !decks.some((d) => d.covers(x, z)) && !(banks.at(x, z)?.built && banks.at(x, z).d >= 0)
 
-  return { ground, bed, walk, water, level: river.level, bounds: { x0, z0, x1: x0 + (nx - 1) * step, z1: z0 + (nz - 1) * step, step } }
+  return { ground, bed, land, banks, walk, water, level: river.level, bounds: { x0, z0, x1: x0 + (nx - 1) * step, z1: z0 + (nz - 1) * step, step } }
 }

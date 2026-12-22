@@ -11,6 +11,8 @@ import { crownBase, spruceCollider } from '../city/spruce/size.js'
 import { inside } from '../geo/polygon.js'
 import { Bulbs } from '../light/Bulbs.js'
 import { LightList } from '../light/LightList.js'
+import { addBoat } from '../river/boats.js'
+import { addQuay } from '../river/quayWall.js'
 import { TILE } from './grid.js'
 
 export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick']
@@ -93,6 +95,8 @@ export function buildTile(tx, tz, near, city) {
   for (const deck of of('decks')) if (!deck.landmark) addDeck(ctx, deck, city.terrain, near)
   for (const stairs of of('stairs')) addStairs(ctx, stairs, near)
   for (const barrier of of('barriers')) addBarrier(ctx, barrier, city, near)
+  for (const piece of of('quayPieces')) addQuay(ctx, piece, city.terrain, near)
+  for (const boat of of('boats')) addBoat(ctx, boat, near)
   for (const statue of of('statues')) addStatue(ctx, statue, ground, near)
   for (const court of of('courts')) addCourt(ctx, court, ground, near)
   for (const bench of of('benches')) addBench(ctx, bench, city, near)

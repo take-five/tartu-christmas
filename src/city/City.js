@@ -1,6 +1,8 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
 import { area } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
+import { quayLamps, quayPieces } from '../river/pieces.js'
+import { withRiverEdge } from '../river/riverEdge.js'
 import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { placeLamps } from './lamps.js'
 import { aimBenches } from './benches.js'
@@ -22,18 +24,19 @@ function withHeight(building) {
 
 /** The map of the centre with quick access by place. It is used by the page and by the worker. */
 export class City {
-  constructor(data, heights) {
+  constructor(data, heights, withEdge = withRiverEdge) {
     // The decks of the landmarks start from the bare ground, and the terrain then needs those decks.
-    const map = withLandmarks(data, createTerrain(heights, data).ground)
+    const map = withEdge(withLandmarks(data, createTerrain(heights, data).ground))
     Object.assign(this, map)
     this.terrain = createTerrain(heights, map)
     this.buildings = map.buildings.map(withHeight)
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])
     this.roadLookup = new Lookup(this.roads, (r) => r.line)
+    this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps] })
     this.benches = aimBenches(map.benches, this.roads)
-    this.lamps = placeLamps(this)
     this.trees = placeTrunks(this)
+    this.quayPieces = quayPieces(this.terrain.banks)
     const at = ({ x, z }) => [x, z]
     this.byTile = {
       buildings: this.split(this.buildings, (b) => middle(b.ring)),
@@ -45,6 +48,8 @@ export class City {
       decks: this.split(this.decks, (d) => middle(d.ring)),
       stairs: this.split(this.stairs, (s) => middle(s.ring)),
       courts: this.split(this.courts, (c) => middle(c.ring)),
+      quayPieces: this.split(this.quayPieces, at),
+      boats: this.split(this.boats, at),
       barriers: this.split(this.barriers, (b) => middle(b.line)),
     }
   }

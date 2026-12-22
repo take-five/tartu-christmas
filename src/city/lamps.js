@@ -11,6 +11,8 @@ const PARK = { kind: 'park', spacing: 38 }
 const HILL_ROAD = { kind: 'lantern', spacing: 48 }
 const HILL_PATH = { kind: 'park', spacing: 75 }
 const CLEAR = 18
+/** No lamp stands between a promenade and its railing. */
+const KEEP_OFF = 1.5
 
 function ruleFor(road, x, z, parks) {
   const park = parks.at(x, z).find((p) => inside(p.ring, x, z))
@@ -42,7 +44,7 @@ export function placeLamps({ roads, parks, decks, lamps: mapped, buildingLookup,
   const inBuilding = (x, z) => buildingLookup.at(x, z, 0.5).some((b) => inside(b.ring, x, z) || b.ring.some((p, i) => distanceToSegment(x, z, p, b.ring[(i + 1) % b.ring.length]) < 0.45))
   const onRoad = (x, z) => roadLookup.at(x, z, 8).some((r) => hasVehicles(r) && r.line.some((p, i) => i && distanceToSegment(x, z, r.line[i - 1], p) < roadWidth(r) / 2 + 0.2))
   const free = (x, z) => !onSquare(x, z) && !placed.at(x, z, CLEAR).some((l) => Math.hypot(l.x - x, l.z - z) < CLEAR)
-    && !inBuilding(x, z) && !onRoad(x, z) && terrain.bed(x, z) > terrain.level + 0.3 && !decks.some((d) => inside(d.ring, x, z))
+    && !inBuilding(x, z) && !onRoad(x, z) && terrain.bed(x, z) > terrain.level + 0.3 && !(terrain.banks.at(x, z)?.d < KEEP_OFF) && !decks.some((d) => inside(d.ring, x, z))
 
   for (const { x, z } of mapped) if (free(x, z)) put({ x, z, kind: 'park', facing: [1, 0] })
   for (const deck of decks) if (deck.width > 7 && !deck.landmark) lampsOnDeck(deck, put)
