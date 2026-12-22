@@ -9,7 +9,7 @@ const CLEARANCE = 1.5
 const CEILING = 120
 /** A short press of the key rises to this height above the ground. */
 const TAKE_OFF = 8
-const RISE = 'KeyF'
+const RISE = 'Space'
 /** The steepest climb is 45 degrees. A fall of more than 1.2 m is a wall or a bridge edge. */
 const [CLIMB, DROP] = [1, 1.2]
 const PROBE = 0.5
@@ -40,9 +40,13 @@ export class Walker {
     addEventListener('keydown', (e) => {
       if (!KEYS[e.code] && e.code !== RISE && !e.code.startsWith('Shift')) return
       this.held.add(e.code)
-      if (e.code.startsWith('Arrow')) e.preventDefault()
+      // Space would also press the view button that was clicked last.
+      if (e.code.startsWith('Arrow') || e.code === RISE) e.preventDefault()
     })
-    addEventListener('keyup', (e) => this.held.delete(e.code))
+    addEventListener('keyup', (e) => {
+      this.held.delete(e.code)
+      if (e.code === RISE) e.preventDefault()
+    })
     addEventListener('blur', () => this.held.clear())
     this.listenToPointer(element)
   }

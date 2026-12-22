@@ -8,7 +8,7 @@
 - City traffic: cars, lorries, buses and other vehicles
 - Driving a car
 - City sounds, and a murmur of voices in crowded places, in Estonian if possible
-- Signs with street names on buildings, where they are appropriate
+- Signs with street names on buildings, where they are appropriate. The houses have number signs, but no street name is visible anywhere
 - More people models. With the current 16, repeated people are visible right away
 
 ## Known defects
