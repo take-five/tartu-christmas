@@ -87,10 +87,12 @@ export function build(ctx, site) {
 
   // Low rear wings.
   for (const [s0, s1, t0, t1, y, rise] of [[-19.6, 24.6, -19.8, -6.5, 7.5, 1.2], [-3.7, 19.9, -6.5, -0.4, 4.6, 0.5], [24.6, 29.5, -13.9, -6.5, 7.4, 0.6]]) {
-    walls(f.south(t0), [s0, s1], [[4.3, 1.7]], y, Math.round((s1 - s0) / 3.4))
-    walls(f.north(t1), [s0, s1], [[4.3, 1.7]], y, Math.round((s1 - s0) / 3.4))
-    walls(f.west(s0), [t0, t1], [[4.3, 1.7]], y, 3)
-    walls(f.east(s1), [t0, t1], [[1.4, 1.8], [4.3, 1.7]], y, 3)
+    // The lowest wing has one storey.
+    const row = [y > 6 ? 4.3 : 1.6, 1.7]
+    walls(f.south(t0), [s0, s1], [row], y, Math.round((s1 - s0) / 3.4))
+    walls(f.north(t1), [s0, s1], [row], y, Math.round((s1 - s0) / 3.4))
+    walls(f.west(s0), [t0, t1], [row], y, 3)
+    walls(f.east(s1), [t0, t1], y > 6 ? [[1.4, 1.8], row] : [row], y, 3)
     const ring = wound(f.ring(s0, s1, t0, t1))
     hipRoof(ctx, wound([f.point(s0, t0), f.point(s1, t0), f.point(s1, t1), f.point(s0, t1)]), base + y, rise, ROOF, { over: 0.35 })
     ctx.colliders.push({ ring })
@@ -123,6 +125,8 @@ function westEnd(ctx, f, look, foot) {
   facade(ctx, wall, [-0.4, 15.1], [foot, EAVES], [wide(1.4, 2.3), wide(FLOOR + 1.1, 2.9), slim(3, FLOOR + 1.3), slim(12, FLOOR + 1.3), slim(12, 1.4)], { ...look, trim: null })
   facade(ctx, wall, [4, 10.8], [EAVES, 13.2], [6.4, 8.4].map((s) => ({ s, w: 1.05, y: EAVES + 0.5, h: 1.8 })), { ...look, trim: null })
   for (const t of [4, 10.8]) facade(ctx, t < 5 ? f.south(t) : f.north(t), [-38.2, -31], [EAVES, 13.2], [], look)
+  // The attic ends above the slope of the main roof.
+  facade(ctx, f.east(-31), [4, 10.8], [EAVES, 13.5], [], look)
   slope(ctx.roof, [f.at(-38.5, 3.8, 13.25), f.at(-38.5, 11, 13.25), f.at(-30, 11, 13.6), f.at(-30, 3.8, 13.6)], ROOF)
   ctx.plaster.box(wall, 3.85, 10.95, 12.9, 13.2, 0, 0.25, WHITE)
   const eave = [f.at(-38.65, -0.85, EAVES), f.at(-38.65, 15.55, EAVES)]

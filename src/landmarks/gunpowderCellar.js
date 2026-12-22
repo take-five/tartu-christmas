@@ -39,6 +39,9 @@ export function build(ctx, site) {
     glazing(ctx, shifted(wall, near ? -0.5 : 0.03), near ? o : { ...o, arc: 6 }, light, seed, { bars: o.y ? [1, 2] : [1, 1], colour: DARK, frame: near })
     if (near && o.open) for (const a of [-1, 1]) ctx.wood.box(wall, o.s + a * 1.35 - 0.45, o.s + a * 1.35 + 0.45, 0.05, 2.2, 0.02, 0.1, PLANK)
   }
+  // The bank is lower than the front at both ends, and the vault behind the front shows there.
+  const back = front - 4.5
+  for (const [side, a, b] of [[f.west(WEST), back, front], [f.east(EAST), back, front], [f.south(back), WEST, EAST]]) pierced(brick, side, [a, b], [-0.6, top + 0.75], [], BRICK)
   ctx.plaster.box(wall, WEST - 0.1, EAST + 0.1, top, top + 0.25, -0.5, 0.22, PLANK)
   slope(ctx.snow, [wall.at(WEST, top + 0.3, 0.2), wall.at(EAST, top + 0.3, 0.2), wall.at(EAST, top + 0.75, -4.5), wall.at(WEST, top + 0.75, -4.5)], SNOW)
   if (near) for (let k = 0; k < 14; k++) {

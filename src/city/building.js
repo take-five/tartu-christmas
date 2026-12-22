@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
-import { measuredRoof, wallTop } from '../geo/measuredRoof.js'
+import { courtWalls, measuredRoof, wallTop } from '../geo/measuredRoof.js'
 import { edge, inside, offset, simplify } from '../geo/polygon.js'
-import { COARSE_GRID, FINE_GRID, roofFaces, roofHeight } from '../geo/roof.js'
+import { COARSE_GRID, FINE_GRID, gableUnder, roofFaces, roofHeight } from '../geo/roof.js'
 import { rng } from '../random.js'
 import { locate, heading } from '../square/layout.js'
 import { gable, moulding, opening, wallOf, windowFrame, windowTrim } from './facade.js'
@@ -156,7 +156,10 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
     if (pedimentBays) {
       const width = pedimentBays * step + 0.4
       const s = wall.length / 2
-      gable(ctx, wall, s, width, style.eave + 0.42, width * 0.17, 0.5, wallColour, trim)
+      const [y, rise] = [style.eave + 0.42, width * 0.17]
+      gable(ctx, wall, s, width, y, rise, 0.5, wallColour, trim)
+      // Its back shows above the roof from a high place.
+      ctx.plaster.poly([wall.at(s - width / 2, y), wall.at(s + width / 2, y), wall.at(s, y + rise)], [-wall.n[0], 0, -wall.n[1]], wallColour)
       ctx.plaster.box(wall, s - 0.4, s + 0.4, style.eave + 0.42 + width * 0.05, style.eave + 0.42 + width * 0.1, 0.2, 0.4, trim)
     }
   })
@@ -178,7 +181,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
   const e = style.eave
   if (near) {
     moulding(ctx.plaster, ring, [[0, e - 0.42], [0.1, e - 0.36], [0.12, e - 0.12], [0.34, e], [0.42, e + 0.14], [0.55, e + 0.2], [0.55, e + 0.34]], trim, skip)
-    if (style.attic) moulding(ctx.plaster, ring, [[0.1, e + 0.3], [0.1, e + 1.3], [0.2, e + 1.36], [0.2, e + 1.52], [-0.2, e + 1.52]], trim, skip)
+    if (style.attic) moulding(ctx.plaster, ring, [[0.1, e + 0.3], [0.1, e + 1.3], [0.2, e + 1.36], [0.2, e + 1.52], [-0.2, e + 1.52], [-0.2, e + 0.2]], trim, skip)
   } else {
     moulding(ctx.plaster, ring, [[0, e - 0.3], [0.45, e], [0.45, e + 0.2]], trim, skip)
   }
@@ -206,17 +209,19 @@ function addMeasuredRoof(ctx, roof, walls, tops, skip, style, near, random) {
     if (normal[1] > 0.985) ctx.snow.concave(points, normal, SNOW)
     else ctx.roof.concave(points, normal, colour)
   }
-  for (const { points, normal } of roof.steps) ctx.plaster.concave(points, normal, rgb(style.wall))
+  for (const { points, normal } of [...roof.steps, ...courtWalls(roof, walls)]) ctx.plaster.concave(points, normal, rgb(style.wall))
   const trim = rgb(style.trim)
   walls.forEach((wall, i) => {
     if (skip(i)) return
     for (const { s0, s1, y0, y1 } of tops[i]) {
-      if (Math.abs(y1 - y0) > 0.12 || y0 < 2 || s1 - s0 < 0.6) continue
-      const y = Math.min(y0, y1)
-      ctx.plaster.box(wall, s0 - 0.2, s1 + 0.2, y - 0.24, y + 0.03, -0.1, 0.28, trim)
+      const pitch = (y1 - y0) / (s1 - s0)
+      if (Math.abs(pitch) > 0.1 || Math.min(y0, y1) < 2 || s1 - s0 < 0.6) continue
+      // Many roof edges are not quite level, and the cornice stays under them.
+      const eaves = { ...wall, at: (s, y, d) => wall.at(s, y + y0 + pitch * (s - s0), d) }
+      ctx.plaster.box(eaves, s0 - 0.2, s1 + 0.2, -0.24, 0.03, -0.1, 0.28, trim)
       if (near) {
-        ctx.plaster.box(wall, s0, s1, y - 0.4, y - 0.24, 0, 0.13, trim)
-        ctx.snow.box(wall, s0 - 0.17, s1 + 0.17, y + 0.03, y + 0.13, -0.1, 0.25, SNOW)
+        ctx.plaster.box(eaves, s0, s1, -0.4, -0.24, 0, 0.13, trim)
+        ctx.snow.box(eaves, s0 - 0.17, s1 + 0.17, 0.03, 0.13, -0.1, 0.25, SNOW)
       }
     }
   })
@@ -265,24 +270,19 @@ function addRoof(ctx, ring, free, style, near, random) {
   const slope = 0.72
   const cap = Math.min(5.4, 2.2 + style.eave * 0.26)
   const colour = rgb(style.roof)
-  for (const face of roofFaces(eaves, free, slope, cap, near ? FINE_GRID : COARSE_GRID)) {
+  const faces = roofFaces(eaves, free, slope, cap, near ? FINE_GRID : COARSE_GRID)
+  for (const face of faces) {
     const points = face.points.map(([x, y, z]) => [x, y + base, z])
-    ctx.roof.poly(points, faceNormal(points), colour)
+    // A flat top has the shape of the outline, which can have corners that point inwards.
+    if (face.edge === -1) ctx.roof.concave(points, faceNormal(points), colour)
+    else ctx.roof.poly(points, faceNormal(points), colour)
   }
   // Gable walls fill the gap between the eaves line and the roof at shared walls.
-  // The coarse grid cuts the ridge by up to half a cell, and a taller gable would stick out of it.
-  const rise = near ? 0.25 : -0.5 * COARSE_GRID * slope
   ring.forEach((_, i) => {
     if (free.includes(i)) return
     const wall = wallOf(ring, i)
-    const steps = Math.max(2, Math.ceil(wall.length / 1.2))
-    const top = (s) => {
-      const [x, , z] = wall.at(s, 0, 0)
-      return base + roofHeight(eaves, free, slope, cap, x, z) + rise
-    }
-    for (let k = 0; k < steps; k++) {
-      const [a, b] = [(k / steps) * wall.length, ((k + 1) / steps) * wall.length]
-      ctx.plaster.poly([wall.at(a, style.eave - 0.1, 0.02), wall.at(b, style.eave - 0.1, 0.02), wall.at(b, top(b), 0.02), wall.at(a, top(a), 0.02)], [wall.n[0], 0, wall.n[1]], rgb(style.wall))
+    for (const { s0, s1, y0, y1 } of gableUnder(faces, wall)) {
+      ctx.plaster.poly([wall.at(s0, style.eave - 0.1), wall.at(s1, style.eave - 0.1), wall.at(s1, base + y1), wall.at(s0, base + y0)], [wall.n[0], 0, wall.n[1]], rgb(style.wall))
     }
   })
   if (!near) return

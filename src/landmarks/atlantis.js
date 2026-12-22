@@ -12,6 +12,7 @@ export const ids = [30224211]
 const [FLOOR, EAVE, UPPER, STAIR] = [3.1, 7.8, 11.7, 8.8]
 const PAVILION = { s: -5.4, p: 30.6, r: 10 }
 const SIDES = 28
+const HALL = 36.7
 
 const WHITE = rgb('#dcdad3')
 const SHADE = rgb('#9b9a94')
@@ -37,7 +38,7 @@ export function build(ctx, site) {
   const random = rng(ids[0])
   const front = frameOf(site)
   const { base, low } = footing(site)
-  const main = rectangle(front, 0, 30.6, 0, 36.7)
+  const main = rectangle(front, 0, 30.6, 0, HALL)
   const [north, river] = [wallOf(main, 0), wallOf(main, 3)]
 
   main.forEach((_, i) => {
@@ -106,10 +107,12 @@ function round(ctx, site, front, base, random, far) {
   const wide = pavilion(site, 0.35)
   const centre = front.at(PAVILION.s, 0, -PAVILION.p)
   const levels = { slab: base + FLOOR - 0.5, sill: base + FLOOR + 0.5, head: base + EAVE - 1.9, top: base + EAVE - 0.1 }
-  const inHall = (x, z) => (x - front.at(0, 0)[0]) * front.r[0] + (z - front.at(0, 0)[2]) * front.r[1] > 0.1
+  const [ox, , oz] = front.at(0, 0)
+  // The pavilion reaches past the end of the hall, and its wall shows there.
+  const inHall = (x, z) => (x - ox) * front.r[0] + (z - oz) * front.r[1] > 0.1 && -(x - ox) * front.n[0] - (z - oz) * front.n[1] < HALL
   ring.forEach((_, i) => {
     const wall = wallOf(ring, i)
-    if (inHall(wall.at(wall.length / 2, 0)[0], wall.at(wall.length / 2, 0)[2])) return
+    if ([0, wall.length].every((s) => inHall(wall.at(s, 0)[0], wall.at(s, 0)[2]))) return
     curtain(ctx, wall, { y0: levels.sill, y1: levels.head, floors: 1, spandrel: 0, bay: 1.2, random, lit: 0.85, levels: [0.55, 0.9], run: 6, far })
     const outer = wallOf(wide, i)
     for (const [a, b] of [[levels.slab, levels.sill], [levels.head, levels.top]]) {

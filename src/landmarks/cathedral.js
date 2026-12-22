@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { edge } from '../geo/polygon.js'
 import { rng } from '../random.js'
-import { axes, band, block, glazing, infill, pierced, reveal, shifted, shrink, snowOn, stepped } from './gothic.js'
+import { axes, band, block, glazing, infill, outline, pierced, reveal, shifted, shrink, snowOn, stepped, topAt } from './gothic.js'
 
 // All measures are in local axes: s runs east from the west front, t runs north
 // from the south side. Heights come from the national LOD2 model and laser scan.
@@ -131,16 +131,16 @@ function westFront(c) {
   const [t0, t1] = [GAP0 - 0.4, GAP1 + 0.2]
   const middle = (t0 + t1) / 2
   const wall = f.west(0.9)
-  const crenel = [...Array(4)].flatMap((_, k) => [t0 + 0.8 + k * 1.55, t0 + 1.25 + k * 1.55])
-  const top = (t) => (crenel.some((_, k) => k % 2 === 0 && t > crenel[k] && t < crenel[k + 1]) ? 20.5 : 21.3)
+  const [low, high] = [20.5, 21.3]
   const portal = { s: middle - 0.1, w: 5.2, y: c.foot, h: 3.1 - c.foot, rise: 3.9, arc: c.near ? 14 : 6 }
   const small = [-1.35, 1.35].map((d) => ({ s: middle + d, w: 0.72, y: 16.2, h: 1.3, rise: 0.4, arc: c.arc }))
   const blind = [...Array(6)].map((_, k) => ({ s: t0 + 0.75 + k * 0.98, w: 0.7, y: 9.6, h: 3.6, rise: 0.8, arc: c.arc }))
-  pierced(c.brick, wall, [t0, t1], [c.foot, top], near ? [portal, ...small, ...blind] : [portal, ...small], BRICK, crenel)
+  pierced(c.brick, wall, [t0, t1], [c.foot, low], near ? [portal, ...small, ...blind] : [portal, ...small], BRICK)
   const door = stepped(c.brick, wall, portal, DARK, { steps: near ? 4 : 2, inset: near ? 0.2 : 0.4, depth: near ? 0.22 : 0.44 })
   reveal(c.brick, door.wall, door.o, 0.75, DARK, { sill: false })
   const back = f.east(2.53)
-  pierced(c.brick, back, [GAP0, GAP1], [c.foot, 21.3], [door.o, ...small], BRICK)
+  pierced(c.brick, back, [GAP0, GAP1], [c.foot, low], [door.o, ...small], BRICK)
+  battlements(c, [0.9, 2.53], [t0, t1], [low, high])
   for (const o of small) reveal(c.brick, wall, o, 1.63, DARK)
   if (near) {
     for (const o of blind) {
@@ -173,6 +173,17 @@ function westFront(c) {
     ctx.wood.poly([a, b, d, e], n.map((v) => -v), rgb('#5b4a3b'))
     ctx.snow.poly([a, b, d, e].map(([x, h, z]) => [x, h + 0.09, z]), n, SNOW)
     ctx.wood.poly([e, d, [d[0], d[1] + 0.09, d[2]], [e[0], e[1] + 0.09, e[2]]], [wallIn.n[0], 0, wallIn.n[1]], rgb('#5b4a3b'))
+  }
+}
+
+/** Top of the wall between the towers: snow with raised blocks. */
+function battlements({ ctx, f, brick }, [s0, s1], [t0, t1], [low, high]) {
+  const top = (a, b, y) => ctx.snow.poly([f.at(s0, a, y), f.at(s1, a, y), f.at(s1, b, y), f.at(s0, b, y)], [0, 1, 0], SNOW)
+  top(t0, t1, low)
+  const ends = [t0, ...[...Array(4)].flatMap((_, k) => [t0 + 0.8 + k * 1.55, t0 + 1.25 + k * 1.55]), t1]
+  for (let k = 0; k < ends.length; k += 2) {
+    block(brick, f, [s0, s1], [ends[k], ends[k + 1]], [low, high], BRICK)
+    top(ends[k], ends[k + 1], high + 0.06)
   }
 }
 
@@ -378,6 +389,9 @@ function museum(c) {
     const sign = Math.sign(t - inner)
     const l = Math.hypot(run, top - low)
     ctx.roof.poly([f.at(w0 - 0.2, t + sign * 0.4, low - 0.1), f.at(w1, t + sign * 0.4, low - 0.1), f.at(w1, inner, top), f.at(w0 - 0.2, inner, top)], f.direction(0, (sign * (top - low)) / l, run / l), SLATE)
+    // The aisle is wider than the choir, and its east end shows beside it.
+    const roofAt = (at) => top - ((top - low + 0.1) * Math.abs(at - inner)) / run
+    pierced(c.brick, f.east(w1), sign < 0 ? [0, CHOIR.south] : [CHOIR.north, 31.1], [c.foot, roofAt], [], BRICK)
     // The nave wall above the aisle roof.
     const high = sign < 0 ? f.south(inner) : f.north(inner)
     const upper = [51.4, 56.6].map((s) => ({ s, w: 1.7, y: 17, h: 1.7, rise: 1.2, arc: c.arc }))
@@ -424,8 +438,8 @@ function choirBay(c, wall, length) {
   const back = shifted(wall, -0.7)
   const upper = { s, w: recess.w * 0.68, y: 7.4, h: 5.3, rise: 2.4, arc: c.arc }
   const lower = { s, w: recess.w * 0.68, y: 1.9, h: 2.1, rise: 1.5, arc: c.arc }
-  band(ctx.plaster, back, recess, { ...recess, w: upper.w, y: 7.4, h: 5.3, rise: 2.4 }, WHITE)
-  pierced(ctx.plaster, back, [s - upper.w / 2, s + upper.w / 2], [1.5, 7.4], [lower], WHITE)
+  // White masonry fills the whole back of the recess around both windows.
+  pierced(ctx.plaster, back, [s - recess.w / 2, s + recess.w / 2], [recess.y, (at) => topAt(recess, at)], [lower, upper], WHITE, outline(recess).map((p) => p[0]))
   for (const [o, bars] of [[upper, [3, 9]], [lower, [3, 5]]]) {
     reveal(ctx.plaster, back, o, 0.2, WHITE)
     glazing(ctx, shifted(back, -0.2), o, o === upper ? 0.1 : 0.55, c.random(), { bars, frame: near })

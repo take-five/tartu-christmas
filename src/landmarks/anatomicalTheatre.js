@@ -1,8 +1,9 @@
 import * as THREE from 'three'
-import { rgb } from '../geo/MeshBuilder.js'
+import { rgb, wallFrame } from '../geo/MeshBuilder.js'
+import { offset } from '../geo/polygon.js'
 import { rng } from '../random.js'
 import { bays, chimney, cornice, course, facade, footing, hipRoof, lid, ngon, rustic, side, skirt, slope, verge, wound } from './classic.js'
-import { axes, block, reveal, snowOn } from './gothic.js'
+import { axes, block, pierced, reveal, snowOn } from './gothic.js'
 
 const CREAM = rgb('#e2d9c8')
 const STONE = rgb('#c3bcaf')
@@ -38,7 +39,10 @@ export function build(ctx, site) {
   for (const ring of BLOCKS) endBlock(ctx, wound(ring), base, foot, look)
   const annex = wound(ANNEX)
   storeys(ctx, annex, base, foot, 9.3, look, [1, 2, 3])
-  lid(ctx.snow, annex, base + 9.4, SNOW)
+  // This side is close to the wing and has no windows.
+  const inner = side(annex, 0, base)
+  pierced(ctx.plaster, inner, [0, inner.length], [foot, 9.4], [], CREAM)
+  lid(ctx.snow, offset(annex, 0.45), base + 9.36, SNOW)
   cornice(ctx, annex, base + 9.35, WHITE, { near: look.near })
   ctx.colliders.push({ ring: annex })
   rotunda(ctx, base, foot, look)
@@ -77,6 +81,15 @@ function wing(ctx, sections, base, foot, look) {
     slope(ctx.roof, [p(out(d, m), EAVES), p(out(c, n), EAVES), p(n, RIDGE), p(m, RIDGE)], ROOF)
     if (k === 2 || k === 4) chimney(ctx, m, y(RIDGE - 0.6), y(RIDGE + 0.9), WHITE)
     ctx.colliders.push({ ring })
+  }
+  // The rotunda is narrower than the wings, and their ends show beside it.
+  for (const [k, next] of [[0, 1], [sections.length - 1, sections.length - 2]]) {
+    const [p, q] = sections[k]
+    const length = Math.hypot(q[0] - p[0], q[1] - p[1])
+    const r = [(q[0] - p[0]) / length, (q[1] - p[1]) / length]
+    const away = (sections[next][0][0] - p[0]) * r[1] - (sections[next][0][1] - p[1]) * r[0] > 0 ? -1 : 1
+    const wall = wallFrame(p, r, [r[1] * away, -r[0] * away], base)
+    pierced(ctx.plaster, wall, [0, length], [foot, (s) => RIDGE - ((RIDGE - EAVES) * Math.abs(s - length / 2) * 2) / length], [], CREAM, [length / 2])
   }
 }
 

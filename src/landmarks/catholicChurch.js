@@ -70,7 +70,10 @@ function nave(c) {
   saddleRoof(ctx.roof, south, -AXIS, half * 2 + 1, eave - 0.1, ridge - eave, 6.4, s1 + 0.2, ROOF)
   // The gable wall shows on both sides of the tower.
   const [m, out] = [-AXIS, [south.n[0], 0, south.n[1]]]
-  ctx.plaster.poly([[m - half, low], [m + half, low], [m + half, eave], [m, ridge - 0.2], [m - half, eave]].map(([s, y]) => south.at(s, y, s1)), out, BRICK)
+  const gable = (d, normal) => ctx.plaster.poly([[m - half, low], [m + half, low], [m + half, eave], [m, ridge - 0.2], [m - half, eave]].map(([s, y]) => south.at(s, y, d)), normal, BRICK)
+  gable(s1, out)
+  // The roof of the apse is lower than the ridge, and the other gable shows above it.
+  gable(6.5, out.map((v) => -v))
 }
 
 function apse(c) {

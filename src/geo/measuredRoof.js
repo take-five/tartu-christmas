@@ -1,8 +1,12 @@
 import { boxOf } from './Lookup.js'
-import { inside } from './polygon.js'
+import { distanceToSegment, inside } from './polygon.js'
+import { roofWalls } from './roofWalls.js'
 
-const EPS = 0.03
-const IN = 0.12
+// A wall and the roof edge above it can be this far apart, because the outline has fewer corners.
+const NEAR = 0.2
+const SHORT = 0.05
+// Deep enough to reach the ground of a courtyard that lies below the base of the house.
+const FOOT = -3
 
 function normalOf(points) {
   const n = [0, 0, 0]
@@ -17,7 +21,7 @@ function normalOf(points) {
 }
 
 /** Roof faces from the laser scan model. Heights are metres above the base of the building. */
-export function measuredRoof({ points, faces, walls }) {
+export function measuredRoof({ points, faces }) {
   const shapes = []
   for (const face of faces) {
     const corners = face.map((i) => points[i])
@@ -37,38 +41,38 @@ export function measuredRoof({ points, faces, walls }) {
     }
     return best
   }
-  const steps = walls.map((wall) => {
-    const corners = wall.map((i) => points[i])
-    const normal = normalOf(corners)
-    if (!normal) return null
-    // A step between two levels faces the lower one.
-    const [cx, cz] = [0, 2].map((k) => corners.reduce((sum, p) => sum + p[k], 0) / corners.length)
-    const side = (k) => height(cx + normal[0] * k, cz + normal[2] * k) ?? 0
-    return { points: corners, normal: side(0.3) > side(-0.3) ? normal.map((v) => -v) : normal }
-  }).filter(Boolean)
-  return { faces: shapes, steps, height, points }
+  return { faces: shapes, ...roofWalls(shapes), height }
+}
+
+/** The part of a wall below one edge of the roof, or null when the edge does not lie on the wall. */
+function onWall({ a, b, ya, yb, normal }, wall) {
+  if (normal[0] * wall.n[0] + normal[1] * wall.n[1] < 0.7) return null
+  const [ox, , oz] = wall.at(0, 0)
+  const place = ([x, z]) => [(x - ox) * wall.r[0] + (z - oz) * wall.r[1], (x - ox) * wall.n[0] + (z - oz) * wall.n[1]]
+  const [[sa, da], [sb, db]] = [place(a), place(b)]
+  if (Math.max(Math.abs(da), Math.abs(db)) > NEAR || Math.min(sa, sb) < -NEAR || Math.max(sa, sb) > wall.length + NEAR) return null
+  return sa < sb ? { s0: sa, s1: sb, y0: ya, y1: yb } : { s0: sb, s1: sa, y0: yb, y1: ya }
 }
 
 /** The upper edge of a wall where it meets the roof: straight pieces { s0, s1, y0, y1 } along the wall. */
 export function wallTop(roof, wall) {
-  const cuts = [0, wall.length]
-  for (const [x, , z] of roof.points) {
-    const [dx, dz] = [x - wall.at(0, 0)[0], z - wall.at(0, 0)[2]]
-    const s = dx * wall.r[0] + dz * wall.r[1]
-    if (Math.abs(dx * wall.n[0] + dz * wall.n[1]) < 0.35 && s > 0.1 && s < wall.length - 0.1) cuts.push(s)
+  const found = roof.rims.map((rim) => onWall(rim, wall)).filter((p) => p && p.s1 - p.s0 > SHORT)
+  // Where a narrow part of the roof ends in a point, the edge of a lower part is also close to the wall.
+  const covers = (p, q) => q.s0 < p.s0 + SHORT && q.s1 > p.s1 - SHORT && q.y0 + q.y1 > p.y0 + p.y1
+  const pieces = found.filter((p) => !found.some((q) => covers(p, q))).sort((p, q) => p.s0 - q.s0)
+  // The corners of the outline and of the roof differ by a few centimetres. The pieces share their ends.
+  const out = []
+  for (const piece of pieces) {
+    const s0 = out.at(-1)?.s1 ?? 0
+    if (piece.s1 - s0 > SHORT) out.push({ ...piece, s0 })
   }
-  cuts.sort((a, b) => a - b)
-  const pieces = []
-  for (let i = 1; i < cuts.length; i++) {
-    const [s0, s1] = [cuts[i - 1], cuts[i]]
-    if (s1 - s0 < 2 * EPS) continue
-    const at = (s) => {
-      const [x, , z] = wall.at(s, 0, -IN)
-      return roof.height(x, z)
-    }
-    const [y0, y1] = [at(s0 + EPS), at(s1 - EPS)]
-    if (y0 === null && y1 === null) continue
-    pieces.push({ s0, s1, y0: y0 ?? y1, y1: y1 ?? y0 })
-  }
-  return pieces
+  if (out.length) out.at(-1).s1 = wall.length
+  return out
+}
+
+/** Walls around a courtyard: they stand under the roof edges that are not on the outline. */
+export function courtWalls(roof, walls) {
+  const outside = ({ a, b }) => walls.some((w) => distanceToSegment((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, ...[0, w.length].map((s) => [w.at(s, 0)[0], w.at(s, 0)[2]])) < 0.5)
+  return roof.rims.filter((rim) => !outside(rim))
+    .map(({ a, b, ya, yb, normal }) => ({ points: [[a[0], FOOT, a[1]], [b[0], FOOT, b[1]], [b[0], yb, b[1]], [a[0], ya, a[1]]], normal: [normal[0], 0, normal[1]] }))
 }

@@ -56,6 +56,8 @@ export function build(ctx, { id, ring }) {
       const s = wall.length / 2
       const width = 3 * step + 1.2
       gable(ctx, wall, s, width, EAVE + 0.4, 2.9, 0.75, PINK, TRIM)
+      // Its back shows above the roof from a high place.
+      ctx.plaster.poly([wall.at(s - width / 2, EAVE + 0.4), wall.at(s + width / 2, EAVE + 0.4), wall.at(s, EAVE + 3.3)], [-wall.n[0], 0, -wall.n[1]], PINK)
       const [y, d] = [EAVE + 0.8, 0.85]
       ctx.bulbs.line([wall.at(s - width / 2, y, d), wall.at(s, y + 2.9, d), wall.at(s + width / 2, y, d), wall.at(s - width / 2, y, d)], 0.2, WHITE, 0.035)
       coatOfArms(ctx, wall, s, EAVE + 1.6)

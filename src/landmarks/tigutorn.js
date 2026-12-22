@@ -45,6 +45,11 @@ export function build(ctx, site) {
       }
     }
   })
+  // Where the spiral closes, its high end stands above its low start.
+  const [end, inner] = [ring[start], CENTRE]
+  const length = Math.hypot(end[0] - inner[0], end[1] - inner[1])
+  const facing = [(end[1] - inner[1]) / -length, 0, (end[0] - inner[0]) / length]
+  ctx.plaster.poly([[...inner], [...end]].flatMap(([x, z], k) => [RIM_LOW, RIM_HIGH].map((y) => [x, base + (k ? RIM_LOW + RIM_HIGH - y : y), z])), facing, WHITE)
   flat(ctx.plaster, ring, base + OPEN, WHITE)
   // Glass hall behind the columns.
   const core = ring.map(([x, z]) => [CENTRE[0] + (x - CENTRE[0]) * 0.6, CENTRE[1] + (z - CENTRE[1]) * 0.6])

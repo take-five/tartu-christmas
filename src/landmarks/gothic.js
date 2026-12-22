@@ -24,9 +24,10 @@ function archWidth(v, a, rise) {
  * part and height of the arch above it.
  */
 const arcSteps = (o) => (o.rise ? o.arc ?? 10 : 0)
-const topAt = (o, s) => o.y + o.h + archHeight(Math.abs(s - o.s), o.w / 2, o.rise)
+/** Upper edge of an opening at the place `s` along the wall. */
+export const topAt = (o, s) => o.y + o.h + archHeight(Math.abs(s - o.s), o.w / 2, o.rise)
 
-function outline(o) {
+export function outline(o) {
   const n = arcSteps(o)
   const points = [[o.s - o.w / 2, o.y], [o.s - o.w / 2, o.y + o.h]]
   for (let k = 1; k < n; k++) {

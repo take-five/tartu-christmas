@@ -18,12 +18,15 @@ export class MeshBuilder {
   /** Flat polygon. It is wound to face `n`. UVs are metres unless given. */
   poly(points, n, colour, uvs, win) {
     const base = this.position.length / 3
-    const [a, b, c] = points
-    const cross = [
-      (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]),
-      (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]),
-      (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]),
-    ]
+    // All corners count, because two of them can be at the same place, as at the low end of a gable.
+    const cross = [0, 0, 0]
+    points.forEach((p, i) => {
+      const q = points[(i + 1) % points.length]
+      for (let k = 0; k < 3; k++) {
+        const [l, m] = [(k + 1) % 3, (k + 2) % 3]
+        cross[k] += (p[l] - points[0][l]) * (q[m] - points[0][m]) - (p[m] - points[0][m]) * (q[l] - points[0][l])
+      }
+    })
     const flip = cross[0] * n[0] + cross[1] * n[1] + cross[2] * n[2] < 0
     points.forEach((p, i) => {
       this.position.push(...p)
@@ -45,7 +48,7 @@ export class MeshBuilder {
 
   /** Like `poly`, for an outline that may have corners that point inwards. */
   concave(points, n, colour) {
-    if (points.length < 5) return this.poly(points, n, colour)
+    if (points.length < 4) return this.poly(points, n, colour)
     // Projection along the largest axis of the normal keeps the outline from collapsing.
     const [ax, ay, az] = n.map(Math.abs)
     const flat = points.map(([x, y, z]) => (ay >= ax && ay >= az ? new THREE.Vector2(x, z) : ax > az ? new THREE.Vector2(y, z) : new THREE.Vector2(x, y)))
