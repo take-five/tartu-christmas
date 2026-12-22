@@ -1,6 +1,9 @@
 # TODO
 
 ## Done
+- People in the whole city: more near shops, bus stops and blocks of flats, few in quiet streets. They use the pavements, footpaths and crossings of the map
+- People who wait at the bus stops, and passengers who get on and off while the doors are open
+- People walk over Kuradisild
 - Eesti Rahva Muuseum with its open entrance, printed glass and path with low lamps. The gate of Raadi manor, its wall, white wings, brick house, ruin and tower
 - Sounds: a murmur of Estonian voices near people, steps on snow, paving and wood, wind, the city, water at the river, buses, a kannel at the market and the bell of Jaani kirik. M or the button switches them off
 - City buses on the official routes and timetable of 23.12.2026, with rides between real stops. B opens the list of lines
@@ -17,7 +20,6 @@
 - City traffic: cars, lorries and other vehicles
 - Traffic lights at the real crossings, which buses and cars obey
 - Driving a car
-- People outside the centre: more near shops, bus stops and blocks of flats, few in quiet streets
 - Parked cars, in the centre too: along streets, in yards and in car parks, with snow on them
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
@@ -36,7 +38,12 @@
 - The ice of the rink sounds like wood. Other people and skaters have no steps
 - Sounds go through houses, because walls don't make them quieter
 - The sounds were not tried in Safari or on a phone
-- No passengers in the buses and nobody waits at the stops
+- Beside many main streets the map has no pavement, so the pavement where people walk there is a guess
+- The number of people in a street is a guess from the shops, stops and houses around it, not from a count
+- People turn round where a path of the map ends, and nobody goes into a house
+- At 14 of the 409 bus stops nobody waits or gets on and off, because there is no free way to the doors. The same is true for a bus that stops far behind another one
+- The far model of a bus shows no passengers. They appear with the near model at 55 m
+- Passengers do not hold the rails, and the hands of those who sit do not move
 - A bus that is early waits at its stop for the time of the timetable, up to 4 minutes at Kesklinn I
 - The buses have no small stickers and no fleet numbers, and all have the same invented number plate
 - Night lines 21, 22 and 31R are missing, because parts of them are outside the map
@@ -73,10 +80,9 @@
 - The eight children have only four faces, and their bodies have the proportions of older children
 - Some women wear high heels in the snow
 - The coats of w1, w2, w6, w7 and w11 open or fold at the leg when they walk, and the scarf of m2 has a flat end at the back
-- People don't walk over Kuradisild
 - Some footpaths and service roads are blocked for the player
 - A phone has no way to take off
-- Visitors on a public link don't get the ground heights and the people, because of their file types
+- Visitors on a public link don't get the ground heights, the people and their paths, because of their file types
 - Some houses still have holes smaller than 1.2 m²
 - Kerbs are a soft line on the ground, and roads have no lane markings
 - Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods

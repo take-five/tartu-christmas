@@ -7,9 +7,10 @@ import { tileOf } from '../tiles/grid.js'
 import { inOldTown } from './oldTown.js'
 import { roadWidth } from './roads.js'
 
-const WALKED = new Set(['footway', 'pedestrian', 'path', 'steps', 'living_street', 'residential', 'service', 'unclassified'])
-const STEPS_WIDTH = 2
-const SHORTEST = 60
+const WALKED = new Set(['footway', 'pedestrian', 'path', 'cycleway', 'steps', 'living_street', 'residential', 'service', 'unclassified'])
+export const isWalked = ({ kind }) => WALKED.has(kind)
+export const STEPS_WIDTH = 2
+export const SHORTEST = 60
 
 /** The square has its own crowd, so people from the streets turn back at its edge. */
 export const onSquare = (x, z) => {
@@ -49,7 +50,7 @@ export function cityColliders(city) {
  * The arch of Kaarsild stands in the middle of the deck, on the line of the map.
  * People walk on both sides of it, so the bridge becomes two lines that meet at the ends.
  */
-function sidesOfArch(city, road) {
+export function sidesOfArch(city, road) {
   const [from, to] = [road.line[0], road.line.at(-1)]
   const middle = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]
   const deck = city.decks.find((d) => d.landmark && inside(d.ring, ...middle))
@@ -66,7 +67,7 @@ function sidesOfArch(city, road) {
 export function cityPaths(city, colliders = cityColliders(city)) {
   const clear = clearInCity(city, colliders)
   const free = (x, z, y) => !onSquare(x, z) && inside(city.area, x, z) && clear(x, z, y)
-  const roads = city.roads.filter((r) => WALKED.has(r.kind) && !r.area && !r.tunnel && !r.ramp)
+  const roads = city.roads.filter((r) => isWalked(r) && !r.area && !r.tunnel && !r.ramp)
   const pieces = splitAtJunctions(roads.flatMap((r) => sidesOfArch(city, r))).flatMap((road) => {
     const found = walkable({ ...road, width: road.width ?? (roadWidth(road) || STEPS_WIDTH) }, { free, walk: city.terrain.walk })
     return found.map((piece) => ({ ...piece, crowd: busyness(city, road, piece.line[piece.line.length >> 1]) }))

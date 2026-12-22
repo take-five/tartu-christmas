@@ -1,12 +1,19 @@
+import { boxOf } from '../geo/Lookup.js'
+
 // Points along a path are tested this often. A fence is thinner than one step, but nobody fits through it.
 const STEP = 0.5
-/** Free room beside a path is stored in these steps, up to nine of them. */
+/** Free room beside a path is stored in these steps, as one digit of base 36 for about two metres of the path. */
 const ROOM = 0.2
-const MOST = 9
+const [MOST, DIGITS] = [35, 36]
+const THIN = 2
+/** People cut corners by about this much along the path, in metres. */
+const CUT = 1.05
 /** Height that a person can go up or down in one step of the path. */
 const CLIMB = 0.55
 /** People keep to the kerb of streets for cars. */
-const KERB = new Set(['residential', 'service', 'unclassified', 'living_street'])
+export const KERB = new Set(['residential', 'service', 'unclassified', 'living_street'])
+/** They also use this much of the verge, because cars drive on the street. */
+const VERGE = 0.6
 
 const key = ([x, z]) => `${Math.round(x * 10)},${Math.round(z * 10)}`
 const lengthOf = (line) => line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0)
@@ -33,7 +40,7 @@ export function splitAtJunctions(lines) {
  * `free(x, z, y)` tells whether a body fits there, and `walk(x, z, fromY)` gives the floor.
  */
 export function walkable({ line, kind, width, bridge }, { free, walk }) {
-  const outer = Math.min(MOST, Math.floor((width / 2 - 0.1) / ROOM))
+  const outer = Math.min(MOST, Math.floor((width / 2 + (KERB.has(kind) ? VERGE : 0) - 0.1) / ROOM))
   const whole = createEdge({ line, kind, left: '', right: '' })
   const count = Math.max(1, Math.ceil(whole.length / STEP))
   const pieces = [[]]
@@ -56,27 +63,75 @@ export function walkable({ line, kind, width, bridge }, { free, walk }) {
   return pieces.filter((p) => p.length > 2).map((points) => {
     const [from, to] = [points[0], points.at(-1)]
     const corners = line.filter((_, i) => whole.along[i] > from.s + 1e-6 && whole.along[i] < to.s - 1e-6)
-    // People cut corners a little, so the room of a point is also that of its neighbours.
-    const digits = (side) => points.map((_, i) => Math.min(...points.slice(Math.max(0, i - 1), i + 2).map((p) => p[side]))).join('')
+    const [size, count] = [to.s - from.s, Math.max(1, Math.round((to.s - from.s) / THIN))]
+    // People cut corners, so a digit also counts the points just before and after its part.
+    const digits = (side) => Array.from({ length: count }, (_, i) => {
+      const [low, high] = [i, i + 1].map((k) => from.s + (size * k) / count)
+      return Math.min(...points.filter((p) => p.s > low - CUT && p.s < high + CUT).map((p) => p[side])).toString(DIGITS)
+    }).join('')
     return { kind, y: Math.round(from.y * 100) / 100, line: [from.s ? [from.x, from.z] : line[0], ...corners, to.s === whole.length ? line.at(-1) : [to.x, to.z]], left: digits('left'), right: digits('right') }
   })
 }
 
+/** A graph of walkable pieces. It grows and shrinks by groups, because the parts of the city load one after the other. */
+export class Network {
+  edges = []
+  /** Changes with every group that comes or goes. */
+  version = 0
+  #groups = new Map()
+  #exits = new Map()
+
+  get names() {
+    return [...this.#groups.keys()]
+  }
+
+  has(name) {
+    return this.#groups.has(name)
+  }
+
+  add(name, pieces) {
+    const edges = pieces.map(createEdge)
+    this.#groups.set(name, edges)
+    for (const edge of edges) for (const [node, dir] of [[edge.a, 1], [edge.b, -1]]) {
+      if (!this.#exits.has(node)) this.#exits.set(node, [])
+      this.#exits.get(node).push({ edge, dir })
+    }
+    this.#changed()
+  }
+
+  remove(name) {
+    for (const edge of this.#groups.get(name)) for (const node of new Set([edge.a, edge.b])) {
+      const left = this.#exits.get(node).filter((way) => way.edge !== edge)
+      if (left.length) this.#exits.set(node, left)
+      else this.#exits.delete(node)
+    }
+    this.#groups.delete(name)
+    this.#changed()
+  }
+
+  /** The ways that start at a point: { edge, dir }. */
+  exits(node) {
+    return this.#exits.get(node) ?? []
+  }
+
+  #changed() {
+    this.edges = [...this.#groups.values()].flat()
+    this.version++
+  }
+}
+
 /** Joins walkable pieces into a graph. */
 export function connect(pieces) {
-  const edges = pieces.map(createEdge)
-  const exits = new Map()
-  for (const edge of edges) {
-    for (const [node, dir] of [[edge.a, 1], [edge.b, -1]]) exits.set(node, [...(exits.get(node) ?? []), { edge, dir }])
-  }
-  return { edges, exits: (node) => exits.get(node) }
+  const network = new Network()
+  network.add('all', pieces)
+  return network
 }
 
 function createEdge(piece) {
   const { line } = piece
   const along = [0]
   for (let i = 1; i < line.length; i++) along.push(along[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]))
-  return { crowd: 1, ...piece, along, length: along.at(-1), a: key(line[0]), b: key(line.at(-1)) }
+  return { crowd: 1, ...piece, along, length: along.at(-1), a: key(line[0]), b: key(line.at(-1)), box: boxOf(line) }
 }
 
 /** Position and direction at a distance along an edge. */
@@ -92,8 +147,8 @@ export function pointOn({ line, along, length }, s) {
 
 /** Free room on both sides at a distance along an edge: [left, right] in metres, seen in the direction `dir`. */
 export function roomAt({ left, right, length }, s, dir) {
-  const i = Math.max(0, Math.min(left.length - 1, Math.round((s / length) * (left.length - 1))))
-  const room = [left[i] * ROOM, right[i] * ROOM]
+  const i = Math.max(0, Math.min(left.length - 1, Math.floor((s / length) * left.length)))
+  const room = [left, right].map((side) => parseInt(side[i], DIGITS) * ROOM)
   return dir > 0 ? room : [room[1], room[0]]
 }
 

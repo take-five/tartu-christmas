@@ -14,6 +14,8 @@ const PATIENCE = 4
 const CLIMB = 10
 const QUICKEST = 3
 const SIDESTEP = 0.6
+/** Distance from a vehicle at which a person stops, in metres. */
+const STOP_BEFORE = 1
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 
@@ -23,27 +25,41 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
  * `walk(x, z, fromY)` gives the floor for a person at height `fromY`.
  */
 export class Strollers {
-  constructor({ paths, walk, random }) {
-    Object.assign(this, { walk, random, network: connect(paths) })
+  /** Tells whether a vehicle covers a place. People wait in front of it. */
+  covered = () => false
+
+  constructor({ paths, network = connect(paths), walk, random }) {
+    Object.assign(this, { walk, random, network })
+  }
+
+  /** The place on the line of a path: { x, y, z }. */
+  placeOn(edge, s) {
+    // The height at the start of the piece tells whether the path goes over a bridge or under it.
+    let y = edge.y
+    for (let d = 0; d < s; d += 0.5) {
+      const p = pointOn(edge, d)
+      y = this.walk(p.x, p.z, y)
+    }
+    const { x, z } = pointOn(edge, s)
+    return { x, y: this.walk(x, z, y), z }
   }
 
   /** `who` is { character, acts, scale, width, look }. */
   create(who, edge, s) {
     const { random } = this
-    const { speed, duration } = who.character.clips[who.acts.walk]
-    const person = {
-      ...who, motion: createMotion(who.acts.walk, random() * duration), edge, s, dir: random() < 0.5 ? 1 : -1, lane: random(), dodge: 0,
-      pace: speed * who.scale * random.range(0.88, 1.1), speed: 0, blocked: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
-    }
+    const person = this.adopt({ ...who, motion: createMotion(who.acts.walk, random() * who.character.clips[who.acts.walk].duration) }, edge, s, random() < 0.5 ? 1 : -1)
     const { x, z, heading } = this.#aim(person)
-    // The height at the start of the piece tells whether the path goes over a bridge or under it.
-    let floor = edge.y
-    for (let d = 0; d < s; d += 0.5) {
-      const p = pointOn(edge, d)
-      floor = this.walk(p.x, p.z, floor)
-    }
-    floor = this.walk(x, z, floor)
+    const floor = this.walk(x, z, this.placeOn(edge, s).y)
     return Object.assign(person, { x, z, floor, y: floor, heading })
+  }
+
+  /** Sends a person along a path. Somebody who has a place already walks to the path from there. */
+  adopt(person, edge, s, dir) {
+    const { random } = this
+    return Object.assign(person, {
+      edge, s, dir, from: null, lane: random(), dodge: 0, pace: person.character.clips[person.acts.walk].speed * person.scale * random.range(0.88, 1.1),
+      speed: 0, blocked: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
+    })
   }
 
   step(p, dt, player, near) {
@@ -98,10 +114,12 @@ export class Strollers {
       aim = this.#aim(p)
     }
     const error = turn(p, Math.atan2(aim.x - p.x, aim.z - p.z), dt)
-    const { free, aside } = this.#lookAhead(p, dt, player, near)
+    const { free: open, aside } = this.#lookAhead(p, dt, player, near)
     if (p.pause > 0) return
+    const free = this.covered(p.x + Math.sin(p.heading) * STOP_BEFORE, p.z + Math.cos(p.heading) * STOP_BEFORE) ? 0 : open
     p.blocked = free < 0.2 ? p.blocked + dt : 0
-    if (p.blocked > PATIENCE) Object.assign(p, { dir: -p.dir, blocked: 0, dodge: 0 })
+    // The aim moves to the other side of the person.
+    if (p.blocked > PATIENCE) Object.assign(p, { dir: -p.dir, s: clamp(p.s - p.dir * 2 * AHEAD, 0, p.edge.length), blocked: 0, dodge: 0 })
     const step = p.pace * free * Math.max(0, Math.cos(error)) * dt
     p.x += Math.sin(p.heading) * step
     p.z += Math.cos(p.heading) * step
@@ -116,13 +134,13 @@ export class Strollers {
     if (p.s >= 0 && p.s <= p.edge.length) return
     const { a, b, length } = p.edge
     if (a === b) {
-      p.s = (p.s + length) % length
+      Object.assign(p, { s: (p.s + length) % length, from: null })
       return
     }
     const ways = this.network.exits(p.s < 0 ? a : b)
     const others = ways.filter((w) => w.edge !== p.edge)
     const { edge, dir } = others.length ? this.#choose(others) : ways[0]
-    Object.assign(p, { edge, dir: others.length ? dir : -p.dir, s: 0 })
+    Object.assign(p, { from: { edge: p.edge, dir: p.dir }, edge, dir: others.length ? dir : -p.dir, s: 0 })
     if (p.dir < 0) p.s = edge.length
   }
 
@@ -179,13 +197,16 @@ export class Strollers {
 
   /** Other people can push a person sideways, but not off the free room of the path. */
   #keepToPath(p) {
-    const behind = Math.max(0, Math.min(p.edge.length, p.s - p.dir * AHEAD))
-    const at = pointOn(p.edge, behind)
+    const way = (p.dir > 0 ? p.s : p.edge.length - p.s) - AHEAD
+    // The person walks behind the aim, and may still be on the piece before this one.
+    const { edge, dir } = way < 0 && p.from ? p.from : p
+    const walked = way < 0 && p.from ? edge.length + way : way
+    const behind = Math.max(0, Math.min(edge.length, dir > 0 ? walked : edge.length - walked))
+    const at = pointOn(edge, behind)
     const side = (p.z - at.z) * at.dx - (p.x - at.x) * at.dz
     const along = (p.x - at.x) * at.dx + (p.z - at.z) * at.dz
-    const [left, right] = roomAt(p.edge, behind, 1)
+    const [left, right] = roomAt(edge, behind, 1)
     const excess = side - clamp(side, -left - 0.1, right + 0.1)
-    // Next to a corner the person may still be on the piece before this one.
     if (!excess || Math.abs(along) > 0.6 || Math.abs(excess) > 0.5) return
     p.x += at.dz * excess
     p.z -= at.dx * excess

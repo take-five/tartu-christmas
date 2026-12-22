@@ -109,7 +109,8 @@ async function start() {
   createSoundButton(sound)
   const heard = {
     walker,
-    people: () => people?.cast.people ?? [],
+    // Passengers sit behind glass and do not talk.
+    people: () => people?.cast.people.filter((p) => !p.inside) ?? [],
     // Every kind of vehicle can add its list here.
     vehicles: () => (buses ? busesHeard(buses) : []),
   }
@@ -132,7 +133,7 @@ async function start() {
     field.follow(position.x, position.z)
     ambient.follow(position, dt)
     sky.position.copy(position)
-    people?.update(t, dt, walker)
+    people?.update(t, dt, walker, buses)
     camera.updateMatrixWorld()
     buses?.draw(t)
     snowfall.keepOut(buses?.ride.bus)
@@ -154,7 +155,7 @@ async function start() {
   window.tartu.arrival = loadPeople({ renderer, scene, camera, field, city, square })
     .then((loaded) => { window.tartu.people = people = loaded })
     .catch((error) => console.warn('The town has no people:', error))
-    .then(() => loadBuses({ renderer, scene, camera, field, walker, city, goTo, people: () => people?.pool.people ?? [] }))
+    .then(() => loadBuses({ renderer, scene, camera, field, walker, city, goTo, people: () => people?.walking ?? [] }))
     .then((loaded) => { window.tartu.buses = buses = loaded })
     .catch((error) => console.warn('The town has no buses:', error))
 }

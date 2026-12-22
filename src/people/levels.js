@@ -2,6 +2,8 @@ export const NEAREST = 20
 export const MIDDLE = 40
 /** A person is 7 pixels high at this distance. */
 export const FAR = 160
+/** From this distance on people become transparent, so nobody appears or disappears at once. */
+export const FADE = 128
 
 // A person counts as a little nearer while a better level is in use. Without
 // this, two people at the same distance would swap levels in every frame.

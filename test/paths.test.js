@@ -94,7 +94,8 @@ test('people come and go out of sight or far away, while the player walks', () =
   const pool = create()
   let changes = 0
   run(pool, { x: -60, z: 0 }, 120, (before, i) => {
-    if (i === 0) return
+    // The place fills in the first 8 frames.
+    if (i < 8) return
     const player = { x: -60 + (i / 30) * 1.9, z: 0 }
     const hidden = (p) => between(p, player) > 119 || !seenFrom(player)(p.x, p.z)
     const now = new Set(pool.people)
@@ -129,12 +130,17 @@ test('busy paths get more people than quiet ones', () => {
   assert.ok(busy > pool.people.length * 0.75, `${busy} of ${pool.people.length}`)
 })
 
-test('a jump of the player to another place fills that place at once', () => {
+test('a jump of the player to another place fills that place within some frames, and then nobody appears in sight', () => {
   const pool = create()
   const player = { x: -200, z: -200 }
   pool.update(1 / 30, player, () => true)
   Object.assign(player, { x: 200, z: 200 })
-  pool.update(1 / 30, player, () => true)
-  assert.ok(pool.people.length > 40)
+  const counts = Array.from({ length: 9 }, () => {
+    pool.update(1 / 30, player, () => true)
+    return pool.people.length
+  })
+  assert.ok(counts[0] < counts[7] / 4, `${counts}`)
+  assert.ok(counts[7] > 40)
+  assert.equal(counts[8], counts[7])
   assert.ok(pool.people.every((p) => between(p, player) <= FADE_RANGE))
 })

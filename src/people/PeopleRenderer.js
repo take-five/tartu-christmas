@@ -8,6 +8,7 @@ const CONTACT_RANGE = 90
 
 /**
  * Draws people: { character, x, y, z, heading, scale, width, look, act, motion }.
+ * `inside` people have no shadow on the ground, and `light` is the light of their bus: 'bright' or 'calm'.
  * Behaviour modules own those objects. This class only reads them and sets `level`.
  */
 export class PeopleRenderer {
@@ -56,7 +57,7 @@ export class PeopleRenderer {
       placed.scale.set(p.scale * p.width, p.scale, p.scale)
       placed.updateMatrix()
       this.batches.get(p.character)[p.level].add(p, placed.matrix)
-      if (p.reach < CONTACT_RANGE) this.contacts.setMatrixAt(contacts++, flat.makeScale(p.scale, 1, p.scale).setPosition(p.x, p.y + 0.022, p.z))
+      if (p.reach < CONTACT_RANGE && !p.inside) this.contacts.setMatrixAt(contacts++, flat.makeScale(p.scale, 1, p.scale).setPosition(p.x, p.y + 0.022, p.z))
     }
     this.contacts.count = contacts
     upload(this.contacts.instanceMatrix, contacts)
@@ -83,7 +84,7 @@ class Batch {
     const i = this.count++
     matrix.toArray(this.matrices.array, i * 16)
     this.poses.array.set(rows(person.motion, person.character.clips), i * 3)
-    const numbers = packLook(person.look, person.act === 'drink')
+    const numbers = packLook(person.look, person.act === 'drink', person.light)
     this.dressA.array.set(numbers.slice(0, 4), i * 4)
     this.dressB.array.set(numbers.slice(4), i * 4)
   }

@@ -54,7 +54,7 @@ export class Cast {
     const { idle, walk, ...rest } = character.acts
     const slow = character.age === 'older' ? walk?.filter((name) => name.endsWith('slow')) : null
     const acts = { idle: random.pick(idle), walk: random.pick(slow?.length ? slow : walk ?? idle) }
-    for (const act of ['talk', 'drink', 'serve', 'skate']) acts[act] = rest[act] ? random.pick(rest[act]) : acts.idle
+    for (const act of ['talk', 'drink', 'serve', 'skate', 'sit']) acts[act] = rest[act] ? random.pick(rest[act]) : acts.idle
     return {
       character,
       acts,

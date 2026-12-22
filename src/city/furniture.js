@@ -15,8 +15,9 @@ export function bench(ctx, frame, near = true) {
     for (const y of [0.66, 0.84]) ctx.wood.box(frame, -0.95, 0.95, y, y + 0.12, -0.27, -0.23, PLANK, { back: true })
     ctx.snow.box(frame, -0.93, 0.93, 0.48, 0.55, -0.22, 0.22, SNOW, { back: true })
   }
-  const [x, , z] = frame.at(0, 0, 0)
-  ctx.colliders.push({ x, z, r: 0.75 })
+  const [x, y, z] = frame.at(0, 0, 0)
+  // Some mapped benches are below a bridge, and people walk over them.
+  ctx.colliders.push({ x, z, r: 0.75, y1: y + 1 })
 }
 
 /** A mapped bench with the direction from aimBenches. */

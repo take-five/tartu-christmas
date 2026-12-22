@@ -8,12 +8,13 @@ import { Crowd } from '../src/people/crowd.js'
 import { PathPool } from '../src/people/paths.js'
 import { rng } from '../src/random.js'
 import { VIEWS } from '../src/views.js'
-import { loadCity } from './centre.js'
+import { centrePaths } from './town/paths.js'
+import { loadTown } from './town/town.js'
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../public/${file}`, import.meta.url)))
 const characters = read('people/manifest.json').characters.map(describe)
-const paths = read('paths.json')
-const city = loadCity()
+const city = loadTown()
+const paths = centrePaths(city.terrain)
 const colliders = cityColliders(city)
 const HALF_VIEW = 0.8
 

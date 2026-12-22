@@ -31,6 +31,8 @@ export class Bus {
   done = false
   detour = null
   canBackUp = () => false
+  /** People are in a door, so it stays open. */
+  busy = false
   /** Metres driven, for the wheels. */
   driven = 0
 
@@ -105,7 +107,7 @@ export class Bus {
 
   #atStop(dt, clock, held) {
     this.wait -= dt
-    const leaves = this.wait <= 0 && (clock >= this.leavesAt(this.next) || this.next === this.last) && !held
+    const leaves = this.wait <= 0 && (clock >= this.leavesAt(this.next) || this.next === this.last) && !held && !this.busy
     this.doors = Math.max(0, Math.min(1, this.doors + (leaves ? -dt : dt) / DOORS))
     if (!leaves || this.doors > 0) return
     if (this.next === this.last) {

@@ -5,13 +5,13 @@ import { index, read } from './town.js'
 
 const folder = new URL('../../public/town/', import.meta.url)
 const size = (name) => statSync(new URL(name, folder)).size
-const files = readdirSync(folder)
+const files = readdirSync(folder).filter((f) => f !== 'paths')
 const streets = read('streets')
 const { patterns } = read('buses')
 const MB = 1e6
 
 test('the files of the town fit one upload, and the start needs few of them', () => {
-  assert.ok(files.length < 200)
+  assert.ok(files.length + readdirSync(new URL('paths/', folder)).length < 200)
   assert.ok(files.every((f) => f.endsWith('.json') && size(f) < 2 ** 25))
   assert.ok(files.reduce((sum, f) => sum + size(f), 0) < 40 * MB)
   for (const [cx, cz] of index.chunks) assert.ok(files.includes(`${cx}_${cz}.json`))

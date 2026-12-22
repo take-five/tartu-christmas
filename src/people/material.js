@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
+import { FADE, FAR } from './levels.js'
 
 /** Positions are stored as shares of this length, in metres. */
 export const REACH = 2.2
@@ -116,11 +117,21 @@ const BUMP = /* glsl */ `
 `
 
 const SURFACE = /* glsl */ `
+  // The share of the samples of a pixel, because the material uses alpha to coverage.
+  diffuseColor.a *= 1.0 - smoothstep( ${FADE}.0, ${FAR - 4}.0, distance( vWPos, cameraPosition ) );
   occlusion = mix( 0.55, 1.0, smoothstep( 0.0, 0.9, vHeight ) );
   if ( vPart > 4.5 && vPart < 9.5 ) {
     float up = inverseTransformDirection( normal, viewMatrix ).y;
     float dusted = smoothstep( 0.62, 0.95, up ) * smoothstep( 1.0, 1.3, vHeight ) * smoothstep( 0.4, 0.8, vnoise( vRest.xz * 420.0 ) * 0.6 + vnoise( vRest.xz * 60.0 ) * 0.4 );
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.84, 0.92 ), dusted * 0.5 );
+  }
+`
+
+// The lamps in a bus are not in the light field.
+const EMISSIVE = /* glsl */ `
+  if ( styled( 64.0 ) || styled( 128.0 ) ) {
+    float above = 0.6 + 0.4 * inverseTransformDirection( normal, viewMatrix ).y;
+    totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.95, 0.86 ) * above * ( styled( 64.0 ) ? 0.5 : 0.16 );
   }
 `
 
@@ -135,6 +146,7 @@ export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6 }, 
     vertex: 'vRest = position * REACH; vHeight = transformed.y;'.replace('REACH', REACH.toFixed(3)),
     pars: FRAGMENT_PARS,
     surface: SURFACE,
+    emissive: EMISSIVE,
     uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye } },
   })
   material.userData.shared = { clothes: sheet?.colour, clothesNormals: sheet?.normal }

@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { cityColliders, cityPaths, onSquare } from '../src/city/paths.js'
+import { cityColliders, onSquare } from '../src/city/paths.js'
 import { inside } from '../src/geo/polygon.js'
 import { connect } from '../src/people/network.js'
 import { clearInCity } from '../src/people/obstacles.js'
 import { PathPool } from '../src/people/paths.js'
 import { rng } from '../src/random.js'
 import { VIEWS } from '../src/views.js'
-import { loadCity } from './centre.js'
+import { centrePaths } from './town/paths.js'
+import { loadTown } from './town/town.js'
 
-const city = loadCity()
+const city = loadTown()
 const colliders = cityColliders(city)
-const paths = JSON.parse(readFileSync(new URL('../public/paths.json', import.meta.url)))
+const paths = centrePaths(city.terrain)
 const clips = { walk: { row: 0, frames: 30, duration: 1, speed: 1.2 }, idle: { row: 31, frames: 60, duration: 2, speed: 0 } }
 const cast = { choose: () => ({ character: { clips }, acts: { walk: 'walk', idle: 'idle', talk: 'idle' }, scale: 1 }) }
 
@@ -26,12 +26,6 @@ function around(name, seconds, check = () => {}) {
   }
   return pool.people
 }
-
-test('the stored paths belong to the present map and landmarks', () => {
-  const built = cityPaths(city, colliders)
-  assert.equal(paths.length, built.length)
-  assert.ok(paths.every((p, i) => p.left === built[i].left && p.right === built[i].right), 'run node tools/build-paths.mjs')
-})
 
 test('people stay out of buildings, trees, fences, landmarks and the river, and on the floor', () => {
   // The centre of a body must not come nearer than this to an obstacle.

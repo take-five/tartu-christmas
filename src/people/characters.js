@@ -4,7 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { bakeClips, boneTexture } from './clips.js'
 import { REACH, personMaterial } from './material.js'
 
-const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate']
+const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'sit']
 const actOf = (name) => name.split('_')[0]
 
 /**

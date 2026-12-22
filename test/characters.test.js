@@ -25,11 +25,11 @@ function file() {
   scene.add(bone)
   scene.updateMatrixWorld(true)
   scene.add(level('LOD1', [bone], 0.9), level('LOD0', [bone], 1.7), level('LOD2', [bone], 2.3))
-  return [scene, [new THREE.AnimationClip('walk_b', 1, [new THREE.VectorKeyframeTrack('hips.position', [0, 1], [0, 0, 0, 0, 0, 0])]), new THREE.AnimationClip('sit', 1, [])]]
+  return [scene, [new THREE.AnimationClip('walk_b', 1, [new THREE.VectorKeyframeTrack('hips.position', [0, 1], [0, 0, 0, 0, 0, 0])]), new THREE.AnimationClip('dance', 1, [])]]
 }
 
 const rigs = new Map()
-const entry = (id, speed) => ({ id, age: 'adult', clips: { walk_b: { speed, duration: 1 }, sit: { speed: 0, duration: 1 } } })
+const entry = (id, speed) => ({ id, age: 'adult', clips: { walk_b: { speed, duration: 1 }, dance: { speed: 0, duration: 1 } } })
 const character = await complete(describe(entry('a', 1.3)), ...file(), new LightField(), { rigs })
 
 test('a character can act before its file arrives', () => {
