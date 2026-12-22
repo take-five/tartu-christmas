@@ -3,7 +3,6 @@
 ## In progress
 - Real facades and signs of the malls, hotels, Vanemuine and Püssirohukelder
 - Signs with street names on houses
-- Playground on Toome hill
 
 ## Done
 - The whole city with less detail than the centre
@@ -19,10 +18,13 @@
   - Hotels: Tartu, Dorpat
   - Vanemuine theatre
   - Püssirohukelder restaurant
+  - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
   - Other well-known places in the centre, to be listed
 - More people models. With the current 16, repeated people are visible right away
 
 ## Known defects
+- The playground on Toome hill shows its state of 2024. The aerial photo shows a new one
+- A lantern next to that playground is not in the aerial photo of 2024
 - No people, fences or playgrounds outside the centre
 - The walls of Lõunakeskus, the Estonian National Museum and the railway station are guesses
 - Large open areas without streets are very dark
