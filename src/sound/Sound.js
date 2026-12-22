@@ -1,25 +1,17 @@
 import { Mixer } from './Mixer.js'
+import { createChoice } from '../ui/choice.js'
 import { decode, unpack } from './pack.js'
 
-const KEY = 'tartu-sound'
 const GESTURES = ['pointerdown', 'pointerup', 'keydown']
 
-/** A page inside another page may not have a storage. Then the choice lasts until the page is closed. */
-const storage = {
-  read() {
-    try { return localStorage.getItem(KEY) } catch { return null }
-  },
-  write(value) {
-    try { localStorage.setItem(KEY, value) } catch { /* The choice is not kept. */ }
-  },
-}
+const choice = createChoice('tartu-sound')
 
 /**
  * Starts the sounds after the first click or key, because a browser allows none before it, and not before `ready`.
  * Without sound nothing is downloaded. `fetchPack()` loads public/sound.bin. Create it while the page waits for the worker.
  */
 export class Sound {
-  isOn = storage.read() !== 'off'
+  isOn = choice.read() !== 'off'
   /** The first one in a browser stops the page for about 0.2 s, so it is made behind the loading text. */
   context = new AudioContext({ latencyHint: 'interactive' })
   mixer = null
@@ -60,7 +52,7 @@ export class Sound {
 
   toggle() {
     this.isOn = !this.isOn
-    storage.write(this.isOn ? 'on' : 'off')
+    choice.write(this.isOn ? 'on' : 'off')
     this.wake()
     return this.isOn
   }

@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test 'test/**/*.test.js'",
-    "measure": "node tools/measure.mjs"
+    "measure": "node tools/measure.mjs",
+    "heat": "node tools/heat/heat.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

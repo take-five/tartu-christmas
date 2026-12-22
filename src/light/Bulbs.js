@@ -42,20 +42,20 @@ export class Bulbs {
 }
 
 export const createBulbMaterial = () => new THREE.ShaderMaterial({
-  uniforms: { time: { value: 0 }, viewHeight: { value: 1000 } },
+  uniforms: { time: { value: 0 }, viewHeight: { value: 1000 }, pixelRatio: { value: 1 } },
   transparent: true,
   depthWrite: false,
   blending: THREE.AdditiveBlending,
   vertexShader: /* glsl */ `
     attribute vec3 color;
     attribute vec2 shape;
-    uniform float time, viewHeight;
+    uniform float time, viewHeight, pixelRatio;
     varying vec3 vColor;
     void main() {
       vec4 mv = modelViewMatrix * vec4( position, 1.0 );
       gl_Position = projectionMatrix * mv;
       float px = shape.x * 2.6 * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.1, - mv.z );
-      float shown = max( px, 2.2 );
+      float shown = max( px, 1.47 * pixelRatio );
       gl_PointSize = shown;
       float phase = fract( sin( dot( position.xz, vec2( 12.9, 78.2 ) ) ) * 4375.5 );
       float wink = 1.0 - shape.y * ( 0.5 + 0.5 * sin( time * ( 0.7 + phase ) + phase * 40.0 ) );

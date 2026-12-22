@@ -9,6 +9,15 @@ const ROUTE = { ...SCENE, maxMs: 33 }
 // The download includes the map around all 37 places, which one visitor hardly ever sees. The start alone needs about 17 MB.
 const PAGE = { loadSeconds: 6.5, downloadMB: 23, gpuMemoryTotalMB: 900 }
 
+// For `npm run heat`. `cpuMs` is for one picture, and `fps` keeps the page from drawing more often than it needs to.
+// `gpuMs` has no limit. The chip runs slower when it has less to do, and then a picture takes longer but needs less power.
+const HEAT = {
+  'in use': { fps: 61, cpuMs: 9, gpuWatts: 6 },
+  'battery saver': { fps: 41, gpuWatts: 2.5 },
+  quiet: { fps: 31, gpuWatts: 2.5 },
+  'no focus': { fps: 11, gpuWatts: 1 },
+}
+
 // The negated comparison also catches a value that is missing or NaN.
 const over = (values, limits, prefix = '') =>
   Object.entries(limits)
@@ -23,3 +32,6 @@ export const violations = (report) => [
   ...over(report.route, ROUTE, 'route: '),
   ...report.consoleErrors.map((text) => `console error: ${text}`),
 ]
+
+/** Lists every value of a heat report that is over its limit. */
+export const heatViolations = (report) => report.flatMap((row) => over(row, HEAT[row.state], `${row.place}, ${row.state}: `))

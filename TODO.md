@@ -29,6 +29,7 @@
 - The format of `data/fronts` can describe a wall in parts of different height or depth
 - Evidence sheets for a house (`tools/evidence/evidence.py`): straightened aerial photos of each outer wall with a grid of 1 m, a view from above, street photos and known facts
 - The house at Raatuse 47 with its round corner, terrace, car port and sign. A lamp and two containers stand beside it as in photos
+- Less heat: glow and tone mapping in one pass, a smaller picture format, fewer pixels, 30 pictures per second without input and 10 without focus. P or the button switches on a battery saver. `npm run heat` measures GPU power and CPU time and fails over the limits in `src/budget.js`
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats is described. The seven long walls of Rüütli and Küüni with parts of different height can be described now with `parts`
@@ -43,6 +44,8 @@
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Known defects
+- Heat was measured in Chrome without a window. The temperature and the use of power in Firefox on the laptop were not measured
+- With the battery saver the blue garlands glow less, because the smallest lights are smaller than the drawn pixels
 - Evidence sheets: walls in narrow yards and behind trees have no useful picture, and the ground floor is often in shadow. Signs, ornaments and window frames cannot be read from the aerial photos
 - Swedbank: the yard side and the end of the front to Soola street are guesses. The stairs in the hall are flat shapes on the glass, and the doors do not open
 - Turu street has no street sign in the centre, because its only sign was on the plain house at the place of Swedbank

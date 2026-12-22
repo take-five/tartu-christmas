@@ -10,7 +10,7 @@ export function createSnowfall(field, count = 9000) {
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(seeds, 3))
   geometry.setAttribute('extra', new THREE.BufferAttribute(extra, 2))
-  const uniforms = { ...field.uniforms, time: { value: 0 }, viewHeight: { value: 1000 }, box: { value: BOX }, shelter: { value: new THREE.Vector4() }, shelterTop: { value: 0 } }
+  const uniforms = { ...field.uniforms, time: { value: 0 }, viewHeight: { value: 1000 }, pixelRatio: { value: 1 }, box: { value: BOX }, shelter: { value: new THREE.Vector4() }, shelterTop: { value: 0 } }
   const material = new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -18,7 +18,7 @@ export function createSnowfall(field, count = 9000) {
     vertexShader: /* glsl */ `
       precision highp sampler3D;
       attribute vec2 extra;
-      uniform float time, viewHeight;
+      uniform float time, viewHeight, pixelRatio;
       uniform vec3 box;
       // The bus of the player: its place, and its direction or 0. No flake falls inside it.
       uniform vec4 shelter;
@@ -36,11 +36,11 @@ export function createSnowfall(field, count = 9000) {
         gl_Position = projectionMatrix * mv;
         float size = mix( 0.016, 0.036, extra.y * extra.y );
         float px = size * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.2, - mv.z );
-        gl_PointSize = clamp( px, 1.9, 26.0 );
+        gl_PointSize = clamp( px, 1.27 * pixelRatio, 17.3 * pixelRatio );
         vec3 light = fieldAt( p ).color;
         float near = smoothstep( 0.35, 1.6, - mv.z );
         float far = 1.0 - smoothstep( 15.0, 22.0, - mv.z );
-        vColor = vec4( vec3( 0.26, 0.3, 0.4 ) + light * 0.4, near * far * clamp( px / 1.5, 0.45, 0.9 ) * step( lfGround( p.xz ), p.y ) );
+        vColor = vec4( vec3( 0.26, 0.3, 0.4 ) + light * 0.4, near * far * clamp( px / pixelRatio, 0.45, 0.9 ) * step( lfGround( p.xz ), p.y ) );
         vec2 off = p.xz - shelter.xy, along = vec2( dot( off, shelter.zw ), dot( off, vec2( - shelter.w, shelter.z ) ) );
         if ( dot( shelter.zw, shelter.zw ) > 0.5 && abs( along.x + 0.3 ) < 6.3 && abs( along.y ) < 1.45 && p.y < shelterTop ) vColor.a = 0.0;
       }`,
@@ -76,13 +76,13 @@ export function createSteam(field, sources) {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
   geometry.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1))
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...field.uniforms, time: { value: 0 }, viewHeight: { value: 1000 } },
+    uniforms: { ...field.uniforms, time: { value: 0 }, viewHeight: { value: 1000 }, pixelRatio: { value: 1 } },
     transparent: true,
     depthWrite: false,
     vertexShader: /* glsl */ `
       precision highp sampler3D;
       attribute float seed;
-      uniform float time, viewHeight;
+      uniform float time, viewHeight, pixelRatio;
       ${FIELD_PARS}
       varying vec4 vColor;
       void main() {
@@ -90,7 +90,7 @@ export function createSteam(field, sources) {
         vec3 p = position + vec3( 0.13 * sin( life * 5.0 + seed * 20.0 ) + life * 0.15, life * 1.1, 0.1 * cos( life * 4.0 + seed * 30.0 ) );
         vec4 mv = viewMatrix * vec4( p, 1.0 );
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = min( 220.0, ( 0.14 + life * 0.42 ) * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.3, - mv.z ) );
+        gl_PointSize = min( 147.0 * pixelRatio, ( 0.14 + life * 0.42 ) * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.3, - mv.z ) );
         vColor = vec4( fieldAt( p ).color * 0.16 + 0.03, 0.16 * smoothstep( 0.0, 0.15, life ) * ( 1.0 - life ) );
       }`,
     fragmentShader: /* glsl */ `

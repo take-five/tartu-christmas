@@ -9,8 +9,10 @@ import { PlayerShadow } from './light/shadow.js'
 import { createMaterials } from './materials.js'
 import { loadPeople } from './people/people.js'
 import { Walker } from './player/Walker.js'
-import { createPace } from './render/framePace.js'
+import { watchInput } from './player/lastInput.js'
+import { createDisplayRate, createPace, pictureRate } from './render/framePace.js'
 import { Picture, createRenderer } from './render/Picture.js'
+import { stepsOf } from './render/steps.js'
 import { Sound } from './sound/Sound.js'
 import { busesHeard } from './sound/Vehicles.js'
 import { createSquare } from './square/square.js'
@@ -20,6 +22,7 @@ import { GroundPatches } from './town/GroundPatches.js'
 import { joinTown } from './town/wholeCity.js'
 import { loadTraffic } from './traffic/loadTraffic.js'
 import { createGoToMenu } from './ui/goToMenu.js'
+import { createSaverButton } from './ui/saverButton.js'
 import { createSoundButton } from './ui/soundButton.js'
 import { loadVehicles } from './vehicles/vehicles.js'
 import { VIEWS } from './views.js'
@@ -112,6 +115,8 @@ async function start() {
   })
 
   createSoundButton(sound)
+  let saver = false
+  createSaverButton((isOn) => { picture.saver = saver = isOn })
   const heard = {
     walker,
     // Passengers sit behind glass and do not talk.
@@ -124,12 +129,16 @@ async function start() {
   let people = null
   let roads = null
   const crowd = () => people?.walking ?? []
-  const frame = (dt) => {
-    renderer.info.reset()
+  const move = (dt) => {
     t += dt
     buses?.update(dt, t)
     walker.update(dt)
     vehicles?.update(dt)
+    people?.update(t, dt, walker, buses, vehicles?.traffic.cars)
+  }
+  const frame = (dt) => {
+    renderer.info.reset()
+    for (const step of stepsOf(dt)) move(step)
     document.body.classList.toggle('at-edge', walker.atEdge)
     const { position } = camera
     const [ahead, files] = buses?.ahead() ?? []
@@ -140,7 +149,6 @@ async function start() {
     field.follow(position.x, position.z)
     ambient.follow(position, dt)
     sky.position.copy(position)
-    people?.update(t, dt, walker, buses, vehicles?.traffic.cars)
     camera.updateMatrixWorld()
     buses?.draw(t)
     vehicles?.draw(t)
@@ -149,17 +157,21 @@ async function start() {
     picture.draw(t, dt)
   }
   // Used by tools/measure.mjs.
-  window.tartu = { show, frame, walker, renderer, scene, field, shadow, tiles, ambient, city, sound }
+  window.tartu = { show, frame, walker, renderer, scene, field, shadow, tiles, ambient, city, sound, picture }
   await show(0)
   await step('Ready')
   frame(0.016)
   document.body.classList.add('ready')
   startSound()
-  const isDue = createPace(60)
+  const isDue = createPace()
+  const displayRate = createDisplayRate()
+  const lastInput = watchInput(() => walker.held.size > 0 || Boolean(walker.push))
   renderer.setAnimationLoop((now) => {
-    if (!isDue(now)) return
+    const travels = walker.free || walker.seat !== null
+    const rate = pictureRate({ now, lastInput: lastInput(), hasFocus: document.hasFocus(), travels, saver, hertz: displayRate(now) })
+    if (!isDue(now, rate)) return
     clock.update(now)
-    frame(Math.min(0.05, clock.getDelta()))
+    frame(clock.getDelta())
   })
   // People come last, so that the player can walk while they load. The city also works without them.
   window.tartu.arrival = loadPeople({ renderer, scene, camera, field, city, square })
