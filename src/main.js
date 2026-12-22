@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { loadBuses } from './bus/buses.js'
 import { City } from './city/City.js'
 import { createSpruceMaterial } from './city/spruce/material.js'
 import { Trees, createTreeMaterial } from './city/trees.js'
@@ -79,19 +80,25 @@ async function start() {
   const snowfall = createSnowfall(field)
   scene.add(snowfall)
 
+  let buses = null
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),
-    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z)],
+    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(buses?.collidersAround(x, z) ?? [])],
   })
   const picture = new Picture(renderer, scene, camera, [materials.bulbs, snowfall.material, square.steam])
-  const show = createGoToMenu(VIEWS, async (view) => {
+  const goTo = async (view) => {
     const [x, , z] = view.from
     walker.show(view)
     ambient.jump()
     await tiles.load(x, z)
     // A place outside the centre gets its exact ground only now, and the player must stand on it.
     if (walker.x === x && walker.z === z) walker.show(view)
+  }
+  // Going to a place ends a ride.
+  const show = createGoToMenu(VIEWS, (view) => {
+    buses?.ride.end()
+    return goTo(view)
   })
 
   const clock = new THREE.Timer()
@@ -100,10 +107,12 @@ async function start() {
   const frame = (dt) => {
     renderer.info.reset()
     t += dt
+    buses?.update(dt, t)
     walker.update(dt)
     document.body.classList.toggle('at-edge', walker.atEdge)
     const { position } = camera
-    tiles.update(position.x, position.z)
+    const [ahead, files] = buses?.ahead() ?? []
+    tiles.update(...(ahead ?? [position.x, position.z]), files ?? undefined)
     trees.update(position, camera)
     square.follow(position)
     shadow.follow(position)
@@ -111,6 +120,9 @@ async function start() {
     ambient.follow(position, dt)
     sky.position.copy(position)
     people?.update(t, dt, walker)
+    camera.updateMatrixWorld()
+    buses?.draw(t)
+    snowfall.keepOut(buses?.ride.bus)
     picture.draw(t, dt)
   }
   // Used by tools/measure.mjs.
@@ -127,6 +139,9 @@ async function start() {
   window.tartu.arrival = loadPeople({ renderer, scene, camera, field, city, square })
     .then((loaded) => { window.tartu.people = people = loaded })
     .catch((error) => console.warn('The town has no people:', error))
+    .then(() => loadBuses({ renderer, scene, camera, field, walker, city, goTo, people: () => people?.pool.people ?? [] }))
+    .then((loaded) => { window.tartu.buses = buses = loaded })
+    .catch((error) => console.warn('The town has no buses:', error))
 }
 
 start().catch((error) => {

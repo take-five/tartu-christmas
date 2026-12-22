@@ -12,7 +12,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #10172a; color: #f3ece0; font: 17px/1.4 'Alegreya Sans', system-ui, sans-serif; }
   canvas { position: fixed; inset: 0; display: block; opacity: 0; transition: opacity 1.4s; touch-action: none; cursor: grab; }
   .ready canvas { opacity: 1; }
-  header { position: fixed; left: 24px; top: 18px; pointer-events: none; text-shadow: 0 1px 12px #0009; }
+  header { position: fixed; left: 24px; right: 350px; top: 18px; pointer-events: none; text-shadow: 0 1px 12px #0009; }
   h1 { margin: 0; font: 500 30px/1.1 Alegreya, Georgia, serif; }
   header p { margin: 4px 0 0; }
   #edge { margin-top: 12px; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; font-size: 20px; }
@@ -31,24 +31,49 @@
   button:hover, #places button:hover { background: #26345a; }
   #places button[aria-current] { background: #f3ece0; color: #18203a; }
   button:focus-visible { outline: 2px solid #ffc27a; outline-offset: 2px; }
+  #ride { pointer-events: auto; background: #a5232bd9; }
+  #ride:hover { background: #c4303ad9; }
+  .ready #lines { width: fit-content; max-height: calc(100vh - 190px); margin-bottom: 8px; padding: 10px 14px; overflow-y: auto; border-radius: 8px; background: #10172ae6; }
+  #lines div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  #lines b { min-width: 34px; font-size: 19px; }
+  #lines button { min-height: 32px; background: none; }
+  #lines button:hover { background: #26345a; }
+  #bus { position: fixed; right: 24px; top: 18px; width: 300px; padding: 10px 14px 12px; border-radius: 6px; background: #10172ab8; }
+  #bus strong { display: block; font: 500 20px/1.25 Alegreya, Georgia, serif; }
+  #bus ol { margin: 4px 0 0; padding: 0; list-style: none; }
+  #bus li { display: flex; gap: 8px; }
+  #bus li b { min-width: 24px; }
+  #bus li span { flex: 1; }
+  #bus i { font-style: normal; }
+  #bus p { margin: 6px 0 0; color: #ffc27a; }
+  #bus p:empty { display: none; }
+  #bus div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #bus div:not(:has(button:not([hidden]))) { display: none; }
+  #bus button { background: #a5232b; }
+  #bus button + button { background: #26345a; }
+  #bus button:disabled { background: #26345a80; cursor: default; }
+  #lines[hidden], #bus[hidden], #bus [hidden], #menu [hidden] { display: none !important; }
   small { font-size: 13px; text-shadow: 0 1px 6px #000; }
   small a { color: inherit; pointer-events: auto; }
-  @media (max-width: 600px) { header { left: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } #places button { min-height: 44px; } }
+  @media (max-width: 600px) { header { left: 16px; right: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } #places button { min-height: 44px; } #lines button { min-height: 44px; } .ready #places, .ready #lines { max-height: calc(100vh - 230px); } #bus { left: 12px; right: 12px; top: 140px; width: auto; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Tartu at Christmas</h1>
-  <p id="hint">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to</p>
+  <p id="hint">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus, B to choose one</p>
   <p id="edge" role="status">The map of Tartu ends here.</p>
 </header>
+<section id="bus" aria-label="Bus" aria-live="polite" hidden></section>
 <div id="status" role="status">Loading</div>
 <footer>
   <nav id="menu" aria-label="Places">
     <div id="places" hidden></div>
+    <div id="lines" role="group" aria-label="Bus lines" hidden></div>
     <button type="button" id="go-to" aria-expanded="false" aria-controls="places">Go to (G)</button>
+    <button type="button" id="ride" aria-expanded="false" aria-controls="lines" hidden>Ride a bus (B)</button>
   </nav>
-  <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Buildings (LOD2, 14.11.2026), trees (27.08.2025) and ground heights (DTM and DSM 1 m, downloaded 22.12.2026): Maa- ja Ruumiamet, Estonian Land and Spatial Development Board, <a href="https://geoportaal.maaruum.ee/avaandmete-litsents">open data licence</a>. Wall and roof materials of houses: Estonian Building Registry, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, changed. Textures: Poly Haven, CC0. People: <a href="./people/CREDITS.md">Microsoft Rocketbox and others</a>, MIT and CC BY 4.0.</small>
+  <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Buildings (LOD2, 14.11.2026), trees (27.08.2025) and ground heights (DTM and DSM 1 m, downloaded 22.12.2026): Maa- ja Ruumiamet, Estonian Land and Spatial Development Board, <a href="https://geoportaal.maaruum.ee/avaandmete-litsents">open data licence</a>. Wall and roof materials of houses: Estonian Building Registry, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, changed. Bus routes and times: Tartu city GTFS feed, timetable of 23.12.2026. Textures: Poly Haven, CC0. People: <a href="./people/CREDITS.md">Microsoft Rocketbox and others</a>, MIT and CC BY 4.0.</small>
 </footer>
 <script type="module" src="./src/main.js"></script>
 </body>

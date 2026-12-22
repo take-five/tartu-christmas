@@ -10,7 +10,7 @@ export function createSnowfall(field, count = 9000) {
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(seeds, 3))
   geometry.setAttribute('extra', new THREE.BufferAttribute(extra, 2))
-  const uniforms = { ...field.uniforms, time: { value: 0 }, viewHeight: { value: 1000 }, box: { value: BOX } }
+  const uniforms = { ...field.uniforms, time: { value: 0 }, viewHeight: { value: 1000 }, box: { value: BOX }, shelter: { value: new THREE.Vector4() }, shelterTop: { value: 0 } }
   const material = new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -20,6 +20,9 @@ export function createSnowfall(field, count = 9000) {
       attribute vec2 extra;
       uniform float time, viewHeight;
       uniform vec3 box;
+      // The bus of the player: its place, and its direction or 0. No flake falls inside it.
+      uniform vec4 shelter;
+      uniform float shelterTop;
       ${FIELD_PARS}
       varying vec4 vColor;
       void main() {
@@ -38,6 +41,8 @@ export function createSnowfall(field, count = 9000) {
         float near = smoothstep( 0.35, 1.6, - mv.z );
         float far = 1.0 - smoothstep( 15.0, 22.0, - mv.z );
         vColor = vec4( vec3( 0.26, 0.3, 0.4 ) + light * 0.4, near * far * clamp( px / 1.5, 0.45, 0.9 ) * step( lfGround( p.xz ), p.y ) );
+        vec2 off = p.xz - shelter.xy, along = vec2( dot( off, shelter.zw ), dot( off, vec2( - shelter.w, shelter.z ) ) );
+        if ( dot( shelter.zw, shelter.zw ) > 0.5 && abs( along.x + 0.3 ) < 6.3 && abs( along.y ) < 1.45 && p.y < shelterTop ) vColor.a = 0.0;
       }`,
     fragmentShader: /* glsl */ `
       varying vec4 vColor;
@@ -49,6 +54,12 @@ export function createSnowfall(field, count = 9000) {
   const points = new THREE.Points(geometry, material)
   points.frustumCulled = false
   points.renderOrder = 5
+  /** Keeps the snow out of a vehicle { place, pose }, or falls everywhere again. */
+  points.keepOut = (vehicle) => {
+    if (vehicle) uniforms.shelter.value.set(vehicle.place.x, vehicle.place.z, vehicle.place.dx, vehicle.place.dz)
+    else uniforms.shelter.value.set(0, 0, 0, 0)
+    uniforms.shelterTop.value = vehicle ? vehicle.pose.y + 3.2 : 0
+  }
   return points
 }
 

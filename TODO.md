@@ -1,9 +1,7 @@
 # TODO
 
-## In progress
-- City buses on the official routes and timetables, with rides between real stops
-
 ## Done
+- City buses on the official routes and timetable of 23.12.2026, with rides between real stops. B opens the list of lines
 - The real slope of Raekoja plats, about 3.5 m from the town hall to the river, so the foot of the tree is visible from Kaarsild
 - A "Go to" menu with the places in groups, opened with G
 - All entrances to the underground car parks of Kvartal and Kaubamaja: ramps with walls, a lit opening and a closed door. Kaubamaja has one at Riia street, and a way in and a way out at Uueturu
@@ -13,7 +11,7 @@
 - The whole city with less detail than the centre
 
 ## Next
-- City traffic: cars, lorries, buses and other vehicles
+- City traffic: cars, lorries and other vehicles
 - Traffic lights at the real crossings, which buses and cars obey
 - Driving a car
 - People outside the centre: more near shops, bus stops and blocks of flats, few in quiet streets
@@ -32,6 +30,12 @@
   - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Lydia, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 
 ## Known defects
+- No passengers in the buses and nobody waits at the stops
+- A bus that is early waits at its stop for the time of the timetable, up to 4 minutes at Kesklinn I
+- The buses have no small stickers and no fleet numbers, and all have the same invented number plate
+- Night lines 21, 22 and 31R are missing, because parts of them are outside the map
+- Bus lines 6 and 13 pass one house each with a corner of the bus inside the wall, because the matched road is too close
+- The seat colours, the driver's place and the back wall inside the bus are guesses
 - The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
 - The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h
 - The opening of the Kaubamaja way in at Uueturu is a guess, because no photo shows it

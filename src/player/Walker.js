@@ -1,3 +1,5 @@
+import * as THREE from 'three'
+import { axesOf, within } from '../bus/pose.js'
 import { closestOnSegment, distanceToSegment, inside, pushOut } from '../geo/polygon.js'
 
 const EYE = 1.68
@@ -16,6 +18,9 @@ const PROBE = 0.5
 const EDGE = 14
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
 
+const tilt = new THREE.Quaternion()
+const side = new THREE.Vector3()
+
 /** First-person walking with mouse, touch and keyboard. */
 export class Walker {
   x = 0
@@ -30,6 +35,9 @@ export class Walker {
   held = new Set()
   speed = { x: 0, z: 0 }
   stride = 0
+  /** On board: the place of the eyes in a vehicle, and the vehicle { place, pose }. */
+  seat = null
+  carrier = null
 
   /** `world` is { city, isOpen(x, z), collidersAround(x, z) }. */
   constructor(camera, element, world) {
@@ -60,7 +68,7 @@ export class Walker {
     }
     element.addEventListener('pointerdown', (e) => {
       last = [e.clientX, e.clientY]
-      this.touchWalk = e.pointerType === 'touch' && e.clientX < innerWidth * 0.35 ? [e.clientX, e.clientY] : null
+      this.touchWalk = e.pointerType === 'touch' && !this.seat && e.clientX < innerWidth * 0.35 ? [e.clientX, e.clientY] : null
       if (e.pointerType === 'mouse') Promise.resolve(element.requestPointerLock?.()).catch(() => {})
     })
     addEventListener('pointermove', (e) => {
@@ -79,6 +87,7 @@ export class Walker {
 
   /** Puts the camera at a view: { from: [x, y, z], to: [x, y, z] }. Well above the ground the camera floats. */
   show({ from, to }) {
+    this.seat = null
     ;[this.x, this.y, this.z] = from
     this.floor = this.world.city.terrain.walk(this.x, this.z, this.y - EYE)
     this.free = this.y > this.floor + EYE + CLEARANCE
@@ -89,8 +98,35 @@ export class Walker {
     this.goal = null
   }
 
+  /** Takes a seat { x, y, z } in a vehicle, and looks along `yaw`. */
+  sit(seat, yaw, carrier) {
+    Object.assign(this, { seat, yaw, carrier, pitch: -0.04, free: false, goal: null, heading: null, push: null, touchWalk: null, speed: { x: 0, z: 0 } })
+  }
+
+  /** Leaves the vehicle and stands at a place { x, z, yaw }. */
+  stand({ x, z, yaw }) {
+    Object.assign(this, { seat: null, carrier: null, x, z, yaw, pitch: 0 })
+    this.floor = this.world.city.terrain.walk(x, z, this.floor)
+    this.y = this.floor + EYE
+  }
+
+  /** The eyes stay at the seat and turn with the vehicle. A lean to the side is left out, because it makes people sick. */
+  ride() {
+    const { place, pose } = this.carrier
+    const heading = Math.atan2(-place.dx, -place.dz)
+    if (this.heading !== null) this.yaw += Math.atan2(Math.sin(heading - this.heading), Math.cos(heading - this.heading))
+    this.heading = heading
+    const axes = axesOf(place, pose)
+    ;[this.x, this.y, this.z] = within(axes, this.seat)
+    this.floor = pose.y
+    this.camera.position.set(this.x, this.y, this.z)
+    this.camera.rotation.set(this.pitch, this.yaw, 0)
+    this.camera.quaternion.premultiply(tilt.setFromAxisAngle(side.set(-place.dz, 0, place.dx), pose.pitch))
+  }
+
   update(dt) {
     this.atEdge = false
+    if (this.seat) return this.ride()
     let [sx, sz] = this.push ?? [0, 0]
     for (const code of this.held) if (KEYS[code]) [sx, sz] = [sx + KEYS[code][0], sz + KEYS[code][1]]
     const size = Math.hypot(sx, sz)
@@ -184,6 +220,10 @@ export class Walker {
     if (!isOpen(x, z) || terrain.water(x, z)) return false
     // The river bank under a bridge is not water on the map, but it is not a floor either.
     return terrain.walk(x, z, this.floor) > terrain.level + 0.02 || terrain.bed(x, z) >= terrain.level
+  }
+
+  isInArea(x, z) {
+    return inside(this.world.city.area, x, z)
   }
 
   canStand(x, z) {

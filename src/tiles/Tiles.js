@@ -52,20 +52,20 @@ export class Tiles {
     return Boolean(this.tiles.get(keyOf(...tileOf(x, z)))?.colliders)
   }
 
-  /** Call once per frame. */
-  update(x, z) {
-    this.follow(x, z)
+  /** Call once per frame. `files` is a place ahead on a ride, where the files of the city are needed next. */
+  update(x, z, files) {
+    this.follow(x, z, files)
     this.swapOne()
   }
 
-  follow(x, z) {
+  follow(x, z, files = [x, z]) {
     const centre = centreTile(x, z, this.centre)
     if (centre === this.centre) return
     this.centre = centre
     this.wanted = tilesAround(centre)
     const keys = new Set(this.wanted.map((w) => w.key))
     for (const key of this.tiles.keys()) if (!keys.has(key)) this.unload(key)
-    this.loader?.follow(x, z)
+    this.loader?.follow(...files)
     this.request()
     this.coverGaps()
   }
