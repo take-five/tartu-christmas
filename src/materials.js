@@ -16,6 +16,24 @@ const texture = (name, srgb, anisotropy) => loader.loadAsync(`./tex/${name}`).th
   return t
 })
 
+/** Colours with a height in the fourth channel. The ground reads as many textures as WebGL allows, so two pictures of one stone share one. */
+function withHeight(colour, height) {
+  const { width, height: rows } = colour.image
+  const context = new OffscreenCanvas(width, rows).getContext('2d', { willReadFrequently: true })
+  // The first row of a data texture is at the bottom.
+  context.setTransform(1, 0, 0, -1, 0, rows)
+  const [data, relief] = [colour, height].map(({ image }) => {
+    context.drawImage(image, 0, 0)
+    return context.getImageData(0, 0, width, rows).data
+  })
+  for (let i = 0; i < data.length; i += 4) data[i + 3] = relief[i]
+  const texture = new THREE.DataTexture(new Uint8Array(data.buffer), width, rows)
+  Object.assign(texture, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true })
+  Object.assign(texture, { colorSpace: THREE.SRGBColorSpace, anisotropy: colour.anisotropy, needsUpdate: true })
+  texture.onUpdate = () => { texture.image.data = null }
+  return texture
+}
+
 const NORMAL_FROM_MAP = /* glsl */ `
   // Tangent frame from screen derivatives, so world-space UVs need no tangent attribute.
   vec3 bump( vec3 n, vec3 t, vec2 uv, float k ) {
@@ -50,6 +68,7 @@ export async function createMaterials(field, anisotropy, streetNames) {
   const names = files.map((f) => f.split('.')[0])
   const [walls, ...loaded] = await Promise.all([loadWalls(anisotropy), ...files.map((f, i) => texture(f, names[i].endsWith('_c'), anisotropy))])
   const tex = Object.fromEntries(names.map((n, i) => [n, { value: loaded[i] }]))
+  tex.cobble = { value: withHeight(tex.cobble_c.value, tex.cobble_h.value) }
   const standard = (options) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, ...options })
   const use = (...list) => Object.fromEntries(list.map((n) => [n, tex[n]]))
   const samplers = (...list) => list.map((n) => `uniform sampler2D ${n};`).join('\n') + NORMAL_FROM_MAP

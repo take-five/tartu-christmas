@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { createGroundMaterial } from '../city/ground.js'
+import { marksTexture } from '../city/markings/marksTexture.js'
 import { toGeometry } from '../geo/MeshBuilder.js'
 import { TILE, centreTile, keyOf, tileOf, tilesAround } from './grid.js'
 
@@ -21,8 +22,8 @@ export class Tiles {
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
   }
 
-  open(map, heights, town) {
-    this.worker.postMessage({ map, heights, town })
+  open(map, heights, town, markings) {
+    this.worker.postMessage({ map, heights, town, markings })
   }
 
   /** Builds the tiles that waited for a part of the city. Tiles that were built without it start again. */
@@ -83,7 +84,7 @@ export class Tiles {
     this.worker.postMessage(this.waiting)
   }
 
-  receive({ job, parts, wear, lights, colliders, trees }) {
+  receive({ job, parts, wear, marks, lights, colliders, trees }) {
     const { key, near, tx, tz } = this.waiting
     if (job !== this.waiting.job) return
     this.waiting = null
@@ -100,7 +101,7 @@ export class Tiles {
       // An older swap would bring back the detail of before.
       this.swaps = this.swaps.filter((s) => s.tile !== tile)
       const names = new Set(['ground', ...Object.keys(parts), ...tile.meshes.keys()])
-      for (const name of names) this.swaps.push({ tile, name, part: parts[name], wear: name === 'ground' ? wear : null })
+      for (const name of names) this.swaps.push({ tile, name, part: parts[name], ...(name === 'ground' && { wear, marks }) })
       if (near) this.swaps.at(-1).last = true
     }
     this.request()
@@ -111,10 +112,10 @@ export class Tiles {
   swapOne() {
     const swap = this.swaps.shift()
     if (!swap) return
-    const { tile, name, part, wear, last } = swap
+    const { tile, name, part, wear, marks, last } = swap
     this.drop(tile, name)
     if (part) {
-      const mesh = this.mesh(name, part, tile, wear)
+      const mesh = this.mesh(name, part, tile, wear, marks)
       tile.meshes.set(name, mesh)
       this.scene.add(mesh)
     }
@@ -122,7 +123,7 @@ export class Tiles {
     if (last) this.shadow.redraw()
   }
 
-  mesh(name, { arrays, sphere }, { tx, tz, near }, wear) {
+  mesh(name, { arrays, sphere }, { tx, tz, near }, wear, marks) {
     const geometry = toGeometry(arrays)
     geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(...sphere.slice(0, 3)), sphere[3])
     // The graphics card has its own copy after the first frame.
@@ -131,7 +132,7 @@ export class Tiles {
         this.array = null
       })
     }
-    const material = name === 'ground' ? createGroundMaterial(this.field, this.materials, this.wearTexture(wear), tx, tz) : this.materials[name]
+    const material = name === 'ground' ? createGroundMaterial(this.field, this.materials, this.wearTexture(wear), marksTexture(marks), tx, tz) : this.materials[name]
     const mesh = name === 'bulbs' ? new THREE.Points(geometry, material) : new THREE.Mesh(geometry, material)
     mesh.castShadow = near && !QUIET.has(name)
     mesh.receiveShadow = name !== 'glow' && name !== 'bulbs'
@@ -161,7 +162,7 @@ export class Tiles {
     mesh.removeFromParent()
     mesh.geometry.dispose()
     if (name !== 'ground') return
-    mesh.material.userData.wear.dispose()
+    for (const texture of mesh.material.userData.maps) texture.dispose()
     mesh.material.dispose()
   }
 

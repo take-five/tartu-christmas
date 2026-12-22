@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
 import { DIR } from '../square/layout.js'
 import { TILE } from '../tiles/grid.js'
+import { PAINT } from './markings/shader.js'
 import { WEAR_BORDER, WEAR_SPAN } from './wear.js'
 
 /**
@@ -42,15 +43,15 @@ const PAVING = /* glsl */ `
   }
 `
 
-/** Ground of one tile. `wear` is the map from wear.js. */
-export function createGroundMaterial(field, { tex, samplers }, wear, tx, tz) {
+/** Ground of one tile. `wear` is the map from wear.js, and `marks` the one from markings/. */
+export function createGroundMaterial(field, { tex, samplers }, wear, marks, tx, tz) {
   const origin = new THREE.Vector2(tx * TILE - WEAR_BORDER, tz * TILE - WEAR_BORDER)
   const material = new THREE.MeshStandardMaterial({ roughness: 0.9 })
   // The owner of the material disposes of the map with it.
-  material.userData.wear = wear
+  material.userData.maps = [wear, marks]
   return lit(material, field, {
-    uniforms: { wear: { value: wear }, wearOrigin: { value: origin }, snow_c: tex.snow_c, snow_n: tex.snow_n, cobble_c: tex.cobble_c, cobble_n: tex.cobble_n, cobble_h: tex.cobble_h, asphalt: tex.asphalt, slab: tex.slab },
-    pars: `uniform sampler2D wear;\nuniform vec2 wearOrigin;\n${samplers('snow_c', 'snow_n', 'cobble_c', 'cobble_n', 'cobble_h', 'asphalt', 'slab')}\n${PAVING}`,
+    uniforms: { wear: { value: wear }, wearOrigin: { value: origin }, marks: { value: marks }, snow_c: tex.snow_c, snow_n: tex.snow_n, cobble: tex.cobble, cobble_n: tex.cobble_n, asphalt: tex.asphalt, slab: tex.slab },
+    pars: `uniform sampler2D wear;\nuniform vec2 wearOrigin;\n${samplers('snow_c', 'snow_n', 'cobble', 'cobble_n', 'asphalt', 'slab')}\n${PAVING}\n${PAINT}`,
     surface: /* glsl */ `
       vec2 p = vWPos.xz;
       vec4 map = texture2D( wear, ( p - wearOrigin ) / ${WEAR_SPAN.toFixed(1)} );
@@ -66,12 +67,21 @@ export function createGroundMaterial(field, { tex, samplers }, wear, tx, tz) {
       float patchy = ( broad - 0.5 ) * 0.7 + ( fine - 0.5 ) * 0.5;
       // Nobody walks on a lawn, so the snow there has no worn patches.
       float worn = clamp( map.r * 1.5 + patchy * mix( 1.0, min( 1.0, map.r * 2.5 ), soft ), 0.0, 1.0 );
-      float stone = texture2D( cobble_h, p * 0.36 ).r;
+      vec4 sett = texture2D( cobble, p * 0.36 );
+      float stone = sett.a;
       // Snow stays in the joints and goes first from the top of each stone.
       float cover = smoothstep( 0.0, 0.3, ( 1.0 - worn ) * 1.25 - stone * 0.62 + 0.05 );
       float grit = mix( vnoise( p * 9.0 ), 0.5, smoothstep( 15.0, 50.0, away ) );
       float crumbs = mix( fbm( p * 5.0 ), 0.5, smoothstep( 12.0, 40.0, away ) );
       Paving road = tarmac( p, broad, worn, away );
+      vec2 stepX = dFdx( p ), stepY = dFdy( p );
+      if ( tar > 0.02 ) {
+        // Tyres take the paint off the top of the stones, and some patches are thin.
+        float paint = paintAt( p - wearOrigin - ${WEAR_BORDER.toFixed(1)}, stepX, stepY );
+        paint *= 0.9 - 0.45 * smoothstep( 0.45, 0.75, crumbs * 0.6 + broad * 0.5 ) - 0.25 * smoothstep( 0.55, 0.8, road.height );
+        road.colour = mix( road.colour, vec3( 0.6, 0.61, 0.61 ), paint );
+        road.rough = mix( road.rough, 0.6, paint );
+      }
       Paving slabs = pavers( p, fine );
       cover = mix( cover, smoothstep( 0.0, 0.4, ( 1.0 - worn ) * 1.25 - 0.2 * grit - 0.34 * crumbs - 0.3 * road.height + 0.13 ), tar );
       cover = mix( cover, smoothstep( 0.0, 0.3, ( 1.0 - worn ) * 1.2 - 0.62 * slabs.height ), flags );
@@ -81,7 +91,7 @@ export function createGroundMaterial(field, { tex, samplers }, wear, tx, tz) {
       snowC *= mix( vec3( 1.0 ), vec3( 0.62, 0.58, 0.54 ), smoothstep( 0.25, 0.85, worn ) );
       // Wheels press salt and dirt into the snow on a street.
       snowC *= 1.0 - 0.45 * tar * smoothstep( 0.2, 0.6, worn );
-      vec3 bare = texture2D( cobble_c, p * 0.36 ).rgb * 0.62;
+      vec3 bare = sett.rgb * 0.62;
       bare = mix( bare, road.colour, tar );
       bare = mix( bare, slabs.colour, flags );
       bare = mix( bare, vec3( 0.13, 0.1, 0.075 ) * ( 0.6 + 0.8 * grit ), soft );

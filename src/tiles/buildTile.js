@@ -4,6 +4,7 @@ import { addDeck, addStairs } from '../city/crossings.js'
 import { addBench, addCourt, addStatue } from '../city/furniture.js'
 import { groundMesh } from '../city/groundMesh.js'
 import { addLamp } from '../city/lampPosts.js'
+import { addDeckMarks } from '../city/markings/deckMarks.js'
 import { MeshBuilder } from '../geo/MeshBuilder.js'
 import { boxOf } from '../geo/Lookup.js'
 import { crownBase, spruceCollider } from '../city/spruce/size.js'
@@ -82,6 +83,7 @@ export function buildTile(tx, tz, near, city) {
   for (const site of of('landmarks')) landmark(ctx, { ...site, house: site.outside ? city.town?.houseOf(site) : undefined }, near)
   for (const b of of('buildings')) placeBuilding(ctx, b, city, near)
   for (const deck of of('decks')) if (!deck.landmark) addDeck(ctx, deck, city.terrain, near)
+  for (const marks of city.markings?.onDecks(tx, tz) ?? []) addDeckMarks(ctx, marks, city.terrain)
   for (const stairs of of('stairs')) addStairs(ctx, stairs, near)
   for (const barrier of of('barriers')) addBarrier(ctx, barrier, city, near)
   for (const piece of of('quayPieces')) addQuay(ctx, piece, city.terrain, near)

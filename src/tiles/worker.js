@@ -1,4 +1,5 @@
 import { City } from '../city/City.js'
+import { Markings } from '../city/markings/Markings.js'
 import { wearMap } from '../city/wear.js'
 import { joinTown } from '../town/wholeCity.js'
 import { buildTile } from './buildTile.js'
@@ -10,6 +11,7 @@ self.onmessage = ({ data }) => {
   if (data.map) {
     city = new City(JSON.parse(data.map), data.heights)
     if (data.town) city = joinTown(city, data.town)
+    city.markings = new Markings(JSON.parse(data.markings))
     return
   }
   if (data.chunk) return void city.town.add(...data.chunk, JSON.parse(data.text))
@@ -17,6 +19,7 @@ self.onmessage = ({ data }) => {
   const { tx, tz, near, job } = data
   const tile = buildTile(tx, tz, near, city)
   const wear = wearMap(near ? WEAR_PX.near : WEAR_PX.far, city, tx, tz, near)
+  const marks = city.markings.map(tx, tz)
   const buffers = Object.values(tile.parts).flatMap(({ arrays }) => Object.values(arrays).map((a) => a.buffer))
-  self.postMessage({ job, wear, ...tile }, [wear.buffer, ...buffers])
+  self.postMessage({ job, wear, marks, ...tile }, [wear.buffer, ...(marks ? [marks.buffer] : []), ...buffers])
 }

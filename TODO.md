@@ -4,6 +4,7 @@
 - Swedbank at Turu 1 with its glass corner, lit names, round windows and curtains of light. Circle K at Turu 6 with its canopy, pumps, shop, price sign and asphalt
 - City traffic: cars, vans and lorries drive in the right lane, yield, and stop for red lights, buses and people. They are simulated within 480 m of the player
 - Traffic lights at the 75 crossings and footpaths where the map has signals. Cars and buses obey them
+- White road markings on the asphalt streets: centre and lane lines, stop lines, arrows and zebra crossings, in the sizes of the Estonian regulation. Snow and wear cover them in part
 - Parked cars along streets, in yards and in car parks, some with snow on them
 - People in the whole city: more near shops, bus stops and blocks of flats, few in quiet streets. They use the pavements, footpaths and crossings of the map
 - People who wait at the bus stops, and passengers who get on and off while the doors are open
@@ -29,7 +30,6 @@
   - The lights of this crossing and of the large crossing must fit together, because the map lists them as two places
   - Two other crossings with lights are near it, and the user confirmed both: over Vabaduse puiestee between Kaubamaja and Turuhoone at (352, 212), and over Riia street between Reval Café and the entrance of Kaubamaja at (276, 332)
 - Separate traffic lights for people at every crossing with lights, as in Tartu: a red standing figure and a green walking figure. 72 of the 75 places have lights for people now, but as plain round lamps that are hard to tell from the lights for cars. Check two of the other three: near (-828, -2340) and (150, -53). The third, Riia and Turu, is right without them
-- Lane markings on the asphalt roads: dashed and solid lines, stop lines, arrows before large crossings, and zebra crossings. Snow covers them in part. The evening photos of Turu street show the real ones
 - Driving a car. `Traffic.guests` and `VehicleRenderer.add` are ready for a car of the player
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
@@ -116,3 +116,8 @@
 - The manor ruin at Raadi has windows at even distances. The real ones differ, and old photos cover some of them
 - The white pavilion, the distillery ruin and the lawn paths in Raadi park are missing
 - The stairs on the Raadi tower cannot be climbed
+- Road markings outside Turu street are calculated from the map and the lanes of the traffic. The lengths of solid lines, the places of arrows, and stripes at crossings with lights and no marking tag are guesses
+- Turu street has four lanes in places, and the traffic and the road markings have at most three in one direction
+- At 29 lights cars stop on or next to the crossing or another street, and these places have no stop line
+- Some arrows allow a turn that the map does not have, because the cars of the page drive that way
+- The triangles of a give-way line are missing
