@@ -26,15 +26,15 @@ function deckAt(site, item) {
 
 /**
  * Takes the hand-made landmarks out of the map. The result has `landmarks`, the map without
- * the items they replace, and `footprints`, which are the outlines that they cover.
+ * the items they replace, and `footprints`, which are the outlines that they cover. `terrain` has no decks yet.
  */
-export function withLandmarks(map, ground) {
+export function withLandmarks(map, terrain) {
   const [buildings, decks, points] = ['buildings', 'decks', 'statues'].map((kind) => new Map(map[kind].map((item) => [item.id, item])))
   const landmarks = Object.values(MODULES).flatMap((module) => module.ids.map((id) => {
     const item = buildings.get(id) ?? decks.get(id) ?? points.get(id)
     const ring = SITES[id] ?? item?.ring ?? (item && [[item.x, item.z]])
     if (!ring) throw new Error(`landmark ${id} has no place on the map and none in sites.js`)
-    return { id, module, ring, height: item?.height, ground }
+    return { id, module, ring, height: item?.height, ground: terrain.ground, terrain }
   }))
   const gone = new Set(landmarks.flatMap(({ id, module }) => [id, ...(module.replaces ?? [])]))
   const footprints = landmarks.flatMap((site) => [

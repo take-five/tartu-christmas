@@ -10,12 +10,11 @@ export class Cuttings {
   /** Makes the ground beside the walls level. The ground model has slopes there, because it is too coarse for a wall. */
   level(grid, { x0, z0, step, nx, nz }) {
     for (const ramp of this.ramps) {
-      const beside = ramp.ring(...ramp.reach)
       const [a, b, c, d] = ramp.box
       for (let k = Math.max(0, Math.ceil((c - z0) / step)); k <= Math.min(nz - 1, (d - z0) / step); k++) {
         for (let i = Math.max(0, Math.ceil((a - x0) / step)); i <= Math.min(nx - 1, (b - x0) / step); i++) {
           const [x, z] = [x0 + i * step, z0 + k * step]
-          if (inside(beside, x, z)) grid[k * nx + i] = Math.round(ramp.project(x, z).land * 100)
+          if (ramp.beside.some((ring) => inside(ring, x, z))) grid[k * nx + i] = Math.round(ramp.project(x, z).land * 100)
         }
       }
     }

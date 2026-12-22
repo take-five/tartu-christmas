@@ -13,6 +13,7 @@ const RED = [0.72, 0.03, 0.03]
 const GOLD = [1, 0.86, 0.5]
 const INK = [0.02, 0.02, 0.025]
 const ORANGE = [0.72, 0.2, 0.03]
+const YELLOW = [0.8, 0.5, 0.03]
 
 const quad = (ctx, frame, s0, s1, y0, y1, d, colour) => ctx.glow.poly([frame.at(s0, y0, d), frame.at(s1, y0, d), frame.at(s1, y1, d), frame.at(s0, y1, d)], [frame.n[0], 0, frame.n[1]], colour)
 
@@ -30,6 +31,25 @@ function banSign(ctx, frame, { s, y, r, d, text, draw }) {
   disc(ctx.glow, frame, { s, y, r: r * 0.78, d: d + 0.005, colour: WHITE })
   if (text) lettering(ctx.glow, frame, text, { s, y: y - r * 0.3, height: r * 0.6, weight: 0.2, d: d + 0.01, depth: 0, colour: INK, sides: false })
   draw?.((s0, s1, y0, y1) => quad(ctx, frame, s + s0 * r, s + s1 * r, y + y0 * r, y + y1 * r, d + 0.01, INK))
+}
+
+/** Signs on a column at the way in: a car park, and the greatest height of a car. */
+export function entrySigns(ctx, frame, { y, d }) {
+  parkingSign(ctx, frame, { s: 0, y: y + 2.75, size: 0.6, d })
+  banSign(ctx, frame, { s: 0, y: y + 2.4, r: 0.3, d, text: '1.9' })
+}
+
+/** No entry sign on a column at the way out. */
+export function exitSigns(ctx, frame, { y, d }) {
+  disc(ctx.glow, frame, { s: 0, y: y + 2.5, r: 0.3, d, colour: RED })
+  quad(ctx, frame, -0.21, 0.21, y + 2.44, y + 2.56, d + 0.005, WHITE)
+}
+
+/** Yellow board on the wall that a driver sees at the top of the way out. It warns of people on foot. */
+export function warning(ctx, frame, { y, d }) {
+  quad(ctx, frame, -0.55, 0.55, y, y + 0.32, d, YELLOW)
+  walker((s0, s1, y0, y1) => quad(ctx, frame, s0 * 0.26 - 0.38, s1 * 0.26 - 0.38, y + 0.16 + y0 * 0.26, y + 0.16 + y1 * 0.26, d + 0.005, INK))
+  for (const [k, w] of [[0.2, 0.3], [0.09, 0.24]]) quad(ctx, frame, 0.15 - w, 0.15 + w, y + k, y + k + 0.04, d + 0.005, INK)
 }
 
 const walker = (fill) => [[-0.12, 0.12, 0.3, 0.52], [-0.14, 0.14, -0.1, 0.26], [-0.2, -0.05, -0.55, -0.08], [0.06, 0.2, -0.55, -0.08]].forEach((r) => fill(...r))

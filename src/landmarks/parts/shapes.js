@@ -63,11 +63,13 @@ export function poster(ctx, wall, { s0, s1, y0, y1, d = 0, depth = 0.15, picture
 }
 
 /** Floor that follows the ground, for a place below a roof where no snow falls. `d0` and `d1` are distances from the wall. */
-export function paving(builder, wall, { s0, s1, d0, d1, ground, lift = 0.04, step = 3, colour }) {
+export function paving(builder, wall, { s0, s1, d0, d1, ground, lift = 0.04, step = 3, colour, cut = (piece) => [piece] }) {
   const [along, out] = [Math.ceil((s1 - s0) / step), Math.ceil((d1 - d0) / step)]
   const at = (i, k) => {
     const [x, , z] = wall.at(s0 + ((s1 - s0) * i) / along, 0, d0 + ((d1 - d0) * k) / out)
-    return [x, ground(x, z) + lift, z]
+    return [x, z]
   }
-  for (let i = 0; i < along; i++) for (let k = 0; k < out; k++) builder.poly([at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)], [0, 1, 0], colour)
+  for (let i = 0; i < along; i++) for (let k = 0; k < out; k++) {
+    for (const piece of cut([at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)])) builder.poly(piece.map(([x, z]) => [x, ground(x, z) + lift, z]), [0, 1, 0], colour)
+  }
 }

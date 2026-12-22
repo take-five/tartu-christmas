@@ -1,5 +1,5 @@
 import { boxOf } from '../geo/Lookup.js'
-import { inside } from '../geo/polygon.js'
+import { distanceToSegment, inside } from '../geo/polygon.js'
 
 export const WALL = 0.3
 /**
@@ -14,10 +14,13 @@ const mix = (p, q, t) => p.map((v, i) => lerp(v, q[i], t))
 /** Replaces each corner by two points, so that a bend of the map becomes a curve that a car can drive. */
 const cutCorners = (points) => [points[0], ...points.slice(1, -1).flatMap((p, i) => [mix(p, points[i], 0.25), mix(p, points[i + 2], 0.25)]), points.at(-1)]
 
+/** Leaves out the points on a straight side, because each side of a hole cuts the ground into more pieces. */
+const corners = (ring) => ring.filter((p, i) => distanceToSegment(...p, ring.at(i - 1), ring[(i + 1) % ring.length]) > 0.005)
+
 /** One ramp. `s` is the distance from the street along the middle, and `d` is positive on the right of a driver who goes down. */
 export class Ramp {
-  constructor({ points, half, tunnel, clear, reach }) {
-    Object.assign(this, { half, clear, reach })
+  constructor({ points, half, tunnel, clear, reach, over = reach }) {
+    Object.assign(this, { half, clear })
     this.points = cutCorners(cutCorners(points))
     const dirs = this.points.slice(1).map((q, i) => {
       const p = this.points[i]
@@ -36,9 +39,11 @@ export class Ramp {
       return [-(a[1] + b[1]) * k, (a[0] + b[0]) * k]
     })
     this.floorRing = this.ring(half + BELOW_WALL, half + BELOW_WALL)
-    this.hole = this.ring(half + WALL / 2, half + WALL / 2, 0, this.mouth)
+    this.hole = corners(this.ring(half + WALL / 2, half + WALL / 2, 0, this.mouth))
     this.tunnel = this.ring(half + BELOW_WALL, half + BELOW_WALL, this.mouth, s)
-    this.box = boxOf(this.ring(...reach), 1)
+    /** Where the ground is made level. */
+    this.beside = [this.ring(...reach, 0, this.mouth), this.ring(...over, this.mouth, s)]
+    this.box = boxOf(this.beside.flat(), 1)
   }
 
   /** Place and heights at a distance from the street. */

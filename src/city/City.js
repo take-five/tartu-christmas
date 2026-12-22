@@ -32,10 +32,10 @@ export class City {
   constructor(source, heights, withEdge = withRiverEdge) {
     const data = withCarParks(source)
     // The decks of the landmarks start from the bare ground, and the terrain then needs those decks.
-    const { ground } = createTerrain(heights, data)
-    const map = withEdge(withLandmarks(data, ground))
+    const bare = createTerrain(heights, data)
+    const map = withEdge(withLandmarks(data, bare))
     Object.assign(this, map)
-    this.terrain = createTerrain(heights, { ...map, floors: rinkFloors(ground) })
+    this.terrain = createTerrain(heights, { ...map, floors: rinkFloors(bare.ground) })
     this.buildings = map.buildings.map(withHeight)
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])

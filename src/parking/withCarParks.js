@@ -16,6 +16,13 @@ export function withCarParks(map) {
   const roads = map.roads.flatMap((road) => {
     const { line } = road
     if (carParks.some(({ foot }) => road.tunnel && same(line[0], foot))) return []
+    const roofed = carParks.find(({ foot, via }) => via && [line[0], line.at(-1)].some((p) => same(p, foot)))
+    if (roofed) {
+      const { ramp, foot, via } = roofed
+      const street = same(line[0], foot) ? line.slice(1).reverse() : line.slice(0, -1)
+      const inside = [0, ramp.mouth - ramp.half - 0.8].map((s) => ramp.at(s)).map(({ x, z }) => [x, z])
+      return [{ ...road, line: [...street, ...via, ...inside], surface: 'asphalt', width: 2 * ramp.half, ramp: true }]
+    }
     const down = carParks.find(({ foot }) => same(line.at(-1), foot))
     if (down) {
       // The round end of the drawn road must not reach the ground above the tunnel.

@@ -6,7 +6,7 @@
 ## Done
 - The real slope of Raekoja plats, about 3.5 m from the town hall to the river, so the foot of the tree is visible from Kaarsild
 - A "Go to" menu with the places in groups, opened with G
-- Entrances to the underground car parks of Kvartal and Kaubamaja: ramps with walls, a lit opening and a closed door
+- All entrances to the underground car parks of Kvartal and Kaubamaja: ramps with walls, a lit opening and a closed door. Kaubamaja has one at Riia street, and a way in and a way out at Uueturu
 - Real fronts and lit names of Kaubamaja, Kvartal, Tasku, Hotel Tartu, Hotel Dorpat, Plasku, Vanemuine and Püssirohukelder
 - Mostly clean roads, with snow at the edges
 - Signs with street names on houses in the centre
@@ -33,7 +33,9 @@
 
 ## Known defects
 - The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
-- The opening of the Kaubamaja car park and its signs are guesses. Photos show only the orange wall, an orange board and the inside
+- The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h
+- The opening of the Kaubamaja way in at Uueturu is a guess, because no photo shows it
+- The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
 - Passages through houses, which the map marks as tunnels, end at a closed wall. An example is the one at Raekoja plats
 - The backs of Kvartal, Hotel Tartu, Tasku and the concert hall side of Vanemuine are guesses, because no photo shows them
 - Kvartal has its look of about 2020. New floors were added later

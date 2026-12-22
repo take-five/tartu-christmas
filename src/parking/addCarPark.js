@@ -1,7 +1,7 @@
 import { SNOW } from '../city/building.js'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { railing } from '../landmarks/parts/railing.js'
-import { board, portal, stripedBar } from './signs.js'
+import { board, entrySigns, exitSigns, portal, stripedBar, warning } from './signs.js'
 import { WALL } from './Ramp.js'
 
 const CONCRETE = rgb('#a8a498')
@@ -18,10 +18,15 @@ const TUBE = [2.6, 2.6, 2.4]
 
 /** Height of the wall above the ground beside it. */
 const KERB = 0.18
+const STEEL = rgb('#8d9298')
+const YELLOW = rgb('#cfa52f')
+/** Below the roof of Kaubamaja there is no snow. The orange wall on the street side is as high as a railing. */
+const UNDER_ROOF = { inside: YELLOW, light: '#ffe9b0', roofed: true, parapet: { side: 1, from: 0.6, height: 1, colour: ORANGE }, rails: {} }
 const LOOKS = {
   kvartal: { inside: CONCRETE, light: '#fff1d8', rails: { left: true, right: true }, style: { post: 0.03, posts: 1.6, top: 1, rails: [[0.1, 0.03], [1.02, 0.045]], bars: 0.3, colour: IRON } },
-  // The orange wall on the street side is as high as a railing.
-  kaubamaja: { inside: rgb('#cfa52f'), light: '#ffe9b0', parapet: { from: 2, height: 1, colour: ORANGE }, rails: { right: true }, style: { post: 0.035, posts: 2, top: 1, rails: [[0.4, 0.04], [0.72, 0.04], [1.04, 0.06]], colour: rgb('#8d9298') } },
+  kaubamaja: { inside: YELLOW, light: '#ffe9b0', parapet: { side: -1, from: 2, height: 1, colour: ORANGE }, rails: { right: true }, style: { post: 0.035, posts: 2, top: 1, rails: [[0.4, 0.04], [0.72, 0.04], [1.04, 0.06]], colour: STEEL } },
+  'kaubamaja-exit': { ...UNDER_ROOF, style: { post: 0.03, posts: 1.6, top: 1, rails: [[0.1, 0.03], [1.02, 0.045]], bars: 0.12, colour: rgb('#c9cdd0') } },
+  'kaubamaja-entry': { ...UNDER_ROOF, style: { post: 0.035, posts: 2, top: 1, rails: [[0.4, 0.04], [0.72, 0.04], [1.04, 0.06]], colour: STEEL } },
 }
 /** A railing starts where the ramp is this deep. */
 const DEEP = 0.45
@@ -29,7 +34,7 @@ const DEEP = 0.45
 const up = [0, 1, 0]
 
 /** Entrance of an underground car park: the ramp between its walls, and a lit room that ends at a closed door. */
-export function addCarPark(ctx, { id, ramp }, near) {
+export function addCarPark(ctx, { id, ramp, against, column }, near) {
   const { half, mouth, length, clear } = ramp
   const look = LOOKS[id]
   const point = (s, d, y) => {
@@ -67,7 +72,12 @@ export function addCarPark(ctx, { id, ramp }, near) {
   lamp(mouth * 0.55)
   colliders()
   if (id === 'kvartal') portal(ctx, facing(0.6), { half, base: floor(0.6), near })
-  else signs()
+  else if (id === 'kaubamaja-exit') wayOut()
+  else {
+    board(ctx, facing(mouth), { s: 0, y: land(mouth, 1) + 0.42, width: 3.4, height: 0.75, d: 0.02, near })
+    if (id === 'kaubamaja-entry') entrySigns(ctx, ...onColumn())
+    else streetBoard()
+  }
 
   function ground() {
     // The first strip goes a little over the street, so that no gap shows between them.
@@ -88,11 +98,12 @@ export function addCarPark(ctx, { id, ramp }, near) {
   function openWall(side) {
     const outer = half + WALL
     const top = (s) => land(s, side) + KERB
-    const parapet = side < 0 && look.parapet
+    const parapet = side === look.parapet?.side && look.parapet
     for (const [a, b] of pieces(0, mouth)) {
       wallFace(side, a, b, top, CONCRETE)
-      wallFace(side, a, b, top, CAP, { d: outer, low: (s) => land(s, side) - 0.6, out: 1 })
       cover(side, a, b, top, ctx.plaster, CAP)
+      if (side === against) continue
+      wallFace(side, a, b, top, CAP, { d: outer, low: (s) => land(s, side) - 0.6, out: 1 })
       if (!parapet) cover(side, a, b, (s) => top(s) + 0.05, ctx.snow, SNOW, 0.03)
     }
     cap(side, 0, land(0, side) - 0.3, top(0), CAP)
@@ -102,7 +113,8 @@ export function addCarPark(ctx, { id, ramp }, near) {
       const high = (s) => land(s, side) + parapet.height
       for (const [a, b] of pieces(parapet.from, mouth)) {
         for (const [d, out] of [[half, -1], [outer, 1]]) wallFace(side, a, b, high, parapet.colour, { d, out, low: top })
-        cover(side, a, b, (s) => high(s) + 0.05, ctx.snow, SNOW, -0.02)
+        if (look.roofed) cover(side, a, b, high, ctx.plaster, parapet.colour)
+        else cover(side, a, b, (s) => high(s) + 0.05, ctx.snow, SNOW, -0.02)
       }
       cap(side, parapet.from, top(parapet.from), high(parapet.from), parapet.colour)
     }
@@ -165,7 +177,7 @@ export function addCarPark(ctx, { id, ramp }, near) {
     const top = (d) => land(mouth, d) + KERB
     const high = Math.max(top(-1), top(1)) + (look.parapet ? 0.25 : 0)
     ctx.plaster.box(frame, -outer, outer, ceiling, high, -WALL, 0, CONCRETE, { back: true })
-    ctx.snow.box(frame, -outer + 0.03, outer - 0.03, high, high + 0.05, -WALL + 0.03, -0.03, SNOW, { back: true })
+    if (!look.roofed) ctx.snow.box(frame, -outer + 0.03, outer - 0.03, high, high + 0.05, -WALL + 0.03, -0.03, SNOW, { back: true })
     for (const side of [-1, 1]) if (top(side) < high) {
       const [a, b] = side < 0 ? [-outer, -half] : [half, outer]
       ctx.plaster.box(frame, a, b, top(side) - 0.8, high, -WALL, 0, CONCRETE, { back: true })
@@ -175,10 +187,28 @@ export function addCarPark(ctx, { id, ramp }, near) {
     ctx.field.add(...frame.at(0, ceiling + 0.3, 1.4), look.light, 8, 8)
   }
 
-  function signs() {
-    const { land: soil } = ramp.at(mouth, 1)
-    board(ctx, facing(mouth), { s: 0, y: soil + 0.42, width: 3.4, height: 0.75, d: 0.02, near })
-    // The large board stands on the pavement beside the street.
+  /** The side of a column that drivers on Uueturu see first, with the height of the ground there. */
+  function onColumn() {
+    const { dir, right } = frameAt(column[0])
+    const { x, z } = ramp.at(...column)
+    return [wallFrame([x, z], right.map((v) => -v), dir), { y: land(Math.max(0, column[0]), 1), d: 0.4 }]
+  }
+
+  /** Low wall behind the top of the ramp, where cars turn to the street. */
+  function wayOut() {
+    exitSigns(ctx, ...onColumn())
+    const { dir, right } = frameAt(0)
+    const { x, z, floor: y } = ramp.at(-6)
+    const wall = wallFrame([x, z], right.map((v) => -v), dir)
+    const [s0, s1] = [-2.05, half + WALL]
+    ctx.plaster.box(wall, s0, s1, y - 0.6, y + 0.8, -WALL, 0, ORANGE, { back: true })
+    warning(ctx, wall, { y: y + 0.36, d: 0.02 })
+    const [a, b] = [wall.at(s0, 0, -WALL / 2), wall.at(s1, 0, -WALL / 2)]
+    ctx.colliders.push({ from: [a[0], a[2]], to: [b[0], b[2]], r: WALL / 2 })
+  }
+
+  /** The large board stands on the pavement beside the street. */
+  function streetBoard() {
     const [s, d] = [8, -half - 1.9]
     const frame = facing(s)
     const base = land(s, -1)

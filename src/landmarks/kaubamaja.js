@@ -50,7 +50,7 @@ const CIRCLES = [
 const roofOf = ({ ring }) => [ring[0], ring[3], ring[4], ring[7]]
 
 export function build(ctx, site) {
-  const { far, ground } = site
+  const { far, ground, terrain } = site
   const random = rng(ids[0])
   const roof = roofOf(site)
   const core = inset(roof, DEPTHS)
@@ -64,7 +64,7 @@ export function build(ctx, site) {
   sides.forEach((side, i) => {
     roofEdge(side)
     columns(side, i)
-    paving(ctx.plaster, side, { s0: 0, s1: side.length, d0: -DEPTHS[i], d1: 0, ground, lift: far ? 0.12 : 0.07, step: far ? 9 : 1.4, colour: PAVING })
+    paving(ctx.plaster, side, { s0: 0, s1: side.length, d0: -DEPTHS[i], d1: 0, ground: terrain.surface, cut: (piece) => terrain.cuttings.cut(piece), lift: far ? 0.12 : 0.07, step: far ? 9 : 1.4, colour: PAVING })
   })
   roofTop()
   townSide(walls[0], ends[0])

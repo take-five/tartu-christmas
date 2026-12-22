@@ -9,6 +9,9 @@ import { holesOf, worst } from './support/holes.js'
 const city = loadCity()
 // Square metres in one view. Smaller ones are the open ends of mouldings and roof edges, where the next house stands.
 const LIMIT = 1.2
+// The soil lies on the tunnels of the car parks. `ground` would be the floor of the tunnel there.
+const { surface, level } = city.terrain
+const soil = (x, z) => Math.max(level, surface(x, z))
 
 const box = (skip) => {
   const plaster = new MeshBuilder()
@@ -41,7 +44,7 @@ for (const near of [true, false]) {
     const open = city.landmarks.flatMap(({ module, ...item }) => {
       const ctx = createContext()
       module.build(ctx, { ...item, far: !near })
-      const size = worst(holesOf(ctx.builders, { ground: city.terrain.ground }))
+      const size = worst(holesOf(ctx.builders, { ground: soil }))
       return size > LIMIT ? [`${item.id}: ${size.toFixed(1)} m²`] : []
     })
     assert.deepEqual(open, [])
