@@ -7,6 +7,8 @@ import { placeAt } from '../../src/bus/place.js'
 import { BUS } from '../../src/bus/size.js'
 import { Lookup, boxOf } from '../../src/geo/Lookup.js'
 import { distanceToSegment, inside } from '../../src/geo/polygon.js'
+import { KERB } from '../../src/people/network.js'
+import { walkedLines } from '../../src/town/paths.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { index, loadTown } from '../../test/town/town.js'
 import { BEHIND, FAR, chains, findJunctions, markSignals, readEdges, withoutDeadEnds } from './traffic/graph.mjs'
@@ -133,14 +135,18 @@ console.log('stop lines moved for buses', Object.keys(data.holds).length)
 const lines = [...network.list.flatMap(({ id, back }) => (back ? [id, -id] : [id]).flatMap((way) => network.lanes(way))), ...[...network.turns.keys()].flatMap((n) => network.junction(n).ways)].map(({ line }) => line)
 const driven = new Lookup()
 for (const { x, z } of lines) for (let i = 1; i < x.length; i++) driven.add([[x[i - 1], z[i - 1]], [x[i], z[i]]], boxOf([[x[i - 1], z[i - 1]], [x[i], z[i]]]))
-/** Free places for a pole: beside all lanes, the ways of the buses and the houses. */
+const walked = new Lookup()
+for (const { kind, line } of walkedLines(city)) if (!KERB.has(kind)) line.slice(1).forEach((b, i) => walked.add([line[i], b], boxOf([line[i], b])))
+/** People need this much room beside a pole on their path, in metres. */
+const PASS = 1
+/** Free places for a pole: beside all lanes, the ways of the buses, the paths of people and the houses. */
 const isClear = (x, z) => driven.at(x, z, 2).every(([a, b]) => distanceToSegment(x, z, a, b) > 1.5)
+  && walked.at(x, z, PASS).every(([a, b]) => distanceToSegment(x, z, a, b) > PASS)
   && swept.at(x, z, 2).every(({ head, tail }) => distanceToSegment(x, z, head, tail) > BUS.width / 2 + 0.4)
   && city.buildingLookup.at(x, z, 0.5).every(({ ring }) => !inside(ring, x, z) && ring.every((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length]) > 0.4))
 for (const plan of data.plans) {
   plan.posts = postsOf(plan, network, isClear)
   plan.gates = plan.gates.map((g) => g.slice(0, 3))
-  delete plan.walks
 }
 console.log('poles', data.plans.reduce((sum, p) => sum + p.posts.length, 0))
 const text = JSON.stringify(data)

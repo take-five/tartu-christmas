@@ -1,6 +1,4 @@
 import * as THREE from 'three'
-import { insideOf } from '../bus/place.js'
-import { BUS, FRONT, REAR } from '../bus/size.js'
 import { Passengers } from '../passengers/Passengers.js'
 import { rng } from '../random.js'
 import { stopFrame } from '../town/furniture.js'
@@ -11,6 +9,7 @@ import { Crowd } from './crowd.js'
 import { Network } from './network.js'
 import { PathFiles } from './PathFiles.js'
 import { PathPool } from './paths.js'
+import { Road, covers } from './Road.js'
 
 const nextFrame = () => new Promise(requestAnimationFrame)
 /** More than the pool, the square and the buses have together. */
@@ -103,13 +102,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
   await nextFrame()
   const passengers = new Passengers({ cast, pool, walk, stops: () => platformsIn(files, city) })
   let vehicles = []
-  let cars = []
-  const covers = (place, x, z, half, front, rear) => {
-    const [right, back] = insideOf(place, x, z)
-    return Math.abs(right) < half + 0.2 && back > front - 0.4 && back < rear + 0.4
-  }
-  pool.strollers.covered = (x, z) => vehicles.some(({ place }) => covers(place, x, z, BUS.width / 2, FRONT, REAR))
-    || cars.some(({ place, size }) => covers(place, x, z, size.width / 2, -size.wheelbase / 2 - size.front, size.wheelbase / 2 + size.rear))
+  pool.strollers.covered = (x, z) => vehicles.find((v) => covers(v, x, z))
 
   const people = {
     visitors,
@@ -122,17 +115,26 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
     get walking() {
       return [...pool.people, ...passengers.outside]
     },
+    /** Parts of the crossings that the cars keep free for people. */
+    get claims() {
+      return pool.strollers.road?.claimsOf(pool.people) ?? []
+    },
+    /** From now on people look at the traffic lights and at the vehicles before they cross. `roads` is the result of loadTraffic(). */
+    watch(roads) {
+      pool.strollers.road = new Road(roads)
+    },
     /** `buses` has the fleet and the ride of the player, when they are loaded, and `traffic` lists the moving cars. */
     update(t, dt, player, buses, traffic = []) {
-      cars = traffic
       const sees = (x, y, z) => drawing.sees(x, y, z)
       files.follow(player.x, player.z)
       visitors.update(t, dt, player)
-      vehicles = buses?.fleet.buses.filter(({ pose }) => pose) ?? []
+      const running = buses?.fleet.buses.filter(({ pose }) => pose) ?? []
+      vehicles = [...running, ...traffic]
+      if (pool.strollers.road) pool.strollers.road.vehicles = vehicles
       pool.limit = MOST - passengers.visible.length
       pool.update(dt, player, sees, [...visitors.people, ...passengers.outside])
       cast.people = [...visitors.people, ...pool.people, ...passengers.people]
-      passengers.update(dt, t, player, sees, { buses: vehicles, mine: buses?.ride.bus, seat: buses?.ride.seat, jumped: pool.jumped })
+      passengers.update(dt, t, player, sees, { buses: running, mine: buses?.ride.bus, seat: buses?.ride.seat, jumped: pool.jumped })
       cast.people = [...visitors.people, ...pool.people, ...passengers.people]
       if (pool.filling) cast.settle()
       else cast.update(player, sees)

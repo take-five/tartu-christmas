@@ -168,8 +168,11 @@ async function start() {
     .then(() => loadBuses({ renderer, scene, camera, field, walker, city, goTo, people: crowd, cars: () => (vehicles ? roads.traffic.cars : []), ...roads }))
     .then((loaded) => { window.tartu.buses = buses = loaded })
     .catch((error) => console.warn('The town has no buses:', error))
-    .then(() => loadVehicles({ renderer, scene, camera, field, city, walker, ...roads, buses: () => buses, crowd }))
-    .then((loaded) => { window.tartu.vehicles = vehicles = loaded })
+    .then(() => loadVehicles({ renderer, scene, camera, field, city, walker, ...roads, buses: () => buses, crowd, claims: () => people?.claims ?? [] }))
+    .then((loaded) => {
+      window.tartu.vehicles = vehicles = loaded
+      people?.watch(roads)
+    })
     .catch((error) => console.warn('The town has no cars:', error))
 }
 

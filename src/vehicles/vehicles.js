@@ -42,9 +42,9 @@ const [ahead, behind] = [[0, 0], [0, 0]]
 
 /**
  * Loads the cars and their models in small steps between the frames of the city. `buses()` lists the buses, and `crowd()` people
- * who can stand on the road.
+ * who can stand on the road. `claims()` lists the parts of crossings that people use.
  */
-export async function loadVehicles({ renderer, scene, camera, field, city, walker, traffic, signals, plans, buses = () => null, crowd = () => [] }) {
+export async function loadVehicles({ renderer, scene, camera, field, city, walker, traffic, signals, plans, buses = () => null, crowd = () => [], claims = () => [] }) {
   const file = await fetchJson('parked')
   const parked = new ParkedCars(file, city.terrain)
   await nextFrame()
@@ -82,7 +82,8 @@ export async function loadVehicles({ renderer, scene, camera, field, city, walke
       traffic.buses = busesNear(camera.position)
       const stands = !walker.seat && walker.y - walker.floor < 5
       const player = stands ? [0, SOON].map((s) => ({ x: walker.x + walker.speed.x * s, z: walker.z + walker.speed.z * s, r: 0.4 })) : []
-      traffic.obstacles = [...player, ...crowd().map((p) => ({ x: p.x, z: p.z, r: 0.2, yields: true }))]
+      traffic.obstacles = [...player, ...crowd().map((p) => ({ x: p.x, z: p.z, r: 0.2, yields: !p.street }))]
+      traffic.claims = claims()
       traffic.update(dt, x, z)
       for (const car of traffic.cars) dress(car, city.terrain, dt)
     },

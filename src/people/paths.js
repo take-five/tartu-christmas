@@ -12,6 +12,8 @@ const NEAREST_SPAWN = 20
 const JUMP = 40
 /** After a jump, people come in this many frames, because all of them at once would make one frame late. */
 const FILLING = 8
+/** Nobody appears on a street or this near to its kerb, in metres. */
+const ON_STREET = 1
 // Metres of path per person at a busyness of 1, so that a place with few paths does not get a crowd.
 const ROOM = 20
 
@@ -66,6 +68,7 @@ export class PathPool {
       const { edge } = this.#reached.find((r) => r.until >= at)
       const s = this.random() * edge.length
       const spot = pointOn(edge, s)
+      if (this.strollers.road?.along(edge).some(({ from, to }) => s > from - ON_STREET && s < to + ON_STREET)) continue
       if (Math.hypot(spot.x - player.x, spot.z - player.z) > SPAWN_RANGE) continue
       const isHidden = ({ x, y, z }) => {
         const distance = Math.hypot(x - player.x, z - player.z)

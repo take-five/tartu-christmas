@@ -10,6 +10,7 @@ export const index = read('index')
 export function loadTown(...chunks) {
   const city = joinTown(loadCity(), index)
   for (const [cx, cz] of chunks) city.town.add(cx, cz, read(`${cx}_${cz}`))
+  city.litCrossings = read('traffic').plans.flatMap(({ walks = [] }) => walks.map(([x, z, , half]) => ({ x: x / 10, z: z / 10, half: half / 10 })))
   let standing = null
   city.standing = (...box) => (standing ??= standingIn(read('parked'), read('traffic').plans, city.terrain.ground))(...box)
   return city

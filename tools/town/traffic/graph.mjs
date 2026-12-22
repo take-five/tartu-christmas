@@ -108,8 +108,10 @@ export function chains(edges, keep) {
 
 /** Places of the signals along the streets: { s, way } with way 1 for traffic in the direction of the line, -1 against it, 0 for both. */
 function markSignals(edges, map) {
-  const signal = (n) => n?.tags.highway === 'traffic_signals'
-  const crossing = (n) => n && (n.tags.crossing === 'traffic_signals' || n.tags['crossing:signals'] === 'yes') && n.tags.highway !== 'traffic_signals'
+  // At some crossings one point of the map is the crossing and its lights together.
+  const both = (n) => n?.tags.traffic_signals === 'pedestrian_crossing'
+  const signal = (n) => n?.tags.highway === 'traffic_signals' && !both(n)
+  const crossing = (n) => n && (both(n) || ((n.tags.crossing === 'traffic_signals' || n.tags['crossing:signals'] === 'yes') && n.tags.highway !== 'traffic_signals'))
   for (const e of edges) {
     e.marks = []
     const way = map.ways.get(e.way)

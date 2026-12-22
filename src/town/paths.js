@@ -148,6 +148,13 @@ function offMainStreets(city) {
   return (x, z) => !streets.at(x, z).some(({ a, b, reach }) => distanceToSegment(x, z, a, b) < reach)
 }
 
+/** At a crossing with lights people use the crossing, and nobody comes to it along the middle of the street. */
+function offLitCrossings({ litCrossings = [] }) {
+  const lit = new Lookup()
+  for (const { x, z, half } of litCrossings) lit.add({ x, z, half }, [x - half, x + half, z - half, z + half])
+  return (x, z) => !lit.at(x, z).some((c) => Math.hypot(c.x - x, c.z - z) < c.half)
+}
+
 /** Tests whether a point is in the area of the game. Most lines are far from its edge and need only one test. */
 function inArea({ area }, line) {
   const box = boxOf(line, 4)
@@ -164,16 +171,16 @@ function inArea({ area }, line) {
 export const chunkOfLine = ({ line }) => keyOf(...chunkOf(...middleOf(line[(line.length >> 1) - 1], line[line.length >> 1])))
 
 /**
- * The walkable pieces of some lines of `walkedLines`. `known` keeps the obstacles of tiles for the next call.
+ * The walkable pieces of some lines of `walkedLines`. `city.litCrossings` lists the crossings with traffic lights { x, z, half }. `known` keeps the obstacles of tiles for the next call.
  * All chunks around the lines must be loaded.
  */
 export function piecesOf(city, lines, { crowd, known = new Map() }) {
   const clear = clearInCity(city, collidersAround(city, lines, known))
-  const onKerb = offMainStreets(city)
+  const [offMain, offLit] = [offMainStreets(city), offLitCrossings(city)]
   return lines.flatMap((road) => {
     const within = inArea(city, road.line)
     const kerb = KERB.has(road.kind)
-    const free = (x, z, y) => within(x, z) && !onSquare(x, z) && (!kerb || onKerb(x, z)) && clear(x, z, y)
+    const free = (x, z, y) => within(x, z) && !onSquare(x, z) && (!kerb || (offMain(x, z) && offLit(x, z))) && clear(x, z, y)
     const found = walkable({ ...road, width: road.width ?? (roadWidth(road) || STEPS_WIDTH) }, { free, walk: city.terrain.walk })
     return found.map((piece) => ({ ...piece, crowd: Math.max(0.01, Math.round(crowd(road, piece.line) * 100) / 100) }))
   })

@@ -34,6 +34,10 @@ const WAIT = 7
 const ROOM_TO_TURN = 5.5
 /** People step aside for a car that waited for them, in seconds. */
 const PATIENCE = 5
+/** A car lets people cross when it does not have to brake harder than this, in m/s². */
+const POLITE = 2.6
+/** A car whose front is this near to the way of the people is on the crossing already, in metres. */
+const ON_CROSSING = 0.7
 
 /**
  * The cars around the player. `guests` are other vehicles { place, size, v } that the cars keep away from,
@@ -44,6 +48,8 @@ export class Traffic {
   guests = []
   buses = []
   obstacles = []
+  /** Parts of crossings { a, b, asks } that people use, or where they ask to cross. Cars that can stop let them go first. */
+  claims = []
   ids = 0
   counted = 0
   spots = []
@@ -339,6 +345,17 @@ export class Traffic {
       const gap = free([[o.x, o.z], [o.x, o.z]], half + o.r + SIDE)
       if (gap < Infinity) car.follow(gap, 0)
     }
+    let lets = false
+    const nose = car.pointAt(size.front)
+    for (const { a, b, asks } of this.claims) {
+      if (Math.abs(a[0] - place.x) > reach + 25 || Math.abs(a[1] - place.z) > reach + 25 || (asks && insists)) continue
+      const gap = free([a, b], half + SIDE)
+      // Who has begun to brake for people goes on with it. A car that already stands on the crossing leaves it.
+      if (gap === Infinity || distanceToSegment(...nose, a, b) < ON_CROSSING || (!car.lets && gap < (car.v * car.v) / (2 * POLITE))) continue
+      lets = true
+      car.follow(gap, 0)
+    }
+    car.lets = lets
     for (const { bus, now, ways, onDeck } of this.big) {
       if (car.squeezes || !isAhead(bus.place.x, bus.place.z, 8) || (onDeck !== car.onDeck && crosses(car, bus))) continue
       const room = half + bus.size.width / 2 + SIDE

@@ -1,3 +1,5 @@
+import { wayOver } from './Road.js'
+import { gapTo } from './crossings.js'
 import { connect, pointOn, roomAt, sideFor } from './network.js'
 import { advance, createMotion, play } from './playback.js'
 import { turn } from './turn.js'
@@ -16,7 +18,23 @@ const QUICKEST = 3
 const SIDESTEP = 0.6
 /** Distance from a vehicle at which a person stops, in metres. */
 const STOP_BEFORE = 1
+/** People wait this far from the kerb. Somebody whom others pushed over the kerb by less than the second number still waits, in metres. */
+const [KERB_ROOM, PUSHED] = [0.7, 0.6]
+/** Who has only this much of the street in front of them leaves it, in metres. */
+const LAST_STEP = 1
+/** Seconds between two looks at the lights and the vehicles, and until the cars let a person cross away from the lights. */
+const [LOOK, ASKS] = [0.25, 4]
+/** A person on the street looks this far ahead for vehicles that can not stop, in metres. */
+const NEXT_STEPS = 2
+/** A slower vehicle stands, and people walk around it with the second speed, in m/s. */
+const [STANDS, AROUND] = [0.3, 0.9]
+/** People keep beside it for this long, in seconds. */
+const BESIDE = 1
+/** After this time in a crowd on the street people squeeze past each other, in seconds. */
+const SQUEEZE = 2
 
+/** Who comes off the street walks on, and those who wait make room. In a crowd on the street everybody goes on. */
+const isPassed = (p, q) => p.street && (q.waits || p.jam > SQUEEZE)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 
 /**
@@ -25,8 +43,10 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
  * `walk(x, z, fromY)` gives the floor for a person at height `fromY`.
  */
 export class Strollers {
-  /** Tells whether a vehicle covers a place. People wait in front of it. */
-  covered = () => false
+  /** Returns the vehicle that covers a place. People wait in front of it, and on the street they walk around it when it stands. */
+  covered = () => null
+  /** The streets with their lights and vehicles. Without it people cross everywhere. */
+  road = null
 
   constructor({ paths, network = connect(paths), walk, random }) {
     Object.assign(this, { walk, random, network })
@@ -58,7 +78,7 @@ export class Strollers {
     const { random } = this
     return Object.assign(person, {
       edge, s, dir, from: null, lane: random(), dodge: 0, pace: person.character.clips[person.acts.walk].speed * person.scale * random.range(0.88, 1.1),
-      speed: 0, blocked: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
+      speed: 0, blocked: 0, street: null, crossingWay: null, around: 0, jam: 0, waits: false, waited: 0, asks: null, nextGlance: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
     })
   }
 
@@ -69,7 +89,9 @@ export class Strollers {
     if (p.pause > 0) this.#wait(p, dt)
     else this.#stroll(p, dt, player, near)
     this.#keepApart(p, player, near)
-    this.#keepToPath(p)
+    if (!p.around) this.#keepToPath(p)
+    // Those behind can not push a person who waits onto the street.
+    if (p.waits && (p.x - from.x) * Math.sin(p.heading) + (p.z - from.z) * Math.cos(p.heading) > 0) Object.assign(p, from)
     // Several people can push at once. A person gives way at a run at most.
     const share = Math.min(1, (QUICKEST * dt) / Math.hypot(p.x - from.x, p.z - from.z) || 0)
     p.x = from.x + (p.x - from.x) * share
@@ -79,6 +101,7 @@ export class Strollers {
 
     const moved = Math.hypot(p.x - from.x, p.z - from.z)
     p.speed = dt > 0 ? moved / dt : 0
+    p.jam = !p.street ? 0 : p.speed < p.pace * 0.6 ? p.jam + dt : p.jam
     play(p.motion, p.acts[p.speed > 0.15 ? 'walk' : p.partner ? 'talk' : 'idle'])
     advance(p.motion, p.character.clips, dt, moved / p.scale)
   }
@@ -102,22 +125,32 @@ export class Strollers {
   }
 
   #stroll(p, dt, player, near) {
-    if (p.nextLook < 0) {
+    if (p.nextLook < 0 && !p.street && !p.waits) {
       p.pause = this.random.range(3, 9)
       return
     }
     let aim = this.#aim(p)
     for (let i = 0; i < 6; i++) {
-      const gap = AHEAD - Math.hypot(aim.x - p.x, aim.z - p.z)
+      // On a street people don't go back to a point beside them that they missed on the way around others.
+      const gap = AHEAD - (p.street ? (aim.x - p.x) * Math.sin(aim.heading) + (aim.z - p.z) * Math.cos(aim.heading) : Math.hypot(aim.x - p.x, aim.z - p.z))
       if (gap <= 0) break
       this.#carryOn(p, Math.max(0.05, gap))
       aim = this.#aim(p)
     }
-    const error = turn(p, Math.atan2(aim.x - p.x, aim.z - p.z), dt)
+    // The aim can be inside a vehicle that people walk around, so they keep the direction of the path beside it.
+    p.around = Math.max(0, p.around - dt)
+    const error = turn(p, p.around ? aim.heading : Math.atan2(aim.x - p.x, aim.z - p.z), dt)
+    p.waits = this.#waitsAtKerb(p, aim, dt)
+    if (p.waits) {
+      p.blocked = 0
+      return
+    }
     const { free: open, aside } = this.#lookAhead(p, dt, player, near)
     if (p.pause > 0) return
-    const free = this.covered(p.x + Math.sin(p.heading) * STOP_BEFORE, p.z + Math.cos(p.heading) * STOP_BEFORE) ? 0 : open
-    p.blocked = free < 0.2 ? p.blocked + dt : 0
+    const free = this.#isStopped(p, dt) ? 0 : open
+    // Who stands behind people at a red light waits with them, and nobody turns round on the street.
+    p.waits = free < 0.2 && !p.street && near.some((q) => q !== p && q.waits && this.#isBefore(p, q))
+    p.blocked = free < 0.2 && !p.street && !p.waits ? p.blocked + dt : 0
     // The aim moves to the other side of the person.
     if (p.blocked > PATIENCE) Object.assign(p, { dir: -p.dir, s: clamp(p.s - p.dir * 2 * AHEAD, 0, p.edge.length), blocked: 0, dodge: 0 })
     const step = p.pace * free * Math.max(0, Math.cos(error)) * dt
@@ -127,6 +160,71 @@ export class Strollers {
     const sidestep = aside * SIDESTEP * (1 - free) * dt
     p.x -= Math.cos(p.heading) * sidestep
     p.z += Math.sin(p.heading) * sidestep
+  }
+
+  /** True in front of a vehicle, and on a street also in front of one that can not stop any more. */
+  #isStopped(p, dt) {
+    const [dx, dz] = [Math.sin(p.heading), Math.cos(p.heading)]
+    const vehicle = this.covered(p.x + dx * STOP_BEFORE, p.z + dz * STOP_BEFORE)
+    if (p.street && vehicle?.v < STANDS) {
+      const { place } = vehicle
+      p.around = BESIDE
+      const side = Math.sign((p.x - place.x) * place.dx + (p.z - place.z) * place.dz) || 1
+      p.x += place.dx * side * AROUND * dt
+      p.z += place.dz * side * AROUND * dt
+    }
+    if (vehicle) return true
+    return Boolean(p.street && this.road && !this.road.isFree(p, { to: [p.x + dx * NEXT_STEPS, p.z + dz * NEXT_STEPS], length: NEXT_STEPS }, true))
+  }
+
+  #isBefore(p, q) {
+    const [dx, dz] = [q.x - p.x, q.z - p.z]
+    return Math.cos(q.heading - p.heading) > 0.5 && Math.hypot(dx, dz) < NOTICE && dx * Math.sin(p.heading) + dz * Math.cos(p.heading) > 0
+  }
+
+  /** Follows a person over the streets. The result is true while they must stand at the kerb. */
+  #waitsAtKerb(p, aim, dt) {
+    p.asks = null
+    if (!this.road) return false
+    // The aim is ahead of the person, who may still be on the piece before this one.
+    const walked = (p.dir > 0 ? p.s : p.edge.length - p.s) - Math.hypot(aim.x - p.x, aim.z - p.z)
+    let next = null
+    for (const crossing of this.road.along(p.edge)) {
+      const [entry, exit] = p.dir > 0 ? [crossing.from, crossing.to] : [p.edge.length - crossing.to, p.edge.length - crossing.from]
+      if (walked < exit && (!next || entry < next.entry)) next = { crossing, entry, exit }
+    }
+    // At the end of a piece the street can go on.
+    if (p.street && walked > 0 && next?.crossing !== p.street && gapTo(p.street, p.x, p.z) > 0) p.street = null
+    if (!next) return false
+    const { crossing, entry, exit } = next
+    const gap = gapTo(crossing, p.x, p.z)
+    if (p.street) {
+      // The street can go on behind the end of a piece.
+      if (p.street === crossing || (entry < 0.1 && gap < KERB_ROOM)) {
+        p.street = crossing
+        p.crossingWay = wayOver(p, crossing)
+        return false
+      }
+    }
+    if (gap > KERB_ROOM || entry - walked > KERB_ROOM * 3) {
+      p.waited = 0
+      return false
+    }
+    const way = wayOver(p, crossing)
+    const enter = () => {
+      Object.assign(p, { street: crossing, crossingWay: way, waited: 0 })
+      return false
+    }
+    // Who is on the street already, or nearly on its other side, goes on.
+    const isLeaving = exit < p.edge.length - 0.1 && exit - walked < Math.max(walked - entry, LAST_STEP)
+    if (gap < -PUSHED || isLeaving) return enter()
+    p.street = null
+    p.waited += dt
+    const asked = crossing.isMarked && !crossing.gate && p.waited > ASKS
+    if (asked) p.asks = way
+    if ((p.nextGlance -= dt) > 0) return true
+    p.nextGlance = LOOK
+    return this.road.isOpen(p, crossing, way, asked) ? enter() : true
   }
 
   #carryOn(p, distance) {
@@ -139,6 +237,8 @@ export class Strollers {
     }
     const ways = this.network.exits(p.s < 0 ? a : b)
     const others = ways.filter((w) => w.edge !== p.edge)
+    // Where a path ends at the kerb people turn round, and wait for the next chance to cross.
+    if (!others.length) p.street = null
     const { edge, dir } = others.length ? this.#choose(others) : ways[0]
     Object.assign(p, { from: { edge: p.edge, dir: p.dir }, edge, dir: others.length ? dir : -p.dir, s: 0 })
     if (p.dir < 0) p.s = edge.length
@@ -165,14 +265,14 @@ export class Strollers {
       free = Math.min(free, clamp((Math.hypot(dx, dz) - body - 0.15) / 0.8, 0, 1))
       aside = right < -0.1 ? 1 : right > 0.1 ? -1 : 1
     }
-    for (const q of near) if (q !== p) consider(q, BODY + 0.05)
+    for (const q of near) if (q !== p && !isPassed(p, q)) consider(q, BODY + 0.05)
     consider(player, PLAYER_BODY + 0.05)
     p.dodge = aside ? clamp(p.dodge + aside * 1.6 * dt, -1.6, 1.6) : Math.sign(p.dodge) * Math.max(0, Math.abs(p.dodge) - 0.5 * dt)
     return { free, aside }
   }
 
   #startTalk(p, q) {
-    if (!(p.nextTalk < 0 && q.nextTalk < 0) || q.pause > 0) return false
+    if (!(p.nextTalk < 0 && q.nextTalk < 0) || q.pause > 0 || p.street || q.street || q.waits) return false
     // Most people pass each other without a word.
     p.nextTalk = q.nextTalk = 20
     if (this.random() > 0.35) return false
@@ -191,7 +291,7 @@ export class Strollers {
       p.x += (dx / d) * (body - d)
       p.z += (dz / d) * (body - d)
     }
-    for (const q of near) if (q !== p) push(q, BODY)
+    for (const q of near) if (q !== p && !isPassed(p, q)) push(q, BODY)
     push(player, PLAYER_BODY)
   }
 

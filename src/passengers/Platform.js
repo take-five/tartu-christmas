@@ -58,6 +58,7 @@ export class Platform {
   /** Somebody who is here already walks to a place. */
   take(person, slot, facing) {
     person.stand = { slot, facing, goal: { x: slot[0], z: slot[1] } }
+    person.waits = false
     this.people.add(person)
   }
 
@@ -120,7 +121,7 @@ export class Platform {
   /** Somebody of `people` who passes the way into the stop. */
   passing(people) {
     const [x, z] = this.out
-    return people.find((p) => !p.partner && Math.hypot(p.x - x, p.z - z) < PASSING)
+    return people.find((p) => !p.partner && !p.street && Math.hypot(p.x - x, p.z - z) < PASSING)
   }
 
   /** Where people from the stop join the paths: { edge, s, dir }, or null. */

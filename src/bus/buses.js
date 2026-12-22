@@ -120,7 +120,7 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
     /** Moves the buses and a player on board. Call before the walker moves. */
     update(dt, t) {
       const player = ride.before(dt)
-      const crowd = people().map(({ x, z }) => ({ x, z, r: 0.1, yields: true }))
+      const crowd = people().map(({ x, z, street }) => ({ x, z, r: 0.1, yields: !street }))
       fleet.step(dt, { ...player, obstacles: [...(player.obstacles ?? []), ...crowd], guests: cars() })
       for (const bus of fleet.buses) {
         const { place } = bus

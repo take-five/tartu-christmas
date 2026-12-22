@@ -3,7 +3,9 @@
 ## Done
 - Swedbank at Turu 1 with its glass corner, lit names, round windows and curtains of light. Circle K at Turu 6 with its canopy, pumps, shop, price sign and asphalt
 - City traffic: cars, vans and lorries drive in the right lane, yield, and stop for red lights, buses and people. They are simulated within 480 m of the player
-- Traffic lights at the 75 crossings and footpaths where the map has signals. Cars and buses obey them
+- Traffic lights at the 74 crossings and footpaths where the map has signals. Cars and buses obey them. People have their own lights with a red standing figure and a green walking figure
+- People wait at the kerb on red and cross on green. Away from the lights they look first, and after 4 seconds at a marked crossing the cars that can still stop let them cross
+- The large crossing of Riia and Turu: people cross only over Turu street between Kvartal and Tasku. Its lights change together with those of the crossing beside it on Vabaduse puiestee. The crossings at (352, 212) and (276, 332) stay
 - White road markings on the asphalt streets: centre and lane lines, stop lines, arrows and zebra crossings, in the sizes of the Estonian regulation. Snow and wear cover them in part
 - Parked cars along streets, in yards and in car parks, some with snow on them
 - People in the whole city: more near shops, bus stops and blocks of flats, few in quiet streets. They use the pavements, footpaths and crossings of the map
@@ -24,12 +26,6 @@
 - Tasku from the evening photo of 2026: the stone panels to Turu street with the shop names, strings of white lights, canopy, shop windows, dark set-back glass and steel truss. Its roofs have the heights of the survey data, and the glass to Riia street is blue with a real hall and escalators behind it
 
 ## Next
-- People obey the traffic lights: they wait at the kerb on red and cross on green. Away from the lights they cross at a crossing or after they look, and don't step in front of a moving car
-- The large crossing of Riia and Turu: people cross it in one place only, over Turu street between the entrances of Kvartal and Tasku. This is from the user, and the map has the same crossing at (408, 267) with its own lights. All other directions are for cars only:
-  - People's paths must not cross the street anywhere else there, and the paths file needs a test for it
-  - The lights of this crossing and of the large crossing must fit together, because the map lists them as two places
-  - Two other crossings with lights are near it, and the user confirmed both: over Vabaduse puiestee between Kaubamaja and Turuhoone at (352, 212), and over Riia street between Reval Café and the entrance of Kaubamaja at (276, 332)
-- Separate traffic lights for people at every crossing with lights, as in Tartu: a red standing figure and a green walking figure. 72 of the 75 places have lights for people now, but as plain round lamps that are hard to tell from the lights for cars. Check two of the other three: near (-828, -2340) and (150, -53). The third, Riia and Turu, is right without them
 - Driving a car. `Traffic.guests` and `VehicleRenderer.add` are ready for a car of the player
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
@@ -65,9 +61,10 @@
 - Some stop signs stand up to 9 m from the front door of the bus
 - The help text at the top stays on the screen during a ride
 - About one start in four has a late frame of 33 ms when the buses load
-- Queues of 60 to 90 seconds form near the roundabout at Lõunakeskus and at the crossing of Riia and Turu. Buses there wait too, in one case for more than a minute
+- Queues form near the roundabout at Lõunakeskus and at the crossing of Riia and Turu. At Riia and Turu a car waits 46 seconds on average, and a few wait for 3 to 4.5 minutes. Buses there wait for up to 3 minutes
 - The phases of the traffic lights are guesses, and all left turns share the green light with the traffic from the front. There are no turning arrows
-- People don't obey the traffic lights. They wait only when a car or a bus is right in front of them, and cars stop for them
+- Where the map has a cycleway or a pavement inside a street, as at Raekoja plats near (149, -47), people walk on the street without looking, and slow cars touch them. This is about 1 % of the places where a path meets a lane
+- At a red light other people push a person over the line of the kerb at times, by up to 0.6 m
 - The numbers of cars per street are guesses from the kind of street. Parked cars stand where there is room, because the map has few marked places
 - Cars don't change lanes between crossings. Nobody parks or drives away
 - Some narrow streets have no traffic, because a car would touch a house there
