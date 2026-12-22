@@ -26,7 +26,6 @@
 - Tasku from the evening photo of 2026: the stone panels to Turu street with the shop names, strings of white lights, canopy, shop windows, dark set-back glass and steel truss. Its roofs have the heights of the survey data, and the glass to Riia street is blue with a real hall and escalators behind it
 
 ## Next
-- Driving a car. `Traffic.guests` and `VehicleRenderer.add` are ready for a car of the player
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
@@ -34,6 +33,7 @@
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
   - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Lydia, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
+- Later, because the user wants the buildings first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Known defects

@@ -4,3 +4,4 @@ dist
 measurements
 __pycache__
 reference/
+.mapillary-token
