@@ -19,10 +19,10 @@
 - Signs with street names on houses in the centre
 - The whole city with less detail than the centre
 - The real look of Peetri kirik, Püha Georgi kirik, Pauluse kirik, Maarja kirik, Vanemuise kontserdimaja and the railway station with its platforms, each with a shortcut
+- Tasku from the evening photo of 2026: the stone panels to Turu street with the shop names, strings of white lights, canopy, shop windows, dark set-back glass and steel truss. Its roofs have the heights of the survey data, and the glass to Riia street is blue with a real hall and escalators behind it
 
 ## Next
 - Fronts around Tasku and Kvartal, from the evening photos of 2026 that the user sent:
-  - Tasku towards Turu street: stone panels, names of the shops, strings of white lights, shop windows below the canopy
   - Swedbank at the corner of Turu and Soola: glass corner, dark bands, two lit names on the roof
   - Circle K at Turu 6: canopy with a red edge, pumps, shop, price sign
 - People obey the traffic lights: they wait at the kerb on red and cross on green. Away from the lights they cross at a crossing or after they look, and don't step in front of a moving car
@@ -78,9 +78,10 @@
 - The sides of Kvartal towards Soola and Aleksandri street and its courtyards are guesses, and so are the windows of its new floors above Riia street
 - The front of Kvartal to Riia street follows a photo of about 2020. The curtains of light there are a guess from Turu street
 - Some small or unclear names on Kvartal are missing. The rooms behind its white windows are flat pictures
-- The backs of Hotel Tartu, Tasku and Vanemuise kontserdimaja are guesses, because no photo shows them
+- The backs of Hotel Tartu and Vanemuise kontserdimaja are guesses, because no photo shows them
 - The outside stairs beside Plasku cannot be climbed
-- Tasku looks too brown, because its glass is blue in the photo. Its escalators look like braces on the glass
+- The yard side of Tasku and its side to Soola street are guesses. Only the heights and the canopy there are from the survey data
+- The rooms behind the shop windows of Tasku, its shop dummies and the hall behind the blue glass are simple guesses. A small sign at the end of the canopy is missing, because it can't be read in the photo
 - Kaluri 2, beside Hotel Tartu, has red brick and should have dark glass
 - Snow lies high against the wall inside the shed of Püssirohukelder, because the ground model has a bank there
 - Sauna, Taara puiestee, Väike-Turu, Hermanni and Hezeli have no street sign, because no suitable house stands beside them

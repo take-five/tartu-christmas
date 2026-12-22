@@ -38,8 +38,8 @@ const litShare = ({ ctx }) => {
   return levels.filter((v) => v > 0.1).length / levels.length
 }
 
-// The canopy of Tasku reaches 3.6 m out from the doors.
-for (const [name, landmark, top, outside = 1.2] of [['Plasku', plasku, 52], ['Tasku', tasku, 27.3, 3.7], ['Hotel Dorpat', dorpat, 22.3]]) {
+// The canopy of Tasku reaches 3.6 m out from the doors, and its steel truss stands higher than the roof sign.
+for (const [name, landmark, top, outside = 1.2] of [['Plasku', plasku, 52], ['Tasku', tasku, 29.6, 3.75], ['Hotel Dorpat', dorpat, 22.3]]) {
   test(`${name} has a natural pattern of lit rooms`, () => {
     const { near } = checkLandmark(landmark, siteOf(landmark.ids[0]), { top, outside, rings: landmark.stairTower ? [landmark.stairTower()] : [] })
     assert.ok(litShare(near) > 0.2 && litShare(near) < 0.75, `lit ${litShare(near)}`)
