@@ -55,7 +55,7 @@ export function clipHalfPlane(points, a, b, c) {
   return out.length < 3 ? [] : out
 }
 
-function closestOnSegment(x, z, a, b) {
+export function closestOnSegment(x, z, a, b) {
   const dx = b[0] - a[0]
   const dz = b[1] - a[1]
   const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)))

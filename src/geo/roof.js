@@ -1,6 +1,7 @@
 import { clipHalfPlane, distanceToSegment, edge, isConvex } from './polygon.js'
 
-const GRID = 0.7
+export const FINE_GRID = 0.7
+export const COARSE_GRID = 2.1
 
 /** Height above the eaves. Only `free` edges have eaves. A wall shared with a neighbour does not. */
 export function roofHeight(ring, free, slope, cap, x, z) {
@@ -10,9 +11,9 @@ export function roofHeight(ring, free, slope, cap, x, z) {
 }
 
 /** Equal-pitch roof as flat faces: { points: [x, y, z][], edge: index | -1 for the flat top }. */
-export function roofFaces(ring, free, slope, cap) {
+export function roofFaces(ring, free, slope, cap, grid = FINE_GRID) {
   if (!free.length) return [{ points: ring.map(([x, z]) => [x, cap, z]), edge: -1 }]
-  return isConvex(ring) ? convexFaces(ring, free, slope, cap) : gridFaces(ring, free, slope, cap)
+  return isConvex(ring) ? convexFaces(ring, free, slope, cap) : gridFaces(ring, free, slope, cap, grid)
 }
 
 function convexFaces(ring, free, slope, cap) {
@@ -40,15 +41,15 @@ function convexFaces(ring, free, slope, cap) {
 
 // Concave footprints have no simple closed form. A fine grid is enough because
 // snow hides the small steps along the hips.
-function gridFaces(ring, free, slope, cap) {
+function gridFaces(ring, free, slope, cap, grid) {
   const xs = ring.map((p) => p[0])
   const zs = ring.map((p) => p[1])
   const faces = []
-  for (let x = Math.min(...xs); x < Math.max(...xs); x += GRID) {
-    const column = clipHalfPlane(clipHalfPlane(ring, 1, 0, x + GRID), -1, 0, -x)
+  for (let x = Math.min(...xs); x < Math.max(...xs); x += grid) {
+    const column = clipHalfPlane(clipHalfPlane(ring, 1, 0, x + grid), -1, 0, -x)
     if (!column.length) continue
-    for (let z = Math.min(...zs); z < Math.max(...zs); z += GRID) {
-      const cell = clipHalfPlane(clipHalfPlane(column, 0, 1, z + GRID), 0, -1, -z)
+    for (let z = Math.min(...zs); z < Math.max(...zs); z += grid) {
+      const cell = clipHalfPlane(clipHalfPlane(column, 0, 1, z + grid), 0, -1, -z)
       if (cell.length) faces.push({ edge: -2, points: cell.map(([px, pz]) => [px, roofHeight(ring, free, slope, cap, px, pz), pz]) })
     }
   }

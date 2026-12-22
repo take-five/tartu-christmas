@@ -1,13 +1,18 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { edge, inside, offset, simplify } from '../geo/polygon.js'
-import { roofFaces, roofHeight } from '../geo/roof.js'
+import { COARSE_GRID, FINE_GRID, roofFaces, roofHeight } from '../geo/roof.js'
+import { rng } from '../random.js'
 import { locate, heading } from '../square/layout.js'
 import { gable, moulding, opening, wallOf, windowFrame, windowTrim } from './facade.js'
+import { streetInFront } from './street.js'
+import { styleOf } from './styles.js'
 
 export const SNOW = rgb('#c9d2e0')
 const PLINTH = rgb('#77746d')
 const PIPE = rgb('#8a857a')
+const AWNINGS = ['#5f1f22', '#24402f', '#7c6a4a', '#2b3648'].map(rgb)
+const SQUARE = { shops: true, light: 7.5 }
 const DOORS = ['#5a3522', '#33463d', '#4a2a22', '#3a4350'].map(rgb)
 const BAY = 3.05
 
@@ -28,13 +33,19 @@ function facesSquare(e) {
   return u > -52 && u < 145 && Math.abs(v) < 28 && Math.abs(v2) - Math.abs(v) < -0.75 && Math.abs(u2 - u) < 0.6
 }
 
-export function addBuilding(ctx, building, others, style, random) {
+/**
+ * `near` adds small parts only. Random choices are made in the same order at both
+ * levels, so a building does not change when the player comes closer. Choices
+ * for near parts only, such as chimneys, must come last.
+ */
+export function addBuilding(ctx, building, { buildings, roads, near }) {
+  const random = rng(building.id)
+  const style = styleOf(building, random)
+  const others = buildings.filter((b) => b.id !== building.id)
   const ring = simplify(building.ring)
   if (ring.length < 3) return
   const shared = ring.map((_, i) => sharedWith(ring, i, others))
   const free = ring.map((_, i) => i).filter((i) => !shared[i])
-  const [cu, cv] = locate(...ring[0])
-  const near = cu > -75 && cu < 150 && Math.abs(cv) < 75
 
   // The Leaning House tilts towards the town hall. Building it upright and then
   // shearing the new vertices keeps all facade code simple.
@@ -50,13 +61,16 @@ export function addBuilding(ctx, building, others, style, random) {
   ring.forEach((_, i) => {
     const wall = wallOf(ring, i)
     const out = [wall.n[0], 0, wall.n[1]]
-    const front = facesSquare(edge(ring, i))
     const plain = (y0, y1, colour) => ctx.plaster.poly([wall.at(0, y0), wall.at(wall.length, y0), wall.at(wall.length, y1), wall.at(0, y1)], out, colour)
     if (shared[i] || wall.length < 2.2) {
       plain(0, groundTop, groundColour)
       if (style.eave > groundTop) plain(groundTop, style.eave, wallColour)
       return
     }
+    // Named houses were matched to photos of the square, so their other sides stay plain.
+    const e = edge(ring, i)
+    const front = facesSquare(e) ? SQUARE : style.known ? null : streetInFront(e, { roads, buildings: others })
+    const shops = front?.shops
     const bays = Math.max(1, Math.round(wall.length / BAY))
     const step = wall.length / bays
     const door = Math.floor(random() * bays)
@@ -68,23 +82,26 @@ export function addBuilding(ctx, building, others, style, random) {
       for (let k = 0; k < bays; k++) {
         const s = (k + 0.5) * step
         const cell = { s0: k * step, s1: (k + 1) * step, y0, y1 }
-        const o = level ? { s, w: Math.min(1.2, step * 0.5), y: y0 + upper * 0.26, h: Math.min(2.05, upper * 0.53) } : groundOpening(style, s, step, groundTop, front)
+        const o = level ? { s, w: Math.min(1.2, step * 0.5), y: y0 + upper * 0.26, h: Math.min(2.05, upper * 0.53) } : groundOpening(style, s, step, groundTop, shops)
         const isDoor = level === 0 && k === door
         if (isDoor) Object.assign(o, { w: Math.min(1.5, step * 0.6), y: 0.12, h: groundTop * 0.68, arch: style.groundKind === 'arch', solid: random.pick(DOORS) })
         const shop = level === 0 && !isDoor && style.groundKind !== 'window'
         const on = random() < (shop ? 0.88 : front ? 0.5 : 0.4) ? (shop ? 1.15 : random.range(0.35, 1)) : 0.015
         if (near && level === 0) o.archTrim = o.arch ? trim : null
         opening(ctx, wall, cell, o, level ? wallColour : groundColour, on, random)
+        const lit = shop && shops && on > 0.5
+        const awningColour = lit && random() < 0.4 ? random.pick(AWNINGS) : null
+        if (lit) {
+          const [x, , z] = wall.at(s, 0, 1.5)
+          ctx.field.add(x, 1.5, z, '#ffb060', 1.9, 6)
+        }
         if (!near) continue
         if (!isDoor) windowFrame(ctx, wall, o, shop ? rgb('#2c2a28') : frame, shop ? { mullions: o.w > 1.7 ? 2 : 1, transom: 0.76 } : {})
         if (level || style.groundKind === 'window') windowTrim(ctx, wall, o, trim, level === 1 && front ? style.hood : null)
-        if (shop && front && on > 0.5) {
-          const [x, , z] = wall.at(s, 0, 1.5)
-          ctx.field.add(x, 1.5, z, '#ffb060', 1.9, 6)
-          if (random() < 0.4) awning(ctx, wall, o, random)
-        }
+        if (awningColour) awning(ctx, wall, o, awningColour)
       }
     }
+    if (front) facadeLights(ctx, wall, groundTop, front.light, style, random)
     if (!near) return
 
     // Rainwater pipes, corner stones and pilasters.
@@ -105,7 +122,6 @@ export function addBuilding(ctx, building, others, style, random) {
       gable(ctx, wall, s, width, style.eave + 0.42, width * 0.17, 0.5, wallColour, trim)
       ctx.plaster.box(wall, s - 0.4, s + 0.4, style.eave + 0.42 + width * 0.05, style.eave + 0.42 + width * 0.1, 0.2, 0.4, trim)
     }
-    if (front) facadeLights(ctx, wall, groundTop, style, random)
   })
 
   if (near) {
@@ -126,14 +142,13 @@ export function addBuilding(ctx, building, others, style, random) {
   for (const [builder, from] of starts) shear(builder, from, style.lean)
 }
 
-function groundOpening(style, s, step, top, front) {
+function groundOpening(style, s, step, top, shops) {
   if (style.groundKind === 'arch') return { s, w: Math.min(1.9, step * 0.62), y: 0.75, h: top * 0.4, arch: true }
-  if (style.groundKind === 'shop' && front) return { s, w: Math.min(2.2, step * 0.72), y: 0.7, h: top * 0.62 }
+  if (style.groundKind === 'shop' && shops) return { s, w: Math.min(2.2, step * 0.72), y: 0.7, h: top * 0.62 }
   return { s, w: Math.min(1.25, step * 0.5), y: 1.1, h: top * 0.46 }
 }
 
-function awning(ctx, wall, o, random) {
-  const colour = rgb(random.pick(['#5f1f22', '#24402f', '#7c6a4a', '#2b3648']))
+function awning(ctx, wall, o, colour) {
   const [l, r, y] = [o.s - o.w / 2 - 0.15, o.s + o.w / 2 + 0.15, o.y + o.h + 0.25]
   const [a, b, c, d] = [wall.at(l, y, 0.03), wall.at(r, y, 0.03), wall.at(r, y - 0.42, 1.05), wall.at(l, y - 0.42, 1.05)]
   ctx.fabric.poly([a, b, c, d], [wall.n[0] * 0.4, 0.92, wall.n[1] * 0.4], colour)
@@ -142,11 +157,11 @@ function awning(ctx, wall, o, random) {
   ctx.snow.poly([a, b, c, d].map(lift), [wall.n[0] * 0.4, 0.92, wall.n[1] * 0.4], SNOW)
 }
 
-function facadeLights(ctx, wall, groundTop, style, random) {
+function facadeLights(ctx, wall, groundTop, power, style, random) {
   const count = Math.max(1, Math.round(wall.length / 6))
   for (let k = 0; k < count; k++) {
     const [x, , z] = wall.at(((k + 0.5) / count) * wall.length, 0, 1.1)
-    ctx.field.add(x, groundTop + 0.8, z, style.spot ?? random.pick(['#ffc98a', '#ffd9a8', '#ffc079']), 7.5, 13)
+    ctx.field.add(x, groundTop + 0.8, z, style.spot ?? random.pick(['#ffc98a', '#ffd9a8', '#ffc079']), power, 13)
   }
 }
 
@@ -156,7 +171,7 @@ function addRoof(ctx, ring, free, style, near, random) {
   const slope = 0.72
   const cap = Math.min(5.4, 2.2 + style.eave * 0.26)
   const colour = rgb(style.roof)
-  for (const face of roofFaces(eaves, free, slope, cap)) {
+  for (const face of roofFaces(eaves, free, slope, cap, near ? FINE_GRID : COARSE_GRID)) {
     const points = face.points.map(([x, y, z]) => [x, y + base, z])
     ctx.roof.poly(points, faceNormal(points), colour)
   }

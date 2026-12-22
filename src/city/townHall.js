@@ -3,6 +3,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { area, edge, offset } from '../geo/polygon.js'
 import { roofFaces } from '../geo/roof.js'
 import { WHITE } from '../light/Bulbs.js'
+import { rng } from '../random.js'
 import { SNOW, faceNormal } from './building.js'
 import { gable, moulding, opening, wallOf, windowFrame, windowTrim } from './facade.js'
 
@@ -15,7 +16,8 @@ const COPPER = rgb('#4d6f63')
 
 export const isTownHall = (b) => b.id === 30236407
 
-export function addTownHall(ctx, building, random) {
+export function addTownHall(ctx, building) {
+  const random = rng(building.id)
   const ring = building.ring
   if (area(ring) <= 0) throw new Error('town hall ring must have positive area')
   // The main facade is the long wall that looks east, down the square.

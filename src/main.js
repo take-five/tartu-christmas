@@ -8,7 +8,6 @@ import plats from './data/plats.json'
 import { addBuilding } from './city/building.js'
 import { createGround, createIceMaterial } from './city/ground.js'
 import { addRiver, addTrees } from './city/nature.js'
-import { styleOf } from './city/styles.js'
 import { addTownHall, isTownHall } from './city/townHall.js'
 import { MeshBuilder } from './geo/MeshBuilder.js'
 import { edge, inside } from './geo/polygon.js'
@@ -17,7 +16,6 @@ import { LightField } from './light/LightField.js'
 import { createMaterials } from './materials.js'
 import { Crowd, addKissingStudents } from './people/crowd.js'
 import { Walker } from './player/Walker.js'
-import { rng } from './random.js'
 import { FOUNTAIN, locate, place } from './square/layout.js'
 import { addBenches, addFountain, addLanterns, addLightStrings, addPavilions, addRink, addStalls, lantern } from './square/props.js'
 import { createTree } from './square/tree.js'
@@ -109,10 +107,12 @@ async function start() {
   const ctx = { ...builders, builders, field, bulbs: new Bulbs(), colliders: [], vendors: [], steam: [] }
 
   await step('Building the old town')
-  const random = rng(1632)
   for (const building of plats.buildings) {
-    if (isTownHall(building)) addTownHall(ctx, building, random)
-    else addBuilding(ctx, building, plats.buildings.filter((b) => b !== building), styleOf(building, random), random)
+    if (isTownHall(building)) addTownHall(ctx, building)
+    else {
+      const [u, v] = locate(...building.ring[0])
+      addBuilding(ctx, building, { ...plats, near: u > -75 && u < 150 && Math.abs(v) < 75 })
+    }
   }
 
   await step('Decorating the square')
