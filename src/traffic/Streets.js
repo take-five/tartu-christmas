@@ -1,0 +1,218 @@
+import { distanceToSegment } from '../geo/polygon.js'
+import { Line, evenly, toRight } from './Line.js'
+
+const KMH = 1 / 3.6
+const LANE = 3.5
+/** On a street with two directions a car keeps at least this far from the middle. */
+const HALF_GAP = 1.2
+/** Room between the junction and a car that waits, and after the junction, beside half of the widest crossing street. */
+const [BEFORE, AFTER] = [3, 1.5]
+/** A cut takes no more than this share of a street at each end. */
+const MOST_CUT = 0.42
+/** Streets whose directions differ by less than this do not cross. */
+const ALONG = 0.9
+/** The cosine of the angle between two streets that leave a junction side by side, and the longest cut for them in metres. */
+const [SMALL, LONGEST] = [0.45, 45]
+/** Turns sharper than this use the outer lane, as a cosine. */
+const TURN = 0.8
+/** The front of a car that waits is this far from the way of another one. */
+const FREE = 2.1
+export const ROUND = 9
+
+const unpack = (deltas) => {
+  let [x, z] = deltas
+  const points = [[x / 10, z / 10]]
+  for (let i = 2; i < deltas.length; i += 2) points.push([(x += deltas[i]) / 10, (z += deltas[i + 1]) / 10])
+  return points
+}
+const lengthOf = (points) => points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - points[i][0], p[1] - points[i][1]), 0)
+const unit = ([ax, az], [bx, bz]) => {
+  const size = Math.hypot(bx - ax, bz - az) || 1
+  return [(bx - ax) / size, (bz - az) / size]
+}
+
+const pointOn = (points, s) => part(points, s, s + 0.1)[0] ?? points.at(-1)
+const distanceToAll = (x, z, points) => Math.min(...points.slice(1).map((p, i) => distanceToSegment(x, z, points[i], p)))
+
+/** The part of a list of points between two distances. */
+function part(points, from, to) {
+  const out = []
+  let s = 0
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]]
+    const size = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const at = (d) => [a[0] + ((b[0] - a[0]) * (d - s)) / size, a[1] + ((b[1] - a[1]) * (d - s)) / size]
+    if (size > 1e-6 && s + size > from && s < to) {
+      if (!out.length) out.push(at(Math.max(from, s)))
+      out.push(at(Math.min(to, s + size)))
+    }
+    s += size
+  }
+  return out
+}
+
+/** Distance of a lane from the middle of the street. Lane 0 is the one on the right side. */
+export function laneOffset({ width, there, back }, way, index) {
+  const [mine, others] = way > 0 ? [there, back] : [back, there]
+  const lane = Math.min(LANE, width / (mine + others))
+  const outer = others ? Math.max(HALF_GAP, width / 2 - lane / 2) : ((mine - 1) * lane) / 2
+  return outer - index * lane
+}
+
+/** The street network for cars. Lanes and the ways through junctions are made when they are needed first. */
+export class Streets {
+  constructor({ streets, turns, plans = [], holds = {} }) {
+    this.holds = holds
+    this.list = streets.map(([deltas, width, there, back, speed, rank, busy, a, b, decks = []], i) => {
+      const points = unpack(deltas)
+      const box = [Math.min(...points.map((p) => p[0])), Math.max(...points.map((p) => p[0])), Math.min(...points.map((p) => p[1])), Math.max(...points.map((p) => p[1]))]
+      return { id: i + 1, points, length: lengthOf(points), width: width / 10, there, back, speed: speed * KMH, rank, busy, a, b, decks, box, gates: [], lanes: new Map() }
+    })
+    this.turns = turns
+    this.junctions = new Map()
+    this.ends = new Map()
+    for (const s of this.list) for (const [node, points] of [[s.a, s.points], [s.b, s.points.toReversed()]]) if (node >= 0) {
+      if (!this.ends.has(node)) this.ends.set(node, [])
+      this.ends.get(node).push({ street: s, points, dir: unit(points[0], points[1]) })
+    }
+    this.plans = plans
+    plans.forEach(({ gates }, plan) => gates.forEach(([street, s, stage]) => this.list[Math.abs(street) - 1].gates.push({ way: Math.sign(street), s: s / 10, stage, plan })))
+  }
+
+  /** How much of a street belongs to the junction at one of its ends. `points` begin at that end. */
+  cut(street, node, points) {
+    if (node < 0) return 0
+    const dir = unit(points[0], points[1])
+    const others = this.ends.get(node).filter((e) => e.points[0] !== points[0] || e.street !== street)
+    let half = 0
+    for (const { street: other, dir: d } of others) if (Math.abs(d[0] * dir[0] + d[1] * dir[1]) < ALONG) half = Math.max(half, other.width / 2)
+    // Streets that leave at a small angle share their first metres.
+    const close = others.filter(({ street: o, dir: d }) => o !== street && d[0] * dir[0] + d[1] * dir[1] > SMALL)
+    const most = Math.min(LONGEST, street.length * MOST_CUT)
+    for (; close.length && half < most; half += 1) {
+      const [x, z] = pointOn(points, half)
+      if (close.every((o) => distanceToAll(x, z, o.points) > (o.street.width + street.width) * 0.42)) break
+    }
+    return half
+  }
+
+  /** The lanes of one direction, from the right to the left. `id` is negative for traffic against the line of the street. */
+  lanes(id) {
+    const street = this.list[Math.abs(id) - 1]
+    const way = Math.sign(id)
+    if (street.lanes.has(way)) return street.lanes.get(way)
+    const count = way > 0 ? street.there : street.back
+    const points = way > 0 ? street.points : street.points.toReversed()
+    const [from, to] = way > 0 ? [street.a, street.b] : [street.b, street.a]
+    const most = street.length * MOST_CUT
+    const [start, end] = [
+      Math.min(most, from < 0 ? 0 : this.cut(street, from, points) + AFTER),
+      street.length - Math.min(most, to < 0 ? 0 : this.cut(street, to, points.toReversed()) + BEFORE),
+    ]
+    const middle = evenly(part(points, start, end))
+    const along = (s) => (way > 0 ? s : street.length - s) - start
+    const lanes = Array.from({ length: count }, (_, index) => {
+      const line = new Line(evenly(toRight(middle, laneOffset(street, way, index))), street.speed)
+      const scale = line.length / (end - start)
+      return {
+        id, index, street, line, from, to, rank: street.rank, busy: street.busy, last: count - 1,
+        decks: street.decks.length ? pairs(street.decks).map((d) => d.map((s) => along(s) * scale).sort((a, b) => a - b)) : [],
+        gates: street.gates.filter((g) => g.way === way).map((g) => ({ ...g, from: g.s, s: Math.max(3, Math.min(line.length, along(g.s) * scale)) })).sort((a, b) => a.s - b.s),
+        cars: [],
+      }
+    })
+    street.lanes.set(way, lanes)
+    return lanes
+  }
+
+  /** The junction with all ways through it. */
+  junction(number) {
+    if (!this.junctions.has(number)) this.junctions.set(number, this.#build(number))
+    return this.junctions.get(number)
+  }
+
+  #build(number) {
+    const list = this.turns[number]
+    const [ways, from] = [[], new Map()]
+    const outs = new Map()
+    for (let i = 0; i < list.length; i += 2) {
+      const [into, out] = [this.lanes(list[i]), this.lanes(list[i + 1])]
+      const angle = angleOf(into[0], out[0])
+      if (!outs.has(into)) outs.set(into, [])
+      outs.get(into).push({ out, angle, side: Math.cos(angle) > TURN ? 0 : Math.sign(angle) })
+    }
+    for (const [into, list] of outs) {
+      const ahead = list.filter((o) => !o.side).sort((a, b) => b.angle - a.angle)
+      // Who turns uses the lane on that side. The others go on in their lane, and at a fork the lanes share the streets.
+      for (const { out, side } of list) {
+        if (side > 0) add(into[0], out[0], side)
+        if (side < 0) add(into.at(-1), out.at(-1), side)
+      }
+      into.forEach((lane, k) => ahead.forEach(({ out }, i) => {
+        if (ahead.length === 1) add(lane, out[Math.min(k, out.length - 1)], 0)
+        else if (into.length === 1 || i === Math.round((k * (ahead.length - 1)) / (into.length - 1))) add(lane, out[i ? out.length - 1 : 0], 0)
+      }))
+    }
+    // A lane without a way of its own takes the way of the lane beside it.
+    for (const lane of [...from.keys()].flatMap((lane) => this.lanes(lane.id))) if (!from.has(lane)) {
+      const [{ to, side }] = from.get(this.lanes(lane.id).filter((l) => from.has(l)).sort((a, b) => Math.abs(a.index - lane.index) - Math.abs(b.index - lane.index))[0])
+      add(lane, to, side)
+    }
+    for (const lane of from.keys()) lane.hold ??= Math.max(holdOf(lane, ways), this.holds[`${lane.id},${lane.index}`] ?? 0)
+    return { number, ways, from }
+
+    function add(a, b, side) {
+      const line = curve(a.line, b.line, Math.min(a.street.speed, b.street.speed))
+      const way = { junction: number, from: a, to: b, side, angle: angleOf(a, b), line, dir: a.line.direction(1), rank: a.rank, cars: [], foes: null, decks: [], gates: [] }
+      if (a.decks.some(([, e]) => e > a.line.length - 1) && b.decks.some(([s]) => s < 1)) way.decks.push([0, line.length])
+      ways.push(way)
+      if (!from.has(a)) from.set(a, [])
+      from.get(a).push(way)
+    }
+  }
+}
+
+/** The turn from one lane to another, positive to the right. */
+function angleOf(a, b) {
+  const [d, e] = [a.line.direction(1), b.line.direction(0)]
+  return Math.atan2(d[0] * e[1] - d[1] * e[0], d[0] * e[0] + d[1] * e[1])
+}
+
+/** How far before the end of its lane a car waits, because cars from other lanes need the last metres. */
+function holdOf({ line }, ways) {
+  const others = ways.filter((w) => w.from.line !== line && !(w.to.street === w.from.street))
+  const isClear = (x, z) => others.every((w) => {
+    for (let i = 0; i < w.line.x.length; i += 2) if (Math.abs(w.line.x[i] - x) < FREE && Math.hypot(w.line.x[i] - x, w.line.z[i] - z) < FREE) return false
+    return true
+  })
+  const most = Math.min(20, line.length - 2)
+  let hold = 0
+  while (hold < most && !isClear(...line.pointAt(line.length - hold - 0.9))) hold += 1
+  return hold
+}
+
+const pairs = (list) => list.flatMap((v, i) => (i % 2 ? [] : [[v, list[i + 1]]]))
+
+/** A soft curve from the end of one lane to the start of another. */
+function curve(a, b, limit) {
+  const n = a.x.length
+  const [p, q] = [[a.x[n - 1], a.z[n - 1]], [b.x[0], b.z[0]]]
+  const [d, e] = [a.direction(1), b.direction(0)]
+  const away = Math.hypot(q[0] - p[0], q[1] - p[1])
+  const cross = d[0] * e[1] - d[1] * e[0]
+  let [h, k] = [away / 3, away / 3]
+  if (Math.abs(cross) > 0.2) {
+    // Handles of 0.55 of the way to the corner make nearly a circle.
+    const [dx, dz] = [q[0] - p[0], q[1] - p[1]]
+    const [s, t] = [(dx * e[1] - dz * e[0]) / cross, (dx * d[1] - dz * d[0]) / cross]
+    if (s > 0.5 && t < -0.5) [h, k] = [Math.min(away, s * 0.6), Math.min(away, -t * 0.6)]
+    else [h, k] = [away * 0.4, away * 0.4]
+  }
+  const points = Array.from({ length: Math.max(4, Math.ceil(away)) + 1 }, (_, i, list = Math.max(4, Math.ceil(away))) => {
+    const t = i / list
+    const u = 1 - t
+    const [w0, w1, w2, w3] = [u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3]
+    return [0, 1].map((c) => w0 * p[c] + w1 * (p[c] + d[c] * h) + w2 * (q[c] - e[c] * k) + w3 * q[c])
+  })
+  return new Line(evenly(points), limit)
+}

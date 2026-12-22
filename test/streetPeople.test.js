@@ -51,7 +51,7 @@ test('the centre is busy, and the hill and the river banks are quiet', () => {
     return around(name, 1).filter((p) => Math.hypot(p.x - x, p.z - z) < 80).length
   }
   const [street, university, hill, park] = ['Rüütli street', 'University', 'Cathedral ruins', 'Ülejõe park'].map(close)
-  assert.ok(street > 30 && university > 30, `${street} and ${university}`)
+  assert.ok(street > 25 && university > 25, `${street} and ${university}`)
   assert.ok(hill > 1 && hill < 20 && park > 1 && park < 20, `${hill} and ${park}`)
 })
 

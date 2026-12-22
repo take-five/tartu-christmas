@@ -1,5 +1,5 @@
 import { closestOnSegment, distanceToSegment } from '../geo/polygon.js'
-import { BRAKE, CHANGE, NEXT_LANE, STEP, pointAt } from './Track.js'
+import { BRAKE, CHANGE, NEXT_LANE, STEP, pointAt, valueAt } from './Track.js'
 import { beside, placeAt } from './place.js'
 
 const CELL = 64
@@ -18,6 +18,9 @@ const PROBE = 1.5
 const LOOK = 14
 /** A vehicle that would have to brake harder than this does not give way, in m/s². */
 const HARD = 2.5
+/** The way of a car that crosses is tested for these times ahead, in seconds. */
+const CROSSES = [1, 2.2]
+const BUS_LENGTH = 12
 
 /**
  * Keeps vehicles apart. A vehicle is { track, s, v, size, place, detour, standing, stops, goesOn, id }: `s` is the place of its front axle,
@@ -30,6 +33,8 @@ export class Queue {
   /** Who waits for whom where two ways meet: vehicle to a set of vehicles. A choice stays until they have passed. */
   waits = new Map()
   obstacles = []
+  /** Cars { place, size, v, detour, onDeck, room, pointAt(distance) }. They look out for the vehicles themselves, and only their bodies count here. */
+  guests = []
 
   /** Call after the vehicles moved. */
   sort(vehicles) {
@@ -69,7 +74,8 @@ export class Queue {
     if (vehicle.blocked > PATIENCE) vehicle.insistsUntil = s + 15
     const insists = s < (vehicle.insistsUntil ?? 0)
     const obstacles = this.obstacles.filter((o) => Math.hypot(o.x - place.x, o.z - place.z) < look + 12 && !(o.yields && insists))
-    if (!others.length && !obstacles.length) return best
+    const guests = this.guests.filter((g) => Math.abs(g.place.x - place.x) < look + 14 && Math.abs(g.place.z - place.z) < look + 14 && !this.#isBelow(vehicle, g))
+    if (!others.length && !obstacles.length && !guests.length) return best
     // The whole body counts and not only the front, because the back of a long vehicle cuts the corner.
     const way = []
     for (let d = 0; d <= look; d += PROBE) way.push(bodyOf({ size, place: placeAt(track, s + d, detour) }))
@@ -77,13 +83,36 @@ export class Queue {
       const i = firstBelow(way, ([nose, tail]) => distanceToSegment(o.x, o.z, nose, tail), o.r + size.width / 2 + SIDE_ROOM)
       if (i >= 0) block(i * PROBE - GAP, o)
     }
+    for (const guest of guests) {
+      const body = bodyOf(guest)
+      // The back of the vehicle swings out in a turn, and a car beside it counts too.
+      if (guest.squeezes || (body[0][0] - place.x) * place.dx + (body[0][1] - place.z) * place.dz < -size.wheelbase) continue
+      const along = guest.place.dx * place.dx + guest.place.dz * place.dz
+      const reach = (size.width + guest.size.width) / 2 + SIDE_ROOM
+      // A car in front that drives away needs some metres to stop too.
+      const credit = along > 0.7 ? (guest.v * guest.v) / 5 : 0
+      const i = firstBelow(way, (mine) => between(mine, body), reach)
+      if (i >= 0) block(i * PROBE - GAP + (i * PROBE > 6 ? credit : 0), guest)
+      else if (guest.v > 0.5 && guest.pointAt && along > -0.7) {
+        // A car that crosses or changes to this lane goes on, and the vehicle waits until it is through.
+        const last = guest.pointAt(0)
+        for (const seconds of CROSSES) {
+          const next = guest.pointAt(Math.min(guest.v * seconds, guest.room))
+          const k = firstBelow(way, (mine) => between(mine, [next, last]), reach)
+          if (k < 0) continue
+          block(Math.max(0, k * PROBE - GAP), guest)
+          break
+        }
+      }
+    }
     for (const other of others) {
       const reach = (size.width + other.size.width) / 2 + (detour ? DETOUR_ROOM : SIDE_ROOM)
       const body = bodyOf(other)
       // Of two vehicles side by side, the one whose front is behind waits.
       const [[mx, mz]] = way[0]
       const ahead = (body[0][0] - mx) * place.dx + (body[0][1] - mz) * place.dz
-      if (ahead < 0 && place.dx * other.place.dx + place.dz * other.place.dz > 0.3) continue
+      // On the way back to its lane, the one that drives around others also waits for them.
+      if (ahead < (detour && other.by !== vehicle ? -BUS_LENGTH : 0) && place.dx * other.place.dx + place.dz * other.place.dz > 0.3) continue
       const i = firstBelow(way, (mine) => between(mine, body), reach)
       if (i >= 0) block(i * PROBE - (other.stops && !detour && vehicle.goesOn ? AROUND : GAP), other)
       if (!other.standing && this.#givesWay(vehicle, way, other, reach + MEETING, waitedFor)) block(this.meeting * PROBE - GAP, other)
@@ -106,8 +135,19 @@ export class Queue {
     for (let d = from; d < to; d += PROBE * 2) {
       if (track.left[Math.round(d / STEP)] < NEXT_LANE + size.width / 2) return null
     }
+    const guests = this.guests.filter((g) => Math.hypot(g.place.x - vehicle.place.x, g.place.z - vehicle.place.z) < 130 && !this.#isBelow(vehicle, g))
+    // Behind the detour there must be room, or the vehicle stops beside the one that it passes.
+    for (let d = to; d < to + 24; d += PROBE * 2) {
+      const [x, z] = pointAt(track, d)
+      if (guests.some((g) => g.v < 5 && Math.hypot(g.place.x - x, g.place.z - z) < size.width)) return null
+    }
     for (let d = s + size.front + PROBE; d < to + size.front; d += PROBE) {
       const [x, z] = pointAt(track, d, detour)
+      // A car that comes on the other lane gets there in the next seconds.
+      for (const { place, size: { width }, v } of guests) {
+        const end = [place.x + place.dx * (3 + v * 7), place.z + place.dz * (3 + v * 7)]
+        if (distanceToSegment(x, z, [place.x - place.dx * 2, place.z - place.dz * 2], end) < (size.width + width) / 2 + DETOUR_ROOM) return null
+      }
       for (const other of others) {
         const reach = (size.width + other.size.width) / 2 + DETOUR_ROOM
         const [head, tail] = bodyOf(other)
@@ -129,12 +169,19 @@ export class Queue {
     const body = bodyOf({ size, place: placeAt(track, s - 2, detour) })
     const [, tail] = body
     return !this.near(place.x, place.z, 30).some((o) => o !== vehicle && o !== vehicle.by && between(body, bodyOf(o)) < size.width + SIDE_ROOM)
+      && !this.guests.some((g) => Math.hypot(g.place.x - tail[0], g.place.z - tail[1]) < 7)
       && !this.obstacles.some((o) => Math.hypot(o.x - tail[0], o.z - tail[1]) < 4)
   }
 
   /** True while somebody drives around vehicles that stand here. */
   isPassed(vehicle) {
     return this.near(vehicle.place.x, vehicle.place.z, 26).some((o) => o !== vehicle && o.detour && o.blocked < 3)
+      || this.guests.some((g) => g.detour && g.blocked < 3 && Math.hypot(g.place.x - vehicle.place.x, g.place.z - vehicle.place.z) < 22)
+  }
+
+  /** True for a car that crosses above or below. */
+  #isBelow({ track, s, place }, guest) {
+    return valueAt(track.deck, s) > 0.5 !== Boolean(guest.onDeck) && Math.abs(guest.place.dx * place.dx + guest.place.dz * place.dz) < 0.7
   }
 
   /** The place on a track beside the front of another vehicle, or 0 when it is far from the track. */
@@ -200,7 +247,7 @@ function firstBelow(way, distance, reach) {
 }
 
 /** Two points on the middle line of a vehicle. A circle of half its width around each of them ends at its front and its back. */
-function bodyOf({ place, size }) {
+export function bodyOf({ place, size }) {
   const [half, length] = [size.width / 2, size.wheelbase / 2]
   return [beside(place, 0, -length - size.front + half), beside(place, 0, length + size.rear - half)]
 }

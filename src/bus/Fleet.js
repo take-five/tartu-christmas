@@ -15,9 +15,9 @@ export class Fleet {
   gone = new Set()
   waiting = new Map()
 
-  /** `unseen(x, z)` tells whether the player would not notice a bus that appears there. */
-  constructor(timetable, trackOf, { unseen = () => true } = {}) {
-    Object.assign(this, { timetable, trackOf, unseen })
+  /** `unseen(x, z)` tells whether the player would not notice a bus that appears there. The tracks have the gates of the `signals`. */
+  constructor(timetable, trackOf, { unseen = () => true, signals = null } = {}) {
+    Object.assign(this, { timetable, trackOf, unseen, signals })
     this.queue = new Queue()
     this.id = 0
   }
@@ -60,9 +60,9 @@ export class Fleet {
     return !this.queue.near(place.x, place.z, ROOM).some((other) => apart(place, other.place) < ROOM)
   }
 
-  /** `keep` is the bus of the player, and `held` a bus that waits for the player. */
-  step(dt, { keep = null, held = null, obstacles = [] } = {}) {
-    this.queue.obstacles = obstacles
+  /** `keep` is the bus of the player, and `held` a bus that waits for the player. `guests` are cars. */
+  step(dt, { keep = null, held = null, obstacles = [], guests = [] } = {}) {
+    Object.assign(this.queue, { obstacles, guests })
     for (let left = dt; left > 1e-6; left -= STEP) this.#tick(Math.min(STEP, left), keep, held)
   }
 
@@ -73,6 +73,7 @@ export class Fleet {
     for (const bus of this.buses) if (!bus.standing) {
       Object.assign(bus, this.queue.ahead(bus))
       bus.pass(this.queue)
+      if (this.signals) bus.obey(this.signals, this.clock)
     }
     for (const bus of this.buses) if (!bus.done) bus.step(dt, this.clock, bus === held || (bus.standing && bus.doors > 0 && this.queue.isPassed(bus)))
     this.queue.sort(this.buses)

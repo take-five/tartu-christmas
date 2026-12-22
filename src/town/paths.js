@@ -6,7 +6,7 @@ import { KERB, splitAtJunctions, walkable, withoutIslands } from '../people/netw
 import { clearInCity } from '../people/obstacles.js'
 import { weld } from '../people/weld.js'
 import { buildTile } from '../tiles/buildTile.js'
-import { keyOf, tileOf } from '../tiles/grid.js'
+import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { CHUNK, chunkOf } from './Chunk.js'
 import { insideBox, piecesOf as cutInto } from './decks.js'
 import { platformOf } from './platforms.js'
@@ -124,7 +124,7 @@ export function busynessOf(city, lines, places) {
   }
 }
 
-/** Obstacles of the tiles around some lines, with the hand-made landmarks. */
+/** Obstacles of the tiles around some lines, with the hand-made landmarks. `city.standing` has the parked cars and the poles of the traffic lights. */
 function collidersAround(city, lines, known) {
   const keys = new Map()
   for (const { line } of lines) {
@@ -133,7 +133,7 @@ function collidersAround(city, lines, known) {
     for (let tx = ax - 1; tx <= bx + 1; tx++) for (let tz = az - 1; tz <= bz + 1; tz++) keys.set(keyOf(tx, tz), [tx, tz])
   }
   return [...keys].flatMap(([key, [tx, tz]]) => {
-    if (!known.has(key)) known.set(key, buildTile(tx, tz, false, city).colliders)
+    if (!known.has(key)) known.set(key, [...buildTile(tx, tz, false, city).colliders, ...(city.standing?.(tx * TILE, (tx + 1) * TILE, tz * TILE, (tz + 1) * TILE) ?? [])])
     return known.get(key)
   })
 }

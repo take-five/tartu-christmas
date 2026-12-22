@@ -1,6 +1,9 @@
 # TODO
 
 ## Done
+- City traffic: cars, vans and lorries drive in the right lane, yield, and stop for red lights, buses and people. They are simulated within 480 m of the player
+- Traffic lights at the 75 crossings and footpaths where the map has signals. Cars and buses obey them
+- Parked cars along streets, in yards and in car parks, some with snow on them
 - People in the whole city: more near shops, bus stops and blocks of flats, few in quiet streets. They use the pavements, footpaths and crossings of the map
 - People who wait at the bus stops, and passengers who get on and off while the doors are open
 - People walk over Kuradisild
@@ -17,10 +20,12 @@
 - The real look of Peetri kirik, Püha Georgi kirik, Pauluse kirik, Maarja kirik, Vanemuise kontserdimaja and the railway station with its platforms, each with a shortcut
 
 ## Next
-- City traffic: cars, lorries and other vehicles
-- Traffic lights at the real crossings, which buses and cars obey
-- Driving a car
-- Parked cars, in the centre too: along streets, in yards and in car parks, with snow on them
+- Fronts around Tasku and Kvartal, from the evening photos of 2026 that the user sent:
+  - Kvartal towards Turu street, with the new dark upper floors, the wooden soffit, the light curtains and the shop names
+  - Tasku towards Turu street: stone panels, names of the shops, strings of white lights, shop windows below the canopy
+  - Swedbank at the corner of Turu and Soola: glass corner, dark bands, two lit names on the roof
+  - Circle K at Turu 6: canopy with a red edge, pumps, shop, price sign
+- Driving a car. `Traffic.guests` and `VehicleRenderer.add` are ready for a car of the player
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
@@ -51,7 +56,12 @@
 - Some stop signs stand up to 9 m from the front door of the bus
 - The help text at the top stays on the screen during a ride
 - About one start in four has a late frame of 33 ms when the buses load
-- Bus lines 6 and 13 pass one house each with a corner of the bus inside the wall, because the matched road is too close
+- Queues of 60 to 90 seconds form near the roundabout at Lõunakeskus and at the crossing of Riia and Turu. Buses there wait too, in one case for more than a minute
+- The phases of the traffic lights are guesses, and all left turns share the green light with the traffic from the front. There are no turning arrows
+- People don't obey the traffic lights. They wait only when a car or a bus is right in front of them, and cars stop for them
+- The numbers of cars per street are guesses from the kind of street. Parked cars stand where there is room, because the map has few marked places
+- Cars don't change lanes between crossings. Nobody parks or drives away
+- Some narrow streets have no traffic, because a car would touch a house there
 - The seat colours, the driver's place and the back wall inside the bus are guesses
 - The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
 - The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h

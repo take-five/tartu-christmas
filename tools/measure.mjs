@@ -67,6 +67,7 @@ async function measure(browser, url) {
   const arrival = await page.evaluate(recordFrames, { seconds: ARRIVAL_SECONDS })
   await page.evaluate(() => window.tartu.arrival)
   if (!(await page.evaluate(() => Boolean(window.tartu.people)))) consoleErrors.push('The people did not load')
+  if (!(await page.evaluate(() => Boolean(window.tartu.vehicles)))) consoleErrors.push('The cars did not load')
   // The route is first, because visiting the views would prepare the scene for it.
   const route = await measureRoute(page)
   const views = []

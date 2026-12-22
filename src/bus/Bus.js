@@ -16,6 +16,8 @@ const [FACE_TO_FACE, BACK_UP] = [5, 0.9]
 const BESIDE = 5
 /** Braking for somebody who steps on the road, in m/s². */
 const EMERGENCY = 6
+/** The hardest braking for a light that has just changed, in m/s². */
+const HARD = 2
 /** A bus behind another one that stands at the same stop opens its doors this many metres before the sign. */
 const SECOND_PLACE = 46
 
@@ -132,6 +134,21 @@ export class Bus {
     if (this.detour && this.s - BUS.wheelbase > this.detour.to) this.detour = null
     if (this.detour || !this.by?.standing || this.room > 6) return
     this.detour = queue.around(this, this.by, this.target(this.next))
+  }
+
+  /** Stops at the next red light. `gateRoom` is 0 while the bus waits there. */
+  obey(signals, clock) {
+    this.gateRoom = Infinity
+    const front = this.s + BUS.front
+    const gate = this.track.gates?.find((g) => g.s > front - 1)
+    if (!gate || gate.s - front > 90 || !signals.stops(gate, clock)) return
+    const gap = Math.max(0, gate.s - front - 0.3)
+    // A bus that can not stop any more drives on.
+    if (gap < (this.v * this.v) / (2 * HARD) - 0.5 && signals.light(gate, clock) !== 'red') return
+    this.gateRoom = gap < 1.5 ? 0 : gap
+    if (gap >= this.room) return
+    this.room = gap
+    this.by = null
   }
 
   #drive(dt, clock) {

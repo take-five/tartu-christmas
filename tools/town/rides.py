@@ -17,6 +17,10 @@ FROM, UNTIL = 16 * 3600, 20 * 3600
 
 # Metres.
 LOOP = 70
+# A stop this near to a turn on the spot belongs to the way back, because its sign stands on that side of the street.
+TURN = 3
+# Corners of the mapped streets where a 12 m bus would touch a house, and the places that leave enough room.
+MOVED = {(3369.4, 873.5): (3372.2, 872.2), (536.5, 828.1): (535.4, 827.6)}
 
 
 def feed(folder, name):
@@ -96,6 +100,32 @@ def without_loops(streets, path, stops):
     return path, stops
 
 
+def moved(line):
+    return [v for p in zip(line[::2], line[1::2]) for v in MOVED.get(p, p)]
+
+
+def length(line):
+    p = list(zip(line[::2], line[1::2]))
+    return sum(math.dist(a, b) for a, b in zip(p, p[1:]))
+
+
+def after_moves(streets, path, stops):
+    """The stops with their distance along the streets after the corners were moved, and behind a turn beside them."""
+    out = []
+    for id_, at in stops:
+        before = after = 0
+        for step, following in zip(path, path[1:] + [None]):
+            line = streets['edges'][abs(step) - 1]['line']
+            old, new = length(line), length(moved(line))
+            if before + old >= at:
+                turns = following == -step and before + old - at < TURN
+                at = after + new + TURN if turns else after + (at - before) * new / old
+                break
+            before, after = before + old, after + new
+        out.append([id_, round(at, 1)])
+    return out
+
+
 def main(folder, town):
     streets = json.load(open(f'{town}/streets.json'))
     patterns = json.load(open(f'{town}/buses.json'))['patterns']
@@ -108,7 +138,7 @@ def main(folder, town):
         if n not in index:
             e = streets['edges'][n]
             index[n] = len(edges)
-            line = [round(v * 10) for v in e['line']]
+            line = [round(v * 10) for v in moved(e['line'])]
             deltas = line[:2] + [b - a for a, b in zip(line, line[2:])]
             # Lanes 0 means that nobody mapped them. 1 for one-way, 1 for a bridge, 1 for a signal at each end.
             edges.append([deltas, round(e['width'] * 10), e.get('lanes', 0), int('oneway' in e and not e.get('both_for_bus')), e.get('speed', 50 if e['kind'] != 'service' else 20),
@@ -125,7 +155,7 @@ def main(folder, town):
         path, places = without_loops(streets, list(p['path']), [[s['id'], s['at']] for s in p['stops']])
         if len(path) < len(p['path']):
             print(p['line'], p['to'], 'without', len(p['path']) - len(path), 'streets of small loops')
-        out.append(dict(line=p['line'], to=p['to'].strip(), sign=signs[p['line'], p['to'], ids] or p['to'].strip(), path=[edge(s) for s in path], stops=places,
+        out.append(dict(line=p['line'], to=p['to'].strip(), sign=signs[p['line'], p['to'], ids] or p['to'].strip(), path=[edge(s) for s in path], stops=after_moves(streets, path, places),
                         trips=[encode(t) for t in times]))
     if evening:
         print('left out:', {k[:2]: len(v) for k, v in evening.items()})

@@ -103,10 +103,13 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
   await nextFrame()
   const passengers = new Passengers({ cast, pool, walk, stops: () => platformsIn(files, city) })
   let vehicles = []
-  pool.strollers.covered = (x, z) => vehicles.some(({ place }) => {
+  let cars = []
+  const covers = (place, x, z, half, front, rear) => {
     const [right, back] = insideOf(place, x, z)
-    return Math.abs(right) < BUS.width / 2 + 0.2 && back > FRONT - 0.4 && back < REAR + 0.4
-  })
+    return Math.abs(right) < half + 0.2 && back > front - 0.4 && back < rear + 0.4
+  }
+  pool.strollers.covered = (x, z) => vehicles.some(({ place }) => covers(place, x, z, BUS.width / 2, FRONT, REAR))
+    || cars.some(({ place, size }) => covers(place, x, z, size.width / 2, -size.wheelbase / 2 - size.front, size.wheelbase / 2 + size.rear))
 
   const people = {
     visitors,
@@ -119,8 +122,9 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
     get walking() {
       return [...pool.people, ...passengers.outside]
     },
-    /** `buses` has the fleet and the ride of the player, when they are loaded. */
-    update(t, dt, player, buses) {
+    /** `buses` has the fleet and the ride of the player, when they are loaded, and `traffic` lists the moving cars. */
+    update(t, dt, player, buses, traffic = []) {
+      cars = traffic
       const sees = (x, y, z) => drawing.sees(x, y, z)
       files.follow(player.x, player.z)
       visitors.update(t, dt, player)

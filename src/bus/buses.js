@@ -47,16 +47,17 @@ async function compile(renderer, group, camera, scene) {
 
 /**
  * Loads the buses in small steps between the frames of the city. `goTo(view)` moves the player and loads the place.
- * `people()` lists people who can stand on the road.
+ * `people()` lists people who can stand on the road, and `cars()` the cars. `gatesAlong(track)` finds the traffic lights of a track.
  */
-export async function loadBuses({ renderer, scene, camera, field, walker, city, goTo, people = () => [] }) {
+export async function loadBuses({ renderer, scene, camera, field, walker, city, goTo, people = () => [], signals = null, gatesAlong = () => [], cars = () => [] }) {
   const { terrain, town } = city
   const response = await fetch('./town/rides.json')
   if (!response.ok) throw new Error(`rides.json is missing (${response.status})`)
   const rides = await response.json()
   const tracks = []
   for (const pattern of rides.patterns) {
-    tracks.push(buildTrack(rides.edges, pattern))
+    const track = buildTrack(rides.edges, pattern)
+    tracks.push(Object.assign(track, { gates: gatesAlong(track) }))
     await nextFrame()
   }
   const timetable = new Timetable(rides)
@@ -66,7 +67,7 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
     ball.center.set(x, camera.position.y, z)
     return away < BEHIND || view.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(ball)
   }
-  const fleet = new Fleet(timetable, (k) => tracks[k], { unseen: (x, z) => !seen(x, z) })
+  const fleet = new Fleet(timetable, (k) => tracks[k], { unseen: (x, z) => !seen(x, z), signals })
   const ride = new Ride(fleet, walker)
   const stops = stopsOf(rides.patterns, tracks)
   await nextFrame()
@@ -120,7 +121,7 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
     update(dt, t) {
       const player = ride.before(dt)
       const crowd = people().map(({ x, z }) => ({ x, z, r: 0.1, yields: true }))
-      fleet.step(dt, { ...player, obstacles: [...(player.obstacles ?? []), ...crowd] })
+      fleet.step(dt, { ...player, obstacles: [...(player.obstacles ?? []), ...crowd], guests: cars() })
       for (const bus of fleet.buses) {
         const { place } = bus
         if (bus !== ride.bus && Math.hypot(place.x - walker.x, place.z - walker.z) > SIGHT) {

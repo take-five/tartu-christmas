@@ -17,8 +17,10 @@ import { Tiles } from './tiles/Tiles.js'
 import { ChunkLoader } from './town/ChunkLoader.js'
 import { GroundPatches } from './town/GroundPatches.js'
 import { joinTown } from './town/wholeCity.js'
+import { loadTraffic } from './traffic/loadTraffic.js'
 import { createGoToMenu } from './ui/goToMenu.js'
 import { createSoundButton } from './ui/soundButton.js'
+import { loadVehicles } from './vehicles/vehicles.js'
 import { VIEWS } from './views.js'
 import { FOG, createSky } from './weather/sky.js'
 import { createSnowfall } from './weather/snowfall.js'
@@ -57,8 +59,10 @@ async function start() {
     onChange: (box) => {
       field.terrain.refresh(box)
       tiles.arrivedChunk(box)
+      vehicles?.refresh(box)
     },
   })
+  let vehicles = null
   const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground) })
   tiles.open(map, heights, town)
 
@@ -89,7 +93,7 @@ async function start() {
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),
-    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(buses?.collidersAround(x, z) ?? [])],
+    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(buses?.collidersAround(x, z) ?? []), ...(vehicles?.collidersAround(x, z) ?? [])],
   })
   const picture = new Picture(renderer, scene, camera, [materials.bulbs, snowfall.material, square.steam])
   const goTo = async (view) => {
@@ -111,18 +115,20 @@ async function start() {
     walker,
     // Passengers sit behind glass and do not talk.
     people: () => people?.cast.people.filter((p) => !p.inside) ?? [],
-    // Every kind of vehicle can add its list here.
-    vehicles: () => (buses ? busesHeard(buses) : []),
+    vehicles: () => [...(buses ? busesHeard(buses) : []), ...(vehicles?.heard() ?? [])],
   }
 
   const clock = new THREE.Timer()
   let t = 0
   let people = null
+  let roads = null
+  const crowd = () => people?.walking ?? []
   const frame = (dt) => {
     renderer.info.reset()
     t += dt
     buses?.update(dt, t)
     walker.update(dt)
+    vehicles?.update(dt)
     document.body.classList.toggle('at-edge', walker.atEdge)
     const { position } = camera
     const [ahead, files] = buses?.ahead() ?? []
@@ -133,9 +139,10 @@ async function start() {
     field.follow(position.x, position.z)
     ambient.follow(position, dt)
     sky.position.copy(position)
-    people?.update(t, dt, walker, buses)
+    people?.update(t, dt, walker, buses, vehicles?.traffic.cars)
     camera.updateMatrixWorld()
     buses?.draw(t)
+    vehicles?.draw(t)
     snowfall.keepOut(buses?.ride.bus)
     sound.update(dt, heard)
     picture.draw(t, dt)
@@ -155,9 +162,15 @@ async function start() {
   window.tartu.arrival = loadPeople({ renderer, scene, camera, field, city, square })
     .then((loaded) => { window.tartu.people = people = loaded })
     .catch((error) => console.warn('The town has no people:', error))
-    .then(() => loadBuses({ renderer, scene, camera, field, walker, city, goTo, people: () => people?.walking ?? [] }))
+    .then(() => loadTraffic())
+    .then((loaded) => { roads = loaded })
+    .catch((error) => console.warn('The town has no traffic:', error))
+    .then(() => loadBuses({ renderer, scene, camera, field, walker, city, goTo, people: crowd, cars: () => (vehicles ? roads.traffic.cars : []), ...roads }))
     .then((loaded) => { window.tartu.buses = buses = loaded })
     .catch((error) => console.warn('The town has no buses:', error))
+    .then(() => loadVehicles({ renderer, scene, camera, field, city, walker, ...roads, buses: () => buses, crowd }))
+    .then((loaded) => { window.tartu.vehicles = vehicles = loaded })
+    .catch((error) => console.warn('The town has no cars:', error))
 }
 
 start().catch((error) => {
