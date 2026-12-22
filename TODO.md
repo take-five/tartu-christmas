@@ -25,10 +25,12 @@
 - The real look of Peetri kirik, Püha Georgi kirik, Pauluse kirik, Maarja kirik, Vanemuise kontserdimaja and the railway station with its platforms, each with a shortcut
 - Tasku from the evening photo of 2026: the stone panels to Turu street with the shop names, strings of white lights, canopy, shop windows, dark set-back glass and steel truss. Its roofs have the heights of the survey data, and the glass to Riia street is blue with a real hall and escalators behind it
 - The real look of six ordinary houses from photos: Ülikooli 15, Rüütli 7, Rüütli 8, Küüni 4, Lutsu 2 and Vallikraavi 4. Each has a file in `data/fronts`, and `tools/fronts/README.md` tells how to describe more houses
+- The real look of the 15 ordinary houses of Raekoja plats from photos of 2012 to 2026, with their surveyed roofs, columns, gables, dormers, statues, balconies and shop names
+- The format of `data/fronts` can describe a wall in parts of different height or depth
 - Evidence sheets for a house (`tools/evidence/evidence.py`): straightened aerial photos of each outer wall with a grid of 1 m, a view from above, street photos and known facts
 
 ## Next
-- Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. After the trial start with Raekoja plats, Rüütli and Küüni
+- Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats is described. The seven long walls of Rüütli and Küüni with parts of different height can be described now with `parts`
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
@@ -109,7 +111,7 @@
 - Some houses still have holes smaller than 1.2 m²
 - Kerbs are a soft line on the ground
 - Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods
-- The houses on the square look too similar in colour
+- The warm lamps make the green, pink and white houses of the square look brown in the evening
 - Snow beside the bridge walls has sharp edges
 - The pattern on the glass of Eesti Rahva Muuseum is computed and is not the real cornflower pattern. The clear panes and the hall behind them are simple, and their places are guesses
 - The runway end of Eesti Rahva Muuseum is plain concrete with an invented glass front, because no photo shows it well
@@ -128,3 +130,15 @@
 - Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
 - Küüni 4: only aerial photos were used. The shops and the door to Küüni street and the shop windows below the awnings are guesses, because trees hide them
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
+- Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
+- Raekoja plats 2: it shows its state of 2012. In April 2026 the house stood behind scaffolding and had a new tile roof with copper dormers. The ground floor to the south-west is a guess
+- Raekoja plats 4 and 6: the signs are from 2012. The letters of Hotell Draakon are plain, and the dragon is missing
+- Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
+- Raekoja plats 8: the west wall is a guess, and the relief on the attic is missing
+- Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
+- Raekoja plats 11: the small towers on the roof are missing, the bays are flat, and part of the ground floor is a guess
+- Raekoja plats 12: the photo for the name Pierre is from 2019, and the one for Sõprade Juures is from 2012
+- Raekoja plats 14: the name on the shop is from 2012
+- Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
+- Raekoja plats 20: the east wall is a guess, and the statues are simple figures
+- The walls to the yards on Raekoja plats have random windows

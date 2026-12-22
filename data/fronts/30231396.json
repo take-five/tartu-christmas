@@ -1,0 +1,118 @@
+{
+  "id": 30231396,
+  "address": "Raekoja plats 16",
+  "sources": {
+    "portico": "https://commons.wikimedia.org/wiki/File:Tartu_15.jpg (FrDr, CC BY-SA 4.0, 2016-05-27)",
+    "square": "https://commons.wikimedia.org/wiki/File:Tartu_Town_Hall_Place_towards_Kaarsild_2015.jpg (Cayambe, CC BY-SA 4.0, 2015-09-06)",
+    "east": "https://commons.wikimedia.org/wiki/File:Tartu_asv2022-04_img18_Town_Hall_Square.jpg (A.Savin, FAL, 2022-04-18)",
+    "corner": "https://commons.wikimedia.org/wiki/File:Coronavirus_atmosphere_at_Tartu_town_hall_square_on_7th_of_April_2020_03.jpg (Kamma, CC BY-SA 4.0, 2020-04-07)"
+  },
+  "colour": "#efe0b6",
+  "surface": "plaster",
+  "trim": "#eceae2",
+  "frame": "#e4dcc4",
+  "pipe": "#a08a48",
+  "roof": {"cover": "tile", "colour": "#6b4436", "source": "east", "chimneys": [{"at": [87.8, -53.9], "w": 1.3, "h": 1.4, "colour": "#d8d4ca"}]},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 5.8,
+      "source": "square",
+      "zones": [{"to": 4.8, "colour": "#e6c67e"}],
+      "cornice": {"h": 1.2, "d": 0.5, "dentils": true},
+      "windows": [
+        {"x": [1.0, 4.2], "y": 10.6, "w": 1.05, "h": 1.55, "surround": "sill", "panes": "cross"},
+        {"x": [1.0, 4.2], "y": 5.75, "w": 1.1, "h": 2.25, "panes": "low", "surround": "sill"},
+        {"x": [1.1, 4.2], "y": 1.25, "w": 1.4, "h": 2.7, "kind": "shop", "frame": "#6f6a60", "source": "guess"}
+      ],
+      "panels": [{"x": [1.0, 4.2], "y": 9.25, "w": 1.5, "h": 0.6}, {"x": [1.0, 4.2], "y": 5.08, "w": 1.3, "h": 0.5}],
+      "pilasters": {"x": [2.6], "w": 1.0, "d": 0.1, "from": 5.05, "to": 13.3},
+      "courses": [{"from": 1.5, "to": 4.7, "step": 0.55}],
+      "plinth": {"to": 1.2, "colour": "#b4b2ab", "surface": "plaster"},
+      "bands": [{"y": 4.8, "h": 0.25, "d": 0.15}]
+    },
+    {
+      "ringPoint": 9,
+      "length": 10.7,
+      "source": "portico",
+      "eave": 14.3,
+      "zones": [{"to": 4.8, "colour": "#e6c67e"}],
+      "cornice": {"h": 1.2, "d": 0.5, "dentils": true},
+      "windows": [
+        {"x": [2.25, 5.3, 8.3], "y": 10.6, "w": 1.05, "h": 1.55, "surround": "sill", "panes": "cross"},
+        {"x": [2.25, 5.3, 8.3], "y": 5.75, "w": 1.1, "h": 2.25, "panes": "low", "surround": "flat", "hood": "tri"},
+        {"x": [2.25, 8.3], "y": 1.25, "w": 1.6, "h": 2.8, "kind": "shop", "frame": "#6f6a60", "source": "corner"}
+      ],
+      "doors": [{"x": 5.3, "y": 0.95, "w": 1.6, "h": 3.0, "kind": "glass", "colour": "#6f6a60", "steps": 3, "source": "guess"}],
+      "pilasters": {"x": [0.67, 3.7, 6.8, 9.95], "w": 0.8, "d": 0.25, "round": true, "from": 5.05, "to": 13.1},
+      "gable": {"x": 5.35, "w": 10.6, "rise": 2.8, "lunette": 1.0},
+      "balconies": [{"x": 2.25, "y": 5.2, "w": 1.6, "d": 0.3, "colour": "#3a2c22"}, {"x": 5.3, "y": 5.2, "w": 1.6, "d": 0.3, "colour": "#3a2c22"}, {"x": 8.3, "y": 5.2, "w": 1.6, "d": 0.3, "colour": "#3a2c22"}],
+      "courses": [{"from": 1.5, "to": 4.7, "step": 0.55}],
+      "plinth": {"to": 1.2, "colour": "#b4b2ab", "surface": "plaster"},
+      "bands": [{"y": 4.8, "h": 0.25, "d": 0.15}],
+      "pipes": [0.1, 10.6],
+      "signs": [{"text": "Cafe Truffe", "kind": "hanging", "x": 9.7, "y": 2.9, "w": 1.1, "h": 0.55, "colour": "#2a211d", "source": "corner"}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 6.6,
+      "source": "east",
+      "zones": [{"to": 4.8, "colour": "#e6c67e"}],
+      "cornice": {"h": 1.2, "d": 0.5, "dentils": true},
+      "windows": [
+        {"x": [1.7, 5.0], "y": 10.6, "w": 1.05, "h": 1.55, "surround": "sill", "panes": "cross"},
+        {"x": [1.7, 5.0], "y": 5.75, "w": 1.1, "h": 2.25, "panes": "low", "surround": "sill"},
+        {"x": [1.7, 5.0], "y": 1.0, "w": 1.7, "h": 2.9, "kind": "shop", "frame": "#6f6a60", "source": "corner"}
+      ],
+      "panels": [{"x": [1.7, 5.0], "y": 9.25, "w": 1.5, "h": 0.6}, {"x": [1.7, 5.0], "y": 5.08, "w": 1.3, "h": 0.5}],
+      "pilasters": {"x": [3.35], "w": 1.0, "d": 0.1, "from": 5.05, "to": 13.3},
+      "courses": [{"from": 1.5, "to": 4.7, "step": 0.55}],
+      "plinth": {"to": 1.2, "colour": "#b4b2ab", "surface": "plaster"},
+      "bands": [{"y": 4.8, "h": 0.25, "d": 0.15}],
+      "pipes": [6.5]
+    },
+    {
+      "ringPoint": 6,
+      "length": 29.6,
+      "source": "guess",
+      "parts": [
+        {
+          "from": 0,
+          "to": 16.1,
+          "eave": 14.1,
+          "zones": [{"to": 4.8, "colour": "#e6c67e"}],
+          "cornice": {"h": 1.2, "d": 0.5, "dentils": true},
+          "windows": [
+            {"x": [2.75, 6.2, 9.6, 13.0], "y": 10.6, "w": 1.05, "h": 1.55, "surround": "sill", "panes": "cross"},
+            {"x": [2.75, 6.2, 9.6, 13.0], "y": 5.75, "w": 1.1, "h": 2.25, "panes": "low", "surround": "sill"},
+            {"x": [2.75, 6.2, 9.6, 13.0], "y": 1.4, "w": 1.2, "h": 2.4, "panes": "low", "surround": "flat"}
+          ],
+          "panels": [{"x": [4.5], "y": 9.3, "w": 5.6, "h": 0.6}],
+          "pilasters": {"x": [0.85], "w": 1.1, "d": 0.1, "from": 5.05, "to": 12.9},
+          "courses": [{"from": 1.5, "to": 4.7, "step": 0.55}],
+          "plinth": {"to": 1.2, "colour": "#b4b2ab", "surface": "plaster"},
+          "bands": [{"y": 4.8, "h": 0.25, "d": 0.15}],
+          "source": "east"
+        },
+        {
+          "from": 16.1,
+          "to": 28.6,
+          "zones": [{"to": 4.8, "colour": "#e6c67e"}],
+          "cornice": {"h": 0.6, "d": 0.35},
+          "windows": [{"x": [18, 21, 24, 27], "y": 5.75, "w": 1.1, "h": 2.25, "surround": "sill", "panes": "low"}, {"x": [18, 21, 27], "y": 1.4, "w": 1.2, "h": 2.4, "surround": "flat", "panes": "low"}],
+          "passages": [{"x": 24, "y": 0.1, "w": 2.6, "h": 3.2}],
+          "plinth": {"to": 1.2, "colour": "#b4b2ab", "surface": "plaster"},
+          "bands": [{"y": 4.8, "h": 0.25, "d": 0.15}]
+        },
+        {
+          "from": 28.6,
+          "to": 29.6,
+          "zones": [{"to": 4.8, "colour": "#e6c67e"}],
+          "cornice": {"h": 1.2, "d": 0.5, "dentils": true},
+          "plinth": {"to": 1.2, "colour": "#b4b2ab", "surface": "plaster"},
+          "bands": [{"y": 4.8, "h": 0.25, "d": 0.15}]
+        }
+      ]
+    }
+  ]
+}

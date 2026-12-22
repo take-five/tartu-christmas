@@ -1,5 +1,6 @@
 import { rgb } from '../../geo/MeshBuilder.js'
 import { ARC } from '../facade.js'
+import { riseOf } from './arch.js'
 import { bar } from './windows.js'
 
 const BACK = -0.2
@@ -7,7 +8,7 @@ const IRON = rgb('#2b2a29')
 const STONE = rgb('#8f8b84')
 const SNOW = rgb('#c9d2e0')
 
-/** Panels, frame, handle and step for a door. The plain leaf behind them comes from `opening`. */
+/** Panels, frame, handle and step for a door. The plain leaf behind them comes from `opening`. Without a `ground` there is no step. */
 export function panelDoor(ctx, wall, o, colour, ground) {
   const [l, r, b] = [o.s - o.w / 2, o.s + o.w / 2, o.y]
   const top = o.y + o.h - (o.light ?? 0)
@@ -36,9 +37,11 @@ export function panelDoor(ctx, wall, o, colour, ground) {
   const handle = leaves > 1 ? o.s + 0.09 : l + 0.16
   ctx.metal.box(wall, handle - 0.02, handle + 0.02, b + 0.95, b + 1.17, BACK, BACK + 0.04, IRON)
   ctx.metal.box(wall, handle - 0.02, handle + 0.12, b + 1.07, b + 1.1, BACK + 0.04, BACK + 0.075, IRON)
+  if (ground === null) return
   // A stone step with trodden snow at its sides.
   ctx.plaster.box(wall, l - 0.12, r + 0.12, ground - 0.3, b, -0.02, 0.34, STONE)
   ctx.plaster.poly([wall.at(l, b + 0.004, BACK), wall.at(r, b + 0.004, BACK), wall.at(r, b + 0.004, 0), wall.at(l, b + 0.004, 0)], [0, 1, 0], STONE)
+  for (let k = 1; k < (o.steps ?? 1); k++) ctx.plaster.box(wall, l - 0.12 - k * 0.3, r + 0.12 + k * 0.3, ground - 0.3, b - ((b - ground) * k) / o.steps, -0.02, 0.34 + k * 0.3, STONE)
   ctx.snow.box(wall, l - 0.11, l + 0.12, b, b + 0.04, 0.02, 0.33, SNOW)
   ctx.snow.box(wall, r - 0.12, r + 0.11, b, b + 0.04, 0.02, 0.33, SNOW)
 }
@@ -47,7 +50,8 @@ export function panelDoor(ctx, wall, o, colour, ground) {
 function fanlight(paint, wall, o, colour) {
   const out = [wall.n[0], 0, wall.n[1]]
   const [radius, spring, front] = [o.w / 2, o.y + o.h, BACK + 0.1]
-  const at = (angle, distance, depth) => wall.at(o.s + Math.cos(angle) * distance, spring + Math.sin(angle) * distance, depth)
+  const flat = riseOf(o) / radius
+  const at = (angle, distance, depth) => wall.at(o.s + Math.cos(angle) * distance, spring + Math.sin(angle) * distance * flat, depth)
   const inner = radius - 0.08
   for (let k = 0; k < ARC; k++) {
     const [a, b] = [(Math.PI * k) / ARC, (Math.PI * (k + 1)) / ARC]
@@ -58,7 +62,7 @@ function fanlight(paint, wall, o, colour) {
   }
   for (const a of [Math.PI / 4, Math.PI / 2, (Math.PI * 3) / 4]) {
     const [dx, dy] = [-Math.sin(a) * 0.018, Math.cos(a) * 0.018]
-    const p = (distance, side) => wall.at(o.s + Math.cos(a) * distance + dx * side, spring + Math.sin(a) * distance + dy * side, BACK + 0.05)
+    const p = (distance, side) => wall.at(o.s + Math.cos(a) * distance + dx * side, spring + Math.sin(a) * distance * flat + dy * side, BACK + 0.05)
     paint.poly([p(0, -1), p(inner, -1), p(inner, 1), p(0, 1)], out, colour)
   }
 }

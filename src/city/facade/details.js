@@ -47,6 +47,10 @@ export function dentils(ctx, wall, y, colour) {
   const count = Math.floor(wall.length / 0.42)
   for (let k = 0; k < count; k++) {
     const s = ((k + 0.5) / count) * wall.length
-    ctx.plaster.box(wall, s - 0.09, s + 0.09, y - 0.2, y, 0, 0.2, colour)
+    // The cornice hides the upper side.
+    const [a, b, low, at] = [s - 0.09, s + 0.09, y - 0.2, wall.at]
+    ctx.plaster.poly([at(a, low, 0.2), at(b, low, 0.2), at(b, y, 0.2), at(a, y, 0.2)], [wall.n[0], 0, wall.n[1]], colour)
+    ctx.plaster.poly([at(a, low, 0), at(b, low, 0), at(b, low, 0.2), at(a, low, 0.2)], [0, -1, 0], colour)
+    for (const [e, side] of [[a, -1], [b, 1]]) ctx.plaster.poly([at(e, low, 0), at(e, low, 0.2), at(e, y, 0.2), at(e, y, 0)], [wall.r[0] * side, 0, wall.r[1] * side], colour)
   }
 }

@@ -1,0 +1,84 @@
+{
+  "id": 109986813,
+  "address": "Raekoja plats 12",
+  "sources": {
+    "front": "https://commons.wikimedia.org/wiki/File:Elamu_Tartus_Raekoja_pl._12.JPG (Nileve, CC BY-SA 3.0 ee, 2012-09-30)",
+    "square": "https://commons.wikimedia.org/wiki/File:Tartu_Landmarks_04.jpg (Scotch Mist, CC BY-SA 4.0, 2019-06-04)",
+    "newest": "https://commons.wikimedia.org/wiki/File:Euroopa_kultuuripealinn_Tartu_2024,_Tartuff_filmifestival,_publiku_ootel.jpg (Hei1972, CC BY-SA 4.0, 2024-08-08)"
+  },
+  "colour": "#ecd9a0",
+  "surface": "plaster",
+  "trim": "#eae8df",
+  "frame": "#ecebe4",
+  "pipe": "#c9ccca",
+  "roof": {
+    "cover": "tile",
+    "colour": "#8f3a27",
+    "source": "front",
+    "chimneys": [{"at": [36.6, -43.4], "w": 2.2, "h": 0.9, "colour": "#d8d4ca"}, {"at": [50.7, -46.5], "w": 2.6, "h": 0.9, "colour": "#d8d4ca"}, {"at": [56.2, -47.2], "w": 0.7, "h": 1.2, "colour": "#8f4f3c"}]
+  },
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 8.5,
+      "source": "front",
+      "zones": [{"to": 4.9, "colour": "#e6c36c"}],
+      "cornice": {"h": 0.9, "d": 0.5, "dentils": true},
+      "windows": [
+        {"x": [2.0, 4.95, 7.7], "y": 10.6, "w": 1.1, "h": 1.85, "surround": "sill", "panes": "cross"},
+        {"x": [2.0, 4.95, 7.7], "y": 5.7, "w": 1.1, "h": 2.55, "surround": "sill", "panes": "low"},
+        {"x": [2.0], "y": 1.15, "w": 1.6, "h": 2.5, "kind": "shop", "frame": "#2b211c"},
+        {"x": [4.95, 7.7], "y": 1.15, "w": 1.25, "h": 2.5, "kind": "shop", "frame": "#2b211c"}
+      ],
+      "panels": [{"x": [2.0, 4.95, 7.7], "y": 9.3, "w": 1.2, "h": 0.65}],
+      "courses": [{"from": 1.25, "to": 4.8, "step": 0.5}],
+      "plinth": {"to": 1.1, "colour": "#b9b3a2", "surface": "plaster"},
+      "bands": [{"y": 4.9, "h": 0.25, "d": 0.15}, {"y": 13.1, "h": 0.4, "d": 0.06}],
+      "dormers": [{"kind": "arch", "x": [7.8], "w": 0.95, "h": 0.6, "back": 2.2}],
+      "pipes": [0.12],
+      "signs": [{"text": "Sõprade Juures", "x": 2.0, "y": 3.1, "w": 1.6, "h": 0.5, "colour": "#201a18", "source": "front"}]
+    },
+    {
+      "ringPoint": 16,
+      "length": 10.3,
+      "source": "front",
+      "eave": 14.4,
+      "zones": [{"to": 4.9, "colour": "#e6c36c"}],
+      "cornice": {"h": 0.9, "d": 0.5, "dentils": true},
+      "windows": [
+        {"x": [2.25, 5.17, 8.15], "y": 10.6, "w": 1.1, "h": 1.85, "surround": "sill", "panes": "cross"},
+        {"x": [2.25, 5.17, 8.15], "y": 5.7, "w": 1.1, "h": 2.55, "surround": "sill", "panes": "low"},
+        {"x": [2.15], "y": 0.9, "w": 1.9, "h": 2.9, "kind": "shop", "frame": "#2b211c"},
+        {"x": [8.2], "y": 0.9, "w": 1.9, "h": 2.9, "kind": "shop", "frame": "#2b211c", "awning": "#a32028", "source": "square"}
+      ],
+      "doors": [{"x": 5.15, "y": 0.7, "w": 1.6, "h": 3.1, "light": 0.95, "colour": "#dedacb"}],
+      "panels": [{"x": [2.25, 5.17, 8.15], "y": 9.3, "w": 1.2, "h": 0.65}],
+      "courses": [{"from": 1.25, "to": 4.8, "step": 0.5}],
+      "pilasters": {"x": [0.71, 3.75, 6.75, 9.62], "w": 0.9, "d": 0.18, "from": 5.15, "to": 13.2, "capital": "#b9b5a8"},
+      "gable": {"x": 5.17, "w": 10.2, "rise": 2.6, "lunette": 0.9},
+      "balconies": [{"x": 5.17, "y": 5.05, "w": 9.8, "d": 1.1, "colour": "#85888a"}],
+      "plinth": {"to": 0.9, "colour": "#b9b3a2", "surface": "plaster"},
+      "bands": [{"y": 13.1, "h": 0.4, "d": 0.06}],
+      "signs": [{"text": "Sõprade Juures", "x": 2.15, "y": 3.2, "w": 1.85, "h": 0.55, "colour": "#201a18", "source": "front"}]
+    },
+    {
+      "ringPoint": 14,
+      "length": 10.5,
+      "source": "front",
+      "zones": [{"to": 4.9, "colour": "#e6c36c"}],
+      "cornice": {"h": 0.9, "d": 0.5, "dentils": true},
+      "windows": [
+        {"x": [1.15, 4.4, 7.8], "y": 10.6, "w": 1.1, "h": 1.85, "surround": "sill", "panes": "cross"},
+        {"x": [1.15, 4.4, 7.8], "y": 5.7, "w": 1.1, "h": 2.55, "surround": "sill", "panes": "low"},
+        {"x": [1.3, 4.4, 7.8], "y": 0.95, "w": 1.7, "h": 2.6, "kind": "shop", "frame": "#2b211c", "awning": "#a32028", "source": "square"}
+      ],
+      "panels": [{"x": [1.15, 4.4, 7.8], "y": 9.3, "w": 1.2, "h": 0.65}],
+      "courses": [{"from": 1.25, "to": 4.8, "step": 0.5}],
+      "plinth": {"to": 0.9, "colour": "#b9b3a2", "surface": "plaster"},
+      "bands": [{"y": 4.9, "h": 0.25, "d": 0.15}, {"y": 13.1, "h": 0.4, "d": 0.06}],
+      "dormers": [{"kind": "arch", "x": [0.8], "w": 0.95, "h": 0.6, "back": 2.2}],
+      "pipes": [10.35],
+      "signs": [{"text": "Pierre", "x": 4.4, "y": 4.15, "w": 1.9, "h": 0.6, "colour": "#a32028", "source": "square"}]
+    }
+  ]
+}

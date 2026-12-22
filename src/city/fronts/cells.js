@@ -1,6 +1,7 @@
-const above = (o) => o.y + o.h + (o.arch ? o.w / 2 : 0)
+import { crownOf } from '../facade/arch.js'
+
 const SIDES = [
-  { low: 'y0', high: 'y1', from: (o) => o.y, to: above },
+  { low: 'y0', high: 'y1', from: (o) => o.y, to: crownOf },
   { low: 's0', high: 's1', from: (o) => o.s - o.w / 2, to: (o) => o.s + o.w / 2 },
 ]
 

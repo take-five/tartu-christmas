@@ -12,8 +12,11 @@ const row = { x: [2, 5], y: 1, w: 1, h: 2 }
 const problems = (first, more, real = house) => problemsOf({ id: 7, address: 'Uus 1', walls: [{ ringPoint: 3, length: 10, ...first }], ...more }, real)
 
 test('a possible house has no problems', () => {
-  assert.deepEqual(problems({ source: 'photo', windows: [row, { ...row, y: 4, source: 'guess' }], doors: [{ x: 8, y: 0, w: 1.2, h: 2.4 }] }, { sources: { photo: 'a link' } }), [])
+  assert.deepEqual(problems({ source: 'photo', windows: [row, { ...row, y: 4, source: 'guess' }], doors: [{ x: 8, y: 0, w: 1.2, h: 2.4, awning: '#24408f' }] }, { sources: { photo: 'a link' } }), [])
   assert.deepEqual(problemsOf({ id: 7, address: 'Uus 1' }, house), [])
+  // The street can be higher than the base of the house.
+  const high = { ...house, walls: [wall(3, { soil: 2 })] }
+  assert.deepEqual(problems({ pipes: [1], gable: { x: 5, w: 4, rise: 1 }, dormers: [{ kind: 'eye', x: [5], w: 1, h: 0.5 }] }, {}, high), [])
 })
 
 test('impossible data gives one clear message', () => {
@@ -36,6 +39,13 @@ test('impossible data gives one clear message', () => {
     [{ windows: [{ ...row, x: { from: 1, to: 9.9, count: 4 } }] }, /windows\[0\] at 9\.9 m goes from 9\.40 to 10\.40 m/],
     [{ 'length!': 1 }, /walls\[0\]\.length! is an unknown field/],
     [{ source: 'photo' }, /walls\[0\] has the source "photo", which is not in sources/],
+    [{ parts: [{ from: 0, to: 4 }, { from: 5, to: 10 }] }, /walls\[0\]\.parts\[1\] starts at 5 m, and the part before it ends at 4 m/],
+    [{ parts: [{ from: 0, to: 9 }] }, /parts end at 9 m along a wall of 10\.00 m/],
+    [{ parts: [{ from: 0, to: 4, windows: [{ ...row, x: [4.2] }] }, { from: 4, to: 10 }] }, /parts\[0\]\.windows\[0\] at 4\.2 m goes from 3\.70 to 4\.70 m along a part from 0\.00 to 4\.00 m/],
+    [{ windows: [], parts: [{ from: 0, to: 10 }] }, /walls\[0\]\.windows belongs into one of the parts/],
+    [{ windows: [{ ...row, x: [2], arch: 6 }] }, /ends at 9\.00 m, above the wall/],
+    [{ dormers: [{ x: [9.8], w: 1, h: 1, kind: 'eye' }] }, /dormers\[0\] at 9\.8 m goes from 9\.30 to 10\.30 m/],
+    [{ mansard: { colour: '#112233' } }, /mansard needs a measured roof/],
     [{ zones: [{ to: 3, colour: '#ffffff' }, { to: 2, colour: '#ffffff' }] }, /zones\[1\] ends at 2 m, below the zone before it/],
   ]
   for (const [first, message, count = 1] of cases) {
@@ -47,6 +57,15 @@ test('impossible data gives one clear message', () => {
   assert.deepEqual(problems({}, { address: 'Uus 2' }), ['the address is Uus 2, and the map says Uus 1'])
   assert.deepEqual(problems({}, { roof: { eave: 9 } }, { ...house, measured: true }), ['roof.eave has no effect, because the roof of this house comes from survey data'])
   assert.deepEqual(problems({}, {}, null), ['the map has no ordinary house with the id 7'])
+})
+
+test('a wall with parts of different height is possible when each part has its own entry', () => {
+  const tops = [{ s0: 0, s1: 4, y0: 5, y1: 5 }, { s0: 4, s1: 10, y0: 8, y1: 9 }]
+  const real = { ...house, measured: true, walls: [wall(3, { eaves: [5, 8], tops })] }
+  // `s` grows from the right end of the wall, so the high part is on the left.
+  const high = { ...row, x: [2], y: 5.9 }
+  assert.deepEqual(problems({ parts: [{ from: 0, to: 6, windows: [high] }, { from: 6, to: 10 }] }, {}, real), [])
+  assert.match(problems({ parts: [{ from: 0, to: 6 }, { from: 6, to: 10, windows: [{ ...high, x: [8] }] }] }, {}, real)[0], /above the wall, which is 5\.00 m high/)
 })
 
 test('openings that no straight cut can part are refused', () => {

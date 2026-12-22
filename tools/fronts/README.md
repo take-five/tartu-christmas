@@ -34,7 +34,7 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 - `x` is in metres from the left end of the wall for a viewer in front of it. For windows, doors, signs and other parts it is the middle.
 - Snap windows to a regular grid, because measured places differ by 0.3 to 1 m between two photos. Write a row at equal distances as `"x": { "from": 1.8, "to": 11.2, "count": 4 }`, and use a list of places only for an uneven row. All floors use the same columns where the photos agree.
 - `y` is in metres above the base of the house, which `walls.mjs` prints. The street can be lower than the base, so a door can start below 0.
-- An arch stands on top of `h` and adds half of `w` to the height.
+- An arch stands on top of `h`. `"arch": true` adds half of `w` to the height, and a number is the rise of a flatter arch in metres.
 - Colours are `#rrggbb`. Take them from a part of the photo without sun or shadow, and correct them with the daylight picture.
 
 ## Fields
@@ -44,6 +44,10 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 - House: `colour`, `surface`, `trim`, `frame`, `pipe`, `roof`, `walls`, `sources`.
 - `roof`: `cover`, `colour`, `chimneys` with map places. Only a house without a measured roof takes `eave`, `slope` and `rise`.
 - Wall: `windows` (one entry per row, with the places in `x`), `doors`, `passages`, `zones` of colour from below, `plinth`, `bands`, `cornice`, `pilasters`, `quoins`, `gable`, `balconies`, `pipes`, `signs`, `lamps`.
+- Ornaments of a wall: `panels` (raised fields), `courses` (joints between large stones, from one height to another), `statues`. A pilaster can have `from` and `to`, a `capital` colour and `round`, and several groups are a list. An arched opening gets a frame when it has a `surround`.
+- Windows and doors can have an `awning`. A door has one stone step, and `steps` gives it more. A door without `steps` that is more than 2 m above the ground opens to a balcony and gets no step.
+- Above a wall: `attics` (a piece of wall or a stone railing on the cornice), `dormers` (`box`, `arch`, `eye` or `tri`, with `back` metres behind the wall), `mansard` (the steep part of a roof from `eave` up to the edge of the measured roof, only with a measured roof).
+- `parts`: a wall whose parts differ in height, or stand forward by `out` metres. Each part has `from` and `to` and any field of a wall. The parts fill the wall from left to right, and every `x` still counts from the left end of the whole wall. With `parts`, the wall itself has no other fields.
 - `length` must be the length that `walls.mjs` prints. It shows later that the map has changed.
 
 A wall with an entry shows only what its entry says. A door that is missing in the file is missing on the wall. A wall without an entry keeps its random windows in the colours of the house.
@@ -68,10 +72,8 @@ Name each photo in `sources` with its link, author and licence. Put `"source": "
 
 ## What the format cannot describe
 
-- walls with parts of different height, or with a part that stands forward
-- cut-off or round corners, bays, towers and dormers
-- mansard roofs and flat roofs behind a parapet
-- ornaments such as scrolls, rustication and joints between panels
+- round corners, bays with slanted sides, and towers
+- scrolls and other free ornaments
 - curved or vertical text, logos and flags
 
 Add a field only when a house needs it. Add it to `format.js`, draw it in `describedWall.js`, and test both.

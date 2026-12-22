@@ -24,7 +24,7 @@ test('the file is small and has no broken numbers', () => {
   walk(city)
 })
 
-test('buildings by the square keep their approved ring and height', () => {
+test('buildings by the square keep their approved ring, and their height unless they have a survey roof', () => {
   const square = plats.buildings.filter((b) => b.ring.some(([x, z]) => {
     const [u, v] = locate(x, z)
     return u > -75 && u < 150 && Math.abs(v) < 75
@@ -33,7 +33,8 @@ test('buildings by the square keep their approved ring and height', () => {
   for (const old of square) {
     const now = byId.get(old.id)
     assert.ok(now, `building ${old.id}`)
-    assert.deepEqual([now.ring, now.height, now.levels, now.roof], [old.ring, old.height, old.levels, undefined], `building ${old.id}`)
+    assert.deepEqual([now.ring, now.levels], [old.ring, old.levels], `building ${old.id}`)
+    if (!now.roof) assert.equal(now.height, old.height, `building ${old.id}`)
   }
 })
 

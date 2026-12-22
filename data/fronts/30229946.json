@@ -1,0 +1,143 @@
+{
+  "id": 30229946,
+  "address": "Raekoja plats 20",
+  "sources": {"corner": "https://commons.wikimedia.org/wiki/File:Tartu_asv2022-04_img01_RaekojaPl20.jpg (A.Savin, FAL, 2022-04-17)"},
+  "colour": "#dcae80",
+  "surface": "plaster",
+  "trim": "#868d7d",
+  "frame": "#6e3a26",
+  "pipe": "#a9ad9f",
+  "roof": {"cover": "sheet", "colour": "#7c2126", "source": "corner", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 15.1,
+      "source": "corner",
+      "zones": [{"to": 1.95, "colour": "#55575a"}, {"to": 6.0, "colour": "#868d7d"}],
+      "windows": [
+        {"x": [2.8, 12.15], "y": 11.2, "w": 1.0, "h": 1.8, "surround": "wide", "hood": "flat", "panes": "cross"},
+        {"x": [2.8, 6.1, 8.95, 12.15], "y": 7.2, "w": 0.95, "h": 1.95, "surround": "wide", "hood": "flat", "panes": "cross"},
+        {"x": [6.15, 9.15], "y": 2.0, "w": 1.25, "h": 2.2, "arch": true, "surround": "wide", "panes": "pair"}
+      ],
+      "doors": [
+        {"x": 2.8, "y": 0.95, "w": 1.45, "h": 3.25, "arch": true, "colour": "#c98a35", "surround": "wide", "steps": 2},
+        {"x": 12.4, "y": 0.95, "w": 1.45, "h": 3.25, "arch": true, "colour": "#c98a35", "surround": "wide", "steps": 2}
+      ],
+      "plinth": {"to": 1.95, "colour": "#55575a", "surface": "plaster", "cellar": {"x": [6.15, 9.15], "y": 1.05, "w": 1.1, "h": 0.6}},
+      "bands": [{"y": 10.8, "h": 0.35, "d": 0.12}, {"y": 6.5, "h": 0.5, "d": 0.3}],
+      "panels": [{"x": [7.5], "y": 6.05, "w": 11.6, "h": 0.35, "colour": "#dcae80"}],
+      "pilasters": {"x": [0.55, 14.5], "w": 0.8, "d": 0.08, "from": 7.0, "to": 14.2},
+      "statues": [{"x": 5.55, "y": 11.45, "h": 1.9}, {"x": 9.85, "y": 11.45, "h": 1.9}],
+      "cornice": {"h": 1.4, "d": 0.6, "dentils": true},
+      "pipes": [0.15, 14.9]
+    },
+    {
+      "ringPoint": 1,
+      "length": 26.1,
+      "source": "corner",
+      "parts": [
+        {
+          "from": 0,
+          "to": 10.3,
+          "zones": [{"to": 6.4, "colour": "#868d7d"}],
+          "windows": [
+            {"x": [3.4, 7.0, 8.8], "y": 11.2, "w": 1.0, "h": 1.8, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [5.2], "y": 11.2, "w": 1.0, "h": 1.8, "kind": "blind", "surround": "flat", "hood": "flat"},
+            {"x": [8.8], "y": 7.2, "w": 1.0, "h": 1.95, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [3.4, 5.2, 7.0], "y": 7.2, "w": 1.0, "h": 1.95, "kind": "blind", "surround": "flat", "hood": "flat"},
+            {"x": [3.4, 5.2, 7.0, 8.8], "y": 2.9, "w": 1.0, "h": 1.9, "surround": "none", "panes": "cross"}
+          ],
+          "courses": [{"from": 2.5, "to": 6.3, "step": 0.55}],
+          "plinth": {"to": 2.0, "colour": "#55575a", "surface": "plaster"},
+          "bands": [{"y": 10.8, "h": 0.35, "d": 0.12}, {"y": 6.5, "h": 0.5, "d": 0.28}],
+          "cornice": {"h": 1.4, "d": 0.6, "dentils": true}
+        },
+        {
+          "from": 10.3,
+          "to": 15.2,
+          "out": 0.35,
+          "zones": [{"to": 6.0, "colour": "#868d7d"}],
+          "windows": [
+            {"x": [12.75], "y": 11.5, "w": 1.0, "h": 1.7, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [12.75], "y": 7.0, "w": 1.2, "h": 2.2, "arch": true, "surround": "flat", "panes": "six"}
+          ],
+          "doors": [{"x": 12.75, "y": 0.95, "w": 1.5, "h": 2.6, "kind": "glass", "colour": "#3a2620"}],
+          "plinth": {"to": 2.0, "colour": "#55575a", "surface": "plaster"},
+          "bands": [{"y": 6.3, "h": 0.35, "d": 0.15}],
+          "cornice": {"h": 1.4, "d": 0.6, "dentils": true},
+          "signs": [{"text": "Taverna", "x": 12.75, "y": 3.75, "w": 3.6, "h": 0.6, "colour": "#3a1f24", "source": "corner"}]
+        },
+        {
+          "from": 15.2,
+          "to": 26.1,
+          "zones": [{"to": 6.4, "colour": "#868d7d"}],
+          "windows": [
+            {"x": [16.8, 18.6, 20.4, 24.0], "y": 11.2, "w": 1.0, "h": 1.8, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [22.2], "y": 11.2, "w": 1.0, "h": 1.8, "kind": "blind", "surround": "flat", "hood": "flat"},
+            {"x": [18.6, 20.4, 24.0], "y": 7.2, "w": 1.0, "h": 1.95, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [16.8, 22.2], "y": 7.2, "w": 1.0, "h": 1.95, "kind": "blind", "surround": "flat", "hood": "flat"},
+            {"x": [20.4], "y": 2.9, "w": 1.0, "h": 1.9, "surround": "none", "panes": "cross"},
+            {"x": [16.8, 18.6, 22.2, 24.0], "y": 2.9, "w": 1.0, "h": 1.9, "kind": "blind", "surround": "none"}
+          ],
+          "courses": [{"from": 2.5, "to": 6.3, "step": 0.55}],
+          "plinth": {"to": 2.0, "colour": "#55575a", "surface": "plaster", "cellar": {"x": [16.8, 18.6, 20.4, 22.2, 24.0], "y": 1.1, "w": 0.9, "h": 0.55}},
+          "bands": [{"y": 10.8, "h": 0.35, "d": 0.12}, {"y": 6.5, "h": 0.5, "d": 0.28}],
+          "cornice": {"h": 1.4, "d": 0.6, "dentils": true}
+        }
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 26.1,
+      "source": "guess",
+      "parts": [
+        {
+          "from": 0,
+          "to": 10.9,
+          "zones": [{"to": 6.4, "colour": "#868d7d"}],
+          "windows": [
+            {"x": [2.07, 5.67, 7.47, 9.27], "y": 11.2, "w": 1.0, "h": 1.8, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [3.87], "y": 11.2, "w": 1.0, "h": 1.8, "kind": "blind", "surround": "flat", "hood": "flat"},
+            {"x": [2.07, 5.67, 7.47], "y": 7.2, "w": 1.0, "h": 1.95, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [3.87, 9.27], "y": 7.2, "w": 1.0, "h": 1.95, "kind": "blind", "surround": "flat", "hood": "flat"},
+            {"x": [5.67], "y": 2.9, "w": 1.0, "h": 1.9, "surround": "none", "panes": "cross"},
+            {"x": [2.07, 3.87, 7.47, 9.27], "y": 2.9, "w": 1.0, "h": 1.9, "kind": "blind", "surround": "none"}
+          ],
+          "courses": [{"from": 2.5, "to": 6.3, "step": 0.55}],
+          "plinth": {"to": 2.0, "colour": "#55575a", "surface": "plaster"},
+          "bands": [{"y": 10.8, "h": 0.35, "d": 0.12}, {"y": 6.5, "h": 0.5, "d": 0.28}],
+          "cornice": {"h": 1.4, "d": 0.6, "dentils": true}
+        },
+        {
+          "from": 10.9,
+          "to": 15.8,
+          "out": 0.35,
+          "zones": [{"to": 6.0, "colour": "#868d7d"}],
+          "windows": [
+            {"x": [13.35], "y": 11.5, "w": 1.0, "h": 1.7, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [13.35], "y": 7.0, "w": 1.2, "h": 2.2, "arch": true, "surround": "flat", "panes": "six"}
+          ],
+          "plinth": {"to": 2.0, "colour": "#55575a", "surface": "plaster"},
+          "bands": [{"y": 6.3, "h": 0.35, "d": 0.15}],
+          "cornice": {"h": 1.4, "d": 0.6, "dentils": true}
+        },
+        {
+          "from": 15.8,
+          "to": 26.1,
+          "zones": [{"to": 6.4, "colour": "#868d7d"}],
+          "windows": [
+            {"x": [17.27, 19.07, 22.67], "y": 11.2, "w": 1.0, "h": 1.8, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [20.87], "y": 11.2, "w": 1.0, "h": 1.8, "kind": "blind", "surround": "flat", "hood": "flat"},
+            {"x": [17.27], "y": 7.2, "w": 1.0, "h": 1.95, "surround": "flat", "hood": "flat", "panes": "cross"},
+            {"x": [19.07, 20.87, 22.67], "y": 7.2, "w": 1.0, "h": 1.95, "kind": "blind", "surround": "flat", "hood": "flat"},
+            {"x": [17.27, 19.07, 20.87, 22.67], "y": 2.9, "w": 1.0, "h": 1.9, "surround": "none", "panes": "cross"}
+          ],
+          "courses": [{"from": 2.5, "to": 6.3, "step": 0.55}],
+          "plinth": {"to": 2.0, "colour": "#55575a", "surface": "plaster"},
+          "bands": [{"y": 10.8, "h": 0.35, "d": 0.12}, {"y": 6.5, "h": 0.5, "d": 0.28}],
+          "cornice": {"h": 1.4, "d": 0.6, "dentils": true}
+        }
+      ]
+    }
+  ]
+}

@@ -6,8 +6,12 @@ import { hangingBoard, signBoard } from '../facade/labels.js'
 import { sash, shutters, surround } from '../facade/windows.js'
 import { SURFACE, surfaceValue } from '../wallSurfaces.js'
 import { balcony, swag, wallLamp } from './parts.js'
+import { crownOf } from '../facade/arch.js'
 import { cells } from './cells.js'
-import { openingsOf } from './format.js'
+import { middles, openingsOf } from './format.js'
+import { between, courses, panel, pilaster, statue } from './ornaments.js'
+import { attic, dormer, mansard } from './roofParts.js'
+import { wallParts } from './wallParts.js'
 
 const SNOW = rgb('#c9d2e0')
 const PASSAGE = { depth: 3, back: rgb('#15120f') }
@@ -17,6 +21,16 @@ const PLINTH = 0.09
 const DOOR_LIGHT = 1.9
 /** The wall goes this far into the ground. */
 const FOOT = 0.4
+/** A door higher above the ground opens to a balcony, and has no steps. */
+const UPSTAIRS = 2
+/** A joint is darker than the stones beside it. */
+const JOINT = 0.55
+
+/** The ground in front of a door, in metres above the base of the house. */
+function soilUnder(wall, s, ground) {
+  const [x, , z] = wall.at(s, 0, 0.4)
+  return ground(x, z)
+}
 
 /** The lowest and highest ground along a wall, in metres above the base of the house. */
 export function soilAt(wall, ground) {
@@ -29,10 +43,45 @@ export function soilAt(wall, ground) {
 
 /**
  * Draws a wall as data/fronts describes it. `look` has the colours and surfaces of the house, and `lit(shop)` is the light
- * of one window. A roof that is not `measured` reaches over the wall. Both levels of detail call `lit` and `random` equally often. The result is what the caller needs for
- * the street signs and the number: `taken` as [s0, s1, y0, y1], and the doors with their middle `s`.
+ * of one window. `tops` are the edges of a measured roof above the wall, and a wall without them ends at `usual`, under a roof
+ * that reaches over it. `roofAt(x, z)` is the height of the roof. Both levels of detail call `lit` and `random` equally often.
+ * The result is what the caller needs for the street signs and the number: `taken` as [s0, s1, y0, y1], the doors with
+ * their middle `s` and their distance `out` from the wall, the lower edge `top` of the cornice, and `plinthTop`.
  */
-export function addDescribedWall(ctx, wall, front, { near, eave, measured, look, ground, random, lit }) {
+export function addDescribedWall(ctx, wall, front, { usual, tops, ...rest }) {
+  const drawn = wallParts(front, { length: wall.length, tops, usual }).map((part) => {
+    const { s0, s1, out, to } = part
+    const face = { ...wall, length: s1 - s0, at: (s, y, d = 0) => wall.at(s0 + s, y, d + out) }
+    const { taken, doors, top, plinthTop } = addPart(ctx, face, part.front, { ...rest, eave: part.eave, measured: Boolean(tops), sOf: (x) => to - x })
+    above(ctx, face, part, rest)
+    return {
+      taken: taken.map(([a, b, ...heights]) => [a + s0, b + s0, ...heights]),
+      doors: doors.map((o) => ({ ...o, s: o.s + s0, out })),
+      top, plinthTop,
+    }
+  })
+  return { taken: drawn.flatMap((d) => d.taken), doors: drawn.flatMap((d) => d.doors), top: Math.min(...drawn.map((d) => d.top)), plinthTop: Math.max(...drawn.map((d) => d.plinthTop)) }
+}
+
+/** The wall or the steep roof between the masonry of a part and the roof, and the ends of a part that stands forward. */
+function above(ctx, face, { front, s0, out, eave, tops }, { look, ground }) {
+  const back = tops.map((t) => ({ ...t, s0: t.s0 - s0, s1: t.s1 - s0 }))
+  const at = (s, y) => face.at(s, y, -out)
+  const n = [face.n[0], 0, face.n[1]]
+  if (front.mansard) mansard(ctx, face, back.map((t) => ({ ...t, d: -out })), eave, front.mansard, rgb(front.mansard.colour), look)
+  else {
+    ctx.plaster.surface = look.skin.gable
+    for (const { s0: a, s1: b, y0, y1 } of back) if (Math.max(y0, y1) > eave + 0.01) ctx.plaster.poly([at(a, eave), at(b, eave), at(b, y1), at(a, y0)], n, front.colour ? rgb(front.colour) : look.wall)
+  }
+  if (!out) return
+  const low = soilAt(face, ground)[0] - FOOT
+  ctx.plaster.surface = look.skin.wall
+  const colour = front.colour ? rgb(front.colour) : look.wall
+  for (const [s, side] of [[0, -1], [face.length, 1]]) ctx.plaster.poly([at(s, low), face.at(s, low), face.at(s, eave), at(s, eave)], [face.r[0] * side, 0, face.r[1] * side], colour)
+  ctx.plaster.poly([at(0, eave), at(face.length, eave), face.at(face.length, eave), face.at(0, eave)], [0, 1, 0], colour)
+}
+
+function addPart(ctx, wall, front, { near, eave, measured, look, ground, random, lit, roofAt, sOf }) {
   const { length } = wall
   const [low] = soilAt(wall, ground)
   const { skin, trim, frame } = look
@@ -45,7 +94,8 @@ export function addDescribedWall(ctx, wall, front, { near, eave, measured, look,
   const taken = []
   const trimSkin = () => { ctx.plaster.surface = skin.trim }
 
-  const openings = openingsOf(front).map((o) => ({ ...o, s: length - o.x, zones, wet: 0.9, ...(o.kind === 'passage' ? PASSAGE : o.kind === 'blind' ? BLIND : {}) }))
+  const openings = openingsOf(front).map((o) => ({ ...o, s: sOf(o.x), zones, wet: 0.9, ...(o.kind === 'passage' ? PASSAGE : o.kind === 'blind' ? BLIND : {}) }))
+  for (const o of openings) o.upstairs = o.door && !o.steps && o.y - soilUnder(wall, o.s, ground) > UPSTAIRS
   for (const o of openings) if (o.kind === 'panel') Object.assign(o, { solid: rgb(o.colour ?? look.door).map((c) => c * DOOR_LIGHT), light: o.light ?? 0 })
 
   for (const cell of cells({ s0: 0, s1: length, y0: low - FOOT, y1: eave }, openings) ?? []) {
@@ -57,6 +107,7 @@ export function addDescribedWall(ctx, wall, front, { near, eave, measured, look,
     const shop = o.kind === 'shop' || o.kind === 'glass'
     const glazed = shop || o.kind === 'sash'
     const light = glazed || o.light ? lit(shop) : 0
+    if (near && o.arch && o.surround && o.surround !== 'none') Object.assign(o, { archTrim: paintOf(o.trim, trim), archBand: o.surround === 'wide' ? 0.42 : 0.2 })
     opening(ctx, wall, cell, o, zoneAt(o.y + o.h / 2), light, random)
     if (shop && light > 0.5) {
       const [x, , z] = wall.at(o.s, 0, 1.5)
@@ -65,48 +116,62 @@ export function addDescribedWall(ctx, wall, front, { near, eave, measured, look,
     if (o.awning) awning(ctx, wall, o, rgb(o.awning))
     if (!near) continue
     const reach = o.w / 2 + (o.shutters ? 0.2 + o.w * 0.48 : 0.35)
-    taken.push([o.s - reach, o.s + reach, o.y - 0.32, o.y + o.h + (o.arch ? o.w / 2 : 0) + (o.hood ? 0.7 : 0.35)])
+    taken.push([o.s - reach, o.s + reach, o.y - 0.32, crownOf(o) + (o.hood ? 0.7 : 0.35)])
     trimSkin()
     dress(ctx, wall, o, { trim: paintOf(o.trim, trim), frame: paintOf(o.frame, frame), kind: o.surround ?? look.surround, panes: o.panes ?? look.panes, door: rgb(o.colour ?? look.door), ground })
   }
 
-  const gaps = openings.filter((o) => o.door || o.kind === 'passage' || o.y < (front.plinth?.to ?? -Infinity)).map((o) => [o.s - o.w / 2 - 0.1, o.s + o.w / 2 + 0.1])
-  if (front.plinth) plinth(ctx, wall, front.plinth, { low: low - FOOT, gaps, colour: paintOf(front.plinth.colour, look.plinth), surface: skinOf(front.plinth.surface, skin.plinth), near })
+  const beside = (y0, y1) => openings.filter((o) => o.y < y1 && crownOf(o) > y0).map((o) => [o.s - o.w / 2, o.s + o.w / 2])
+  // The joints are thin, and nobody sees them from afar.
+  if (near) for (const row of front.courses ?? []) courses(ctx, wall, row, row.colour ? rgb(row.colour) : zoneAt(row.from).map((c) => c * JOINT), beside)
+
+  const gaps = openings.filter((o) => (o.door && !o.upstairs) || o.kind === 'passage' || o.y < (front.plinth?.to ?? -Infinity)).map((o) => [o.s - o.w / 2 - 0.1, o.s + o.w / 2 + 0.1])
+  if (front.plinth) plinth(ctx, wall, front.plinth, { low: low - FOOT, gaps, sOf, colour: paintOf(front.plinth.colour, look.plinth), surface: skinOf(front.plinth.surface, skin.plinth), near })
 
   trimSkin()
   for (const { y, h, d, colour: c } of front.bands ?? []) {
-    const inWay = openings.filter((o) => o.y < y + h && o.y + o.h + (o.arch ? o.w / 2 : 0) > y).map((o) => [o.s - o.w / 2, o.s + o.w / 2])
-    for (const span of between(inWay, -d, length + d)) ledge(ctx, wall, span, y, y + h, d, paintOf(c, trim), near)
+    for (const span of between(beside(y, y + h), -d, length + d)) ledge(ctx, wall, span, y, y + h, d, paintOf(c, trim), near)
     taken.push([0, length, y - 0.02, y + h + d * 1.8])
   }
   const whole = (d) => [-d, length + d]
   const roofEdge = eave + (measured ? 0.03 : 0.2)
-  if (!measured) ledge(ctx, wall, whole(0.52), front.cornice ? roofEdge : eave, eave + 0.36, 0.52, trim, false)
+  if (!measured) ledge(ctx, wall, whole(0.52), front.cornice ? roofEdge : eave, eave + 0.36, 0.52, trim, near, false)
   if (front.cornice) {
     const { h, d, colour: c, dentils: blocks } = front.cornice
-    ledge(ctx, wall, whole(d * 0.45), eave - h, eave - h * 0.5, d * 0.45, paintOf(c, trim), false)
-    ledge(ctx, wall, whole(d), eave - h * 0.5, roofEdge, d, paintOf(c, trim), near && measured)
+    ledge(ctx, wall, whole(d * 0.45), eave - h, eave - h * 0.5, d * 0.45, paintOf(c, trim), near, false)
+    ledge(ctx, wall, whole(d), eave - h * 0.5, roofEdge, d, paintOf(c, trim), near, near && measured)
     if (blocks && near) dentils(ctx, wall, eave - h, paintOf(c, trim))
   }
-  if (front.pilasters) {
-    const { x: middles, w, d, colour: c } = front.pilasters
-    const [y0, y1] = [low - 0.1, eave - (front.cornice?.h ?? 0.3)]
-    for (const x of middles) {
-      const s = length - x
+  for (const { x: places, from, to, colour: c, capital, ...size } of [front.pilasters ?? []].flat()) {
+    const [y0, y1] = [from ?? low - 0.1, to ?? eave - (front.cornice?.h ?? 0.3)]
+    for (const s of places.map(sOf)) {
       ctx.plaster.surface = surface
-      ctx.plaster.box(wall, s - w / 2, s + w / 2, y0, y1, 0, d, paintOf(c, trim))
-      ctx.plaster.box(wall, s - w / 2 - 0.06, s + w / 2 + 0.06, y1 - 0.3, y1, 0, d + 0.06, paintOf(c, trim))
-      taken.push([s - w / 2 - 0.1, s + w / 2 + 0.1, y0, y1])
+      pilaster(ctx, wall, { ...size, s, y0, y1 }, paintOf(c, trim), paintOf(capital, paintOf(c, trim)), near)
+      taken.push([s - size.w / 2 - 0.1, s + size.w / 2 + 0.1, y0, y1])
     }
     trimSkin()
   }
-  if (front.gable) pediment(ctx, wall, { ...front.gable, s: length - front.gable.x, y: eave }, colour, trim, lit, random)
-  for (const b of front.balconies ?? []) balcony(ctx, wall, { ...b, s: length - b.x }, paintOf(b.colour, trim), near)
-  for (const { x, y } of front.lamps ?? []) wallLamp(ctx, wall, length - x, y, near)
-  if (!near) return { taken, doors: [] }
+  for (const { x, y, w, h, d, colour: c } of front.panels ?? []) for (const s of middles(x).map(sOf)) {
+    panel(ctx, wall, { s, y, w, h, d }, paintOf(c, trim), near)
+    taken.push([s - w / 2, s + w / 2, y, y + h])
+  }
+  for (const { x, y, h, colour: c } of front.statues ?? []) {
+    statue(ctx, wall, { s: sOf(x), y, h }, paintOf(c, trim), near)
+    taken.push([sOf(x) - 0.5, sOf(x) + 0.5, y - 0.7, y + h])
+  }
+  for (const { x, y = eave, colour: c, ...a } of front.attics ?? []) attic(ctx, wall, { ...a, s: sOf(x), y }, paintOf(c, trim), near)
+  for (const { x, colour: c, ...d } of front.dormers ?? []) for (const s of middles(x).map(sOf)) {
+    dormer(ctx, wall, { ...d, s }, { face: paintOf(c, trim), cover: look.roof, frame, light: lit(false), seed: random(), roofAt, near, look })
+  }
+  trimSkin()
+  if (front.gable) pediment(ctx, wall, { ...front.gable, s: sOf(front.gable.x), y: eave }, colour, trim, lit, random)
+  for (const b of front.balconies ?? []) balcony(ctx, wall, { ...b, s: sOf(b.x) }, paintOf(b.colour, trim), near)
+  for (const { x, y } of front.lamps ?? []) wallLamp(ctx, wall, sOf(x), y, near)
+  const edges = { top: eave - (front.cornice?.h ?? 0.42), plinthTop: front.plinth?.to ?? -Infinity }
+  if (!near) return { taken, doors: [], ...edges }
 
   for (const x of front.pipes ?? []) {
-    const s = length - x
+    const s = sOf(x)
     const [px, , pz] = wall.at(s, 0, 0.3)
     downpipe(ctx, wall, s, ground(px, pz), eave - 0.2, look.pipe)
     taken.push([s - 0.18, s + 0.18, low, eave])
@@ -114,20 +179,19 @@ export function addDescribedWall(ctx, wall, front, { near, eave, measured, look,
   const ends = front.quoins ?? []
   if (ends.length) quoins(ctx, wall, (front.plinth?.to ?? low) + 0.05, eave - (front.cornice?.h ?? 0.45), trim, { left: ends.includes('left'), right: ends.includes('right') })
   for (const sign of front.signs ?? []) {
-    const s = length - sign.x
+    const s = sOf(sign.x)
     const cell = look.texts?.get(sign.text)
     const half = sign.kind === 'hanging' ? 0.15 : sign.w / 2
     ;(sign.kind === 'hanging' ? hangingBoard : signBoard)(ctx, wall, cell, { ...sign, s }, rgb(sign.colour))
     taken.push([s - half, s + half, sign.y, sign.y + sign.h])
   }
-  return { taken, doors: openings.filter((o) => o.door) }
+  return { taken, doors: openings.filter((o) => o.door), ...edges }
 }
 
 /** Frames, trims and small parts of one opening. They exist near the player only. */
 function dress(ctx, wall, o, { trim, frame, kind, panes, door, ground }) {
   if (o.kind === 'passage') return
-  const [x, , z] = wall.at(o.s, 0, 0.4)
-  if (o.kind === 'panel') panelDoor(ctx, wall, o, door, ground(x, z))
+  if (o.kind === 'panel') panelDoor(ctx, wall, o, door, o.upstairs ? null : soilUnder(wall, o.s, ground))
   else if (o.kind === 'glass') sash(ctx, wall, o, door, 'door')
   else if (o.kind === 'shop') sash(ctx, wall, o, frame, o.panes ?? (o.w > 2 ? 'wideShop' : 'shop'))
   else if (o.kind === 'sash') sash(ctx, wall, o, frame, panes)
@@ -135,30 +199,28 @@ function dress(ctx, wall, o, { trim, frame, kind, panes, door, ground }) {
     if (!o.door) surround(ctx, wall, o, trim, kind)
     else if (o.surround && o.surround !== 'none') surround(ctx, wall, { ...o, y: o.y + 0.02 }, trim, o.surround === 'boards' ? 'door boards' : `door ${o.surround}`)
   }
+  if (o.archTrim) for (const s of [o.s - o.w / 2 - o.archBand, o.s + o.w / 2]) ctx.plaster.box(wall, s, s + o.archBand, o.y, o.y + o.h, 0, 0.06, trim)
+  if (o.archTrim && !o.door) ctx.plaster.box(wall, o.s - o.w / 2 - o.archBand - 0.06, o.s + o.w / 2 + o.archBand + 0.06, o.y - 0.11, o.y, 0, 0.15, trim)
   if (o.hood) windowHood(ctx, wall, o, trim, o.hood)
   if (o.shutters) shutters(ctx, wall, o, rgb(o.shutters))
   if (o.apron === 'panel') ctx.paint.box(wall, o.s - o.w / 2 - 0.12, o.s + o.w / 2 + 0.12, o.y - 0.4, o.y - 0.14, 0, 0.04, trim)
   if (o.apron === 'swag') swag(ctx, wall, o, trim)
 }
 
-/** The parts [s0, s1] of a line from `start` to `end` that the gaps leave. */
-function between(gaps, start, end) {
-  const spans = []
-  let from = start
-  for (const [a, b] of [...gaps.toSorted((p, q) => p[0] - q[0]), [end, Infinity]]) {
-    if (a - from > 0.05) spans.push([from, a])
-    from = Math.max(from, b)
-  }
-  return spans
-}
-
 /** A straight moulding. A `d` beyond the ends of the wall brings it round the corners. */
-function ledge(ctx, wall, [s0, s1], y0, y1, d, colour, snow) {
-  ctx.plaster.box(wall, s0, s1, y0, y1, 0, d, colour)
+function ledge(ctx, wall, [s0, s1], y0, y1, d, colour, near, snow = near) {
+  if (near) ctx.plaster.box(wall, s0, s1, y0, y1, 0, d, colour)
+  else {
+    // From afar the ends of a moulding are too small to see.
+    const out = [wall.n[0], 0, wall.n[1]]
+    ctx.plaster.poly([wall.at(s0, y0, d), wall.at(s1, y0, d), wall.at(s1, y1, d), wall.at(s0, y1, d)], out, colour)
+    ctx.plaster.poly([wall.at(s0, y0, 0), wall.at(s1, y0, 0), wall.at(s1, y0, d), wall.at(s0, y0, d)], [0, -1, 0], colour)
+    ctx.plaster.poly([wall.at(s0, y1, 0), wall.at(s1, y1, 0), wall.at(s1, y1, d), wall.at(s0, y1, d)], [0, 1, 0], colour)
+  }
   if (snow) ctx.snow.poly([wall.at(s0, y1 + 0.03, d), wall.at(s1, y1 + 0.03, d), wall.at(s1, y1 + 0.03 + d * 0.5, 0), wall.at(s0, y1 + 0.03 + d * 0.5, 0)], [wall.n[0] * 0.4, 0.92, wall.n[1] * 0.4], SNOW)
 }
 
-function plinth(ctx, wall, { to, cellar }, { low, gaps, colour, surface, near }) {
+function plinth(ctx, wall, { to, cellar }, { low, gaps, sOf, colour, surface, near }) {
   ctx.plaster.surface = surface
   const { at, n } = wall
   for (const [from, a] of between(gaps, -PLINTH, wall.length + PLINTH)) {
@@ -166,7 +228,7 @@ function plinth(ctx, wall, { to, cellar }, { low, gaps, colour, surface, near })
     ctx.plaster.poly([at(from, to, PLINTH), at(a, to, PLINTH), at(a, to + 0.05, 0), at(from, to + 0.05, 0)], [n[0] * 0.5, 0.87, n[1] * 0.5], colour)
     if (near) for (const [s, side] of [[from, -1], [a, 1]]) ctx.plaster.poly([at(s, low, 0), at(s, low, PLINTH), at(s, to, PLINTH), at(s, to + 0.05, 0)], [wall.r[0] * side, 0, wall.r[1] * side], colour)
   }
-  if (near && cellar) for (const x of cellar.x) cellarWindow(ctx, wall, wall.length - x, cellar.y, cellar.w, cellar.h, PLINTH)
+  if (near && cellar) for (const x of cellar.x) cellarWindow(ctx, wall, sOf(x), cellar.y, cellar.w, cellar.h, PLINTH)
 }
 
 function pediment(ctx, wall, { s, w, y, rise, lunette }, face, trim, lit, random) {

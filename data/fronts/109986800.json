@@ -1,0 +1,11 @@
+{
+  "id": 109986800,
+  "address": "Raekoja plats 10",
+  "source": "guess",
+  "colour": "#a9a7a1",
+  "surface": "plaster",
+  "trim": "#b3b1aa",
+  "frame": "#5a2226",
+  "pipe": "#9fa3a3",
+  "roof": {"cover": "sheet", "colour": "#6d2a2b"}
+}

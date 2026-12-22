@@ -1,0 +1,102 @@
+{
+  "id": 30231245,
+  "address": "Raekoja plats 1",
+  "sources": {
+    "square": "https://commons.wikimedia.org/wiki/File:Tartu_Landmarks_28.jpg (Scotch Mist, CC BY-SA 4.0, 2019-06-04)",
+    "air": "aerial photo 5591898, 8090165, 7202489 and 8091786 of 2022 to 2024, fotoladu.maaamet.ee (Maa- ja Ruumiamet)"
+  },
+  "colour": "#8e8f93",
+  "surface": "plaster",
+  "trim": "#dfe0de",
+  "frame": "#6b2420",
+  "pipe": "#7c7e82",
+  "roof": {
+    "cover": "tile",
+    "colour": "#7a3f2f",
+    "source": "square",
+    "chimneys": [{"at": [-23.3, 43.7], "w": 0.9, "h": 1.5, "colour": "#d8d4ca"}, {"at": [-26.3, 45.4], "w": 0.9, "h": 1.5, "colour": "#d8d4ca"}, {"at": [-28.9, 46.9], "w": 0.9, "h": 1.5, "colour": "#d8d4ca"}]
+  },
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 28.1,
+      "source": "square",
+      "parts": [
+        {
+          "from": 0,
+          "to": 12.9,
+          "colour": "#8e8f93",
+          "cornice": {"h": 0.5, "d": 0.35},
+          "windows": [
+            {"x": [0.85, 2.5, 4.85, 7.6, 9.8], "y": 5.9, "w": 0.95, "h": 1.7, "surround": "none", "panes": "six"},
+            {"x": [1.7, 7.65, 9.8], "y": 1.75, "w": 0.9, "h": 2.5, "surround": "none", "panes": "low", "frame": "#7a221c"}
+          ],
+          "doors": [{"x": 4.95, "y": 1.0, "w": 1.1, "h": 3.1, "light": 0.5, "colour": "#5e1f1a", "steps": 3}],
+          "panels": [{"x": [1.8], "y": 4.75, "w": 2.9, "h": 0.16, "d": 0.25}],
+          "plinth": {"to": 1.5, "colour": "#6f7074", "surface": "plaster"},
+          "pipes": [0.15, 12.7],
+          "signs": [{"text": "Raeoptika", "x": 5.2, "y": 4.65, "w": 2.4, "h": 0.85, "colour": "#2c3a86", "source": "square"}]
+        },
+        {
+          "from": 12.9,
+          "to": 24.1,
+          "colour": "#e3c3bd",
+          "cornice": {"h": 0.5, "d": 0.35},
+          "eave": 8.9,
+          "mansard": {"colour": "#3c5470", "out": 0.3},
+          "windows": [
+            {"x": [13.75, 16.7, 20.7, 23.2], "y": 5.9, "w": 1.0, "h": 1.8, "surround": "none", "panes": "cross", "frame": "#8a8d90"},
+            {"x": [14.1], "y": 1.7, "w": 2.1, "h": 2.2, "surround": "none", "panes": "triple", "frame": "#8a8d90"},
+            {"x": [20.7], "y": 1.9, "w": 1.8, "h": 2.1, "surround": "none", "panes": "triple", "frame": "#8a8d90", "source": "air"}
+          ],
+          "doors": [{"x": 16.8, "y": 1.0, "w": 1.1, "h": 2.9, "kind": "glass", "colour": "#5f7480"}],
+          "dormers": [{"kind": "arch", "x": [13.9, 16.7, 20.4, 23.2], "y": 9.6, "w": 1.35, "h": 2.3, "back": -0.28}],
+          "plinth": {"to": 1.4, "colour": "#a99a99", "surface": "plaster"}
+        },
+        {
+          "from": 24.1,
+          "to": 28.1,
+          "colour": "#e3c3bd",
+          "cornice": {"h": 0.5, "d": 0.35},
+          "windows": [
+            {"x": [25.8], "y": 5.9, "w": 1.0, "h": 1.8, "surround": "none", "panes": "cross", "frame": "#8a8d90", "source": "air"},
+            {"x": [25.6], "y": 1.9, "w": 1.4, "h": 2.1, "surround": "none", "panes": "pair", "frame": "#8a8d90", "source": "air"}
+          ],
+          "plinth": {"to": 1.6, "colour": "#a99a99", "surface": "plaster"}
+        }
+      ]
+    },
+    {
+      "ringPoint": 11,
+      "length": 33.7,
+      "source": "air",
+      "parts": [
+        {
+          "from": 0,
+          "to": 14.8,
+          "colour": "#e3c3bd",
+          "cornice": {"h": 0.5, "d": 0.35},
+          "eave": 8.8,
+          "mansard": {"colour": "#3c5470", "out": 0.3},
+          "windows": [
+            {"x": [2.4, 5.3, 9.1, 11.2, 13.5], "y": 5.9, "w": 1.0, "h": 1.7, "surround": "none", "panes": "cross", "frame": "#8a8d90"},
+            {"x": [2.4, 5.3, 9.1, 11.2], "y": 2.3, "w": 1.0, "h": 1.9, "surround": "none", "panes": "cross", "frame": "#8a8d90"}
+          ],
+          "doors": [{"x": 13.5, "y": 1.5, "w": 1.2, "h": 2.7, "colour": "#5f4a3a", "source": "guess"}],
+          "dormers": [{"kind": "arch", "x": [5.8, 9.7, 12.1], "y": 9.5, "w": 1.35, "h": 2.3, "back": -0.28}]
+        },
+        {
+          "from": 14.8,
+          "to": 33.7,
+          "colour": "#dccfa6",
+          "cornice": {"h": 0.5, "d": 0.35},
+          "windows": [
+            {"x": [17.4, 20.0, 22.2, 24.4, 26.8, 32.0], "y": 5.9, "w": 1.0, "h": 1.7, "surround": "none", "panes": "cross", "frame": "#d9d6cc"},
+            {"x": [17.4, 22.2, 24.4, 26.8, 32.0], "y": 2.4, "w": 1.1, "h": 2.0, "surround": "none", "panes": "cross", "frame": "#d9d6cc"}
+          ],
+          "passages": [{"x": 20.0, "y": 1.2, "w": 2.4, "h": 2.9}]
+        }
+      ]
+    }
+  ]
+}

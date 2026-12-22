@@ -1,0 +1,47 @@
+{
+  "id": 30224004,
+  "address": "Raekoja plats 10",
+  "sources": {
+    "front": "https://commons.wikimedia.org/wiki/File:Tartu_Town_Hall_Square_north.jpg (Cayambe, CC BY-SA 4.0, 2015-07-22)",
+    "above": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoja_plats_6,_8_ja_10.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)",
+    "square": "https://commons.wikimedia.org/wiki/File:Euroopa_kultuuripealinn_Tartu_2024,_Tartuff_filmifestival,_publiku_ootel.jpg (Hei1972, CC BY-SA 4.0, 2024-08-08)"
+  },
+  "colour": "#a9a7a1",
+  "surface": "plaster",
+  "trim": "#b3b1aa",
+  "frame": "#5a2226",
+  "pipe": "#9fa3a3",
+  "roof": {
+    "cover": "sheet",
+    "colour": "#6d2a2b",
+    "source": "above",
+    "chimneys": [{"at": [20.4, -36.2], "w": 0.9, "h": 0.9, "colour": "#8f8a83"}, {"at": [24.3, -37.2], "w": 0.9, "h": 0.9, "colour": "#8f8a83"}]
+  },
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 13.4,
+      "source": "front",
+      "windows": [
+        {"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 12.6, "w": 1.3, "h": 1.45, "panes": "pair", "surround": "none"},
+        {"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 8.45, "w": 1.3, "h": 2.5, "panes": "low", "surround": "none"},
+        {"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 4.3, "w": 1.3, "h": 2.45, "panes": "low", "surround": "none", "frame": "#3a3634"},
+        {"x": [4.1, 6.55, 9.0, 11.45], "y": 0.9, "w": 1.8, "h": 2.4, "kind": "shop", "frame": "#2f2a28", "source": "front"}
+      ],
+      "doors": [{"x": 1.6, "y": 0.6, "w": 1.5, "h": 2.7, "colour": "#6b4226"}],
+      "panels": [{"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 11.25, "w": 1.35, "h": 1.0, "d": 0.04}, {"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 7.1, "w": 1.35, "h": 1.0, "d": 0.04}],
+      "pilasters": [
+        {"x": [2.9, 5.38, 7.8, 10.25], "w": 0.85, "d": 0.18, "from": 4.15, "to": 14.4, "colour": "#adaba4", "capital": "#3b3a39"},
+        {"x": [0.42, 13.0], "w": 0.8, "d": 0.18, "from": 0.4, "to": 14.4, "colour": "#adaba4"}
+      ],
+      "bands": [{"y": 3.95, "h": 0.2, "d": 0.12}],
+      "cornice": {"h": 1.0, "d": 0.7, "colour": "#8d8b85"},
+      "signs": [
+        {"text": "Zaal", "x": 1.65, "y": 10.45, "w": 1.1, "h": 0.32, "colour": "#2b2a2b", "source": "front"},
+        {"text": "Zaal", "x": 6.55, "y": 10.45, "w": 1.1, "h": 0.32, "colour": "#2b2a2b", "source": "front"},
+        {"text": "Zaal", "x": 11.45, "y": 10.45, "w": 1.1, "h": 0.32, "colour": "#2b2a2b", "source": "front"},
+        {"text": "Suudlevad Tudengid", "x": 6.55, "y": 3.45, "w": 3.6, "h": 0.42, "colour": "#2b2322", "source": "front"}
+      ]
+    }
+  ]
+}

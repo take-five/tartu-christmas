@@ -165,12 +165,14 @@ test('the town hall and the houses of the square stand on the street in front of
   const [x, z] = place(-33, 0)
   near(lowestBeside(points, x, z, 3), ground(x, z), 0.5, 'steps of the town hall')
   for (const [px, pz] of hall.ring) assert.ok(lowestBeside(points, px, pz, 0.4) < ground(px, pz), 'corner of the town hall')
-  const houses = city.buildings.filter((b) => !b.roof && b.ring.some((_, i) => facesSquare(b.ring, i)))
+  const houses = city.buildings.filter((b) => b.ring.some((_, i) => facesSquare(b.ring, i)))
   assert.ok(houses.length > 8)
   for (const house of houses) {
     const base = baseOf(house, ground)
     const heights = house.ring.map(([a, b]) => ground(a, b))
-    assert.ok(base >= Math.min(...heights) - 0.1 && base <= Math.max(...heights) + 0.1, `${house.street} ${house.number}: base ${base}, ground ${Math.min(...heights)} to ${Math.max(...heights)}`)
+    // A survey roof has the height of the lowest floor as its base, and that floor can lie below the street.
+    const cellar = house.roof ? 1.3 : 0.1
+    assert.ok(base >= Math.min(...heights) - cellar && base <= Math.max(...heights) + 0.1, `${house.street} ${house.number}: base ${base}, ground ${Math.min(...heights)} to ${Math.max(...heights)}`)
   }
 })
 

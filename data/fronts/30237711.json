@@ -1,0 +1,11 @@
+{
+  "id": 30237711,
+  "address": "Raekoja plats 4",
+  "source": "guess",
+  "colour": "#eed6a4",
+  "surface": "plaster",
+  "trim": "#efe9da",
+  "frame": "#8a5a3a",
+  "pipe": "#e6d5a4",
+  "roof": {"cover": "tile", "colour": "#77402f"}
+}

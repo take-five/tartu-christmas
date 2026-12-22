@@ -172,24 +172,22 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   }
 
   function describedFacade(wall, i, front) {
-    const eave = tops?.[i].length ? eaves[i] : style.eave
-    if (tops) slopes(wall, eave, tops[i])
     // Its own random values, so that a new window on one wall does not change the other walls.
     const own = rng(building.id + 101 * (i + 1))
     const street = style.dark ? null : streetInFront(edge(ring, i), { roads, buildings: others })
     const lit = (shop) => (own() < (shop ? 0.88 : 0.5) ? (shop ? 1.15 : own.range(0.35, 1)) : 0.015)
-    const look = { wall: wallColour, trim, frame, plinth, door: style.door, surround: style.surround, panes: style.panes, seed: style.seed, skin, pipe, texts }
-    const { taken, doors } = addDescribedWall(ctx, wall, front, { near, eave, measured: Boolean(tops), look, ground, random: own, lit })
+    const look = { wall: wallColour, trim, frame, plinth, door: style.door, surround: style.surround, panes: style.panes, seed: style.seed, skin, pipe, texts, roof: rgb(style.roof), roofSkin: surfaceValue(style.roofKind, style.seed) }
+    const { taken, doors, top, plinthTop } = addDescribedWall(ctx, wall, front, { near, usual: style.eave, tops: tops?.[i], look, roofAt: roof ? roof.height : simpleRoof(ring, free, style).height, ground, random: own, lit })
     if (street && !front.lamps) facadeLights(ctx, wall, style.groundTop, street.light, style, own)
     if (!near) return
     const [door] = doors
     if (street && building.number && !numbered && door) {
-      const [s, y] = [door.s - door.w / 2 - 0.45, Math.min(door.y + 2.2, eave - 0.5)]
-      numberPlate(ctx.paint, wall, building.number, s, y, plate)
+      const [s, y] = [door.s - door.w / 2 - 0.45, Math.min(door.y + 2.2, top - 0.1)]
+      numberPlate(ctx.paint, { ...wall, at: (a, h, d) => wall.at(a, h, d + door.out) }, building.number, s, y, plate)
       taken.push([s - 0.35, s + 0.35, y, y + 0.25])
       numbered = true
     }
-    hangNames(ctx, wall, signs.filter((sign) => sign.wall === i), taken, { ground, top: eave - (front.cornice?.h ?? 0.42), plinthTop: front.plinth?.to ?? -Infinity, plate })
+    hangNames(ctx, wall, signs.filter((sign) => sign.wall === i), taken, { ground, top, plinthTop, plate })
   }
 
   function facade(wall, i, eave, top, names = []) {
@@ -510,11 +508,17 @@ function facadeLights(ctx, wall, groundTop, power, style, random) {
   }
 }
 
-function addRoof(ctx, ring, free, style, skin, near, random) {
+/** The measures of a roof that no survey has seen. */
+function simpleRoof(ring, free, style) {
   const eaves = free.length ? offset(ring, 0.5) : ring
   const base = style.eave + 0.3
   const slope = style.slope ?? 0.72
   const cap = style.rise ?? Math.min(5.4, 2.2 + style.eave * 0.26)
+  return { eaves, base, slope, cap, height: (x, z) => base + (roofHeight(eaves, free, slope, cap, x, z) || 0) }
+}
+
+function addRoof(ctx, ring, free, style, skin, near, random) {
+  const { eaves, base, slope, cap, height } = simpleRoof(ring, free, style)
   const colour = rgb(style.roof)
   const faces = roofFaces(eaves, free, slope, cap, near ? FINE_GRID : COARSE_GRID)
   for (const face of faces) {
@@ -533,7 +537,7 @@ function addRoof(ctx, ring, free, style, skin, near, random) {
     }
   })
   if (!near) return
-  if (style.chimneys) return style.chimneys.forEach((c) => namedChimney(ctx, c, base + (roofHeight(eaves, free, slope, cap, ...c.at) || 0)))
+  if (style.chimneys) return style.chimneys.forEach((c) => namedChimney(ctx, c, height(...c.at)))
   const xs = ring.map((p) => p[0])
   const zs = ring.map((p) => p[1])
   for (let n = 0, tries = 0; n < 3 && tries < 30; tries++) {

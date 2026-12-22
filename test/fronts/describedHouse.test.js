@@ -123,3 +123,107 @@ test('the file sets the eave and the chimneys of a roof without survey data', ()
   assert.ok(near(ctx.builders.plaster, [at[0], top, at[1]], 0.8))
   assert.equal(build({ roof: { eave: 5, chimneys: [] } }).builders.plaster.position.filter((v, i) => i % 3 === 1 && v > ridge).length, 0)
 })
+
+const points = ({ position }) => Array.from({ length: position.length / 3 }, (_, i) => position.slice(i * 3, i * 3 + 3))
+const both = (check) => [true, false].forEach(check)
+
+test('a part of a wall stands forward and has its own colour and windows', () => {
+  const windows = (x) => [{ x: [x], y: 1, w: 1, h: 2 }]
+  const parts = [{ from: 0, to: 4, windows: windows(2) }, { from: 4, to: 12, out: 0.5, colour: '#ff0000', windows: windows(9) }]
+  both((level) => {
+    const ctx = build({ colour: '#ffffff', ...south({ parts }) }, { near: level })
+    assert.deepEqual(panes(ctx), [[501.5, 502.5, 1, 3], [508.5, 509.5, 1, 3]])
+    const depths = ctx.builders.window.position.filter((v, i) => i % 3 === 2 && ctx.builders.window.normal[i] > 0.9)
+    assert.deepEqual([...new Set(depths.map((z) => z.toFixed(1)))].sort(), ['509.8', '510.3'])
+    const { position, color } = ctx.builders.plaster
+    const red = points(ctx.builders.plaster).filter((_, i) => color[i * 3] > 0.5 && color[i * 3 + 1] < 0.01 && position[i * 3 + 2] > 510.4)
+    assert.deepEqual([Math.min(...red.map(([x]) => x)), Math.max(...red.map(([x]) => x))], [504, 512])
+  })
+})
+
+test('a flat arch is as high as the file says', () => {
+  const { position, normal } = build(south({ windows: [{ x: [6], y: 1, w: 2, h: 2, arch: 0.3, surround: 'flat' }] })).builders.window
+  const tops = position.filter((v, i) => i % 3 === 1 && normal[i + 1] > 0.9)
+  assert.equal(Math.max(...tops).toFixed(2), '3.30')
+})
+
+test('joints cross the wall beside the openings, near the player only', () => {
+  const front = (courses) => south({ doors: [{ x: 6, y: 0, w: 2, h: 2.5 }], courses })
+  const joints = (level) => count(build(front([{ from: 0.5, to: 2.5, step: 0.5 }]), { near: level })) - count(build(front([]), { near: level }))
+  // Four joints at each side of the door, and one more above it would need y = 2.5.
+  assert.deepEqual([joints(true), joints(false)], [16, 0])
+})
+
+test('a column is round and stands between the heights of the file', () => {
+  both((level) => {
+    const column = (more) => points(build({ ...south({ pilasters: [{ x: [6], w: 0.6, d: 0.1, from: 3, to: 7, colour: '#00ff00', ...more }] }) }, { near: level }).builders.plaster).filter(([x, y, z]) => Math.abs(x - 506) < 0.5 && y > 2.9 && y < 7.1 && z > 510.09)
+    const deepest = (list) => Math.max(...list.map(([, , z]) => z))
+    assert.ok(deepest(column({ round: true })) > deepest(column({})) + 0.2)
+    assert.deepEqual([Math.min(...column({}).map(([, y]) => y)), Math.max(...column({}).map(([, y]) => y))], [3, 7])
+  })
+})
+
+test('an attic stands on the wall, solid or as a railing', () => {
+  for (const kind of ['wall', 'rail']) both((level) => {
+    const top = (attics) => Math.max(...points(build(south({ attics }), { near: level }).builders.plaster).filter(([, , z]) => z > 509.5).map(([, y]) => y))
+    assert.ok(Math.abs(top([{ kind, x: 6, w: 6, h: 1.5 }]) - 9.5) < 0.1, `${top([{ kind, x: 6, w: 6, h: 1.5 }])}`)
+  })
+})
+
+test('a dormer has a window above the eave, equal near and far', () => {
+  for (const kind of ['box', 'arch', 'eye', 'tri']) {
+    const [a, b] = [true, false].map((level) => build(south({ dormers: [{ kind, x: [3, 9], back: 1, w: 1.4, h: 1.2 }] }), { near: level }).builders)
+    assert.deepEqual([a.window.position, a.window.win], [b.window.position, b.window.win])
+    const glass = points(a.window).filter(([, y, z]) => y > 8.2 && z > 508.5)
+    assert.ok(glass.length >= 6, kind)
+    assert.ok(glass.every(([x]) => Math.abs(x - 503) < 0.7 || Math.abs(x - 509) < 0.7), kind)
+  }
+})
+
+test('the steep part of a mansard roof has the roof material and leans back', () => {
+  // A measured roof whose edge is 2 m above the end of the masonry.
+  const roof = { points: [[500, 10, 510], [512, 10, 510], [512, 10, 500], [500, 10, 500]], faces: [[0, 1, 2, 3]] }
+  const ctx = createContext()
+  const building = { id: 12, levels: 2, street: 'Uus', number: '1', ring, roof, front: { id: 12, walls: [{ ringPoint: SOUTH, eave: 8, mansard: { colour: '#0000ff', out: 0.4 } }] } }
+  addBuilding(ctx, building, { buildings: [building], roads, near: true })
+  const steep = points(ctx.builders.roof).filter(([, y]) => y < 10.01)
+  assert.ok(steep.some(([, y, z]) => Math.abs(y - 8) < 0.1 && Math.abs(z - 510.4) < 0.01))
+  assert.ok(steep.some(([, y, z]) => Math.abs(y - 10) < 0.01 && z < 510.1))
+  const plain = points(ctx.builders.plaster).filter(([x, y, z]) => x > 500.5 && x < 511.5 && y > 9 && Math.abs(z - 510) < 1e-6)
+  assert.equal(plain.length, 0)
+})
+
+test('panels, statues and steps stand in front of the wall', () => {
+  const plain = build(south({ doors: [{ x: 3, y: 1, w: 1, h: 2.4 }] }))
+  const some = build(south({ doors: [{ x: 3, y: 1, w: 1, h: 2.4, steps: 3 }], panels: [{ x: { from: 5, to: 9, count: 3 }, y: 4, w: 1, h: 0.5, colour: '#00ff00' }], statues: [{ x: 11, y: 5, h: 2 }] }))
+  const more = points(some.builders.plaster).length - points(plain.builders.plaster).length
+  assert.ok(more > 3 * 20)
+  assert.ok(near(some.builders.plaster, [504.22, 0.33, 510.94], 0.05))
+  assert.ok(near(some.builders.plaster, [511, 7, 510.4], 0.4))
+  assert.ok(!near(plain.builders.plaster, [511, 7, 510.4], 0.4))
+})
+
+test('a door on an upper floor has no steps, and the plinth goes on below it', () => {
+  const stone = (door) => points(build(south({ plinth: { to: 0.8, colour: '#808080' }, doors: [{ x: 6, w: 1, h: 2.4, ...door }] })).builders.plaster).filter(([x, y, z]) => x > 505.3 && x < 506.7 && y < 3.9 && z > 510.05)
+  assert.ok(stone({ y: 0.3 }).some(([, , z]) => z > 510.3))
+  assert.equal(stone({ y: 4 }).filter(([, , z]) => z > 510.12).length, 0)
+  const joint = points(build(south({ plinth: { to: 0.8, colour: '#808080' }, doors: [{ x: 6, y: 4, w: 1, h: 2.4 }] })).builders.plaster)
+  assert.equal(joint.filter(([x, y, z]) => Math.abs(x - 505.4) < 0.01 && y < 0.9 && z > 510.05).length, 0)
+})
+
+test('far mouldings and pilasters are cheaper and reach as far as near ones', () => {
+  const front = south({ bands: [{ y: 4, h: 0.3, d: 0.2 }], cornice: { h: 0.6, d: 0.5 }, pilasters: { x: [3, 9], w: 0.8, d: 0.2, round: true } })
+  const [a, b] = [true, false].map((level) => build(front, { near: level }).builders.plaster)
+  assert.ok(b.index.length < a.index.length * 0.7, `${b.index.length / 3} far and ${a.index.length / 3} near`)
+  both((level) => {
+    const drawn = points(level ? a : b)
+    assert.ok(drawn.some(([x, y, z]) => Math.abs(x - 503) < 0.5 && y > 4.5 && y < 7.6 && Math.abs(z - 510.6) < 0.02))
+    assert.ok(drawn.some(([, y, z]) => Math.abs(y - 4) < 0.01 && Math.abs(z - 510.2) < 0.01))
+  })
+})
+
+test('a wide surround makes a wider arch trim', () => {
+  const widest = (surround) => Math.max(...points(build(south({ colour: '#ffffff', windows: [{ x: [6], y: 1, w: 2, h: 2, arch: true, surround }] })).builders.plaster).filter(([, y, z]) => y > 0.95 && y < 3.05 && Math.abs(z - 510.06) < 0.005).map(([x]) => x))
+  assert.ok(Math.abs(widest('flat') - 507.2) < 0.01)
+  assert.ok(Math.abs(widest('wide') - 507.42) < 0.01)
+})

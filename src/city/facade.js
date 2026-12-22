@@ -1,5 +1,6 @@
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { edge, offset } from '../geo/polygon.js'
+import { riseOf } from './facade/arch.js'
 
 const SNOW = rgb('#c9d2e0')
 const REVEAL = 0.2
@@ -39,7 +40,8 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   face(right, cell.s1, cell.y0, cell.y1, 0.45)
   face(left, right, cell.y0, o.y, 1)
 
-  const height = o.arch ? o.h + o.w / 2 : o.h
+  const rise = riseOf(o)
+  const height = o.h + rise
   const glass = (points, y0 = o.y, h = height) => ctx.window.poly(points.map(([s, y]) => at(s, y, -deep)), out, [1, 1, 1],
     points.map(([s, y]) => [1 - (s - left) / o.w, (y - y0) / h]), [o.w, h, random(), lightLevel])
   // Little light reaches the sides of a deep passage.
@@ -65,11 +67,11 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   }
   const arc = (k) => {
     const a = Math.PI * (1 - k / ARC)
-    return [o.s + Math.cos(a) * o.w / 2, top + Math.sin(a) * o.w / 2]
+    return [o.s + Math.cos(a) * o.w / 2, top + Math.sin(a) * rise]
   }
   const fan = [[left, top]]
   // Above the arch the wall can change its colour.
-  const crown = o.zones ? Math.min(cell.y1, top + o.w / 2 + 0.02) : cell.y1
+  const crown = o.zones ? Math.min(cell.y1, top + rise + 0.02) : cell.y1
   face(left, right, crown, cell.y1, 0.6)
   for (let k = 0; k < ARC; k++) {
     const [p, q] = [arc(k), arc(k + 1)]
@@ -81,9 +83,10 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   if (o.blind || o.back) behind(fan)
   else glass(fan)
   if (o.archTrim) {
+    const band = o.archBand ?? 0.2
     const outer = (k) => {
       const a = Math.PI * (1 - k / ARC)
-      return [o.s + Math.cos(a) * (o.w / 2 + 0.2), top + Math.sin(a) * (o.w / 2 + 0.2)]
+      return [o.s + Math.cos(a) * (o.w / 2 + band), top + Math.sin(a) * (rise + band)]
     }
     for (let k = 0; k < ARC; k++) {
       ctx.plaster.poly([at(...arc(k), 0.06), at(...arc(k + 1), 0.06), at(...outer(k + 1), 0.06), at(...outer(k), 0.06)], out, o.archTrim)
