@@ -2,6 +2,8 @@
  * Hand-made landmarks. Each module exports `ids` from OpenStreetMap and `build(ctx, site)`.
  * Optional exports: `deck(site)` for a surface that people walk on, `keepOut(site)` for
  * outlines outside the footprint, and `replaces` for map items that the module draws itself.
+ * In the centre a `keepOut` item can also be `{ ring, height }`, for a roof that a flight must not enter, and
+ * `roads(list)` corrects the road map. An `area` with `cleared` is bare asphalt.
  * A module adds its own colliders. One new line here is enough to add a landmark. A site
  * that the map lacks also needs its outline in sites.js. Outside the centre `replaces` has the
  * numbers of the houses in public/town, and `keepOut` clears trees and lamps.
@@ -13,6 +15,7 @@ export * as atlantis from './atlantis.js'
 export * as cathedral from './cathedral.js'
 export * as catholicChurch from './catholicChurch.js'
 export * as cityWall from './cityWall.js'
+export * as circleK from './circleK.js'
 export * as devilsBridge from './devilsBridge.js'
 export * as dorpat from './dorpat.js'
 export * as georgiChurch from './georgiChurch.js'
@@ -46,6 +49,7 @@ export * as rotund from './rotund.js'
 export * as stJohnsChurch from './stJohnsChurch.js'
 export * as stLukesChurch from './stLukesChurch.js'
 export * as supremeCourt from './supremeCourt.js'
+export * as swedbank from './swedbank.js'
 export * as tasku from './tasku.js'
 export * as tennis from './tennis.js'
 export * as tigutorn from './tigutorn.js'

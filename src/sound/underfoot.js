@@ -21,5 +21,5 @@ export function underfoot(city, x, z, floor) {
     const wooden = [...city.decks, ...city.stairs].some((d) => isWood(d) && inside(d.ring, x, z)) || city.roadLookup.at(x, z, 2).some((r) => r.bridge && isWood(r) && onLine(r.line, roadWidth(r) + 1, x, z))
     return wooden ? 'wood' : 'paving'
   }
-  return city.roadLookup.at(x, z, 8).some((r) => isBare(r) && onLine(r.line, roadWidth(r) * 0.9, x, z)) ? 'paving' : 'snow'
+  return city.roadLookup.at(x, z, 8).some((r) => (r.cleared ? inside(r.line, x, z) : isBare(r) && onLine(r.line, roadWidth(r) * 0.9, x, z))) ? 'paving' : 'snow'
 }

@@ -96,8 +96,8 @@ test('almost every chosen wall has room for its sign', () => {
 
 test('every street with houses beside it has a sign', () => {
   const found = new Set(built.flatMap(({ signs }) => signs.map((s) => s.text)))
-  // Beside these streets the map has only sheds, a landmark, or houses that stand low or far away.
-  assert.deepEqual(signTexts(city.roads).filter((t) => !found.has(t)), ['J.W.F.Hezeli', 'K.A.Hermanni', 'Sauna', 'Taara pst', 'Väike-Turu'])
+  // Beside these streets the map has only sheds, landmarks, or houses that stand low or far away.
+  assert.deepEqual(signTexts(city.roads).filter((t) => !found.has(t)), ['J.W.F.Hezeli', 'K.A.Hermanni', 'Sauna', 'Taara pst', 'Turu', 'Väike-Turu'])
 })
 
 test('no sign covers a window or a door, and each hangs at a height that people can read', () => {

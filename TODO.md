@@ -1,6 +1,7 @@
 # TODO
 
 ## Done
+- Swedbank at Turu 1 with its glass corner, lit names, round windows and curtains of light. Circle K at Turu 6 with its canopy, pumps, shop, price sign and asphalt
 - City traffic: cars, vans and lorries drive in the right lane, yield, and stop for red lights, buses and people. They are simulated within 480 m of the player
 - Traffic lights at the 75 crossings and footpaths where the map has signals. Cars and buses obey them
 - Parked cars along streets, in yards and in car parks, some with snow on them
@@ -22,9 +23,6 @@
 - Tasku from the evening photo of 2026: the stone panels to Turu street with the shop names, strings of white lights, canopy, shop windows, dark set-back glass and steel truss. Its roofs have the heights of the survey data, and the glass to Riia street is blue with a real hall and escalators behind it
 
 ## Next
-- Fronts around Tasku and Kvartal, from the evening photos of 2026 that the user sent:
-  - Swedbank at the corner of Turu and Soola: glass corner, dark bands, two lit names on the roof
-  - Circle K at Turu 6: canopy with a red edge, pumps, shop, price sign
 - People obey the traffic lights: they wait at the kerb on red and cross on green. Away from the lights they cross at a crossing or after they look, and don't step in front of a moving car
 - The large crossing of Riia and Turu: people cross it in one place only, over Turu street between the entrances of Kvartal and Tasku. This is from the user, and the map has the same crossing at (408, 267) with its own lights. All other directions are for cars only:
   - People's paths must not cross the street anywhere else there, and the paths file needs a test for it
@@ -43,6 +41,10 @@
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Known defects
+- Swedbank: the yard side and the end of the front to Soola street are guesses. The stairs in the hall are flat shapes on the glass, and the doors do not open
+- Turu street has no street sign in the centre, because its only sign was on the plain house at the place of Swedbank
+- Circle K: the back and the far end of the shop, the name on the south-east side of the canopy and the flagpoles without flags are guesses. The shop cannot be entered
+- Circle K: the asphalt shows few reflections, and the posters and the banner show plain shapes. The map had a lane through the pumps, and its new place between them is a guess
 - The music at the market sounds unnatural, because the page calculates it and it has no visible source. The user wants to keep it for now. An idea for later: free recordings from small speakers on the stalls
 - The voices of the murmur read sentences aloud, because free recordings of Estonian talk were not found
 - The bus engine is a recording of a small diesel lorry at a lower pitch, and the doors are calculated

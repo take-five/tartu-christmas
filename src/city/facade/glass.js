@@ -3,6 +3,8 @@ import { lit } from '../../light/LightField.js'
 
 /** Light above this value, or below 0, is a shop window with goods. */
 const SHOP = 1.1
+/** A seed from 1 to 2 is an office with pale walls and white light. The rest of the room follows from its fraction. */
+export const OFFICE = 1
 
 // Each window traces the view ray into a box-shaped room behind it. This gives depth and
 // parallax without any interior geometry. Things near the glass are flat pictures at a small depth.
@@ -65,7 +67,9 @@ const ROOM = /* glsl */ `
     vec3 h = p + d * t;
     vec3 wall = mix( vec3( 0.75, 0.6, 0.42 ), vec3( 0.42, 0.52, 0.5 ), fract( seed * 5.3 ) );
     wall = mix( wall, vec3( 0.62, 0.3, 0.22 ), step( 0.8, fract( seed * 37.0 ) ) );
-    if ( t == ty ) wall = d.y > 0.0 ? vec3( 0.85, 0.8, 0.7 ) : vec3( 0.28, 0.17, 0.1 ) * ( 0.75 + 0.5 * step( 0.5, fract( h.x * 3.0 ) ) );
+    bool office = seed >= ${OFFICE.toFixed(1)};
+    if ( office ) wall = mix( vec3( 0.74, 0.76, 0.72 ), vec3( 0.6, 0.63, 0.6 ), fract( seed * 5.3 ) );
+    if ( t == ty ) wall = office ? vec3( d.y > 0.0 ? 0.9 : 0.22 ) : d.y > 0.0 ? vec3( 0.85, 0.8, 0.7 ) : vec3( 0.28, 0.17, 0.1 ) * ( 0.75 + 0.5 * step( 0.5, fract( h.x * 3.0 ) ) );
     else {
       // Furniture or shelves stand against the walls. A picture hangs above them.
       vec2 w = t == tz ? h.xy : h.zy;
@@ -94,6 +98,7 @@ const ROOM = /* glsl */ `
     vec3 lamp = vec3( ( fract( seed * 11.0 ) - 0.5 ) * 1.2, 1.05, room.z * 0.5 );
     float fall = 1.0 / ( 0.5 + dot( h - lamp, h - lamp ) * 0.55 );
     vec3 tone = mix( vec3( 1.0, 0.46, 0.14 ), vec3( 1.0, 0.72, 0.42 ), fract( seed * 17.0 ) );
+    if ( office ) tone = mix( vec3( 0.86, 1.0, 0.94 ), vec3( 1.0, 0.95, 0.72 ), fract( seed * 17.0 ) );
     vec3 inner = wall * tone * fall * 1.75;
     // The lamp itself, as a round shade.
     vec3 toLamp = lamp - p;

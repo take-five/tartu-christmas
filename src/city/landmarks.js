@@ -45,7 +45,7 @@ export function withLandmarks(map, terrain) {
   const gone = new Set(landmarks.flatMap(({ id, module }) => [id, ...(module.replaces ?? [])]))
   const footprints = landmarks.filter((l) => !l.outside).flatMap((site) => [
     ...(buildings.has(site.id) ? [{ ...buildings.get(site.id), ring: site.ring }] : []),
-    ...(site.module.keepOut?.(site) ?? []).map((ring) => ({ id: site.id, ring })),
+    ...(site.module.keepOut?.(site) ?? []).map((plot) => ({ id: site.id, ...(plot.ring ? plot : { ring: plot }) })),
   ]).map((b) => ({ ...b, landmark: true }))
   const plots = landmarks.filter((l) => l.ring.length > 1 && !decks.has(l.id)).map((l) => ({ ring: l.ring, box: boxOf(l.ring, 1) }))
   const drawn = (points) => plots.some(({ ring, box }) => points.every(([x, z]) => x > box[0] && x < box[1] && z > box[2] && z < box[3] && near(ring, [x, z], 1)))
@@ -56,6 +56,7 @@ export function withLandmarks(map, terrain) {
     landmarks,
     replaced: gone,
     footprints,
+    roads: landmarks.reduce((roads, { module }) => module.roads?.(roads) ?? roads, map.roads),
     buildings: left(map.buildings),
     statues: left(map.statues),
     courts: map.courts.filter((c) => !drawn(c.ring)),

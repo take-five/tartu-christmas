@@ -34,6 +34,8 @@ const SMALL = { street: 158, track: 60 }
 const YARD = { street: 92, track: 50 }
 /** Ramps are salted, because no car could climb them on snow. */
 const RAMP = { street: 235, track: 20 }
+/** The forecourt of a petrol station. */
+const CLEARED = 190
 /** Cobbled streets with cars are cleared too, but the joints keep their snow. */
 const COBBLED = 128
 /** The shopping streets are swept each day. */
@@ -100,6 +102,7 @@ function drawUse(c, px, city, tx, tz, near) {
   c.globalCompositeOperation = 'lighter'
   const group = (list, width, level, blur) => lines(list, width, `rgb(${level},0,0)`, blur)
   const streets = city.roadLookup.near(box).filter((r) => !r.steps && !r.bridge && !r.area && roadWidth(r))
+  areas(city.roadLookup.near(box).filter((r) => r.area && r.cleared).map((r) => ({ ring: r.line })), `rgb(${CLEARED},0,0)`, 0.6)
   const wheeled = (r) => hasVehicles(r) && surfaceOf(r) === ASPHALT
   for (const [key, list] of Map.groupBy(streets, (r) => `${roadWidth(r)}|${wheeled(r)}|${wheeled(r) && useOf(r).street}|${swept(r)}|${hasVehicles(r) && r.kind !== 'service'}`)) {
     const width = parseFloat(key)

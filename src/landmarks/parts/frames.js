@@ -1,0 +1,19 @@
+import { wallFrame } from '../../geo/MeshBuilder.js'
+import { pane } from './building.js'
+
+/** The same wall with positions that count the other way. */
+export const flipped = (wall) => ({ ...wall, r: wall.r.map((v) => -v), at: (s, y, d = 0) => wall.at(-s, y, d) })
+
+/** Frame inside another one: it starts at (s, d) and looks along `out`, which is [along, outwards] in the outer frame. */
+export function within(frame, s, d, [u, v]) {
+  const [x, , z] = frame.at(s, 0, d)
+  const world = (a, b) => [frame.r[0] * a + frame.n[0] * b, frame.r[1] * a + frame.n[1] * b]
+  return wallFrame([x, z], world(v, -u), world(u, v))
+}
+
+/** A window pane in a frame of either direction. The room behind it needs positions that count against the view. */
+export function glass(ctx, wall, s0, s1, y0, y1, seed, level, d = 0) {
+  const right = wall.r[0] * wall.n[1] - wall.r[1] * wall.n[0] > 0
+  if (right) pane(ctx, flipped(wall), -s1, -s0, y0, y1, seed, level, d)
+  else pane(ctx, wall, s0, s1, y0, y1, seed, level, d)
+}
