@@ -1,21 +1,31 @@
 import * as THREE from 'three'
-import { rgb } from '../geo/MeshBuilder.js'
+import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { courtWalls, measuredRoof, wallTop } from '../geo/measuredRoof.js'
 import { edge, inside, offset, simplify } from '../geo/polygon.js'
 import { COARSE_GRID, FINE_GRID, gableUnder, roofFaces, roofHeight } from '../geo/roof.js'
 import { rng } from '../random.js'
 import { locate, heading } from '../square/layout.js'
-import { gable, moulding, opening, wallOf, windowFrame, windowTrim } from './facade.js'
+import { gable, moulding, opening, wallOf, windowTrim } from './facade.js'
+import { cellarWindow, cornerBoards, dentils, downpipe, quoins } from './facade/details.js'
+import { panelDoor } from './facade/doors.js'
+import { WORDS, numberPlate } from './facade/labels.js'
+import { SHOP_COLOURS, hangingSign, shopfront } from './facade/shopfront.js'
+import { sash, shutters, surround } from './facade/windows.js'
 import { streetInFront } from './street.js'
 import { styleOf } from './styles.js'
+import { SURFACE, surfaceValue } from './wallSurfaces.js'
 
 export const SNOW = rgb('#c9d2e0')
-const PLINTH = rgb('#77746d')
-const PIPE = rgb('#8a857a')
+const PIPES = ['#8a857a', '#6f757a', '#5a3a30'].map(rgb)
+// The wood texture is dark, and doors are painted.
+const DOOR_LIGHT = 1.9
+const PLATE = rgb('#16264d')
 const AWNINGS = ['#5f1f22', '#24402f', '#7c6a4a', '#2b3648'].map(rgb)
+/** A larger step in the height of a wall starts a new part. */
+const STEP = 2.5
+/** Far enough from the wall behind that the glass of a window is in front of it. */
+const COURT = 0.22
 const SQUARE = { shops: true, light: 7.5 }
-const DOORS = ['#5a3522', '#33463d', '#4a2a22', '#3a4350'].map(rgb)
-const BAY = 3.05
 
 /** A wall that a neighbour covers has no windows and no eaves. */
 function sharedWith(ring, i, others) {
@@ -45,6 +55,41 @@ function storeys(style, eave) {
   const above = eave - groundTop - 0.5
   const count = Math.max(0, Math.round(above / (style.upper || 3.3)))
   return { levels: 1 + count, groundTop: count ? groundTop : eave, upper: count ? above / count : 0 }
+}
+
+/**
+ * Parts of a wall with a similar height. A gateway or a low annex in the same outline must not
+ * take the windows from the rest of the wall.
+ */
+function spansOf(wall, tops) {
+  const spans = []
+  for (const { s0, s1, y0, y1 } of tops) {
+    const low = Math.min(y0, y1)
+    const last = spans.at(-1)
+    if (last && Math.abs(last.eave - low) < STEP) {
+      last.s1 = s1
+      last.eave = Math.min(last.eave, low)
+    } else spans.push({ s0, s1, eave: low })
+  }
+  return spans.map(({ s0, s1, eave }) => ({
+    eave,
+    part: { ...wall, length: s1 - s0, at: (s, y, d) => wall.at(s0 + s, y, d) },
+    tops: tops.filter((t) => t.s0 >= s0 - 0.01 && t.s1 <= s1 + 0.01).map((t) => ({ ...t, s0: t.s0 - s0, s1: t.s1 - s0 })),
+  }))
+}
+
+/** Walls around a yard inside the outline, as facades. Short walls and slopes keep the plain face of `courtWalls`. */
+function courtyard(roof, walls) {
+  return courtWalls(roof, walls).flatMap(({ points: [a, b, c, d], normal: [nx, , nz] }) => {
+    // Windows expect a wall that runs with its outside on the same hand as in an outline.
+    const [from, to] = (b[0] - a[0]) * nz - (b[2] - a[2]) * nx < 0 ? [a, b] : [b, a]
+    const length = Math.hypot(to[0] - from[0], to[2] - from[2])
+    if (length < 2.2 || Math.abs(c[1] - d[1]) > 0.3) return []
+    const r = [(to[0] - from[0]) / length, (to[2] - from[2]) / length]
+    // Just in front of the plain wall.
+    const frame = wallFrame([from[0] + nx * COURT, from[2] + nz * COURT], r, [nx, nz])
+    return [{ wall: { ...frame, length }, eave: Math.min(c[1], d[1]) }]
+  })
 }
 
 /** The usual height of the walls: the eave of most of the outline. */
@@ -79,28 +124,52 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
   const groundColour = rgb(style.ground)
   const trim = rgb(style.trim)
   const frame = rgb(style.frame)
+  const plinth = rgb(style.plinth)
+  const skin = skinsOf(style)
+  // Choices for near parts only, so that they do not change what the far version shows.
+  const small = rng(building.id + 7)
+  const pipe = small.pick(PIPES)
+  const shopColour = small.pick(SHOP_COLOURS)
+  const shopWord = small.pick(WORDS)
+  let signs = 0
+  // A plinth ends below the ground floor windows.
+  const plinthTop = Math.min(style.plinthHeight, style.groundKind === 'window' ? 0.62 : 0.36)
+  const timber = style.finish === 'wood'
+  let numbered = false
 
-  walls.forEach((wall, i) => {
+  walls.forEach((whole, i) => {
+    const parts = tops?.[i].length ? spansOf(whole, tops[i]) : [{ part: whole, eave: eaves ? eaves[i] : style.eave, tops: [] }]
+    for (const { part, eave, tops: top } of parts) facade(part, i, eave, top)
+  })
+  if (roof) for (const { wall, eave } of courtyard(roof, walls)) facade(wall, null, eave, [])
+
+  function facade(wall, i, eave, top) {
     const out = [wall.n[0], 0, wall.n[1]]
-    const eave = eaves ? eaves[i] : style.eave
     const { levels, groundTop, upper } = storeys(style, eave)
-    const plain = (y0, y1, colour, s0 = 0, s1 = wall.length) => ctx.plaster.poly([wall.at(s0, y0), wall.at(s1, y0), wall.at(s1, y1), wall.at(s0, y1)], out, colour)
-    foundation(ctx, wall, ground)
-    for (const { s0, s1, y0, y1 } of tops?.[i] ?? []) {
+    const plain = (y0, y1, colour, s0 = 0, s1 = wall.length, surface = skin.wall) => {
+      ctx.plaster.surface = surface
+      ctx.plaster.poly([wall.at(s0, y0), wall.at(s1, y0), wall.at(s1, y1), wall.at(s0, y1)], out, colour, undefined, [0, 0, 0.55, 0.55])
+    }
+    ctx.plaster.surface = skin.plinth
+    foundation(ctx, wall, ground, plinth)
+    ctx.plaster.surface = skin.gable
+    for (const { s0, s1, y0, y1 } of top) {
       if (Math.max(y0, y1) > eave + 0.01) ctx.plaster.poly([wall.at(s0, eave), wall.at(s1, eave), wall.at(s1, y1), wall.at(s0, y0)], out, wallColour)
     }
     if (eave < 0.05) return
     if (shared[i] || wall.length < 2.2 || eave < 2.1) {
-      plain(0, groundTop, groundColour)
-      if (eave > groundTop) plain(groundTop, eave, wallColour)
+      plain(0, groundTop, groundColour, 0, wall.length, shared[i] ? skin.back : skin.wall)
+      if (eave > groundTop) plain(groundTop, eave, wallColour, 0, wall.length, shared[i] ? skin.back : skin.wall)
       return
     }
-    // Named houses were matched to photos of the square, so their other sides stay plain.
-    const front = style.dark || style.blank ? null : facesSquare(ring, i) ? SQUARE : style.known ? null : streetInFront(edge(ring, i), { roads, buildings: others })
+    // Named houses were matched to photos of the square. Their other sides have shops but no lamps of their own.
+    const front = i === null || style.dark || style.blank ? null : facesSquare(ring, i) ? SQUARE : streetInFront(edge(ring, i), { roads, buildings: others })
+    const lamps = front && (!style.known || front === SQUARE)
     const shops = front?.shops
-    const bays = Math.max(1, Math.round(wall.length / BAY))
+    const bays = Math.max(1, Math.round(wall.length / style.bay))
     const step = wall.length / bays
     const door = Math.floor(random() * bays)
+    const doors = []
     const pedimentBays = front && style.pediment && bays >= style.pediment + 2 ? style.pediment : 0
 
     for (let level = 0; level < levels; level++) {
@@ -110,14 +179,16 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
       for (let k = 0; k < bays; k++) {
         const s = (k + 0.5) * step
         const cell = { s0: k * step, s1: (k + 1) * step, y0, y1 }
-        const o = level ? { s, w: Math.min(1.2, step * 0.5), y: y0 + upper * 0.26, h: Math.min(2.05, upper * 0.53) } : groundOpening(style, s, step, groundTop, shops)
+        const o = level ? { s, w: Math.min(style.wide, step * 0.6), y: y0 + upper * 0.26, h: Math.min(2.05, upper * style.tall) } : groundOpening(style, s, step, groundTop, shops)
         const [gx, , gz] = wall.at(s, 0, 0.4)
         const soil = ground(gx, gz)
         // A door needs level ground in front of it.
         const isDoor = level === 0 && k === door && soil > -0.45 && soil + 2.3 < groundTop
         if (isDoor) {
           const y = Math.max(0, soil) + 0.12
-          Object.assign(o, { w: Math.min(1.5, step * 0.6), y, h: Math.min(groundTop * 0.68, groundTop - y - 0.12), arch: style.groundKind === 'arch', solid: random.pick(DOORS) })
+          Object.assign(o, { w: Math.min(1.5, step * 0.6), y, h: Math.min(groundTop * 0.68, groundTop - y - 0.12), arch: style.groundKind === 'arch', solid: rgb(style.door).map((c) => c * DOOR_LIGHT) })
+          o.light = !o.arch && o.h > 2.35 ? o.h - 2.05 : 0
+          doors.push([o.s - o.w / 2, o.s + o.w / 2])
         }
         const shop = level === 0 && !isDoor && style.groundKind !== 'window'
         const on = random() < (shop ? 0.88 : front ? 0.5 : 0.4) ? (shop ? 1.15 : random.range(0.35, 1)) : 0.015
@@ -126,7 +197,10 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
           continue
         }
         if (near && level === 0) o.archTrim = o.arch ? trim : null
-        opening(ctx, wall, cell, o, colour, style.dark ? 0 : on, random)
+        o.wet = 0.9
+        ctx.plaster.surface = skin.wall
+        // A negative light is a shop that is closed.
+        opening(ctx, wall, cell, o, colour, style.dark ? 0 : shop && shops && on < 0.5 ? -0.12 : on, random)
         const lit = shop && shops && on > 0.5
         const awningColour = lit && random() < 0.4 ? random.pick(AWNINGS) : null
         if (lit) {
@@ -134,16 +208,50 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
           ctx.field.add(x, Math.max(0, soil) + 1.5, z, '#ffb060', 1.9, 6)
         }
         if (!near) continue
-        if (!isDoor) windowFrame(ctx, wall, o, shop ? rgb('#2c2a28') : frame, shop ? { mullions: o.w > 1.7 ? 2 : 1, transom: 0.76 } : {})
-        if (level || style.groundKind === 'window') windowTrim(ctx, wall, o, trim, level === 1 && front ? style.hood : null)
+        ctx.plaster.surface = skin.trim
+        if (isDoor) {
+          if (!o.arch) panelDoor(ctx, wall, o, rgb(style.door), soil)
+          if (!shops || style.groundKind === 'window') surround(ctx, wall, { ...o, y: o.y + 0.02 }, trim, timber ? 'door boards' : 'door')
+          if (front && building.number && !numbered) {
+            numberPlate(ctx.paint, wall, building.number, o.s + o.w / 2 + 0.45, Math.min(2.25 + o.y, groundTop - 0.5), PLATE)
+            numbered = true
+          }
+        } else {
+          const dark = shop || (style.known && style.frame === '#3b3a36')
+          sash(ctx, wall, o, dark ? shopColour : frame, shop ? (o.w > 2 ? 'wideShop' : 'shop') : style.panes)
+        }
+        if (shop && shops && !o.arch && !awningColour) {
+          const text = signs++ % 2 ? null : shopWord
+          shopfront(ctx, wall, o, shopColour, text)
+          if (signs === 1) hangingSign(ctx, wall, k * step, Math.min(groundTop - 0.75, 3), shopColour, text)
+        }
+        if (!isDoor && (level || style.groundKind === 'window')) {
+          if (style.known) windowTrim(ctx, wall, o, trim, level === 1 && front ? style.hood : null)
+          else {
+            surround(ctx, wall, o, trim, style.surround)
+            if (style.shutters && level === 0) shutters(ctx, wall, o, rgb(style.shutters))
+          }
+        }
         if (awningColour) awning(ctx, wall, o, awningColour)
       }
     }
-    if (front) facadeLights(ctx, wall, groundTop, front.light, style, random)
+    if (lamps) facadeLights(ctx, wall, groundTop, front.light, style, random)
+    base(ctx, wall, plinthTop, doors, plinth, skin.plinth, near)
     if (!near) return
 
-    // Rainwater pipes, corner stones and pilasters.
-    ctx.paint.box(wall, 0.2, 0.29, 0.2, eave - 0.2, 0.03, 0.12, PIPE)
+    for (let s = step * 0.5; s < wall.length; s += step * 2) {
+      if (plinthTop > 0.45 && !doors.some(([a, b]) => s > a - 0.5 && s < b + 0.5)) cellarWindow(ctx, wall, s, plinthTop - 0.36, 0.55, 0.24, 0.09)
+    }
+    ctx.plaster.surface = skin.trim
+    const [low, high] = [0, wall.length].map((s) => {
+      const [x, , z] = wall.at(s, 0, 0.3)
+      return Math.max(-1.5, ground(x, z))
+    })
+    downpipe(ctx, wall, 0.3, low, eave - 0.2, pipe)
+    if (wall.length > 14) downpipe(ctx, wall, wall.length - 0.3, high, eave - 0.2, pipe)
+    if (timber) cornerBoards(ctx, wall, plinthTop, eave - 0.2, trim)
+    if (style.quoins && front) quoins(ctx, wall, plinthTop + 0.05, eave - 0.45, trim)
+    if (style.dentils && front) dentils(ctx, wall, eave - 0.3, trim)
     if (style.pilasters && front) {
       for (let k = 0; k <= bays; k++) {
         const s = Math.max(0.42, Math.min(wall.length - 0.42, k * step))
@@ -162,35 +270,72 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
       ctx.plaster.poly([wall.at(s - width / 2, y), wall.at(s + width / 2, y), wall.at(s, y + rise)], [-wall.n[0], 0, -wall.n[1]], wallColour)
       ctx.plaster.box(wall, s - 0.4, s + 0.4, style.eave + 0.42 + width * 0.05, style.eave + 0.42 + width * 0.1, 0.2, 0.4, trim)
     }
-  })
+  }
 
   const skip = (i) => Boolean(shared[i])
   if (near) {
-    moulding(ctx.plaster, ring, [[0.09, 0], [0.09, 0.62], [0, 0.68]], PLINTH, (i) => skip(i) || (eaves && eaves[i] < 0.7))
-    if (style.levels > 1) {
+    ctx.plaster.surface = skin.trim
+    if (style.levels > 1 && !timber && !style.modern) {
       const low = (i) => skip(i) || (eaves && eaves[i] < style.groundTop + 0.3)
       const y = style.groundTop
       moulding(ctx.plaster, ring, [[0, y - 0.16], [0.16, y - 0.06], [0.16, y + 0.12], [0, y + 0.14]], trim, low)
       moulding(ctx.snow, ring, [[0.17, y + 0.12], [0.15, y + 0.17], [0, y + 0.2]], SNOW, low)
     }
   }
+  ctx.roof.surface = surfaceValue(style.roofKind, style.seed)
   if (roof) {
-    addMeasuredRoof(ctx, roof, walls, tops, skip, style, near, random)
+    addMeasuredRoof(ctx, roof, walls, tops, skip, style, skin, near, random)
+    ctx.plaster.surface = ctx.roof.surface = 0
     return
   }
   const e = style.eave
+  ctx.plaster.surface = skin.trim
   if (near) {
     moulding(ctx.plaster, ring, [[0, e - 0.42], [0.1, e - 0.36], [0.12, e - 0.12], [0.34, e], [0.42, e + 0.14], [0.55, e + 0.2], [0.55, e + 0.34]], trim, skip)
     if (style.attic) moulding(ctx.plaster, ring, [[0.1, e + 0.3], [0.1, e + 1.3], [0.2, e + 1.36], [0.2, e + 1.52], [-0.2, e + 1.52], [-0.2, e + 0.2]], trim, skip)
   } else {
     moulding(ctx.plaster, ring, [[0, e - 0.3], [0.45, e], [0.45, e + 0.2]], trim, skip)
   }
-  addRoof(ctx, ring, free, style, near, random)
+  addRoof(ctx, ring, free, style, skin, near, random)
+  ctx.plaster.surface = skin.trim
   if (style.turret) addTurret(ctx, style)
+  ctx.plaster.surface = ctx.roof.surface = 0
+}
+
+/** The surface of each part of a house, for the plaster mesh. */
+function skinsOf({ surface, gable: top, plinthSurface, seed, finish }) {
+  return {
+    wall: surfaceValue(surface, seed),
+    gable: surfaceValue(top ?? surface, seed),
+    // A wall that stood against a neighbour never got its fine plaster.
+    back: surfaceValue(finish === 'wood' ? surface : seed < 0.3 ? SURFACE.brick : SURFACE.roughcast, seed),
+    plinth: surfaceValue(plinthSurface, seed),
+    trim: surfaceValue(SURFACE.plaster, 0.01),
+  }
+}
+
+/** The plinth of one wall, with gaps for doors. */
+function base(ctx, wall, top, doors, colour, surface, near) {
+  if (top < 0.1) return
+  ctx.plaster.surface = surface
+  const { n, r, at } = wall
+  const out = [n[0], 0, n[1]]
+  const d = 0.09
+  const ends = [-d, ...doors.flatMap(([a, b]) => [a - 0.14, b + 0.14]), wall.length + d]
+  for (let k = 0; k < ends.length; k += 2) {
+    const [s0, s1] = [ends[k], ends[k + 1]]
+    if (s1 - s0 < 0.05) continue
+    ctx.plaster.poly([at(s0, 0, d), at(s1, 0, d), at(s1, top, d), at(s0, top, d)], out, colour)
+    if (!near) continue
+    ctx.plaster.poly([at(s0, top, d), at(s1, top, d), at(s1, top + 0.05, 0), at(s0, top + 0.05, 0)], [n[0] * 0.5, 0.87, n[1] * 0.5], colour)
+    ctx.plaster.poly([at(s0, 0, 0), at(s0, 0, d), at(s0, top, d), at(s0, top + 0.05, 0)], [-r[0], 0, -r[1]], colour)
+    ctx.plaster.poly([at(s1, 0, 0), at(s1, 0, d), at(s1, top, d), at(s1, top + 0.05, 0)], [r[0], 0, r[1]], colour)
+    ctx.snow.poly([at(s0, top + 0.012, d), at(s1, top + 0.012, d), at(s1, top + 0.065, 0), at(s0, top + 0.065, 0)], [n[0] * 0.5, 0.87, n[1] * 0.5], SNOW)
+  }
 }
 
 /** Plain masonry between the base and lower ground beside the wall. */
-function foundation(ctx, wall, ground) {
+function foundation(ctx, wall, ground, colour) {
   const parts = Math.max(1, Math.round(wall.length / 6))
   let low = 0
   for (let k = 0; k <= parts; k++) {
@@ -198,19 +343,21 @@ function foundation(ctx, wall, ground) {
     low = Math.min(low, ground(x, z))
   }
   if (low > -0.02) return
-  ctx.plaster.poly([wall.at(-0.09, low - 0.4, 0.09), wall.at(wall.length + 0.09, low - 0.4, 0.09), wall.at(wall.length + 0.09, 0, 0.09), wall.at(-0.09, 0, 0.09)], [wall.n[0], 0, wall.n[1]], PLINTH)
-  ctx.plaster.poly([wall.at(-0.09, 0, 0.09), wall.at(wall.length + 0.09, 0, 0.09), wall.at(wall.length, 0), wall.at(0, 0)], [0, 1, 0], PLINTH)
+  ctx.plaster.poly([wall.at(-0.09, low - 0.4, 0.09), wall.at(wall.length + 0.09, low - 0.4, 0.09), wall.at(wall.length + 0.09, 0, 0.09), wall.at(-0.09, 0, 0.09)], [wall.n[0], 0, wall.n[1]], colour)
+  ctx.plaster.poly([wall.at(-0.09, 0, 0.09), wall.at(wall.length + 0.09, 0, 0.09), wall.at(wall.length, 0), wall.at(0, 0)], [0, 1, 0], colour)
 }
 
-function addMeasuredRoof(ctx, roof, walls, tops, skip, style, near, random) {
+function addMeasuredRoof(ctx, roof, walls, tops, skip, style, skin, near, random) {
   const colour = rgb(style.roof)
   for (const { points, normal } of roof.faces) {
     // Snow stays on flat roofs.
     if (normal[1] > 0.985) ctx.snow.concave(points, normal, SNOW)
     else ctx.roof.concave(points, normal, colour)
   }
+  ctx.plaster.surface = skin.gable
   for (const { points, normal } of [...roof.steps, ...courtWalls(roof, walls)]) ctx.plaster.concave(points, normal, rgb(style.wall))
   const trim = rgb(style.trim)
+  ctx.plaster.surface = skin.trim
   walls.forEach((wall, i) => {
     if (skip(i)) return
     for (const { s0, s1, y0, y1 } of tops[i]) {
@@ -236,8 +383,9 @@ function addMeasuredRoof(ctx, roof, walls, tops, skip, style, near, random) {
 }
 
 function chimney(ctx, x, y, z) {
+  ctx.plaster.surface = surfaceValue(SURFACE.brick, 0.5)
   const m = new THREE.Matrix4().makeRotationY(heading(1, 0)).setPosition(x, y + 0.4, z)
-  ctx.plaster.add(new THREE.BoxGeometry(0.95, 2.4, 0.65), m, rgb('#a35d45'))
+  ctx.plaster.add(new THREE.BoxGeometry(0.95, 2.4, 0.65), m, rgb('#8f4f3c'))
   ctx.snow.add(new THREE.BoxGeometry(1.1, 0.16, 0.8), m.clone().setPosition(x, y + 1.65, z), SNOW)
 }
 
@@ -264,7 +412,7 @@ function facadeLights(ctx, wall, groundTop, power, style, random) {
   }
 }
 
-function addRoof(ctx, ring, free, style, near, random) {
+function addRoof(ctx, ring, free, style, skin, near, random) {
   const eaves = free.length ? offset(ring, 0.5) : ring
   const base = style.eave + 0.3
   const slope = 0.72
@@ -278,6 +426,7 @@ function addRoof(ctx, ring, free, style, near, random) {
     else ctx.roof.poly(points, faceNormal(points), colour)
   }
   // Gable walls fill the gap between the eaves line and the roof at shared walls.
+  ctx.plaster.surface = skin.back
   ring.forEach((_, i) => {
     if (free.includes(i)) return
     const wall = wallOf(ring, i)

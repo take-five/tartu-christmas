@@ -1,8 +1,6 @@
 # TODO
 
 ## In progress
-- Holes in buildings: near Angel's Bridge, the cathedral, and a check of all others
-- Asphalt on most roads, cobblestones only where they really are
 - Embankment in the city centre
 - Building surfaces with more detail, and more kinds of windows, doors and shops
 - The whole city with less detail than the centre
@@ -23,3 +21,5 @@
 - A phone has no way to take off
 - Visitors on a public link don't get the ground heights and the people, because of their file types
 - The houseboat at Vabaduse pst 5 is drawn as a stone house. It is a moored boat with two storeys (with the embankment)
+- Some houses still have holes smaller than 1.2 m²
+- Kerbs are a soft line on the ground, and roads have no lane markings

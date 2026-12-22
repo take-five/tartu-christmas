@@ -5,6 +5,9 @@ import { styleOf } from '../src/city/styles.js'
 import { MeshBuilder } from '../src/geo/MeshBuilder.js'
 import { Bulbs } from '../src/light/Bulbs.js'
 import { LightField } from '../src/light/LightField.js'
+import { courtWalls, measuredRoof } from '../src/geo/measuredRoof.js'
+import { simplify } from '../src/geo/polygon.js'
+import { wallOf } from '../src/city/facade.js'
 import { rng } from '../src/random.js'
 import { loadCity } from './centre.js'
 
@@ -17,13 +20,20 @@ function build(building, near, { buildings, roads } = city.around(building.ring)
   builders.window = new MeshBuilder({ windows: true })
   const ctx = { ...builders, builders, field: new LightField(), bulbs: new Bulbs() }
   addBuilding(ctx, building, { buildings, roads, near })
-  const { window, wood, roof } = builders
-  return { windows: [window.position, window.win], doors: [wood.position, wood.color], roofColour: roof.color.slice(0, 3), wallColour: builders.plaster.color.slice(0, 3), lights: ctx.field.lights, builders }
+  const { window, roof } = builders
+  return { windows: [window.position, window.win], roofColour: roof.color.slice(0, 3), wallColour: builders.plaster.color.slice(0, 3), lights: ctx.field.lights, builders }
 }
 const look = ({ builders, ...rest }) => rest
+const corners = ({ position, color }) => Array.from({ length: position.length / 3 }, (_, i) => [...position.slice(i * 3, i * 3 + 3), ...color.slice(i * 3, i * 3 + 3)].join())
 
 test('near and far detail give equal lit windows, doors, colours and lights', () => {
-  for (const b of buildings) assert.deepEqual(look(build(b, false)), look(build(b, true)), `building ${b.id}`)
+  for (const b of buildings) {
+    const [far, near] = [build(b, false), build(b, true)]
+    assert.deepEqual(look(far), look(near), `building ${b.id}`)
+    // The near door also has panels and a frame.
+    const parts = new Set(corners(near.builders.wood))
+    assert.ok(corners(far.builders.wood).every((c) => parts.has(c)), `doors of building ${b.id}`)
+  }
 })
 
 test('the build order does not change a building', () => {
@@ -78,4 +88,30 @@ test('the buildings around the square keep their shopfronts', () => {
     const found = buildings.filter((b) => `${b.street} ${b.number}` === address)
     assert.ok(found.some((b) => build(b, true).lights.some((l) => l.radius === 6)), address)
   }
+})
+
+test('a low part of a wall does not take the windows from the high part', () => {
+  const b = buildings.find((b) => b.street === 'Rüütli' && b.number === '22')
+  const { position, normal } = build(b, false).builders.window
+  // The long wall towards the street has the normal (0.97, -0.25).
+  const street = position.filter((_, i) => i % 3 === 0 && normal[i] > 0.9)
+  assert.ok(street.length > 60, `${street.length} corners of glass`)
+})
+
+test('a yard inside a building has windows', () => {
+  let yards = 0
+  for (const b of buildings.filter((b) => b.roof)) {
+    const roof = measuredRoof(b.roof)
+    const ring = simplify(b.ring)
+    const long = courtWalls(roof, ring.map((_, i) => wallOf(ring, i))).filter(({ points: [a, c, d, e] }) => Math.hypot(a[0] - c[0], a[2] - c[2]) > 6 && d[1] > 6 && Math.abs(d[1] - e[1]) < 0.3)
+    if (!long.length || styleOf(b, rng(b.id), 9).blank) continue
+    const { position } = build(b, false).builders.window
+    for (const { points: [a, c], normal } of long) {
+      const [x, z] = [(a[0] + c[0]) / 2, (a[2] + c[2]) / 2]
+      const near = position.some((_, i) => i % 3 === 0 && Math.abs((position[i] - x) * normal[0] + (position[i + 2] - z) * normal[2]) < 0.3 && Math.hypot(position[i] - x, position[i + 2] - z) < 5)
+      assert.ok(near, `building ${b.id}`)
+    }
+    yards++
+  }
+  assert.ok(yards > 0)
 })

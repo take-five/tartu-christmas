@@ -1,6 +1,9 @@
+import { lookOf } from './houseLook.js'
+import { SURFACE } from './wallSurfaces.js'
+
 // Looks of the buildings around the square, taken from photos. Footprints and
-// level counts come from OpenStreetMap. Buildings without an entry get a
-// generic old-town look.
+// level counts come from OpenStreetMap. The look of the
+// others comes from houseLook.js.
 const cream = { trim: '#f3ece0', ground: '#d8cba9', frame: '#e9e6df' }
 
 export const STYLES = {
@@ -21,13 +24,9 @@ export const STYLES = {
   'Vabaduse pst 2': { ...cream, wall: '#ecd8a2', ground: '#dcc58c', eave: 15.8, groundKind: 'arch', hood: 'flat', turret: [121.5, -31] },
 }
 
-const WALLS = ['#e6d3b0', '#d9c4a3', '#cfd2c2', '#e4cdb8', '#d8d4cb', '#c9b48e', '#dcc7ae', '#e8dcc4']
-const ROOFS = ['#7d3626', '#8b4430', '#4e5359', '#6e3a2d']
-
 const SMALL = new Set(['garage', 'garages', 'shed', 'carport', 'kiosk', 'service', 'greenhouse', 'parking'])
 const RUIN = new Set(['ruins', 'cathedral'])
-const BRICK = { wall: '#8a4b3a', ground: '#7d4536', trim: '#8a4b3a', frame: '#3a2a24' }
-const colour = (value) => (/^(#[0-9a-f]{3,6}|[a-z]+)$/i.test(value ?? '') ? value : undefined)
+const BRICK = { wall: '#8a4b3a', ground: '#7d4536', trim: '#8a4b3a', frame: '#3a2a24', surface: SURFACE.brick }
 
 /** `eave` is the measured height of the walls, if there is one. */
 export function styleOf(building, random, eave) {
@@ -37,11 +36,13 @@ export function styleOf(building, random, eave) {
   let levels = building.levels ?? (building.height ? Math.max(1, Math.round((building.height - 4) / 3.6)) : 2)
   // The map sometimes counts attics or cellars, and a storey is 2.6 to 5.5 m high.
   if (eave !== undefined && (eave / levels < 2.6 || eave / levels > 5.5)) levels = Math.max(1, Math.round(eave / 3.5))
+  const look = lookOf(building, random)
   const style = {
-    trim: '#efe8da', ground: '#b9ae97', frame: '#ddd8cc', roof: random.pick(ROOFS), groundKind: random() < 0.5 ? 'shop' : 'window',
-    wall: colour(building.colour) ?? random.pick(WALLS),
+    ...look,
+    groundKind: look.shops ? 'shop' : 'window',
     eave: eave ?? Math.min(26, building.height ? Math.max(3.4, building.height - 4.5) : levels * 3.5 + 0.8),
-    ...(main ? known : {}),
+    // The houses of the square are plastered, and their colours come from photos.
+    ...(main ? { ...known, surface: SURFACE.plaster, modern: false, dentils: false, quoins: false, shutters: null } : {}),
     levels,
     known: Boolean(main),
   }

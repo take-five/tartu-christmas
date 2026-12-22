@@ -9,14 +9,21 @@ export class MeshBuilder {
   uv = []
   color = []
   win = []
+  surf = []
   index = []
+  /** Surface of the next polygons, from city/wallSurfaces.js. */
+  surface = 0
 
-  constructor({ windows = false } = {}) {
+  constructor({ windows = false, surfaces = false } = {}) {
     this.windows = windows
+    this.surfaces = surfaces
   }
 
-  /** Flat polygon. It is wound to face `n`. UVs are metres unless given. */
-  poly(points, n, colour, uvs, win) {
+  /**
+   * Flat polygon. It is wound to face `n`. UVs are metres unless given.
+   * `extra` is the size, seed and light of a window, or how wet the wall is at each point.
+   */
+  poly(points, n, colour, uvs, extra) {
     const base = this.position.length / 3
     // All corners count, because two of them can be at the same place, as at the low end of a gable.
     const cross = [0, 0, 0]
@@ -38,7 +45,8 @@ export class MeshBuilder {
         const h = Math.hypot(n[0], n[2])
         this.uv.push((p[0] * n[2] - p[2] * n[0]) / h, p[1] / Math.max(0.3, h))
       }
-      if (this.windows) this.win.push(...(win ?? [1, 1, 0, 0]))
+      if (this.windows) this.win.push(...(extra ?? [1, 1, 0, 0]))
+      if (this.surfaces) this.surf.push(this.surface, extra?.[i] ?? 0)
     })
     for (let i = 1; i < points.length - 1; i++) {
       if (flip) this.index.push(base, base + i + 1, base + i)
@@ -80,6 +88,7 @@ export class MeshBuilder {
       this.uv.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0)
       this.color.push(...colour)
       if (this.windows) this.win.push(1, 1, 0, 0)
+      if (this.surfaces) this.surf.push(this.surface, 0)
     }
     if (geometry.index) for (const i of geometry.index.array) this.index.push(base + i)
     else for (let i = 0; i < position.count; i++) this.index.push(base + i)
@@ -89,6 +98,7 @@ export class MeshBuilder {
   arrays() {
     const part = { position: new Float32Array(this.position), normal: new Float32Array(this.normal), uv: new Float32Array(this.uv), color: new Float32Array(this.color), index: new Uint32Array(this.index) }
     if (this.windows) part.win = new Float32Array(this.win)
+    if (this.surfaces) part.surf = new Float32Array(this.surf)
     return part
   }
 
@@ -104,7 +114,7 @@ export class MeshBuilder {
   }
 }
 
-const SIZE = { position: 3, normal: 3, uv: 2, color: 3, win: 4, shape: 2 }
+const SIZE = { position: 3, normal: 3, uv: 2, color: 3, win: 4, shape: 2, surf: 2 }
 
 /** Geometry from named typed arrays. */
 export function toGeometry({ index, ...attributes }) {

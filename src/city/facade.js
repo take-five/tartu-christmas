@@ -11,25 +11,31 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   const out = [n[0], 0, n[1]]
   const [left, right, top] = [o.s - o.w / 2, o.s + o.w / 2, o.y + o.h]
   const at = wall.at
-  const face = (s0, s1, y0, y1) => s1 - s0 > 0.01 && y1 - y0 > 0.01
-    && ctx.plaster.poly([at(s0, y0), at(s1, y0), at(s1, y1), at(s0, y1)], out, colour)
-  face(cell.s0, left, cell.y0, cell.y1)
-  face(right, cell.s1, cell.y0, cell.y1)
-  face(left, right, cell.y0, o.y)
+  // `wet` is how much water runs down at the top edge of a part of the wall.
+  const wet = o.wet ?? 0
+  const face = (s0, s1, y0, y1, share) => s1 - s0 > 0.01 && y1 - y0 > 0.01
+    && ctx.plaster.poly([at(s0, y0), at(s1, y0), at(s1, y1), at(s0, y1)], out, colour, undefined, [0, 0, wet * share, wet * share])
+  face(cell.s0, left, cell.y0, cell.y1, 0.45)
+  face(right, cell.s1, cell.y0, cell.y1, 0.45)
+  face(left, right, cell.y0, o.y, 1)
 
   const height = o.arch ? o.h + o.w / 2 : o.h
-  const glass = (points) => ctx.window.poly(points.map(([s, y]) => at(s, y, -REVEAL)), out, [1, 1, 1],
-    points.map(([s, y]) => [1 - (s - left) / o.w, (y - o.y) / height]), [o.w, height, random(), lightLevel])
+  const glass = (points, y0 = o.y, h = height) => ctx.window.poly(points.map(([s, y]) => at(s, y, -REVEAL)), out, [1, 1, 1],
+    points.map(([s, y]) => [1 - (s - left) / o.w, (y - y0) / h]), [o.w, h, random(), lightLevel])
   const jamb = [colour[0] * 0.9, colour[1] * 0.9, colour[2] * 0.9]
   const inward = (a, b, normal) => ctx.plaster.poly([at(...a, 0), at(...b, 0), at(...b, -REVEAL), at(...a, -REVEAL)], normal, jamb)
 
-  if (o.solid) ctx.wood.poly([at(left, o.y, -REVEAL), at(right, o.y, -REVEAL), at(right, top, -REVEAL), at(left, top, -REVEAL)], out, o.solid)
-  else glass([[left, o.y], [right, o.y], [right, top], [left, top]])
+  if (o.solid) {
+    // A door may have glass at its top.
+    const leaf = top - (o.light ?? 0)
+    ctx.wood.poly([at(left, o.y, -REVEAL), at(right, o.y, -REVEAL), at(right, leaf, -REVEAL), at(left, leaf, -REVEAL)], out, o.solid)
+    if (o.light) glass([[left, leaf], [right, leaf], [right, top], [left, top]], leaf, o.light)
+  } else glass([[left, o.y], [right, o.y], [right, top], [left, top]])
   inward([left, o.y], [left, top], [r[0], 0, r[1]])
   inward([right, o.y], [right, top], [-r[0], 0, -r[1]])
   inward([left, o.y], [right, o.y], [0, 1, 0])
   if (!o.arch) {
-    face(left, right, top, cell.y1)
+    face(left, right, top, cell.y1, 0.6)
     inward([left, top], [right, top], [0, -1, 0])
     return
   }

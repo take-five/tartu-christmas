@@ -17,10 +17,11 @@ export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabr
 // A distant tile has fewer draw calls when small parts share the snow material, which is plain apart from a
 // small relief. That material takes a vertex colour above 1 as light, and lamp glass has such colours.
 const [SNOW, ROOF_SNOW] = [[0.78, 0.82, 0.9], 0.72]
+const SURFACED = ['plaster', 'roof']
 const MERGED = ['wood', 'metal', 'fabric', 'paint', 'glow']
 
 export function createContext({ merged = false } = {}) {
-  const builders = Object.fromEntries(SOLID.filter((n) => !merged || !MERGED.includes(n)).map((n) => [n, new MeshBuilder()]))
+  const builders = Object.fromEntries(SOLID.filter((n) => !merged || !MERGED.includes(n)).map((n) => [n, new MeshBuilder({ surfaces: SURFACED.includes(n) })]))
   builders.window = new MeshBuilder({ windows: true })
   const stand = merged ? Object.fromEntries(MERGED.map((n) => [n, builders.snow])) : {}
   return { ...builders, ...stand, builders, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [] }

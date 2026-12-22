@@ -5,11 +5,11 @@ import { lit } from '../light/LightField.js'
  * Medieval brick with lime joints. The pattern is computed and needs no texture.
  * The joints fade out where they would be thinner than a pixel, so far walls do not flicker.
  */
-export const createBrickMaterial = (field, { tex, samplers }) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }), field, {
+export const createBrickMaterial = (field, { walls }) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }), field, {
   vertexPars: 'varying vec2 vM;',
   vertex: 'vM = uv;',
-  uniforms: { plaster_n: tex.plaster_n },
-  pars: `varying vec2 vM;\n${samplers('plaster_n')}`,
+  uniforms: walls.uniforms,
+  pars: `varying vec2 vM;\n${walls.pars}`,
   surface: /* glsl */ `
     vec2 size = vec2( 0.3, 0.105 );
     vec2 q = vM / size;
@@ -30,6 +30,6 @@ export const createBrickMaterial = (field, { tex, samplers }) => lit(new THREE.M
     vec2 g = vM / vec2( 1.9, 1.26 ), c = floor( g );
     vec2 h = abs( fract( g ) - 0.5 ) * vec2( 1.9, 1.26 );
     diffuseColor.rgb *= 1.0 - 0.8 * step( max( h.x, h.y ), 0.075 ) * step( 0.6, hash21( c + 3.0 ) );
-    normal = bump( normal, texture2D( plaster_n, vM * 0.6 ).xyz, vM, 0.8 );
+    normal = bump( normal, wallRelief( vec3( vM * 0.6, ROUGHCAST ) ), vM, 0.8 );
   `,
 })
