@@ -1,6 +1,7 @@
 # TODO
 
 ## Done
+- Eesti Rahva Muuseum with its open entrance, printed glass and path with low lamps. The gate of Raadi manor, its wall, white wings, brick house, ruin and tower
 - Sounds: a murmur of Estonian voices near people, steps on snow, paving and wood, wind, the city, water at the river, buses, a kannel at the market and the bell of Jaani kirik. M or the button switches them off
 - City buses on the official routes and timetable of 23.12.2026, with rides between real stops. B opens the list of lines
 - The real slope of Raekoja plats, about 3.5 m from the town hall to the river, so the foot of the tree is visible from Kaarsild
@@ -18,10 +19,7 @@
 - People outside the centre: more near shops, bus stops and blocks of flats, few in quiet streets
 - Parked cars, in the centre too: along streets, in yards and in car parks, with snow on them
 - Landmarks outside the old town with their real look, and a shortcut to each one:
-  - Asked for: Peetri kirik (Narva mnt 104), Eesti Rahva Muuseum (Muuseumi tee 2), Vanemuise kontserdimaja (Vanemuise 6), railway station (Vaksali 6), Raadi manor (Narva mnt 177)
-  - Eesti Rahva Muuseum, photo `erm-entrance-summer.png`: the thin roof that rises over a deep open entrance, glass walls with a printed pattern, the straight paved path with low bollard lamps
-  - Raadi manor gate on Narva mnt, photo `raadi-gate-narva-mnt.png`: the plaster arch with side doors, the yellow gatehouse with white columns, the wall with arched panels and a tiled top. That photo is from before the restoration. Colours from `raadi-gate-restored.png`: arch, wall and gatehouse in the same pale cream yellow, white columns and trim. It is only 250 px wide, look for a larger one
-  - Raadi manor park, photo `raadi-manor-aerial.png`: the long white wings with blue metal roofs around a lawn, the brick house, the roofless manor ruin, the brick tower with a blue roof, the large old trees
+  - Asked for: Peetri kirik (Narva mnt 104), Vanemuise kontserdimaja (Vanemuise 6), railway station (Vaksali 6)
   - Püha Georgi kirik on Narva mnt, photo `georgi-kirik-spring.png`: pink walls with white panels, a stepped tower with a small metal dome and cross, a pointed white arch over the door, small side turrets, pink gate posts with white crosses and a green metal fence
   - Suggested first: Pauluse kirik (Riia 27), Maarja kirik (Pepleri 1), song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
@@ -64,7 +62,7 @@
 - The playground on Toome hill shows its state of 2024. The aerial photo shows a new one
 - A lantern next to that playground is not in the aerial photo of 2024
 - No fences or playgrounds outside the centre
-- The walls of Lõunakeskus, the Estonian National Museum and the railway station are guesses
+- The walls of Lõunakeskus and the railway station are guesses
 - Large open areas without streets are very dark
 - Sõpruse bridge has some doubled railings
 - Pedestrian tunnels below embankments cannot be walked
@@ -80,3 +78,9 @@
 - Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods
 - The houses on the square look too similar in colour
 - Snow beside the bridge walls has sharp edges
+- The pattern on the glass of Eesti Rahva Muuseum is computed and is not the real cornflower pattern. The clear panes and the hall behind them are simple, and their places are guesses
+- The runway end of Eesti Rahva Muuseum is plain concrete with an invented glass front, because no photo shows it well
+- The back walls of the Raadi wings and the brick house have invented windows and doors. The lamps at the gate and the floodlight for its name are guesses too
+- The manor ruin at Raadi has windows at even distances. The real ones differ, and old photos cover some of them
+- The white pavilion, the distillery ruin and the lawn paths in Raadi park are missing
+- The stairs on the Raadi tower cannot be climbed

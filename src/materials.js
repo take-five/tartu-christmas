@@ -3,6 +3,7 @@ import { createWaterMaterial } from './city/ground.js'
 import { BRIGHT, SHEET, TEXT_V, drawLabels } from './city/facade/labels.js'
 import { WALL, loadWalls } from './city/walls.js'
 import { createBrickMaterial } from './landmarks/brick.js'
+import { createPrintedGlass } from './landmarks/printedGlass.js'
 import { createBulbMaterial } from './light/Bulbs.js'
 import { lit } from './light/LightField.js'
 import { windowMaterial } from './city/facade/glass.js'
@@ -77,13 +78,15 @@ export async function createMaterials(field, anisotropy, streetNames) {
         diffuseColor.rgb *= 0.5 + 1.4 * dot( texture2D( roof_c, vM * 0.42 ).rgb, vec3( 0.333 ) );
         bareN = bump( normal, texture2D( roof_n, vM * 0.42 ).xyz, vM, 1.0 );
       } else {
-        vec2 sheet = slope / ( kind == 1 ? vec2( 0.62, 1.9 ) : vec2( 1.1, 0.85 ) );
+        vec2 sheet = slope / ( kind == 2 ? vec2( 1.1, 0.85 ) : vec2( 0.62, 1.9 ) );
         float px = fwidth( sheet.x );
         float side = abs( fract( sheet.x ) - 0.5 );
         float seam = smoothstep( 0.47 - px, 0.485, side ) * ( 1.0 - smoothstep( 0.12, 0.45, px ) );
         diffuseColor.rgb *= mix( 0.75, 1.15, hash21( floor( sheet ) + seed * 9.0 ) ) * ( 0.8 + 0.4 * fbm( slope * 0.8 ) );
         diffuseColor.rgb *= 1.0 - seam * 0.45;
-        roughnessFactor = kind == 1 ? 0.5 : 0.9;
+        roughnessFactor = kind == 2 ? 0.9 : 0.5;
+        if ( kind == 3 ) drift -= 0.2;
+        if ( kind == 3 ) cover = smoothstep( 0.34, 0.5, drift );
         // Thin snow stays beside the raised joints.
         cover = max( cover, smoothstep( 0.4, 0.47, side ) * smoothstep( 0.26, 0.36, drift ) * 0.7 );
       }
@@ -128,7 +131,7 @@ export async function createMaterials(field, anisotropy, streetNames) {
   const glow = new THREE.MeshBasicMaterial({ vertexColors: true })
 
   const materials = { tex, samplers, walls, plaster, roof, snow, wood, paint, metal, fabric, glow, window: windowMaterial(field), pane: paneMaterial(field), bulbs: createBulbMaterial() }
-  return { ...materials, water: createWaterMaterial(field, materials), brick: createBrickMaterial(field, materials) }
+  return { ...materials, water: createWaterMaterial(field, materials), brick: createBrickMaterial(field, materials), printed: createPrintedGlass(field) }
 }
 
 /** Clear glass for pavilions and lanterns. */

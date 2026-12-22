@@ -1,3 +1,4 @@
+import { outsideLandmarks } from './outsideLandmarks.js'
 import { Town } from './Town.js'
 
 const STEP_UP = 0.5
@@ -7,7 +8,7 @@ const STRIP = 50
 const smooth = (t) => t * t * (3 - 2 * t)
 
 /** The ground of the centre and of the town as one surface. The centre keeps its own heights up to STRIP metres from its edge. */
-export function joinTerrain(centre, town) {
+export function joinTerrain(centre, town, decks = []) {
   const { x0, x1, z0, z1 } = centre.bounds
   /** 1 in the centre, 0 in the town. */
   const share = (x, z) => {
@@ -27,7 +28,7 @@ export function joinTerrain(centre, town) {
     const s = share(x, z)
     if (s === 1) return centre.walk(x, z, fromY)
     const floor = ground(x, z)
-    const surfaces = town.at(x, z)?.decksAt(x, z) ?? []
+    const surfaces = [...(town.at(x, z)?.decksAt(x, z) ?? []), ...decks.filter((d) => d.covers(x, z)).map((d) => d.height(x, z))]
     if (s > 0) {
       const y = centre.walk(x, z, fromY)
       if (y > centre.ground(x, z) + 0.02) surfaces.push(y)
@@ -52,13 +53,16 @@ const joinLookup = (centre, town, name) => {
 
 /** The centre with the town around it. It has everything of `centre`, and `town` for the parts that only the town has. */
 export function joinTown(centre, index) {
-  const town = new Town(index)
+  const outside = outsideLandmarks(centre)
+  const town = new Town(index, outside)
+  const terrain = joinTerrain(centre.terrain, town, outside.decks)
+  outside.standOn(terrain)
   const whole = Object.create(centre)
   return Object.assign(whole, {
     town,
     area: town.area,
     centreArea: centre.area,
-    terrain: joinTerrain(centre.terrain, town),
+    terrain,
     buildingLookup: joinLookup(centre.buildingLookup, town, 'buildingLookup'),
     roadLookup: joinLookup(centre.roadLookup, town, 'roadLookup'),
   })

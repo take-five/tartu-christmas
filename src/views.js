@@ -39,8 +39,9 @@ const PLACES = {
     { name: 'Vanemuine theatre', from: [168, 6, 371.5], to: [117, 13, 412] },
     { name: 'Vanemuise kontserdimaja', from: [44.5, 18.3, 369.2], to: [67, 22, 392] },
     { name: 'AHHAA', from: [762.3, -2.4, 396.1], to: [735, 2, 396.1] },
-    { name: 'Eesti Rahva Muuseum', from: [1202.2, 17.2, -1746.9], to: [1300, 27, -1722] },
-    { name: 'Raadi manor', from: [1147.6, 22.9, -2136.7], to: [1098, 27, -2136.7] },
+    { name: 'Eesti Rahva Muuseum', from: [1165, 17.6, -1691.5], to: [1276, 23.5, -1692] },
+    { name: 'Raadi manor', from: [1150, 23, -2128], to: [1190, 25.5, -2158] },
+    { name: 'Raadi gate', from: [1020, 21.9, -2297], to: [1050, 24.5, -2289] },
     { name: 'Song festival stage', from: [-1163.3, 15.4, -811.6], to: [-1163.3, 20, -850] },
   ],
   'Shops and hotels': [

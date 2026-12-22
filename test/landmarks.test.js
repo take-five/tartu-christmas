@@ -15,7 +15,7 @@ test('each landmark is placed once and nothing generic is left at its place', ()
 })
 
 test('people walk on the deck that the landmark draws', () => {
-  const bridges = city.landmarks.filter((l) => l.module.deck?.(l))
+  const bridges = city.landmarks.filter((l) => !l.outside && l.module.deck?.(l))
   // Eight bridges and the terrace of Hotel Tartu.
   assert.equal(bridges.length, 9)
   for (const site of bridges) {

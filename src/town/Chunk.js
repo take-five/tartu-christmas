@@ -19,7 +19,7 @@ const middle = (points) => [0, 1].map((k) => points.reduce((sum, p) => sum + p[k
  * so everything in one of its tiles can be built without another chunk.
  */
 export class Chunk {
-  constructor(cx, cz, data) {
+  constructor(cx, cz, data, plots = { replaced: new Set(), covers: () => false }) {
     const [x0, z0] = [cx * CHUNK, cz * CHUNK]
     Object.assign(this, { cx, cz, key: keyOf(cx, cz) })
     const place = (list, size = 2) => {
@@ -30,11 +30,11 @@ export class Chunk {
     const { houses = [], outlines = [], roads = [], areas = [], water = [], parks = [], decks = [], trees = [], lamps = [], stops = [] } = data
     this.bed = sampler(unpack(data.heights, NODES, NODES), x0 - STEP, z0 - STEP, STEP, NODES, NODES)
     this.houses = houses.map(([id, type, base, height, ring, roof]) => ({
-      id, type, base: base / 100, height: height / 10, ring: place(ring),
+      id, type, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id),
       // Only the worker needs the roof, and only for tiles in view.
       roof: roof && (() => ({ points: place(roof[0], 3), faces: roof[1], walls: roof[2] })),
     }))
-    const neighbours = outlines.map(([id, base, height, ring]) => ({ id, base: base / 100, height: height / 10, ring: place(ring) }))
+    const neighbours = outlines.map(([id, base, height, ring]) => ({ id, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id) }))
     this.buildingLookup = new Lookup([...this.houses, ...neighbours])
     this.roads = [...roads.map((r) => ({ ...r, line: place(r.line) })), ...areas.map((r) => ({ ...r, line: place(r.line), holes: r.holes?.map((h) => place(h)) }))]
     this.roadLookup = new Lookup(this.roads, (r) => r.line)
@@ -43,15 +43,16 @@ export class Chunk {
     this.decks = decks.map((d) => ({ ...d, line: place(d.line), heights: d.heights.map((h) => h / 100) })).map((d) => ({ ...d, box: boxOf(d.line, d.left + d.right) }))
     this.trees = []
     for (let i = 0; i < trees.length; i += 5) this.trees.push([x0 + trees[i] / 10, z0 + trees[i + 1] / 10, trees[i + 2] / 2, trees[i + 3] / 2, trees[i + 4]])
+    this.trees = this.trees.filter((t) => !plots.covers(...t))
     this.lamps = lamps
     this.stops = stops.map(([id, name, x, z, shelter, turn = 0]) => ({ id, name, x: x0 + x / 10, z: z0 + z / 10, shelter: shelter > 0, turn }))
     this.rails = this.roads.filter((r) => r.kind === 'railway').flatMap(({ line }) => insideBox(line, [x0, x0 + CHUNK, z0, z0 + CHUNK])).flatMap((part) => piecesOf(part, 16))
     const at = ({ x, z }) => [x, z]
     const split = (items, position) => Map.groupBy(items, (item) => keyOf(...tileOf(...position(item))))
     this.byTile = {
-      houses: split(this.houses, (h) => middle(h.ring)),
+      houses: split(this.houses.filter((h) => !h.landmark), (h) => middle(h.ring)),
       trees: split(this.trees, (t) => t),
-      lamps: split(this.lamps.map(([x, z, kind, fx, fz, y]) => ({ x: x0 + x / 10, z: z0 + z / 10, kind: ['mast', 'park', 'lantern'][kind], facing: [fx / 100, fz / 100], y: y === undefined ? undefined : y / 100 })), at),
+      lamps: split(this.lamps.map(([x, z, kind, fx, fz, y]) => ({ x: x0 + x / 10, z: z0 + z / 10, kind: ['mast', 'park', 'lantern'][kind], facing: [fx / 100, fz / 100], y: y === undefined ? undefined : y / 100 })).filter(({ x, z }) => !plots.covers(x, z)), at),
       stops: split(this.stops, at),
       decks: split(this.decks.flatMap((deck) => deck.line.slice(1).map((b, i) => ({ deck, i, line: [deck.line[i], b] }))), (d) => middle(d.line)),
       rails: split(this.rails, (line) => middle(line)),

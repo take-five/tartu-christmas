@@ -11,3 +11,9 @@ export function loadTown(...chunks) {
   for (const [cx, cz] of chunks) city.town.add(cx, cz, read(`${cx}_${cz}`))
   return city
 }
+
+/** A landmark outside the centre, with the house that it replaces. */
+export function outsideSite(city, id) {
+  const { module, ...site } = city.landmarks.find((l) => l.id === id)
+  return { module, site: { ...site, house: city.town.houseOf(site) } }
+}

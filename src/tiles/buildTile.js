@@ -14,13 +14,14 @@ import { addBoat } from '../river/boats.js'
 import { addCarPark } from '../parking/addCarPark.js'
 import { addQuay } from '../river/quayWall.js'
 import { addTown } from '../town/addTown.js'
+import { ROOF } from '../city/wallSurfaces.js'
 import { TILE } from './grid.js'
 import { lifted } from './lifted.js'
 
-export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick']
+export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick', 'printed']
 // A distant tile has fewer draw calls when small parts share the snow material, which is plain apart from a
 // small relief. That material takes a vertex colour above 1 as light, and lamp glass has such colours.
-const [SNOW, ROOF_SNOW] = [[0.78, 0.82, 0.9], 0.72]
+const [SNOW, ROOF_SNOW, SLICK_SNOW] = [[0.78, 0.82, 0.9], 0.72, 0.35]
 const SURFACED = ['plaster', 'roof']
 const MERGED = ['wood', 'metal', 'fabric', 'paint', 'glow']
 
@@ -78,7 +79,7 @@ export function buildTile(tx, tz, near, city) {
   const { ground } = city.terrain
   const of = (kind) => city.of(kind, tx, tz)
 
-  for (const site of of('landmarks')) landmark(ctx, site, near)
+  for (const site of of('landmarks')) landmark(ctx, { ...site, house: site.outside ? city.town?.houseOf(site) : undefined }, near)
   for (const b of of('buildings')) placeBuilding(ctx, b, city, near)
   for (const deck of of('decks')) if (!deck.landmark) addDeck(ctx, deck, city.terrain, near)
   for (const stairs of of('stairs')) addStairs(ctx, stairs, near)
@@ -116,7 +117,10 @@ function mergeRoofs(builders) {
     for (const v of from) to.push(v)
   }
   for (const list of ['position', 'normal', 'uv']) push(snow[list], roof[list])
-  push(snow.color, roof.color.map((v, i) => v * (1 - ROOF_SNOW) + SNOW[i % 3] * ROOF_SNOW))
+  push(snow.color, roof.color.map((v, i) => {
+    const share = Math.floor(roof.surf[Math.floor(i / 3) * 2]) === ROOF.slick ? SLICK_SNOW : ROOF_SNOW
+    return v * (1 - share) + SNOW[i % 3] * share
+  }))
   push(snow.index, roof.index.map((i) => i + first))
   delete builders.roof
 }

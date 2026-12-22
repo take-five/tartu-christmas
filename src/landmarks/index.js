@@ -3,7 +3,8 @@
  * Optional exports: `deck(site)` for a surface that people walk on, `keepOut(site)` for
  * outlines outside the footprint, and `replaces` for map items that the module draws itself.
  * A module adds its own colliders. One new line here is enough to add a landmark. A site
- * that the map lacks also needs its outline in sites.js.
+ * that the map lacks also needs its outline in sites.js. Outside the centre `replaces` has the
+ * numbers of the houses in public/town, and `keepOut` clears trees and lamps.
  */
 export * as townHall from '../city/townHall.js'
 export * as anatomicalTheatre from './anatomicalTheatre.js'
@@ -24,10 +25,16 @@ export * as kroonuaiaSild from './kroonuaiaSild.js'
 export * as kvartal from './kvartal.js'
 export * as leaningHouse from './leaningHouse.js'
 export * as memorials from './memorials.js'
+export * as museum from './museum.js'
 export * as observatory from './observatory.js'
 export * as palmHouse from './palmHouse.js'
 export * as plasku from './plasku.js'
 export * as playground from './playground.js'
+export * as raadiGate from './raadiGate.js'
+export * as raadiManor from './raadiManor.js'
+export * as raadiRuin from './raadiRuin.js'
+export * as raadiTower from './raadiTower.js'
+export * as raadiWall from './raadiWall.js'
 export * as rahuSild from './rahuSild.js'
 export * as riverTerrace from './riverTerrace.js'
 export * as rotund from './rotund.js'

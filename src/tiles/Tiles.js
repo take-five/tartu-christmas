@@ -4,7 +4,7 @@ import { toGeometry } from '../geo/MeshBuilder.js'
 import { TILE, centreTile, keyOf, tileOf, tilesAround } from './grid.js'
 
 // Paint is mostly window frames. Their shadows are too thin to see and cost 280,000 triangles.
-const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'paint'])
+const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'paint', 'printed'])
 const ORDER = { pane: 2, bulbs: 3 }
 
 /** Loads the tiles around the player from the worker and removes those that are far behind. */

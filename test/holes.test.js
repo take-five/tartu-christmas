@@ -41,7 +41,7 @@ for (const near of [true, false]) {
 
 for (const near of [true, false]) {
   test(`no landmark has a hole, and a ruin or a bridge shows no back of a wall, ${near ? 'near' : 'far'}`, () => {
-    const open = city.landmarks.flatMap(({ module, ...item }) => {
+    const open = city.landmarks.filter((l) => !l.outside).flatMap(({ module, ...item }) => {
       const ctx = createContext()
       module.build(ctx, { ...item, far: !near })
       const size = worst(holesOf(ctx.builders, { ground: soil }))

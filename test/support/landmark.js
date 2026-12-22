@@ -4,12 +4,14 @@ import { distanceToSegment, inside } from '../../src/geo/polygon.js'
 import { Bulbs } from '../../src/light/Bulbs.js'
 import { SITES } from '../../src/landmarks/sites.js'
 import { LightField } from '../../src/light/LightField.js'
+import { createContext } from '../../src/tiles/buildTile.js'
+import { holesOf, worst } from './holes.js'
 
 
 export const siteOf = (id, options = {}) => ({ id, ring: SITES[id], ground: () => 0, water: -5, ...options })
 
 export function buildLandmark(landmark, site) {
-  const names = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane']
+  const names = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick', 'printed']
   const builders = Object.fromEntries(names.map((n) => [n, new MeshBuilder()]))
   builders.window = new MeshBuilder({ windows: true })
   const ctx = { ...builders, builders, field: new LightField(), bulbs: new Bulbs(), colliders: [] }
@@ -48,3 +50,10 @@ export function checkLandmark(landmark, site, { top, within = 1, outside = 1, bu
   assert.ok(worst <= outside, `outside by ${worst}`)
   return { near, far }
 }
+
+/** The largest hole in m² of a landmark, near and far. */
+export const holesIn = ({ module, site }) => [false, true].map((far) => {
+  const ctx = createContext()
+  module.build(ctx, { ...site, far })
+  return worst(holesOf(ctx.builders, { ground: site.ground }))
+})

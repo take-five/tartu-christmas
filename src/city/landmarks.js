@@ -9,6 +9,12 @@ const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
 
 const near = (ring, [x, z], reach) => inside(ring, x, z) || ring.some((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length]) < reach)
 
+/** Sites outside the detailed map get their ground from the town. See town/outsideLandmarks.js. */
+function inBounds({ bounds: { x0, x1, z0, z1 } }, ring) {
+  const [x, z] = [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / ring.length)
+  return x > x0 && x < x1 && z > z0 && z < z1
+}
+
 /** The walking surface of a landmark bridge, in the form of the decks on the map. */
 function deckOf(item, { ring, height }) {
   const [from, to] = [mid(ring[0], ring[3]), mid(ring[1], ring[2])]
@@ -26,7 +32,7 @@ function deckAt(site, item) {
 
 /**
  * Takes the hand-made landmarks out of the map. The result has `landmarks`, the map without
- * the items they replace, and `footprints`, which are the outlines that they cover. `terrain` has no decks yet.
+ * the items they replace, the ids of those items as `replaced`, and `footprints`, which are the outlines that they cover. `terrain` has no decks yet.
  */
 export function withLandmarks(map, terrain) {
   const [buildings, decks, points] = ['buildings', 'decks', 'statues'].map((kind) => new Map(map[kind].map((item) => [item.id, item])))
@@ -34,10 +40,10 @@ export function withLandmarks(map, terrain) {
     const item = buildings.get(id) ?? decks.get(id) ?? points.get(id)
     const ring = SITES[id] ?? item?.ring ?? (item && [[item.x, item.z]])
     if (!ring) throw new Error(`landmark ${id} has no place on the map and none in sites.js`)
-    return { id, module, ring, height: item?.height, ground: terrain.ground, terrain }
+    return { id, module, ring, height: item?.height, ground: terrain.ground, terrain, outside: !item && !inBounds(terrain, ring) }
   }))
   const gone = new Set(landmarks.flatMap(({ id, module }) => [id, ...(module.replaces ?? [])]))
-  const footprints = landmarks.flatMap((site) => [
+  const footprints = landmarks.filter((l) => !l.outside).flatMap((site) => [
     ...(buildings.has(site.id) ? [{ ...buildings.get(site.id), ring: site.ring }] : []),
     ...(site.module.keepOut?.(site) ?? []).map((ring) => ({ id: site.id, ring })),
   ]).map((b) => ({ ...b, landmark: true }))
@@ -48,6 +54,7 @@ export function withLandmarks(map, terrain) {
   return {
     ...map,
     landmarks,
+    replaced: gone,
     footprints,
     buildings: left(map.buildings),
     statues: left(map.statues),
@@ -55,6 +62,6 @@ export function withLandmarks(map, terrain) {
     barriers: map.barriers.filter((b) => !drawn(b.line)),
     trees: map.trees.filter(([x, z]) => open(x, z)),
     benches: map.benches.filter(({ x, z }) => open(x, z)),
-    decks: [...map.decks.map((item) => deckAt(landmarks.find((l) => l.id === item.id), item) ?? item), ...landmarks.filter((l) => !decks.has(l.id)).flatMap((site) => deckAt(site, { id: site.id, kind: 'terrace' }) ?? [])],
+    decks: [...map.decks.map((item) => deckAt(landmarks.find((l) => l.id === item.id), item) ?? item), ...landmarks.filter((l) => !decks.has(l.id) && !l.outside).flatMap((site) => deckAt(site, { id: site.id, kind: 'terrace' }) ?? [])],
   }
 }

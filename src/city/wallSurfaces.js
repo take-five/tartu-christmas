@@ -15,8 +15,8 @@ export const LAYERS = [
 
 export const SURFACE = Object.fromEntries(LAYERS.map(({ name }, i) => [name, i]))
 
-/** Kinds of roof cover for the roof mesh. */
-export const ROOF = { tile: 0, tin: 1, sheet: 2 }
+/** Kinds of roof cover for the roof mesh. Most of the snow slides off a slick roof, which is smooth painted metal. */
+export const ROOF = { tile: 0, tin: 1, sheet: 2, slick: 3 }
 
 /** One number for a vertex: the layer, and a seed from 0 to 1 that makes each house different. */
 export const surfaceValue = (id, seed = 0) => id + 0.05 + seed * 0.9
