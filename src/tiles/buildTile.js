@@ -42,7 +42,7 @@ export function baseOf(building, ground) {
 function placeBuilding(ctx, building, city, near) {
   const { ground } = city.terrain
   const base = baseOf(building, ground)
-  lifted(ctx, base, () => addBuilding(ctx, building, { ...city.around(building.ring), near, signs: near ? city.signsOf(building) : [], ground: (x, z) => ground(x, z) - base }))
+  lifted(ctx, base, () => addBuilding(ctx, building, { ...city.around(building.ring), near, signs: near ? city.signsOf(building) : [], texts: city.labels.signs, ground: (x, z) => ground(x, z) - base }))
 }
 
 /** Landmarks work with real heights. */

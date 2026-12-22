@@ -94,7 +94,7 @@ export const WALL = {
     float grey = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) );
     diffuseColor.rgb = mix( vec3( grey ), diffuseColor.rgb, 0.52 + 0.26 * slow );
     diffuseColor.rgb *= mix( 0.72, 1.2, slow ) * mix( 0.88, 1.1, cloud );
-    if ( plastered && seed > 0.0 ) {
+    if ( plastered && seed > 0.001 ) {
       // Repairs have a sharp outline and another shade.
       float patchwork = smoothstep( 0.7, 0.72, vnoise( vM * vec2( 0.5, 0.75 ) + seed * 57.0 ) );
       diffuseColor.rgb *= 1.0 + patchwork * ( fract( seed * 13.0 ) - 0.62 ) * 0.34;

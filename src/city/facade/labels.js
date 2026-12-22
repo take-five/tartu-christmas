@@ -1,7 +1,7 @@
 import { rgb } from '../../geo/MeshBuilder.js'
 
-// One small picture has all painted text: general words for shops, the digits of house numbers and the names of streets.
-// No real shop names are used.
+// One small picture has all painted text: general words for shops, the digits of house numbers, the names of streets
+// and the real names on the houses of data/fronts.
 export const WORDS = ['KOHVIK', 'RAAMATUD', 'PAGAR', 'APTEEK', 'LILLED', 'RESTORAN', 'KELLAD', 'JUUKSUR', 'KINGAD', 'GALERII', 'VEIN', 'KINGITUSED']
 export const GLYPHS = [...'0123456789ABCDEFGHabcde/']
 /** A taller sheet has room for more street names. The picture has one byte for each pixel. */
@@ -15,6 +15,7 @@ export const BRIGHT = 0.4
 export const WHITE_PLATE = { board: rgb('#f0f0ec'), rim: rgb('#2a2624') }
 export const DARK_PLATE = { board: rgb('#16264d'), rim: rgb('#16264d') }
 
+const IRON = rgb('#222325')
 const FIRST_NAME_ROW = Math.ceil(WORDS.length / SHEET.columns) + 1
 const NAME_FONT = '44px Helvetica, Arial, sans-serif'
 const NAME_MARGIN = 20
@@ -34,17 +35,19 @@ const nameWidth = (text) => {
   return Math.ceil(44 * letters.reduce((sum, c) => sum + (NARROW[c] ?? (c < 'a' ? 0.72 : 0.56)), 0)) + 2 * NAME_MARGIN
 }
 
-/** Places street names in rows below the words and the digits. Throws when the sheet is full. */
-export function packNames(texts) {
+/** Places street names, and then the texts of shop signs, in rows below the words and the digits. Throws when the sheet is full. */
+export function packNames(names, signs = []) {
   let [x, y] = [0, FIRST_NAME_ROW * SHEET.row]
-  return new Map(texts.map((text) => {
+  const place = (text, sign) => {
     const w = nameWidth(text)
     if (x + w > SHEET.width) [x, y] = [0, y + SHEET.row]
     if (y + SHEET.row > SHEET.height) throw new Error(`the text sheet has no room for ${text}`)
-    const cell = { x, y, w }
+    const cell = { x, y, w, sign }
     x += w
     return [text, cell]
-  }))
+  }
+  // A shop can have the name of a street, and its sign has no line around it.
+  return { streets: new Map(names.map((text) => place(text, false))), signs: new Map(signs.map((text) => place(text, true))) }
 }
 
 function cell(builder, wall, { x, y, w }, s, y0, width, height, d, colour) {
@@ -83,7 +86,32 @@ export function streetSign(builder, wall, name, { s, y, height }, d, { board }) 
   cell(builder, wall, name, s - half, y, half * 2, height, d + 0.024, board)
 }
 
-export function drawLabels(context, names) {
+/** A board flat on the wall with a real name. The letters fill its width or its height. */
+export function signBoard({ paint }, wall, name, { s, y, w, h }, colour) {
+  paint.box(wall, s - w / 2, s + w / 2, y, y + h, 0, 0.06, colour)
+  letters(paint, wall, name, s, y, w, h, 0.064, colour)
+}
+
+/** A board that stands out from the wall and is read along the street. `s` is its place on the wall and `w` its reach. */
+export function hangingBoard({ paint, metal }, wall, name, { s, y, w, h }, colour) {
+  // Each side has its own frame, in which the place grows to the left for a viewer.
+  const side = { r: wall.n.map((v) => -v), n: wall.r, at: (a, up, d) => wall.at(s + d, up, w + 0.3 - a) }
+  const other = { r: wall.n, n: wall.r.map((v) => -v), at: (a, up, d) => wall.at(s - d, up, a) }
+  for (const face of [side, other]) {
+    paint.box(face, 0.15, 0.15 + w, y, y + h, 0, 0.03, colour)
+    letters(paint, face, name, 0.15 + w / 2, y, w, h, 0.034, colour)
+  }
+  metal.box(wall, s - 0.015, s + 0.015, y + h, y + h + 0.03, 0, w + 0.15, IRON)
+}
+
+function letters(paint, wall, name, s, y, w, h, d, colour) {
+  if (!name) return
+  const height = Math.min(h * 0.9, (w * 0.96 * SHEET.row) / name.w)
+  const width = signWidth(name, height)
+  cell(paint, wall, name, s - width / 2, y + (h - height) / 2, width, height, d, colour)
+}
+
+export function drawLabels(context, { streets, signs }) {
   Object.assign(context, { fillStyle: '#fff', strokeStyle: '#fff', textAlign: 'center', textBaseline: 'middle' })
   WORDS.forEach((text, i) => {
     const { x, y, w } = cellOfWord(text)
@@ -99,9 +127,9 @@ export function drawLabels(context, names) {
   })
   // A fixed line keeps the letters of all names at one height, also below the dots of Ü.
   Object.assign(context, { font: NAME_FONT, textBaseline: 'alphabetic' })
-  for (const [text, { x, y, w }] of names) {
+  for (const [text, { x, y, w, sign }] of [...streets, ...signs]) {
     context.lineWidth = 2.5
-    context.strokeRect(x + 4, y + 4, w - 8, SHEET.row - 8)
+    if (!sign) context.strokeRect(x + 4, y + 4, w - 8, SHEET.row - 8)
     context.fillText(text, x + w / 2, y + 47, w - 24)
     // The real letters are a little bolder than this font.
     context.lineWidth = 1

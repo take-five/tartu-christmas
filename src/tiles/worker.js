@@ -9,7 +9,7 @@ let city
 
 self.onmessage = ({ data }) => {
   if (data.map) {
-    city = new City(JSON.parse(data.map), data.heights)
+    city = new City({ ...JSON.parse(data.map), fronts: JSON.parse(data.fronts) }, data.heights)
     if (data.town) city = joinTown(city, data.town)
     city.markings = new Markings(JSON.parse(data.markings))
     return

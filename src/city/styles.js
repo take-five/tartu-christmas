@@ -1,5 +1,5 @@
 import { lookOf } from './houseLook.js'
-import { SURFACE } from './wallSurfaces.js'
+import { ROOF, SURFACE } from './wallSurfaces.js'
 
 // Looks of the buildings around the square, taken from photos. Footprints and
 // level counts come from OpenStreetMap. The look of the
@@ -28,15 +28,23 @@ const SMALL = new Set(['garage', 'garages', 'shed', 'carport', 'kiosk', 'service
 const RUIN = new Set(['ruins', 'cathedral'])
 const BRICK = { wall: '#8a4b3a', ground: '#7d4536', trim: '#8a4b3a', frame: '#3a2a24', surface: SURFACE.brick }
 
+/** What a description in data/fronts says about the whole house. Its walls can differ. A seed of 0 has no random repairs and no fallen plaster. */
+function lookOfFront(front) {
+  if (!front) return {}
+  const { colour, surface, trim, frame, pipe, roof = {} } = front
+  const said = { wall: colour, ground: colour, trim, frame, surface: SURFACE[surface], gable: SURFACE[surface], roof: roof.colour, roofKind: ROOF[roof.cover], slope: roof.slope, rise: roof.rise, chimneys: roof.chimneys, pipe, seed: 0 }
+  return Object.fromEntries(Object.entries(said).filter(([, value]) => value !== undefined))
+}
+
 /** `eave` is the measured height of the walls, if there is one. */
 export function styleOf(building, random, eave) {
   const known = STYLES[`${building.street} ${building.number}`]
   // Outbuildings share an address with the main house. They keep the generic look.
-  const main = known && !(building.levels === undefined && building.street === 'Raekoja plats')
+  const main = known && !building.front && !(building.levels === undefined && building.street === 'Raekoja plats')
   let levels = building.levels ?? (building.height ? Math.max(1, Math.round((building.height - 4) / 3.6)) : 2)
   // The map sometimes counts attics or cellars, and a storey is 2.6 to 5.5 m high.
   if (eave !== undefined && (eave / levels < 2.6 || eave / levels > 5.5)) levels = Math.max(1, Math.round(eave / 3.5))
-  const look = lookOf(building, random)
+  const look = { ...lookOf(building, random), ...lookOfFront(building.front) }
   const style = {
     ...look,
     groundKind: look.shops ? 'shop' : 'window',
@@ -46,6 +54,7 @@ export function styleOf(building, random, eave) {
     levels,
     known: Boolean(main),
   }
+  if (building.front) return { ...style, blank: false }
   if (RUIN.has(building.kind)) return { ...style, ...BRICK, dark: true, groundKind: 'window' }
   // Sheds and garages have walls and one door.
   if (SMALL.has(building.kind) || (levels === 1 && style.eave < 2.8)) return { ...style, levels: 1, blank: true, groundKind: 'window' }

@@ -24,6 +24,7 @@
 - The whole city with less detail than the centre
 - The real look of Peetri kirik, Püha Georgi kirik, Pauluse kirik, Maarja kirik, Vanemuise kontserdimaja and the railway station with its platforms, each with a shortcut
 - Tasku from the evening photo of 2026: the stone panels to Turu street with the shop names, strings of white lights, canopy, shop windows, dark set-back glass and steel truss. Its roofs have the heights of the survey data, and the glass to Riia street is blue with a real hall and escalators behind it
+- The real look of six ordinary houses from photos: Ülikooli 15, Rüütli 7, Rüütli 8, Küüni 4, Lutsu 2 and Vallikraavi 4. Each has a file in `data/fronts`, and `tools/fronts/README.md` tells how to describe more houses
 - Evidence sheets for a house (`tools/evidence/evidence.py`): straightened aerial photos of each outer wall with a grid of 1 m, a view from above, street photos and known facts
 
 ## Next
@@ -121,3 +122,9 @@
 - At 29 lights cars stop on or next to the crossing or another street, and these places have no stop line
 - Some arrows allow a turn that the map does not have, because the cars of the page drive that way
 - The triangles of a give-way line are missing
+- Rüütli 8: the real corner is cut off and has the door. Here the door is beside a sharp corner. The diamond panes in the top lights are missing, and the text on the hanging sign is small
+- Ülikooli 15: the middle part does not stand forward, and the ground floor has no lines in the plaster. The garlands are simple
+- Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses, and a bust stands in the place of the two sitting writers
+- Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
+- Küüni 4: only aerial photos were used. The shops and the door to Küüni street and the shop windows below the awnings are guesses, because trees hide them
+- Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows

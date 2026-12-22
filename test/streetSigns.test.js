@@ -26,7 +26,7 @@ function signsIn({ paint }) {
     const [u, v] = [Math.min(...[0, 2, 4, 6].map((k) => uv[k])), Math.max(...[1, 3, 5, 7].map((k) => uv[k]))]
     if (v < TEXT_V) return []
     const [x, y] = [Math.round(u * SHEET.width), Math.round((TEXT_V + 1 - v) * SHEET.height)]
-    const text = [...city.streetNames].find(([, c]) => c.x === x && c.y === y)?.[0]
+    const text = [...city.labels.streets].find(([, c]) => c.x === x && c.y === y)?.[0]
     return text ? [{ text, quad, normal: paint.normal.slice(i * 12, i * 12 + 3) }] : []
   })
 }
@@ -49,7 +49,7 @@ test('the text of a sign has initials for given names and no word for street', (
 })
 
 test('each street name has its own place on the text sheet', () => {
-  const cells = [...city.streetNames.values()]
+  const cells = [...city.labels.streets.values()]
   assert.equal(cells.length, signTexts(city.roads).length)
   cells.forEach((a, i) => {
     assert.ok(a.x >= 0 && a.x + a.w <= SHEET.width && a.y + SHEET.row <= SHEET.height)

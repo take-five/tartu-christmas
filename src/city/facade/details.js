@@ -29,10 +29,11 @@ export function cellarWindow(ctx, wall, s, y, w, h, d) {
 }
 
 /** Large stones at both ends of a wall. */
-export function quoins(ctx, wall, y0, y1, colour) {
+export function quoins(ctx, wall, y0, y1, colour, { left = true, right = true } = {}) {
   for (let y = y0, k = 0; y < y1 - 0.2; y += 0.42, k++) {
     const w = k % 2 ? 0.34 : 0.52
-    for (const [s0, s1] of [[0, w], [wall.length - w, wall.length]]) ctx.plaster.box(wall, s0, s1, y + 0.02, Math.min(y1, y + 0.4), 0, 0.045, colour)
+    // The right end for a viewer is the start of the wall.
+    for (const [s0, s1] of [...(right ? [[0, w]] : []), ...(left ? [[wall.length - w, wall.length]] : [])]) ctx.plaster.box(wall, s0, s1, y + 0.02, Math.min(y1, y + 0.4), 0, 0.045, colour)
   }
 }
 

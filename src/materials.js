@@ -49,11 +49,11 @@ const NORMAL_FROM_MAP = /* glsl */ `
 `
 
 /** The text sheet as one channel, which needs a quarter of the memory of a picture with colours. */
-function labelSheet(names, anisotropy) {
+function labelSheet(labels, anisotropy) {
   const { width, height } = SHEET
   const canvas = Object.assign(document.createElement('canvas'), { width, height })
   const context = canvas.getContext('2d', { willReadFrequently: true })
-  drawLabels(context, names)
+  drawLabels(context, labels)
   const { data } = context.getImageData(0, 0, width, height)
   // The first row of a data texture is at the bottom.
   const ink = new Uint8Array(width * height)
@@ -63,7 +63,7 @@ function labelSheet(names, anisotropy) {
   return texture
 }
 
-export async function createMaterials(field, anisotropy, streetNames) {
+export async function createMaterials(field, anisotropy, labels) {
   const files = ['snow_c.jpg', 'snow_n.jpg', 'cobble_c.jpg', 'cobble_n.jpg', 'cobble_h.jpg', 'asphalt.jpg', 'slab.jpg', 'roof_c.avif', 'roof_n.avif', 'wood_c.avif', 'wood_n.avif']
   const names = files.map((f) => f.split('.')[0])
   const [walls, ...loaded] = await Promise.all([loadWalls(anisotropy), ...files.map((f, i) => texture(f, names[i].endsWith('_c'), anisotropy))])
@@ -136,7 +136,7 @@ export async function createMaterials(field, anisotropy, streetNames) {
 
   const paint = lit(standard({ roughness: 0.55 }), field, {
     ...varyUv,
-    uniforms: { labels: { value: labelSheet(streetNames, anisotropy) } },
+    uniforms: { labels: { value: labelSheet(labels, anisotropy) } },
     pars: 'varying vec2 vM;\nuniform sampler2D labels;',
     surface: /* glsl */ `
       float ink = texture2D( labels, vM - vec2( 0.0, ${TEXT_V}.0 ) ).r;

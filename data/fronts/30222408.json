@@ -1,0 +1,47 @@
+{
+  "id": 30222408,
+  "address": "Vallikraavi 4",
+  "sources": {"photo": "https://commons.wikimedia.org/wiki/File:Elamu_Vallikraavi_4,_Tartu.jpg (Klevhs, CC BY-SA 4.0)"},
+  "colour": "#b8694c",
+  "surface": "brick",
+  "trim": "#e6e2d7",
+  "frame": "#ece9df",
+  "pipe": "#7f8a8c",
+  "roof": {"cover": "tin", "colour": "#7d8488", "eave": 10.8, "slope": 0.35, "rise": 2.4, "source": "guess"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 17.8,
+      "source": "photo",
+      "windows": [
+        {"x": [5.4, 10.6, 13.05, 15.7], "y": 0.75, "w": 1.1, "h": 2.1, "panes": "low", "surround": "wide", "hood": "flat"},
+        {"x": [2.3, 5.4, 8.1, 10.6, 15.7], "y": 5.45, "w": 1.1, "h": 2.1, "panes": "low", "surround": "wide", "hood": "flat"},
+        {"x": [2.3, 5.4, 8.1, 10.6, 13.05, 15.7], "y": 9.15, "w": 1.0, "h": 0.5, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [{"x": 13.05, "y": 5.0, "w": 1.2, "h": 2.65, "kind": "glass", "colour": "#2f5a4a", "surround": "wide", "hood": "flat"}],
+      "passages": [{"x": 2.1, "y": -1.95, "w": 2.7, "h": 3.55, "arch": true}],
+      "plinth": {"to": -0.15, "colour": "#8d8378", "surface": "granite", "cellar": {"x": [5.2, 11.3, 15.1], "y": -1.6, "w": 0.95, "h": 0.75}},
+      "bands": [{"y": 4.05, "h": 0.5, "d": 0.28}, {"y": 5.2, "h": 0.14, "d": 0.12}, {"y": 8.65, "h": 0.3, "d": 0.2}],
+      "cornice": {"h": 0.8, "d": 0.55},
+      "balconies": [{"x": 11.85, "y": 4.95, "w": 4.6, "d": 1.1}],
+      "pipes": [17.55]
+    },
+    {
+      "ringPoint": 1,
+      "length": 31.7,
+      "source": "photo",
+      "windows": [
+        {"x": [2.2, 6.4, 9.5, 12.6, 15.7, 18.7, 22.4, 25.3], "y": 0.75, "w": 1.1, "h": 2.1, "panes": "low", "surround": "wide", "hood": "flat"},
+        {"x": [2.2, 6.4, 9.5, 12.6, 15.7, 18.7, 22.4, 25.3, 29.0], "y": 5.45, "w": 1.1, "h": 2.1, "panes": "low", "surround": "wide", "hood": "flat"},
+        {"x": [2.2, 6.4, 9.5, 12.6, 15.7, 18.7, 22.4, 25.3, 29.0], "y": 9.15, "w": 1.0, "h": 0.5, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [{"x": 29.0, "y": -0.25, "w": 1.5, "h": 2.9, "colour": "#3a2a22"}],
+      "plinth": {"to": -0.15, "colour": "#8d8378", "surface": "granite", "cellar": {"x": [6.6, 9.9, 13.0, 16.1, 19.3], "y": -0.75, "w": 0.9, "h": 0.35}},
+      "bands": [{"y": 4.05, "h": 0.5, "d": 0.28}, {"y": 5.2, "h": 0.14, "d": 0.12}, {"y": 8.65, "h": 0.3, "d": 0.2}],
+      "cornice": {"h": 0.8, "d": 0.55},
+      "pipes": [31.4],
+      "signs": [{"text": "Vilde ja Vine", "kind": "hanging", "x": 0.9, "y": 1.7, "w": 1.6, "h": 2.3, "colour": "#23282c"}],
+      "lamps": [{"x": 4.6, "y": 2.7}]
+    }
+  ]
+}

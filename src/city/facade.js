@@ -6,7 +6,24 @@ const REVEAL = 0.2
 /** Straight pieces in a round arch. */
 export const ARC = 8
 
-/** Cuts one window or door opening into a rectangular piece of wall. */
+/** A plain rectangle of wall, [s0, s1, y0, y1], in the colours of its zones. */
+export function wallFace(ctx, wall, [s0, s1, y0, y1], zones, colour, wet) {
+  const out = [wall.n[0], 0, wall.n[1]]
+  let from = y0
+  for (const zone of zones ?? [{ to: y1, colour }]) {
+    const to = Math.min(y1, zone.to)
+    if (to - from < 0.01) continue
+    if (zone.surface !== undefined) ctx.plaster.surface = zone.surface
+    ctx.plaster.poly([wall.at(s0, from), wall.at(s1, from), wall.at(s1, to), wall.at(s0, to)], out, zone.colour, undefined, wet)
+    from = to
+  }
+}
+
+/**
+ * Cuts one window or door opening into a rectangular piece of wall. Some fields of `o` are for described houses:
+ * `depth` of the reveal, `blind` for a niche without glass, `back` for the colour behind a passage, and
+ * `zones` as [{ to, colour, surface }] from below, where the wall changes its colour.
+ */
 export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   const { r, n } = wall
   const out = [n[0], 0, n[1]]
@@ -14,24 +31,30 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   const at = wall.at
   // `wet` is how much water runs down at the top edge of a part of the wall.
   const wet = o.wet ?? 0
-  const face = (s0, s1, y0, y1, share) => s1 - s0 > 0.01 && y1 - y0 > 0.01
-    && ctx.plaster.poly([at(s0, y0), at(s1, y0), at(s1, y1), at(s0, y1)], out, colour, undefined, [0, 0, wet * share, wet * share])
+  const deep = o.depth ?? REVEAL
+  const face = (s0, s1, y0, y1, share) => {
+    if (s1 - s0 > 0.01 && y1 - y0 > 0.01) wallFace(ctx, wall, [s0, s1, y0, y1], o.zones, colour, [0, 0, wet * share, wet * share])
+  }
   face(cell.s0, left, cell.y0, cell.y1, 0.45)
   face(right, cell.s1, cell.y0, cell.y1, 0.45)
   face(left, right, cell.y0, o.y, 1)
 
   const height = o.arch ? o.h + o.w / 2 : o.h
-  const glass = (points, y0 = o.y, h = height) => ctx.window.poly(points.map(([s, y]) => at(s, y, -REVEAL)), out, [1, 1, 1],
+  const glass = (points, y0 = o.y, h = height) => ctx.window.poly(points.map(([s, y]) => at(s, y, -deep)), out, [1, 1, 1],
     points.map(([s, y]) => [1 - (s - left) / o.w, (y - y0) / h]), [o.w, h, random(), lightLevel])
-  const jamb = [colour[0] * 0.9, colour[1] * 0.9, colour[2] * 0.9]
-  const inward = (a, b, normal) => ctx.plaster.poly([at(...a, 0), at(...b, 0), at(...b, -REVEAL), at(...a, -REVEAL)], normal, jamb)
+  // Little light reaches the sides of a deep passage.
+  const jamb = colour.map((c) => c * (o.back ? 0.3 : 0.9))
+  const inward = (a, b, normal) => ctx.plaster.poly([at(...a, 0), at(...b, 0), at(...b, -deep), at(...a, -deep)], normal, jamb)
+
+  const behind = (points) => ctx.plaster.poly(points.map(([s, y]) => at(s, y, -deep)), out, o.back ?? colour)
 
   if (o.solid) {
     // A door may have glass at its top.
     const leaf = top - (o.light ?? 0)
-    ctx.wood.poly([at(left, o.y, -REVEAL), at(right, o.y, -REVEAL), at(right, leaf, -REVEAL), at(left, leaf, -REVEAL)], out, o.solid)
+    ctx.wood.poly([at(left, o.y, -deep), at(right, o.y, -deep), at(right, leaf, -deep), at(left, leaf, -deep)], out, o.solid)
     if (o.light) glass([[left, leaf], [right, leaf], [right, top], [left, top]], leaf, o.light)
-  } else glass([[left, o.y], [right, o.y], [right, top], [left, top]])
+  } else if (o.blind || o.back) behind([[left, o.y], [right, o.y], [right, top], [left, top]])
+  else glass([[left, o.y], [right, o.y], [right, top], [left, top]])
   inward([left, o.y], [left, top], [r[0], 0, r[1]])
   inward([right, o.y], [right, top], [-r[0], 0, -r[1]])
   inward([left, o.y], [right, o.y], [0, 1, 0])
@@ -45,14 +68,18 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
     return [o.s + Math.cos(a) * o.w / 2, top + Math.sin(a) * o.w / 2]
   }
   const fan = [[left, top]]
+  // Above the arch the wall can change its colour.
+  const crown = o.zones ? Math.min(cell.y1, top + o.w / 2 + 0.02) : cell.y1
+  face(left, right, crown, cell.y1, 0.6)
   for (let k = 0; k < ARC; k++) {
     const [p, q] = [arc(k), arc(k + 1)]
-    ctx.plaster.poly([at(...p), at(...q), at(q[0], cell.y1), at(p[0], cell.y1)], out, colour)
+    ctx.plaster.poly([at(...p), at(...q), at(q[0], crown), at(p[0], crown)], out, colour)
     const m = Math.PI * (1 - (k + 0.5) / ARC)
     inward(p, q, [-Math.cos(m) * r[0], -Math.sin(m), -Math.cos(m) * r[1]])
     fan.push(q)
   }
-  glass(fan)
+  if (o.blind || o.back) behind(fan)
+  else glass(fan)
   if (o.archTrim) {
     const outer = (k) => {
       const a = Math.PI * (1 - k / ARC)
@@ -92,9 +119,14 @@ export function windowTrim(ctx, wall, o, colour, hood) {
   box(l - 0.16, r + 0.16, t, t + 0.18, 0, 0.06)
   box(l - 0.22, r + 0.22, b - 0.13, b, 0, 0.17)
   ctx.snow.box(wall, l - 0.18, r + 0.18, b, b + 0.045, 0, 0.15, SNOW)
-  if (!hood) return
-  box(l - 0.28, r + 0.28, t + 0.34, t + 0.44, 0, 0.24)
-  if (hood === 'flat') {
+  if (hood) windowHood(ctx, wall, o, colour, hood)
+}
+
+/** A ledge or a small gable above a window. */
+export function windowHood(ctx, wall, o, colour, kind) {
+  const [l, r, t] = [o.s - o.w / 2, o.s + o.w / 2, o.y + o.h]
+  ctx.plaster.box(wall, l - 0.28, r + 0.28, t + 0.34, t + 0.44, 0, 0.24, colour)
+  if (kind === 'flat') {
     ctx.snow.box(wall, l - 0.26, r + 0.26, t + 0.44, t + 0.5, 0, 0.22, SNOW)
     return
   }

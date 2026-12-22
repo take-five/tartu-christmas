@@ -1,0 +1,77 @@
+# Describe a house
+
+One file `data/fronts/<id>.json` describes the real look of one ordinary house. `src/city/fronts/` draws it.
+A house without a file gets random windows and colours. A well-known building with its own module in `src/landmarks` cannot have a file.
+
+You need the evidence sheet of the house and the camera files, both from `tools/evidence/evidence.py`. The sheet has each wall as a straight picture with a grid of 1 m.
+It shows floors, window columns, gables and colours. It does not show signs, frames, doors and ornaments, and trees or houses often hide the ground floor. Use street photos for those.
+
+## Steps
+
+1. Print the walls and the start of the file:
+
+       node tools/fronts/walls.mjs "Rüütli 8"
+
+   `ringPoint` is the number of a wall. It is the same number as in `sheet.json`. Skip walls that stand against another house.
+2. Save the printed JSON as `data/fronts/<id>.json`. Fill in the longest street wall first.
+3. Check and pack. The command names each impossible value and writes `public/fronts.json` only when all files are possible:
+
+       node tools/fronts/pack.mjs
+
+4. Compare with the photos. One picture per house appears in the output folder:
+
+       node tools/fronts/compare.mjs <output folder> <id>=<camera.json>,<camera.json>
+
+   The camera files are in `reference/evidence/cameras`.
+   `sheet.json` names the photos that show each wall, and the camera file has the same number.
+
+   Without a camera, `<id>` alone gives only the picture from the street.
+5. Use the straightened photo beside the camera file, not the original one. Correct what differs most, in this order: wall and roof height, number of windows, places and sizes, colours, small parts. Stop after three rounds.
+6. Run `node --test 'test/fronts/*.test.js'`. Commit the file together with `public/fronts.json`.
+
+## Measures
+
+- `x` is in metres from the left end of the wall for a viewer in front of it. For windows, doors, signs and other parts it is the middle.
+- Snap windows to a regular grid, because measured places differ by 0.3 to 1 m between two photos. Write a row at equal distances as `"x": { "from": 1.8, "to": 11.2, "count": 4 }`, and use a list of places only for an uneven row. All floors use the same columns where the photos agree.
+- `y` is in metres above the base of the house, which `walls.mjs` prints. The street can be lower than the base, so a door can start below 0.
+- An arch stands on top of `h` and adds half of `w` to the height.
+- Colours are `#rrggbb`. Take them from a part of the photo without sun or shadow, and correct them with the daylight picture.
+
+## Fields
+
+`src/city/fronts/format.js` has the full list with the allowed values. Everything is optional except fields marked with `!` there.
+
+- House: `colour`, `surface`, `trim`, `frame`, `pipe`, `roof`, `walls`, `sources`.
+- `roof`: `cover`, `colour`, `chimneys` with map places. Only a house without a measured roof takes `eave`, `slope` and `rise`.
+- Wall: `windows` (one entry per row, with the places in `x`), `doors`, `passages`, `zones` of colour from below, `plinth`, `bands`, `cornice`, `pilasters`, `quoins`, `gable`, `balconies`, `pipes`, `signs`, `lamps`.
+- `length` must be the length that `walls.mjs` prints. It shows later that the map has changed.
+
+A wall with an entry shows only what its entry says. A door that is missing in the file is missing on the wall. A wall without an entry keeps its random windows in the colours of the house.
+
+## Sources
+
+Name each photo in `sources` with its link, author and licence. Put `"source": "<name>"` on a wall, a row of windows or any other part. Use `"source": "guess"` for a value that no photo shows. Photos themselves don't belong in the project.
+
+## When no photo shows a wall
+
+- A wall on a street: copy the rows of windows from the described wall of the same house, fit the number of columns to the length, and mark the entry as a guess.
+- A yard wall: leave it out. The random windows are good enough there.
+- Don't invent names on signs. Leave the sign out.
+- The ground floor is hidden by cars or trees: use the columns of the floor above, and mark that row as a guess.
+
+## Good enough
+
+- The number of floors, window columns, doors and shop windows is right on each described street wall.
+- In the comparison, windows and the eave are within 0.3 m of the photo. A camera with `errorPx` above 15 cannot show this, so trust the straightened pictures more.
+- The colours of wall, roof and frames look like the photo in the daylight picture.
+- The house needs no more triangles than before. The six trial houses need 4,000 to 12,000 near the player and 800 to 3,100 far away. Frames, balconies and quoins cost most. Leave out a small part that nobody sees from the street.
+
+## What the format cannot describe
+
+- walls with parts of different height, or with a part that stands forward
+- cut-off or round corners, bays, towers and dormers
+- mansard roofs and flat roofs behind a parapet
+- ornaments such as scrolls, rustication and joints between panels
+- curved or vertical text, logos and flags
+
+Add a field only when a house needs it. Add it to `format.js`, draw it in `describedWall.js`, and test both.

@@ -9,6 +9,7 @@ import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { placeLamps } from './lamps.js'
 import { aimBenches } from './benches.js'
 import { packNames } from './facade/labels.js'
+import { textsOf } from './fronts/format.js'
 import { withLandmarks } from './landmarks.js'
 import { signTexts } from './signs/names.js'
 import { placeSigns } from './signs/placeSigns.js'
@@ -36,12 +37,14 @@ export class City {
     const map = withEdge(withLandmarks(data, bare))
     Object.assign(this, map)
     this.terrain = createTerrain(heights, { ...map, floors: rinkFloors(bare.ground) })
-    this.buildings = map.buildings.map(withHeight)
+    // `fronts` has the described houses from public/fronts.json by their id.
+    const fronts = source.fronts ?? {}
+    this.buildings = map.buildings.map((b) => ({ ...withHeight(b), ...(fronts[b.id] && { front: fronts[b.id] }) }))
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])
     this.roadLookup = new Lookup(this.roads, (r) => r.line)
-    /** The place of each street name on the text sheet. */
-    this.streetNames = packNames(signTexts(this.roads))
+    /** The places of the street names and of the names on shop signs on the text sheet. */
+    this.labels = packNames(signTexts(this.roads), textsOf(Object.values(fronts)))
     this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps] })
     this.benches = aimBenches(map.benches, this.roads)
     this.trees = placeTrunks(this)
@@ -53,7 +56,7 @@ export class City {
      */
     this.signsOf = ({ id }) => {
       signs ??= placeSigns(this)
-      return (signs.get(id) ?? []).map((sign) => ({ ...sign, name: this.streetNames.get(sign.text) }))
+      return (signs.get(id) ?? []).map((sign) => ({ ...sign, name: this.labels.streets.get(sign.text) }))
     }
     const at = ({ x, z }) => [x, z]
     this.byTile = {

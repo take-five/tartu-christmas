@@ -1,0 +1,53 @@
+{
+  "id": 611965395,
+  "address": "Rüütli 7",
+  "sources": {
+    "photo": "https://commons.wikimedia.org/wiki/File:Tartu_Rüütli_tänav.jpg (Ireen Trummer, CC BY-SA 4.0)",
+    "air": "aerial photo 8091797, 7205616, 7205564 and 5593235 of 2023 and 2024, fotoladu.maaamet.ee (Maa- ja Ruumiamet)"
+  },
+  "colour": "#c3c6ca",
+  "surface": "plaster",
+  "trim": "#8f9397",
+  "frame": "#2b2c2e",
+  "roof": {"cover": "sheet", "colour": "#3d4146", "eave": 13.4, "slope": 1.6, "rise": 3.6, "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 33.2,
+      "source": "photo",
+      "windows": [
+        {"x": [1.8, 4.75, 7.7, 15.1, 18.15, 21.2, 24.1, 26.95, 29.7, 32.35], "y": 10.0, "w": 1.35, "h": 2.45, "surround": "none"},
+        {"x": [1.8, 4.75, 7.7, 15.1, 18.15, 21.2, 24.1, 26.95, 29.7, 32.35], "y": 6.65, "w": 1.35, "h": 2.7, "surround": "none"},
+        {"x": [1.3, 3.4, 5.6, 7.8], "y": 0.05, "w": 1.75, "h": 5.3, "kind": "shop", "surround": "none"},
+        {"x": [15.1, 18.15, 21.2, 24.1, 26.95, 29.7, 32.35], "y": 0.05, "w": 1.7, "h": 5.3, "kind": "shop", "surround": "none"}
+      ],
+      "pilasters": {"x": [11.4], "w": 3.7, "d": 0.05, "colour": "#3a3734"},
+      "signs": [{"text": "RÜÜTLI 7", "kind": "board", "x": 30.98, "y": 4.3, "w": 0.7, "h": 0.16, "colour": "#d6d8da"}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 30.0,
+      "source": "air",
+      "windows": [
+        {"x": [1.6, 4.0, 6.4, 8.8, 15.0, 17.3, 19.6, 21.9, 24.2, 26.5, 28.8], "y": 10.0, "w": 1.35, "h": 2.45, "surround": "none"},
+        {"x": [1.6, 4.0, 6.4, 8.8, 15.0, 17.3, 19.6, 21.9, 24.2, 26.5, 28.8], "y": 6.65, "w": 1.35, "h": 2.7, "surround": "none"},
+        {"x": {"from": 1.6, "to": 8.8, "count": 4}, "y": 3.4, "w": 1.35, "h": 2.6, "surround": "none"},
+        {"x": {"from": 1.6, "to": 8.8, "count": 4}, "y": 0.2, "w": 1.35, "h": 2.5, "kind": "shop", "surround": "none", "source": "guess"},
+        {"x": {"from": 15.0, "to": 28.8, "count": 7}, "y": 0.05, "w": 2.0, "h": 5.3, "kind": "shop", "surround": "none"}
+      ],
+      "pilasters": {"x": [11.9], "w": 2.2, "d": 0.05, "colour": "#3a3734"}
+    },
+    {
+      "ringPoint": 2,
+      "length": 22.4,
+      "source": "air",
+      "windows": [
+        {"x": {"from": 1.5, "to": 19.0, "count": 8}, "y": 10.0, "w": 1.35, "h": 2.45, "surround": "none"},
+        {"x": {"from": 1.5, "to": 19.0, "count": 8}, "y": 6.65, "w": 1.35, "h": 2.7, "surround": "none"},
+        {"x": {"from": 1.5, "to": 19.0, "count": 8}, "y": 3.3, "w": 1.35, "h": 2.6, "surround": "none"},
+        {"x": {"from": 11.5, "to": 19.0, "count": 4}, "y": 0.2, "w": 1.35, "h": 2.3, "surround": "none"}
+      ],
+      "passages": [{"x": 5.6, "y": -0.9, "w": 5.0, "h": 3.5}]
+    }
+  ]
+}

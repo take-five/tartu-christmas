@@ -17,7 +17,7 @@ export function bar(builder, wall, s0, s1, y0, y1, d0, d1, colour) {
 }
 
 // Posts and rails as shares of the window. Thin bars divide the glass of one sash.
-const PANES = {
+export const PANES = {
   cross: { posts: [0.5], rails: [0.7], thin: [] },
   six: { posts: [0.5], rails: [], thin: [0.34, 0.67] },
   low: { posts: [0.5], rails: [0.72], thin: [0.36] },
@@ -25,6 +25,7 @@ const PANES = {
   pair: { posts: [0.5], rails: [], thin: [] },
   triple: { posts: [0.33, 0.67], rails: [], thin: [] },
   shop: { posts: [0.5], rails: [0.78], thin: [] },
+  door: { posts: [0.5], rails: [0.76], thin: [] },
   wideShop: { posts: [0.33, 0.67], rails: [0.78], thin: [] },
 }
 
@@ -42,8 +43,12 @@ export function sash(ctx, wall, o, colour, kind) {
   for (const p of thin) put(l, r, b + o.h * p - 0.014, b + o.h * p + 0.014, 0.035)
 }
 
+export const SURROUNDS = ['none', 'sill', 'flat', 'wide', 'key', 'ears', 'boards']
+export const HOODS = ['flat', 'tri']
+
 /** What frames a window or a door on the wall. `boards` is for timber houses and uses paint. */
 export function surround(ctx, wall, o, colour, kind) {
+  if (kind === 'none') return
   const [l, r, b, t] = [o.s - o.w / 2, o.s + o.w / 2, o.y, o.y + o.h]
   const boards = kind.endsWith('boards')
   const door = kind.startsWith('door')
@@ -52,7 +57,7 @@ export function surround(ctx, wall, o, colour, kind) {
   if (kind === 'sill') {
     ctx.paint.box(wall, l - 0.05, r + 0.05, b - 0.05, b, 0, 0.1, rgb('#6f757a'))
   } else {
-    const k = boards ? 0.12 : 0.16
+    const k = boards ? 0.12 : kind === 'wide' ? 0.32 : 0.16
     put(l - k, l, b, t, 0.045)
     put(r, r + k, b, t, 0.045)
     put(l - k, r + k, t, t + k, 0.05)

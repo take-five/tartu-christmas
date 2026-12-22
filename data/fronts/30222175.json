@@ -1,0 +1,50 @@
+{
+  "id": 30222175,
+  "address": "Rüütli 8",
+  "sources": {"photo": "https://commons.wikimedia.org/wiki/File:Rüütli_8,_Tartu.JPG (Kyng, CC BY-SA 3.0 ee)"},
+  "colour": "#e6d8cc",
+  "surface": "plaster",
+  "trim": "#e6d8cc",
+  "frame": "#6b2f25",
+  "pipe": "#d6ccbf",
+  "roof": {"cover": "tile", "colour": "#93452f", "chimneys": [{"at": [-47.7, -110.7], "h": 2.6, "colour": "#b5a68f"}]},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 11.7,
+      "source": "photo",
+      "zones": [{"to": 1.2, "colour": "#d8ceb0"}],
+      "windows": [
+        {"x": [2.3, 6.93, 9.36], "y": 5.8, "w": 1.15, "h": 1.95, "panes": "cross", "surround": "none"},
+        {"x": [4.5], "y": 5.75, "w": 1.25, "h": 2.0, "kind": "blind", "surround": "none"},
+        {"x": [2.3], "y": 2.15, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "none"},
+        {"x": [4.5], "y": 1.8, "w": 1.25, "h": 2.0, "kind": "blind", "surround": "none"},
+        {"x": [7.8], "y": 0.56, "w": 2.75, "h": 3.2, "kind": "shop", "awning": "#33201f"}
+      ],
+      "doors": [{"x": 2.26, "y": 0.35, "w": 1.0, "h": 1.4, "colour": "#2a211d"}, {"x": 10.85, "y": 0.15, "w": 1.15, "h": 3.4, "kind": "glass", "colour": "#6b2a20"}],
+      "cornice": {"h": 0.7, "d": 0.5, "colour": "#a39e97"},
+      "pipes": [10.1],
+      "lamps": [{"x": 0.3, "y": 4.1}]
+    },
+    {
+      "ringPoint": 3,
+      "length": 20.3,
+      "source": "photo",
+      "zones": [{"to": 1.1, "colour": "#d8ceb0"}],
+      "windows": [
+        {"x": [2.25, 6.55, 11.4, 13.6, 15.8, 17.85], "y": 5.8, "w": 1.15, "h": 1.95, "panes": "cross", "surround": "none"},
+        {"x": [4.45, 9.0], "y": 5.75, "w": 1.3, "h": 2.0, "kind": "blind", "surround": "none"},
+        {"x": [4.5, 16.85], "y": 0.6, "w": 3.3, "h": 3.05, "kind": "shop"},
+        {"x": [11.4], "y": 1.1, "w": 1.4, "h": 2.55, "kind": "shop"}
+      ],
+      "doors": [
+        {"x": 8.85, "y": 0.2, "w": 1.0, "h": 3.4, "light": 0.9, "colour": "#5c281f"},
+        {"x": 13.6, "y": 0.2, "w": 1.1, "h": 3.4, "kind": "glass", "colour": "#5c281f"}
+      ],
+      "cornice": {"h": 0.7, "d": 0.5, "colour": "#a39e97"},
+      "pipes": [20.05],
+      "signs": [{"text": "VEIN JA VINE", "kind": "hanging", "x": 14.8, "y": 2.7, "w": 0.75, "h": 1.2, "colour": "#161616"}],
+      "lamps": [{"x": 19.4, "y": 3.6}]
+    }
+  ]
+}

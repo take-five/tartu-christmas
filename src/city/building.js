@@ -11,6 +11,7 @@ import { panelDoor } from './facade/doors.js'
 import { DARK_PLATE, WHITE_PLATE, WORDS, numberPlate, streetSign } from './facade/labels.js'
 import { SHOP_COLOURS, hangingSign, shopfront } from './facade/shopfront.js'
 import { sash, shutters, surround } from './facade/windows.js'
+import { addDescribedWall } from './fronts/describedWall.js'
 import { FROM_CORNER, freePlace } from './signs/freePlace.js'
 import { sharedWith, streetInFront } from './street.js'
 import { styleOf } from './styles.js'
@@ -67,7 +68,7 @@ function storeys(style, eave) {
  * Parts of a wall with a similar height. A gateway or a low annex in the same outline must not
  * take the windows from the rest of the wall.
  */
-function spansOf(wall, tops) {
+export function spansOf(wall, tops) {
   const spans = []
   for (const { s0, s1, y0, y1 } of tops) {
     const low = Math.min(y0, y1)
@@ -110,9 +111,10 @@ function mainEave(walls, eaves) {
  * `near` adds small parts only. Random choices are made in the same order at both
  * levels, so a building does not change when the player comes closer. Choices
  * for near parts only, such as chimneys, must come last.
- * `signs` are street signs from `City.signsOf`.
+ * `signs` are street signs from `City.signsOf`. `building.front` is the description from data/fronts, if there is one,
+ * and `texts` has the places of its real names on the text sheet.
  */
-export function addBuilding(ctx, building, { buildings, roads, near, signs = [], ground = () => 0 }) {
+export function addBuilding(ctx, building, { buildings, roads, near, signs = [], texts, ground = () => 0 }) {
   const random = rng(building.id)
   const others = buildings.filter((b) => b.id !== building.id)
   const ring = simplify(building.ring)
@@ -121,7 +123,12 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   const roof = building.roof && measuredRoof(building.roof)
   const tops = roof && walls.map((wall) => wallTop(roof, wall))
   const eaves = tops?.map((pieces) => pieces.reduce((low, p) => Math.min(low, p.y0, p.y1), Infinity)).map((y) => (y < Infinity ? y : 0))
-  const style = styleOf(building, random, eaves && mainEave(walls, eaves))
+  const style = styleOf(building, random, eaves ? mainEave(walls, eaves) : building.front?.roof?.eave)
+  const described = new Map(building.front?.walls?.map((front) => {
+    // A wall is known by its left end, which is where its edge ends.
+    const [x, z] = building.ring[front.ringPoint]
+    return [walls.findIndex((_, i) => Math.hypot(edge(ring, i).b[0] - x, edge(ring, i).b[1] - z) < 0.01), front]
+  }))
   const shared = ring.map((_, i) => sharedWith(ring, i, others))
   const free = ring.map((_, i) => i).filter((i) => !shared[i])
 
@@ -135,7 +142,8 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   const skin = skinsOf(style)
   // Choices for near parts only, so that they do not change what the far version shows.
   const small = rng(building.id + 7)
-  const pipe = small.pick(PIPES)
+  const anyPipe = small.pick(PIPES)
+  const pipe = style.pipe ? rgb(style.pipe) : anyPipe
   const shopColour = small.pick(SHOP_COLOURS)
   const shopWord = small.pick(WORDS)
   let boards = 0
@@ -146,6 +154,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   let numbered = false
 
   walls.forEach((whole, i) => {
+    if (described.has(i)) return describedFacade(whole, i, described.get(i))
     const parts = tops?.[i].length ? spansOf(whole, tops[i]) : [{ part: whole, eave: eaves ? eaves[i] : style.eave, tops: [] }]
     const high = parts.filter((p) => p.eave > 2.8 && p.part.length > 2.2)
     for (const { part, eave, tops: top } of parts) {
@@ -153,6 +162,35 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
     }
   })
   if (roof) for (const { wall, eave } of courtyard(roof, walls)) facade(wall, null, eave, [])
+
+  /** The part of a wall between its top edge and the roof. */
+  function slopes(wall, eave, top) {
+    ctx.plaster.surface = skin.gable
+    for (const { s0, s1, y0, y1 } of top) {
+      if (Math.max(y0, y1) > eave + 0.01) ctx.plaster.poly([wall.at(s0, eave), wall.at(s1, eave), wall.at(s1, y1), wall.at(s0, y0)], [wall.n[0], 0, wall.n[1]], wallColour)
+    }
+  }
+
+  function describedFacade(wall, i, front) {
+    const eave = tops?.[i].length ? eaves[i] : style.eave
+    if (tops) slopes(wall, eave, tops[i])
+    // Its own random values, so that a new window on one wall does not change the other walls.
+    const own = rng(building.id + 101 * (i + 1))
+    const street = style.dark ? null : streetInFront(edge(ring, i), { roads, buildings: others })
+    const lit = (shop) => (own() < (shop ? 0.88 : 0.5) ? (shop ? 1.15 : own.range(0.35, 1)) : 0.015)
+    const look = { wall: wallColour, trim, frame, plinth, door: style.door, surround: style.surround, panes: style.panes, seed: style.seed, skin, pipe, texts }
+    const { taken, doors } = addDescribedWall(ctx, wall, front, { near, eave, measured: Boolean(tops), look, ground, random: own, lit })
+    if (street && !front.lamps) facadeLights(ctx, wall, style.groundTop, street.light, style, own)
+    if (!near) return
+    const [door] = doors
+    if (street && building.number && !numbered && door) {
+      const [s, y] = [door.s - door.w / 2 - 0.45, Math.min(door.y + 2.2, eave - 0.5)]
+      numberPlate(ctx.paint, wall, building.number, s, y, plate)
+      taken.push([s - 0.35, s + 0.35, y, y + 0.25])
+      numbered = true
+    }
+    hangNames(ctx, wall, signs.filter((sign) => sign.wall === i), taken, { ground, top: eave - (front.cornice?.h ?? 0.42), plinthTop: front.plinth?.to ?? -Infinity, plate })
+  }
 
   function facade(wall, i, eave, top, names = []) {
     const out = [wall.n[0], 0, wall.n[1]]
@@ -163,10 +201,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
     }
     ctx.plaster.surface = skin.plinth
     foundation(ctx, wall, ground, plinth)
-    ctx.plaster.surface = skin.gable
-    for (const { s0, s1, y0, y1 } of top) {
-      if (Math.max(y0, y1) > eave + 0.01) ctx.plaster.poly([wall.at(s0, eave), wall.at(s1, eave), wall.at(s1, y1), wall.at(s0, y0)], out, wallColour)
-    }
+    slopes(wall, eave, top)
     if (eave < 0.05) return
     if (shared[i] || wall.length < 2.2 || eave < 2.1) {
       plain(0, groundTop, groundColour, 0, wall.length, shared[i] ? skin.back : skin.wall)
@@ -290,14 +325,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
       // The moulding between the storeys hides what is just above it from a person below. Pilasters stand on it.
       if (style.levels > 1 && !timber && !style.modern) taken.push([0, end, groundTop - 0.17, groundTop + 0.3])
       if (style.pilasters) taken.push([0, end, groundTop, eave])
-      for (const { name, end: far } of names) {
-        const aim = far ? end - FROM_CORNER : FROM_CORNER
-        const [x, , z] = wall.at(aim, 0, 0.4)
-        const place = freePlace({ length: end, taken, aim, soil: ground(x, z), top: eave - 0.42 }, name)
-        if (!place) continue
-        streetSign(ctx.paint, wall, name, place, place.y < plinthTop ? PLINTH : 0, plate)
-        taken.push([place.s - 2, place.s + 2, place.y, place.y + place.height])
-      }
+      hangNames(ctx, wall, names, taken, { ground, top: eave - 0.42, plinthTop, plate })
     }
     if (pedimentBays) {
       const width = pedimentBays * step + 0.4
@@ -310,7 +338,8 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
     }
   }
 
-  const skip = (i) => Boolean(shared[i])
+  // A described wall has its own cornice and bands.
+  const skip = (i) => Boolean(shared[i]) || described.has(i)
   if (near) {
     ctx.plaster.surface = skin.trim
     if (style.levels > 1 && !timber && !style.modern) {
@@ -338,6 +367,18 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   ctx.plaster.surface = skin.trim
   if (style.turret) addTurret(ctx, style)
   ctx.plaster.surface = ctx.roof.surface = 0
+}
+
+/** Street signs in the free places of a wall. `top` is the lower edge of its cornice. */
+function hangNames(ctx, wall, names, taken, { ground, top, plinthTop, plate }) {
+  for (const { name, end: far } of names) {
+    const aim = far ? wall.length - FROM_CORNER : FROM_CORNER
+    const [x, , z] = wall.at(aim, 0, 0.4)
+    const place = freePlace({ length: wall.length, taken, aim, soil: ground(x, z), top }, name)
+    if (!place) continue
+    streetSign(ctx.paint, wall, name, place, place.y < plinthTop ? PLINTH : 0, plate)
+    taken.push([place.s - 2, place.s + 2, place.y, place.y + place.height])
+  }
 }
 
 /** The part of a wall that an opening takes with its frame: [s0, s1, y0, y1]. */
@@ -417,7 +458,9 @@ function addMeasuredRoof(ctx, roof, walls, tops, skip, style, skin, near, random
       }
     }
   })
-  if (!near || style.levels < 2) return
+  if (!near) return
+  if (style.chimneys) return style.chimneys.forEach((c) => namedChimney(ctx, c, roof.height(...c.at) ?? style.eave))
+  if (style.levels < 2) return
   const steep = roof.faces.filter(({ normal }) => normal[1] < 0.95)
   for (let n = 0; n < Math.min(3, steep.length); n++) {
     const { ring } = random.pick(steep)
@@ -428,10 +471,20 @@ function addMeasuredRoof(ctx, roof, walls, tops, skip, style, skin, near, random
 }
 
 function chimney(ctx, x, y, z) {
-  ctx.plaster.surface = surfaceValue(SURFACE.brick, 0.5)
-  const m = new THREE.Matrix4().makeRotationY(heading(1, 0)).setPosition(x, y + 0.4, z)
-  ctx.plaster.add(new THREE.BoxGeometry(0.95, 2.4, 0.65), m, rgb('#8f4f3c'))
-  ctx.snow.add(new THREE.BoxGeometry(1.1, 0.16, 0.8), m.clone().setPosition(x, y + 1.65, z), SNOW)
+  chimneyStack(ctx, x, y - 0.8, z, 2.4, '#8f4f3c', SURFACE.brick)
+}
+
+/** A chimney from data/fronts. `h` is its height above the roof. */
+function namedChimney(ctx, { at: [x, z], w, h, colour }, y) {
+  chimneyStack(ctx, x, y - 0.8, z, h + 0.8, colour ?? '#8f4f3c', colour ? SURFACE.plaster : SURFACE.brick, w)
+}
+
+function chimneyStack(ctx, x, foot, z, height, colour, surface, w = 0.95) {
+  const d = w * 0.68
+  ctx.plaster.surface = surfaceValue(surface, 0.5)
+  const m = new THREE.Matrix4().makeRotationY(heading(1, 0)).setPosition(x, foot + height / 2, z)
+  ctx.plaster.add(new THREE.BoxGeometry(w, height, d), m, rgb(colour))
+  ctx.snow.add(new THREE.BoxGeometry(w + 0.15, 0.16, d + 0.15), m.clone().setPosition(x, foot + height + 0.05, z), SNOW)
 }
 
 function groundOpening(style, s, step, top, shops) {
@@ -460,8 +513,8 @@ function facadeLights(ctx, wall, groundTop, power, style, random) {
 function addRoof(ctx, ring, free, style, skin, near, random) {
   const eaves = free.length ? offset(ring, 0.5) : ring
   const base = style.eave + 0.3
-  const slope = 0.72
-  const cap = Math.min(5.4, 2.2 + style.eave * 0.26)
+  const slope = style.slope ?? 0.72
+  const cap = style.rise ?? Math.min(5.4, 2.2 + style.eave * 0.26)
   const colour = rgb(style.roof)
   const faces = roofFaces(eaves, free, slope, cap, near ? FINE_GRID : COARSE_GRID)
   for (const face of faces) {
@@ -480,6 +533,7 @@ function addRoof(ctx, ring, free, style, skin, near, random) {
     }
   })
   if (!near) return
+  if (style.chimneys) return style.chimneys.forEach((c) => namedChimney(ctx, c, base + (roofHeight(eaves, free, slope, cap, ...c.at) || 0)))
   const xs = ring.map((p) => p[0])
   const zs = ring.map((p) => p[1])
   for (let n = 0, tries = 0; n < 3 && tries < 30; tries++) {

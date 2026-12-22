@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(`../public/${path}`, import.meta.url
 const bare = (map) => ({ ...map, quays: [], boats: [] })
 
 /** The real map of the centre. Without quays it has the plain ground model at the river. */
-export function loadCity({ quays = true } = {}) {
+export function loadCity({ quays = true, fronts = JSON.parse(read('fronts.json')) } = {}) {
   const heights = read('heights.bin')
-  return new City(JSON.parse(read('city.json')), heights.buffer.slice(heights.byteOffset, heights.byteOffset + heights.byteLength), quays ? undefined : bare)
+  return new City({ ...JSON.parse(read('city.json')), fronts }, heights.buffer.slice(heights.byteOffset, heights.byteOffset + heights.byteLength), quays ? undefined : bare)
 }

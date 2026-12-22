@@ -1,0 +1,37 @@
+{
+  "id": 30223689,
+  "address": "Ülikooli 15",
+  "sources": {"photo": "https://commons.wikimedia.org/wiki/File:Tartu_Ülikooli_15.jpg (RobertRSMN, CC BY 3.0)"},
+  "colour": "#cbb5a1",
+  "surface": "plaster",
+  "trim": "#ece6da",
+  "frame": "#8d9d98",
+  "pipe": "#a3abae",
+  "roof": {
+    "cover": "tin",
+    "colour": "#8797a1",
+    "chimneys": [{"at": [-109.4, -114.3], "h": 1.8, "colour": "#e4dfd2"}, {"at": [-109.1, -112.4], "h": 1.8, "colour": "#e4dfd2"}]
+  },
+  "walls": [
+    {
+      "ringPoint": 10,
+      "length": 16.9,
+      "source": "photo",
+      "zones": [{"to": 4.15, "colour": "#e2d6c1"}],
+      "windows": [
+        {"x": [1.86, 4.0, 6.38, 8.35, 10.3, 12.6, 14.85], "y": 9.0, "w": 1.25, "h": 1.75, "panes": "low", "surround": "flat", "apron": "swag"},
+        {"x": [1.86, 4.0, 6.38, 10.3, 12.6, 14.85], "y": 5.15, "w": 1.25, "h": 2.0, "panes": "low", "surround": "flat", "apron": "swag"},
+        {"x": [8.35], "y": 5.15, "w": 1.25, "h": 2.0, "kind": "blind", "surround": "flat", "apron": "swag"},
+        {"x": [3.97, 6.37, 10.4, 12.75, 15.0], "y": 1.4, "w": 1.2, "h": 1.6, "panes": "low", "surround": "none"},
+        {"x": [8.4], "y": 1.4, "w": 1.3, "h": 1.6, "kind": "blind", "surround": "none"}
+      ],
+      "doors": [{"x": 1.72, "y": 0.12, "w": 1.4, "h": 3.25, "light": 0.4, "colour": "#a8702c"}],
+      "plinth": {"to": 0.4, "colour": "#d8ccb6", "surface": "plaster", "cellar": {"x": [3.97, 6.75], "y": 0.2, "w": 0.8, "h": 0.2}},
+      "bands": [{"y": 4.15, "h": 0.32, "d": 0.07}, {"y": 7.85, "h": 0.42, "d": 0.05}],
+      "cornice": {"h": 0.6, "d": 0.42},
+      "gable": {"x": 8.25, "w": 7.2, "rise": 1.45, "lunette": 1.45},
+      "pipes": [0.2, 16.6],
+      "signs": [{"text": "ANTONIUS HOTELL", "kind": "board", "x": 1.65, "y": 3.5, "w": 2.85, "h": 0.6, "colour": "#17130f"}]
+    }
+  ]
+}
