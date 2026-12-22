@@ -1,0 +1,45 @@
+import * as THREE from 'three'
+
+/** The map reaches 70 m or more to each side, so the player stays well inside it between redraws. */
+export const REDRAW_DISTANCE = 24
+
+const DIRECTION = new THREE.Vector3(45, -95, -60)
+
+/** Soft light from the cloudy sky, with a shadow map that moves with the player. */
+export class PlayerShadow {
+  light = new THREE.DirectionalLight('#9db4ea', 0.24)
+  drawnAt = new THREE.Vector3(Infinity, 0, 0)
+
+  constructor() {
+    const { shadow } = this.light
+    this.light.castShadow = true
+    shadow.mapSize.set(4096, 4096)
+    Object.assign(shadow.camera, { left: -115, right: 115, top: 70, bottom: -70, near: 10, far: 200 })
+    shadow.radius = 9
+    shadow.normalBias = 0.12
+    shadow.autoUpdate = false
+    const turn = new THREE.Matrix4().lookAt(new THREE.Vector3(), DIRECTION, shadow.camera.up)
+    this.axes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
+    turn.extractBasis(...this.axes)
+    this.texel = [230 / shadow.mapSize.x, 140 / shadow.mapSize.y]
+  }
+
+  /** Draws the map again at the next render, for example after a tile was loaded. */
+  redraw() {
+    this.light.shadow.needsUpdate = true
+  }
+
+  follow(position) {
+    if (position.distanceTo(this.drawnAt) < REDRAW_DISTANCE) return
+    this.drawnAt.copy(position)
+    // Whole-texel steps keep every shadow edge on the same texels, so edges do not shimmer.
+    const [right, up, back] = this.axes
+    const steps = [right, up].map((axis, i) => Math.round(position.dot(axis) / this.texel[i]) * this.texel[i])
+    this.light.target.position.set(0, 0, 0)
+      .addScaledVector(right, steps[0])
+      .addScaledVector(up, steps[1])
+      .addScaledVector(back, position.dot(back))
+    this.light.position.copy(this.light.target.position).sub(DIRECTION)
+    this.redraw()
+  }
+}

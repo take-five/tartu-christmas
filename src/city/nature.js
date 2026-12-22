@@ -1,83 +1,30 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { lit } from '../light/LightField.js'
-import { rng } from '../random.js'
 import { locate } from '../square/layout.js'
 import { inside } from '../geo/polygon.js'
+import { TREE_SHAPE, Trees } from './trees.js'
 
-/** Bare winter tree of unit scale, about 8 m high, as one low-poly mesh. */
-function bareTree(seed) {
-  const random = rng(seed)
-  const position = []
-  const normal = []
-  const index = []
-  const limb = (from, dir, length, radius, depth) => {
-    const to = from.clone().addScaledVector(dir, length)
-    const sides = depth === 0 ? 7 : depth < 3 ? 4 : 3
-    const x = new THREE.Vector3(1, 0, 0.3).cross(dir).normalize()
-    const z = dir.clone().cross(x)
-    const base = position.length / 3
-    for (const [p, r] of [[from, radius], [to, radius * 0.62]]) {
-      for (let i = 0; i < sides; i++) {
-        const a = (i / sides) * Math.PI * 2
-        const n = x.clone().multiplyScalar(Math.cos(a)).addScaledVector(z, Math.sin(a))
-        position.push(p.x + n.x * r, p.y + n.y * r, p.z + n.z * r)
-        normal.push(n.x, n.y, n.z)
-      }
-    }
-    for (let i = 0; i < sides; i++) {
-      const j = (i + 1) % sides
-      index.push(base + i, base + sides + i, base + j, base + j, base + sides + i, base + sides + j)
-    }
-    if (depth >= 6) return
-    const children = depth === 0 ? 5 : depth < 3 ? 3 : 2
-    for (let k = 0; k < children; k++) {
-      const spread = depth === 0 ? random.range(0.35, 0.75) : random.range(0.25, 0.7)
-      const a = (k / children) * Math.PI * 2 + random.range(-0.6, 0.6)
-      const next = dir.clone().addScaledVector(x, Math.cos(a) * spread).addScaledVector(z, Math.sin(a) * spread).normalize()
-      next.y += 0.1
-      const start = from.clone().lerp(to, k === 0 ? 1 : random.range(0.72, 1))
-      limb(start, next.normalize(), length * random.range(0.62, 0.8), radius * 0.6, depth + 1)
-    }
-  }
-  limb(new THREE.Vector3(), new THREE.Vector3(0, 1, 0), 2.4, 0.17, 0)
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3))
-  g.setIndex(index)
-  return g
-}
+const TILE = 128
 
 export function addTrees(ctx, scene, trees, buildings) {
   const material = lit(new THREE.MeshStandardMaterial({ color: '#2b2420', roughness: 0.95, side: THREE.DoubleSide }), ctx.field, {
+    ...TREE_SHAPE,
     surface: /* glsl */ `
       float up = inverseTransformDirection( normal, viewMatrix ).y;
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.74, 0.79, 0.88 ), smoothstep( 0.25, 0.7, up ) );
     `,
   })
-  const random = rng(31)
   const spots = trees.filter(([x, z]) => {
     const [u, v] = locate(x, z)
     const onSquare = u > -36 && u < 118 && Math.abs(v) < 17
     return !onSquare && Math.hypot(x - 20, z) < 235 && !buildings.some((b) => inside(b.ring, x, z))
   })
-  const variants = [3, 8, 21].map(bareTree)
-  const dummy = new THREE.Object3D()
-  variants.forEach((geometry, k) => {
-    const own = spots.filter((_, i) => i % 3 === k)
-    const mesh = new THREE.InstancedMesh(geometry, material, own.length)
-    own.forEach(([x, z], i) => {
-      dummy.position.set(x, 0, z)
-      dummy.rotation.y = random() * 6.3
-      dummy.scale.setScalar(random.range(0.8, 1.45))
-      dummy.updateMatrix()
-      mesh.setMatrixAt(i, dummy.matrix)
-    })
-    mesh.castShadow = false
-    mesh.receiveShadow = true
-    scene.add(mesh)
-  })
+  const forest = new Trees(scene, material)
+  const tiles = Map.groupBy(spots, ([x, z]) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`)
+  for (const [key, own] of tiles) forest.add(key, own.map(([x, z]) => [x, 0, z]))
   for (const [x, z] of spots) ctx.colliders.push({ x, z, r: 0.35 })
+  return forest
 }
 
 /** The Emajõgi and the arch bridge (Kaarsild) at the end of the square. */

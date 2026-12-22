@@ -13,6 +13,7 @@ import { MeshBuilder } from './geo/MeshBuilder.js'
 import { edge, inside } from './geo/polygon.js'
 import { Bulbs } from './light/Bulbs.js'
 import { LightField } from './light/LightField.js'
+import { PlayerShadow } from './light/shadow.js'
 import { createMaterials } from './materials.js'
 import { Crowd, addKissingStudents } from './people/crowd.js'
 import { Walker } from './player/Walker.js'
@@ -127,7 +128,7 @@ async function start() {
   addStreetLamps(ctx)
   addLightStrings(ctx, scene, lightStringAnchors())
   addRiver(ctx, scene, ice)
-  addTrees(ctx, scene, plats.trees, plats.buildings)
+  const trees = addTrees(ctx, scene, plats.trees, plats.buildings)
 
   await step('Lighting the lamps')
   field.bake()
@@ -144,19 +145,8 @@ async function start() {
   scene.add(bulbs, sky)
   addKissingStudents(ctx, scene)
 
-  // One soft light from the cloudy sky. Nothing that casts a shadow moves, so
-  // the shadow map is drawn once.
-  const dusk = new THREE.DirectionalLight('#9db4ea', 0.24)
-  dusk.position.set(-10, 95, 45)
-  dusk.target.position.set(35, 0, -15)
-  dusk.castShadow = true
-  dusk.shadow.mapSize.set(4096, 4096)
-  Object.assign(dusk.shadow.camera, { left: -115, right: 115, top: 70, bottom: -70, near: 10, far: 200 })
-  dusk.shadow.radius = 9
-  dusk.shadow.normalBias = 0.12
-  scene.add(dusk, dusk.target)
-  renderer.shadowMap.autoUpdate = false
-  renderer.shadowMap.needsUpdate = true
+  const shadow = new PlayerShadow()
+  scene.add(shadow.light, shadow.light.target)
 
   // Reflections and ambient light come from a photo of the finished square,
   // taken from the ice.
@@ -166,6 +156,8 @@ async function start() {
   const [px, pz] = place(FOUNTAIN.u + 9, FOUNTAIN.v + 3)
   eye.position.set(px, 3.2, pz)
   scene.add(eye)
+  trees.update(eye.position)
+  shadow.follow(eye.position)
   eye.update(renderer, scene)
   const pmrem = new THREE.PMREMGenerator(renderer)
   const environment = pmrem.fromCubemap(probe.texture).texture
@@ -227,6 +219,8 @@ async function start() {
     renderer.info.reset()
     t += dt
     walker.update(dt)
+    trees.update(camera.position)
+    shadow.follow(camera.position)
     sky.position.copy(camera.position)
     crowd.update(t, dt)
     for (const p of [bulbs, snowfall, steam]) p.material.uniforms.time.value = t
@@ -234,7 +228,7 @@ async function start() {
     composer.render(dt)
   }
   // Used by tools/measure.mjs.
-  window.tartu = { show, frame, walker, renderer, scene, crowd }
+  window.tartu = { show, frame, walker, renderer, scene, crowd, shadow }
   await step('Ready')
   frame(0.016)
   document.body.classList.add('ready')
