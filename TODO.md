@@ -132,12 +132,13 @@
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
 - Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
 - Raekoja plats 2: it shows its state of 2012. In April 2026 the house stood behind scaffolding and had a new tile roof with copper dormers. The ground floor to the south-west is a guess
-- Raekoja plats 4 and 6: the signs are from 2012. The letters of Hotell Draakon are plain, and the dragon is missing
+- Raekoja plats 4: a new building (Radhaus) stands there instead of Hotell Draakon since 2026. Our front is from 2012. It needs a new photo
+- Raekoja plats 4, 6, 8, 9, 10 and 16: the names on the signs are from lists of 2026, but nobody has seen where the signs hang
 - Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
 - Raekoja plats 8: the west wall is a guess, and the relief on the attic is missing
 - Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
 - Raekoja plats 11: the small towers on the roof are missing, the bays are flat, and part of the ground floor is a guess
-- Raekoja plats 12: the photo for the name Pierre is from 2019, and the one for Sõprade Juures is from 2012
+- Raekoja plats 12 and 14: no signs, because Pierre closed in October 2026 and a new restaurant is planned there
 - Raekoja plats 14: the name on the shop is from 2012
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - Raekoja plats 20: the east wall is a guess, and the statues are simple figures

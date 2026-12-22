@@ -2,6 +2,7 @@
   "id": 30224004,
   "address": "Raekoja plats 10",
   "sources": {
+    "names": "https://www.paevapraad.ee/tartu/kesklinn/tartu-kohvik/ (undated list, read 2026-12-22, place of the sign is a guess)",
     "front": "https://commons.wikimedia.org/wiki/File:Tartu_Town_Hall_Square_north.jpg (Cayambe, CC BY-SA 4.0, 2015-07-22)",
     "above": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoja_plats_6,_8_ja_10.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)",
     "square": "https://commons.wikimedia.org/wiki/File:Euroopa_kultuuripealinn_Tartu_2024,_Tartuff_filmifestival,_publiku_ootel.jpg (Hei1972, CC BY-SA 4.0, 2024-08-08)"
@@ -37,10 +38,7 @@
       "bands": [{"y": 3.95, "h": 0.2, "d": 0.12}],
       "cornice": {"h": 1.0, "d": 0.7, "colour": "#8d8b85"},
       "signs": [
-        {"text": "Zaal", "x": 1.65, "y": 10.45, "w": 1.1, "h": 0.32, "colour": "#2b2a2b", "source": "front"},
-        {"text": "Zaal", "x": 6.55, "y": 10.45, "w": 1.1, "h": 0.32, "colour": "#2b2a2b", "source": "front"},
-        {"text": "Zaal", "x": 11.45, "y": 10.45, "w": 1.1, "h": 0.32, "colour": "#2b2a2b", "source": "front"},
-        {"text": "Suudlevad Tudengid", "x": 6.55, "y": 3.45, "w": 3.6, "h": 0.42, "colour": "#2b2322", "source": "front"}
+        {"text": "The Irish Embassy Pub", "x": 6.55, "y": 3.45, "w": 4.2, "h": 0.42, "colour": "#2b2322", "source": "names"}
       ]
     }
   ]

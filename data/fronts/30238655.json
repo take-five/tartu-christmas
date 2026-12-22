@@ -2,6 +2,7 @@
   "id": 30238655,
   "address": "Raekoja plats 4",
   "sources": {
+    "names": "https://toiduari.ee/detailid-teada-kolm-tilli-avab-tartu-raekoja-platsil-deli-ja-lahis-ida-restorani/ (2026-10-19, place of the sign is a guess)",
     "west": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoda_2012.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)",
     "square": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoja_plats_6,_8_ja_10.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)"
   },
@@ -31,7 +32,7 @@
       "cornice": {"h": 0.6, "d": 0.45, "dentils": true},
       "gable": {"x": 7.1, "w": 4.6, "rise": 1.5},
       "pipes": [0.3, 14.2],
-      "signs": [{"text": "Hotell Draakon", "x": 7.4, "y": 9.75, "w": 5.8, "h": 0.75, "colour": "#e3cb99", "source": "west"}]
+      "signs": [{"text": "Kolm Tilli Deli", "x": 7.4, "y": 9.75, "w": 5.8, "h": 0.75, "colour": "#e3cb99", "source": "names"}]
     }
   ]
 }

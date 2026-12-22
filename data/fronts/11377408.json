@@ -34,8 +34,7 @@
       "plinth": {"to": 0.45, "colour": "#8f908e", "surface": "plaster"},
       "bands": [{"y": 9.1, "h": 0.3, "d": 0.14}, {"y": 4.95, "h": 0.35, "d": 0.18}],
       "cornice": {"h": 0.95, "d": 0.5, "dentils": true},
-      "pipes": [0.15, 14.55],
-      "signs": [{"text": "Meeste juuksur", "x": 11.4, "y": 3.5, "w": 2.4, "h": 0.42, "colour": "#8a3f35", "source": "front"}]
+      "pipes": [0.15, 14.55]
     }
   ]
 }

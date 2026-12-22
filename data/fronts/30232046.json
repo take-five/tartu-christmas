@@ -2,6 +2,7 @@
   "id": 30232046,
   "address": "Raekoja plats 8",
   "sources": {
+    "names": "https://tartuleht.ee/soogikohad-tartu-kesklinnas/ (undated list, read 2026-12-22, place of the sign is a guess)",
     "front": "https://commons.wikimedia.org/wiki/File:Tartu_Town_Hall_Square_north.jpg (Cayambe, CC BY-SA 4.0, 2015-07-22)",
     "square": "https://commons.wikimedia.org/wiki/File:Euroopa_kultuuripealinn_Tartu_2024,_Tartuff_filmifestival,_publiku_ootel.jpg (Hei1972, CC BY-SA 4.0, 2024-08-08)"
   },
@@ -45,7 +46,7 @@
       "attics": [{"x": 11.2, "y": 14.0, "w": 9.2, "h": 1.95, "d": 0.1, "colour": "#d3d9c8"}, {"x": 11.15, "y": 15.95, "w": 4.8, "h": 0.95, "d": 0.1, "colour": "#d3d9c8"}],
       "pipes": [0.12, 22.1],
       "signs": [
-        {"text": "Lõvisüdame", "x": 19.9, "y": 4.4, "w": 2.1, "h": 0.42, "colour": "#3a3226", "source": "front"},
+        {"text": "Willy&Rudy", "x": 19.9, "y": 4.4, "w": 2.1, "h": 0.42, "colour": "#3a3226", "source": "names"},
         {"text": "Suveniirid käsitööpood", "x": 2.45, "y": 1.35, "w": 1.6, "h": 0.3, "colour": "#2f2a26", "source": "front"}
       ]
     },

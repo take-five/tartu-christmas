@@ -2,6 +2,7 @@
   "id": 30224957,
   "address": "Raekoja plats 9",
   "sources": {
+    "names": "https://www.paevapraad.ee/tartu/kesklinn/tartu-kohvik/ (undated list, read 2026-12-22, place of the sign is a guess)",
     "front": "https://commons.wikimedia.org/wiki/File:Coronavirus_atmosphere_at_Tartu_town_hall_square_on_7th_of_April_2020_10.jpg (Kamma, CC BY-SA 4.0, 2020-04-07)",
     "near": "https://commons.wikimedia.org/wiki/File:Tartu_Town_Hall_Place_towards_Kaarsild_2015.jpg (Cayambe, CC BY-SA 4.0, 2015-09-06)"
   },
@@ -36,7 +37,7 @@
       "pipes": [25.8],
       "signs": [
         {"text": "Swedbank", "x": 10.6, "y": 2.62, "w": 1.9, "h": 0.3, "colour": "#d9661f", "source": "front"},
-        {"text": "Kapriis", "x": 4.4, "y": 2.62, "w": 1.4, "h": 0.3, "colour": "#48484a", "source": "near"}
+        {"text": "Chicote", "x": 4.4, "y": 2.62, "w": 1.4, "h": 0.3, "colour": "#48484a", "source": "names"}
       ]
     }
   ]

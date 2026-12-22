@@ -35,8 +35,7 @@
       "plinth": {"to": 1.1, "colour": "#b9b3a2", "surface": "plaster"},
       "bands": [{"y": 4.9, "h": 0.25, "d": 0.15}, {"y": 13.1, "h": 0.4, "d": 0.06}],
       "dormers": [{"kind": "arch", "x": [7.8], "w": 0.95, "h": 0.6, "back": 2.2}],
-      "pipes": [0.12],
-      "signs": [{"text": "Sõprade Juures", "x": 2.0, "y": 3.1, "w": 1.6, "h": 0.5, "colour": "#201a18", "source": "front"}]
+      "pipes": [0.12]
     },
     {
       "ringPoint": 16,
@@ -58,8 +57,7 @@
       "gable": {"x": 5.17, "w": 10.2, "rise": 2.6, "lunette": 0.9},
       "balconies": [{"x": 5.17, "y": 5.05, "w": 9.8, "d": 1.1, "colour": "#85888a"}],
       "plinth": {"to": 0.9, "colour": "#b9b3a2", "surface": "plaster"},
-      "bands": [{"y": 13.1, "h": 0.4, "d": 0.06}],
-      "signs": [{"text": "Sõprade Juures", "x": 2.15, "y": 3.2, "w": 1.85, "h": 0.55, "colour": "#201a18", "source": "front"}]
+      "bands": [{"y": 13.1, "h": 0.4, "d": 0.06}]
     },
     {
       "ringPoint": 14,
@@ -77,8 +75,7 @@
       "plinth": {"to": 0.9, "colour": "#b9b3a2", "surface": "plaster"},
       "bands": [{"y": 4.9, "h": 0.25, "d": 0.15}, {"y": 13.1, "h": 0.4, "d": 0.06}],
       "dormers": [{"kind": "arch", "x": [0.8], "w": 0.95, "h": 0.6, "back": 2.2}],
-      "pipes": [10.35],
-      "signs": [{"text": "Pierre", "x": 4.4, "y": 4.15, "w": 1.9, "h": 0.6, "colour": "#a32028", "source": "square"}]
+      "pipes": [10.35]
     }
   ]
 }
