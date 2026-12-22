@@ -3,12 +3,23 @@ import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { ICE, WARM, WHITE } from '../light/Bulbs.js'
 import { lantern } from '../city/lampPosts.js'
 import { rng } from '../random.js'
-import { FOUNTAIN, LANTERNS, PAVILIONS, RINK, STALLS, heading, place } from './layout.js'
+import { lifted } from '../tiles/lifted.js'
+import { FOUNTAIN, LANTERNS, PAVILIONS, STALLS, heading, place } from './layout.js'
+import { rinkFloor } from './rink.js'
 
 const SNOW = rgb('#c9d2e0')
 const IRON = rgb('#1d2022')
 const at = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
 const lathe = (points, segments = 12) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), segments)
+
+/** Posts and walls go this far below the floor of a prop, because the ground falls away under it. */
+const FOOT = -0.35
+
+/** The highest ground under a prop. Its floor is there, so that no part of it is below the snow. */
+const floorUnder = (f, s, d, ground) => Math.max(...[[0, 0], [-s, -d], [s, -d], [-s, d], [s, d]].map((p) => {
+  const [x, , z] = f.at(p[0], 0, p[1])
+  return ground(x, z)
+}))
 
 /** Local frame of a prop: s to its right, y up, d to its front. */
 function propFrame(u, v, du, dv) {
@@ -18,14 +29,17 @@ function propFrame(u, v, du, dv) {
   return { ...wallFrame([x, z], [n[1], -n[0]], n), angle: a, x, z }
 }
 
-export function addLanterns(ctx) {
+export function addLanterns(ctx, ground) {
   for (const { u, v } of LANTERNS) {
     const [x, z] = place(u, v)
-    lantern(ctx, { x, z })
+    lantern(ctx, { x, z, y: ground(x, z) })
   }
 }
 
-export function addFountain(ctx) {
+/** The fountain is in the middle of the rink, so it stands on the same level floor. */
+export const addFountain = (ctx, ground) => lifted(ctx, rinkFloor(ground), () => fountain(ctx))
+
+function fountain(ctx) {
   const [x, z] = place(FOUNTAIN.u, FOUNTAIN.v)
   const stone = rgb('#8f8779')
   const r = FOUNTAIN.radius
@@ -43,128 +57,106 @@ export function addFountain(ctx) {
   ctx.colliders.push({ x, z, r: r + 0.15 })
 }
 
-/** Position on the oval edge of the rink, `grow` metres outside it. */
-export const rinkPoint = (a, grow = 0) => place(RINK.u + Math.cos(a) * (RINK.ru + grow), RINK.v + Math.sin(a) * (RINK.rv + grow))
-
-export function addRink(ctx, scene, iceMaterial) {
-  const shape = new THREE.Shape(Array.from({ length: 96 }, (_, i) => {
-    const [x, z] = rinkPoint((i / 96) * Math.PI * 2)
-    return new THREE.Vector2(x, -z)
-  }))
-  const ice = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2), iceMaterial)
-  ice.position.y = 0.07
-  ice.receiveShadow = true
-  scene.add(ice)
-
-  const count = 64
-  for (let k = 0; k < count; k++) {
-    const angle = (k / count) * Math.PI * 2
-    // Two entrances: one towards the tree, one towards the town hall.
-    if (k < 2 || k > count - 3 || Math.abs(k - count / 2) < 2) continue
-    const [ax, az] = rinkPoint(angle, 0.1)
-    const [bx, bz] = rinkPoint(((k + 1) / count) * Math.PI * 2, 0.1)
-    const length = Math.hypot(bx - ax, bz - az)
-    const r = [(bx - ax) / length, (bz - az) / length]
-    const wall = wallFrame([ax, az], r, [r[1], -r[0]])
-    ctx.paint.box(wall, 0, length, 0, 0.92, -0.04, 0.04, rgb('#d7dbe0'), { back: true })
-    ctx.wood.box(wall, 0, length, 0.92, 1.0, -0.09, 0.09, rgb('#9a7650'), { back: true })
-    ctx.paint.box(wall, 0, length, 0.08, 0.24, -0.05, 0.05, rgb('#8d2430'), { back: true })
-    if (k % 2 === 0) ctx.snow.box(wall, 0, length, 1.0, 1.04, -0.07, 0.07, SNOW, { back: true })
-    ctx.bulbs.line([wall.at(0, 0.86, 0.07), wall.at(length / 2, 0.72, 0.07), wall.at(length, 0.86, 0.07)], 0.22, WARM.map((c) => c * 0.7), 0.028)
-    ctx.colliders.push({ x: (ax + bx) / 2, z: (az + bz) / 2, r: length / 2 + 0.12 })
-    if (k % 6 === 0) ctx.field.add(ax, 1.1, az, '#ffd9a8', 1.8, 6)
-  }
-}
-
-export function addPavilions(ctx) {
+export function addPavilions(ctx, ground) {
   for (const p of PAVILIONS) {
     const f = propFrame(p.u, p.v, 0, -Math.sign(p.v))
-    const [L, W, H, R] = [p.length / 2, p.width / 2, 2.5, 3.9]
-    const beam = (a, b, k = 0.05) => {
-      const [s, e] = [new THREE.Vector3(...f.at(...a)), new THREE.Vector3(...f.at(...b))]
-      const m = new THREE.Matrix4().lookAt(s, e, new THREE.Vector3(0, 1, 0.01)).setPosition(s.clone().add(e).multiplyScalar(0.5))
-      ctx.metal.add(new THREE.BoxGeometry(k * 2, k * 2, s.distanceTo(e)), m, rgb('#15181a'))
-    }
-    const steps = 6
-    for (let k = 0; k <= steps; k++) {
-      const s = -L + (k / steps) * L * 2
-      for (const d of [-W, W]) {
-        beam([s, 0, d], [s, H, d])
-        beam([s, H, d], [s, R, 0])
-      }
-      if (k === 0 || k === steps) {
-        beam([s, H, -W], [s, H, W])
-        if (k) for (const d of [-0.6, 0.6]) beam([s, 0, d], [s, H, d])
-      }
-    }
-    for (const d of [-W, W]) for (const y of [0.1, 1.1, H]) beam([-L, y, d], [L, y, d], 0.035)
-    beam([-L, R, 0], [L, R, 0])
-    const n = [f.n[0], 0, f.n[1]]
-    for (const d of [-W, W]) {
-      ctx.pane.poly([f.at(-L, 0, d), f.at(L, 0, d), f.at(L, H, d), f.at(-L, H, d)], n.map((c) => c * Math.sign(d)), [1, 1, 1])
-      ctx.pane.poly([f.at(-L, H, d), f.at(L, H, d), f.at(L, R, 0), f.at(-L, R, 0)], [n[0] * Math.sign(d) * 0.57, 0.82, n[2] * Math.sign(d) * 0.57], [1, 1, 1])
-      // Only the upper part of the roof keeps snow, because the inside is heated.
-      ctx.snow.poly([f.at(-L, 3.3, d * 0.43), f.at(L, 3.3, d * 0.43), f.at(L, R + 0.09, 0), f.at(-L, R + 0.09, 0)], [n[0] * Math.sign(d) * 0.57, 0.82, n[2] * Math.sign(d) * 0.57], SNOW)
-      ctx.bulbs.line([f.at(-L, H + 0.05, d * 1.03), f.at(L, H + 0.05, d * 1.03)], 0.22, WARM, 0.032, 0.15)
-    }
-    for (const s of [-L, L]) {
-      ctx.pane.poly([f.at(s, 0, -W), f.at(s, 0, W), f.at(s, H, W), f.at(s, R, 0), f.at(s, H, -W)], [f.r[0] * Math.sign(s), 0, f.r[1] * Math.sign(s)], [1, 1, 1])
-      ctx.bulbs.line([f.at(s, H, -W * 1.03), f.at(s, R + 0.05, 0), f.at(s, H, W * 1.03)], 0.22, WARM, 0.032, 0.15)
-    }
-    // A long table with small trees, candles and gifts.
-    ctx.wood.box(f, -L + 0.8, L - 1.6, 0.72, 0.8, -0.5, 0.5, rgb('#9c7348'), { back: true })
-    ctx.fabric.box(f, -L + 0.85, L - 1.65, 0.1, 0.72, -0.45, 0.45, rgb('#7a2226'), { back: true })
-    const random = rng(p.u * 7 + 3)
-    for (let k = 0; k < 9; k++) {
-      const [x, , z] = f.at(-L + 1.1 + k * 0.52, 0, random.range(-0.25, 0.25))
-      if (k % 3 === 0) ctx.fabric.add(new THREE.ConeGeometry(0.2, 0.62, 9), at(x, 1.12, z), rgb('#20442f'))
-      else if (k % 3 === 1) {
-        ctx.paint.add(new THREE.CylinderGeometry(0.04, 0.04, 0.24, 8), at(x, 0.92, z), rgb('#efe6d2'))
-        ctx.glow.add(new THREE.SphereGeometry(0.03, 6, 6).scale(1, 1.8, 1), at(x, 1.09, z), [9, 4.6, 1.3])
-      } else ctx.paint.add(new THREE.BoxGeometry(0.28, 0.2, 0.22), at(x, 0.9, z), rgb(random.pick(['#a3262a', '#c9a14a', '#2f5a44'])))
-    }
-    for (const s of [-1.9, 0, 1.9]) {
-      const [x, , z] = f.at(s, 0, 0)
-      ctx.metal.add(new THREE.CylinderGeometry(0.008, 0.008, 1.2, 4), at(x, 3.2, z), IRON)
-      ctx.glow.add(new THREE.SphereGeometry(0.11, 12, 10), at(x, 2.55, z), [7, 4.1, 1.8])
-      ctx.field.add(x, 2.4, z, '#ffb566', 8, 9)
-    }
-    for (const s of [-L + 1, 0, L - 1]) {
-      const [x, , z] = f.at(s, 0, 0)
-      ctx.colliders.push({ x, z, r: 2.1 })
-    }
+    lifted(ctx, floorUnder(f, p.length / 2, p.width / 2, ground), () => pavilion(ctx, p, f))
   }
 }
 
-export function addStalls(ctx) {
+function pavilion(ctx, p, f) {
+  const [L, W, H, R] = [p.length / 2, p.width / 2, 2.5, 3.9]
+  // A wooden floor carries the glass, and its sides reach down to the sloping ground.
+  ctx.wood.box(f, -L - 0.08, L + 0.08, FOOT, 0.03, -W - 0.08, W + 0.08, rgb('#5d4028'), { back: true })
+  const beam = (a, b, k = 0.05) => {
+    const [s, e] = [new THREE.Vector3(...f.at(...a)), new THREE.Vector3(...f.at(...b))]
+    const m = new THREE.Matrix4().lookAt(s, e, new THREE.Vector3(0, 1, 0.01)).setPosition(s.clone().add(e).multiplyScalar(0.5))
+    ctx.metal.add(new THREE.BoxGeometry(k * 2, k * 2, s.distanceTo(e)), m, rgb('#15181a'))
+  }
+  const steps = 6
+  for (let k = 0; k <= steps; k++) {
+    const s = -L + (k / steps) * L * 2
+    for (const d of [-W, W]) {
+      beam([s, 0, d], [s, H, d])
+      beam([s, H, d], [s, R, 0])
+    }
+    if (k === 0 || k === steps) {
+      beam([s, H, -W], [s, H, W])
+      if (k) for (const d of [-0.6, 0.6]) beam([s, 0, d], [s, H, d])
+    }
+  }
+  for (const d of [-W, W]) for (const y of [0.1, 1.1, H]) beam([-L, y, d], [L, y, d], 0.035)
+  beam([-L, R, 0], [L, R, 0])
+  const n = [f.n[0], 0, f.n[1]]
+  for (const d of [-W, W]) {
+    ctx.pane.poly([f.at(-L, 0, d), f.at(L, 0, d), f.at(L, H, d), f.at(-L, H, d)], n.map((c) => c * Math.sign(d)), [1, 1, 1])
+    ctx.pane.poly([f.at(-L, H, d), f.at(L, H, d), f.at(L, R, 0), f.at(-L, R, 0)], [n[0] * Math.sign(d) * 0.57, 0.82, n[2] * Math.sign(d) * 0.57], [1, 1, 1])
+    // Only the upper part of the roof keeps snow, because the inside is heated.
+    ctx.snow.poly([f.at(-L, 3.3, d * 0.43), f.at(L, 3.3, d * 0.43), f.at(L, R + 0.09, 0), f.at(-L, R + 0.09, 0)], [n[0] * Math.sign(d) * 0.57, 0.82, n[2] * Math.sign(d) * 0.57], SNOW)
+    ctx.bulbs.line([f.at(-L, H + 0.05, d * 1.03), f.at(L, H + 0.05, d * 1.03)], 0.22, WARM, 0.032, 0.15)
+  }
+  for (const s of [-L, L]) {
+    ctx.pane.poly([f.at(s, 0, -W), f.at(s, 0, W), f.at(s, H, W), f.at(s, R, 0), f.at(s, H, -W)], [f.r[0] * Math.sign(s), 0, f.r[1] * Math.sign(s)], [1, 1, 1])
+    ctx.bulbs.line([f.at(s, H, -W * 1.03), f.at(s, R + 0.05, 0), f.at(s, H, W * 1.03)], 0.22, WARM, 0.032, 0.15)
+  }
+  // A long table with small trees, candles and gifts.
+  ctx.wood.box(f, -L + 0.8, L - 1.6, 0.72, 0.8, -0.5, 0.5, rgb('#9c7348'), { back: true })
+  ctx.fabric.box(f, -L + 0.85, L - 1.65, 0.1, 0.72, -0.45, 0.45, rgb('#7a2226'), { back: true })
+  const random = rng(p.u * 7 + 3)
+  for (let k = 0; k < 9; k++) {
+    const [x, , z] = f.at(-L + 1.1 + k * 0.52, 0, random.range(-0.25, 0.25))
+    if (k % 3 === 0) ctx.fabric.add(new THREE.ConeGeometry(0.2, 0.62, 9), at(x, 1.12, z), rgb('#20442f'))
+    else if (k % 3 === 1) {
+      ctx.paint.add(new THREE.CylinderGeometry(0.04, 0.04, 0.24, 8), at(x, 0.92, z), rgb('#efe6d2'))
+      ctx.glow.add(new THREE.SphereGeometry(0.03, 6, 6).scale(1, 1.8, 1), at(x, 1.09, z), [9, 4.6, 1.3])
+    } else ctx.paint.add(new THREE.BoxGeometry(0.28, 0.2, 0.22), at(x, 0.9, z), rgb(random.pick(['#a3262a', '#c9a14a', '#2f5a44'])))
+  }
+  for (const s of [-1.9, 0, 1.9]) {
+    const [x, , z] = f.at(s, 0, 0)
+    ctx.metal.add(new THREE.CylinderGeometry(0.008, 0.008, 1.2, 4), at(x, 3.2, z), IRON)
+    ctx.glow.add(new THREE.SphereGeometry(0.11, 12, 10), at(x, 2.55, z), [7, 4.1, 1.8])
+    ctx.field.add(x, 2.4, z, '#ffb566', 8, 9)
+  }
+  for (const s of [-L + 1, 0, L - 1]) {
+    const [x, , z] = f.at(s, 0, 0)
+    ctx.colliders.push({ x, z, r: 2.1 })
+  }
+}
+
+export function addStalls(ctx, ground) {
+  const [W, D] = [1.75, 1.15]
   STALLS.forEach((stall, i) => {
     const f = propFrame(stall.u, stall.v, 0, stall.side)
     const random = rng(100 + i)
-    const [W, D] = [1.75, 1.15]
-    if (stall.kind === 'tent') tentTop(ctx, f, W, D, rgb(stall.stripe))
-    else cabinTop(ctx, f, W, D, rgb(stall.stripe))
-    ctx.wood.box(f, -W, W, 0, 0.95, D - 0.35, D - 0.3, rgb('#8a623c'), { back: true })
-    ctx.wood.box(f, -W - 0.06, W + 0.06, 0.95, 1.01, D - 0.75, D - 0.18, rgb('#b08455'), { back: true })
-    ctx.wood.box(f, -W + 0.1, W - 0.1, 1.35, 1.39, -D + 0.1, -D + 0.45, rgb('#8a623c'), { back: true })
-    ctx.wood.box(f, -W + 0.1, W - 0.1, 1.8, 1.84, -D + 0.1, -D + 0.4, rgb('#8a623c'), { back: true })
-    goods(ctx, f, stall.goods, W, D, random)
-    garland(ctx, f, W, D, stall.kind === 'tent' ? 2.28 : 2.1)
-    for (const s of [-0.9, 0.9]) {
-      const [x, y, z] = f.at(s, 2.12, 0.15)
-      ctx.glow.add(new THREE.SphereGeometry(0.07, 10, 8), at(x, y, z), [8, 4.6, 1.9])
-      ctx.metal.add(new THREE.CylinderGeometry(0.006, 0.006, 0.4, 4), at(x, y + 0.25, z), IRON)
-    }
-    const [lx, , lz] = f.at(0, 0, 0.3)
-    ctx.field.add(lx, 1.95, lz, '#ffae5a', 11, 9)
-    for (const s of [-0.9, 0.9]) {
-      const [x, , z] = f.at(s, 0, 0)
-      ctx.colliders.push({ x, z, r: 1.25 })
-    }
+    lifted(ctx, floorUnder(f, W, D, ground), () => stallOn(ctx, stall, f, W, D, random))
+    // Vendors stand on the ground, and the height here is how far they are above it.
     ctx.vendors.push({ position: f.at(random.range(-0.5, 0.5), 0, -0.25), angle: f.angle })
   })
 }
 
-const post = (ctx, f, s, d, h, colour) => ctx.wood.box(f, s - 0.05, s + 0.05, 0, h, d - 0.05, d + 0.05, colour, { back: true })
+function stallOn(ctx, stall, f, W, D, random) {
+  if (stall.kind === 'tent') tentTop(ctx, f, W, D, rgb(stall.stripe))
+  else cabinTop(ctx, f, W, D, rgb(stall.stripe))
+  ctx.wood.box(f, -W, W, FOOT, 0.95, D - 0.35, D - 0.3, rgb('#8a623c'), { back: true })
+  ctx.wood.box(f, -W - 0.06, W + 0.06, 0.95, 1.01, D - 0.75, D - 0.18, rgb('#b08455'), { back: true })
+  ctx.wood.box(f, -W + 0.1, W - 0.1, 1.35, 1.39, -D + 0.1, -D + 0.45, rgb('#8a623c'), { back: true })
+  ctx.wood.box(f, -W + 0.1, W - 0.1, 1.8, 1.84, -D + 0.1, -D + 0.4, rgb('#8a623c'), { back: true })
+  goods(ctx, f, stall.goods, W, D, random)
+  garland(ctx, f, W, D, stall.kind === 'tent' ? 2.28 : 2.1)
+  for (const s of [-0.9, 0.9]) {
+    const [x, y, z] = f.at(s, 2.12, 0.15)
+    ctx.glow.add(new THREE.SphereGeometry(0.07, 10, 8), at(x, y, z), [8, 4.6, 1.9])
+    ctx.metal.add(new THREE.CylinderGeometry(0.006, 0.006, 0.4, 4), at(x, y + 0.25, z), IRON)
+  }
+  const [lx, , lz] = f.at(0, 0, 0.3)
+  ctx.field.add(lx, 1.95, lz, '#ffae5a', 11, 9)
+  for (const s of [-0.9, 0.9]) {
+    const [x, , z] = f.at(s, 0, 0)
+    ctx.colliders.push({ x, z, r: 1.25 })
+  }
+}
+
+const post = (ctx, f, s, d, h, colour) => ctx.wood.box(f, s - 0.05, s + 0.05, FOOT, h, d - 0.05, d + 0.05, colour, { back: true })
 
 /** Striped canvas tent with a pyramid roof and a scalloped edge. */
 function tentTop(ctx, f, W, D, stripe) {
@@ -198,7 +190,7 @@ function tentTop(ctx, f, W, D, stripe) {
   const back = [f.n[0], 0, f.n[1]]
   for (let k = 0; k < 14; k++) {
     const [a, b] = [-W + (k / 14) * W * 2, -W + ((k + 1) / 14) * W * 2]
-    ctx.fabric.poly([f.at(a, 0, -D), f.at(b, 0, -D), f.at(b, H, -D), f.at(a, H, -D)], back, k % 2 ? white : stripe)
+    ctx.fabric.poly([f.at(a, FOOT, -D), f.at(b, FOOT, -D), f.at(b, H, -D), f.at(a, H, -D)], back, k % 2 ? white : stripe)
   }
   const [x, , z] = f.at(0, 0, 0)
   ctx.metal.add(new THREE.SphereGeometry(0.07, 10, 8), at(x, P + 0.06, z), rgb('#c9922e'))
@@ -207,8 +199,8 @@ function tentTop(ctx, f, W, D, stripe) {
 function cabinTop(ctx, f, W, D, accent) {
   const plank = rgb('#7a5434')
   const [H, P, O] = [2.35, 3.25, 0.32]
-  ctx.wood.box(f, -W, W, 0, H, -D, -D + 0.06, plank, { back: true })
-  for (const s of [-W, W - 0.06]) ctx.wood.box(f, s, s + 0.06, 0, H, -D, D - 0.3, plank, { back: true })
+  ctx.wood.box(f, -W, W, FOOT, H, -D, -D + 0.06, plank, { back: true })
+  for (const s of [-W, W - 0.06]) ctx.wood.box(f, s, s + 0.06, FOOT, H, -D, D - 0.3, plank, { back: true })
   for (const s of [-W + 0.05, W - 0.05]) post(ctx, f, s, D - 0.05, H, plank)
   for (const s of [-W, W]) {
     const n = [f.r[0] * Math.sign(s), 0, f.r[1] * Math.sign(s)]

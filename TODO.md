@@ -4,6 +4,7 @@
 - City buses on the official routes and timetables, with rides between real stops
 
 ## Done
+- The real slope of Raekoja plats, about 3.5 m from the town hall to the river, so the foot of the tree is visible from Kaarsild
 - A "Go to" menu with the places in groups, opened with G
 - Entrances to the underground car parks of Kvartal and Kaubamaja: ramps with walls, a lit opening and a closed door
 - Real fronts and lit names of Kaubamaja, Kvartal, Tasku, Hotel Tartu, Hotel Dorpat, Plasku, Vanemuine and Püssirohukelder
@@ -18,8 +19,11 @@
 - People outside the centre: more near shops, bus stops and blocks of flats, few in quiet streets
 - Parked cars, in the centre too: along streets, in yards and in car parks, with snow on them
 - Landmarks outside the old town with their real look, and a shortcut to each one:
-  - Asked for: Peetri kirik (Narva mnt 104), Eesti Rahva Muuseum (Muuseumi tee 2), Vanemuise kontserdimaja (Vanemuise 6), railway station (Vaksali 6)
-  - Suggested first: Pauluse kirik (Riia 27), Maarja kirik (Pepleri 1), Raadi manor (Narva mnt 177), song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
+  - Asked for: Peetri kirik (Narva mnt 104), Eesti Rahva Muuseum (Muuseumi tee 2), Vanemuise kontserdimaja (Vanemuise 6), railway station (Vaksali 6), Raadi manor (Narva mnt 177)
+  - Eesti Rahva Muuseum, photo `erm-entrance-summer.png`: the thin roof that rises over a deep open entrance, glass walls with a printed pattern, the straight paved path with low bollard lamps
+  - Raadi manor gate on Narva mnt, photo `raadi-gate-narva-mnt.png`: the plaster arch with side doors, the yellow gatehouse with white columns, the wall with arched panels and a tiled top. That photo is from before the restoration. Colours from `raadi-gate-restored.png`: arch, wall and gatehouse in the same pale cream yellow, white columns and trim. It is only 250 px wide, look for a larger one
+  - Raadi manor park, photo `raadi-manor-aerial.png`: the long white wings with blue metal roofs around a lawn, the brick house, the roofless manor ruin, the brick tower with a blue roof, the large old trees
+  - Suggested first: Pauluse kirik (Riia 27), Maarja kirik (Pepleri 1), song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for Maarja kirik and the places under "later". They get one together with their model
 - City sounds, and a murmur of voices in crowded places, in Estonian if possible
@@ -28,6 +32,7 @@
   - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Lydia, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 
 ## Known defects
+- The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
 - The opening of the Kaubamaja car park and its signs are guesses. Photos show only the orange wall, an orange board and the inside
 - Passages through houses, which the map marks as tunnels, end at a closed wall. An example is the one at Raekoja plats
 - The backs of Kvartal, Hotel Tartu, Tasku and the concert hall side of Vanemuine are guesses, because no photo shows them

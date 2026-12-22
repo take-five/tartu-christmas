@@ -75,7 +75,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
 
   const { walk } = city.terrain
   const cast = new Cast(characters, rng(77))
-  const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground }, cast)
+  const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground, walk, ice: square.iceLevel }, cast)
   await nextFrame()
   const pool = new PathPool({ paths, walk, cast })
   await nextFrame()

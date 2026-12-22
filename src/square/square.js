@@ -4,9 +4,10 @@ import { addKissingStudents } from '../people/crowd.js'
 import { createContext } from '../tiles/buildTile.js'
 import { createSteam } from '../weather/snowfall.js'
 import { place } from './layout.js'
-import { addFountain, addLanterns, addLightStrings, addPavilions, addRink, addStalls } from './props.js'
+import { addFountain, addLanterns, addLightStrings, addPavilions, addStalls } from './props.js'
+import { addRink, rinkFloor, rinkLevel } from './rink.js'
 import { Sight } from './sight.js'
-import { createTree } from './tree.js'
+import { createTree, trimTree } from './tree.js'
 import * as THREE from 'three'
 
 /** Distance from the middle line to the facade on one side, or null in a street opening. */
@@ -18,13 +19,15 @@ function facadeAt(city, u, side) {
   return null
 }
 
-function lightStringAnchors(city) {
+/** The two ends of each string on the facades, at a height above the street there. */
+export function lightStringAnchors(city) {
+  const { ground } = city.terrain
   const anchors = []
   for (let u = -25; u < 104; u += 8.5) {
     const [n, s] = [facadeAt(city, u, -1), facadeAt(city, u, 1)]
     if (n === null || s === null) continue
     const [a, b] = [place(u, -n + 0.1), place(u, s - 0.1)]
-    anchors.push([[a[0], 11.2, a[1]], [b[0], 9.2, b[1]]])
+    anchors.push([[a[0], ground(...a) + 11.2, a[1]], [b[0], ground(...b) + 9.2, b[1]]])
   }
   return anchors
 }
@@ -32,17 +35,19 @@ function lightStringAnchors(city) {
 /** The market, the tree, the rink and their visitors. This part is always loaded. */
 export function createSquare(field, materials, city) {
   const market = new THREE.Group()
+  const { ground } = city.terrain
   const sight = new Sight(city.buildingLookup)
   const ctx = { ...createContext(), field }
   const ice = createIceMaterial(field, materials)
-  createTree(ctx, market)
-  addFountain(ctx)
-  addRink(ctx, market, ice)
-  addPavilions(ctx)
-  addStalls(ctx)
-  addLanterns(ctx)
+  createTree(ctx, market, ground)
+  trimTree(ctx, ground)
+  addFountain(ctx, ground)
+  addRink(ctx, market, ice, ground)
+  addPavilions(ctx, ground)
+  addStalls(ctx, ground)
+  addLanterns(ctx, ground)
   addLightStrings(ctx, market, lightStringAnchors(city))
-  addKissingStudents(ctx, market)
+  addKissingStudents(ctx, market, rinkFloor(ground))
   field.addLights('square', field.lights)
   for (const [name, builder] of Object.entries(ctx.builders)) {
     if (!builder.index.length) continue
@@ -60,5 +65,5 @@ export function createSquare(field, materials, city) {
     sight.update(eye)
     market.visible = sight.market
   }
-  return { ice, steam: steam.material, colliders: ctx.colliders, vendors: ctx.vendors, sight, objects: [market], follow }
+  return { ice, iceLevel: rinkLevel(ground), steam: steam.material, colliders: ctx.colliders, vendors: ctx.vendors, sight, objects: [market], follow }
 }

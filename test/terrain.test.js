@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
-import { FOUNTAIN, LANTERNS, PAVILIONS, RINK, STALLS, TREE, place } from '../src/square/layout.js'
+import { place } from '../src/square/layout.js'
 import { createTerrain } from '../src/geo/terrain.js'
 
 const url = (path) => new URL(`../${path}`, import.meta.url)
@@ -40,12 +40,7 @@ test('the file is small and every height is a sensible number', () => {
   }
 })
 
-test('the market area is flat at 0', () => {
-  for (let u = -38; u <= 108; u += 1) for (let v = -20; v <= 20; v += 1) assert.equal(Math.abs(ground(...place(u, v))), 0, `u=${u} v=${v}`)
-  for (const { u, v } of [FOUNTAIN, RINK, TREE, ...PAVILIONS, ...STALLS, ...LANTERNS]) assert.equal(Math.abs(ground(...place(u, v))), 0)
-})
-
-test('the ground leaves the market without a step', () => {
+test('streets join the square without a step', () => {
   for (let u = -110; u < 180; u += 2) {
     for (let v = -90; v < 90; v += 2) {
       const [x, z] = place(u, v)

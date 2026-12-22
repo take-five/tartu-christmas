@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
+import { lifted } from '../tiles/lifted.js'
 import { TREE, place } from './layout.js'
 
 /** A spruce bough seen from above: one stem, side twigs, many needles. */
@@ -86,15 +87,17 @@ function boughGeometry() {
 
 const radiusAt = (t) => TREE.radius * (1 - t) ** 0.86 * (0.94 + 0.06 * Math.sin(t * 40))
 
-export function createTree(ctx, scene) {
+/** The boughs of the tree. The rest comes from `trimTree`. */
+export function createTree(ctx, scene, ground) {
   const random = rng(11)
   const [x, z] = place(TREE.u, TREE.v)
   const { height } = TREE
+  const foot = ground(x, z)
   const boughs = []
   const dummy = new THREE.Object3D()
   dummy.rotation.order = 'YXZ'
   const add = (t, angle, length, lift, wide = 1) => {
-    dummy.position.set(x, t * (height - 1.2) + 0.9, z)
+    dummy.position.set(x, foot + t * (height - 1.2) + 0.9, z)
     dummy.rotation.set(-lift, angle, random.range(-0.3, 0.3))
     dummy.scale.set(length * wide, length, length)
     dummy.updateMatrix()
@@ -114,7 +117,7 @@ export function createTree(ctx, scene) {
   const material = lit(new THREE.MeshStandardMaterial({ map: boughTexture(), alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.6 }), ctx.field, {
     surface: /* glsl */ `
       vec3 upN = inverseTransformDirection( normal, viewMatrix );
-      float out01 = clamp( length( vWPos.xz - vec2( ${x.toFixed(2)}, ${z.toFixed(2)} ) ) / ( ${TREE.radius.toFixed(1)} * pow( clamp( 1.0 - vWPos.y / ${height.toFixed(1)}, 0.02, 1.0 ), 0.86 ) ), 0.0, 1.0 );
+      float out01 = clamp( length( vWPos.xz - vec2( ${x.toFixed(2)}, ${z.toFixed(2)} ) ) / ( ${TREE.radius.toFixed(1)} * pow( clamp( 1.0 - ( vWPos.y - ( ${foot.toFixed(2)} ) ) / ${height.toFixed(1)}, 0.02, 1.0 ), 0.86 ) ), 0.0, 1.0 );
       float flakes = smoothstep( 0.6, 0.8, fbm( vWPos.xz * 2.2 + vWPos.y ) + 0.22 * out01 );
       diffuseColor.rgb = mix( diffuseColor.rgb * vec3( 0.75, 0.95, 0.8 ), vec3( 0.42, 0.47, 0.54 ), flakes * 0.5 * smoothstep( 0.2, 0.8, upN.y ) );
       occlusion = mix( 0.06, 0.85, out01 * out01 * out01 );
@@ -125,14 +128,26 @@ export function createTree(ctx, scene) {
   mesh.castShadow = mesh.receiveShadow = true
   mesh.frustumCulled = false
   scene.add(mesh)
+}
 
+/** The trunk, the lights, the ornaments and the fence. It needs no DOM. */
+export function trimTree(ctx, ground) {
+  const [x, z] = place(TREE.u, TREE.v)
+  lifted(ctx, ground(x, z), () => trim(ctx, x, z))
+  // The fence follows the slope.
+  lifted(ctx, ground, () => fence(ctx, x, z))
+  ctx.colliders.push({ x, z, r: TREE.radius + 0.4 })
+}
+
+function trim(ctx, x, z) {
+  const random = rng(12)
+  const { height } = TREE
   const at = (y) => new THREE.Matrix4().makeTranslation(x, y, z)
-  ctx.wood.add(new THREE.CylinderGeometry(0.04, 0.26, height - 0.6, 10), at(height / 2 - 0.3), rgb('#4a3626'))
+  ctx.wood.add(new THREE.CylinderGeometry(0.04, 0.26, height - 0.4, 10), at(height / 2 - 0.4), rgb('#4a3626'))
   ctx.paint.add(new THREE.ConeGeometry(TREE.radius * 0.5, height * 0.86, 14), at(height * 0.47 + 0.9), rgb('#060d09'))
 
   decorate(ctx, x, z, random)
   star(ctx, x, height + 0.55, z)
-  fence(ctx, x, z)
   for (const t of [0.12, 0.38, 0.62]) {
     for (let k = 0; k < 6; k++) {
       const a = (k / 6) * Math.PI * 2 + t * 5
@@ -140,7 +155,6 @@ export function createTree(ctx, scene) {
       ctx.field.add(x + Math.sin(a) * r, t * height + 0.7, z + Math.cos(a) * r, '#ffd09a', 2.1, 13)
     }
   }
-  ctx.colliders.push({ x, z, r: TREE.radius + 0.4 })
 }
 
 function decorate(ctx, x, z, random) {
@@ -202,8 +216,8 @@ function fence(ctx, x, z) {
   const count = 88
   for (let k = 0; k < count; k++) {
     const a = (k / count) * Math.PI * 2
-    const m = new THREE.Matrix4().makeRotationY(a).setPosition(x + Math.sin(a) * r, 0.42, z + Math.cos(a) * r)
-    ctx.wood.add(new THREE.BoxGeometry(0.17, 0.84 + 0.05 * Math.sin(k * 7), 0.035), m, rgb('#8a6a48'))
+    const m = new THREE.Matrix4().makeRotationY(a).setPosition(x + Math.sin(a) * r, 0.4, z + Math.cos(a) * r)
+    ctx.wood.add(new THREE.BoxGeometry(0.17, 0.89 + 0.05 * Math.sin(k * 7), 0.035), m, rgb('#8a6a48'))
   }
   for (const y of [0.24, 0.66]) ctx.wood.add(new THREE.TorusGeometry(r - 0.05, 0.035, 5, 64).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, y, z), rgb('#6d5338'))
 }

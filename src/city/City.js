@@ -1,6 +1,7 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
 import { area } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
+import { rinkFloors } from '../square/rink.js'
 import { quayLamps, quayPieces } from '../river/pieces.js'
 import { withRiverEdge } from '../river/riverEdge.js'
 import { withCarParks } from '../parking/withCarParks.js'
@@ -31,9 +32,10 @@ export class City {
   constructor(source, heights, withEdge = withRiverEdge) {
     const data = withCarParks(source)
     // The decks of the landmarks start from the bare ground, and the terrain then needs those decks.
-    const map = withEdge(withLandmarks(data, createTerrain(heights, data).ground))
+    const { ground } = createTerrain(heights, data)
+    const map = withEdge(withLandmarks(data, ground))
     Object.assign(this, map)
-    this.terrain = createTerrain(heights, map)
+    this.terrain = createTerrain(heights, { ...map, floors: rinkFloors(ground) })
     this.buildings = map.buildings.map(withHeight)
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])

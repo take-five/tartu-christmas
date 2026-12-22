@@ -32,7 +32,7 @@ const STANDERS = [
     return { u: u + Math.cos(a) * 0.62, v: v + Math.sin(a) * 0.62, facing: [u, v], mood: [1, 2, 1][k] }
   })),
   // At the boards of the rink.
-  ...[[-1, -10.2], [0.6, -9], [-3, 10.8], [-24, 10.6]].map(([u, v]) => ({ u, v, facing: [RINK.u, RINK.v], mood: 0 })),
+  ...[[-22, -11], [-20.8, -11.6], [-17, 12.4], [-24, 10.6]].map(([u, v]) => ({ u, v, facing: [RINK.u, RINK.v], mood: 0 })),
 ]
 
 const LOOP_WIDTH = 3
@@ -41,11 +41,11 @@ const SKATERS = 13
 const SKATE_GAP = 2.2
 
 /** Closed lines through the points of the loops, as walkable paths between the obstacles of the square. */
-function loopPaths(colliders, ground) {
+function loopPaths(colliders, walk) {
   return LOOPS.flatMap((loop) => {
     const curve = new THREE.CatmullRomCurve3(loop.map(([u, v]) => new THREE.Vector3(...place(u, v))), true, 'centripetal')
     const line = curve.getSpacedPoints(Math.round(curve.getLength())).map((p) => [p.x, p.y])
-    return walkable({ kind: 'pedestrian', width: LOOP_WIDTH, line }, { free: clearOf(colliders), walk: ground })
+    return walkable({ kind: 'pedestrian', width: LOOP_WIDTH, line }, { free: clearOf(colliders), walk })
   })
 }
 
@@ -53,9 +53,10 @@ function loopPaths(colliders, ground) {
 export class Crowd {
   people = []
 
-  constructor({ vendors, colliders, ground = () => 0 }, cast) {
+  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. */
+  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07 }, cast) {
     const random = rng(2026)
-    this.ground = ground
+    Object.assign(this, { ground, ice })
     const spawn = (extra, who) => {
       const p = cast.choose(extra, who)
       const person = { ...p, seed: random(), motion: createMotion(p.acts.idle, random()), x: 0, y: 0, z: 0, heading: 0, ...extra }
@@ -74,7 +75,7 @@ export class Crowd {
       return spawn({ kind: 'skate', ring, a, x, z, pace: random.range(1.7, 3.6), speed: 0 }, { adult: true, carries: false })
     })
 
-    this.strollers = new Strollers({ paths: loopPaths(colliders, ground), walk: ground, random })
+    this.strollers = new Strollers({ paths: loopPaths(colliders, walk), walk, random })
     for (const edge of this.strollers.network.edges) {
       const count = Math.round(edge.length / 13)
       for (let k = 0; k < count; k++) {
@@ -108,7 +109,8 @@ export class Crowd {
     const along = heading(-Math.sin(p.a) * ru, Math.cos(p.a) * rv)
     p.speed += (Math.min(p.pace, this.#room(p, along)) - p.speed) * Math.min(1, dt * 4)
     p.a += (p.speed * dt) / Math.hypot(ru * Math.sin(p.a), rv * Math.cos(p.a))
-    this.put(p, ...place(FOUNTAIN.u + Math.cos(p.a) * ru, FOUNTAIN.v + Math.sin(p.a) * rv), 0.08)
+    const [x, z] = place(FOUNTAIN.u + Math.cos(p.a) * ru, FOUNTAIN.v + Math.sin(p.a) * rv)
+    Object.assign(p, { x, z, y: this.ice + 0.01 })
     p.heading = along + Math.sin(t * 1.9 + p.seed * 6) * 0.14
     play(p.motion, p.acts.skate)
     advance(p.motion, p.character.clips, dt, (p.speed * dt) / p.scale)
@@ -133,7 +135,7 @@ export class Crowd {
 }
 
 /** "Kissing Students", the bronze group in the fountain, under their umbrella. */
-export function addKissingStudents(ctx, scene) {
+export function addKissingStudents(ctx, scene, floor) {
   const random = rng(1998)
   const bronze = lit(new THREE.MeshStandardMaterial({ color: '#5c5a48', roughness: 0.42, metalness: 0.8 }), ctx.field, {
     surface: /* glsl */ `
@@ -149,7 +151,7 @@ export function addKissingStudents(ctx, scene) {
   for (const him of [true, false]) {
     const { mesh, bones } = createPerson(bodyGeometry({ ...look, cut: him ? 'parka' : 'long', longHair: !him, feminine: !him }), bronze, him ? 1.2 : 1.12)
     const side = him ? -1 : 1
-    mesh.position.set(x + Math.sin(facing) * 0.17 * side, 1.5, z + Math.cos(facing) * 0.17 * side)
+    mesh.position.set(x + Math.sin(facing) * 0.17 * side, floor + 1.5, z + Math.cos(facing) * 0.17 * side)
     mesh.rotation.y = facing + (him ? 0 : Math.PI)
     embrace(bones, him)
     mesh.castShadow = mesh.receiveShadow = true
@@ -166,8 +168,8 @@ export function addKissingStudents(ctx, scene) {
   canopy.computeVertexNormals()
   bronze.side = THREE.DoubleSide
   const umbrella = new THREE.Mesh(canopy.scale(1.2, 1.2, 1.2), bronze)
-  umbrella.position.set(x, 3.42, z)
+  umbrella.position.set(x, floor + 3.42, z)
   umbrella.castShadow = true
   scene.add(umbrella)
-  ctx.metal.add(new THREE.CylinderGeometry(0.022, 0.022, 1.5, 8), new THREE.Matrix4().makeTranslation(x, 3.5, z), rgb('#4a4636'))
+  ctx.metal.add(new THREE.CylinderGeometry(0.022, 0.022, 1.5, 8), new THREE.Matrix4().makeTranslation(x, floor + 3.5, z), rgb('#4a4636'))
 }

@@ -4,6 +4,7 @@ import { area, edge, offset } from '../geo/polygon.js'
 import { roofFaces } from '../geo/roof.js'
 import { WHITE } from '../light/Bulbs.js'
 import { rng } from '../random.js'
+import { lifted } from '../tiles/lifted.js'
 import { SNOW, faceNormal } from './building.js'
 import { panelDoor } from './facade/doors.js'
 import { gable, moulding, opening, wallOf, windowFrame, windowTrim } from './facade.js'
@@ -18,13 +19,22 @@ const COPPER = rgb('#4d6f63')
 
 export const ids = [30236407]
 
-export function build(ctx, { id, ring }) {
-  ctx.colliders.push({ ring })
-  const random = rng(id)
+/** The foot of the walls and steps goes this far below the main entrance, because the ground is not level. */
+const FOOT = -0.4
+
+/** Everything is built from the height of the square in front of the main entrance. */
+export function build(ctx, { id, ring, ground }) {
   if (area(ring) <= 0) throw new Error('town hall ring must have positive area')
   // The main facade is the long wall that looks east, down the square.
   const walls = ring.map((_, i) => wallOf(ring, i))
   const main = walls.reduce((best, w, i) => (w.length > 25 && w.n[0] > walls[best].n[0] ? i : best), 0)
+  const [x, , z] = walls[main].at(walls[main].length / 2, 0, 2.6)
+  lifted(ctx, ground(x, z), () => hall(ctx, { id, ring }, walls, main))
+}
+
+function hall(ctx, { id, ring }, walls, main) {
+  ctx.colliders.push({ ring })
+  const random = rng(id)
 
   walls.forEach((wall, i) => {
     const front = i === main
@@ -74,7 +84,7 @@ export function build(ctx, { id, ring }) {
     }
   })
 
-  moulding(ctx.plaster, ring, [[0.14, 0], [0.14, 0.8], [0, 0.9]], rgb('#6f6a66'))
+  moulding(ctx.plaster, ring, [[0.14, FOOT], [0.14, 0.8], [0, 0.9]], rgb('#6f6a66'))
   moulding(ctx.plaster, ring, [[0, GROUND - 0.2], [0.2, GROUND - 0.08], [0.2, GROUND + 0.14], [0, GROUND + 0.16]], TRIM)
   moulding(ctx.snow, ring, [[0.2, GROUND + 0.14], [0, GROUND + 0.22]], SNOW)
   moulding(ctx.plaster, ring, [[0, EAVE - 0.4], [0.18, EAVE - 0.3], [0.2, EAVE - 0.05], [0.5, EAVE + 0.1], [0.72, EAVE + 0.2], [0.72, EAVE + 0.42]], TRIM)
@@ -118,7 +128,7 @@ function coatOfArms(ctx, wall, s, y) {
 function steps(ctx, wall, s) {
   for (let k = 0; k < 4; k++) {
     const reach = 2.6 - k * 0.4
-    ctx.plaster.box(wall, s - 2.6 + k * 0.25, s + 2.6 - k * 0.25, k * 0.13, (k + 1) * 0.13, 0, reach, rgb('#8d8983'), { topColour: rgb('#b9bfc9') })
+    ctx.plaster.box(wall, s - 2.6 + k * 0.25, s + 2.6 - k * 0.25, k ? k * 0.13 : FOOT, (k + 1) * 0.13, 0, reach, rgb('#8d8983'), { topColour: rgb('#b9bfc9') })
   }
   for (const side of [-1.7, 1.7]) {
     const [x, y, z] = wall.at(s + side, 3.1, 0.45)

@@ -29,15 +29,29 @@ const COURT = 0.22
 const PLINTH = 0.09
 const SQUARE = { shops: true, light: 7.5 }
 
-/** The market area is flat at this height. */
-export const SQUARE_BASE = 0
-
 /** True for a wall that looks onto the square. */
 export function facesSquare(ring, i) {
   const e = edge(ring, i)
   const [u, v] = locate((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2)
   const [u2, v2] = locate((e.a[0] + e.b[0]) / 2 + e.normal[0], (e.a[1] + e.b[1]) / 2 + e.normal[1])
   return u > -52 && u < 145 && Math.abs(v) < 28 && Math.abs(v2) - Math.abs(v) < -0.75 && Math.abs(u2 - u) < 0.6
+}
+
+/**
+ * The mean height of the street along the walls that look onto the square, or null for another house.
+ * The square slopes along the houses, and their doors open onto it.
+ */
+export function frontBase(ring, ground) {
+  const fronts = ring.map((_, i) => i).filter((i) => facesSquare(ring, i)).map((i) => wallOf(ring, i))
+  if (!fronts.length) return null
+  const [sum, length] = fronts.reduce(([sum, length], wall) => {
+    const heights = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+      const [x, , z] = wall.at(wall.length * t, 0, 0.4)
+      return ground(x, z)
+    })
+    return [sum + (heights.reduce((a, b) => a + b) / heights.length) * wall.length, length + wall.length]
+  }, [0, 0])
+  return sum / length
 }
 
 /** Heights of the storeys of one wall. A lower part of a building has fewer storeys. */

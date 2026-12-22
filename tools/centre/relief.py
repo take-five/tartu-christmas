@@ -12,11 +12,15 @@ from area import NX, NZ, RECT, STEP, X0, Z0, to_lest
 ZERO = 39.1
 RIVER = 31.4 - ZERO
 
-# The market in the frame of src/square/layout.js stays flat. The ground returns to
-# its real height over FADE metres. Keep in step with ORIGIN and ANGLE there.
+# The square in the frame of src/square/layout.js. Keep in step with ORIGIN and ANGLE there.
 ORIGIN, ANGLE = (0, -3), -0.3363
-# The flat part is one grid cell wider than the market on every side.
-FLAT_U, FLAT_V, FADE = (-41, 111), 23, 49
+# The lidar model has terraces and noise of some centimetres on the square. A wider mean there
+# keeps the slope and removes the bumps. The normal mean returns over FADE metres.
+SQUARE_U, SQUARE_V, FADE = (-33, 124), 16, 8
+WIDE = 4
+# The lidar model also has the steps of the town hall, the fountain and the cellar stairs of Raekoja plats 1.
+# They are not ground, so their places are filled in from around them: (u, v, half length, half width).
+BUILT = [(-37, 0, 7, 7), (-15, 0, 7, 7), (-34, 28, 4, 5)]
 
 XS, ZS = np.meshgrid(X0 + STEP * np.arange(NX), Z0 + STEP * np.arange(NZ))
 NODES = shapely.points(XS, ZS)
@@ -44,21 +48,29 @@ def square_frame(x, z):
     return dx * c + dz * s, -dx * s + dz * c
 
 
-def real_share(x, z):
-    """0 on the market, 1 where the ground has its real height. Linear with rounded ends."""
-    u, v = square_frame(x, z)
-    du = np.maximum(np.maximum(FLAT_U[0] - u, u - FLAT_U[1]), 0)
-    t = np.clip(np.hypot(du, np.maximum(np.abs(v) - FLAT_V, 0)) / FADE, 0, 1)
-    e = 0.2
-    rise = np.where(t < e, t * t / (2 * e), np.where(t > 1 - e, 1 - e - (1 - t) ** 2 / (2 * e), t - e / 2))
-    return rise / (1 - e)
+def smoothed(raster):
+    """The mean around each node: close to it in the streets, and wide on the square."""
+    def mean(points):
+        return np.mean([raster.at(XS + a, ZS + b) for a, b in points], axis=0)
+    height = mean([(0, 0), (0.7, 0.7), (0.7, -0.7), (-0.7, 0.7), (-0.7, -0.7)])
+    u, v = square_frame(XS, ZS)
+    filled = height.copy()
+    for cu, cv, half_u, half_v in BUILT:
+        inner = (np.abs(u - cu) < half_u) & (np.abs(v - cv) < half_v)
+        for _ in range(400):
+            filled[inner] = ((np.roll(filled, 1, 0) + np.roll(filled, -1, 0) + np.roll(filled, 1, 1) + np.roll(filled, -1, 1)) / 4)[inner]
+    n = WIDE // STEP
+    shifts = [(i, k) for i in range(-n, n + 1) for k in range(-n, n + 1) if math.hypot(i, k) <= n]
+    wide = np.mean([np.roll(filled, s, (0, 1)) for s in shifts], axis=0)
+    away = np.hypot(np.maximum(np.maximum(SQUARE_U[0] - u, u - SQUARE_U[1]), 0), np.maximum(np.abs(v) - SQUARE_V, 0))
+    share = np.clip(away / FADE, 0, 1)
+    return wide * (1 - share) + filled * share
 
 
 class Ground:
     def __init__(self, raster, river, ponds):
         self.real = raster
-        around = [raster.at(XS + a, ZS + b) for a, b in ((0, 0), (0.7, 0.7), (0.7, -0.7), (-0.7, 0.7), (-0.7, -0.7))]
-        height = np.mean(around, axis=0) * real_share(XS, ZS)
+        height = smoothed(raster)
 
         # The surface model is unreliable at the shore and under bridges, so the map
         # decides where the water is. The bed crosses the water level exactly on the shoreline.

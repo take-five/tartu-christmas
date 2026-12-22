@@ -5,8 +5,8 @@ import { locate, place } from './layout.js'
 const [U0, U1, V] = [-45, 124, 26]
 /** Fog leaves 6% of the market at the first distance, and people are 7 pixels high at the second. */
 const [MARKET, PEOPLE] = [320, 160]
-/** Above this height a viewer can look over the houses. */
-const ROOFS = 12
+/** Above this height a viewer can look over the houses. The lowest of them stand 3 m below height 0. */
+const ROOFS = 9
 const STEP = 3
 const PER_FRAME = 4
 

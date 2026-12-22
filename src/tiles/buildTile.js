@@ -1,5 +1,5 @@
 import { addBarrier } from '../city/barriers.js'
-import { addBuilding, SQUARE_BASE, facesSquare } from '../city/building.js'
+import { addBuilding, frontBase } from '../city/building.js'
 import { addDeck, addStairs } from '../city/crossings.js'
 import { addBench, addCourt, addStatue } from '../city/furniture.js'
 import { groundMesh } from '../city/groundMesh.js'
@@ -15,6 +15,7 @@ import { addCarPark } from '../parking/addCarPark.js'
 import { addQuay } from '../river/quayWall.js'
 import { addTown } from '../town/addTown.js'
 import { TILE } from './grid.js'
+import { lifted } from './lifted.js'
 
 export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick']
 // A distant tile has fewer draw calls when small parts share the snow material, which is plain apart from a
@@ -30,23 +31,10 @@ export function createContext({ merged = false } = {}) {
   return { ...builders, ...stand, builders, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [] }
 }
 
-/** Runs a builder that works from height 0, and lifts everything it made. */
-function lifted(ctx, y, build) {
-  const lists = [...Object.values(ctx.builders).map((b) => b.position), ctx.bulbs.position]
-  const from = lists.map((l) => l.length)
-  const lights = ctx.field.lights.length
-  build()
-  lists.forEach((list, i) => {
-    for (let k = from[i] + 1; k < list.length; k += 3) list[k] += y
-  })
-  for (const light of ctx.field.lights.slice(lights)) light.y += y
-}
-
-/** Height of the lowest floor. Measured roofs have their own base. The market stays at 0. */
+/** Height of the lowest floor. Measured roofs have their own base. */
 export function baseOf(building, ground) {
   if (building.roof) return building.base
-  if (building.ring.some((_, i) => facesSquare(building.ring, i))) return SQUARE_BASE
-  return Math.max(...building.ring.map(([x, z]) => ground(x, z)))
+  return frontBase(building.ring, ground) ?? Math.max(...building.ring.map(([x, z]) => ground(x, z)))
 }
 
 function placeBuilding(ctx, building, city, near) {

@@ -41,8 +41,11 @@ async function load(page, url, consoleErrors) {
 }
 
 async function measureRoute(page) {
-  const [from, to] = ROUTE.map(({ x, z }) => [x, 1.68, z])
-  await page.evaluate((view) => window.tartu.walker.show(view), { from, to })
+  await page.evaluate((places) => {
+    const { walker, city } = window.tartu
+    const [from, to] = places.map(({ x, z }) => [x, city.terrain.ground(x, z) + 1.68, z])
+    walker.show({ from, to })
+  }, ROUTE.slice(0, 2))
   await page.waitForTimeout(SETTLE_MS)
   return page.evaluate(recordFrames, { route: ROUTE })
 }
