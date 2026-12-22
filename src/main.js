@@ -49,8 +49,8 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(62, 1, 0.12, 1000)
 
   await step('Loading the map')
-  const [map, fronts, heights, town, markings] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./fronts.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json'), fetchFile('./town/markings.json', 'text')])
-  const city = joinTown(new City({ ...JSON.parse(map), fronts: JSON.parse(fronts) }, heights), town)
+  const [map, fronts, streets, heights, town, markings] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./fronts.json', 'text'), fetchFile('./streets.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json'), fetchFile('./town/markings.json', 'text')])
+  const city = joinTown(new City({ ...JSON.parse(map), fronts: JSON.parse(fronts), streets: JSON.parse(streets) }, heights), town)
   const field = new LightField(renderer, city.terrain)
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy, city.labels)
@@ -68,7 +68,7 @@ async function start() {
   })
   let vehicles = null
   const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground) })
-  tiles.open(map, fronts, heights, town, markings)
+  tiles.open(map, fronts, streets, heights, town, markings)
 
   // The worker builds the tiles while the page builds the square.
   const [first] = VIEWS

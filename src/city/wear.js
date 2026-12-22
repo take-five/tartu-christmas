@@ -4,6 +4,7 @@ import { FOUNTAIN, PAVILIONS, STALLS, TREE, place } from '../square/layout.js'
 import { tileBox } from './City.js'
 import { inOldTown } from './oldTown.js'
 import { hasVehicles, isMain, roadWidth } from './roads.js'
+import { sweptOf } from './streets/paving.js'
 import { ASPHALT, KERB, SLAB, surfaceLayers, surfaceOf } from './surfaces.js'
 
 /** The map covers a little more than its tile, because the filter reads beyond the border. */
@@ -131,6 +132,9 @@ function drawUse(c, px, city, tx, tz, near) {
     const line = points.map(([u, v]) => place(u, v))
     if (seen(line)) group([line], width, level, 1.1)
   }
+
+  // The described streets are swept each day.
+  for (const { a, b, w0, bare } of sweptOf(city.streets ?? [])) if (seen([a, b])) group([[a, b]], w0 * 2, Math.round(bare * 170), 0.35)
 
   const shade = (list, level, blur) => areas(list.filter((a) => seen(a.ring)), `rgb(0,${level},0)`, blur)
   const disc = (u, v, r) => ({ ring: Array.from({ length: 24 }, (_, i) => place(u + Math.cos((i / 12) * Math.PI) * r, v + Math.sin((i / 12) * Math.PI) * r)) })

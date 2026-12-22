@@ -1,6 +1,7 @@
 // node tools/fronts/compare.mjs <output folder> <id>=<camera.json>[,<camera.json>...] ...
 // Writes one picture per house: for each camera the photo, the house in grey daylight without snow and the house in the
 // page, and below them the page at eye height from the street. A camera file names its photo in `picture`.
+// With `street=` in place of an id, the picture has each whole photo beside the page, for data/streets.
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
@@ -93,6 +94,23 @@ async function photo(sheet, { picture }, crop, width, height) {
   return png(sheet)
 }
 
+/** Whole photos beside the page through the same cameras. */
+async function streetRows(page, sheet, paths) {
+  const rows = []
+  for (const path of paths) {
+    const camera = await readCamera(path)
+    const [x, , z] = camera.position
+    const crop = { x: 0, y: 0, w: camera.width, h: camera.height }
+    const [width, height] = [PANEL, Math.round((PANEL * crop.h) / crop.w)]
+    const view = { from: [x, city.terrain.ground(x, z) + EYE, z], to: camera.target }
+    rows.push([
+      { label: `photo ${camera.id}, ${camera.date}`, src: await photo(sheet, camera, crop, width, height), width },
+      { label: 'the page', src: await dusk(page, { view, camera, crop, near: 0.3, width, height }), width },
+    ])
+  }
+  return rows
+}
+
 async function writeSheet(sheet, path, title, rows) {
   const figure = ({ label, src, width }) => `<figure style="width:${width}px"><img src="${src}" style="width:100%"><figcaption>${label}</figcaption></figure>`
   await sheet.setContent(`<style>body{margin:0;padding:8px;background:#fff;font:16px sans-serif;width:max-content}div{display:flex;gap:8px;margin-bottom:8px}figure{margin:0}h1{font-size:20px;margin:0 0 8px}</style><h1>${title}</h1>${rows.map((row) => `<div>${row.map(figure).join('')}</div>`).join('')}`)
@@ -115,6 +133,10 @@ try {
   const [day, page, sheet] = await Promise.all([openPage(browser, `${url}tools/fronts/daylight.html`), openPage(browser, url), browser.newPage()])
   for (const job of jobs) {
     const [id, cameras = ''] = job.split('=')
+    if (id === 'street') {
+      await writeSheet(sheet, join(output, 'street.jpg'), 'Photo and page', await streetRows(page, sheet, cameras.split(',')))
+      continue
+    }
     const house = measureHouse(city, Number(id), fronts[id])
     if (!house) throw new Error(`The map has no ordinary house with the id ${id}`)
     const corners = cornersOf(house)

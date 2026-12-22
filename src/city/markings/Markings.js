@@ -89,10 +89,11 @@ const isNear = ({ a, b, w0, w1 }, x, z, half) => {
   return Math.abs(cx) < ex + half && Math.abs(cz) < ez + half && Math.abs(cx * dx + cz * dz) < length / 2 + own && Math.abs(cz * dx - cx * dz) < w + own
 }
 
-/** The markings of the city by tile. */
+/** The markings of the city by tile, and the paving that data/streets describes. Both are pieces of the same form. */
 export class Markings {
-  constructor(data) {
+  constructor(data, paving = []) {
     const { ground, decks } = unpackMarkings(data)
+    this.paving = this.split(paving, REACH)
     this.ground = this.split(ground, REACH)
     this.decks = this.split(decks, 0)
   }
@@ -119,22 +120,25 @@ export class Markings {
 
   /**
    * The strokes of one tile for the ground shader, as rows of ACROSS texels with four numbers, or null. A texel for each
-   * cell has the place and the number of its strokes. Each stroke has two texels: its ends, and its widths and bars.
+   * cell has the place and the number of its strokes, and then of its paving. Each stroke has two texels: its ends, and its widths and bars.
+   * A piece of paving has its ends, and its widths and its kind.
    */
   map(tx, tz) {
-    const strokes = this.ground.get(keyOf(tx, tz))
-    if (!strokes) return null
+    const [strokes, paving] = [this.ground, this.paving].map((tiles) => tiles.get(keyOf(tx, tz)) ?? [])
+    if (!strokes.length && !paving.length) return null
     const head = new Float32Array(CELLS * CELLS * 4)
     const body = []
     const [ox, oz] = [tx * TILE, tz * TILE]
     for (let k = 0; k < CELLS; k++) for (let i = 0; i < CELLS; i++) {
       const [x, z] = [ox + (i + 0.5) * CELL, oz + (k + 0.5) * CELL]
-      const here = strokes.filter((s) => isNear(s, x, z, CELL / 2 + REACH))
-      head.set([CELLS * CELLS + body.length / 4, here.length], (k * CELLS + i) * 4)
+      const [here, laid] = [strokes, paving].map((list) => list.filter((s) => isNear(s, x, z, CELL / 2 + REACH)))
+      const first = CELLS * CELLS + body.length / 4
+      head.set([first, here.length, first + here.length * 2, laid.length], (k * CELLS + i) * 4)
       for (const { a, b, w0, w1, on, period, phase } of here) {
         // Only a stroke without bars can change its width, so the last three numbers have two meanings.
         body.push(a[0] - ox, a[1] - oz, b[0] - ox, b[1] - oz, w0, period, period ? on : w1, phase)
       }
+      for (const { a, b, w0, w1, kind } of laid) body.push(a[0] - ox, a[1] - oz, b[0] - ox, b[1] - oz, w0, w1, kind, 0)
     }
     const rows = CELLS + Math.ceil(body.length / 4 / ACROSS)
     const out = new Float32Array(rows * ACROSS * 4)

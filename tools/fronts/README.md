@@ -1,5 +1,7 @@
 # Describe a house
 
+The space between the houses has its own guide in `tools/streets/README.md`.
+
 One file `data/fronts/<id>.json` describes the real look of one ordinary house. `src/city/fronts/` draws it.
 A house without a file gets random windows and colours. A well-known building with its own module in `src/landmarks` cannot have a file.
 

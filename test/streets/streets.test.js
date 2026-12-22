@@ -1,0 +1,90 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { inside } from '../../src/geo/polygon.js'
+import { ACROSS, CELLS, Markings } from '../../src/city/markings/Markings.js'
+import { PAVING_NAMES } from '../../src/city/streets/kinds.js'
+import { cornerPiece, pavingOf, stripPieces } from '../../src/city/streets/paving.js'
+import { buildTile } from '../../src/tiles/buildTile.js'
+import { loadCity } from '../centre.js'
+import { go, walkerIn } from '../support/walk.js'
+
+const city = loadCity()
+const plain = loadCity({ streets: [] })
+const NONE = { lines: [], stops: [], crossings: [], arrows: [] }
+
+/** The kind of the described paving at a place, read from the map as the shader does it. */
+function kindAt(x, z) {
+  const [tx, tz] = [x, z].map((v) => Math.floor(v / 128))
+  const map = new Markings(NONE, pavingOf(city.streets)).map(tx, tz)
+  if (!map) return undefined
+  const texel = (i) => map.subarray(i * 4, i * 4 + 4)
+  const [px, pz] = [x - tx * 128, z - tz * 128]
+  const [, , first, count] = texel(Math.floor(pz / 4) * CELLS + Math.floor(px / 4))
+  let kind
+  for (let i = 0; i < count; i++) {
+    const [[ax, az, bx, bz], [w0, w1, k]] = [texel(first + i * 2), texel(first + i * 2 + 1)]
+    const length = Math.hypot(bx - ax, bz - az)
+    const [dx, dz] = [(bx - ax) / length, (bz - az) / length]
+    const [s, d] = [(px - ax) * dx + (pz - az) * dz, (pz - az) * dx - (px - ax) * dz]
+    if (s >= 0 && s <= length && Math.abs(d) <= w0 + ((w1 - w0) * s) / length) kind = PAVING_NAMES[k]
+  }
+  return kind
+}
+
+test('a strip lies to the right of its line, and has no gap in a bend', () => {
+  // The way goes north, and the right side is east.
+  assert.deepEqual(stripPieces([[0, 0], [0, -10]], 1, 3), [{ a: [2, 0], b: [2, -10], w0: 1, w1: 1 }])
+  const [first, second] = stripPieces([[0, 0], [0, -10], [10, -20]], -3, -1)
+  assert.ok(first.b[1] < -10 && Math.hypot(second.a[0] - 0, second.a[1] + 10) > 2)
+})
+
+test('four corners give a piece with a width at each end', () => {
+  assert.deepEqual(cornerPiece([[0, 0], [10, 1], [10, 3], [0, 4]]), { a: [0, 2], b: [10, 2], w0: 2, w1: 1 })
+})
+
+test('each street has the paving that photos show', () => {
+  const found = [[-29, -95], [-33.3, -95], [-24.9, -97], [60, -19], [60, -24.8], [64, -13.3], [166, 205], [160, 208], [76, 103.3], [38, 60]].map(([x, z]) => kindAt(x, z))
+  assert.deepEqual(found, ['brown', 'grey', 'red', 'setts', undefined, 'flags', 'rose', 'herringbone', 'rose', 'grey'])
+  // Gildi street and the park have no description.
+  assert.deepEqual([kindAt(-20, -182.6), kindAt(150, 100)], [undefined, undefined])
+})
+
+test('a tile without paving has no more data than before', () => {
+  assert.equal(new Markings(NONE, pavingOf(city.streets)).map(9, 9), null)
+  assert.equal(new Markings(NONE, pavingOf(city.streets)).map(0, 0).length % (ACROSS * 4), 0)
+})
+
+test('Rüütli has no lamp posts, because its lamps hang on walls and cables', () => {
+  const rings = city.streets.flatMap((s) => s.lampsKnown ?? []).map(({ ring }) => ring)
+  const posts = (c) => c.lamps.filter(({ x, z }) => rings.some((ring) => inside(ring, x, z)))
+  assert.ok(posts(plain).length > 10)
+  assert.equal(posts(city).length, 0)
+  // Lamps elsewhere stay where they were.
+  const away = (c) => c.lamps.filter(({ x, z }) => Math.hypot(x, z) > 700).length
+  assert.equal(away(city), away(plain))
+  const lights = buildTile(-1, -1, true, city).lights
+  assert.ok(city.things.filter((t) => t.kind === 'cableLamp').length > 8 && lights.length)
+})
+
+test('the things add no draw call, and little to draw', () => {
+  for (const [tx, tz] of [[-1, -1], [0, 0], [1, 1], [0, -1]]) {
+    const [now, before] = [city, plain].map((c) => buildTile(tx, tz, true, c).parts)
+    assert.deepEqual(Object.keys(now).sort(), Object.keys(before).sort())
+    const size = (parts) => Object.values(parts).reduce((sum, { arrays }) => sum + arrays.index.length / 3, 0)
+    assert.ok(size(now) < size(before) * 1.05, `${tx}, ${tz}: ${size(before)} to ${size(now)}`)
+  }
+})
+
+test('the museum women stand there once', () => {
+  assert.ok(plain.statues.some(({ x, z }) => Math.hypot(x - 112.7, z + 57.7) < 4))
+  assert.ok(!city.statues.some(({ x, z }) => Math.hypot(x - 112.7, z + 57.7) < 4))
+})
+
+test('the player can walk along each street', () => {
+  for (const line of [[[-6, -26], [-32, -105], [-53.4, -177], [-69, -227], [-87, -281]], [[20, 16], [57, 83], [100, 130], [108, 138], [158, 197.5], [189, 234.5]], [[-26, -20.5], [0, -25]], [[-15, 23], [2, 18.5]],
+    // Between the town hall and the hill.
+    [[-70.5, 12], [-57, -4.5], [-31, -19], [-6, -22]]]) {
+    const w = walkerIn(city)(...line[0])
+    for (const p of line.slice(1)) assert.equal(go(w, ...p, 60), true, `to ${p}, stopped at ${w.x}, ${w.z}`)
+  }
+})

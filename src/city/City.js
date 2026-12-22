@@ -39,6 +39,13 @@ export class City {
     this.terrain = createTerrain(heights, { ...map, floors: rinkFloors(bare.ground) })
     // `fronts` has the described houses from public/fronts.json by their id.
     const fronts = source.fronts ?? {}
+    /** The space between the houses, from public/streets.json. */
+    this.streets = source.streets ?? []
+    this.things = this.streets.flatMap((s) => s.things ?? [])
+    this.barriers = [...map.barriers, ...this.streets.flatMap((s) => (s.hedges ?? []).map((h) => ({ kind: 'hedge', ...h })))]
+    // The museum women have their own model, so the plain stand-in there goes away.
+    const women = this.things.filter((t) => t.kind === 'museumWomen')
+    this.statues = map.statues.filter(({ x, z }) => !women.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 4))
     this.buildings = map.buildings.map((b) => ({ ...withHeight(b), ...(fronts[b.id] && { front: fronts[b.id] }) }))
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])
@@ -47,7 +54,11 @@ export class City {
     this.labels = packNames(signTexts(this.roads), textsOf(Object.values(fronts)))
     this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps] })
     this.benches = aimBenches(map.benches, this.roads)
-    this.trees = placeTrunks(this)
+    const spruces = map.trees.filter((t) => t[4])
+    /** The spruce of the map within 1.5 m of a place. */
+    this.spruceAt = ([x, z]) => spruces.find((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
+    const leafy = new Set(this.streets.flatMap((s) => (s.leafy ?? []).map(({ at }) => this.spruceAt(at))))
+    this.trees = placeTrunks({ ...this, trees: map.trees.map((t) => (leafy.has(t) ? [...t.slice(0, 4), 0] : t)) })
     this.quayPieces = quayPieces(this.terrain.banks)
     let signs
     /**
@@ -65,6 +76,7 @@ export class City {
       trees: this.split(this.trees, (t) => t),
       lamps: this.split(this.lamps, at),
       benches: this.split(this.benches, at),
+      things: this.split(this.things, (t) => t.at),
       statues: this.split(this.statues, at),
       decks: this.split(this.decks, (d) => middle(d.ring)),
       stairs: this.split(this.stairs, (s) => middle(s.ring)),

@@ -1,7 +1,8 @@
 // node tools/fronts/pack.mjs
 // Checks every description in data/fronts and joins them to public/fronts.json, which the page loads.
 import { writeFileSync } from 'node:fs'
-import { packed, problemsOf } from '../../src/city/fronts/format.js'
+import { packed } from '../../src/city/facts.js'
+import { problemsOf } from '../../src/city/fronts/format.js'
 import { loadCity, measureHouse, readFronts } from './houses.mjs'
 
 const city = loadCity()

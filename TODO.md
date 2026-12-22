@@ -30,6 +30,7 @@
 - Evidence sheets for a house (`tools/evidence/evidence.py`): straightened aerial photos of each outer wall with a grid of 1 m, a view from above, street photos and known facts
 - The house at Raatuse 47 with its round corner, terrace, car port and sign. A lamp and two containers stand beside it as in photos
 - Less heat: glow and tone mapping in one pass, a smaller picture format, fewer pixels, 30 pictures per second without input and 10 without focus. P or the button switches on a battery saver. `npm run heat` measures GPU power and CPU time and fails over the limits in `src/budget.js`
+- The space between the houses of Raekoja plats, Rüütli and Küüni: patterns of the paving with borders and a drain, swept ground, a hedge, lamps on cables and tall lamps in place of invented posts, bicycle stands, bins, planters, a signpost, a post box and the museum women. Each street has a file in `data/streets`, and `tools/streets/README.md` tells how to describe the next one
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -114,6 +115,16 @@
 - Visitors on a public link don't get the ground heights, the people and their paths, because of their file types
 - Some houses still have holes smaller than 1.2 m²
 - Kerbs are a soft line on the ground
+- The paving of data/streets has colours by eye. Most photos of Rüütli and Küüni are from 2018 and 2019, so later repairs can be missing
+- The widths of the strips in Rüütli are right within about 0.5 m. North of Munga street they are guesses
+- The lamps on cables in Rüütli and northern Küüni hang at guessed places. The photos show the kind of lamp, and only some of the places
+- The big iron lamps with several arms in front of the town hall are plain lanterns, and the flagpoles there are missing
+- The signpost at the river end of Raekoja plats has no names, and its place is right within about 3 m
+- The letters in the granite line of Küüni, the steel poster walls at its south end and the traffic signs of the three streets are missing
+- The benches of Küüni come from photos of 2018. More benches can stand there today
+- A hedge is a plain box with snow on it
+- The spruce in northern Küüni at (40, 40) is from the laser scan, and no photo was found that shows it
+- Yards and passages of the three streets have no description yet, because no street photo shows them
 - Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods
 - The warm lamps make the green, pink and white houses of the square look brown in the evening
 - Snow beside the bridge walls has sharp edges

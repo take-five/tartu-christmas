@@ -1,0 +1,82 @@
+import { listOf, number, oneOf, place, shape, sources, text } from '../facts.js'
+import { closestOnSegment, distanceToSegment, inside } from '../../geo/polygon.js'
+import { PAVING_NAMES } from './kinds.js'
+import { THINGS, reachOf } from './things.js'
+
+// The format of data/streets/<name>.json. tools/streets/README.md explains it for a person who describes a street.
+// Places are [x, z] on the map in metres, and `from` and `to` are metres to the right of a line. A field with `!` is required.
+const SIDE = number(-40, 40)
+const STREET = {
+  name: text, 'name!': true,
+  sources: { any: text },
+  lines: { any: listOf(place) },
+  // A strip beside a line, or four corners.
+  paving: listOf({ kind: oneOf(PAVING_NAMES), 'kind!': true, line: text, from: SIDE, to: SIDE, corners: listOf(place) }),
+  // `bare` is the share of the ground without snow.
+  swept: listOf({ line: text, 'line!': true, from: SIDE, 'from!': true, to: SIDE, 'to!': true, bare: number(0, 1), 'bare!': true }),
+  // Inside these outlines the page adds no lamp of its own.
+  lampsKnown: listOf({ ring: listOf(place), 'ring!': true }),
+  hedges: listOf({ line: listOf(place), 'line!': true, height: number(0.3, 3), 'height!': true }),
+  // Trees that the map has as spruces, and that have leaves on photos.
+  leafy: listOf({ at: place, 'at!': true }),
+  // `facing` is a compass direction in degrees, with 90 for east. A lamp on a cable hangs between `at` and `to`.
+  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12) }),
+}
+
+const nearWall = (city, [x, z]) => city.buildingLookup.at(x, z, 1.5).some(({ ring }) => ring.some((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length]) < 1.5))
+
+/** The angle from 0 to 90 degrees between the direction a stand faces and the nearest wall within 2.5 m, or null without a wall. */
+function turnFromWall(city, { at: [x, z], facing = 0 }) {
+  let near = { d: 2.5 }
+  for (const { ring } of city.buildingLookup.at(x, z, 2.5)) ring.forEach((p, i) => {
+    const [cx, cz] = closestOnSegment(x, z, p, ring[(i + 1) % ring.length])
+    const d = Math.hypot(x - cx, z - cz)
+    if (d < near.d) near = { d, away: (Math.atan2(x - cx, cz - z) * 180) / Math.PI }
+  })
+  if (near.away === undefined) return null
+  const turn = (((facing - near.away) % 180) + 180) % 180
+  return Math.min(turn, 180 - turn)
+}
+
+/** Lists what is wrong with the description of a street in the city. */
+export function problemsOf(street, city) {
+  const problems = []
+  shape(street, STREET, '', problems)
+  if (problems.length) return problems
+  sources(street, new Set(Object.keys(street.sources ?? {})), 'the street', problems)
+  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], leafy = [], things = [] } = street
+  const long = (line, path, least = 2) => line.length < least && problems.push(`${path} needs at least ${least} places`)
+  for (const [name, line] of Object.entries(lines)) long(line, `lines.${name}`)
+  lampsKnown.forEach(({ ring }, i) => long(ring, `lampsKnown[${i}].ring`, 3))
+  hedges.forEach(({ line }, i) => long(line, `hedges[${i}].line`))
+  const strip = ({ line, from, to }, path) => {
+    if (!lines[line]) problems.push(`${path} is beside the line "${line}", which is not in lines`)
+    if (!(from < to)) problems.push(`${path} goes from ${from} to ${to} m, and the first number must be the smaller one`)
+  }
+  paving.forEach((p, i) => {
+    const path = `paving[${i}]`
+    if (!p.corners) return strip(p, path)
+    if (p.corners.length !== 4) problems.push(`${path}.corners has ${p.corners.length} places, and it must have 4`)
+    if (p.line !== undefined) problems.push(`${path} has corners and a line, and it can have only one of them`)
+  })
+  swept.forEach((s, i) => strip(s, `swept[${i}]`))
+  const inHouse = ([x, z]) => city.buildingLookup.at(x, z).some((b) => inside(b.ring, x, z))
+  hedges.forEach(({ line }, i) => line.forEach((p) => inHouse(p) && problems.push(`hedges[${i}] has the place ${p}, which is inside a house`)))
+  leafy.forEach(({ at }, i) => city.spruceAt(at) || problems.push(`leafy[${i}] at ${at} is more than 1.5 m from every spruce of the map`))
+  things.forEach((thing, i) => {
+    const path = `things[${i}] (${thing.kind})`
+    if (thing.kind === 'cableLamp') {
+      if (!thing.to) problems.push(`${path} needs the place of its other end in "to"`)
+      else for (const end of [thing.at, thing.to]) if (!nearWall(city, end)) problems.push(`${path} ends at ${end}, away from every wall`)
+      return
+    }
+    if (inHouse(thing.at)) problems.push(`${path} at ${thing.at} is inside a house`)
+    const turn = thing.kind === 'bicycleStand' ? turnFromWall(city, thing) : null
+    if (turn > 25) problems.push(`${path} at ${thing.at} faces ${Math.round(turn)} degrees away from the wall beside it, and its row would stand across the way`)
+    things.slice(0, i).forEach((other, k) => {
+      const room = reachOf(thing) + reachOf(other)
+      if (room > 0 && reachOf(thing) && reachOf(other) && Math.hypot(thing.at[0] - other.at[0], thing.at[1] - other.at[1]) < room) problems.push(`${path} and things[${k}] (${other.kind}) stand in each other`)
+    })
+  })
+  return problems
+}

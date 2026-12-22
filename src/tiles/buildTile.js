@@ -1,5 +1,6 @@
 import { addBarrier } from '../city/barriers.js'
 import { addBuilding, frontBase } from '../city/building.js'
+import { addThing } from '../city/streets/things.js'
 import { addDeck, addStairs } from '../city/crossings.js'
 import { addBench, addCourt, addStatue } from '../city/furniture.js'
 import { groundMesh } from '../city/groundMesh.js'
@@ -90,6 +91,7 @@ export function buildTile(tx, tz, near, city) {
   for (const entrance of of('carParks')) addCarPark(ctx, entrance, near)
   for (const boat of of('boats')) addBoat(ctx, boat, near)
   for (const statue of of('statues')) addStatue(ctx, statue, ground, near)
+  for (const thing of of('things')) addThing(ctx, thing, ground, near)
   for (const court of of('courts')) addCourt(ctx, court, ground, near)
   for (const bench of of('benches')) addBench(ctx, bench, city, near)
   for (const lamp of of('lamps')) addLamp(ctx, lamp, ground, near)

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { pavingOf } from '../src/city/streets/paving.js'
 import { Markings } from '../src/city/markings/Markings.js'
 import { buildTile } from '../src/tiles/buildTile.js'
 import { centreTile, tilesAround } from '../src/tiles/grid.js'
@@ -106,9 +107,9 @@ test('the worker sends what the builder returns', async () => {
   await import('../src/tiles/worker.js')
   const read = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url))
   const heights = read('heights.bin')
-  self.onmessage({ data: { map: read('city.json').toString(), fronts: read('fronts.json').toString(), heights: heights.buffer.slice(heights.byteOffset, heights.byteOffset + heights.byteLength), markings: read('town/markings.json').toString() } })
+  self.onmessage({ data: { map: read('city.json').toString(), fronts: read('fronts.json').toString(), streets: read('streets.json').toString(), heights: heights.buffer.slice(heights.byteOffset, heights.byteOffset + heights.byteLength), markings: read('town/markings.json').toString() } })
   self.onmessage({ data: { tx: 0, tz: -1, near: true, job: 5 } })
-  city.markings = new Markings(JSON.parse(read('town/markings.json')))
+  city.markings = new Markings(JSON.parse(read('town/markings.json')), pavingOf(city.streets))
   assert.deepEqual(sent, [structuredClone({ job: 5, wear: new Uint8Array(8), marks: city.markings.map(0, -1), ...buildTile(0, -1, true, city) })])
   assert.ok(sent[0].marks.length > 0)
 })

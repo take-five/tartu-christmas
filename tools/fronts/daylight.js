@@ -9,8 +9,8 @@ import { tileOf } from '../../src/tiles/grid.js'
 import { aim } from './camera.js'
 
 const read = async (path, as) => (await fetch(path))[as]()
-const [map, fronts, heights] = await Promise.all([read('./city.json', 'json'), read('./fronts.json', 'json'), read('./heights.bin', 'arrayBuffer')])
-const city = new City({ ...map, fronts }, heights)
+const [map, fronts, streets, heights] = await Promise.all([read('./city.json', 'json'), read('./fronts.json', 'json'), read('./streets.json', 'json'), read('./heights.bin', 'arrayBuffer')])
+const city = new City({ ...map, fronts, streets }, heights)
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
 renderer.shadowMap.enabled = true

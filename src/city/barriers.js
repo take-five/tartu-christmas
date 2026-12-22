@@ -7,7 +7,7 @@ const SNOW = rgb('#c9d2e0')
 const IRON = rgb('#22272a')
 const STONE = rgb('#8c867b')
 const BRICK = rgb('#7f4a3b')
-const HEDGE = rgb('#2a2620')
+const HEDGE = rgb('#4b3d31')
 
 const SHAPES = {
   fence: { height: 1.3 },

@@ -1,23 +1,15 @@
 import { ROOF, SURFACE } from '../wallSurfaces.js'
 import { crownOf } from '../facade/arch.js'
 import { HOODS, PANES, SURROUNDS } from '../facade/windows.js'
+import { colour, listOf, listOr, number, oneOf, place, shape, sources, text, yes } from '../facts.js'
 import { cells } from './cells.js'
 import { wallParts } from './wallParts.js'
 
 // The format of data/fronts/<id>.json. tools/fronts/README.md explains it for a person who describes a house.
 // `x` is in metres from the left end of the wall for a viewer in front of it, and it is the middle of a part.
 // `y` is in metres above the base of the house. A field with `!` is required.
-const number = (low, high) => ({ test: (v) => Number.isFinite(v) && v >= low && v <= high, say: `a number from ${low} to ${high}` })
-const oneOf = (names) => ({ test: (v) => names.includes(v), say: `one of ${names.join(', ')}` })
-const listOf = (type) => ({ list: type })
-/** A list, or something else that is not a list. */
-const listOr = (type, other) => ({ list: type, other })
-const text = { test: (v) => typeof v === 'string' && v.length > 0, say: 'a text' }
-const yes = { test: (v) => v === true, say: 'true, or the field is left out' }
-const colour = { test: (v) => /^#[0-9a-f]{6}$/.test(v), say: 'a colour such as #c26a55' }
 /** True for a round arch, or the rise of a flatter one in metres. */
 const arch = { test: (v) => v === true || (Number.isFinite(v) && v >= 0.05 && v <= 10), say: 'true for a round arch, or its rise in metres' }
-const place = { test: (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite), say: 'a place [x, z] on the map' }
 
 const Y = number(-12, 60)
 const X = number(0, 200)
@@ -78,33 +70,6 @@ const HOUSE = {
   colour, surface, trim: colour, frame: colour, pipe: colour,
   roof: { cover: oneOf(Object.keys(ROOF)), colour, eave: number(2, 40), slope: number(0.02, 4), rise: number(0.1, 15), chimneys: listOf({ at: place, 'at!': true, w: SIZE, h: SIZE, 'h!': true, colour }) },
   walls: listOf(WALL),
-}
-
-/** Fields that only people read. The page does not load them. */
-const NOTES = new Set(['source', 'sources', 'address', 'length'])
-
-function shape(value, type, path, problems) {
-  if (type.test) return void (type.test(value) || problems.push(`${path} is ${JSON.stringify(value)}, and it must be ${type.say}`))
-  if (type.other && !Array.isArray(value)) return shape(value, type.other, path, problems)
-  if (type.list) {
-    if (!Array.isArray(value)) return void problems.push(`${path} must be a list`)
-    return value.forEach((item, i) => shape(item, type.list, `${path}[${i}]`, problems))
-  }
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return void problems.push(`${path} must have fields`)
-  if (type.any) return Object.entries(value).forEach(([key, item]) => shape(item, type.any, `${path}.${key}`, problems))
-  const at = (key) => (path ? `${path}.${key}` : key)
-  for (const [key, item] of Object.entries(value)) {
-    if (key === 'source') shape(item, text, at(key), problems)
-    else if (key.endsWith('!') || !type[key]) problems.push(`${at(key)} is an unknown field`)
-    else shape(item, type[key], at(key), problems)
-  }
-  for (const key of Object.keys(type)) if (key.endsWith('!') && !(key.slice(0, -1) in value)) problems.push(`${at(key.slice(0, -1))} is missing`)
-}
-
-function sources(value, known, path, problems) {
-  if (!value || typeof value !== 'object') return
-  if (typeof value.source === 'string' && value.source !== 'guess' && !known.has(value.source)) problems.push(`${path || 'the house'} has the source "${value.source}", which is not in sources`)
-  for (const [key, item] of Object.entries(value)) if (key !== 'sources') sources(item, known, Array.isArray(value) ? `${path}[${key}]` : path ? `${path}.${key}` : key, problems)
 }
 
 /** The middles of a row of windows. */
@@ -184,7 +149,7 @@ export function problemsOf(front, house) {
   shape(front, HOUSE, '', problems)
   if (problems.length) return problems
   if (!house) return [`the map has no ordinary house with the id ${front.id}`]
-  sources(front, new Set(Object.keys(front.sources ?? {})), '', problems)
+  sources(front, new Set(Object.keys(front.sources ?? {})), 'the house', problems)
   if (front.address !== house.address) problems.push(`the address is ${front.address}, and the map says ${house.address}`)
   if (house.measured) for (const key of ['eave', 'slope', 'rise']) if (front.roof?.[key] !== undefined) problems.push(`roof.${key} has no effect, because the roof of this house comes from survey data`)
   const seen = new Set()
@@ -197,13 +162,6 @@ export function problemsOf(front, house) {
     else problems.push(...wallProblems(wall, real, path, house.measured))
   })
   return problems
-}
-
-/** The description without the fields that only people read. */
-export function packed(value) {
-  if (Array.isArray(value)) return value.map(packed)
-  if (!value || typeof value !== 'object') return value
-  return Object.fromEntries(Object.entries(value).filter(([key]) => !NOTES.has(key)).map(([key, item]) => [key, packed(item)]))
 }
 
 /** Every text on a sign, once. */

@@ -1,0 +1,71 @@
+{
+  "name": "Küüni",
+  "sources": {
+    "rich18": "Mapillary 150632547018341, 476501733419999, 493135988586097 and 1120219535112688, 2018-04-30, by richlv, CC BY-SA 4.0",
+    "dusk23": "https://commons.wikimedia.org/wiki/File:K%C3%BC%C3%BCni_t%C3%A4nav_Tartus.jpg, 2023-03-23, CC BY-SA 4.0",
+    "barclay22": "https://commons.wikimedia.org/wiki/File:Tartu_asv2022-04_img16_Barclay_Square.jpg, 2022-04-18, Free Art License",
+    "robot17": "https://commons.wikimedia.org/wiki/File:Idufirma_Starship_pakirobot_Tartu_kesklinnas_2017._aastal..jpg, 2017-05-22, CC BY-SA 4.0",
+    "corner13": "https://commons.wikimedia.org/wiki/File:Tartu%2C_Estonia_-_panoramio_(11).jpg, 2013, CC BY-SA 3.0",
+    "night17": "https://commons.wikimedia.org/wiki/File:Tartu_-_-i---i-_(31759745443).jpg, 2017-01-27, CC BY 2.0",
+    "osm": "OpenStreetMap, extract of 2026-12, ODbL",
+    "ortho": "Maa- ja Ruumiamet, orthophoto, newest layer on 2026-12-22, https://kaart.maaamet.ee/wms/fotokaart"
+  },
+  "lines": {
+    "north": [[17.2, 13.6], [57.8, 83.2]],
+    "barclay": [[57.8, 83.2], [100.3, 130.6], [108.2, 138.9]],
+    "south": [[108.2, 138.9], [159.4, 197.5], [191.1, 235.1], [196, 240.8]]
+  },
+  "paving": [
+    {"kind": "grey", "line": "north", "from": -1.8, "to": 8, "source": "corner13"},
+    {"kind": "red", "line": "north", "from": -5.8, "to": -1.8, "source": "corner13"},
+    {"kind": "flags", "line": "north", "from": -14.2, "to": -5.8, "source": "corner13"},
+    {"kind": "rose", "line": "barclay", "from": -7, "to": 6.2, "source": "robot17"},
+    {"kind": "herringbone", "line": "south", "from": 0.3, "to": 9, "source": "rich18"},
+    {"kind": "rose", "line": "south", "from": -7, "to": 0, "source": "rich18"},
+    {"kind": "granite", "line": "south", "from": 0, "to": 0.3, "source": "rich18"},
+    {"kind": "red", "corners": [[114.6, 150.2], [153.4, 194.7], [152.4, 195.6], [113.6, 151.1]], "source": "ortho"}
+  ],
+  "swept": [
+    {"line": "north", "from": -9.5, "to": 6.6, "bare": 0.92, "source": "guess"},
+    {"line": "barclay", "from": -5.6, "to": 5.4, "bare": 0.92, "source": "guess"},
+    {"line": "south", "from": -5.2, "to": 7.4, "bare": 0.92, "source": "guess"}
+  ],
+  "lampsKnown": [
+    {"ring": [[6, 10], [24, 0], [72, 76], [114, 128], [166, 190], [205, 236], [190, 250], [96, 142], [48, 86]], "source": "corner13"}
+  ],
+  "leafy": [
+    {"at": [161.1, 188.3], "source": "rich18"},
+    {"at": [136.6, 158.5], "source": "rich18"}
+  ],
+  "hedges": [
+    {"line": [[61.2, 97.2], [86.6, 124.6]], "height": 0.8, "source": "ortho"}
+  ],
+  "things": [
+    {"kind": "cableLamp", "at": [17, 26.4], "to": [34, 16.5], "y": 7, "source": "guess"},
+    {"kind": "cableLamp", "at": [29.3, 49.4], "to": [47.6, 38.7], "y": 7, "source": "guess"},
+    {"kind": "cableLamp", "at": [42.4, 71.8], "to": [59.3, 62], "y": 7, "source": "corner13"},
+    {"kind": "bowlLamp", "at": [72.3, 89], "facing": 228, "source": "night17"},
+    {"kind": "bowlLamp", "at": [89.6, 108.4], "facing": 228, "source": "night17"},
+    {"kind": "bowlLamp", "at": [106.9, 127.5], "facing": 228, "source": "guess"},
+    {"kind": "bowlLamp", "at": [123.7, 146.6], "facing": 229, "source": "guess"},
+    {"kind": "bowlLamp", "at": [138.2, 163.2], "facing": 229, "source": "guess"},
+    {"kind": "bowlLamp", "at": [149.9, 176.5], "facing": 229, "source": "rich18"},
+    {"kind": "bowlLamp", "at": [161, 189.3], "facing": 229, "source": "rich18"},
+    {"kind": "bowlLamp", "at": [168.9, 198.6], "facing": 229, "source": "rich18"},
+    {"kind": "bowlLamp", "at": [181.3, 213.3], "facing": 230, "source": "dusk23"},
+    {"kind": "flatBench", "at": [159.4, 187.5], "facing": 229, "source": "rich18"},
+    {"kind": "flatBench", "at": [167.8, 197.1], "facing": 229, "source": "rich18"},
+    {"kind": "signpost", "at": [63.5, 78.1], "facing": 330, "count": 2, "source": "corner13"},
+    {"kind": "manhole", "at": [171.5, 211], "source": "rich18"},
+    {"kind": "manhole", "at": [172.8, 217.6], "source": "rich18"},
+    {"kind": "bicycleStand", "at": [26.9, 42.6], "facing": 60, "count": 5, "source": "osm"},
+    {"kind": "bicycleStand", "at": [43.6, 71.5], "facing": 60, "count": 3, "source": "osm"},
+    {"kind": "bicycleStand", "at": [101.6, 147.2], "facing": 320, "count": 2, "source": "osm"},
+    {"kind": "bicycleStand", "at": [160.9, 208.9], "facing": 50, "count": 3, "source": "osm"},
+    {"kind": "bicycleStand", "at": [172.7, 222.7], "facing": 50, "count": 3, "source": "osm"},
+    {"kind": "bicycleStand", "at": [179.7, 230.9], "facing": 50, "count": 3, "source": "osm"},
+    {"kind": "bicycleStand", "at": [186.5, 239.5], "facing": 50, "count": 3, "source": "osm"},
+    {"kind": "squareBin", "at": [129.4, 145.1], "facing": 229, "source": "osm"},
+    {"kind": "bollard", "at": [94.5, 140.1], "source": "osm"}
+  ]
+}

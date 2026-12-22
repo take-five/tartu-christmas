@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { cells } from '../../src/city/fronts/cells.js'
-import { packed, problemsOf, textsOf } from '../../src/city/fronts/format.js'
+import { packed } from '../../src/city/facts.js'
+import { problemsOf, textsOf } from '../../src/city/fronts/format.js'
 import { loadCity, measureHouse, readFronts } from '../../tools/fronts/houses.mjs'
 
 // A wall of 10 m by 8 m, and a wall against another house.

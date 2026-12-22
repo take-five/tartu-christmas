@@ -22,8 +22,8 @@ export class Tiles {
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
   }
 
-  open(map, fronts, heights, town, markings) {
-    this.worker.postMessage({ map, fronts, heights, town, markings })
+  open(map, fronts, streets, heights, town, markings) {
+    this.worker.postMessage({ map, fronts, streets, heights, town, markings })
   }
 
   /** Builds the tiles that waited for a part of the city. Tiles that were built without it start again. */

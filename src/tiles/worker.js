@@ -1,5 +1,6 @@
 import { City } from '../city/City.js'
 import { Markings } from '../city/markings/Markings.js'
+import { pavingOf } from '../city/streets/paving.js'
 import { wearMap } from '../city/wear.js'
 import { joinTown } from '../town/wholeCity.js'
 import { buildTile } from './buildTile.js'
@@ -9,9 +10,9 @@ let city
 
 self.onmessage = ({ data }) => {
   if (data.map) {
-    city = new City({ ...JSON.parse(data.map), fronts: JSON.parse(data.fronts) }, data.heights)
+    city = new City({ ...JSON.parse(data.map), fronts: JSON.parse(data.fronts), streets: JSON.parse(data.streets) }, data.heights)
     if (data.town) city = joinTown(city, data.town)
-    city.markings = new Markings(JSON.parse(data.markings))
+    city.markings = new Markings(JSON.parse(data.markings), pavingOf(city.streets))
     return
   }
   if (data.chunk) return void city.town.add(...data.chunk, JSON.parse(data.text))

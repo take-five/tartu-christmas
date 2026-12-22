@@ -1,0 +1,61 @@
+{
+  "name": "Rüütli",
+  "sources": {
+    "till19": "Mapillary 314148736958478, 507371970618246 and 171021078283925, 2019-09-14, by till, CC BY-SA 4.0",
+    "rich18": "Mapillary 487646159337337, 2018-04-30, by richlv, CC BY-SA 4.0",
+    "night17": "https://commons.wikimedia.org/wiki/File:Tartu_-_-i---i-_(32192907040).jpg, 2017-01-27, CC BY 2.0",
+    "door22": "https://commons.wikimedia.org/wiki/File:Gambrinuse_sissep%C3%A4%C3%A4s_R%C3%BC%C3%BCtli_t%C3%A4naval_2022._aasta_s%C3%BCgisel.jpg, 2022-09-07, CC BY-SA 4.0",
+    "osm": "OpenStreetMap, extract of 2026-12, ODbL",
+    "ortho": "Maa- ja Ruumiamet, orthophoto, newest layer on 2026-12-22, https://kaart.maaamet.ee/wms/fotokaart"
+  },
+  "lines": {
+    "street": [[-6, -24.3], [-32.6, -105.8], [-54, -177.2], [-69.5, -227.1], [-87.9, -282.3], [-97.9, -311.9]],
+    "southOfMunga": [[-6, -24.3], [-32.6, -105.8], [-54, -177.2], [-69.5, -227.1]],
+    "nearSquare": [[-6, -24.3], [-31.7, -103]],
+    "nearMunga": [[-54, -177.2], [-69.5, -227.1]],
+    "northOfMunga": [[-69.5, -227.1], [-87.9, -282.3], [-97.9, -311.9]]
+  },
+  "paving": [
+    {"kind": "grey", "line": "southOfMunga", "from": -6.4, "to": -2.1, "source": "till19"},
+    {"kind": "brown", "line": "southOfMunga", "from": -1.8, "to": 6.4, "source": "till19"},
+    {"kind": "red", "line": "nearSquare", "from": 2.7, "to": 6.4, "source": "till19"},
+    {"kind": "red", "line": "nearMunga", "from": 2.7, "to": 6.4, "source": "door22"},
+    {"kind": "drain", "line": "southOfMunga", "from": -2.05, "to": -1.85, "source": "night17"},
+    {"kind": "granite", "line": "nearSquare", "from": 2.6, "to": 2.75, "source": "till19"},
+    {"kind": "granite", "line": "nearMunga", "from": 2.6, "to": 2.75, "source": "guess"},
+    {"kind": "grey", "line": "northOfMunga", "from": -6, "to": -2.1, "source": "guess"},
+    {"kind": "red", "line": "northOfMunga", "from": 2.7, "to": 5.4, "source": "guess"},
+    {"kind": "brown", "line": "northOfMunga", "from": -2.1, "to": 2.7, "source": "guess"}
+  ],
+  "swept": [
+    {"line": "street", "from": -4.3, "to": 3.9, "bare": 0.95, "source": "guess"}
+  ],
+  "lampsKnown": [
+    {"ring": [[2, -27], [8, -27], [-22, -106], [-44, -177], [-58, -226], [-90, -315], [-108, -312], [-82, -228], [-66, -178], [-45, -106], [-17, -27]], "source": "till19"}
+  ],
+  "things": [
+    {"kind": "cableLamp", "at": [-6.3, -40], "to": [-15.4, -37], "y": 6.5, "source": "guess"},
+    {"kind": "cableLamp", "at": [-13.9, -64.9], "to": [-23.6, -61.7], "y": 6.5, "source": "guess"},
+    {"kind": "cableLamp", "at": [-20.3, -85.9], "to": [-30.4, -82.6], "y": 6.5, "source": "guess"},
+    {"kind": "cableLamp", "at": [-34, -125.5], "to": [-43.1, -122.8], "y": 6.5, "source": "rich18"},
+    {"kind": "cableLamp", "at": [-41, -148.5], "to": [-50, -145.7], "y": 6.5, "source": "guess"},
+    {"kind": "cableLamp", "at": [-48.2, -171.4], "to": [-57.5, -168.6], "y": 6.5, "source": "guess"},
+    {"kind": "cableLamp", "at": [-55.1, -194.4], "to": [-64.9, -191.3], "y": 6.5, "source": "night17"},
+    {"kind": "cableLamp", "at": [-60.9, -215.6], "to": [-71.2, -212.4], "y": 6.5, "source": "guess"},
+    {"kind": "cableLamp", "at": [-71, -246.1], "to": [-80.9, -242.8], "y": 6.5, "source": "guess"},
+    {"kind": "cableLamp", "at": [-78, -269], "to": [-88.1, -265.7], "y": 6.5, "source": "guess"},
+    {"kind": "manhole", "at": [-32.7, -110.1], "source": "till19"},
+    {"kind": "manhole", "at": [-33.5, -111.8], "source": "till19"},
+    {"kind": "manhole", "at": [-31.8, -111.7], "source": "till19"},
+    {"kind": "roundBin", "at": [-37.6, -108.5], "source": "till19"},
+    {"kind": "postbox", "at": [-28.4, -108.6], "facing": 340, "source": "till19"},
+    {"kind": "bicycleStand", "at": [-47.6, -141.7], "facing": 73, "count": 6, "source": "osm"},
+    {"kind": "bicycleStand", "at": [-55.7, -192], "facing": 73, "count": 6, "source": "osm"},
+    {"kind": "bicycleStand", "at": [-76.8, -234.2], "facing": 73, "count": 5, "source": "osm"},
+    {"kind": "bicycleStand", "at": [-90.5, -275.3], "facing": 73, "count": 6, "source": "osm"},
+    {"kind": "roundBin", "at": [-57, -200.2], "source": "osm"},
+    {"kind": "roundBin", "at": [-69.3, -237.1], "source": "osm"},
+    {"kind": "planter", "at": [-72.4, -241.8], "source": "osm"},
+    {"kind": "planter", "at": [-71, -235.3], "source": "osm"}
+  ]
+}
