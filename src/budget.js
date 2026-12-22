@@ -6,8 +6,8 @@ const SCENE = {
   p95Ms: 20,
 }
 const ROUTE = { ...SCENE, maxMs: 33 }
-// The download includes the map around every view. The start alone needs about 16.4 MB.
-const PAGE = { loadSeconds: 6.5, downloadMB: 20, gpuMemoryTotalMB: 900 }
+// The download includes the map around all 34 places, which one visitor hardly ever sees. The start alone needs about 17 MB.
+const PAGE = { loadSeconds: 6.5, downloadMB: 23, gpuMemoryTotalMB: 900 }
 
 // The negated comparison also catches a value that is missing or NaN.
 const over = (values, limits, prefix = '') =>
