@@ -2,13 +2,10 @@ import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
-
-export const NEAR = 40
-/** Fog leaves less than 2% of a tree visible at this distance. */
-export const FAR = 384
+import { Spruces } from './spruce/Spruces.js'
+import { FAR_SHARE, levelAt } from './treeLevels.js'
 
 const BARK = rgb('#2b2420')
-const NEEDLES = rgb('#1c3226')
 
 const DEPTH = 6
 const FAR_DEPTH = 4
@@ -80,77 +77,29 @@ function sizeOf(geometry) {
   return { height: max.y, crown: (max.x - min.x + max.z - min.z) / 2 }
 }
 
-/** Spruce of unit scale: whorls of drooping boughs around a dark core. The material puts snow on what looks up. */
-export function conifer(seed) {
-  const shape = (whorls, count) => {
-    const random = rng(seed)
-    const position = []
-    const radiusAt = (y) => 0.5 * ((1 - y) / 0.94) ** 0.9 + 0.012
-    for (let k = 0; k < whorls; k++) {
-      const y = 0.08 + 0.9 * (k / whorls) ** 0.92
-      const turn = random() * 6
-      for (let i = 0; i < count; i++) {
-        const a = ((i + random.range(-0.3, 0.3)) / count) * Math.PI * 2 + turn
-        const r = radiusAt(y) * random.range(0.78, 1.12)
-        const half = (r * Math.PI * 0.95) / count + 0.012
-        const drop = r * random.range(0.28, 0.42)
-        const at = (out, side, down) => [Math.sin(a) * r * out + Math.cos(a) * side, y + 0.03 - down, Math.cos(a) * r * out - Math.sin(a) * side]
-        const [root, tip, middle] = [at(0, 0, 0), at(1, 0, drop), at(0.62, 0, drop * 0.42)]
-        const [left, right] = [at(0.6, -half, drop * 0.75), at(0.6, half, drop * 0.75)]
-        position.push(...root, ...left, ...middle, ...root, ...middle, ...right, ...left, ...tip, ...middle, ...middle, ...tip, ...right)
-      }
-    }
-    // The core stops the view through the gaps between the boughs.
-    const cone = (radius, y0, y1) => {
-      for (let i = 0; i < 6; i++) {
-        const [a, b] = [(i / 6) * Math.PI * 2, ((i + 1) / 6) * Math.PI * 2]
-        position.push(Math.sin(a) * radius, y0, Math.cos(a) * radius, Math.sin(b) * radius, y0, Math.cos(b) * radius, 0, y1, 0)
-      }
-    }
-    cone(0.27, 0.1, 0.94)
-    const boughs = position.length
-    cone(0.03, -0.02, 0.5)
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
-    geometry.computeVertexNormals()
-    paint(geometry, NEEDLES)
-    for (let i = boughs; i < position.length; i++) geometry.attributes.color.array[i] = BARK[i % 3]
-    geometry.setAttribute('toFar', new THREE.Float32BufferAttribute(new Float32Array(position.length), 3))
-    return geometry
-  }
-  return { near: shape(24, 11), far: shape(9, 7), height: 1, crown: 1 }
-}
-
 /** Inserts for `lit`. A near tree has the shape of a far tree when it reaches the switch. */
 export const TREE_SHAPE = {
   vertexPars: 'attribute vec3 toFar;',
   vertex: /* glsl */ `
-    float treeFar = smoothstep( ${(NEAR * 0.6).toFixed(1)}, ${NEAR.toFixed(1)}, distance( cameraPosition, instanceMatrix[ 3 ].xyz ) );
-    transformed += toFar * treeFar;
+    transformed += toFar * ${FAR_SHARE('instanceMatrix')};
     vWPos = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
     mvPosition = viewMatrix * vec4( vWPos, 1.0 );
     gl_Position = projectionMatrix * mvPosition;
   `,
 }
 
-const levelAt = (distance) => (distance < NEAR ? 0 : distance < FAR ? 1 : -1)
-
-const BARE = 3
-
 /** The seed is the position, so a tree does not depend on the order in which tiles load. */
-function plant({ x, y, z, height, crown, conifer }, variants) {
+function plant({ x, y, z, height, crown }, variants) {
   const random = rng(Math.imul(Math.round(x * 100), 73856093) ^ Math.imul(Math.round(z * 100), 19349663))
   const dummy = new THREE.Object3D()
-  const variant = conifer ? BARE : Math.floor(random() * BARE)
+  const variant = Math.floor(random() * variants.length)
   const unit = variants[variant]
   dummy.position.set(x, y, z)
   dummy.rotation.y = random() * 6.3
   // The laser scan often joins the crowns of neighbours, so the width stays near the usual shape.
   const tall = height / unit.height
   const wide = Math.max(tall * 0.7, Math.min(tall * 1.25, crown / unit.crown))
-  const spruce = Math.max(height * 0.24, Math.min(height * 0.45, crown))
-  if (conifer) dummy.scale.set(spruce, height, spruce)
-  else dummy.scale.set(wide, tall, wide)
+  dummy.scale.set(wide, tall, wide)
   dummy.updateMatrix()
   return { variant, position: dummy.position, matrix: dummy.matrix, level: -1 }
 }
@@ -169,12 +118,13 @@ export const createTreeMaterial = (field) => lit(new THREE.MeshStandardMaterial(
  * tile took an eighth of the draw calls. Only trees of the groups in view are drawn.
  */
 export class Trees {
-  variants = [...[3, 8, 21].map(bareTree), conifer(5)]
+  variants = [3, 8, 21].map(bareTree)
   groups = new Map()
   frustum = new THREE.Frustum()
   projection = new THREE.Matrix4()
 
-  constructor(scene, material, capacity = 6000) {
+  constructor(scene, material, spruceMaterial, capacity = 6000) {
+    this.spruces = new Spruces(scene, spruceMaterial)
     this.meshes = this.variants.map(({ near, far }) => [near, far].map((geometry) => {
       const mesh = new THREE.InstancedMesh(geometry, material, capacity)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
@@ -187,21 +137,26 @@ export class Trees {
     scene.add(...this.meshes.flat())
   }
 
-  /** Each tree is { x, y, z, height, crown, conifer }. The trees appear at the next `update`. */
+  /** Each tree is { x, y, z, height, crown, conifer }, and a conifer has the `base` of its crown. The trees appear at the next `update`. */
   add(key, spots) {
-    const trees = spots.map((spot) => plant(spot, this.variants))
+    this.remove(key)
+    this.spruces.add(key, spots.filter((s) => s.conifer))
+    const bare = spots.filter((s) => !s.conifer)
+    const trees = bare.map((spot) => plant(spot, this.variants))
     const sphere = new THREE.Sphere().setFromPoints(trees.map((t) => t.position))
-    sphere.radius += Math.max(0, ...spots.map((s) => Math.max(s.height, s.crown)))
+    sphere.radius += Math.max(0, ...bare.map((s) => Math.max(s.height, s.crown)))
     this.groups.set(key, { trees, sphere, inView: false })
     this.changed = true
   }
 
   remove(key) {
+    this.spruces.remove(key)
     this.changed = this.groups.delete(key) || this.changed
   }
 
   /** Without a camera the trees on all sides are drawn. */
   update(eye, camera) {
+    this.spruces.update(eye)
     if (camera) {
       camera.updateMatrixWorld()
       this.frustum.setFromProjectionMatrix(this.projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))

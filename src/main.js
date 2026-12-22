@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { City } from './city/City.js'
+import { createSpruceMaterial } from './city/spruce/material.js'
 import { Trees, createTreeMaterial } from './city/trees.js'
 import { Ambient } from './light/Ambient.js'
 import { LightField } from './light/LightField.js'
@@ -40,7 +41,7 @@ async function start() {
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy)
   const shadow = new PlayerShadow()
-  const trees = new Trees(scene, createTreeMaterial(field))
+  const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field))
   const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy })
   tiles.open(map, heights)
 

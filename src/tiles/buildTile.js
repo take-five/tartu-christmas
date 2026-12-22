@@ -7,6 +7,7 @@ import { addLamp } from '../city/lampPosts.js'
 import { outskirtHouses } from '../city/outskirts.js'
 import { MeshBuilder } from '../geo/MeshBuilder.js'
 import { boxOf } from '../geo/Lookup.js'
+import { crownBase, spruceCollider } from '../city/spruce/size.js'
 import { inside } from '../geo/polygon.js'
 import { Bulbs } from '../light/Bulbs.js'
 import { LightList } from '../light/LightList.js'
@@ -98,7 +99,8 @@ export function buildTile(tx, tz, near, city) {
   water(ctx, city, tx, tz)
 
   const trees = of('trees').map(([x, z, height, crown, conifer]) => ({ x, y: ground(x, z), z, height, crown, conifer: Boolean(conifer) }))
-  for (const { x, z, height } of trees) ctx.colliders.push({ x, z, r: height > 12 ? 0.4 : 0.25 })
+  for (const t of trees) if (t.conifer) t.base = crownBase(t, city)
+  for (const t of trees) ctx.colliders.push({ x: t.x, z: t.z, r: t.conifer ? spruceCollider(t) : t.height > 12 ? 0.4 : 0.25 })
 
   if (!near) mergeRoofs(ctx.builders)
 
