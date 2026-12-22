@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parents[2] / 'tools/evidence'))
 from align import offsets, oriented, refine
 from camera import from_record, looking_at, project, straighten, to_record
 from mapillary import best, rate
+from scene import town_houses
 from walls import SCALE, choose, grid, nudge, outline, straight, view
 
 SIZE = (1917, 1280)
@@ -154,6 +155,15 @@ class WallTest(unittest.TestCase):
         good, small, hidden = (dict(seen=s, trees=0, density=d) for s, d in ((1, 3), (1, 2), (0.1, 3)))
         chosen = choose([('2024', small, 'a'), ('2024', good, 'b'), ('2023', hidden, 'c'), ('2022', small, 'd')])
         self.assertEqual([c[2] for c in chosen], ['b', 'd'])
+
+
+class TownTest(unittest.TestCase):
+    def test_a_house_outside_the_centre_is_found_by_its_number(self):
+        found = {h['id']: h for h in town_houses(Path(__file__).parents[2])}
+        # Raatuse 47 stands on the corner of Pikk, 750 m from the middle of the map.
+        house = found[6586110]
+        self.assertEqual(house['base'], -5.89)
+        np.testing.assert_allclose(np.mean(house['ring'], 0), (697, -296), atol=2)
 
 
 class StreetTest(unittest.TestCase):

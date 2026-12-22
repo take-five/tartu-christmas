@@ -28,6 +28,7 @@
 - The real look of the 15 ordinary houses of Raekoja plats from photos of 2012 to 2026, with their surveyed roofs, columns, gables, dormers, statues, balconies and shop names
 - The format of `data/fronts` can describe a wall in parts of different height or depth
 - Evidence sheets for a house (`tools/evidence/evidence.py`): straightened aerial photos of each outer wall with a grid of 1 m, a view from above, street photos and known facts
+- The house at Raatuse 47 with its round corner, terrace, car port and sign. A lamp and two containers stand beside it as in photos
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats is described. The seven long walls of Rüütli and Küüni with parts of different height can be described now with `parts`
@@ -143,3 +144,5 @@
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - Raekoja plats 20: the east wall is a guess, and the statues are simple figures
 - The walls to the yards on Raekoja plats have random windows
+- Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
+- Raatuse 47: the brick house at number 49 still has walls of pale boards. The hedge, the fence, the gate and the crossing signs around number 47 are missing

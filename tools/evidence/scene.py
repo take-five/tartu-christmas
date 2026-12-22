@@ -17,6 +17,8 @@ from area import from_lest, to_lest
 
 ZERO = 39.1
 REACH = 1500
+# The side of a file in public/town, in metres.
+CHUNK = 768
 BLDG = '{http://www.opengis.net/citygml/building/2.0}'
 GML = '{http://www.opengis.net/gml}'
 
@@ -109,6 +111,16 @@ class Scene:
 
 def city(project):
     return json.loads((Path(project) / 'public/city.json').read_text())['buildings']
+
+
+def town_houses(project):
+    """The houses outside the centre, by their number in the survey. They have a base but no address."""
+    found = []
+    for path in sorted((Path(project) / 'public/town').glob('*_*.json')):
+        corner = np.array([int(v) for v in path.stem.split('_')]) * CHUNK
+        for number, _, base, _, ring, *_ in json.loads(path.read_text()).get('houses', []):
+            found.append(dict(id=number, outside=True, base=base / 100, ring=(corner + np.reshape(ring, (-1, 2)) / 10).tolist()))
+    return found
 
 
 def ground(project):

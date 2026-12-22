@@ -2,6 +2,7 @@
 
 Usage: python -I tools/evidence/evidence.py --data <survey folder> [--commons <commons.json>] [--mapillary <mapillary.json> --token <token file>] <house> ...
 A house is an address like "Rüütli 4", an OpenStreetMap id, or a street name for all its houses.
+A house outside the centre has no address in the map. Give its number in the survey, which is `maaamet:ETAK` in OpenStreetMap.
 The survey folder has lod2/citygml/*.gml and dsm/*.tif. Output: reference/evidence/<house>/, which git ignores.
 The first run of an area downloads photos and finds their cameras, about 20 s for each photo. Later runs use the files.
 The Mapillary token is sent to graph.mapillary.com only. Nothing under reference/ may go into git or the page.
@@ -23,7 +24,7 @@ import commons
 import mapillary
 import sheet
 from photos import cameras, download, listed
-from scene import Scene, city, ground
+from scene import Scene, city, ground, town_houses
 from walls import walls
 
 PROJECT = Path(__file__).parents[2]
@@ -33,7 +34,7 @@ ROOT = PROJECT / 'reference/evidence'
 def pick(houses, name):
     found = [h for h in houses if name == str(h['id']) or name.lower() in (h.get('street', '').lower(), f"{h.get('street')} {h.get('number')}".lower())]
     if not found:
-        sys.exit(f'No house with the name {name} in public/city.json')
+        sys.exit(f'No house with the name {name} in public/city.json or public/town')
     return found
 
 
@@ -57,7 +58,7 @@ def main():
     ask.add_argument('--reach', type=int, default=350, help='metres from the middle of a photo to the houses')
     options = ask.parse_args()
 
-    houses = city(PROJECT)
+    houses = city(PROJECT) + town_houses(PROJECT)
     chosen = [h for name in options.house for h in pick(houses, name)]
     scene = Scene(options.data, ROOT / 'cache/scene.npz')
     middle = np.concatenate([h['ring'] for h in chosen]).mean(0)
@@ -83,7 +84,9 @@ def main():
     rows, height = registry(), ground(PROJECT)
     for house in chosen:
         pictures = [dict(known[page], metres=metres) for page, metres in near[house['id']] if page in known]
-        result = sheet.write(house, walls(house, houses, scene, height), good, scene, rows, pictures, street, ROOT / folder_name(house))
+        # public/heights.bin ends at the edge of the centre. The base of the survey is the lowest ground at a house.
+        soil = (lambda *_, base=house['base']: base) if house.get('outside') else height
+        result = sheet.write(house, walls(house, houses, scene, soil), good, scene, rows, pictures, street, ROOT / folder_name(house))
         free = [w for w in result['walls'] if w['joined'] <= 0.8]
         print(f"{result['address']}: {sum(bool(w['picture']) for w in free)} of {len(free)} free walls have a picture, {ROOT / folder_name(house)}/sheet.html")
 
