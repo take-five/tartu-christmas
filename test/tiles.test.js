@@ -100,12 +100,12 @@ test('no lamp is in a building, in the river or in the market', () => {
 
 test('the worker sends what the builder returns', async () => {
   const sent = []
-  const canvas = { getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }), transferToImageBitmap: () => 'map' }
+  const canvas = { getContext: () => new Proxy({}, { get: (_, name) => (name === 'getImageData' ? () => ({ data: new Uint8ClampedArray(8) }) : () => {}), set: () => true }) }
   Object.assign(globalThis, { self: { postMessage: (data) => sent.push(structuredClone(data)) }, OffscreenCanvas: function () { return canvas } })
   await import('../src/tiles/worker.js')
   const read = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url))
   const heights = read('heights.bin')
   self.onmessage({ data: { map: read('city.json').toString(), heights: heights.buffer.slice(heights.byteOffset, heights.byteOffset + heights.byteLength) } })
   self.onmessage({ data: { tx: 0, tz: -1, near: true, job: 5 } })
-  assert.deepEqual(sent, [structuredClone({ job: 5, wear: 'map', ...buildTile(0, -1, true, city) })])
+  assert.deepEqual(sent, [structuredClone({ job: 5, wear: new Uint8Array(8), ...buildTile(0, -1, true, city) })])
 })

@@ -27,7 +27,7 @@ const NORMAL_FROM_MAP = /* glsl */ `
 `
 
 export async function createMaterials(field, anisotropy) {
-  const names = ['snow_c', 'snow_n', 'cobble_c', 'cobble_n', 'cobble_h', 'roof_c', 'roof_n', 'plaster_c', 'plaster_n', 'wood_c', 'wood_n']
+  const names = ['snow_c', 'snow_n', 'cobble_c', 'cobble_n', 'cobble_h', 'asphalt', 'slab', 'roof_c', 'roof_n', 'plaster_c', 'plaster_n', 'wood_c', 'wood_n']
   const loaded = await Promise.all(names.map((n) => texture(n, n.endsWith('_c'), anisotropy)))
   const tex = Object.fromEntries(names.map((n, i) => [n, { value: loaded[i] }]))
   const standard = (options) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, ...options })

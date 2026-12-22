@@ -2,7 +2,7 @@
 // from the town hall towards the river. `v` runs across, towards the south side.
 const ORIGIN = [0, -3]
 const ANGLE = -0.3363
-const DIR = [Math.cos(ANGLE), Math.sin(ANGLE)]
+export const DIR = [Math.cos(ANGLE), Math.sin(ANGLE)]
 
 export const place = (u, v) => [ORIGIN[0] + DIR[0] * u - DIR[1] * v, ORIGIN[1] + DIR[1] * u + DIR[0] * v]
 export const locate = (x, z) => {

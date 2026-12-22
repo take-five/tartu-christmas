@@ -87,7 +87,7 @@ export class Tiles {
       const names = new Set([...Object.keys(parts), ...tile.meshes.keys()])
       for (const name of names) this.swaps.push({ tile, name, part: parts[name], wear: name === 'ground' ? wear : null })
       if (near) this.swaps.at(-1).last = true
-    } else wear.close()
+    }
     this.request()
     this.arrived?.()
   }
@@ -124,12 +124,17 @@ export class Tiles {
     return mesh
   }
 
-  wearTexture(bitmap) {
-    const texture = new THREE.Texture(bitmap)
-    texture.flipY = false
+  wearTexture(pixels) {
+    const side = Math.sqrt(pixels.length / 4)
+    const texture = new THREE.DataTexture(pixels, side, side)
+    texture.generateMipmaps = true
+    texture.magFilter = THREE.LinearFilter
+    texture.minFilter = THREE.LinearMipmapLinearFilter
     texture.anisotropy = this.anisotropy
     texture.needsUpdate = true
-    texture.onUpdate = () => bitmap.close()
+    texture.onUpdate = () => {
+      texture.image.data = null
+    }
     return texture
   }
 

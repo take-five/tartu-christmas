@@ -13,6 +13,7 @@
 - Driving a car
 - City sounds, and a murmur of voices in crowded places, in Estonian if possible
 - Signs with street names on buildings, where they are appropriate
+- More people models. With the current 16, repeated people are visible right away
 
 ## Known defects
 - The hair of person w2 has gaps at the back
@@ -21,4 +22,4 @@
 - Some footpaths and service roads are blocked for the player
 - A phone has no way to take off
 - Visitors on a public link don't get the ground heights and the people, because of their file types
-- A house in the river north-west of the row of benches in Ülejõe park, check if it is real
+- The houseboat at Vabaduse pst 5 is drawn as a stone house. It is a moored boat with two storeys (with the embankment)
