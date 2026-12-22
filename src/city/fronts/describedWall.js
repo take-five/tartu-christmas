@@ -4,13 +4,18 @@ import { cellarWindow, dentils, downpipe, quoins } from '../facade/details.js'
 import { panelDoor } from '../facade/doors.js'
 import { hangingBoard, signBoard } from '../facade/labels.js'
 import { sash, shutters, surround } from '../facade/windows.js'
+import { OFFICE } from '../facade/glass.js'
+import { plainSeed } from '../../landmarks/parts/building.js'
 import { SURFACE, surfaceValue } from '../wallSurfaces.js'
 import { balcony, swag, wallLamp } from './parts.js'
 import { crownOf } from '../facade/arch.js'
 import { cells } from './cells.js'
 import { middles, openingsOf } from './format.js'
 import { between, courses, panel, pilaster, statue } from './ornaments.js'
+import { bay } from './bay.js'
+import { canopy, column } from './canopy.js'
 import { attic, dormer, mansard } from './roofParts.js'
+import { tower } from './tower.js'
 import { wallParts } from './wallParts.js'
 
 const SNOW = rgb('#c9d2e0')
@@ -64,11 +69,11 @@ export function addDescribedWall(ctx, wall, front, { usual, tops, ...rest }) {
 }
 
 /** The wall or the steep roof between the masonry of a part and the roof, and the ends of a part that stands forward. */
-function above(ctx, face, { front, s0, out, eave, tops }, { look, ground }) {
+function above(ctx, face, { front, s0, out, eave, tops }, { look, ground, roofAt }) {
   const back = tops.map((t) => ({ ...t, s0: t.s0 - s0, s1: t.s1 - s0 }))
   const at = (s, y) => face.at(s, y, -out)
   const n = [face.n[0], 0, face.n[1]]
-  if (front.mansard) mansard(ctx, face, back.map((t) => ({ ...t, d: -out })), eave, front.mansard, rgb(front.mansard.colour), look)
+  if (front.mansard) mansard(ctx, face, back.map((t) => ({ ...t, d: -out })), eave, front.mansard, rgb(front.mansard.colour), look, roofAt)
   else {
     ctx.plaster.surface = look.skin.gable
     for (const { s0: a, s1: b, y0, y1 } of back) if (Math.max(y0, y1) > eave + 0.01) ctx.plaster.poly([at(a, eave), at(b, eave), at(b, y1), at(a, y0)], n, front.colour ? rgb(front.colour) : look.wall)
@@ -104,11 +109,12 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
       wallFace(ctx, wall, [cell.s0, cell.s1, cell.y0, cell.y1], zones, colour, [0, 0, 0.55, 0.55])
       continue
     }
-    const shop = o.kind === 'shop' || o.kind === 'glass'
-    const glazed = shop || o.kind === 'sash'
+    const office = o.behind === 'office'
+    const shop = !office && (o.kind === 'shop' || o.kind === 'glass')
+    const glazed = shop || office || o.kind === 'sash'
     const light = glazed || o.light ? lit(shop) : 0
     if (near && o.arch && o.surround && o.surround !== 'none') Object.assign(o, { archTrim: paintOf(o.trim, trim), archBand: o.surround === 'wide' ? 0.42 : 0.2 })
-    opening(ctx, wall, cell, o, zoneAt(o.y + o.h / 2), light, random)
+    opening(ctx, wall, cell, o, zoneAt(o.y + o.h / 2), light, office ? () => OFFICE + plainSeed(random, false) : random)
     if (shop && light > 0.5) {
       const [x, , z] = wall.at(o.s, 0, 1.5)
       ctx.field.add(x, ground(x, z) + 1.5, z, '#ffb060', 1.9, 6)
@@ -165,7 +171,24 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
   }
   trimSkin()
   if (front.gable) pediment(ctx, wall, { ...front.gable, s: sOf(front.gable.x), y: eave }, colour, trim, lit, random)
-  for (const b of front.balconies ?? []) balcony(ctx, wall, { ...b, s: sOf(b.x) }, paintOf(b.colour, trim), near)
+  /** The seed and the light of a room behind a pane. */
+  const room = () => [random(), lit(false)]
+  for (const b of front.balconies ?? []) {
+    balcony(ctx, wall, { ...b, s: sOf(b.x) }, paintOf(b.colour, trim), near)
+    for (const s of (b.columns ?? []).map(sOf)) column(ctx, wall, { s, d: b.d - 0.35, w: 0.55, y0: soilUnder(wall, s, ground) - 0.1, y1: b.y - 0.22 }, paintOf(b.colour, trim), near)
+  }
+  for (const { x, colour: c, ...b } of front.bays ?? []) {
+    bay(ctx, wall, { ...b, s: sOf(x) }, { face: paintOf(c, colour), trim, frame, near, room })
+    taken.push([sOf(x) - b.w / 2, sOf(x) + b.w / 2, b.y, b.y + b.h])
+  }
+  for (const { x, colour: c, ...a } of front.canopies ?? []) {
+    canopy(ctx, wall, { ...a, s: sOf(x) }, rgb(c), { near, soil: (s, d) => ground(...[0, 2].map((k) => wall.at(s, 0, d)[k])) - 0.1 })
+    taken.push([sOf(x) - a.w / 2, sOf(x) + a.w / 2, a.y - 0.1, a.y + (a.rise ?? 0.3) + 0.1])
+  }
+  if (front.tower) {
+    const { x, colour: c, cover, ...t } = front.tower
+    tower(ctx, wall, { y: eave, ...t, s: sOf(x) }, { face: paintOf(c, colour), trim, frame, cover: paintOf(cover, look.roof), skin: look.roofSkin, near, room })
+  }
   for (const { x, y } of front.lamps ?? []) wallLamp(ctx, wall, sOf(x), y, near)
   const edges = { top: eave - (front.cornice?.h ?? 0.42), plinthTop: front.plinth?.to ?? -Infinity }
   if (!near) return { taken, doors: [], ...edges }
@@ -231,11 +254,12 @@ function plinth(ctx, wall, { to, cellar }, { low, gaps, sOf, colour, surface, ne
   if (near && cellar) for (const x of cellar.x) cellarWindow(ctx, wall, sOf(x), cellar.y, cellar.w, cellar.h, PLINTH)
 }
 
-function pediment(ctx, wall, { s, w, y, rise, lunette }, face, trim, lit, random) {
+function pediment(ctx, wall, { s, w, y, rise, lunette, oval }, face, trim, lit, random) {
   const depth = 0.45
   gable(ctx, wall, s, w, y, rise, depth, face, trim)
   // Its back shows above the roof from a high place.
   ctx.plaster.poly([wall.at(s - w / 2, y), wall.at(s + w / 2, y), wall.at(s, y + rise)], [-wall.n[0], 0, -wall.n[1]], face)
+  if (oval) ovalWindow(ctx, wall, { s, y: y + rise * 0.42, h: oval, d: depth * 0.6 }, trim, { seed: random(), light: lit(false) })
   if (!lunette) return
   const foot = y + rise * 0.16
   const points = Array.from({ length: ARC + 1 }, (_, k) => [Math.cos((Math.PI * k) / ARC), Math.sin((Math.PI * k) / ARC)])
@@ -243,6 +267,15 @@ function pediment(ctx, wall, { s, w, y, rise, lunette }, face, trim, lit, random
   const half = lunette / 2
   ctx.plaster.poly(points.map(([a, b]) => wall.at(s + a * (half + 0.1), foot - 0.06 + b * (half + 0.12) * 0.85, depth * 0.6 + 0.02)), out, trim)
   ctx.window.poly(points.map(([a, b]) => wall.at(s + a * half, foot + b * half * 0.85, depth * 0.6 + 0.04)), out, [1, 1, 1], points.map(([a, b]) => [0.5 - a / 2, b]), [lunette, half * 0.85, random(), lit(false)])
+}
+
+/** An upright oval pane with a raised rim. `y` is its middle. */
+function ovalWindow(ctx, wall, { s, y, h, d }, trim, { seed, light }) {
+  const w = h * 0.68
+  const turns = Array.from({ length: 12 }, (_, k) => [Math.cos((Math.PI * k) / 6) / 2, Math.sin((Math.PI * k) / 6) / 2])
+  const out = [wall.n[0], 0, wall.n[1]]
+  ctx.plaster.poly(turns.map(([a, b]) => wall.at(s + a * (w + 0.36), y + b * (h + 0.36), d + 0.03)), out, trim)
+  ctx.window.poly(turns.map(([a, b]) => wall.at(s + a * w, y + b * h, d + 0.05)), out, [1, 1, 1], turns.map(([a, b]) => [0.5 - a, 0.5 + b]), [w, h, seed, light])
 }
 
 function awning(ctx, wall, o, colour) {

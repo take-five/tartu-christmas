@@ -2,6 +2,8 @@
   "id": 30231785,
   "address": "Rüütli 13",
   "sources": {
+    "lane2": "https://www.mapillary.com/app/?pKey=488698145784583 (richlv, CC BY-SA 4.0, 2018-04-30)",
+    "lane": "https://www.mapillary.com/app/?pKey=4273104029386882 (richlv, CC BY-SA 4.0, 2018-04-30)",
     "photo": "https://commons.wikimedia.org/wiki/File:Rüütli_13,_Tartu_1.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)",
     "corner": "https://commons.wikimedia.org/wiki/File:Tartu_streets_during_COVID-19_pandemic,_Rüütli_st.jpg (Mana Kaasik, CC BY-SA 4.0, 2020-03-18)",
     "2018": "https://www.mapillary.com/app/?pKey=275298274305181 (richlv, CC BY-SA 4.0, 2018-04-30)"
@@ -21,7 +23,69 @@
       "doors": [{"x": 0.8, "y": 0.6, "w": 1.05, "h": 3.1, "colour": "#8a5530", "kind": "glass"}],
       "windows": [{"x": [0.8], "y": 5.2, "w": 1.05, "h": 2.5, "panes": "door", "surround": "none"}, {"x": [0.8], "y": 10.0, "w": 1.05, "h": 2.4, "panes": "door", "surround": "none"}],
       "balconies": [{"x": 0.8, "y": 5.1, "w": 1.55, "d": 0.9, "colour": "#4a4440"}, {"x": 0.8, "y": 9.9, "w": 1.55, "d": 0.9, "colour": "#4a4440"}],
-      "cornice": {"h": 0.4, "d": 0.3}
+      "cornice": {"h": 0.4, "d": 0.3},
+      "tower": {"x": 0.8, "y": 11.5, "back": 0.3, "w": 3.0, "d": 3.0, "h": 3.6, "roof": 3.2, "top": 0.45, "cover": "#55595e"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 28.4,
+      "source": "lane",
+      "parts": [
+        {
+          "from": 0,
+          "to": 27.2,
+          "eave": 11.8,
+          "windows": [
+            {"x": [1.6, 5.4, 8.3, 11.2, 14.1, 17, 19.6, 22.1, 25.6], "y": 7.2, "w": 1.2, "h": 2.5, "panes": "cross", "surround": "flat", "hood": "tri"},
+            {"x": [5.4, 8.3, 11.2, 17, 19.6, 22.1], "y": 2.3, "w": 1.2, "h": 2.4, "panes": "cross", "surround": "key", "arch": 0.25},
+            {"x": [25.6], "y": 1.4, "w": 1.5, "h": 3.3, "kind": "shop", "panes": "low", "surround": "key", "arch": 0.25}
+          ],
+          "doors": [{"x": 14.1, "y": 0.3, "w": 1.4, "h": 4.2, "colour": "#5a2c20", "light": 0.8, "arch": 0.25, "surround": "key"}],
+          "passages": [{"x": 1.7, "y": 0.3, "w": 2.2, "h": 4.0, "arch": 0.5}],
+          "plinth": {"to": 1.2, "colour": "#a9a49a"},
+          "bands": [{"y": 5.6, "h": 0.5, "d": 0.18}, {"y": 6.95, "h": 0.2, "d": 0.12}],
+          "courses": [{"from": 1.6, "to": 5.5, "step": 0.48, "colour": "#b06a55"}],
+          "cornice": {"h": 0.8, "d": 0.6, "dentils": true},
+          "dormers": [{"kind": "box", "x": [5.4, 8.3, 11.2, 14.1, 17, 19.6, 22.1], "w": 1.1, "h": 1.4, "back": 0.9}],
+          "pipes": [3.4, 26.9],
+          "lamps": [{"x": 26.7, "y": 4.2}]
+        },
+        {
+          "from": 27.2,
+          "to": 28.4,
+          "colour": "#e6decb"
+        }
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 13.7,
+      "source": "photo",
+      "parts": [
+        {
+          "from": 0,
+          "to": 0.9,
+          "colour": "#e6decb"
+        },
+        {
+          "from": 0.9,
+          "to": 13.7,
+          "eave": 11.7,
+          "windows": [
+            {"x": [2.0, 6.5, 10.6], "y": 7.2, "w": 1.2, "h": 2.5, "panes": "cross", "surround": "flat", "hood": "tri"},
+            {"x": [4.4], "y": 7.2, "w": 1.2, "h": 2.5, "kind": "blind", "surround": "flat", "hood": "tri"},
+            {"x": [1.9, 6.5], "y": 1.6, "w": 1.5, "h": 3.0, "kind": "shop", "panes": "low", "surround": "key", "arch": 0.3},
+            {"x": [4.4], "y": 1.6, "w": 1.5, "h": 3.0, "kind": "blind", "surround": "key", "arch": 0.3},
+            {"x": [9.8, 11.5], "y": 1.6, "w": 0.95, "h": 3.0, "panes": "low", "surround": "key", "arch": 0.25}
+          ],
+          "pilasters": {"x": [8.5], "w": 0.6, "d": 0.12, "from": 6.1, "to": 10.9},
+          "plinth": {"to": 1.2, "colour": "#a9a49a"},
+          "bands": [{"y": 5.6, "h": 0.5, "d": 0.18}, {"y": 6.95, "h": 0.2, "d": 0.12}],
+          "courses": [{"from": 1.6, "to": 5.5, "step": 0.48, "colour": "#b06a55"}],
+          "cornice": {"h": 0.8, "d": 0.6, "dentils": true},
+          "pipes": [1.05, 13.4]
+        }
+      ]
     }
   ]
 }

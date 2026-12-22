@@ -26,7 +26,11 @@
       ],
       "passages": [{"x": 1.4, "y": 1.1, "w": 2.2, "h": 1.5, "arch": true}],
       "bands": [{"y": 3.9, "h": 0.25, "d": 0.15}, {"y": 7.7, "h": 0.2, "d": 0.1}],
-      "cornice": {"h": 0.5, "d": 0.5, "dentils": true}
+      "cornice": {"h": 0.5, "d": 0.5, "dentils": true},
+      "gable": {"x": 11, "w": 12, "rise": 3.0, "lunette": 1.6, "source": "2015"},
+      "pipes": [5.0, 17.2],
+      "courses": [{"from": 5.0, "to": 13.8, "step": 0.8, "colour": "#c9c3b4", "source": "2015"}],
+      "bays": [{"x": 21.95, "w": 2.4, "d": 0.9, "y": 4.9, "h": 6.8, "floors": 2, "source": "2015"}]
     },
     {
       "ringPoint": 9,

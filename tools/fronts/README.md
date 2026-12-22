@@ -45,8 +45,11 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 - `roof`: `cover`, `colour`, `chimneys` with map places. Only a house without a measured roof takes `eave`, `slope` and `rise`.
 - Wall: `windows` (one entry per row, with the places in `x`), `doors`, `passages`, `zones` of colour from below, `plinth`, `bands`, `cornice`, `pilasters`, `quoins`, `gable`, `balconies`, `pipes`, `signs`, `lamps`.
 - Ornaments of a wall: `panels` (raised fields), `courses` (joints between large stones, from one height to another), `statues`. A pilaster can have `from` and `to`, a `capital` colour and `round`, and several groups are a list. An arched opening gets a frame when it has a `surround`.
+- `behind: "office"` in a row of windows shows plain rooms with white light. Without it, panes of the kind `shop` show goods.
 - Windows and doors can have an `awning`. A door has one stone step, and `steps` gives it more. A door without `steps` that is more than 2 m above the ground opens to a balcony and gets no step.
-- Above a wall: `attics` (a piece of wall or a stone railing on the cornice), `dormers` (`box`, `arch`, `eye` or `tri`, with `back` metres behind the wall), `mansard` (the steep part of a roof from `eave` up to the edge of the measured roof, only with a measured roof).
+- Above a wall: `attics` (a piece of wall or a stone railing on the cornice), `dormers` (`box`, `arch`, `eye` or `tri`, with `back` metres behind the wall), `mansard` (the steep part of a roof from `eave` up to the edge of the measured roof, only with a measured roof. `to` gives its upper edge where the measured roof has a hole).
+- In front of a wall: `bays` (a bay with slanted sides that hangs on the wall), `canopies` (a slab, or a small gable roof with a `rise`, with or without `posts`), and `columns` under a balcony. A `gable` can have a `lunette` or an `oval` window.
+- `tower`: one more storey above the eave with a steep roof. `d` is its depth, `h` the height of the storey, `roof` the height of the roof, and `top` the width of its flat top as a share of `w`. On a cut corner, `y` and `back` set the foot of the tower and its distance behind the wall.
 - `parts`: a wall whose parts differ in height, or stand forward by `out` metres. Each part has `from` and `to` and any field of a wall. The parts fill the wall from left to right, and every `x` still counts from the left end of the whole wall. With `parts`, the wall itself has no other fields.
 - `length` must be the length that `walls.mjs` prints. It shows later that the map has changed.
 
@@ -72,7 +75,7 @@ Name each photo in `sources` with its link, author and licence. Put `"source": "
 
 ## What the format cannot describe
 
-- round corners, bays with slanted sides, and towers
+- round corners and round towers
 - scrolls and other free ornaments
 - curved or vertical text, logos and flags
 

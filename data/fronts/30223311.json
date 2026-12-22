@@ -2,6 +2,8 @@
   "id": 30223311,
   "address": "Rüütli 18",
   "sources": {
+    "2020": "https://www.mapillary.com/app/?pKey=502084394167011 (jorrarro, CC BY-SA 4.0, 2020-10-09)",
+    "gable": "https://www.mapillary.com/app/?pKey=1398488767150738 (richlv, CC BY-SA 4.0, 2018-04-30)",
     "photo": "https://commons.wikimedia.org/wiki/File:Rüütli_tn,_Tartu.jpg (stephane martin, CC BY-SA 2.0, 2010-08-10)",
     "2018": "https://www.mapillary.com/app/?pKey=275298274305181 (richlv, CC BY-SA 4.0, 2018-04-30)",
     "2022": "https://commons.wikimedia.org/wiki/File:Gambrinuse_sissepääs_Rüütli_tänaval_2022._aasta_sügisel.jpg (Sillerkiil, CC BY-SA 4.0, 2022-09-07)",
@@ -37,22 +39,50 @@
       "plinth": {"to": 1.2, "colour": "#b7aea5"},
       "cornice": {"h": 0.6, "d": 0.45, "colour": "#cfa35c"},
       "pipes": [8.2, 15.1, 25.5],
-      "lamps": [{"x": 9.0, "y": 4.2}, {"x": 25.2, "y": 4.3}],
-      "signs": [{"text": "GAMBRINUS", "kind": "board", "x": 23.1, "y": 2.32, "w": 1.1, "h": 0.26, "colour": "#ddd8cc", "source": "2022"}]
+      "lamps": [{"x": 9.0, "y": 4.2}, {"x": 25.2, "y": 4.3}]
     },
     {
       "ringPoint": 18,
       "length": 13.5,
-      "source": "2018",
-      "zones": [{"to": 3.6, "colour": "#cfc0a6", "surface": "peeling"}],
-      "windows": [
-        {"x": [2.7, 5.4], "y": 5.6, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "none"},
-        {"x": [8.6], "y": 5.6, "w": 1.3, "h": 2.2, "kind": "blind", "surround": "none"},
-        {"x": [2.7, 5.4], "y": 1.3, "w": 1.15, "h": 1.9, "panes": "cross", "surround": "none", "frame": "#7a4434"},
-        {"x": [8.6, 11.2], "y": 1.3, "w": 1.15, "h": 1.9, "panes": "cross", "surround": "none", "source": "guess"}
-      ],
-      "cornice": {"h": 0.4, "d": 0.3},
-      "lamps": [{"x": 0.5, "y": 4.3}]
+      "source": "gable",
+      "parts": [
+        {
+          "from": 0,
+          "to": 4.2,
+          "eave": 9.3,
+          "zones": [{"to": 3.6, "colour": "#cfc0a6", "surface": "peeling"}],
+          "windows": [{"x": [1.7], "y": 2.6, "w": 1.15, "h": 2.3, "surround": "none", "panes": "cross"}],
+          "plinth": {"to": 2.1, "colour": "#b7aea5", "cellar": {"x": [2.0], "y": 0.5, "w": 1.0, "h": 1.3}},
+          "lamps": [{"x": 0.5, "y": 4.3}]
+        },
+        {
+          "from": 4.2,
+          "to": 9.1,
+          "zones": [{"to": 3.6, "colour": "#cfc0a6", "surface": "peeling"}],
+          "windows": [
+            {"x": [4.95], "y": 2.6, "w": 1.15, "h": 2.3, "surround": "none", "panes": "cross"},
+            {"x": [8.1], "y": 2.6, "w": 1.15, "h": 2.3, "kind": "blind", "surround": "none"},
+            {"x": [5.2, 8.3], "y": 6.6, "w": 1.15, "h": 2.0, "surround": "none", "panes": "cross"},
+            {"x": [5.4, 8.1], "y": 9.9, "w": 1.1, "h": 1.5, "surround": "none", "panes": "cross"}
+          ],
+          "plinth": {"to": 2.1, "colour": "#b7aea5", "cellar": {"x": [4.9], "y": 0.5, "w": 1.0, "h": 1.3}}
+        },
+        {
+          "from": 9.1,
+          "to": 13.5,
+          "eave": 9.3,
+          "zones": [{"to": 3.6, "colour": "#cfc0a6", "surface": "peeling"}],
+          "windows": [{"x": [11.4], "y": 2.6, "w": 1.15, "h": 2.3, "surround": "none", "panes": "cross"}],
+          "plinth": {"to": 2.1, "colour": "#b7aea5", "cellar": {"x": [11.4], "y": 0.5, "w": 1.0, "h": 1.3}}
+        }
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 5.7,
+      "source": "2020",
+      "colour": "#8f7a68",
+      "eave": 8.6
     }
   ]
 }

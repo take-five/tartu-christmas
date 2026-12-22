@@ -33,7 +33,7 @@ const PILASTERS = { x: listOf(X), 'x!': true, w: SIZE, 'w!': true, d: number(0.0
 const FACE = {
   colour, surface,
   zones: listOf({ to: Y, 'to!': true, colour, 'colour!': true, surface }),
-  windows: listOf({ x: row, 'x!': true, ...opening, kind: oneOf(['sash', 'shop', 'blind']), panes: oneOf(Object.keys(PANES)), shutters: colour, apron: oneOf(['panel', 'swag']) }),
+  windows: listOf({ x: row, 'x!': true, ...opening, kind: oneOf(['sash', 'shop', 'blind']), panes: oneOf(Object.keys(PANES)), behind: oneOf(['office']), shutters: colour, apron: oneOf(['panel', 'swag']) }),
   doors: listOf({ x: X, 'x!': true, ...opening, kind: oneOf(['panel', 'glass']), colour, light: SIZE, steps: number(1, 8) }),
   passages: listOf({ x: X, 'x!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, y: Y, 'y!': true, arch }),
   plinth: { to: Y, 'to!': true, colour, surface, cellar: { x: listOf(X), 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true } },
@@ -41,8 +41,14 @@ const FACE = {
   cornice: { h: SIZE, 'h!': true, d: number(0.05, 1.2), 'd!': true, colour, dentils: yes },
   pilasters: listOr(PILASTERS, PILASTERS),
   quoins: listOf(oneOf(['left', 'right'])),
-  gable: { x: X, 'x!': true, w: SIZE, 'w!': true, rise: SIZE, 'rise!': true, lunette: SIZE },
-  balconies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 3), 'd!': true, colour }),
+  gable: { x: X, 'x!': true, w: SIZE, 'w!': true, rise: SIZE, 'rise!': true, lunette: SIZE, oval: SIZE },
+  balconies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 3), 'd!': true, colour, columns: listOf(X) }),
+  // A bay hangs on the wall from `y` to `y + h`. A tower is one more storey above the eave, under a steep roof of the height `roof`.
+  // On a cut corner it can be wider than the wall,
+  // and then it starts at `y`, `back` metres behind the wall.
+  bays: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, d: number(0.3, 3), 'd!': true, floors: number(1, 6), colour }),
+  tower: { x: X, 'x!': true, y: Y, back: number(0, 3), w: SIZE, 'w!': true, d: number(0.5, 20), 'd!': true, h: SIZE, 'h!': true, roof: SIZE, 'roof!': true, top: number(0, 1), colour, cover: colour },
+  canopies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 5), 'd!': true, rise: number(0.1, 3), posts: yes, colour, 'colour!': true }),
   pipes: listOf(X),
   signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging']), x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, 'colour!': true }),
   lamps: listOf({ x: X, 'x!': true, y: Y, 'y!': true }),
@@ -51,7 +57,8 @@ const FACE = {
   statues: listOf({ x: X, 'x!': true, y: Y, 'y!': true, h: number(0.5, 5), 'h!': true, colour }),
   // The height of the masonry, where it ends below the roof edge.
   eave: number(2, 40),
-  mansard: { colour, 'colour!': true, cover: oneOf(Object.keys(ROOF)), out: number(0.05, 1.5) },
+  // `to` is its upper edge where the measured roof has a hole.
+  mansard: { colour, 'colour!': true, cover: oneOf(Object.keys(ROOF)), out: number(0.05, 1.5), to: Y },
   attics: listOf({ kind: oneOf(['wall', 'rail']), x: X, 'x!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, y: Y, d: number(0, 0.6), colour }),
   // `back` is the distance from the wall to the front of the dormer. It is below 0 in front of the wall.
   dormers: listOf({ kind: oneOf(DORMERS), 'kind!': true, x: row, 'x!': true, y: Y, w: SIZE, 'w!': true, h: SIZE, 'h!': true, back: number(-1.5, 8), colour }),
@@ -147,6 +154,9 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
   if (!crossing && !cells({ s0: from, s1: to, y0: real.soil, y1: eave }, openings.map((o) => ({ ...o, s: o.x })))) problems.push(`${path}: straight cuts cannot part the openings. Move or leave out one of them`)
   for (const [i, { x, w, y, h, kind }] of (wall.signs ?? []).entries()) within(`signs[${i}]`, [x - (kind === 'hanging' ? 0 : w / 2), x + (kind === 'hanging' ? 0 : w / 2), y, y + h], eave + 1)
   for (const [i, { x, w, y }] of (wall.balconies ?? []).entries()) within(`balconies[${i}]`, [x - w / 2, x + w / 2, y, y])
+  for (const [i, { x, w, y, h }] of (wall.bays ?? []).entries()) within(`bays[${i}]`, [x - w / 2, x + w / 2, y, y + h])
+  for (const [i, { x, w, y }] of (wall.canopies ?? []).entries()) within(`canopies[${i}]`, [x - w / 2, x + w / 2, y, y])
+  if (wall.tower) within('tower', [wall.tower.x, wall.tower.x, real.soil, real.soil])
   for (const [i, { x, y }] of (wall.lamps ?? []).entries()) within(`lamps[${i}]`, [x, x, y, y])
   for (const [i, { x, y, h }] of (wall.statues ?? []).entries()) within(`statues[${i}]`, [x, x, y, y + h])
   for (const [i, { y, h }] of (wall.bands ?? []).entries()) within(`bands[${i}]`, [from, from, y, y + h])

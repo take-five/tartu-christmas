@@ -37,20 +37,42 @@ export function attic(ctx, wall, { s, w, y, h, kind = 'wall', d = 0 }, colour, n
  * The steep lower part of a mansard roof: from `out` in front of the wall at the eave back
  * to the roof edges in `tops`, which can lie `d` behind the wall.
  */
-export function mansard(ctx, wall, tops, eave, { out = 0.3, cover = 'sheet' }, colour, { skin, seed }) {
+export function mansard(ctx, wall, tops, eave, { out = 0.3, cover = 'sheet', to = -Infinity }, colour, { skin, seed, wall: masonry }, roofAt) {
   const usual = ctx.roof.surface
   ctx.plaster.surface = skin.trim
   ctx.roof.surface = surfaceValue(ROOF[cover], seed)
-  for (const { s0, s1, y0, y1, d } of tops) {
+  for (const { s0, s1, d, ...edge } of tops) {
+    const [y0, y1] = [Math.max(edge.y0, to), Math.max(edge.y1, to)]
     const high = (y0 + y1) / 2 - eave
     if (high < 0.05) continue
     const deep = out - d
     const length = Math.hypot(high, deep)
     ctx.roof.poly([wall.at(s0, eave + 0.03, out), wall.at(s1, eave + 0.03, out), wall.at(s1, y1, d), wall.at(s0, y0, d)], [(wall.n[0] * high) / length, deep / length, (wall.n[1] * high) / length], colour)
     for (const [s, y, side] of [[s0, y0, -1], [s1, y1, 1]]) ctx.plaster.poly([wall.at(s, eave + 0.03, d), wall.at(s, eave + 0.03, out), wall.at(s, y, d)], [wall.r[0] * side, 0, wall.r[1] * side], colour)
+    if (y0 + y1 > edge.y0 + edge.y1 + 0.2) lid(ctx, wall, { s0, s1, y0, y1, d, eave }, { colour, masonry }, roofAt)
   }
   ctx.plaster.poly([wall.at(0, eave, 0), wall.at(wall.length, eave, 0), wall.at(wall.length, eave, out), wall.at(0, eave, out)], [0, -1, 0], colour)
   ctx.roof.surface = usual
+}
+
+const LID = { step: 0.1, reach: 4 }
+/** Closes the hole of the survey from the upper edge of a mansard back to the place where the measured roof starts. */
+function lid({ roof, plaster }, wall, { s0, s1, y0, y1, d, eave }, { colour, masonry }, roofAt) {
+  const [x, y] = [(s0 + s1) / 2, Math.min(y0, y1)]
+  for (let back = LID.step; back < LID.reach; back += LID.step) {
+    const [px, , pz] = wall.at(x, 0, d - back)
+    const top = roofAt(px, pz)
+    if (top === null || top < y) continue
+    const [rise, far] = [top - (y0 + y1) / 2, d - back - LID.step]
+    const length = Math.hypot(rise, d - far)
+    // The next wall has the same hole at the corner.
+    for (const [s, high, side] of [[s0, y0, -1], [s1, y1, 1]]) {
+      const out = [wall.r[0] * side, 0, wall.r[1] * side]
+      roof.poly([wall.at(s, eave, d), wall.at(s, eave, far), wall.at(s, top, far), wall.at(s, high, d)], out, colour)
+      plaster.poly([wall.at(s, 0, d), wall.at(s, 0, far), wall.at(s, eave, far), wall.at(s, eave, d)], out, masonry)
+    }
+    return void roof.poly([wall.at(s0, y0, d), wall.at(s1, y1, d), wall.at(s1, top, far), wall.at(s0, top, far)], [(wall.n[0] * rise) / length, (d - far) / length, (wall.n[1] * rise) / length], colour)
+  }
 }
 
 /** The upper edge of a dormer as [s, y] from its left to its right lower corner, for a middle at 0 and a foot at 0. */

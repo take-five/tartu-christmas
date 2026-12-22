@@ -28,7 +28,8 @@
       "cornice": {"h": 0.6, "d": 0.45, "source": "2013"},
       "pipes": [0.15, 19.95],
       "lamps": [{"x": 5, "y": 3.0}, {"x": 12.7, "y": 3.0}],
-      "signs": [{"text": "TARTU LINNAVALITSUS", "kind": "board", "x": 7.75, "y": 0.55, "w": 0.75, "h": 0.38, "colour": "#8b929b", "source": "photo"}]
+      "signs": [{"text": "TARTU LINNAVALITSUS", "kind": "board", "x": 7.75, "y": 0.55, "w": 0.75, "h": 0.38, "colour": "#8b929b", "source": "photo"}],
+      "courses": [{"from": 0.2, "to": 3.5, "step": 0.6, "colour": "#ecd0c6"}]
     }
   ]
 }

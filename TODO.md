@@ -32,7 +32,7 @@
 - Less heat: glow and tone mapping in one pass, a smaller picture format, fewer pixels, 30 pictures per second without input and 10 without focus. P or the button switches on a battery saver. `npm run heat` measures GPU power and CPU time and fails over the limits in `src/budget.js`
 
 ## Next
-- Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats is described. The seven long walls of Rüütli and Küüni with parts of different height can be described now with `parts`
+- Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
@@ -134,6 +134,17 @@
 - Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
 - Küüni 4: only aerial photos were used. The shops and the door to Küüni street and the shop windows below the awnings are guesses, because trees hide them
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
+- Rüütli 4: the dormers are at guessed places, because only two of them show in a photo
+- Rüütli 9: the places of the two pipes are read from a slanted photo. The survey roof has a hole above the middle of the wall to the other side
+- Rüütli 11: the steps to the doors and the lamps on the wall are missing
+- Rüütli 12: the ground floor to Gildi street is partly a guess, and a sign there is not readable in the photo
+- Rüütli 13: the slope with the windows of the mansard floor is missing, because the survey has a flat roof edge there. The dormers stand for it
+- Rüütli 15: the tower has no iron railing, and the steep red slope is missing for the same reason
+- Rüütli 18: no sign, because GAMBRINUS is known only from 2022 and the business register does not have it. The gate beside the yard wall is missing
+- Rüütli 22: the survey has a hole in the roof. The heights of the floors, the door and the ground floor come from an aerial photo and are partly guesses
+- Rüütli 23: two of the round dormers are guesses, because no photo shows them
+- Küüni 7: the tower on the right is a copy of the left one, and the glass front between them is hidden behind sunshades in all photos
+- Town hall: the steps are lower than the real ones, the relief in the gable is a plain disc, and the sides have windows at equal distances
 - Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
 - Raekoja plats 2: it shows its state of 2012. In April 2026 the house stood behind scaffolding and had a new tile roof with copper dormers. The ground floor to the south-west is a guess
 - Raekoja plats 4: a new building (Radhaus) stands there instead of Hotell Draakon since 2026. Our front is from 2012. It needs a new photo

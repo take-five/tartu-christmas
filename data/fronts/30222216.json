@@ -19,7 +19,7 @@
       "source": "photo",
       "zones": [{"to": 3.5, "colour": "#ccd0d6", "surface": "plaster"}],
       "windows": [
-        {"x": [1.0, 3.95, 6.4, 8.8, 11.3], "y": 4.35, "w": 1.15, "h": 1.9, "panes": "cross", "surround": "wide"},
+        {"x": [1.0, 3.95, 6.4, 8.8, 11.3], "y": 4.35, "w": 1.15, "h": 1.9, "arch": 0.25, "panes": "cross", "surround": "wide"},
         {"x": [3.95, 6.4, 8.8], "y": -0.9, "w": 1.45, "h": 3.5, "kind": "shop", "awning": "#d5532c"}
       ],
       "doors": [{"x": 11.3, "y": -1.1, "w": 1.3, "h": 3.6, "colour": "#6d4a33", "kind": "glass"}],
@@ -31,7 +31,8 @@
       "signs": [
         {"text": "SUPER ALKO", "kind": "hanging", "x": 2.2, "y": 2.75, "w": 0.95, "h": 0.95, "colour": "#dd4a1e", "source": "photo"},
         {"text": "SÄDE", "kind": "hanging", "x": 10.2, "y": 1.5, "w": 0.9, "h": 0.9, "colour": "#191919", "source": "photo"}
-      ]
+      ],
+      "dormers": [{"kind": "box", "x": [6.4, 8.8, 11.3], "w": 1.0, "h": 1.1, "back": 0.25, "source": "guess"}]
     }
   ]
 }

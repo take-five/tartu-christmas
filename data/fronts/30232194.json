@@ -17,8 +17,8 @@
       "length": 15.3,
       "source": "photo",
       "windows": [
-        {"x": [2.9, 8.7], "y": 4.6, "w": 5.2, "h": 3.6, "kind": "shop", "panes": "wideShop"},
-        {"x": [2.9, 8.7], "y": 8.7, "w": 5.2, "h": 3.6, "kind": "shop", "panes": "wideShop"},
+        {"x": [2.9, 8.7], "y": 4.6, "w": 5.2, "h": 3.6, "kind": "shop", "behind": "office", "panes": "wideShop"},
+        {"x": [2.9, 8.7], "y": 8.7, "w": 5.2, "h": 3.6, "kind": "shop", "behind": "office", "panes": "wideShop"},
         {"x": [2.6, 8.0], "y": 0.4, "w": 4.4, "h": 2.7, "kind": "shop", "panes": "wideShop"}
       ],
       "doors": [{"x": 12.6, "y": 0.1, "w": 1.8, "h": 2.6, "colour": "#59666c", "kind": "glass", "source": "guess"}],

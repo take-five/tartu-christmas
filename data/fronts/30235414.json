@@ -2,6 +2,9 @@
   "id": 30235414,
   "address": "Küüni 7",
   "sources": {
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)",
+    "terrace": "https://www.mapillary.com/app/?pKey=3991675797589995 (richlv, CC BY-SA 4.0, 2018-04-30)",
+    "tower": "https://www.mapillary.com/app/?pKey=745069739495307 (richlv, CC BY-SA 4.0, 2018-04-30)",
     "2007": "https://commons.wikimedia.org/wiki/File:Küüni_street_2007_1.jpg (HendrixEesti, Public domain, 2007-08-05)",
     "2023": "https://commons.wikimedia.org/wiki/File:Küüni_tänav_Tartus.jpg (Erlendergma, CC BY-SA 4.0, 2023-03-23)",
     "2018": "https://www.mapillary.com/app/?pKey=551169202536855 (richlv, CC BY-SA 4.0, 2018-04-30)"
@@ -10,5 +13,80 @@
   "surface": "brick",
   "trim": "#6a6664",
   "frame": "#c9c6be",
-  "roof": {"colour": "#8a4535"}
+  "roof": {"colour": "#8a4535"},
+  "walls": [
+    {
+      "ringPoint": 8,
+      "length": 50.6,
+      "source": "tower",
+      "parts": [
+        {
+          "from": 0,
+          "to": 7.4,
+          "eave": 14.0,
+          "colour": "#8b8f92",
+          "surface": "plaster",
+          "zones": [{"to": 7.6, "colour": "#4a4440"}],
+          "windows": [
+            {"x": [3.7], "y": 1.2, "w": 6.4, "h": 3.2, "panes": "wideShop", "kind": "shop", "surround": "none"},
+            {"x": [3.7], "y": 4.9, "w": 6.4, "h": 2.6, "panes": "wideShop", "kind": "shop", "surround": "none"}
+          ],
+          "canopies": [{"x": 3.7, "y": 4.45, "w": 6.6, "d": 0.8, "colour": "#d8dadb"}],
+          "gable": {"x": 3.7, "w": 7.4, "rise": 3.6, "lunette": 1.5, "source": "air"},
+          "signs": [
+            {"text": "RIMI", "kind": "board", "x": 3.7, "y": 8.0, "w": 4.2, "h": 1.1, "colour": "#8b8f92"},
+            {"text": "BIOMARKET", "kind": "board", "x": 4.6, "y": 9.6, "w": 3.6, "h": 0.9, "colour": "#8b8f92"},
+            {"text": "APTEEK", "kind": "board", "x": 3.4, "y": 11.0, "w": 3.6, "h": 0.9, "colour": "#8b8f92"},
+            {"text": "MYFITNESS", "kind": "board", "x": 3.7, "y": 12.4, "w": 5.0, "h": 1.1, "colour": "#8b8f92"}
+          ]
+        },
+        {
+          "from": 7.4,
+          "to": 13,
+          "eave": 11.7,
+          "colour": "#4a4440",
+          "windows": [
+            {"x": [8.75, 11.45], "y": 8.4, "w": 2.3, "h": 2.6, "panes": "cross", "kind": "shop", "surround": "none", "behind": "office"},
+            {"x": [11.6], "y": 1.2, "w": 2.2, "h": 3.4, "panes": "wideShop", "kind": "shop", "surround": "none"}
+          ],
+          "doors": [{"x": 9, "y": 1.0, "w": 2.4, "h": 2.8, "kind": "glass", "colour": "#59666c"}],
+          "canopies": [{"x": 9.3, "y": 6.4, "w": 3.6, "d": 2.4, "colour": "#2f2d2c"}]
+        },
+        {
+          "from": 13,
+          "to": 37,
+          "eave": 6.2,
+          "colour": "#4a4440",
+          "source": "terrace",
+          "windows": [{"x": {"from": 15, "to": 35, "count": 6}, "y": 1.2, "w": 3.7, "h": 4.3, "panes": "wideShop", "kind": "shop", "surround": "none"}],
+          "dormers": [{"kind": "box", "x": {"from": 15, "to": 35, "count": 6}, "y": 8.4, "w": 3.6, "h": 2.4, "back": 3.1, "source": "air"}]
+        },
+        {
+          "from": 37,
+          "to": 43.1,
+          "eave": 11.7,
+          "colour": "#4a4440",
+          "source": "air",
+          "windows": [
+            {"x": [38.6, 41.5], "y": 8.6, "w": 2.4, "h": 2.4, "panes": "cross", "kind": "shop", "surround": "none", "behind": "office"},
+            {"x": [40.05], "y": 1.2, "w": 5.4, "h": 3.4, "panes": "wideShop", "kind": "shop", "surround": "none", "source": "guess"}
+          ]
+        },
+        {
+          "from": 43.1,
+          "to": 50.6,
+          "eave": 14.0,
+          "colour": "#8b8f92",
+          "surface": "plaster",
+          "source": "guess",
+          "zones": [{"to": 7.6, "colour": "#4a4440"}],
+          "windows": [
+            {"x": [46.85], "y": 1.2, "w": 6.4, "h": 3.2, "panes": "wideShop", "kind": "shop", "surround": "none"},
+            {"x": [46.85], "y": 4.9, "w": 6.4, "h": 2.6, "panes": "wideShop", "kind": "shop", "surround": "none"}
+          ],
+          "gable": {"x": 46.85, "w": 7.4, "rise": 3.6, "lunette": 1.5, "source": "air"}
+        }
+      ]
+    }
+  ]
 }

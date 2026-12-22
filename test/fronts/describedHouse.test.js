@@ -193,6 +193,16 @@ test('the steep part of a mansard roof has the roof material and leans back', ()
   assert.equal(plain.length, 0)
 })
 
+test('a mansard goes up to the height of the file where the measured roof has a hole', () => {
+  // The survey found the ground in the first 2 m behind the wall.
+  const roof = { points: [[500, 0.2, 510], [512, 0.2, 510], [512, 0.2, 508], [500, 0.2, 508], [500, 12, 508], [512, 12, 508], [512, 12, 500], [500, 12, 500]], faces: [[0, 1, 2, 3], [4, 5, 6, 7]] }
+  const ctx = createContext()
+  addBuilding(ctx, { id: 12, levels: 2, street: 'Uus', number: '1', ring, roof, front: { id: 12, walls: [{ ringPoint: SOUTH, eave: 8, mansard: { colour: '#0000ff', to: 11 } }] } }, { buildings: [], roads, near: true })
+  const own = points(ctx.builders.roof).filter((_, i) => ctx.builders.roof.color[i * 3 + 2] > 0.9)
+  assert.ok(own.some(([, y, z]) => y === 11 && z === 510))
+  assert.ok(own.some(([, y, z]) => y === 12 && z < 508), 'a lid closes the hole behind it')
+})
+
 test('panels, statues and steps stand in front of the wall', () => {
   const plain = build(south({ doors: [{ x: 3, y: 1, w: 1, h: 2.4 }] }))
   const some = build(south({ doors: [{ x: 3, y: 1, w: 1, h: 2.4, steps: 3 }], panels: [{ x: { from: 5, to: 9, count: 3 }, y: 4, w: 1, h: 0.5, colour: '#00ff00' }], statues: [{ x: 11, y: 5, h: 2 }] }))
@@ -226,4 +236,69 @@ test('a wide surround makes a wider arch trim', () => {
   const widest = (surround) => Math.max(...points(build(south({ colour: '#ffffff', windows: [{ x: [6], y: 1, w: 2, h: 2, arch: true, surround }] })).builders.plaster).filter(([, y, z]) => y > 0.95 && y < 3.05 && Math.abs(z - 510.06) < 0.005).map(([x]) => x))
   assert.ok(Math.abs(widest('flat') - 507.2) < 0.01)
   assert.ok(Math.abs(widest('wide') - 507.42) < 0.01)
+})
+
+/** The seed and light of each pane: [seed, light]. */
+const rooms = ({ win }) => Array.from({ length: win.length / 4 }, (_, i) => [win[i * 4 + 2], win[i * 4 + 3]])
+
+test('a large pane of an office shows a room and not the goods of a shop', () => {
+  const row = (more) => rooms(build(south({ windows: [{ x: { from: 2, to: 10, count: 3 }, y: 4, w: 2.4, h: 2, kind: 'shop', ...more }] })).builders.window)
+  const offices = (list) => list.filter(([seed, light]) => seed >= 1 && seed < 2 && light >= 0 && light <= 1).length
+  // Four corners for each of the three panes.
+  assert.equal(offices(row({ behind: 'office' })), 12)
+  assert.equal(offices(row({})), 0)
+})
+
+test('an office gives no light to the street, and the other windows keep theirs', () => {
+  const front = (behind) => build(south({ windows: [{ x: [2, 6], y: 0.5, w: 2.4, h: 2, kind: 'shop', ...behind }, { x: [10], y: 4, w: 1, h: 1.5 }] }))
+  const [shop, office] = [front({}), front({ behind: 'office' })]
+  assert.ok(office.field.lights.length < shop.field.lights.length)
+  assert.deepEqual(rooms(office.builders.window).slice(-4), rooms(shop.builders.window).slice(-4))
+})
+
+test('a gable has an oval window in front of its face', () => {
+  const [a, b] = [true, false].map((level) => build(south({ gable: { x: 6, w: 9, rise: 3, oval: 1.2 } }), { near: level }).builders.window)
+  assert.deepEqual([a.position, a.win], [b.position, b.win])
+  const glass = points(a).filter(([, y]) => y > 8.2)
+  const size = (k) => Math.max(...glass.map((p) => p[k])) - Math.min(...glass.map((p) => p[k]))
+  assert.ok(Math.abs(size(1) - 1.2) < 0.05 && size(0) < size(1), `${size(0)} by ${size(1)} m`)
+})
+
+test('a bay hangs in front of the wall between its heights, with glass on each floor', () => {
+  both((level) => {
+    const { builders } = build(south({ bays: [{ x: 6, w: 2.4, d: 1, y: 3, h: 4.5, floors: 2 }] }), { near: level })
+    const body = points(builders.plaster).filter(([, , z]) => z > 510.9)
+    assert.deepEqual([Math.min(...body.map(([, y]) => y)), Math.max(...body.map(([, y]) => y))], [3, 7.5])
+    const glass = points(builders.window).filter(([, , z]) => z > 510.15)
+    // A front pane and two side panes on each floor.
+    assert.equal(glass.length, 2 * 3 * 4)
+    assert.ok(glass.some(([, y]) => y < 5) && glass.some(([, y]) => y > 5.5))
+  })
+})
+
+test('a tower stands above the eave and its roof becomes narrower', () => {
+  both((level) => {
+    const { builders } = build(south({ tower: { x: 6, w: 3, d: 3, h: 2.5, roof: 3, top: 0.5 } }), { near: level })
+    const width = (y) => {
+      const xs = points(builders.roof).filter((p) => Math.abs(p[1] - y) < 0.01 && Math.abs(p[0] - 506) < 2).map(([x]) => x)
+      return Math.max(...xs) - Math.min(...xs)
+    }
+    assert.ok(width(10.5) > 3 && Math.abs(width(13.5) - 1.5) < 0.1, `${width(10.5)} and ${width(13.5)} m`)
+  })
+})
+
+test('a tower can start below the eave behind the wall', () => {
+  const { builders } = build(south({ tower: { x: 6, y: 5, back: 0.5, w: 3, d: 3, h: 5, roof: 3 } }))
+  const body = points(builders.plaster).filter(([x, y, z]) => Math.abs(x - 504.5) < 0.01 && y === 5 && z > 506)
+  assert.ok(body.length > 0 && body.every(([, , z]) => z <= 509.51))
+})
+
+test('a canopy and the columns of a balcony stand in front of the wall', () => {
+  both((level) => {
+    const { builders } = build(south({ canopies: [{ x: 3, y: 3, w: 3, d: 2, rise: 0.8, posts: true, colour: '#803020' }], balconies: [{ x: 9, y: 4, w: 4, d: 1.5, columns: [8, 10] }] }), { near: level })
+    assert.ok(points(builders.roof).some(([x, y, z]) => Math.abs(x - 503) < 0.01 && Math.abs(y - 3.8) < 0.01 && z > 511.9))
+    const post = points(builders.metal).filter(([, y, z]) => y < 2 && z > 511)
+    assert.ok(post.some(([x]) => x < 503) && post.some(([x]) => x > 503))
+    for (const x of [508, 510]) assert.ok(points(builders.plaster).some((p) => Math.abs(p[0] - x) < 0.35 && p[1] < 0.5 && p[2] > 511), `column at ${x}`)
+  })
 })

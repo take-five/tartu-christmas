@@ -19,9 +19,9 @@
       "source": "photo",
       "windows": [
         {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": -0.5, "w": 3.35, "h": 2.95, "kind": "shop", "panes": "pair"},
-        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 2.6, "w": 3.35, "h": 2.95, "kind": "shop", "panes": "pair"},
-        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 5.7, "w": 3.35, "h": 2.95, "kind": "shop", "panes": "pair"},
-        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 8.8, "w": 3.35, "h": 2.95, "kind": "shop", "panes": "pair"}
+        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 2.6, "w": 3.35, "h": 2.95, "kind": "shop", "behind": "office", "panes": "pair"},
+        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 5.7, "w": 3.35, "h": 2.95, "kind": "shop", "behind": "office", "panes": "pair"},
+        {"x": {"from": 1.75, "to": 26.05, "count": 8}, "y": 8.8, "w": 3.35, "h": 2.95, "kind": "shop", "behind": "office", "panes": "pair"}
       ]
     },
     {
@@ -29,7 +29,7 @@
       "length": 11.6,
       "source": "photo",
       "zones": [{"to": 5.3, "colour": "#77777a", "surface": "granite"}],
-      "windows": [{"x": [8.6], "y": -0.4, "w": 3.4, "h": 2.6, "kind": "shop"}, {"x": [2.9, 8.4], "y": 6.0, "w": 4.6, "h": 5.6, "kind": "shop", "panes": "wideShop"}],
+      "windows": [{"x": [8.6], "y": -0.4, "w": 3.4, "h": 2.6, "kind": "shop"}, {"x": [2.9, 8.4], "y": 6.0, "w": 4.6, "h": 5.6, "kind": "shop", "behind": "office", "panes": "wideShop"}],
       "doors": [{"x": 3.6, "y": -0.6, "w": 1.9, "h": 2.6, "colour": "#59666c", "kind": "glass"}],
       "cornice": {"h": 0.3, "d": 0.15}
     },
@@ -40,10 +40,10 @@
       "zones": [{"to": 4.0, "colour": "#6d6a68", "surface": "granite"}],
       "windows": [
         {"x": [2.6, 8.0, 13.5, 18.9], "y": 0.1, "w": 4.4, "h": 2.6, "kind": "shop", "panes": "wideShop"},
-        {"x": [3.6, 10.8, 18.0], "y": 4.8, "w": 6.4, "h": 3.4, "kind": "shop", "panes": "wideShop"},
-        {"x": [3.6, 10.8, 18.0], "y": 8.7, "w": 6.4, "h": 3.4, "kind": "shop", "panes": "wideShop"}
+        {"x": [3.6, 10.8, 18.0], "y": 4.8, "w": 6.4, "h": 3.4, "kind": "shop", "behind": "office", "panes": "wideShop"},
+        {"x": [3.6, 10.8, 18.0], "y": 8.7, "w": 6.4, "h": 3.4, "kind": "shop", "behind": "office", "panes": "wideShop"}
       ],
-      "signs": [{"text": "GMP PLAZA", "kind": "board", "x": 5.5, "y": 12.3, "w": 7.0, "h": 0.9, "colour": "#3b4247", "source": "photo"}],
+      "signs": [{"text": "GMP PLAZA", "kind": "board", "x": 5.5, "y": 12.3, "w": 7.0, "h": 0.9, "colour": "#3b4247", "source": "2018"}],
       "cornice": {"h": 0.25, "d": 0.2}
     }
   ]
