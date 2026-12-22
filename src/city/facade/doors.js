@@ -1,4 +1,5 @@
 import { rgb } from '../../geo/MeshBuilder.js'
+import { ARC } from '../facade.js'
 import { bar } from './windows.js'
 
 const BACK = -0.2
@@ -16,6 +17,7 @@ export function panelDoor(ctx, wall, o, colour, ground) {
   bar(ctx.paint, wall, l, l + 0.08, b, o.y + o.h, BACK, BACK + 0.1, dark)
   bar(ctx.paint, wall, r - 0.08, r, b, o.y + o.h, BACK, BACK + 0.1, dark)
   bar(ctx.paint, wall, l, r, o.y + o.h - 0.08, o.y + o.h, BACK, BACK + 0.1, dark)
+  if (o.arch) fanlight(ctx.paint, wall, o, dark)
   if (o.light) {
     bar(ctx.paint, wall, l, r, top - 0.04, top + 0.05, BACK, BACK + 0.12, dark)
     for (const k of [1 / 3, 2 / 3]) bar(ctx.paint, wall, l + o.w * k - 0.015, l + o.w * k + 0.015, top, top + o.light, BACK, BACK + 0.05, dark)
@@ -39,4 +41,24 @@ export function panelDoor(ctx, wall, o, colour, ground) {
   ctx.plaster.poly([wall.at(l, b + 0.004, BACK), wall.at(r, b + 0.004, BACK), wall.at(r, b + 0.004, 0), wall.at(l, b + 0.004, 0)], [0, 1, 0], STONE)
   ctx.snow.box(wall, l - 0.11, l + 0.12, b, b + 0.04, 0.02, 0.33, SNOW)
   ctx.snow.box(wall, r - 0.12, r + 0.11, b, b + 0.04, 0.02, 0.33, SNOW)
+}
+
+/** Frame and spreading bars of the round window above an arched door. */
+function fanlight(paint, wall, o, colour) {
+  const out = [wall.n[0], 0, wall.n[1]]
+  const [radius, spring, front] = [o.w / 2, o.y + o.h, BACK + 0.1]
+  const at = (angle, distance, depth) => wall.at(o.s + Math.cos(angle) * distance, spring + Math.sin(angle) * distance, depth)
+  const inner = radius - 0.08
+  for (let k = 0; k < ARC; k++) {
+    const [a, b] = [(Math.PI * k) / ARC, (Math.PI * (k + 1)) / ARC]
+    const m = (a + b) / 2
+    paint.poly([at(a, inner, front), at(b, inner, front), at(b, radius, front), at(a, radius, front)], out, colour)
+    paint.poly([at(a, inner, BACK), at(b, inner, BACK), at(b, inner, front), at(a, inner, front)],
+      [-Math.cos(m) * wall.r[0], -Math.sin(m), -Math.cos(m) * wall.r[1]], colour)
+  }
+  for (const a of [Math.PI / 4, Math.PI / 2, (Math.PI * 3) / 4]) {
+    const [dx, dy] = [-Math.sin(a) * 0.018, Math.cos(a) * 0.018]
+    const p = (distance, side) => wall.at(o.s + Math.cos(a) * distance + dx * side, spring + Math.sin(a) * distance + dy * side, BACK + 0.05)
+    paint.poly([p(0, -1), p(inner, -1), p(inner, 1), p(0, 1)], out, colour)
+  }
 }

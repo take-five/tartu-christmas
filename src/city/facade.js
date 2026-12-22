@@ -3,7 +3,8 @@ import { edge, offset } from '../geo/polygon.js'
 
 const SNOW = rgb('#c9d2e0')
 const REVEAL = 0.2
-const ARC = 8
+/** Straight pieces in a round arch. */
+export const ARC = 8
 
 /** Cuts one window or door opening into a rectangular piece of wall. */
 export function opening(ctx, wall, cell, o, colour, lightLevel, random) {

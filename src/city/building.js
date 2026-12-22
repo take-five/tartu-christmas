@@ -210,8 +210,8 @@ export function addBuilding(ctx, building, { buildings, roads, near, ground = ()
         if (!near) continue
         ctx.plaster.surface = skin.trim
         if (isDoor) {
-          if (!o.arch) panelDoor(ctx, wall, o, rgb(style.door), soil)
-          if (!shops || style.groundKind === 'window') surround(ctx, wall, { ...o, y: o.y + 0.02 }, trim, timber ? 'door boards' : 'door')
+          panelDoor(ctx, wall, o, rgb(style.door), soil)
+          if (!o.arch && (!shops || style.groundKind === 'window')) surround(ctx, wall, { ...o, y: o.y + 0.02 }, trim, timber ? 'door boards' : 'door')
           if (front && building.number && !numbered) {
             numberPlate(ctx.paint, wall, building.number, o.s + o.w / 2 + 0.45, Math.min(2.25 + o.y, groundTop - 0.5), PLATE)
             numbered = true

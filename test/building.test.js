@@ -36,6 +36,28 @@ test('near and far detail give equal lit windows, doors, colours and lights', ()
   }
 })
 
+test('each door leaf up close is a painted door with panels, also under an arch', () => {
+  // A door sticks out of its leaf by more than one layer of paint.
+  const inFront = ([x, y, z], paint) => {
+    let count = 0
+    for (let i = 0; i < paint.length; i += 3) if (Math.hypot(paint[i] - x, paint[i + 1] - y, paint[i + 2] - z) < 1.2) count++
+    return count
+  }
+  const arched = new Set(['Raekoja plats 12', 'Raekoja plats 16', 'Raekoja plats 20', 'Raekoja plats 9', 'Raekoja plats 11', 'Küüni 2', 'Vabaduse pst 2'])
+  const sample = buildings.filter((b, i) => i % 12 === 0 || arched.has(`${b.street} ${b.number}`))
+  let doors = 0
+  for (const b of sample) {
+    const { wood, paint } = build(b, true).builders
+    for (let i = 0; i < wood.position.length; i += 12) {
+      const leaf = wood.position.slice(i, i + 12)
+      const middle = [0, 1, 2].map((k) => (leaf[k] + leaf[k + 3] + leaf[k + 6] + leaf[k + 9]) / 4)
+      doors++
+      assert.ok(inFront(middle, paint.position) > 60, `door of ${b.street} ${b.number}`)
+    }
+  }
+  assert.ok(doors > 50, `${doors} doors`)
+})
+
 test('the build order does not change a building', () => {
   const sample = buildings.filter((_, i) => i % 12 === 0)
   const forward = sample.map((b) => build(b, true))

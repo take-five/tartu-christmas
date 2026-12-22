@@ -1,7 +1,6 @@
 # TODO
 
 ## In progress
-- Building surfaces with more detail, and more kinds of windows, doors and shops
 - The whole city with less detail than the centre
 
 ## Next
@@ -21,3 +20,6 @@
 - Visitors on a public link don't get the ground heights and the people, because of their file types
 - Some houses still have holes smaller than 1.2 m²
 - Kerbs are a soft line on the ground, and roads have no lane markings
+- Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods
+- The houses on the square look too similar in colour
+- Snow beside the bridge walls has sharp edges

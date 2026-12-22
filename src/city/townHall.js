@@ -5,6 +5,7 @@ import { roofFaces } from '../geo/roof.js'
 import { WHITE } from '../light/Bulbs.js'
 import { rng } from '../random.js'
 import { SNOW, faceNormal } from './building.js'
+import { panelDoor } from './facade/doors.js'
 import { gable, moulding, opening, wallOf, windowFrame, windowTrim } from './facade.js'
 
 const [EAVE, GROUND, SLOPE, CAP] = [12.4, 4.4, 0.78, 6.9]
@@ -12,6 +13,7 @@ const PINK = rgb('#e6b9ab')
 const BASE = rgb('#bb8f83')
 const TRIM = rgb('#f6efe6')
 const FRAME = rgb('#f1ece4')
+const DOOR = rgb('#4a2c1c')
 const COPPER = rgb('#4d6f63')
 
 export const ids = [30236407]
@@ -37,9 +39,12 @@ export function build(ctx, { id, ring }) {
         const o = level === 0
           ? { s, w: 1.35, y: 1.25, h: 2.0 }
           : { s, w: 1.35, y: y0 + (level === 1 ? 0.95 : 0.75), h: level === 1 ? 2.45 : 1.85 }
-        if (door) Object.assign(o, { w: 2.0, y: 0.5, h: 2.3, arch: true, solid: rgb('#4a2c1c'), archTrim: TRIM })
+        if (door) Object.assign(o, { w: 2.0, y: 0.5, h: 2.3, arch: true, solid: DOOR, archTrim: TRIM })
         opening(ctx, wall, { s0: k * step, s1: (k + 1) * step, y0, y1 }, o, level ? PINK : BASE, random() < 0.7 ? random.range(0.5, 1) : 0.02, random)
-        if (door) continue
+        if (door) {
+          panelDoor(ctx, wall, o, DOOR, 0.5)
+          continue
+        }
         windowFrame(ctx, wall, o, FRAME)
         windowTrim(ctx, wall, o, TRIM, front && level === 1 ? 'flat' : null)
         if (front && level) outline(ctx.bulbs, wall, o)
