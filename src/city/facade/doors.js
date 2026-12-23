@@ -14,7 +14,8 @@ export function panelDoor(ctx, wall, o, colour, ground) {
   const top = o.y + o.h - (o.light ?? 0)
   const dark = colour.map((c) => c * 0.72)
   // A painted leaf in front of the plain boards that a far door shows.
-  ctx.paint.box(wall, l, r, b, top, BACK, BACK + 0.015, colour)
+  const leaf = BACK + 0.015
+  ctx.paint.poly([wall.at(l, b, leaf), wall.at(r, b, leaf), wall.at(r, top, leaf), wall.at(l, top, leaf)], [wall.n[0], 0, wall.n[1]], colour)
   bar(ctx.paint, wall, l, l + 0.08, b, o.y + o.h, BACK, BACK + 0.1, dark)
   bar(ctx.paint, wall, r - 0.08, r, b, o.y + o.h, BACK, BACK + 0.1, dark)
   bar(ctx.paint, wall, l, r, o.y + o.h - 0.08, o.y + o.h, BACK, BACK + 0.1, dark)
@@ -39,8 +40,8 @@ export function panelDoor(ctx, wall, o, colour, ground) {
   ctx.metal.box(wall, handle - 0.02, handle + 0.12, b + 1.07, b + 1.1, BACK + 0.04, BACK + 0.075, IRON)
   if (ground === null) return
   // A stone step with trodden snow at its sides.
-  ctx.plaster.box(wall, l - 0.12, r + 0.12, ground - 0.3, b, -0.02, 0.34, STONE)
-  ctx.plaster.poly([wall.at(l, b + 0.004, BACK), wall.at(r, b + 0.004, BACK), wall.at(r, b + 0.004, 0), wall.at(l, b + 0.004, 0)], [0, 1, 0], STONE)
+  ctx.plaster.box(wall, l - 0.12, r + 0.12, ground - 0.3, b, 0, 0.34, STONE)
+  ctx.plaster.poly([wall.at(l, b + 0.01, BACK), wall.at(r, b + 0.01, BACK), wall.at(r, b + 0.01, 0), wall.at(l, b + 0.01, 0)], [0, 1, 0], STONE)
   for (let k = 1; k < (o.steps ?? 1); k++) ctx.plaster.box(wall, l - 0.12 - k * 0.3, r + 0.12 + k * 0.3, ground - 0.3, b - ((b - ground) * k) / o.steps, -0.02, 0.34 + k * 0.3, STONE)
   ctx.snow.box(wall, l - 0.11, l + 0.12, b, b + 0.04, 0.02, 0.33, SNOW)
   ctx.snow.box(wall, r - 0.12, r + 0.11, b, b + 0.04, 0.02, 0.33, SNOW)

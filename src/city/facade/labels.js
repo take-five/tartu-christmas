@@ -72,9 +72,9 @@ export function numberPlate(builder, wall, number, s, y, { board, rim }) {
   const w = 0.105
   const half = (glyphs.length * w) / 2
   const [side, frame] = [Math.max(half + 0.05, 0.125), 0.012]
-  builder.box(wall, s - side, s + side, y, y + 0.25, 0, 0.02, rim)
-  builder.poly([wall.at(s - side + frame, y + frame, 0.022), wall.at(s + side - frame, y + frame, 0.022), wall.at(s + side - frame, y + 0.25 - frame, 0.022), wall.at(s - side + frame, y + 0.25 - frame, 0.022)], [wall.n[0], 0, wall.n[1]], board)
-  glyphs.forEach((g, i) => cell(builder, wall, cellOfGlyph(g), s + half - (i + 1) * w, y + 0.035, w, 0.18, 0.026, board))
+  builder.box(wall, s - side, s + side, y, y + 0.25, 0, 0.018, rim)
+  builder.poly([wall.at(s - side + frame, y + frame, 0.028), wall.at(s + side - frame, y + frame, 0.028), wall.at(s + side - frame, y + 0.25 - frame, 0.028), wall.at(s - side + frame, y + 0.25 - frame, 0.028)], [wall.n[0], 0, wall.n[1]], board)
+  glyphs.forEach((g, i) => cell(builder, wall, cellOfGlyph(g), s + half - (i + 1) * w, y + 0.035, w, 0.18, 0.038, board))
 }
 
 export const signWidth = ({ w }, height = NAME_HEIGHT) => (w / SHEET.row) * height
@@ -83,13 +83,13 @@ export const signWidth = ({ w }, height = NAME_HEIGHT) => (w / SHEET.row) * heig
 export function streetSign(builder, wall, name, { s, y, height }, d, { board }) {
   const half = signWidth(name, height) / 2
   builder.box(wall, s - half, s + half, y, y + height, d, d + 0.02, board)
-  cell(builder, wall, name, s - half, y, half * 2, height, d + 0.024, board)
+  cell(builder, wall, name, s - half, y, half * 2, height, d + 0.03, board)
 }
 
 /** A board flat on the wall with a real name. The letters fill its width or its height. */
 export function signBoard({ paint }, wall, name, { s, y, w, h }, colour) {
   paint.box(wall, s - w / 2, s + w / 2, y, y + h, 0, 0.06, colour)
-  letters(paint, wall, name, s, y, w, h, 0.064, colour)
+  letters(paint, wall, name, s, y, w, h, 0.07, colour)
 }
 
 /** A board that stands out from the wall and is read along the street. `s` is its place on the wall and `w` its reach. */
@@ -99,7 +99,7 @@ export function hangingBoard({ paint, metal }, wall, name, { s, y, w, h }, colou
   const other = { r: wall.n, n: wall.r.map((v) => -v), at: (a, up, d) => wall.at(s - d, up, a) }
   for (const face of [side, other]) {
     paint.box(face, 0.15, 0.15 + w, y, y + h, 0, 0.03, colour)
-    letters(paint, face, name, 0.15 + w / 2, y, w, h, 0.034, colour)
+    letters(paint, face, name, 0.15 + w / 2, y, w, h, 0.04, colour)
   }
   metal.box(wall, s - 0.015, s + 0.015, y + h, y + h + 0.03, 0, w + 0.15, IRON)
 }

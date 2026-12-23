@@ -1,4 +1,4 @@
-// node tools/flicker/scan.mjs [far] [gap=0.0025] [tiles=x0,z0,x1,z1] [town] [json=file]
+// node tools/flicker/scan.mjs [far] [gap=0.0025] [tiles=x0,z0,x1,z1] [json=file]
 // Lists the lines of the source that make visible surfaces of different looks in one plane.
 import { fork } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
@@ -17,12 +17,6 @@ const gap = Number(option('gap', 0.0025))
 const least = Number(option('least', near ? 0.004 : 0.05))
 const [x0, z0, x1, z1] = option('tiles', '-7,-7,6,6').split(',').map(Number)
 
-async function cityOf() {
-  if (!words.includes('town')) return (await import('../../test/centre.js')).loadCity()
-  const { index, loadTown } = await import('../../test/town/town.js')
-  return loadTown(...index.chunks)
-}
-
 /** The triangles of a tile that touch a box, as the same arrays with a shorter index. */
 function within(part, [a, b, c, d]) {
   const { position, index } = part
@@ -37,7 +31,8 @@ function within(part, [a, b, c, d]) {
 async function scan(part) {
   rememberSources()
   const { buildTile } = await import('../../src/tiles/buildTile.js')
-  const city = await cityOf()
+  const { index, loadTown } = await import('../../test/town/town.js')
+  const city = loadTown(...index.chunks)
   const built = new Map()
   const tile = (tx, tz) => {
     const key = `${tx},${tz}`

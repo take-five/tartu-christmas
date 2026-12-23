@@ -51,7 +51,7 @@ export function hall(ctx, ring, { base, floors, random, far }) {
       strip(front, back, k, y - 0.4, -1, LOWER_CEILING)
       face(ctx.glow, lip, 0, lip.length, base + y - 0.4, base + y, shine(EDGE, far))
       if (far) return
-      ctx.metal.box(lip, 0, lip.length, base + y + 1, base + y + 1.05, -0.05, 0, MULLION, { back: true })
+      ctx.metal.box(lip, 0, lip.length, base + y + 1, base + y + 1.05, -0.05, 0.01, MULLION, { back: true })
       ctx.pane.poly([lip.at(0, base + y), lip.at(lip.length, base + y), lip.at(lip.length, base + y + 1), lip.at(0, base + y + 1)], [lip.n[0], 0, lip.n[1]], [1, 1, 1])
     })
     grid(wall)
@@ -82,8 +82,8 @@ export function hall(ctx, ring, { base, floors, random, far }) {
     for (const y of floors.slice(1, -1)) face(ctx.glow, wall, 0, L, base + y - 0.75, base + y + 0.1, shine(SKY, far), 0.01)
     if (far) return
     const bays = Math.max(1, Math.round(L / 1.4))
-    for (let k = 0; k <= bays; k++) ctx.metal.box(wall, (L * k) / bays - 0.03, (L * k) / bays + 0.03, base + bottom, base + top, 0, 0.08, MULLION, { back: true })
-    for (let y = bottom; y < top; y += (top - bottom) / 6) ctx.metal.box(wall, 0, L, base + y - 0.03, base + y + 0.03, 0, 0.06, MULLION, { back: true })
+    for (let k = 0; k <= bays; k++) ctx.metal.box(wall, (L * k) / bays - 0.03, (L * k) / bays + 0.03, base + bottom, base + top, -0.01, 0.08, MULLION, { back: true })
+    for (let y = bottom; y < top; y += (top - bottom) / 6) ctx.metal.box(wall, 0, L, base + y - 0.03, base + y + 0.03, -0.01, 0.06, MULLION, { back: true })
   }
 }
 

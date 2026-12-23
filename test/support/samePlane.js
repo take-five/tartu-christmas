@@ -1,6 +1,7 @@
 const CELL = 2
 const RAY_CELL = 2
 const FAR = 60
+const TOUCH = 1e-3
 /** Both sides of these are drawn. */
 const TWO_SIDED = ['fabric', 'pane', 'water']
 /** The picture of these depends on more than the colour. */
@@ -13,7 +14,7 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const along = (p, d, t) => [p[0] + d[0] * t, p[1] + d[1] * t, p[2] + d[2] * t]
 const mean = (points) => [0, 1, 2].map((k) => points.reduce((sum, p) => sum + p[k], 0) / points.length)
 
-function trianglesOf(parts) {
+export function trianglesOf(parts) {
   const all = []
   for (const [name, part] of Array.isArray(parts) ? parts : Object.entries(parts)) {
     const { position, index } = part
@@ -120,10 +121,11 @@ function common(a, b) {
 }
 
 /** Finds the first surface on a ray. */
-class Rays {
+export class Rays {
   grid = new Map()
 
   constructor(triangles) {
+    if (triangles.some((t) => t.name !== 'ground')) this.soil = new Rays(triangles.filter((t) => t.name === 'ground'))
     // Glass hides nothing.
     for (const t of triangles) if (t.name !== 'pane') cells(t, RAY_CELL, (x, y, z) => into(this.grid, cellKey(x, y, z), t))
   }
@@ -140,7 +142,8 @@ class Rays {
         const facing = dot(s.n, d)
         if (Math.abs(facing) < 1e-6) continue
         const distance = dot(s.n, minus(s.p[0], from)) / facing
-        if (distance < 0 || distance > (best?.distance ?? FAR)) continue
+        // Where a body stands on another one, the back of the lower one counts.
+        if (distance < 0 || distance > (best ? best.distance + (facing > 0 ? TOUCH : -TOUCH) : FAR)) continue
         const q = along(from, d, distance)
         if ([0, 1, 2].every((j) => dot(cross(minus(s.p[(j + 1) % 3], s.p[j]), minus(q, s.p[j])), s.n) >= 0)) best = { distance, facing, at: q, name: s.name }
       }
@@ -156,6 +159,9 @@ class Rays {
   /** True when a person outside can see the point. Inside a solid body each ray meets the back of a face. */
   sees(point, n) {
     const from = along(point, n, 0.004)
+    if (this.soil.first(from, [0, 1, 0])) return false
+    // Nobody looks at the lower side of a thing that lies almost on the ground.
+    if (n[1] < -0.9 && (this.first(from, [0, -1, 0])?.distance ?? FAR) < 0.5) return false
     const [u] = [cross(n, Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])].map((v) => v.map((q) => q / Math.hypot(...v)))
     const w = cross(n, u)
     for (const [tilt, count] of [[0, 1], [0.6, 6], [1.15, 6]]) for (let k = 0; k < count; k++) {
@@ -167,11 +173,11 @@ class Rays {
         if (d[1] > -0.02) return true
         continue
       }
-      if (hit.facing > 0 && !TWO_SIDED.includes(hit.name)) continue
-      if (hit.distance < 0.03) continue
+      if (hit.facing > 0 || hit.distance < 0.03) continue
       // The space in front can be the inside of a hollow house, which has no floor or roof of its own.
-      const up = this.first(along(hit.at, d, -0.05), [0, 1, 0])
-      if (!up || up.facing < 0) return true
+      const eye = along(hit.at, d, -0.05)
+      const up = this.first(eye, [0, 1, 0])
+      if ((!up || up.facing < 0) && !this.soil.first(eye, [0, 1, 0])) return true
     }
     return false
   }

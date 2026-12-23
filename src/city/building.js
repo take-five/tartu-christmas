@@ -533,7 +533,7 @@ function addRoof(ctx, ring, free, style, skin, near, random) {
     if (free.includes(i)) return
     const wall = wallOf(ring, i)
     for (const { s0, s1, y0, y1 } of gableUnder(faces, wall)) {
-      ctx.plaster.poly([wall.at(s0, style.eave - 0.1), wall.at(s1, style.eave - 0.1), wall.at(s1, base + y1), wall.at(s0, base + y0)], [wall.n[0], 0, wall.n[1]], rgb(style.wall))
+      ctx.plaster.poly([wall.at(s0, style.eave), wall.at(s1, style.eave), wall.at(s1, base + y1), wall.at(s0, base + y0)], [wall.n[0], 0, wall.n[1]], rgb(style.wall))
     }
   })
   if (!near) return
