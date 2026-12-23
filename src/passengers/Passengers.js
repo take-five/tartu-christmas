@@ -99,7 +99,7 @@ export class Passengers {
 
   /** Adds a person where the player does not see it. */
   #appear(platform, player, sees, isNew) {
-    const slot = this.random.pick(platform.free)
+    const slot = platform.quietest
     const [x, z] = slot
     const away = Math.hypot(x - player.x, z - player.z)
     if (!isNew && (away < CLOSE || (away < VISIBLE && sees(x, this.walk(x, z, -1e3), z)))) return
@@ -117,7 +117,7 @@ export class Passengers {
     const person = platform.passing(people)
     if (person) {
       this.pool.people = people.filter((p) => p !== person)
-      const slot = this.random.pick(platform.free)
+      const slot = platform.quietest
       platform.take(person, slot, this.#facing(platform, slot))
       platform.came()
     } else if (this.#appear(platform, player, sees)) platform.came()
@@ -216,7 +216,7 @@ export class Passengers {
     Object.assign(person, { inside: false, hidden: false, light: null })
     const platform = this.platforms.get(cabin.bus.trip.ids[cabin.visit])
     if (platform && !leaves && platform.free.length) {
-      const [slot] = platform.free
+      const slot = platform.quietest
       return platform.take(person, slot, this.#facing(platform, slot))
     }
     const to = platform?.join(this.pool.strollers.network)

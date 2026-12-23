@@ -7,6 +7,7 @@ import { poseOf } from '../src/bus/pose.js'
 import { SEATS } from '../src/bus/seats.js'
 import { BUS, DOORS, FRONT, HALF_DOOR, REAR } from '../src/bus/size.js'
 import { Passengers } from '../src/passengers/Passengers.js'
+import { Platform } from '../src/passengers/Platform.js'
 import { PLACES, quietest } from '../src/passengers/plan.js'
 import { Cast } from '../src/people/cast.js'
 import { connect } from '../src/people/network.js'
@@ -139,6 +140,23 @@ test('people wait at stops, away from each other', () => {
     return count
   })
   assert.ok(most.every((n) => n > 0) && Math.max(...most) > 3, `${most}`)
+})
+
+test('people at a stop stand far apart', () => {
+  const nearest = (p, others) => Math.min(...others.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])))
+  const random = rng(4)
+  const gaps = platforms.filter(({ slots }) => slots.length === 8).map((stop) => {
+    const platform = new Platform(stop, { walk: terrain.walk, random })
+    const taken = []
+    for (let i = 0; i < 3; i++) {
+      const slot = platform.quietest
+      if (i) assert.ok(platform.free.every((s) => nearest(s, taken) <= nearest(slot, taken)))
+      platform.put({ character: characters[0], acts: { idle: 'idle_a' }, scale: 1 }, slot, 0)
+      taken.push(slot)
+    }
+    return Math.min(...taken.map((p) => nearest(p, taken.filter((q) => q !== p))))
+  }).sort((a, b) => a - b)
+  assert.ok(gaps[gaps.length >> 1] > 2.2, `half of the stops have ${gaps[gaps.length >> 1]} m or less`)
 })
 
 test('people who got off walk on along the paths', () => {

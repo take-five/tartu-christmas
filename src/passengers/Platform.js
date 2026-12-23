@@ -42,6 +42,15 @@ export class Platform {
     return this.slots.filter((s) => !taken.has(s))
   }
 
+  /** The free place that is farthest from the others, because people in Estonia keep their distance. */
+  get quietest() {
+    const { free } = this
+    const taken = [...this.people].flatMap((p) => (p.stand.slot ? [p.stand.slot] : []))
+    if (!taken.length) return this.random.pick(free)
+    const room = ([x, z]) => Math.min(...taken.map((q) => Math.hypot(q[0] - x, q[1] - z)))
+    return free.reduce((best, slot) => (room(slot) > room(best) ? slot : best))
+  }
+
   get waiting() {
     return [...this.people].filter((p) => !p.stand.goal)
   }
