@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { rgb, wallFrame } from '../../geo/MeshBuilder.js'
+import { rinkFloor } from '../../square/rink.js'
+import { addFigure } from '../../statues/addFigure.js'
 import { bench } from '../furniture.js'
 
 const SNOW = rgb('#c9d2e0')
@@ -10,7 +12,8 @@ const CONCRETE = rgb('#8b8882')
 const PLANK = rgb('#4b3527')
 const ORANGE = rgb('#d8641c')
 const ARROW = rgb('#7a3b22')
-const BRONZE = rgb('#2f2b25')
+const BRONZE = rgb('#85796a')
+const PATINA = rgb('#75847c')
 const GRANITE = rgb('#8a7468')
 
 const at = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z)
@@ -27,10 +30,6 @@ const BOWL = lathe([[0.05, 0.16], [0.3, 0.05], [0.33, 0]], 10)
 const POLE = new THREE.CylinderGeometry(0.05, 0.085, 6.2, 8, 1, true).translate(0, 3.1, 0)
 const FAR_POLE = new THREE.CylinderGeometry(0.05, 0.085, 6.2, 4, 1, true).translate(0, 3.1, 0)
 const SIGN_POLE = new THREE.CylinderGeometry(0.04, 0.05, 3.1, 6, 1, true).translate(0, 1.55, 0)
-const STANDING = lathe([[0.1, 0], [0.14, 0.45], [0.19, 0.85], [0.13, 1.08], [0.19, 1.38], [0.06, 1.48], [0.1, 1.6], [0.07, 1.74], [0, 1.77]], 9)
-const SITTING = lathe([[0.2, 0], [0.13, 0.22], [0.19, 0.5], [0.06, 0.6], [0.1, 0.72], [0.07, 0.86], [0, 0.89]], 9)
-const LEGS = new THREE.BoxGeometry(0.34, 0.16, 0.5)
-const SHINS = new THREE.BoxGeometry(0.28, 0.46, 0.14)
 
 /** Each builder gets the place on the ground as { x, y, z, frame, near } and the thing. The frame looks to `facing`. */
 export const THINGS = {
@@ -125,22 +124,15 @@ export const THINGS = {
     ctx.field.add(x, y, z, '#ffe6c6', 74, 22)
   }, own: true },
   /** The bronze women of the art museum: one stands, and one sits on a block of granite. */
-  museumWomen: { r: 0.9, build: (ctx, { y, frame, near }) => {
-    ctx.plaster.box(frame, -0.1, 1.2, 0, 0.44, -0.3, 0.3, GRANITE, { back: true })
-    const put = (geometry, s, h, d) => {
-      const [x, , z] = frame.at(s, 0, d)
-      ctx.metal.add(geometry, at(x, y + h, z), BRONZE)
-    }
-    put(STANDING, -0.5, 0, 0.05)
-    put(SITTING, 0.12, 0.44, 0)
-    if (!near) return
-    const turn = Math.atan2(frame.n[0], frame.n[1])
-    const part = (geometry, h, d) => {
-      const [x, , z] = frame.at(0.12, 0, d)
-      ctx.metal.add(geometry, at(x, y + h, z).multiply(new THREE.Matrix4().makeRotationY(turn)), BRONZE)
-    }
-    part(LEGS, 0.52, 0.25)
-    part(SHINS, 0.23, 0.45)
+  // A person who looks up the square to the town hall sees the couple from the side. The fountain has the obstacle.
+  kissingStudents: { own: true, build: (ctx, { x, z, ground, near }) => {
+    const matrix = at(x, rinkFloor(ground) + 1.5, z).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 4)).scale(new THREE.Vector3(1.2, 1.2, 1.2))
+    addFigure(ctx, 'kissingStudents', matrix, { near, colour: PATINA })
+  } },
+  museumWomen: { r: 0.9, build: (ctx, { x, y, z, frame, near }) => {
+    ctx.plaster.box(frame, -0.1, 1.5, 0, 0.44, -0.3, 0.3, GRANITE, { back: true })
+    ctx.snow.box(frame, 0.45, 1.46, 0.44, 0.48, -0.26, 0.26, SNOW, { back: true })
+    addFigure(ctx, 'countryWomen', at(x, y, z).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(frame.n[0], frame.n[1]))), { near, colour: BRONZE })
   } },
 }
 

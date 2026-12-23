@@ -6,6 +6,8 @@ import { turn } from './turn.js'
 
 // People walk towards a point this far ahead on their path. This rounds the corners.
 const AHEAD = 0.9
+/** Metres along the path to look for the point beside a person. */
+const NEAR_AIM = [0, -0.4, 0.4, -0.8, 0.8]
 const BODY = 0.55
 const PLAYER_BODY = 0.7
 const NOTICE = 1.9
@@ -301,8 +303,10 @@ export class Strollers {
     // The person walks behind the aim, and may still be on the piece before this one.
     const { edge, dir } = way < 0 && p.from ? p.from : p
     const walked = way < 0 && p.from ? edge.length + way : way
-    const behind = Math.max(0, Math.min(edge.length, dir > 0 ? walked : edge.length - walked))
-    const at = pointOn(edge, behind)
+    const near = dir > 0 ? walked : edge.length - walked
+    // At a bend a person who steps around others is beside a point of the path that comes sooner or later than that.
+    const [behind, at] = NEAR_AIM.map((d) => clamp(near + d, 0, edge.length)).map((v) => [v, pointOn(edge, v)])
+      .reduce((a, b) => (Math.hypot(p.x - b[1].x, p.z - b[1].z) < Math.hypot(p.x - a[1].x, p.z - a[1].z) - 0.01 ? b : a))
     const side = (p.z - at.z) * at.dx - (p.x - at.x) * at.dz
     const along = (p.x - at.x) * at.dx + (p.z - at.z) * at.dz
     const [left, right] = roomAt(edge, behind, 1)

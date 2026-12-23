@@ -8,6 +8,21 @@ import { TILE, centreTile, keyOf, tileOf, tilesAround } from './grid.js'
 const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'paint', 'printed'])
 const ORDER = { pane: 2, bulbs: 3 }
 
+/** Limits a mesh to the index ranges outside the statues that have their details now. Each gap costs one more draw call. */
+function leaveOut(mesh, figures) {
+  const { geometry, userData } = mesh
+  const gaps = userData.spans.filter((span, i) => span && figures[i].detailed)
+  const [plain] = [mesh.material].flat()
+  geometry.clearGroups()
+  mesh.material = gaps.length ? [plain] : plain
+  if (!gaps.length) return
+  let from = 0
+  for (const [start, count] of [...gaps, [geometry.index.count, 0]]) {
+    if (start > from) geometry.addGroup(from, start - from, 0)
+    from = start + count
+  }
+}
+
 /** Loads the tiles around the player from the worker and removes those that are far behind. */
 export class Tiles {
   tiles = new Map()
@@ -84,7 +99,7 @@ export class Tiles {
     this.worker.postMessage(this.waiting)
   }
 
-  receive({ job, parts, wear, marks, lights, colliders, trees }) {
+  receive({ job, parts, wear, marks, lights, colliders, trees, figures = [] }) {
     const { key, near, tx, tz } = this.waiting
     if (job !== this.waiting.job) return
     this.waiting = null
@@ -92,7 +107,7 @@ export class Tiles {
     if (stillWanted) {
       let tile = this.tiles.get(key)
       if (!tile) {
-        tile = { tx, tz, meshes: new Map(), colliders, bare: this.loader?.failed.has(this.loader.keyAt(tx * TILE, tz * TILE)) }
+        tile = { tx, tz, meshes: new Map(), colliders, figures, bare: this.loader?.failed.has(this.loader.keyAt(tx * TILE, tz * TILE)) }
         this.tiles.set(key, tile)
         this.field.addLights(key, lights)
         this.trees.add(key, trees)
@@ -101,7 +116,7 @@ export class Tiles {
       // An older swap would bring back the detail of before.
       this.swaps = this.swaps.filter((s) => s.tile !== tile)
       const names = new Set(['ground', ...Object.keys(parts), ...tile.meshes.keys()])
-      for (const name of names) this.swaps.push({ tile, name, part: parts[name], ...(name === 'ground' && { wear, marks }) })
+      for (const name of names) this.swaps.push({ tile, name, part: parts[name], spans: figures.map((f) => f.spans[name]), ...(name === 'ground' && { wear, marks }) })
       if (near) this.swaps.at(-1).last = true
     }
     this.request()
@@ -112,11 +127,13 @@ export class Tiles {
   swapOne() {
     const swap = this.swaps.shift()
     if (!swap) return
-    const { tile, name, part, wear, marks, last } = swap
+    const { tile, name, part, spans, wear, marks, last } = swap
     this.drop(tile, name)
     if (part) {
       const mesh = this.mesh(name, part, tile, wear, marks)
       tile.meshes.set(name, mesh)
+      mesh.userData.spans = spans
+      leaveOut(mesh, tile.figures)
       this.scene.add(mesh)
     }
     if (name === 'ground') this.coverGaps()
@@ -173,6 +190,16 @@ export class Tiles {
     for (const name of [...tile.meshes.keys()]) this.drop(tile, name)
     this.field.removeLights(key)
     this.trees.remove(key)
+  }
+
+  /** Call after a change of `figure.detailed`. The tile does not draw the simple version of such a statue. */
+  figuresChanged(figure) {
+    for (const { figures, meshes } of this.tiles.values()) if (figures.includes(figure)) for (const mesh of meshes.values()) leaveOut(mesh, figures)
+  }
+
+  /** The statues of the near tiles, for statues/StatueDetails.js. */
+  statues() {
+    return [...this.tiles.values()].flatMap(({ near, figures }) => (near ? figures : []))
   }
 
   /** Obstacles of the tile at a place and of its neighbours. */

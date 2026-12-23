@@ -15,6 +15,7 @@ import { LightList } from '../light/LightList.js'
 import { addBoat } from '../river/boats.js'
 import { addCarPark } from '../parking/addCarPark.js'
 import { addQuay } from '../river/quayWall.js'
+import { modelOf } from '../statues/model.js'
 import { addTown } from '../town/addTown.js'
 import { ROOF } from '../city/wallSurfaces.js'
 import { TILE } from './grid.js'
@@ -31,7 +32,7 @@ export function createContext({ merged = false } = {}) {
   const builders = Object.fromEntries(SOLID.filter((n) => !merged || !MERGED.includes(n)).map((n) => [n, new MeshBuilder({ surfaces: SURFACED.includes(n) })]))
   builders.window = new MeshBuilder({ windows: true })
   const stand = merged ? Object.fromEntries(MERGED.map((n) => [n, builders.snow])) : {}
-  return { ...builders, ...stand, builders, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [] }
+  return { ...builders, ...stand, builders, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [], figures: [] }
 }
 
 /** Height of the lowest floor. Measured roofs have their own base. */
@@ -76,7 +77,7 @@ function water(ctx, city, tx, tz) {
  * `lights` and `colliders` are equal for near and far, so only the look changes.
  */
 export function buildTile(tx, tz, near, city) {
-  const ctx = createContext({ merged: !near })
+  const ctx = Object.assign(createContext({ merged: !near }), { modelOf })
   ctx.water = ctx.builders.water = new MeshBuilder()
   const { ground } = city.terrain
   const of = (kind) => city.of(kind, tx, tz)
@@ -102,6 +103,7 @@ export function buildTile(tx, tz, near, city) {
   for (const t of trees) if (t.conifer) t.base = crownBase(t, city)
   for (const t of trees) ctx.colliders.push({ x: t.x, z: t.z, r: t.conifer ? spruceCollider(t) : t.height > 12 ? 0.4 : 0.25 })
 
+  figuresLast(ctx)
   if (!near) mergeRoofs(ctx.builders)
 
   const parts = {}
@@ -110,7 +112,32 @@ export function buildTile(tx, tz, near, city) {
   if (ctx.bulbs.position.length) parts.bulbs = withSphere(ctx.bulbs.arrays())
   // The box lets the walker skip distant walls quickly.
   const colliders = ctx.colliders.map((c) => (c.ring ? { ...c, box: boxOf(c.ring, 1) } : c))
-  return { parts, lights: ctx.field.lights, colliders, trees }
+  return { parts, lights: ctx.field.lights, colliders, trees, figures: ctx.figures }
+}
+
+/** A mesh without the triangles at its end is still one draw call, and Tiles.js leaves out statues that have their details. */
+export function figuresLast({ builders, figures }) {
+  for (const [name, builder] of Object.entries(builders)) {
+    const own = figures.filter(({ spans }) => spans[name])
+    if (!own.length) continue
+    const { index } = builder
+    let from = 0
+    const [plain, last] = [[], []]
+    const copy = (to, a, b) => {
+      for (let i = a; i < b; i++) to.push(index[i])
+    }
+    for (const { spans } of own) {
+      const [start, count] = spans[name]
+      copy(plain, from, start)
+      spans[name] = [last.length, count]
+      copy(last, start, start + count)
+      from = start + count
+    }
+    copy(plain, from, index.length)
+    for (const { spans } of own) spans[name][0] += plain.length
+    for (const i of last) plain.push(i)
+    builder.index = plain
+  }
 }
 
 /** From afar a roof is mostly snow with some tile colour, so it can share the mesh of the snow. */

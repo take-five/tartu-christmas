@@ -1,13 +1,9 @@
 import * as THREE from 'three'
-import { rgb } from '../geo/MeshBuilder.js'
-import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
 import { FOUNTAIN, RINK, TREE, heading, place } from '../square/layout.js'
-import { bodyGeometry, createPerson, randomLook } from './body.js'
 import { advance, createMotion, play } from './playback.js'
 import { pointOn, walkable } from './network.js'
 import { clearOf } from './obstacles.js'
-import { embrace } from './poses.js'
 import { Strollers, neighbours } from './strollers.js'
 
 // Closed walking loops in (u, v). They go around the rink, the tree and between the stalls.
@@ -132,44 +128,4 @@ export class Crowd {
   put(p, x, z, raised = 0) {
     Object.assign(p, { x, z, y: this.ground(x, z) + raised })
   }
-}
-
-/** "Kissing Students", the bronze group in the fountain, under their umbrella. */
-export function addKissingStudents(ctx, scene, floor) {
-  const random = rng(1998)
-  const bronze = lit(new THREE.MeshStandardMaterial({ color: '#5c5a48', roughness: 0.42, metalness: 0.8 }), ctx.field, {
-    surface: /* glsl */ `
-      float up = inverseTransformDirection( normal, viewMatrix ).y;
-      float cap = smoothstep( 0.45, 0.8, up + 0.3 * ( fbm( vWPos.xz * 9.0 ) - 0.5 ) );
-      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.75, 0.8, 0.88 ), cap );
-      metalnessFactor *= 1.0 - cap;
-    `,
-  })
-  const [x, z] = place(FOUNTAIN.u, FOUNTAIN.v)
-  const facing = heading(0.4, 1)
-  const look = { ...randomLook(random), child: false, scarf: null, bag: null, hat: 'none', cut: 'puffer', build: 0.98 }
-  for (const him of [true, false]) {
-    const { mesh, bones } = createPerson(bodyGeometry({ ...look, cut: him ? 'parka' : 'long', longHair: !him, feminine: !him }), bronze, him ? 1.2 : 1.12)
-    const side = him ? -1 : 1
-    mesh.position.set(x + Math.sin(facing) * 0.17 * side, floor + 1.5, z + Math.cos(facing) * 0.17 * side)
-    mesh.rotation.y = facing + (him ? 0 : Math.PI)
-    embrace(bones, him)
-    mesh.castShadow = mesh.receiveShadow = true
-    scene.add(mesh)
-  }
-  const ribs = 8
-  const canopy = new THREE.SphereGeometry(1, ribs * 4, 8, 0, Math.PI * 2, 0, Math.PI * 0.42)
-  const p = canopy.attributes.position
-  for (let i = 0; i < p.count; i++) {
-    const a = Math.atan2(p.getX(i), p.getZ(i))
-    const r = Math.hypot(p.getX(i), p.getZ(i))
-    p.setY(i, p.getY(i) * 0.62 + 0.09 * r * Math.abs(Math.sin((a * ribs) / 2)))
-  }
-  canopy.computeVertexNormals()
-  bronze.side = THREE.DoubleSide
-  const umbrella = new THREE.Mesh(canopy.scale(1.2, 1.2, 1.2), bronze)
-  umbrella.position.set(x, floor + 3.42, z)
-  umbrella.castShadow = true
-  scene.add(umbrella)
-  ctx.metal.add(new THREE.CylinderGeometry(0.022, 0.022, 1.5, 8), new THREE.Matrix4().makeTranslation(x, floor + 3.5, z), rgb('#4a4636'))
 }

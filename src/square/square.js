@@ -1,11 +1,10 @@
 import { createIceMaterial } from '../city/ground.js'
 import { inside } from '../geo/polygon.js'
-import { addKissingStudents } from '../people/crowd.js'
 import { createContext } from '../tiles/buildTile.js'
 import { createSteam } from '../weather/snowfall.js'
 import { place } from './layout.js'
 import { addFountain, addLanterns, addLightStrings, addPavilions, addStalls } from './props.js'
-import { addRink, rinkFloor, rinkLevel } from './rink.js'
+import { addRink, rinkLevel } from './rink.js'
 import { Sight } from './sight.js'
 import { createTree, trimTree } from './tree.js'
 import * as THREE from 'three'
@@ -47,7 +46,6 @@ export function createSquare(field, materials, city) {
   addStalls(ctx, ground)
   addLanterns(ctx, ground)
   addLightStrings(ctx, market, lightStringAnchors(city))
-  addKissingStudents(ctx, market, rinkFloor(ground))
   field.addLights('square', field.lights)
   for (const [name, builder] of Object.entries(ctx.builders)) {
     if (!builder.index.length) continue

@@ -1,3 +1,4 @@
+import { modelOf } from '../src/statues/model.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { MeshBuilder } from '../src/geo/MeshBuilder.js'
@@ -26,7 +27,7 @@ export function buildSite(landmark, id, far = false, extra = []) {
   const names = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', ...extra]
   const builders = Object.fromEntries(names.map((n) => [n, new MeshBuilder()]))
   builders.window = new MeshBuilder({ windows: true })
-  const ctx = { ...builders, builders, field: new LightField(), bulbs: new Bulbs(), colliders: [] }
+  const ctx = { ...builders, builders, field: new LightField(), bulbs: new Bulbs(), colliders: [], figures: [], modelOf }
   landmark.build(ctx, siteOf(id, far))
   const points = Object.values(builders).flatMap(({ position: p }) => Array.from({ length: p.length / 3 }, (_, i) => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]))
   const triangles = Object.values(builders).reduce((n, b) => n + b.index.length / 3, 0)

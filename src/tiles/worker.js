@@ -2,6 +2,7 @@ import { City } from '../city/City.js'
 import { Markings } from '../city/markings/Markings.js'
 import { pavingOf } from '../city/streets/paving.js'
 import { wearMap } from '../city/wear.js'
+import { detailedModel } from '../statues/detailedModel.js'
 import { joinTown } from '../town/wholeCity.js'
 import { buildTile } from './buildTile.js'
 
@@ -15,6 +16,8 @@ self.onmessage = ({ data }) => {
     city.markings = new Markings(JSON.parse(data.markings), pavingOf(city.streets))
     return
   }
+  // StatueDetails.js runs this file a second time, because the models are in it already and tiles must not wait for them.
+  if (data.sculpture) return void self.postMessage(...detailedModel(data.sculpture))
   if (data.chunk) return void city.town.add(...data.chunk, JSON.parse(data.text))
   if (data.drop) return city.town.drop(data.drop)
   const { tx, tz, near, job } = data

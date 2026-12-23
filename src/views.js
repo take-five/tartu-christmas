@@ -27,6 +27,7 @@ const PLACES = {
   ],
   'River and parks': [
     { name: 'Kaarsild', from: [245.9, -5.5, -41.7], to: [193, -1, -78] },
+    { name: 'Atlantis', from: [265, -4.69, -28], to: [296, 0, -23] },
     { name: 'Ülejõe park', from: [230, -2.6, -200], to: [236, -1.5, -300] },
     { name: 'Over the city', from: [215, 46, -122], to: [-20, 2, -10] },
   ],
@@ -42,6 +43,7 @@ const PLACES = {
     { name: 'Vanemuise kontserdimaja', from: [92, 10.7, 347], to: [76, 22, 390] },
     { name: 'AHHAA', from: [762.3, -2.4, 396.1], to: [735, 2, 396.1] },
     { name: 'Eesti Rahva Muuseum', from: [1165, 17.6, -1691.5], to: [1276, 23.5, -1692] },
+    { name: 'Tartu Linnamuuseum', from: [351, -2.76, -206], to: [372, 1.5, -210] },
     { name: 'Raadi manor', from: [1150, 23, -2128], to: [1190, 25.5, -2158] },
     { name: 'Raadi gate', from: [1020, 21.9, -2297], to: [1050, 24.5, -2289] },
     { name: 'Song festival stage', from: [-1163.3, 15.4, -811.6], to: [-1163.3, 20, -850] },

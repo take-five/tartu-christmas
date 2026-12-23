@@ -41,13 +41,14 @@ export const addFountain = (ctx, ground) => lifted(ctx, rinkFloor(ground), () =>
 
 function fountain(ctx) {
   const [x, z] = place(FOUNTAIN.u, FOUNTAIN.v)
-  const stone = rgb('#8f8779')
+  const [stone, granite] = [rgb('#8f8779'), rgb('#7d4a40')]
   const r = FOUNTAIN.radius
   ctx.plaster.add(lathe([[r, 0], [r, 0.5], [r + 0.12, 0.52], [r + 0.12, 0.7], [r - 0.45, 0.7], [r - 0.45, 0.35]], 48), at(x, 0, z), stone)
   ctx.snow.add(lathe([[r + 0.08, 0.7], [r + 0.02, 0.8], [r - 0.36, 0.8], [r - 0.45, 0.7]], 48), at(x, 0, z), SNOW)
   ctx.snow.add(lathe([[r - 0.4, 0.42], [2, 0.5], [1.1, 0.62], [0, 0.64]], 40), at(x, 0, z), SNOW)
-  ctx.plaster.add(lathe([[1.0, 0], [1.0, 0.7], [0.82, 0.8], [0.82, 1.35], [0.9, 1.4], [0.9, 1.5], [0, 1.5]], 28), at(x, 0, z), stone)
-  ctx.snow.add(lathe([[0.88, 1.5], [0.8, 1.56], [0, 1.57]], 28), at(x, 0, z), SNOW)
+  // The kissing students on top come with the tile, from city/streets/things.js.
+  ctx.plaster.add(lathe([[0.62, 0], [0.55, 0.12], [0.55, 1.5], [0, 1.5]], 28), at(x, 0, z), granite)
+  ctx.snow.add(lathe([[0.54, 1.5], [0.5, 1.53], [0, 1.54]], 28), at(x, 0, z), SNOW)
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2 + 0.4
     const [px, pz] = [x + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4]

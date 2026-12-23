@@ -32,6 +32,10 @@
 - The house at Raatuse 47 with its round corner, terrace, car port and sign. A lamp and two containers stand beside it as in photos
 - Less heat: glow and tone mapping in one pass, a smaller picture format, fewer pixels, 30 pictures per second without input and 10 without focus. P or the button switches on a battery saver. `npm run heat` measures GPU power and CPU time and fails over the limits in `src/budget.js`
 - The space between the houses of Raekoja plats, Rüütli and Küüni: patterns of the paving with borders and a drain, swept ground, a hedge, lamps on cables and tall lamps in place of invented posts, bicycle stands, bins, planters, a signpost, a post box and the museum women. Each street has a file in `data/streets`, and `tools/streets/README.md` tells how to describe the next one
+- Atlantis with the names and the blue light of today: Atlantise maja, Tartu Tantsuakadeemia and Shaté tantsukool. The round pavilion stands on columns that widen at the top, and the street side has its rows of small windows. A shortcut leads to it
+- The four cafes at the river: Loore in Ülejõe park, Väike Kuuba and the middle pavilion are closed for the winter, with dim rooms, stacked chairs and snow. TOKO is open and lit. The map had ordinary houses there
+- Tartu Linnamuuseum at Narva mnt 23 with its pale pink front, white columns, tile roof, and the yard behind a white wall with a gate. A shortcut leads to it
+- The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - Hotel Lydia at Ülikooli 14: the pale new part with its cut corner and folded windows, the pink wing with flags, the names of the hotel and of the restaurant, and the brick wall above the steps
 - Ülikooli 16 with its three gables, its yellow half and our own drawing of the painting on the wall to Lossi street. Lossi 3 with its white columns, the row of narrow piers under the dark roof, the gate and the blue banner
 - The Hesburger café at Vabaduse puiestee 3: a small yellow house from 1889 with three tiled roofs and lit red names, and the glass pavilion with the letters VR beside it
@@ -178,7 +182,7 @@ To come across:
 - The triangles of a give-way line are missing
 - Rüütli 8: the real corner is cut off and has the door. Here the door is beside a sharp corner. The diamond panes in the top lights are missing, and the text on the hanging sign is small
 - Ülikooli 15: the middle part does not stand forward, and the ground floor has no lines in the plaster. The garlands are simple
-- Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses, and a bust stands in the place of the two sitting writers
+- Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses
 - Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
 - Küüni 4: only aerial photos were used. The shops and the door to Küüni street and the shop windows below the awnings are guesses, because trees hide them
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
@@ -208,6 +212,14 @@ To come across:
 - The walls to the yards on Raekoja plats have random windows
 - Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
 - Raatuse 47: the brick house at number 49 still has walls of pale boards. The hedge, the fence, the gate and the crossing signs around number 47 are missing
+- Atlantis: the evening photo of the signs has no date. One name beside the stairs could not be read and is missing. The service yard and the lights of the street side are guesses
+- Loore: the lit sign in winter is a guess. Väike Kuuba: the heights and the place of the outside stairs are guesses. No source gives the name of the middle pavilion, and that it is closed in winter is a guess
+- The new steps to the river beside Kaarsild on the east bank, which opened in 2023, were not compared with our model
+- Tartu Linnamuuseum: the round corner with half columns is square, the ornate piece above the door is a plain stepped wall, and the flags and the two name plates at the door are missing. The heights of the yard wall and the gate are guesses
+- Statues: the faces are only roughly like the real ones, and folds in the clothes are simple. The weakest are the weapons at the foot of Barclay de Tolly, the coats of Kreutzwald and Pirogov, and the portrait of Skytte
+- Statues: no photo was found of Faehlmann and none from near of Tubin, and Schmidt was not compared with one. For this reason the pillar of Faehlmann and the direction of Tubin are guesses. The Latin text for Gustav II Adolf and the colours in lamp light are guesses too
+- Statues: the small lamps on the ground before them are invented. Without them bronze is almost black in the evening
+- The statues of Karl Menning, Friedebert Tuglas and Juri Lotman, and the bronze pig, are still simple shapes
 - Hesburger: no photo shows its sides to the river and to the north, and their windows are guesses. Aerial photos of 2024 show the VR pavilion. Nobody checked that it still stands in 2026
 - Hotel Lydia: the yard side, the door of the pink wing and the kinds of flags are guesses. The wide path below the steps, where the windows of the lowest floor are free, is missing, because the ground model has a slope there
 - Lossi 3: the measured roof has gaps between its parts, which are visible from above only. The low annex at its east end is only a roof on the wall

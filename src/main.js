@@ -15,6 +15,7 @@ import { Picture, createRenderer } from './render/Picture.js'
 import { stepsOf } from './render/steps.js'
 import { Sound } from './sound/Sound.js'
 import { busesHeard } from './sound/Vehicles.js'
+import { StatueDetails } from './statues/StatueDetails.js'
 import { createSquare } from './square/square.js'
 import { Tiles } from './tiles/Tiles.js'
 import { ChunkLoader } from './town/ChunkLoader.js'
@@ -90,6 +91,7 @@ async function start() {
     sky.position.copy(eye)
   })
 
+  const statues = new StatueDetails({ scene, camera, renderer, field, tiles })
   const snowfall = createSnowfall(field)
   scene.add(snowfall)
 
@@ -145,6 +147,7 @@ async function start() {
     tiles.update(...(ahead ?? [position.x, position.z]), files ?? undefined)
     trees.update(position, camera)
     square.follow(position)
+    statues.update(position)
     shadow.follow(position)
     field.follow(position.x, position.z)
     ambient.follow(position, dt)
@@ -157,7 +160,7 @@ async function start() {
     picture.draw(t, dt)
   }
   // Used by tools/measure.mjs.
-  window.tartu = { show, frame, walker, renderer, scene, field, shadow, tiles, ambient, city, sound, picture }
+  window.tartu = { show, frame, walker, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture }
   await show(0)
   await step('Ready')
   frame(0.016)

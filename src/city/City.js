@@ -1,6 +1,7 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
 import { area } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
+import { FOUNTAIN, place } from '../square/layout.js'
 import { rinkFloors } from '../square/rink.js'
 import { quayLamps, quayPieces } from '../river/pieces.js'
 import { withRiverEdge } from '../river/riverEdge.js'
@@ -41,11 +42,12 @@ export class City {
     const fronts = source.fronts ?? {}
     /** The space between the houses, from public/streets.json. */
     this.streets = source.streets ?? []
-    this.things = this.streets.flatMap((s) => s.things ?? [])
+    this.things = [{ kind: 'kissingStudents', at: place(FOUNTAIN.u, FOUNTAIN.v) }, ...this.streets.flatMap((s) => s.things ?? [])]
     this.barriers = [...map.barriers, ...this.streets.flatMap((s) => (s.hedges ?? []).map((h) => ({ kind: 'hedge', ...h })))]
-    // The museum women have their own model, so the plain stand-in there goes away.
+    // The museum women have their own model, so the plain stand-in there goes away. The bench of the map is their block of granite.
     const women = this.things.filter((t) => t.kind === 'museumWomen')
-    this.statues = map.statues.filter(({ x, z }) => !women.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 4))
+    const apart = ({ x, z }) => !women.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 4)
+    this.statues = map.statues.filter(apart)
     this.buildings = map.buildings.map((b) => ({ ...withHeight(b), ...(fronts[b.id] && { front: fronts[b.id] }) }))
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])
@@ -53,7 +55,7 @@ export class City {
     /** The places of the street names and of the names on shop signs on the text sheet. */
     this.labels = packNames(signTexts(this.roads), textsOf(Object.values(fronts)))
     this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps] })
-    this.benches = aimBenches(map.benches, this.roads)
+    this.benches = aimBenches(map.benches.filter(apart), this.roads)
     const spruces = map.trees.filter((t) => t[4])
     /** The spruce of the map within 1.5 m of a place. */
     this.spruceAt = ([x, z]) => spruces.find((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
