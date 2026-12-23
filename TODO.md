@@ -92,7 +92,7 @@ To come across:
 - Flicker: about 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
 - Flicker: browsers without the WebGL extension `EXT_clip_control` use the 24-bit depth, where layers with a gap of a few millimetres can still flicker from afar. Firefox and Safari were not checked
 - Flicker: thin fence bars and branches far away change when the player walks. The edge of the shadow area and the switch between near and far tiles were not checked
-- The licence of the Estonian Building Registry was not found at the source, and the ministry names no licence for the open bus data. `THIRD_PARTY.md` says how we treat both
+- The licence of the Estonian Building Registry was not found at the source, and the ministry names no licence for the open bus data. `THIRD_PARTY.md` says this for both, and offers to remove the registry data on request
 - Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
 - Kassitoome: all lamps in the hollow and the strings of lights are guesses, because no photo or map shows a lamp there. Which side of the hollow people use for sleds is a guess too
 - Kassitoome: the children have no voices, because no free recording was looked for. The sound of the sleds is calculated
@@ -240,6 +240,7 @@ To come across:
 - Riia 4: the windows towards the yard, the second red box on the roof and the pictures on the screen are guesses. The steps at the corner of the café and its summer terrace are missing
 - Bus station: few photos show the side of the platforms, so its walls and board are guesses. The coaches do not drive, and the platforms have no numbers
 - McDonald's: the end away from Turu street and the place of the menu board are guesses
+- Two of the folk dress men have hair in the form of their knitted hat, because their models have no head below it. It looks like combed short hair from 2 m on, but it has no loose strands
 - The folk dress follows pictures and texts of Tartu-Maarja, Nõo and South Estonia on rahvaroivad.ee. The jacket below the wrap and the details of the patterns are guesses
 - The colours of the student caps are invented, because the caps must not show a real organisation
 - The people of the walking groups don't turn their heads or move their hands while they talk, because there is no recording of that

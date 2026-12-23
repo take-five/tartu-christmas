@@ -1,4 +1,4 @@
-"""Writes src/data/registry.js from the Estonian Building Registry (CC BY-SA 3.0).
+"""Writes src/data/registry.js from the Estonian Building Registry.
 
 Usage: python -I registry.py <technical.json> <out.js>
 technical.json has one entry for each OpenStreetMap building: the values of
@@ -33,7 +33,7 @@ for key, b in json.load(open(sys.argv[1])).items():
     if row:
         rows[key] = row
 with open(sys.argv[2], 'w') as f:
-    f.write('// Made by tools/centre/registry.py. Data: Estonian Building Registry, Maa- ja Ruumiamet, CC BY-SA 3.0, changed.\n')
+    f.write('// Made by tools/centre/registry.py. Data: Estonian Building Registry, Maa- ja Ruumiamet, changed. See LICENCE.txt.\n')
     f.write('// The keys are OpenStreetMap ids. `finish` is the outside of the walls and `year` the first use.\n')
     f.write('export const REGISTRY = {\n')
     for key, row in rows.items():

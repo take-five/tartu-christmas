@@ -18,30 +18,41 @@ const onHat = ({ part }) => part === 'hat'
 const KNIT = 0.013
 
 /**
- * Short hair for a model whose own hat is part of the head, because there is no head below it. The hair fills the place of the hat.
- * Another hat has to cover its top.
+ * The head of a model whose own hat is part of the head, because there is no head below it. The hat gives its form:
+ * { centre, top, lowest(angle), radius(angle, y) }, where `lowest` is the height at which the skin ends.
  */
-export function addShortHair(outfit, wearer, colour) {
+function headBelowHat(wearer) {
   const points = wearer.body.filter(onHat).map(({ p }) => p)
-  const [rows, columns] = [8, 37]
   const top = wearer.person.character.eye + 0.1
   const centre = { x: 0, z: (Math.min(...points.map((p) => p.z)) + Math.max(...points.map((p) => p.z))) / 2 }
-  // Only the hat tells where the skin ends in each direction.
   const lowest = smooth(Array.from({ length: 24 }, (_, i) => {
     const angle = (i / 24) * TURN
     return Math.min(top - 0.03, ...points.filter((p) => Math.cos(Math.atan2(p.x - centre.x, p.z - centre.z) - angle) > 0.95).map((p) => p.y))
   }))
-  const rings = Array.from({ length: rows }, (_, i) => {
-    const y = mix(Math.min(...lowest), top, i / (rows - 1))
+  const count = 8
+  const rings = Array.from({ length: count }, (_, i) => {
+    const y = mix(Math.min(...lowest), top, i / (count - 1))
     return { y, radii: smooth(girth(points.filter((p) => Math.abs(p.y - y) < 0.022), centre), 2) }
   })
   const at = (y) => rings.reduce((best, r) => (Math.abs(r.y - y) < Math.abs(best.y - y) ? r : best)).radii
+  return { centre, top, lowest: (angle) => around(lowest, angle), radius: (angle, y) => around(at(y), angle) - KNIT }
+}
+
+const HAIR = { rows: 8, columns: 37 }
+
+/** Short hair for a model with its own hat. The hair fills the place of the hat. Another hat has to cover its top. */
+export function addShortHair(outfit, wearer, colour) {
+  const { rows, columns } = HAIR
+  const { centre, top, lowest, radius } = headBelowHat(wearer)
   const bones = [[outfit.bodyBone(wearer, 'Head'), 1]]
   outfit.sheet(rows, columns, (i, k) => {
     const angle = (k / (columns - 1)) * TURN
-    const y = mix(around(lowest, angle) - 0.01, top, i / (rows - 1))
-    const r = around(at(y), angle) - KNIT - (i ? 0 : 0.006)
-    return { p: [centre.x + Math.sin(angle) * r, y, centre.z + Math.cos(angle) * r], bones, colour, shine: 0.15 }
+    const t = i / (rows - 1)
+    // At the back the hair goes into the collar, because the model has no neck behind its scarf.
+    const y = mix(lowest(angle) - 0.012 - 0.028 * ease((1 - Math.cos(angle)) / 2), top, t)
+    // The ends of the hair lie on the skin.
+    const r = radius(angle, y) - (i ? 0 : 0.006)
+    return { p: [centre.x + Math.sin(angle) * r, y, centre.z + Math.cos(angle) * r], bones, colour, shine: 0.15, motif: [(angle / TURN) * 4, 0.02 + 0.96 * t, layer('hair')] }
   })
 }
 
@@ -98,14 +109,37 @@ export function addStudentCap(outfit, wearer, { crown, stripes: [upper, lower], 
   })
 }
 
+/** An oval around the head at the height of a stiff hat, in the form of hatRing(). */
+function ovalRing(wearer, above) {
+  const base = wearer.person.character.eye + above
+  const heights = [-0.02, 0, 0.02].map((up) => base + up)
+  let band = skull(wearer, true).filter((p) => p.y > heights[0] && p.y < heights[2])
+  let top = Math.max(...skull(wearer, true).map((p) => p.y))
+  if (wearer.body.some(onHat)) {
+    const head = headBelowHat(wearer)
+    top = head.top
+    band = heights.flatMap((y) => Array.from({ length: 24 }, (_, i) => {
+      const angle = (i / 24) * TURN
+      const r = head.radius(angle, y)
+      return new THREE.Vector3(Math.sin(angle) * r, y, head.centre.z + Math.cos(angle) * r)
+    }))
+  }
+  const [low, high] = [Math.min(...band.map((p) => p.z)), Math.max(...band.map((p) => p.z))]
+  const z = (low + high) / 2
+  const [wide, deep] = [Math.max(...band.map((p) => Math.abs(p.x))), (high - low) / 2]
+  const share = Math.max(...band.map((p) => Math.hypot(p.x / wide, (p.z - z) / deep)))
+  const radii = Array.from({ length: 24 }, (_, i) => share / Math.hypot(Math.sin((i / 24) * TURN) / wide, Math.cos((i / 24) * TURN) / deep))
+  return { x: 0, z, base, radii, top }
+}
+
 /** A stiff black felt hat with a brim, as on the men of Nõo on rahvaroivad.ee. */
 export function addFeltHat(outfit, wearer, { colour = '#17171a', ribbon = '#050506' } = {}) {
-  const ring = hatRing(wearer, 0.068)
+  const ring = ovalRing(wearer, 0.056)
   const high = Math.max(0.115, ring.top - ring.base + 0.02)
   lathe(outfit, wearer, ring, [
     [0.004, 0.001, colour], [-0.004, 0.02, colour], [-0.004, 0.045, colour], [0.004, 0.062, colour], [0.011, 0.0635, colour], [0.007, 0.045, colour], [0.004, 0.022, colour], [0.007, 0.0095, colour],
     [0.008, 0.01, ribbon], [0.036, 0.0095, ribbon], [0.037, 0.0075, colour], [high * 0.6, 0.004, colour], [high - 0.012, 0.004, colour], [high - 0.003, [0.94, 0.002], colour], [high, [0.7], colour], [high - 0.005, [0.02], colour],
-  ], { tilt: 0.05, points: 37 })
+  ], { tilt: 0.09, points: 37 })
 }
 
 const COIF = { rows: 13, columns: 41 }

@@ -1,6 +1,7 @@
 import { addCoif, addFeltHat, addShortHair } from '../wear/headwear.js'
-import { addBelt, addWrap } from '../wear/overcoat.js'
-import { addSkirt, coatHem, coatRing } from '../wear/skirt.js'
+import { addBeltedCoat, addWrap } from '../wear/overcoat.js'
+import { coatHem, coatRing } from '../wear/coat.js'
+import { addSkirt } from '../wear/skirt.js'
 
 // Sources: the pages of South Estonia, Tartu-Maarja and Nõo on rahvaroivad.ee, with a text by Ellen Värv of the Estonian National Museum.
 // Women: a skirt with vertical stripes, an apron, a white linen coif with silk ribbons, and a large woollen wrap over the shoulders.
@@ -38,14 +39,13 @@ function dressWoman({ skirt, ribbon }) {
   ]
 }
 
-const dressMan = ({ hair }) => (outfit, wearer) => {
-  if (wearer.body.some(({ part }) => part === 'hat')) addShortHair(outfit, wearer, hair)
-  const waist = wearer.joints.Pelvis.origin.y + 0.13
-  const radii = coatRing(wearer, coatHem(wearer), waist, 0.014)
-  addSkirt(outfit, wearer, { top: waist, hem: 0.36, radii, wide: 0.075, pattern: 'wool', colour: '#0c0c0f', repeat: 14, pleat: 0.004, leg: 0.1, front: true })
-  addBelt(outfit, wearer, { height: waist, radii: radii.map((r) => r + 0.004) })
-  addFeltHat(outfit, wearer)
-}
+const dressMan = ({ hair }) => [
+  (outfit, wearer) => {
+    if (wearer.body.some(({ part }) => part === 'hat')) addShortHair(outfit, wearer, hair)
+    addFeltHat(outfit, wearer)
+  },
+  (outfit, wearer) => addBeltedCoat(outfit, wearer, { waist: wearer.joints.Pelvis.origin.y + 0.13, hem: 0.36, colour: '#0c0c0f' }),
+]
 
 /** Places in the group: [metres behind the first ones, metres to the right of the middle]. */
 const PLACES = [[0, -0.42], [0.25, 0.46], [1.5, -0.7], [1.35, 0.1], [1.7, 0.85], [3, -0.3], [2.85, 0.5]]
@@ -61,6 +61,6 @@ export const folkDress = {
     side: PLACES[i][1],
     ...('skirt' in who ? { hold: 'wrap' } : { walk: 'walk_slow' }),
     look: 'skirt' in who ? { ...LINEN, coat: who.coat } : { ...MAN, hair: who.hair },
-    dress: 'skirt' in who ? dressWoman(who) : [dressMan(who)],
+    dress: 'skirt' in who ? dressWoman(who) : dressMan(who),
   })),
 }

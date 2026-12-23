@@ -64,12 +64,30 @@ export class Wearer {
 
   /** The points of the body in the rest pose: { p, part, isArm, bones: [[name, weight], ...] }. */
   get body() {
-    if (this.points) return this.points
+    return (this.points ??= this.#pointsOf(LEVEL))
+  }
+
+  /** The triangles of some parts of the body, with three points each. With `isClose` they have the details that a player beside the person sees. */
+  faces(parts, { isClose = false, low = 0, high = Infinity } = {}) {
+    const level = isClose ? 0 : LEVEL
+    // The close view has thousands of points, so only the wanted ones are read.
+    const points = this.#pointsOf(level, (part, y) => parts.includes(part) && y > low && y < high)
+    const { array } = this.person.character.levels[level].index
+    const found = []
+    for (let i = 0; i < array.length; i += 3) {
+      const corners = [points[array[i]], points[array[i + 1]], points[array[i + 2]]]
+      if (corners[0] && corners[1] && corners[2]) found.push(corners)
+    }
+    return found
+  }
+
+  #pointsOf(level, isWanted = () => true) {
     const { person: { character: { levels } }, joints } = this
     const names = Object.keys(joints)
     const byIndex = Object.fromEntries(names.map((name) => [joints[name].index, name]))
-    const { position, part, skinIndex, skinWeight } = levels[LEVEL].attributes
-    this.points = Array.from({ length: position.count }, (_, i) => {
+    const { position, part, skinIndex, skinWeight } = levels[level].attributes
+    return Array.from({ length: position.count }, (_, i) => {
+      if (!isWanted(PARTS[part.getX(i)], position.getY(i) * REACH)) return null
       const bones = [0, 1, 2, 3].map((k) => [byIndex[skinIndex.getComponent(i, k)], skinWeight.getComponent(i, k)]).filter(([, w]) => w > 0)
       return {
         p: new THREE.Vector3().fromBufferAttribute(position, i).multiplyScalar(REACH),
@@ -78,7 +96,6 @@ export class Wearer {
         bones,
       }
     })
-    return this.points
   }
 
   /** Frees the points, which only the tailor needs. */
@@ -94,7 +111,12 @@ export function girth(points, { x = 0, z = 0 }, count = 24) {
     const at = Math.round((Math.atan2(p.x - x, p.z - z) / (Math.PI * 2)) * count + count) % count
     radii[at] = Math.max(radii[at], Math.hypot(p.x - x, p.z - z))
   }
-  // Directions without a point take the value of the points around them.
+  return filled(radii)
+}
+
+/** Directions without a point take the value of the points around them. */
+export function filled(radii) {
+  const count = radii.length
   for (let k = 0; k < count && radii.some((r) => !r); k++) radii.set(radii.map((r, i) => r || Math.max(radii.at(i - 1), radii[(i + 1) % count])))
   return radii
 }

@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { around, girth, smooth } from './Wearer.js'
 import { layer } from './cloth.js'
+import { coatHem, coatOutline } from './coat.js'
+import { addSkirt } from './skirt.js'
 
 const TURN = Math.PI * 2
 const mix = (a, b, t) => a + (b - a) * t
@@ -25,25 +27,55 @@ function jointsNear(points, p, count = 8) {
   return four.map(([name, w]) => [name, w / total])
 }
 
-/** A woven belt over the coat, with its two ends on the left hip. */
-export function addBelt(outfit, wearer, { height, radii }) {
-  const points = wearer.body.filter((b) => !b.isArm && Math.abs(b.p.y - height) < 0.12).map((b) => ({ ...b, at: b.p }))
-  const bonesAt = (p) => jointsNear(points, p, 4).map(([name, w]) => [outfit.bodyBone(wearer, name), w])
+/** The smallest ring without hollows around a ring, as a tight belt has it. */
+function tight(radii, count = 40) {
+  const at = radii.map((_, i) => (i / radii.length) * TURN)
+  const reach = Array.from({ length: 90 }, (_, k) => (k / 90) * TURN).map((d) => [d, Math.max(...Array.from(radii, (r, i) => r * Math.cos(at[i] - d)))])
+  return Array.from({ length: count }, (_, i) => {
+    const angle = (i / count) * TURN
+    return Math.min(...reach.filter(([d]) => Math.cos(d - angle) > 0.2).map(([d, r]) => r / Math.cos(d - angle)))
+  })
+}
+
+const [SHELF, BELT] = [0.03, 0.026]
+/** Metres between the coat of the character and the cloth over it. */
+const OVER = 0.007
+
+/** A woollen skirt over the lower part of the coat, with a woven belt around the waist and the two ends of the belt on the left hip. */
+export function addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.075 }) {
+  // The belt goes around the buttons, which only the close view has.
+  const [close, coarse] = [coatOutline(wearer, { isClose: true, low: waist - 0.1, high: waist + 0.1, count: 64 }), coatOutline(wearer)]
+  const outer = (a, b) => a.map((r, i) => Math.max(r, b[i]))
+  // Cloth hangs straight down from the widest place above it.
+  const beltAt = (...ups) => tight(ups.map((up) => close(waist + up)).reduce(outer))
+  const rings = [beltAt(-0.02, -0.01, 0)]
+  const lowest = coatHem(wearer)
+  while (waist - rings.length * SHELF > lowest) rings.push(outer(tight(coarse(waist - rings.length * SHELF)), rings.at(-1)))
+  const shape = (angle, t) => {
+    const f = Math.min(rings.length - 1.001, (t * (waist - hem)) / SHELF)
+    const i = Math.floor(f)
+    return mix(around(rings[i], angle), around(rings[i + 1], angle), f - i) + OVER + wide * t ** 1.6
+  }
+  const near = wearer.body.filter((b) => b.part === 'coat' && !b.isArm && Math.abs(b.p.y - waist) < 0.12).map((b) => ({ ...b, at: b.p }))
+  const bonesAt = (angle) => {
+    const r = around(rings[0], angle)
+    return jointsNear(near, new THREE.Vector3(Math.sin(angle) * r, waist, Math.cos(angle) * r)).map(([name, w]) => [outfit.bodyBone(wearer, name), w])
+  }
+  const on = addSkirt(outfit, wearer, { top: waist, hem, shape, waist: bonesAt, held: BELT / (waist - hem), pattern: 'wool', colour, repeat: 14, pleat: 0.004, leg: 0.1, front: true, isTight: true })
+  const upper = beltAt(0.01, 0.02, BELT)
   outfit.sheet(4, 41, (i, k) => {
     const angle = (k / 40) * TURN
-    const r = around(radii, angle) + [0.004, 0.012, 0.012, 0.004][i]
-    const p = new THREE.Vector3(Math.sin(angle) * r, height + [-0.026, -0.024, 0.024, 0.026][i], Math.cos(angle) * r)
-    return { p: p.toArray(), bones: bonesAt(p), motif: [(angle / TURN) * 9, [0.02, 0.05, 0.95, 0.98][i], layer('belt')] }
+    const y = waist + [-BELT, -0.024, 0.024, BELT][i]
+    const r = (i < 2 ? on(angle, y).r : around(upper, angle) + OVER) + [0.004, 0.014, 0.012, 0.004][i]
+    return { p: [Math.sin(angle) * r, y, Math.cos(angle) * r], bones: bonesAt(angle), motif: [(angle / TURN) * 9, [0.02, 0.05, 0.95, 0.98][i], layer('belt')] }
   })
-  for (const [angle, length] of [[0.72, 0.36], [0.86, 0.3]]) {
-    const r = around(radii, angle) + 0.02
-    const bones = [[outfit.bodyBone(wearer, 'Pelvis'), 0.6], [outfit.bodyBone(wearer, 'LThigh'), 0.4]]
-    outfit.sheet(5, 2, (i, k) => {
-      const a = angle + (k - 0.5) * 0.24
-      const out = r + 0.03 * (i / 4)
-      return { p: [Math.sin(a) * out, height - 0.02 - (i / 4) * length, Math.cos(a) * out], bones, motif: [(i / 4) * length * 7, 0.02 + k * 0.96, layer('belt')] }
-    })
-  }
+  for (const [angle, length] of [[0.72, 0.36], [0.86, 0.3]]) outfit.sheet(6, 2, (i, k) => {
+    const a = angle + (k - 0.5) * 0.24
+    const y = waist - 0.02 - (i / 5) * length
+    const { r, bones } = on(a, y)
+    const out = r + 0.016
+    return { p: [Math.sin(a) * out, y, Math.cos(a) * out], bones, motif: [(i / 5) * length * 7, 0.02 + k * 0.96, layer('belt')] }
+  })
 }
 
 const WRAP = { rows: 15, columns: 49 }

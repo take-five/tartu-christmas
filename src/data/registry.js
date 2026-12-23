@@ -1,4 +1,4 @@
-// Made by tools/centre/registry.py. Data: Estonian Building Registry, Maa- ja Ruumiamet, CC BY-SA 3.0, changed.
+// Made by tools/centre/registry.py. Data: Estonian Building Registry, Maa- ja Ruumiamet, changed. See LICENCE.txt.
 // The keys are OpenStreetMap ids. `finish` is the outside of the walls and `year` the first use.
 export const REGISTRY = {
   30221588: { finish: 'wood', roof: 'sheet' },

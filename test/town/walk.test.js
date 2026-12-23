@@ -41,7 +41,7 @@ test('each view outside the centre puts the player on open ground', async () => 
   const { VIEWS } = await import('../../src/views.js')
   const chunks = (x, z) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => [Math.floor(x / 768) + i, Math.floor(z / 768) + k]))
   const outside = VIEWS.filter(({ from: [x, , z] }) => !inside(city.centreArea, x, z))
-  assert.deepEqual(outside.map((v) => v.name), ['Pauluse kirik', 'Peetri kirik', 'Püha Georgi kirik', 'AHHAA', 'Eesti Rahva Muuseum', 'Raadi manor', 'Raadi gate', 'Song festival stage', 'Lõunakeskus', 'Aparaaditehas', "McDonald's", 'Railway station', 'Supilinn', 'Karlova', 'Raatuse 47', 'Annelinn'])
+  assert.deepEqual(outside.map((v) => v.name), ['Pauluse kirik', 'Peetri kirik', 'Püha Georgi kirik', 'AHHAA', 'Eesti Rahva Muuseum', 'Raadi manor', 'Raadi gate', 'Song festival stage', 'Lõunakeskus', 'Aparaaditehas', "McDonald's", 'Railway station', 'Supilinn', 'Karlova', 'Annelinn'])
   for (const view of outside) {
     const [x, , z] = view.from
     const there = loadTown(...chunks(x, z))

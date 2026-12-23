@@ -66,7 +66,6 @@ const PLACES = {
     { name: 'Bus station', from: [592, -2.8, 228], to: [574, -1.6, 224] },
     { name: 'Supilinn', from: [-446, -3.7, -654], to: [-500, -2.4, -690] },
     { name: 'Karlova', from: [612, 4.5, 931], to: [640, 5.8, 1000] },
-    { name: 'Raatuse 47', from: [668.4, -3.95, -295.4], to: [696, 0.5, -295] },
     { name: 'Annelinn', from: [2750, 7.3, 823], to: [2650, 17.6, 700] },
   ],
 }

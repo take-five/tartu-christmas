@@ -18,7 +18,7 @@ test('the credits panel and THIRD_PARTY.md name each source with its licence', (
   const sources = {
     OpenStreetMap: /opendatacommons\.org\/licenses\/odbl/,
     'Republic of Estonia Land and Spatial Development Board': /geoportaal\.maaruum\.ee\/opendata-licence/,
-    'Building Registry': /creativecommons\.org\/licenses\/by-sa\/3\.0/,
+    'Building Registry': /we found no licence for it[\s\S]*remove it on request[\s\S]*github\.com\/take-five\/tartu-christmas\/issues/i,
     'public transport register': /agri\.ee/,
     'Poly Haven': /polyhaven\.com\/license/,
     Rocketbox: /MIT/,
@@ -62,7 +62,7 @@ test('the full licence texts and the notices beside the data are there', () => {
   for (const text of texts) assert.ok(thirdParty.includes(text), text)
   assert.equal(read('public/THIRD_PARTY.txt'), thirdParty)
   for (const path of ['public/DATA_LICENCE.txt', 'data/LICENCE.txt', 'src/data/LICENCE.txt']) assert.match(read(path), /ODbL/, path)
-  assert.match(read('src/data/LICENCE.txt'), /CC BY-SA 3\.0/)
+  assert.match(read('src/data/LICENCE.txt'), /remove it on request/)
   assert.ok(existsSync(new URL('../../LICENSE', import.meta.url)))
   assert.equal(JSON.parse(read('package.json')).license, 'MIT')
 })

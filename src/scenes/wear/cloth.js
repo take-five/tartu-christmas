@@ -49,6 +49,28 @@ function border(x, y) {
 
 const fringe = (x) => [...hex('#d6cfbe'), Math.abs(((x * 16) % 1) - 0.5) < 0.27 ? 255 : 0]
 
+const LOOSE = rng(5)
+const STRANDS = Array.from({ length: SIZE }, () => LOOSE())
+/** A smooth row of random numbers that repeats at x = 1, with `count` numbers. */
+const strands = (x, count, from) => {
+  const f = ((((x % 1) + 1) % 1) * count)
+  const i = Math.floor(f)
+  const at = (k) => STRANDS[((k % count) + from) % SIZE]
+  return at(i) + (at(i + 1) - at(i)) * (f - i)
+}
+
+/** Short hair in locks that lie over each other in several directions. `y` is 0 at the ends, which have different lengths. */
+function hair(x, y) {
+  const lean = 0.09 * Math.sin(x * 2 * Math.PI) * y
+  const clump = strands(x + lean, 9, 40)
+  const lock = strands(x + lean + 0.05 * Math.sin(y * 9 + clump * 6), 31, 0)
+  const strand = strands(x - lean * 0.7 + 0.02 * Math.sin(y * 14 + clump * 9), 90, 20)
+  const end = 0.02 + 0.09 * strands(x, 17, 60) + 0.07 * strands(x, 60, 7)
+  // The hair at the neck is thin and lies in the shadow of the hat.
+  const v = 255 * (0.42 + 0.2 * clump + 0.26 * lock + 0.24 * strand) * Math.min(1, 0.72 + y)
+  return [v, v, v, y < end ? 0 : 255]
+}
+
 const PATTERNS = {
   wool: () => [255, 255, 255],
   // The first skirt has the colours of the Tartu-Maarja skirt on rahvaroivad.ee. The others are guesses in the same manner.
@@ -59,6 +81,7 @@ const PATTERNS = {
   belt,
   border,
   fringe,
+  hair,
 }
 const NAMES = Object.keys(PATTERNS)
 /** The number of a pattern for the third part of a motif. */

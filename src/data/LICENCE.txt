@@ -3,5 +3,5 @@ THIRD_PARTY.md in the project has all sources.
 
 plats.json: © OpenStreetMap contributors. Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 
-registry.js: Estonian Building Registry, Maa- ja Ruumiamet. We treat it as CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/.
-Changed: three values for each house, grouped. The result is available under the same licence.
+registry.js: Estonian Building Registry, Maa- ja Ruumiamet. We found no licence for it, and we will remove it on request: https://github.com/take-five/tartu-christmas/issues
+Changed: three values for each house, grouped.

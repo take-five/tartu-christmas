@@ -10,6 +10,7 @@ import { students } from '../../src/scenes/groups/students.js'
 import { treeCarriers } from '../../src/scenes/groups/treeCarriers.js'
 import { createMembers, dressMembers } from '../../src/scenes/members.js'
 import { Outfit } from '../../src/scenes/wear/Outfit.js'
+import { layer } from '../../src/scenes/wear/cloth.js'
 import { readCharacters } from './characters.js'
 
 const GROUPS = [folkDress, students, kindergarten, shoppers, treeCarriers]
@@ -129,4 +130,89 @@ test('nobody has a gap between the head and the hat', () => {
       }
     }
   }
+})
+
+const men = { ...folkDress, members: folkDress.members.filter(({ look }) => look.noHat && !look.wrapped) }
+
+/** Calls `check` with one man at a time: standing, and in eight moments of his walk. */
+function eachMan(check) {
+  for (const member of men.members) {
+    const made = dressed({ ...men, members: [member] })
+    const [wearer] = made.outfit.wearers
+    const { motion, character } = wearer.person
+    const { index, attributes: { motif, position } } = made.mesh.geometry
+    const coat = wearer.faces(['coat', 'scarf'], { isClose: true, low: 0.6, high: 1.2 }).filter((corners) => corners.every(({ isArm }) => !isArm))
+    const isOf = (name) => Array.from({ length: motif.count }, (_, i) => motif.getZ(i) === layer(name))
+    const show = (clip, time) => {
+      Object.assign(motion, { clip, from: clip, time, fromTime: time })
+      made.outfit.update(1 / 30)
+      made.mesh.skeleton.update()
+      const skinned = new THREE.Vector3()
+      const pose = ({ p, bones }) => bones.reduce((at, [name, w]) => at.addScaledVector(skinned.copy(p).applyMatrix4(wearer.pose(name)), w), new THREE.Vector3()).applyMatrix4(wearer.place)
+      check({ id: character.id, wearer, index, position, isOf, coat: coat.map((corners) => corners.map(pose)), all: made.points() })
+    }
+    show(character.acts.idle[0], 0)
+    const { duration } = character.clips.walk_slow
+    // One round before the check gives the coat its form.
+    for (let k = 0; k < 8; k++) Object.assign(motion, { clip: 'walk_slow', from: 'walk_slow', time: (duration * k) / 8 }), made.outfit.update(1 / 30)
+    for (let k = 0; k < 8; k++) show('walk_slow', (duration * k) / 8)
+  }
+}
+
+const facesOf = (index, is) => Array.from({ length: index.count / 3 }, (_, i) => [0, 1, 2].map((k) => index.getX(i * 3 + k))).filter(([a]) => is(a))
+
+test('the belt of a man lies on the coat all around the waist', () => {
+  eachMan(({ id, coat, position, isOf, all }) => {
+    const isBelt = isOf('belt')
+    const high = Math.max(...isBelt.map((is, i) => (is ? position.getY(i) : 0)))
+    const corners = coat.flat()
+    const order = { array: [...corners.keys()] }
+    const away = Math.max(...all.filter((_, i) => isBelt[i] && position.getY(i) > high - 0.06).map((p) => nearest(corners, order, p)))
+    // A belt that goes around a button is this far from the cloth beside it.
+    assert.ok(away < 0.05, `${id}: ${away.toFixed(3)} m`)
+  })
+})
+
+test('the coat of a man does not cover his belt', () => {
+  const [ray, axis, hit] = [new THREE.Ray(), new THREE.Vector3(), new THREE.Vector3()]
+  eachMan(({ id, wearer, coat, index, isOf, position, all }) => {
+    const isBelt = isOf('belt')
+    const lower = facesOf(index, (i) => !isBelt[i] && position.getY(i) < 1.2).map((f) => f.map((i) => all[i]))
+    let hidden = 0
+    for (const [a, b, c] of facesOf(index, (i) => isBelt[i])) {
+      const at = new THREE.Vector3().add(all[a]).add(all[b]).add(all[c]).divideScalar(3)
+      axis.copy(wearer.joint('Pelvis').applyMatrix4(wearer.place)).setY(at.y)
+      ray.set(at, at.clone().sub(axis).normalize())
+      hidden += [...lower, ...coat].some((f) => ray.intersectTriangle(...f, false, hit) && hit.distanceTo(at) < 0.08)
+    }
+    assert.equal(hidden, 0, `${id}: ${hidden} covered pieces of the belt`)
+  })
+})
+
+test('the hat of a man is an oval that is as wide as the head below it', () => {
+  eachMan(({ id, wearer, position, isOf }) => {
+    const { eye } = wearer.person.character
+    const isHair = isOf('hair')
+    const points = isHair.map((hair, i) => ({ hair, x: position.getX(i), y: position.getY(i) - eye, z: position.getZ(i) }))
+    const width = (list) => Math.max(...list.map(({ x }) => x)) - Math.min(...list.map(({ x }) => x))
+    const crown = points.filter(({ hair, y }) => !hair && y > 0.1 && y < 0.15)
+    const hair = points.filter((p) => p.hair && p.y < 0.05)
+    const head = hair.length ? hair : wearer.body.filter(({ p, part }) => part === 'skin' && p.y > eye + 0.02 && p.y < eye + 0.05).map(({ p }) => p)
+    assert.ok(width(crown) > width(head) - 0.004, `${id}: the hat is ${width(crown).toFixed(3)} m wide, and the head ${width(head).toFixed(3)} m`)
+    const middle = { x: 0, z: (Math.max(...crown.map(({ z }) => z)) + Math.min(...crown.map(({ z }) => z))) / 2 }
+    const side = Math.max(...crown.map(({ x }) => x))
+    const front = Math.max(...crown.map(({ z }) => z - middle.z))
+    // All points of an oval have the value 1.
+    const off = crown.map(({ x, z }) => Math.hypot(x / side, (z - middle.z) / front)).filter((v) => v < 0.93)
+    assert.equal(off.length, 0, `${id}: ${off.length} dents`)
+  })
+})
+
+test('the hair of a man has strands down to the neck', () => {
+  eachMan(({ id, wearer, position, isOf }) => {
+    if (!wearer.body.some(({ part }) => part === 'hat')) return
+    const isHair = isOf('hair')
+    const behind = isHair.map((is, i) => (is && position.getZ(i) < 0 ? position.getY(i) : Infinity))
+    assert.ok(Math.min(...behind) < wearer.person.character.eye - 0.02, `${id}: no hair at the back`)
+  })
 })
