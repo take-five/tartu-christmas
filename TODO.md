@@ -32,6 +32,9 @@
 - The house at Raatuse 47 with its round corner, terrace, car port and sign. A lamp and two containers stand beside it as in photos
 - Less heat: glow and tone mapping in one pass, a smaller picture format, fewer pixels, 30 pictures per second without input and 10 without focus. P or the button switches on a battery saver. `npm run heat` measures GPU power and CPU time and fails over the limits in `src/budget.js`
 - The space between the houses of Raekoja plats, Rüütli and Küüni: patterns of the paving with borders and a drain, swept ground, a hedge, lamps on cables and tall lamps in place of invented posts, bicycle stands, bins, planters, a signpost, a post box and the museum women. Each street has a file in `data/streets`, and `tools/streets/README.md` tells how to describe the next one
+- Hotel Lydia at Ülikooli 14: the pale new part with its cut corner and folded windows, the pink wing with flags, the names of the hotel and of the restaurant, and the brick wall above the steps
+- Ülikooli 16 with its three gables, its yellow half and our own drawing of the painting on the wall to Lossi street. Lossi 3 with its white columns, the row of narrow piers under the dark roof, the gate and the blue banner
+- The Hesburger café at Vabaduse puiestee 3: a small yellow house from 1889 with three tiled roofs and lit red names, and the glass pavilion with the letters VR beside it
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -41,7 +44,7 @@
   - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
-  - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Lydia, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
+  - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 - Later, because the user wants the buildings first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
@@ -174,3 +177,7 @@
 - The walls to the yards on Raekoja plats have random windows
 - Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
 - Raatuse 47: the brick house at number 49 still has walls of pale boards. The hedge, the fence, the gate and the crossing signs around number 47 are missing
+- Hesburger: no photo shows its sides to the river and to the north, and their windows are guesses. Aerial photos of 2024 show the VR pavilion. Nobody checked that it still stands in 2026
+- Hotel Lydia: the yard side, the door of the pink wing and the kinds of flags are guesses. The wide path below the steps, where the windows of the lowest floor are free, is missing, because the ground model has a slope there
+- Lossi 3: the measured roof has gaps between its parts, which are visible from above only. The low annex at its east end is only a roof on the wall
+- Ülikooli 16: its lamps and the light on the painting are guesses

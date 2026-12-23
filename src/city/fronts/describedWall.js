@@ -278,6 +278,9 @@ function pediment(ctx, wall, { s, w, y, rise, lunette, oval, curved }, face, tri
   ctx.window.poly(points.map(([a, b]) => wall.at(s + a * half, foot + b * half * 0.85, depth * 0.6 + 0.04)), out, [1, 1, 1], points.map(([a, b]) => [0.5 - a / 2, b]), [lunette, half * 0.85, random(), lit(false)])
 }
 
+/** The metal roof of a curved gable goes this far back into the roof of the house, where the survey can have a hole. */
+const BARREL = 4.5
+
 /** A gable with a round upper edge and a rim. */
 function curvedGable(ctx, wall, { s, w, y, rise, depth }, face, trim) {
   const rim = Math.min(0.42, rise * 0.24)
@@ -293,7 +296,7 @@ function curvedGable(ctx, wall, { s, w, y, rise, depth }, face, trim) {
     const up = [wall.r[0] * Math.cos(m), Math.sin(m), wall.r[1] * Math.cos(m)]
     ctx.plaster.poly([a, b, c, e].map(([q, h]) => wall.at(q, h, depth)), [wall.n[0], 0, wall.n[1]], trim)
     ctx.plaster.poly([wall.at(...a, 0), wall.at(...b, 0), wall.at(...b, depth), wall.at(...a, depth)], up.map((v) => -v), trim)
-    ctx.snow.poly([wall.at(...e, -0.5), wall.at(...c, -0.5), wall.at(...c, depth + 0.05), wall.at(...e, depth + 0.05)], up, SNOW)
+    ctx.snow.poly([wall.at(...e, -BARREL), wall.at(...c, -BARREL), wall.at(...c, depth + 0.05), wall.at(...e, depth + 0.05)], up, SNOW)
   }
 }
 
