@@ -14,7 +14,7 @@ const write = (text, options, side = 0) => {
 }
 
 test('every sign can be written', () => {
-  for (const [text, font] of [['tartu kaubamaja', SANS], ['H&M', SANS], ['1.9', SANS], ['MAKSIMARKET', SANS], ['hotell', SANS], ['TARTU KOHVIK', SANS], ['TEATER VANEMUINE', SANS], ['PÜSSIROHUKELDER', SANS], ['HOTELL', SERIF], ['DORPAT', SERIF], ['kvartal', WIDE], ['TASKU', ROUNDED]]) {
+  for (const [text, font] of [['tartu kaubamaja', SANS], ['H&M', SANS], ['1.9', SANS], ['MAKSIMARKET', SANS], ['hotell', SANS], ['TARTU KOHVIK', SANS], ['TEATER VANEMUINE', SANS], ['PÜSSIROHUKELDER', SANS], ['HESBURGER', SANS], ['RESTORAN Hõlm', SANS], ['HOTELL LYDIA', SANS], ['HOTELL', SERIF], ['DORPAT', SERIF], ['kvartal', WIDE], ['TASKU', ROUNDED]]) {
     const { b, points } = write(text, { font })
     assert.ok(b.index.length / 3 < 1500, `${text} has ${b.index.length / 3} triangles`)
     assert.ok([...points.flat(), ...b.normal].every(Number.isFinite), text)
