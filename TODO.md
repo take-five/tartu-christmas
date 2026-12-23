@@ -78,7 +78,7 @@
 - Later, because the buildings come first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
-## Street scenes (agreed on 23.12.2026, the walking groups are done)
+## Street scenes (agreed on 23.12.2026, the walking groups and four standing scenes are done)
 
 Small scenes from real life, nothing mystical. Only three or four at a time, in changing places, and drawn only near the player.
 
@@ -98,6 +98,9 @@ To come across:
 - A cat between candles in a window of the old town, which looks at the player
 
 ## Known defects
+- Santa: the lower end of the beard stands away from the chest when somebody looks from the side
+- The bride and the groom stand beside each other without holding hands, and the woman at the tree does not look at the phone when the couple gets it back
+- Walking groups can block each other at a narrow place on Küüni. After 45 seconds such a group leaves, but only while the player does not see it
 - Flicker: about 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
 - Flicker: browsers without the WebGL extension `EXT_clip_control` use the 24-bit depth, where layers with a gap of a few millimetres can still flicker from afar. Firefox and Safari were not checked
 - Flicker: thin fence bars and branches far away change when the player walks. The edge of the shadow area and the switch between near and far tiles were not checked
