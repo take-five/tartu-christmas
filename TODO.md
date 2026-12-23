@@ -65,6 +65,7 @@
 - The new quarter at Riia 20 to 22b: five dark houses with a round end that fall in terraces, and the long house on Riia street with its high windows. Brick paving lies between them. The ambulance station at Riia 18 has no shop windows any more
 - Paju 2 with the office of Pipedrive: the tower of 16 storeys with its lit sign on the roof, the glass ground floor, the paving with concrete blocks, and the parking deck beside it with slats and a gate. The white house at Paju 1a stands beside the bridge. The names are only those that photos show
 - A horse carriage at the edge of Raekoja plats, beside the town hall. The player reads the sign, pays 10 € with E and sits behind the driver. The horse walks a loop of 475 m in about 5 minutes: Ülikooli, Gildi, Rüütli and back across the square. It waits for people and cars, and the player can get off on the way. Without the player it drives with two other passengers. `node --test test/carriage/*.test.js` drives whole rounds
+- A cat between candles in a window of the old town, in one of five windows on each visit. It breathes, blinks, moves its ears and tail, and looks at a walker who comes near
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -95,7 +96,6 @@ To come across:
 - Ice fishers on the Emajõgi. They need ice along the bank, because the river is open water now
 - A caretaker with a shovel, and a small tractor that clears Küüni
 - People who walk into Jaani kirik with candles when the bell rings
-- A cat between candles in a window of the old town, which looks at the player
 
 ## Known defects
 - Horse carriage: the route, the price and the colours are guesses. People step aside late, and once in 48 test rounds a person stood 0.1 m from a wheel

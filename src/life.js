@@ -1,29 +1,31 @@
 import { loadBuses } from './bus/buses.js'
 import { loadCarriage } from './carriage/loadCarriage.js'
+import { loadEncounters } from './encounters/loadEncounters.js'
 import { loadPeople } from './people/people.js'
 import { loadScenes } from './scenes/loadScenes.js'
 import { loadTraffic } from './traffic/loadTraffic.js'
 import { loadVehicles } from './vehicles/vehicles.js'
 
 /**
- * Loads everything that moves: { people, buses, vehicles, scenes, carriage }. Each part is null until it is there, and `arrival` tells
+ * Loads everything that moves: { people, buses, vehicles, scenes, carriage, encounters }. Each part is null until it is there, and `arrival` tells
  * when the last one has come. The city also works when a part is missing. `lit` resolves when the lamps give light, because
  * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js,
  * and `world.photos` takes pictures.
  */
-export function loadLife({ goTo, square, ...world }) {
-  const life = { people: null, buses: null, vehicles: null, scenes: null, carriage: null }
+export function loadLife({ goTo, square, materials, ...world }) {
+  const life = { people: null, buses: null, vehicles: null, scenes: null, carriage: null, encounters: null }
   const part = (missing, loading) => loading.catch((error) => {
     console.warn(`The town has no ${missing}:`, error)
     return null
   })
   const crowd = () => life.people?.walking ?? []
   const load = async () => {
+    const encounters = world.lit.then(() => { life.encounters = loadEncounters({ ...world, materials }) })
     const people = part('people', loadPeople({ ...world, square })).then((loaded) => { life.people = loaded })
     const roads = await part('traffic', loadTraffic())
     life.buses = await part('buses', loadBuses({ ...world, goTo, people: crowd, cars: () => (life.vehicles ? roads.traffic.cars : []), ...roads }))
     life.vehicles = await part('cars', loadVehicles({ ...world, ...roads, buses: () => life.buses, crowd, claims: () => life.people?.claims ?? [] }))
-    await people
+    await Promise.all([people, encounters])
     if (!life.people) return
     if (life.vehicles) life.people.watch(roads)
     // `tartu.scenes.start('students', [x, z])` starts a scene at once. The names are in src/scenes/groups/groups.js.

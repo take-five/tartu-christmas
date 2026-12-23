@@ -174,10 +174,21 @@ const ROOM = /* glsl */ `
   }
 `
 
-export const windowMaterial = (field) => lit(new THREE.MeshStandardMaterial({ color: '#05070b', roughness: 0.05, envMapIntensity: 1.8 }), field, {
-  vertexPars: 'attribute vec4 win;\nvarying vec4 vWin;\nvarying vec2 vPane;\nvarying vec3 vWN;',
-  vertex: 'vWin = win; vPane = uv; vWN = normalize( mat3( modelMatrix ) * normal );',
-  pars: PARS,
-  surface: TILT,
-  emissive: ROOM,
-})
+/**
+ * `opened` is the box { low, high } around one window whose glass is not drawn, because a real room is behind it.
+ * The corners of that glass fall on one point.
+ */
+export function windowMaterial(field) {
+  const opened = { low: { value: new THREE.Vector3(1, 1, 1) }, high: { value: new THREE.Vector3(-1, -1, -1) } }
+  const material = lit(new THREE.MeshStandardMaterial({ color: '#05070b', roughness: 0.05, envMapIntensity: 1.8 }), field, {
+    vertexPars: 'attribute vec4 win;\nuniform vec3 openedLow, openedHigh;\nvarying vec4 vWin;\nvarying vec2 vPane;\nvarying vec3 vWN;',
+    vertex: `vWin = win; vPane = uv; vWN = normalize( mat3( modelMatrix ) * normal );
+      if ( all( greaterThan( vWPos, openedLow ) ) && all( lessThan( vWPos, openedHigh ) ) ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );`,
+    pars: PARS,
+    surface: TILT,
+    emissive: ROOM,
+    uniforms: { openedLow: opened.low, openedHigh: opened.high },
+  })
+  material.userData.opened = opened
+  return material
+}
