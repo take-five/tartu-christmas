@@ -47,23 +47,34 @@ export function openParts(line, roads) {
   return parts
 }
 
-export function addBarrier(ctx, { kind, height, material, line }, city, near) {
-  const shape = SHAPES[kind] ?? SHAPES.fence
-  const tall = height ?? shape.height
+/** The top of the posts of a fence is this much above its rail and bars. */
+export const POST_TOP = 0.06
+export const heightOf = ({ kind, height }) => height ?? (SHAPES[kind] ?? SHAPES.fence).height
+
+/** The pieces of a barrier between its gates. Each one is level, and they follow a slope in steps: { frame, a, b, drop }. */
+export function* panelsOf({ line }, city) {
   const { ground } = city.terrain
   for (const { e, s0, s1 } of openParts(line, city.roadLookup.near(boxOf(line, 2)))) {
     const point = (s) => [e.a[0] + e.dir[0] * s, e.a[1] + e.dir[1] * s]
-    ctx.colliders.push({ from: point(s0), to: point(s1), r: (shape.thick ?? 0.1) / 2 })
-    if (!near && !shape.thick) continue
-    // Short pieces follow the slope in steps.
     const count = Math.max(1, Math.round((s1 - s0) / 2.4))
-    for (let k = 0; k < count; k++) {
+    const panels = Array.from({ length: count }, (_, k) => {
       const [a, b] = [s0 + ((s1 - s0) * k) / count, s0 + ((s1 - s0) * (k + 1)) / count]
-      const y = ground(...point((a + b) / 2))
-      const frame = wallFrame(point(0), e.dir, e.normal, y)
-      const drop = Math.max(0.15, Math.abs(ground(...point(a)) - ground(...point(b))))
-      if (shape.thick) {
-        const half = shape.thick / 2
+      return { a, b, frame: wallFrame(point(0), e.dir, e.normal, ground(...point((a + b) / 2))), drop: Math.max(0.15, Math.abs(ground(...point(a)) - ground(...point(b)))) }
+    })
+    yield { from: point(s0), to: point(s1), panels }
+  }
+}
+
+export function addBarrier(ctx, barrier, city, near) {
+  const { kind, material } = barrier
+  const { thick } = SHAPES[kind] ?? SHAPES.fence
+  const tall = heightOf(barrier)
+  for (const { from, to, panels } of panelsOf(barrier, city)) {
+    ctx.colliders.push({ from, to, r: (thick ?? 0.1) / 2 })
+    if (!near && !thick) continue
+    for (const { a, b, frame, drop } of panels) {
+      if (thick) {
+        const half = thick / 2
         const [builder, colour] = kind === 'hedge' ? [ctx.fabric, HEDGE] : [ctx.plaster, /brick/.test(material ?? '') || kind === 'city_wall' ? BRICK : STONE]
         builder.box(frame, a, b, -drop, tall, -half, half, colour, { back: true })
         ctx.snow.box(frame, a, b, tall, tall + 0.1, -half - 0.03, half + 0.03, SNOW, { back: true, bottom: false })
@@ -75,7 +86,7 @@ export function addBarrier(ctx, { kind, height, material, line }, city, near) {
 function fencePanel(ctx, frame, a, b, tall, drop, wooden) {
   const [builder, colour] = wooden ? [ctx.wood, rgb('#5d4a38')] : [ctx.metal, IRON]
   const bar = (s0, s1, y0, y1, k = 0.02) => builder.box(frame, s0, s1, y0, y1, -k, k, colour, { back: true })
-  bar(a - 0.035, a + 0.035, -drop, tall + 0.06, 0.035)
+  bar(a - 0.035, a + 0.035, -drop, tall + POST_TOP, 0.035)
   bar(a, b, tall - 0.08, tall - 0.03)
   bar(a, b, 0.14, 0.19)
   const step = wooden ? 0.16 : 0.2

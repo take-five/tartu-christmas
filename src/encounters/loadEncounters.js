@@ -1,3 +1,4 @@
+import { Mitten } from '../mitten/Mitten.js'
 import { rng } from '../random.js'
 import { WindowCat } from '../windowCat/WindowCat.js'
 
@@ -7,7 +8,7 @@ import { WindowCat } from '../windowCat/WindowCat.js'
  */
 export function loadEncounters(world) {
   const random = rng(Date.now())
-  const encounters = { cat: new WindowCat({ ...world, random }) }
+  const encounters = { cat: new WindowCat({ ...world, random }), mitten: new Mitten({ ...world, random }) }
   return {
     ...encounters,
     update(dt, player) {

@@ -66,6 +66,7 @@
 - Paju 2 with the office of Pipedrive: the tower of 16 storeys with its lit sign on the roof, the glass ground floor, the paving with concrete blocks, and the parking deck beside it with slats and a gate. The white house at Paju 1a stands beside the bridge. The names are only those that photos show
 - A horse carriage at the edge of Raekoja plats, beside the town hall. The player reads the sign, pays 10 € with E and sits behind the driver. The horse walks a loop of 475 m in about 5 minutes: Ülikooli, Gildi, Rüütli and back across the square. It waits for people and cars, and the player can get off on the way. Without the player it drives with two other passengers. `node --test test/carriage/*.test.js` drives whole rounds
 - A cat between candles in a window of the old town, in one of five windows on each visit. It breathes, blinks, moves its ears and tail, and looks at a walker who comes near
+- A lost mitten with a knitted star pattern on the snow beside a fence, in one of eight places on each visit. The player picks it up with E and hangs it on a post of any iron fence in the centre
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -88,7 +89,6 @@ To join:
 - A dog walker. The player can pet the dog
 - A street musician on Küüni. The player can drop a coin
 - A snowball fight on Toome hill. One child throws a snowball at the player
-- A lost mitten on the snow. The player can hang it on a fence
 
 To come across:
 - A choir on the steps of the town hall
