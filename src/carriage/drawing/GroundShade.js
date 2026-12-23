@@ -38,7 +38,7 @@ export class GroundShade {
     }
     geometry.setIndex(index)
     const material = new THREE.MeshBasicMaterial({
-      vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+      vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     })
