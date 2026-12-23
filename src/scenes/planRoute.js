@@ -13,7 +13,8 @@ const BESIDE_CARS = 1.5
 
 const costOf = ({ kind }) => COST[kind] ?? BESIDE_CARS
 
-function nearestOn(edges, [x, z]) {
+/** The place on the paths that is nearest to [x, z]: { edge, s, away }, or null. */
+export function nearestOn(edges, [x, z]) {
   let best = { away: NEAR }
   for (const edge of edges) {
     const { box } = edge

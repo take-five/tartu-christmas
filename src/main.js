@@ -92,7 +92,7 @@ async function start() {
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),
-    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? [])],
+    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? [])],
   })
   const interactions = new Interactions({ walker, isTaken: () => Boolean(life?.buses?.ride.near) })
   const showOffer = createOfferLine(interactions)
@@ -148,10 +148,11 @@ async function start() {
   const move = (dt) => {
     t += dt
     life.buses?.update(dt, t)
+    life.carriage?.update(dt)
     walker.update(dt)
     life.vehicles?.update(dt)
     life.scenes?.update(dt, walker)
-    life.people?.update(t, dt, walker, life.buses, life.vehicles?.traffic.cars)
+    life.people?.update(t, dt, walker, life.buses, [...(life.vehicles?.traffic.cars ?? []), ...(life.carriage?.bodies ?? [])])
   }
   const frame = (dt) => {
     renderer.info.reset()
@@ -172,6 +173,7 @@ async function start() {
     camera.updateMatrixWorld()
     life.buses?.draw(t)
     life.vehicles?.draw(t)
+    life.carriage?.draw()
     life.scenes?.draw(dt)
     snowfall.keepOut(life.buses?.ride.bus)
     sound.update(dt, heard)

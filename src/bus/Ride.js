@@ -27,7 +27,7 @@ export class Ride {
 
   /** The bus with open doors beside the player, or null. */
   get near() {
-    if (this.bus || this.walker.free) return null
+    if (this.bus || this.walker.free || this.walker.seat) return null
     const found = this.fleet.buses.filter((bus) => bus.open && bus.next < bus.last).map((bus) => [this.#distance(bus), bus]).filter(([d]) => d < REACH)
     return found.sort((a, b) => a[0] - b[0])[0]?.[1] ?? null
   }

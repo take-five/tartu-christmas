@@ -54,9 +54,9 @@
   #bus button { background: #a5232b; }
   #bus button + button { background: #26345a; }
   #bus button:disabled { background: #26345a80; cursor: default; }
-  #offer { position: fixed; left: 50%; bottom: 96px; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 0 18px; background: #10172ae0; font-size: 19px; }
-  #offer:hover { background: #26345a; }
-  #offer[hidden] { display: none; }
+  #offer, #carriage { position: fixed; left: 50%; bottom: 96px; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 0 18px; background: #10172ae0; font-size: 19px; }
+  #offer:hover, #carriage:hover { background: #26345a; }
+  #offer[hidden], #carriage[hidden] { display: none; }
   #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   /* The picture has the form 3 to 4, see src/photos/Photos.js. */
   #phone { --high: min(100vh, 100vw * 4 / 3); position: fixed; left: 50%; top: 50%; width: calc(var(--high) * .75 * var(--share)); height: calc(var(--high) * var(--share)); transform: translate(-50%, -50%); border-radius: 6px; outline: 14px solid #14161b; box-shadow: 0 0 0 16px #3a3e47, 0 8px 60px 12px #000b; pointer-events: none; }
@@ -109,7 +109,7 @@
 </header>
 <section id="bus" aria-label="Bus" aria-live="polite" hidden></section>
 <div id="phone" hidden></div>
-<div role="status"><button type="button" id="offer" hidden></button></div>
+<div role="status"><button type="button" id="offer" hidden></button><button type="button" id="carriage" hidden></button></div>
 <div id="status" role="status">Loading</div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div id="flight">
