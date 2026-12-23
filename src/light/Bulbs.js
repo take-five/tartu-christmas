@@ -53,7 +53,8 @@ export const createBulbMaterial = () => new THREE.ShaderMaterial({
     varying vec3 vColor;
     void main() {
       vec4 mv = modelViewMatrix * vec4( position, 1.0 );
-      gl_Position = projectionMatrix * mv;
+      // The front of the bulb. Its middle is on the wire and flickers there.
+      gl_Position = projectionMatrix * ( mv + vec4( 0.0, 0.0, 0.03, 0.0 ) );
       float px = shape.x * 2.6 * projectionMatrix[1][1] * viewHeight * 0.5 / max( 0.1, - mv.z );
       float shown = max( px, 1.47 * pixelRatio );
       gl_PointSize = shown;
