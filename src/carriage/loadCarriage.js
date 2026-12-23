@@ -63,9 +63,8 @@ export async function loadCarriage({ renderer, scene, camera, field, city, walke
   const everybody = () => [...people.others, ...people.guests.people]
   const ride = new Ride(carriage, walker, () => ({ people: everybody(), vehicles: vehicles() }))
   const line = new RideLine(ride)
-  interactions.add(() => ride.offers.map((offer) => ({ ...offer, act: () => ride.getOn() && line.board() })))
+  interactions.add(() => (riders.isBusy ? [] : ride.offers).map((offer) => ({ ...offer, act: () => ride.getOn() && line.board() })))
   let isAsleep = false
-  let hadPassengers = false
   /** Seconds since the last hooves met the ground, for the sound. */
   let steps = []
 
@@ -92,17 +91,15 @@ export async function loadCarriage({ renderer, scene, camera, field, city, walke
       }
       const isUnseen = riders.isUnseen(walker, (...at) => people.drawing.sees(...at))
       const isNear = !walker.free && Math.hypot(x - carriage.place.x, z - carriage.place.z) < WAITS_FOR
-      if (carriage.mode === 'waits' && carriage.wait <= 0 && !ride.isOn && !isNear) hadPassengers = riders.board(isUnseen) || hadPassengers
+      if (carriage.mode === 'waits' && carriage.wait <= 0 && !ride.isOn && !isNear) riders.board(isUnseen)
       const isPlayerThere = !walker.seat && walker.y - walker.floor < 5
       const mayLeave = ride.isOn || riders.passengers.length > 0
       const way = carriage.update(dt, { people: everybody(), player: isPlayerThere ? { x, z } : null, vehicles: vehicles(), claims: people.claims, mayLeave })
       carriage.horse.update(way, dt)
       // Without sound nobody reads them, so only the last ones stay.
       steps = [...steps.map((ago) => ago + dt), ...carriage.horse.feet.landed.map(() => 0)].slice(-4)
-      if (hadPassengers && carriage.isAtStand && carriage.wait > 1) {
-        riders.leave(isUnseen)
-        hadPassengers = false
-      }
+      // The wait begins again when a round ends.
+      if (riders.passengers.length && carriage.isAtStand && carriage.wait > 1) riders.leave(isUnseen)
       ride.update(dt)
       riders.update(dt)
       people.riders = riders.people

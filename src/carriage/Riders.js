@@ -30,6 +30,11 @@ export class Riders {
     return [...(this.driver ? [this.driver] : []), ...this.passengers, ...this.#leaving]
   }
 
+  /** Whether other passengers sit in the carriage or step down. */
+  get isBusy() {
+    return this.passengers.length + this.#leaving.length > 0
+  }
+
   /** Two people sit down for a round of their own. */
   board(isUnseen) {
     if (this.passengers.length || this.#leaving.length || !isUnseen) return false

@@ -15,12 +15,12 @@ export const BONES = ['body', 'axle', 'shafts', 'wheelFL', 'wheelFR', 'wheelRL',
 /** Where people sit: the cushion and the feet, and the eyes of the player. */
 export const BENCH = { y: 1.06, z: 0.66, x: [-0.34, 0.34], floor: 0.62 }
 /** The driver sits on the right side of the box, so the passenger on the left sees the horse. */
-export const BOX = { y: 1.52, z: -0.62, x: 0.22 }
-export const EYES = { x: -0.34, y: 1.86, z: 0.62 }
+export const BOX = { y: 1.52, z: -0.62, x: 0.25 }
+export const EYES = { x: -0.38, y: 1.86, z: 0.62 }
 /** The two lanterns beside the box, in the axes of the body. */
 export const LANTERNS = [-1, 1].map((side) => [side * 0.8, 1.36, -0.42])
 /** The hands of the driver hold the reins here. */
-export const HANDS = [0.22, 1.76, -0.98]
+export const HANDS = [0.25, 1.76, -0.98]
 
 const both = (add) => [-1, 1].forEach(add)
 
