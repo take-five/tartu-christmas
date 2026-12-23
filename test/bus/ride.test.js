@@ -194,3 +194,55 @@ test('a way to a ride exists for every line: the player waits on open ground, an
     walker.seat = null
   }
 })
+
+/** Rides from one stop for some minutes. Returns the seconds between the closed doors of one stop and the next, and the stand times. */
+function standTimes(ride, bus, stops) {
+  const stands = []
+  let open = 0
+  for (let t = 0; t < 1500 && stands.length < stops; t += 0.1) {
+    const { standing } = bus
+    ride.fleet.step(0.1, ride.before(0.1))
+    if (bus.standing) open += 0.1
+    else if (standing) {
+      stands.push(open)
+      open = 0
+    }
+  }
+  return stands
+}
+
+test('the bus of the player leaves soon after the player gets on, and does not wait for the timetable', () => {
+  const { bus, ride } = atStop(0, 2, newWalker())
+  bus.shift = START - bus.trip.times[2] + 300
+  ride.fleet.clock = START
+  bus.wait = -60
+  ride.getOn(bus)
+  assert.equal(ride.leavesIn, 10)
+  assert.ok(bus.arrival(3, START) < bus.timeAt(3) - 120, 'the shown time is the time of the timetable')
+  const [first, ...later] = standTimes(ride, bus, 6)
+  assert.ok(first > 9 && first < 13, `${first}`)
+  assert.equal(later.length, 5)
+  assert.ok(later.every((s) => s > 8 && s < 13), `${later}`)
+  assert.ok(ride.fleet.clock < bus.timeAt(bus.next - 1), 'the bus is not early')
+})
+
+test('a bus waits for the timetable again when the player has got off', () => {
+  const { bus, ride } = atStop(0, 2, newWalker())
+  bus.shift = START - bus.trip.times[2] + 120
+  ride.fleet.clock = START
+  ride.getOn(bus)
+  ride.fleet.step(0.1, ride.before(0.1))
+  ride.end()
+  assert.equal(ride.leavesIn, null)
+  while (bus.standing) ride.fleet.step(0.1, {})
+  assert.ok(ride.fleet.clock >= bus.leavesAt(2), 'the bus left too early')
+})
+
+test('no departure is shown on the way and at the last stop', () => {
+  const { bus, ride } = atStop(0, tracks[0].stops.length - 1, newWalker())
+  ride.bus = bus
+  assert.equal(ride.leavesIn, null)
+  bus.next--
+  bus.standing = false
+  assert.equal(ride.leavesIn, null)
+})

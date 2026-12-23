@@ -46,6 +46,7 @@ export class Ride {
   getOn(bus) {
     if (!bus) return false
     this.bus = bus
+    bus.board()
     this.seat = 0
     this.over = 0
     this.#sit()
@@ -142,6 +143,12 @@ export class Ride {
   /** Call after the fleet moved. At the end of a line the player has to get off. */
   after(dt) {
     if (this.bus?.done && (this.over += dt) > END) this.#stepOut()
+  }
+
+  /** Whole seconds until the bus closes its doors, or null on the way and at the last stop. */
+  get leavesIn() {
+    const { bus, fleet } = this
+    return bus?.standing && bus.next < bus.last ? Math.ceil(bus.waitsFor(fleet.clock)) : null
   }
 
   /** The names on the display: { stop, next, end }. `stop` is set while the bus stands. */

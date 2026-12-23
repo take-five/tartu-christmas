@@ -107,3 +107,22 @@ test('the board of a stop has the next buses in order, and a bus that left is no
   assert.deepEqual(times, times.toSorted((a, b) => a - b))
   assert.ok(times.every((t) => t >= city.clock - 1))
 })
+
+test('a bus that waits for the timetable leaves when the bus of the player stands behind it, but not for another bus', () => {
+  const waited = (isMine) => {
+    const stops = [[1, 50], [2, 250], [3, 380]]
+    const track = buildTrack([[[0, 0, 4000, 0], 74, 2, 0, 50, 0, 0, 0]], { path: [1], stops })
+    // No room to pass.
+    track.left.fill(0)
+    const table = new Timetable({ start: 0, period: 7200, stops: { 1: 'A', 2: 'B', 3: 'C' }, patterns: [{ line: '1', to: 'C', stops, trips: [[600, [30, 600], 60], [660, 30, 60]] }] })
+    const fleet = new Fleet(table, () => track)
+    fleet.start(640)
+    const [first] = fleet.buses
+    while (fleet.buses.length < 2) fleet.step(0.5)
+    const second = fleet.buses.find((b) => b !== first)
+    while (first.next < 2 && fleet.clock < 2000) fleet.step(0.5, { keep: isMine ? second : null })
+    return fleet.clock - 630
+  }
+  assert.ok(waited(true) < 120, `${waited(true)}`)
+  assert.ok(waited(false) >= 599, `${waited(false)}`)
+})

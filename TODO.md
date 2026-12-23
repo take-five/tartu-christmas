@@ -65,7 +65,7 @@
 - At 14 of the 409 bus stops nobody waits or gets on and off, because there is no free way to the doors. The same is true for a bus that stops far behind another one
 - The far model of a bus shows no passengers. They appear with the near model at 55 m
 - Passengers do not hold the rails, and the hands of those who sit do not move
-- A bus that is early waits at its stop for the time of the timetable, up to 4 minutes at Kesklinn I
+- A bus that is early waits at its stop for the time of the timetable, up to 7 minutes at Kesklinn II. The bus of the player does not wait and runs ahead of the timetable, and a bus in front of it leaves early too
 - The buses have no small stickers and no fleet numbers, and all have the same invented number plate
 - Night lines 21, 22 and 31R are missing, because parts of them are outside the map
 - Buses touch two trees and two pieces of railing on Sõpruse bridge. The steepest road is 18 % on line 7

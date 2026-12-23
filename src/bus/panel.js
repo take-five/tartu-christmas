@@ -89,7 +89,7 @@ export class BusPanel {
     const { ride } = this
     const { bus, near, news } = ride
     const minute = Math.floor(ride.fleet.clock / 5)
-    const key = [bus?.key, near?.key, stop?.id, minute, bus?.open, news?.next, news?.stop, ride.seat].join()
+    const key = [bus?.key, near?.key, stop?.id, minute, bus?.open, news?.next, news?.stop, ride.seat, ride.leavesIn].join()
     if (key === this.shown) return
     this.shown = key
     this.card.hidden = !bus && !near && !stop
@@ -100,7 +100,7 @@ export class BusPanel {
 
   #onBoard(bus, news) {
     this.#set(this.title, news.stop ? `${news.end && bus.next === bus.last ? 'Lõpp-peatus' : 'Peatus'}: ${news.stop}` : `${news.end ? 'Lõpp-peatus' : 'Järgmine peatus'}: ${news.next}`)
-    const rows = news.stop && bus.next < bus.last ? [`Järgmine peatus: ${news.next}`] : []
+    const rows = news.stop && bus.next < bus.last ? [this.ride.leavesIn ? `Leaves in ${this.ride.leavesIn} s` : 'Leaves when the doors are free', `Järgmine peatus: ${news.next}`] : []
     this.board.replaceChildren(...[`Line ${bus.trip.line} to ${bus.trip.to}, ${this.timetable.label(this.ride.fleet.clock)}. ${SEATS[this.ride.seat].name}`, ...rows].map((textContent) => make('li', { textContent })))
     this.use.hidden = false
     this.use.disabled = !bus.open

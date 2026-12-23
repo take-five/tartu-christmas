@@ -5,6 +5,8 @@ import { BRAKE, SPEED_UP, valueAt } from './Track.js'
 /** Seconds that the doors need to open, and that they stay open at least. */
 const [DOORS, DWELL] = [1.4, 9]
 const LAST_DWELL = 20
+/** Seconds between a player who gets on and the closing of the doors, at least. */
+const BOARDING = 10
 /** The slowest and the fastest pace, as a share of the speed that the road allows. */
 const SLOWEST = 0.62
 /** Seconds that a stop costs in addition to the way at full speed. */
@@ -35,6 +37,10 @@ export class Bus {
   canBackUp = () => false
   /** People are in a door, so it stays open. */
   busy = false
+  /** The player sits in this bus. It does not wait for the timetable, because minutes at a stop are dull. */
+  mine = false
+  /** The bus of the player stands behind this one. */
+  urged = false
   /** Metres driven, for the wheels. */
   driven = 0
 
@@ -94,11 +100,23 @@ export class Bus {
     this.wait = this.next === this.last ? LAST_DWELL : DWELL
   }
 
+  /** The player gets on. */
+  board() {
+    this.mine = true
+    this.wait = Math.max(this.wait, BOARDING)
+  }
+
+  /** Seconds that the bus still stands at its stop, when nobody is in the doors. */
+  waitsFor(clock) {
+    const early = this.mine || this.urged || this.next === this.last ? 0 : this.leavesAt(this.next) - clock
+    return Math.max(0, this.wait, early)
+  }
+
   /** Expected time at a stop that is still ahead. */
   arrival(i, clock) {
     const { time } = this.track
-    const way = valueAt(time, this.target(i)) - valueAt(time, this.s) + (i - this.next) * (STOP_COST + DWELL) + (this.standing ? Math.max(this.wait, this.leavesAt(this.next) - clock) : 0)
-    return Math.max(this.timeAt(i), clock + way)
+    const way = valueAt(time, this.target(i)) - valueAt(time, this.s) + (i - this.next) * (STOP_COST + DWELL) + (this.standing ? this.waitsFor(clock) : 0)
+    return this.mine ? clock + way : Math.max(this.timeAt(i), clock + way)
   }
 
   /** `held` keeps the doors open, for a player who is about to get on. */
@@ -109,7 +127,7 @@ export class Bus {
 
   #atStop(dt, clock, held) {
     this.wait -= dt
-    const leaves = this.wait <= 0 && (clock >= this.leavesAt(this.next) || this.next === this.last) && !held && !this.busy
+    const leaves = this.waitsFor(clock) <= 0 && !held && !this.busy
     this.doors = Math.max(0, Math.min(1, this.doors + (leaves ? -dt : dt) / DOORS))
     if (!leaves || this.doors > 0) return
     if (this.next === this.last) {
@@ -160,7 +178,7 @@ export class Bus {
     const way = this.target(this.next) - this.s
     // With time to spare the bus drives slower, and does not wait long at every stop.
     const free = valueAt(track.time, this.target(this.next)) - valueAt(track.time, this.s) + STOP_COST
-    const pace = Math.max(SLOWEST, Math.min(1, free / Math.max(1, this.timeAt(this.next) - DWELL - clock)))
+    const pace = this.mine ? 1 : Math.max(SLOWEST, Math.min(1, free / Math.max(1, this.timeAt(this.next) - DWELL - clock)))
     const allowed = Math.min(valueAt(track.speed, this.s + this.v * dt) * pace, Math.sqrt(2 * BRAKE * 0.9 * Math.max(0, way)), this.detour ? BESIDE : Infinity)
     const safe = this.room === Infinity ? Infinity : Math.sqrt(2 * BRAKE * 0.9 * Math.max(0, this.room))
     const goal = Math.min(Math.max(allowed, CREEP), safe)

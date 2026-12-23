@@ -8,6 +8,8 @@ const STEP = 0.1
 const ROOM = 16
 /** A bus appears and disappears where the player does not see it. It waits for that this long, in seconds. */
 const PATIENCE = 120
+/** The bus of the player stands behind another one when it has not moved for this many seconds. */
+const QUEUED = 2
 
 /** All buses that are on the way in the city. */
 export class Fleet {
@@ -68,6 +70,7 @@ export class Fleet {
 
   #tick(dt, keep, held) {
     this.clock += dt
+    this.#mark(keep)
     if (Math.floor(this.clock) !== Math.floor(this.clock - dt)) this.#renew(keep)
     // First everybody looks, then everybody moves. The order in the list has no effect.
     for (const bus of this.buses) if (!bus.standing) {
@@ -77,6 +80,13 @@ export class Fleet {
     }
     for (const bus of this.buses) if (!bus.done) bus.step(dt, this.clock, bus === held || (bus.standing && bus.doors > 0 && this.queue.isPassed(bus)))
     this.queue.sort(this.buses)
+  }
+
+  /** The bus of the player does not wait for the timetable, and neither do the buses that it stands behind. */
+  #mark(keep) {
+    for (const bus of this.buses) Object.assign(bus, { mine: bus === keep, urged: false })
+    if (!(keep?.blocked > QUEUED)) return
+    for (let ahead = keep.by; ahead?.trip && !ahead.urged && ahead !== keep; ahead = ahead.by) ahead.urged = true
   }
 
   /** Once a second: new trips begin, and finished buses leave. */
