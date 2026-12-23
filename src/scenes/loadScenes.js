@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { rng } from '../random.js'
-import { compile, warmUp } from '../people/people.js'
+import { compile, warmUp } from '../render/loading.js'
 import { Scenes } from './Scenes.js'
 import { Wardrobe } from './Wardrobe.js'
 import { GROUPS } from './groups/groups.js'
@@ -14,7 +14,6 @@ const NOW = 16 + 50 / 60
 
 /** Loads the street scenes after the people and the streets. Each visit has its own scenes. */
 export async function loadScenes({ renderer, scene, camera, field, city, people }) {
-  await people.complete
   const characters = new Map(people.characters.map((c) => [c.id, c]))
   // A missing file leaves some characters without a body, and their groups stay at home.
   const groups = GROUPS.filter(({ members }) => members.every(({ id }) => characters.get(id)?.levels))

@@ -1,4 +1,4 @@
-import * as THREE from 'three'
+import { compile, pause } from '../render/loading.js'
 import { ParkedCars } from './parked/ParkedCars.js'
 import { TrafficLights } from '../traffic/TrafficLights.js'
 import { PARKED_REACH, VehicleRenderer } from './VehicleRenderer.js'
@@ -14,8 +14,6 @@ const SOON = 0.8
 const SPRING = 0.12
 /** A car indicates this many metres before a turn. */
 const INDICATES = 32
-
-const nextFrame = () => new Promise(requestAnimationFrame)
 
 async function fetchJson(name) {
   const response = await fetch(`./town/${name}.json`)
@@ -44,28 +42,23 @@ const [ahead, behind] = [[0, 0], [0, 0]]
  * Loads the cars and their models in small steps between the frames of the city. `buses()` lists the buses, and `crowd()` people
  * who can stand on the road. `claims()` lists the parts of crossings that people use.
  */
-export async function loadVehicles({ renderer, scene, camera, field, city, walker, traffic, signals, plans, buses = () => null, crowd = () => [], claims = () => [] }) {
+export async function loadVehicles({ renderer, scene, camera, field, city, walker, lit, traffic, signals, plans, buses = () => null, crowd = () => [], claims = () => [] }) {
   const file = await fetchJson('parked')
   const parked = new ParkedCars(file, city.terrain)
-  await nextFrame()
-  const drawing = await VehicleRenderer.create({ scene, field, pause: nextFrame })
+  await pause()
+  const drawing = await VehicleRenderer.create({ scene, field, pause })
+  await lit
   const lights = new TrafficLights({ plans, signals, field, terrain: city.terrain })
   drawing.group.add(lights.group)
-  await nextFrame()
-  // The city is drawn into a target, and shaders for a target differ from those for the screen.
-  const target = new THREE.WebGLRenderTarget(1, 1)
-  renderer.setRenderTarget(target)
-  const compiled = renderer.compileAsync(drawing.group, camera, scene)
-  renderer.setRenderTarget(null)
-  target.dispose()
-  await compiled
-  await drawing.warmUp(nextFrame)
+  await pause()
+  await compile(renderer, drawing.group, camera, scene)
+  await drawing.warmUp()
   const busesNear = ({ x, z }) => buses()?.fleet.buses.filter(({ place }) => Math.hypot(place.x - x, place.z - z) < 560) ?? []
   const inSteps = async (steps) => {
-    let pause = performance.now()
-    for (const _ of steps) if (performance.now() > pause + 4) {
-      await nextFrame()
-      pause = performance.now()
+    let since = performance.now()
+    for (const _ of steps) if (performance.now() > since + 4) {
+      await pause()
+      since = performance.now()
     }
   }
   await inSteps(traffic.prepare(camera.position.x, camera.position.z))

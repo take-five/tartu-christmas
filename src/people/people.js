@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { Hill } from '../kassitoome/Hill.js'
 import { Passengers } from '../passengers/Passengers.js'
 import { rng } from '../random.js'
+import { compile, pause, warmUp } from '../render/loading.js'
 import { stopFrame } from '../town/furniture.js'
 import { PeopleRenderer } from './PeopleRenderer.js'
 import { Skates } from './gear/skates.js'
@@ -13,7 +14,6 @@ import { PathFiles } from './PathFiles.js'
 import { PathPool } from './paths.js'
 import { Road, covers } from './Road.js'
 
-const nextFrame = () => new Promise(requestAnimationFrame)
 /** More than the pool, the square and the buses have together. */
 const CAPACITY = 340
 /** People on the streets around the player, with those at the stops and in the buses. */
@@ -35,78 +35,53 @@ function platformsIn(files, { town, terrain }) {
   }))
 }
 
-/** The shaders for the screen and for a render target differ, and the city is drawn into a target. */
-export function compile(renderer, group, camera, scene) {
-  const target = new THREE.WebGLRenderTarget(1, 1)
-  renderer.setRenderTarget(target)
-  const compiled = renderer.compileAsync(group, camera, scene)
-  renderer.setRenderTarget(null)
-  target.dispose()
-  return compiled
-}
-
-/**
- * The driver finishes a shader at its first draw, which takes some tens of milliseconds.
- * Each kind of material is drawn once in its own frame, with matrices of zero size.
- */
-export async function warmUp(meshes) {
-  for (const mesh of meshes) {
-    if (mesh.isInstancedMesh) mesh.count = 1
-    mesh.visible = true
-    await nextFrame()
-    mesh.visible = false
-    await nextFrame()
-  }
-}
-
 async function uploadTextures(renderer, { bones, material }, uploaded) {
   const { clothes, clothesNormals } = material.userData.shared
   for (const texture of [bones, material.map, material.normalMap, clothes, clothesNormals]) {
     if (uploaded.has(texture)) continue
     uploaded.add(texture)
     renderer.initTexture(texture)
-    await nextFrame()
+    await pause()
   }
 }
 
-/**
- * Loads people in small steps between the frames of the city. The result comes when the first
- * characters are there. `complete` tells when the rest has followed.
- */
-export async function loadPeople({ renderer, scene, camera, field, city, square }) {
+/** Loads people in small steps between the frames of the city. `lit` resolves when the lamps give light, because the shaders depend on it. */
+export async function loadPeople({ renderer, scene, camera, field, city, square, lit }) {
   const network = new Network()
   const files = new PathFiles({ network, town: city.town, terrain: city.terrain, read: readPaths })
   // The paths arrive while the characters load.
   files.follow(camera.position.x, camera.position.z)
-  const { characters, first, arrivals } = await loadCharacters(field, { pause: nextFrame })
+  const { characters, first, arrivals } = await loadCharacters(field, { pause })
   const group = new THREE.Group()
   const drawing = new PeopleRenderer(group, { capacity: CAPACITY })
   const skates = new Skates(group, field)
   const uploaded = new Set()
+  const meshes = []
   const receive = async (count = Infinity) => {
     for (let i = 0; i < count; i++) {
       const { value: character, done } = await arrivals.next()
       if (done) return
       await uploadTextures(renderer, character, uploaded)
-      const meshes = drawing.add(character)
-      if (i === 0 && !scene.children.includes(group)) {
-        await compile(renderer, group, camera, scene)
-        scene.add(group)
-        await warmUp([meshes[0], drawing.contacts, skates.gear.mesh])
-      }
+      meshes.push(...drawing.add(character))
     }
   }
   await receive(first)
+  // A missing file leaves some people invisible, but the others stay.
+  await receive().catch((error) => console.warn('Some people are missing:', error))
+  await lit
+  await compile(renderer, group, camera, scene)
+  scene.add(group)
+  await warmUp([meshes[0], drawing.contacts, skates.gear.mesh])
 
   const { walk } = city.terrain
   const cast = new Cast(characters, rng(77))
   const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground, walk, ice: square.iceLevel }, cast)
-  await nextFrame()
+  await pause()
   const hill = new Hill({ scene: group, field, terrain: city.terrain, cast })
   await compile(renderer, group, camera, scene)
   await warmUp([hill.sleds.gear.mesh, hill.tracks])
   const pool = new PathPool({ network, walk, cast, limit: MOST, isReady: files.isReady })
-  await nextFrame()
+  await pause()
   const passengers = new Passengers({ cast, pool, walk, stops: () => platformsIn(files, city) })
   let vehicles = []
   pool.strollers.covered = (x, z) => vehicles.find((v) => covers(v, x, z))
@@ -121,6 +96,10 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
     cast,
     /** The people of the street scenes: { people, bodies }. They move by themselves, see src/scenes. */
     guests: { people: [], bodies: [] },
+    /** True when the streets around the player have their people. */
+    get isSettled() {
+      return !pool.arriving && pool.filling === 0
+    },
     /** Everybody in the open who is not a guest. */
     get others() {
       return [...visitors.people, ...hill.people, ...pool.people, ...passengers.outside]
@@ -159,7 +138,5 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
       hill.draw(player)
     },
   }
-  // A missing file leaves some people invisible, but the others stay.
-  people.complete = receive().catch((error) => console.warn('Some people are missing:', error))
   return people
 }

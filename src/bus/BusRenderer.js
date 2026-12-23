@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { warmUp } from '../render/loading.js'
 import { addBody } from './model/body.js'
 import { addCabin, addFarCabin } from './model/cabin.js'
 import { POOL, createGlassMaterial, createRoadLight, createSolidMaterial } from './model/material.js'
@@ -62,20 +63,10 @@ export class BusRenderer {
     return { data, meshes, count: 0, most: count }
   }
 
-  /** Draws each mesh once with matrices of zero size. */
-  async warmUp(nextFrame) {
-    this.warm = true
-    for (const mesh of this.group.children) {
-      Object.assign(mesh, { count: 1, visible: true })
-      await nextFrame()
-      mesh.visible = false
-    }
-    this.warm = false
-  }
+  warmUp = () => warmUp(this.group.children)
 
   /** `mine` is the bus of the player. */
   update(buses, camera, mine, t) {
-    if (this.warm) return
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const levels = [this.near, this.far, this.road]
     for (const level of levels) level.count = 0

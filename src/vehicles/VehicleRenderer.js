@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { Shape } from '../bus/model/Shape.js'
+import { warmUp } from '../render/loading.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { addCar } from './model/body.js'
 import { addLorry } from './model/lorry.js'
@@ -81,16 +82,7 @@ export class VehicleRenderer {
     return drawing
   }
 
-  /** Draws each mesh once with matrices of zero size, because the driver finishes a shader at its first draw. */
-  async warmUp(nextFrame) {
-    this.warm = true
-    for (const mesh of this.all.flatMap((batch) => batch.meshes)) {
-      Object.assign(mesh, { count: 1, visible: true })
-      await nextFrame()
-      mesh.visible = false
-    }
-    this.warm = false
-  }
+  warmUp = () => warmUp(this.all.flatMap((batch) => batch.meshes))
 
   begin(camera, t) {
     this.camera = camera
@@ -131,7 +123,6 @@ export class VehicleRenderer {
   }
 
   finish() {
-    if (this.warm) return
     for (const batch of this.all) batch.finish()
   }
 }

@@ -63,7 +63,7 @@ async function measureView(page, index) {
 async function measure(browser, url) {
   const { page, consoleErrors, network } = await openPage(browser)
   const loadSeconds = await load(page, url, consoleErrors)
-  // The people load after the city, while the player can already walk.
+  // The first seconds, because people, cars and buses came just before.
   const arrival = await page.evaluate(recordFrames, { seconds: ARRIVAL_SECONDS })
   await page.evaluate(() => window.tartu.arrival)
   if (!(await page.evaluate(() => Boolean(window.tartu.people)))) consoleErrors.push('The people did not load')

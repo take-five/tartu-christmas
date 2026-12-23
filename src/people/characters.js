@@ -51,6 +51,9 @@ export async function loadCharacters(field, { folder = './people/', pause } = {}
     return files.get(name)
   }))
   const [sheet] = await Promise.all([images && readSheet(images, read), fetchFor(characters.slice(0, first))])
+  const rest = fetchFor(characters.slice(first))
+  // The loop below reports the error, and until then nobody waits for it.
+  rest.catch(() => {})
 
   async function* arrivals() {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
@@ -58,7 +61,7 @@ export async function loadCharacters(field, { folder = './people/', pause } = {}
     const animations = new Map()
     const rigs = new Map()
     for (const [i, character] of characters.entries()) {
-      if (i === first) await fetchFor(characters.slice(first))
+      if (i === first) await rest
       const { file, animations: moves } = character
       if (!animations.has(moves)) animations.set(moves, (await parse(moves)).animations)
       const { scene } = await parse(file)

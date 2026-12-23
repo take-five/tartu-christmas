@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { compile, pause } from '../render/loading.js'
 import { BusRenderer, SIGHT, buildModel } from './BusRenderer.js'
 import { Fleet } from './Fleet.js'
 import { Ride } from './Ride.js'
@@ -21,8 +22,6 @@ const [TILES_AHEAD, FILES_AHEAD] = [6, 30]
 const FARTHEST = [80, 420]
 const HALF = BUS.width / 2
 
-const nextFrame = () => new Promise(requestAnimationFrame)
-
 /** Places of the stops: id to { id, x, z }. */
 function stopsOf(patterns, tracks) {
   const stops = new Map()
@@ -35,21 +34,11 @@ function stopsOf(patterns, tracks) {
   return [...stops.values()]
 }
 
-/** The shaders for the screen and for a render target differ, and the city is drawn into a target. */
-async function compile(renderer, group, camera, scene) {
-  const target = new THREE.WebGLRenderTarget(1, 1)
-  renderer.setRenderTarget(target)
-  const compiled = renderer.compileAsync(group, camera, scene)
-  renderer.setRenderTarget(null)
-  target.dispose()
-  await compiled
-}
-
 /**
  * Loads the buses in small steps between the frames of the city. `goTo(view)` moves the player and loads the place.
  * `people()` lists people who can stand on the road, and `cars()` the cars. `gatesAlong(track)` finds the traffic lights of a track.
  */
-export async function loadBuses({ renderer, scene, camera, field, walker, city, goTo, people = () => [], signals = null, gatesAlong = () => [], cars = () => [] }) {
+export async function loadBuses({ renderer, scene, camera, field, walker, city, goTo, lit, people = () => [], signals = null, gatesAlong = () => [], cars = () => [] }) {
   const { terrain, town } = city
   const response = await fetch('./town/rides.json')
   if (!response.ok) throw new Error(`rides.json is missing (${response.status})`)
@@ -58,7 +47,7 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
   for (const pattern of rides.patterns) {
     const track = buildTrack(rides.edges, pattern)
     tracks.push(Object.assign(track, { gates: gatesAlong(track) }))
-    await nextFrame()
+    await pause()
   }
   const timetable = new Timetable(rides)
   const seen = (x, z) => {
@@ -70,14 +59,15 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
   const fleet = new Fleet(timetable, (k) => tracks[k], { unseen: (x, z) => !seen(x, z), signals })
   const ride = new Ride(fleet, walker)
   const stops = stopsOf(rides.patterns, tracks)
-  await nextFrame()
+  await pause()
   // The far model first, because it prepares the code for the near one, which has more parts.
-  const far = await buildModel(false, nextFrame)
-  await nextFrame()
-  const near = await buildModel(true, nextFrame)
-  await nextFrame()
+  const far = await buildModel(false, pause)
+  await pause()
+  const near = await buildModel(true, pause)
+  await pause()
+  await lit
   const drawing = new BusRenderer({ scene, field, patterns: rides.patterns, near, far })
-  await nextFrame()
+  await pause()
   const lines = Map.groupBy(rides.patterns.flatMap(({ line, stops: calls }) => calls.map(([id]) => ({ id, line }))), ({ id }) => id)
   const signs = new StopSigns({
     scene,
@@ -87,11 +77,11 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
     linesOf: (id) => [...new Set((lines.get(id) ?? []).map(({ line }) => line))].sort((a, b) => a - b),
   })
   let signsAt = 0
-  await nextFrame()
+  await pause()
   await compile(renderer, drawing.group, camera, scene)
-  await nextFrame()
+  await pause()
   fleet.start(START)
-  await nextFrame()
+  await pause()
 
   /** Puts the player at a stop of a line shortly before its bus. */
   async function goToRide(line, to) {
@@ -169,7 +159,7 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
     },
   }
   // Every material is drawn once before the player looks at a bus, because the driver finishes a shader at its first draw.
-  await drawing.warmUp(nextFrame)
+  await drawing.warmUp()
   return buses
 }
 
