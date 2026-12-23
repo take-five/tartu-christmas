@@ -24,7 +24,7 @@ const RED = rgb('#c4151c')
 const STEEL = rgb('#23272a')
 const STONE = rgb('#b9b6ae')
 /** Light of the red letters, and of the stars beside them. */
-const [LETTERS, STARS] = [[1.9, 0.03, 0.04], [1.6, 1.5, 1.35]]
+const [LETTERS, STARS] = [[2.6, 0.06, 0.06], [1.6, 1.5, 1.35]]
 const WARM = '#ffc888'
 
 /** The street in front of the café, in metres of the survey. Heights below count from here. */
