@@ -87,8 +87,9 @@ const WRAP = { rows: 15, columns: 49 }
 /**
  * The large woollen wrap that women of south Estonia wore over the shoulders. It covers the upper arms, crosses at the
  * front and is lowest at the back. The form is made around the standing person, because nobody holds the arms out in it.
+ * With `isFur` it is a plain fur cape without a border, a fringe and a brooch.
  */
-export function addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8] } = {}) {
+export function addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8], isFur = false } = {}) {
   const { eye } = wearer.person.character
   const size = eye / 1.612
   const covered = wearer.body.filter((b) => b.part === 'coat')
@@ -135,7 +136,7 @@ export function addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8
     const low = mix(bottom[0], bottom[1], ease(back(angle))) * size
     const y = mix(top, low, t)
     const fold = 0.007 * t * Math.sin(angle * 13 + 2 * Math.sin(angle * 2)) + 0.01 * Math.sin(t * Math.PI) * front
-    const r = radius(angle, y) + 0.02 + fold - (t === 0 ? 0.03 : 0)
+    const r = radius(angle, y) + (isFur ? 0.04 + 0.13 * t * back(angle) : 0.02) + fold - (t === 0 ? 0.03 : 0)
     return new THREE.Vector3(axis.x + Math.sin(angle) * r, y, axis.z + Math.cos(angle) * r)
   }
   const m = new THREE.Matrix4()
@@ -150,8 +151,9 @@ export function addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8
   outfit.sheet(rows, columns, (i, k) => {
     const angle = (k / (columns - 1)) * TURN + 0.12
     const t = i / (rows - 1)
-    return { ...toRest(spot(angle, t)), colour, motif: [(angle / TURN) * 7, clamp((1 - t) * length / 0.2) * 0.98, layer('border')] }
+    return { ...toRest(spot(angle, t)), colour, motif: isFur ? [(angle / TURN) * 16, t * 9, layer('fur')] : [(angle / TURN) * 7, clamp((1 - t) * length / 0.2) * 0.98, layer('border')] }
   })
+  if (isFur) return
   // The upper corner of the wrap lies over the lower one from the left shoulder to the right hip.
   outfit.sheet(2, 9, (i, k) => {
     const t = mix(0.02, 1, k / 8)

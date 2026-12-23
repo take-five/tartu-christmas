@@ -2,8 +2,7 @@ import { createMotion } from '../people/playback.js'
 
 /**
  * Makes the people of a group from its list of members: { id, size or height, look, walk or hold }, with `pose` for somebody
- * who stands. They look the same as other
- * people to the renderer. `characters` are the loaded characters by their id.
+ * who stands. They look the same as other people to the renderer. `characters` are the loaded characters by their id.
  */
 export function createMembers({ members }, characters, random) {
   return members.map(({ id, size, height, look, width = 1, walk = 'walk_a', hold, pose, ...place }) => {

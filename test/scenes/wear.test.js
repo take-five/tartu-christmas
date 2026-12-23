@@ -238,3 +238,15 @@ test('Santa holds the neck of the sack in each pose, and the beard does not hide
   const beard = Array.from({ length: motif.count }, (_, i) => i).filter((i) => motif.getZ(i) === layer('beard') && Math.abs(position.getX(i)) < 0.02 && position.getY(i) < eye - 0.08)
   assert.ok(Math.max(...beard.map((i) => position.getY(i))) < eye - 0.085)
 })
+
+test('a person without a hat has hair, because a model with an own hat is bald below it', () => {
+  for (const group of [...GROUPS, ...STANDING]) {
+    const made = dressed(group)
+    for (const { person, body } of made.outfit.wearers) {
+      if (!person.look?.noHat || person.look.noHair || !body.some(({ part }) => part === 'hat')) continue
+      const { motif } = made.mesh.geometry.attributes
+      const covers = ['hair', 'fur', 'beard'].map(layer)
+      assert.ok(Array.from({ length: motif.count }, (_, i) => motif.getZ(i)).some((l) => covers.includes(l)), `${group.name}: ${person.character.id} has no hair`)
+    }
+  }
+})

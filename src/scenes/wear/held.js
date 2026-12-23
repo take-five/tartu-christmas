@@ -42,3 +42,19 @@ export function addPhone(outfit, wearer, { isAway = () => false } = {}) {
     'pose-pairLook': seen,
   })
 }
+
+/** A camera with a lens. The photographer holds it before the face, or looks at its screen. */
+export function addCamera(outfit, wearer) {
+  const bone = outfit.bone()
+  const bones = [[bone, 1]]
+  const black = { bones, colour: '#17181b', shine: 0.4 }
+  outfit.shape(new THREE.BoxGeometry(0.14, 0.095, 0.06), black)
+  outfit.shape(new THREE.BoxGeometry(0.055, 0.035, 0.055).translate(0, 0.06, 0), black)
+  outfit.shape(new THREE.CylinderGeometry(0.036, 0.033, 0.1, 16).rotateX(Math.PI / 2).translate(0, -0.004, 0.08), black)
+  outfit.shape(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 16).rotateX(Math.PI / 2).translate(0, -0.004, 0.131), { bones, colour: '#31405c', shine: 0.9 })
+  outfit.shape(new THREE.PlaneGeometry(0.075, 0.055).rotateY(Math.PI).translate(-0.01, -0.005, -0.031), { bones, colour: SCREEN })
+  const m = new THREE.Matrix4()
+  const at = (place, lean, offset) => (matrix) => matrix.makeRotationY(wearer.person.heading).multiply(m.makeRotationX(lean)).setPosition(place()).multiply(m.makeTranslation(...offset))
+  const middle = () => wearer.grip('L').add(wearer.grip('R')).divideScalar(2)
+  follow(outfit, wearer, bone, { 'pose-photo': at(middle, 0, [0, 0.035, 0]), 'pose-look': at(() => wearer.grip('R'), 0.7, [0.05, 0.02, 0.03]) })
+}

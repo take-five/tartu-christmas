@@ -51,6 +51,7 @@
 - One line on the screen offers what the player can do, and E or a click accepts it. A bus with open doors comes first
 - Santa (Jõuluvana) on Raekoja plats with a red coat, fur, a woven belt, a beard and a sack. A parent takes pictures of two children with him, and others wait. The player can take a picture too, look at it and save it as a file. The picture stays in the browser
 - A couple in front of the Christmas tree gives the player their phone. The player sees the edge of the phone, takes the picture, and the couple looks at it and waves. When the player walks away, the couple gets the phone back
+- A wedding couple on the steps of the ice rink, with the fountain of the kissing students behind them, and a photographer. The bride has a long white dress, a fur cape, flowers in the hair and a bouquet
 - Five walking groups: folk dress, students in caps, kindergarten children on a rope, shoppers with bags, and two people with a Christmas tree. They wait at streets as one group and step aside for others
 - Less flicker: the depth is stored as reversed floats, neighbours and layers have their own planes, and houses that the map has twice are drawn once. `test/flicker.test.js` checks five tiles, `node tools/flicker/scan.mjs` lists shared planes, and `node tools/flicker/pictures.mjs` finds flicker in pictures
 - A panel with all sources and licences (C or its button), fonts from the project itself, licence files, a README, and a workflow that tests, builds and deploys the page to GitHub Pages. `npm run check-build` opens the build as GitHub Pages serves it
@@ -90,7 +91,6 @@ To join:
 To come across:
 - A choir on the steps of the town hall
 - A family that builds a snowman. The player does not take part
-- A wedding couple at the Kissing Students fountain
 - Ice fishers on the Emajõgi. They need ice along the bank, because the river is open water now
 - A caretaker with a shovel, and a small tractor that clears Küüni
 - A tourist group with a guide at the town hall
