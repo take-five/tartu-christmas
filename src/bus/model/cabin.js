@@ -36,8 +36,16 @@ export const NEWS = [
   { x: [-0.56, 0.56], y: [2.145, 2.425], z: -3.617 },
   { x: [-0.56, 0.56], y: [2.145, 2.425], z: 1.153 },
 ]
-/** Height of the rails for people who stand. It is below the line from the eyes to a panel. */
-const RAIL = 1.86
+/** People who stand hold the straps below these rails: { x, z: [from, to], straps }. They are 1.9 m above the floor. */
+const RAIL = BUS.floor + 1.9
+/** The rails have gaps where they would cross the line from the eyes of the player to a panel. */
+const RAILS = [
+  { x: -0.55, z: [-3.1, 0.95], straps: [-2.4, -1.8, -0.2, 0.4] },
+  { x: -0.55, z: [1.95, 5], straps: [2.3, 2.9, 4.3] },
+  { x: 0.55, z: [1.95, 5], straps: [3.9, 4.6] },
+]
+/** Places of the poles from the back of a seat to the ceiling, for the same reason only at these rows. */
+const SEAT_POLES = [{ x: -0.27, z: -1.25, raise: 0 }, { x: -0.27, z: 3.4, raise: 0.3 }, { x: 0.27, z: 3.4, raise: 0.3 }]
 
 /** Everything that is seen through the windows and by a player on board. The lamps of the bus light it. */
 export function addCabin(solid, glass) {
@@ -101,17 +109,12 @@ function addSeat(solid, x, z, y) {
 function addPoles(solid) {
   const pole = (x, z, y0 = FLOOR_Y, y1 = TOP) => solid.bar([[x, y0, z], [x, y1, z]], 0.017, YELLOW)
   for (const [a, b] of OPENINGS) for (const z of [a - 0.09, b + 0.09]) if (z > -5) pole(0.88, z)
-  for (const { z, raise, xs } of ROWS.filter((r, i) => i % 2 === 0 && r.xs.length === 2)) {
-    const side = Math.sign(xs[0])
-    pole(side * 0.27, z + 0.33, FLOOR_Y + raise + 0.6, RAIL)
-    solid.bar([[side * 0.27, RAIL, z + 0.33], [side * 0.5, RAIL, z + 0.33]], 0.016, YELLOW)
-  }
+  for (const { x, z, raise } of SEAT_POLES) pole(x, z + 0.33, FLOOR_Y + raise + 0.98)
   pole(-0.55, -0.6)
   pole(-0.55, 0.95)
-  for (const x of [-0.5, 0.5]) {
-    solid.bar([[x, RAIL, -1.9], [x, RAIL, 5]], 0.016, YELLOW)
-    for (const z of [-1.9, -0.4, 1, 3.2, 5]) solid.bar([[x, RAIL, z], [x, TOP, z]], 0.012, YELLOW, 5)
-    for (let z = -1.6; z < 4.8; z += 0.55) {
+  for (const { x, z: [from, to], straps } of RAILS) {
+    solid.bar([[x, TOP, from], [x, RAIL, from], [x, RAIL, to], [x, TOP, to]], 0.016, YELLOW)
+    for (const z of straps) {
       solid.block([x - 0.014, x + 0.014], [RAIL - 0.16, RAIL + 0.01], [z - 0.02, z + 0.02], DASH, '+y')
       solid.block([x - 0.06, x + 0.06], [RAIL - 0.19, RAIL - 0.16], [z - 0.014, z + 0.014], YELLOW)
     }

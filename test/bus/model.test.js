@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
+import { rgb } from '../../src/geo/MeshBuilder.js'
 import { buildModel } from '../../src/bus/BusRenderer.js'
 import { KIND, MOVE } from '../../src/bus/model/Shape.js'
 import { STRIPS, stripUv } from '../../src/bus/model/prints.js'
@@ -72,21 +73,71 @@ function newsPanels() {
   })
 }
 
+const cabin = new THREE.Mesh(near[0], new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+const eyeOf = ({ x, y, z }) => new THREE.Vector3(x, y, z)
+/** Points on a panel, from edge to edge. */
+const pointsOf = ({ x, y, z }) => Array.from({ length: 21 }, (_, i) => [0.1, 0.35, 0.65, 0.9].map((k) => new THREE.Vector3(x[0] + (x[1] - x[0]) * (0.02 + 0.048 * i), y[0] + (y[1] - y[0]) * k, z))).flat()
+/** Panels ahead of a seat, the nearest one first. */
+const ahead = (seat) => newsPanels().filter(({ z }) => z < seat.z - 1).sort((a, b) => b.z - a.z)
+const rayTo = (eye, point) => {
+  const way = point.clone().sub(eye)
+  return new THREE.Raycaster(eye, way.clone().normalize(), 0.05, way.length() - 0.01)
+}
+/** The points of a panel that the cabin or one of these heads hides from a seat. */
+const covered = (seat, panel, heads = []) => pointsOf(panel).filter((point) => {
+  const ray = rayTo(eyeOf(seat), point)
+  return ray.intersectObject(cabin).length || heads.some((head) => ray.ray.intersectsSphere(head))
+}).map(({ x, y }) => `${x.toFixed(2)}, ${y.toFixed(2)}`)
+
 test('from every seat of the player nothing covers the panel with the next stop', () => {
-  const cabin = new THREE.Mesh(near[0], new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
   // The heads of passengers who sit, with their hats.
   const heads = PLACES.map((p) => new THREE.Sphere(new THREE.Vector3(p.x, p.cushion + 0.82, p.hips), 0.17))
   for (const seat of SEATS) {
-    const eye = new THREE.Vector3(seat.x, seat.y, seat.z)
-    const panel = newsPanels().filter(({ z }) => z < seat.z - 1).sort((a, b) => b.z - a.z)[0]
-    assert.ok(panel, `${seat.name} has a panel ahead`)
-    const covered = []
-    for (let i = 0; i <= 20; i++) for (const k of [0.1, 0.35, 0.65, 0.9]) {
-      const [x, y] = [panel.x[0] + (panel.x[1] - panel.x[0]) * (0.02 + 0.048 * i), panel.y[0] + (panel.y[1] - panel.y[0]) * k]
-      const way = new THREE.Vector3(x, y, panel.z).sub(eye)
-      const ray = new THREE.Raycaster(eye, way.clone().normalize(), 0.05, way.length() - 0.01)
-      if (ray.intersectObject(cabin).length || heads.some((head) => ray.ray.intersectsSphere(head))) covered.push(`${x.toFixed(2)}, ${y.toFixed(2)}`)
+    assert.ok(ahead(seat).length, `${seat.name} has a panel ahead`)
+    assert.deepEqual(covered(seat, ahead(seat)[0], heads), [], seat.name)
+  }
+})
+
+test('the player sees the whole panel after getting on, without turning the head', () => {
+  for (const seat of SEATS) {
+    // The window of the user who reported the rails. The angles are those of Walker.sit and main.js.
+    // The card of the page with the stop is in the upper right corner.
+    const camera = new THREE.PerspectiveCamera(62, 1244 / 745, 0.12, 100)
+    camera.position.copy(eyeOf(seat))
+    camera.rotation.set(-0.04, seat.yaw, 0, 'YXZ')
+    camera.updateMatrixWorld()
+    const outside = pointsOf(ahead(seat)[0]).map((point) => point.project(camera)).filter(({ x, y }) => Math.abs(x) > 0.95 || Math.abs(y) > 0.95 || (x > 0.46 && y > 0.4))
+    assert.equal(outside.length, 0, `${seat.name}: ${outside.length} points are outside the picture or below the card`)
+  }
+})
+
+test('the window seat on the right also has a free view to the panel at the front', () => {
+  assert.deepEqual(covered(SEATS[0], ahead(SEATS[0])[1]), [])
+})
+
+test('the long rails are near the ceiling, above the heads of people who sit', () => {
+  const { position, color } = near[0].attributes
+  const yellow = rgb('#e0ac18')
+  const { array } = near[0].index
+  const heights = []
+  for (let i = 0; i < array.length; i += 3) {
+    const face = [...array.slice(i, i + 3)]
+    if (!face.every((k) => yellow.every((v, c) => Math.abs(color.array[k * 3 + c] - v) < 1e-4))) continue
+    const [xs, ys, zs] = [0, 1, 2].map((axis) => face.map((k) => position.array[k * 3 + axis]))
+    // The rail at the wall for prams is low.
+    if (Math.max(...zs) - Math.min(...zs) > 0.4 && Math.max(...xs.map(Math.abs)) < 1) heights.push(Math.min(...ys) - BUS.floor)
+  }
+  assert.ok(heights.length, 'there are rails')
+  assert.ok(Math.min(...heights) > 1.8 && Math.max(...heights) < 1.96, `${Math.min(...heights)}`)
+})
+
+test('somebody who walks through the aisle hides less than a third of the panel from a seat at a window', () => {
+  for (const seat of SEATS.filter(({ x }) => Math.abs(x) > 0.8)) {
+    for (let z = ahead(seat)[0].z + 0.3; z < seat.z; z += 0.3) {
+      // The head of an adult of 1.75 m.
+      const head = new THREE.Sphere(new THREE.Vector3(0, BUS.floor + 1.63, z), 0.13)
+      const hidden = covered(seat, ahead(seat)[0], [head]).length
+      assert.ok(hidden < 28, `${seat.name}: ${hidden} of 84 points at ${z.toFixed(1)}`)
     }
-    assert.deepEqual(covered, [], seat.name)
   }
 })

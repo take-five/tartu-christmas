@@ -14,6 +14,7 @@
 - Eesti Rahva Muuseum with its open entrance, printed glass and path with low lamps. The gate of Raadi manor, its wall, white wings, brick house, ruin and tower
 - Sounds: a murmur of Estonian voices near people, steps on snow, paving and wood, wind, the city, water at the river, buses, a kannel at the market and the bell of Jaani kirik. M or the button switches them off
 - City buses on the official routes and timetable of 23.12.2026, with rides between real stops. B opens the list of lines
+- The rails in the bus are 1.9 m above its floor, with few straps and poles. The display with the next stop is free and in the first view from every seat of the player
 - The real slope of Raekoja plats, about 3.5 m from the town hall to the river, so the foot of the tree is visible from Kaarsild
 - A "Go to" menu with the places in groups, opened with G
 - All entrances to the underground car parks of Kvartal and Kaubamaja: ramps with walls, a lit opening and a closed door. Kaubamaja has one at Riia street, and a way in and a way out at Uueturu
@@ -80,6 +81,8 @@
 - Cars don't change lanes between crossings. Nobody parks or drives away
 - Some narrow streets have no traffic, because a car would touch a house there
 - The seat colours, the driver's place and the back wall inside the bus are guesses
+- The places of the rails and poles inside the bus come from a photo of a Scania city bus in Poland, because no photo of the inside of a Tartu bus was found. The rails have gaps before the displays
+- From the back row, a tall person in the aisle hides the display while they walk past. No passenger stands during the ride
 - The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
 - The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h
 - The opening of the Kaubamaja way in at Uueturu is a guess, because no photo shows it
