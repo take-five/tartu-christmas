@@ -25,6 +25,8 @@ const EARLY = 4.5
 const [ASIDE, STEP_ASIDE] = [1.4, 1]
 /** Seconds until people pass others with less room, and that room in metres. */
 const [PATIENCE, SQUEEZED] = [4, 0.42]
+/** Seconds after which a blocked group does not get free by itself, for example when three groups meet at a narrow place. */
+const STUCK = 45
 /** Share of the height difference that a person climbs in one second. */
 const CLIMB = 10
 /** People who fall behind walk faster by at most this much, in m/s. */
@@ -90,6 +92,10 @@ export class WalkingGroup {
 
   get isDone() {
     return this.s >= this.line.length - AHEAD
+  }
+
+  get isStuck() {
+    return this.#blocked > STUCK
   }
 
   /** Call after the route has become longer. */

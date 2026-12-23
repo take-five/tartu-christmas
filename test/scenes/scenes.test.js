@@ -141,3 +141,24 @@ test('a scene that stands starts at the nearest of its spots, or at a place with
   assert.equal(scenes.colliders.length, walkers.members.length)
   assert.ok(between(scenes.start('santa', [-120, -100]).walkers.members[0], { x: -120, z: -100 }) < 0.01)
 })
+
+test('a group that others block for a long time leaves when the player does not see it', () => {
+  for (const isSeen of [true, false]) {
+    const { scenes } = create(7)
+    const player = { x: 30, z: -10 }
+    scenes.update(0.1, player, { sees: () => false })
+    const { walkers, route } = scenes.start('students', [-36, -100])
+    // A row of people that leaves no room.
+    const [p] = walkers.members
+    const others = Array.from({ length: 41 }, (_, i) => ({ x: p.x + Math.sin(p.heading) * 2 + Math.cos(p.heading) * (i - 20) * 0.4, z: p.z + Math.cos(p.heading) * 2 - Math.sin(p.heading) * (i - 20) * 0.4, heading: 0 }))
+    player.x = p.x - Math.sin(p.heading) * 40
+    player.z = p.z - Math.cos(p.heading) * 40
+    let left = null
+    for (let t = 0; t < 90 && left === null; t += 0.1) {
+      scenes.update(0.1, player, { sees: () => isSeen, others })
+      if (!scenes.active.some((scene) => scene.route === route)) left = t
+    }
+    if (isSeen) assert.equal(left, null)
+    else assert.ok(left > 40, `left after ${left} s`)
+  }
+})

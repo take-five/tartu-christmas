@@ -42,6 +42,8 @@ export class Scenes {
   #last = null
   #recent = null
   #ways = new Map()
+  /** How often each group has come. */
+  #times = new Map()
   #isFirst = true
   #unseen = 0
 
@@ -134,7 +136,11 @@ export class Scenes {
     const possible = this.groups.filter((group) => isPossible(group) && (!group.spots || this.#freeSpots(group).length))
     // The scene that has just ended waits for its turn, when there are others.
     const others = possible.filter(({ id }) => id !== this.#recent)
-    const group = this.random.pick(others.length ? others : possible)
+    const waiting = others.length ? others : possible
+    const times = (group) => this.#times.get(group) ?? 0
+    // The scenes that came least often are first, so a long walk shows all of them.
+    const least = Math.min(...waiting.map(times))
+    const group = this.random.pick(waiting.filter((one) => times(one) === least))
     if (!group) return
     const used = this.#ways.get(group)
     const all = group.spots ? this.#freeSpots(group) : group.ways
@@ -143,6 +149,7 @@ export class Scenes {
     // A part of the paths is not there yet.
     if (!route) return
     this.#ways.set(group, way)
+    this.#times.set(group, times(group) + 1)
     // At the start of a visit the groups are on their way already.
     this.#add(group, route, this.#isFirst ? this.random.range(0, 0.7) * route.length : 0)
   }
@@ -184,9 +191,9 @@ export class Scenes {
     const { walkers, route } = scene
     walkers.update(dt, { player, ...around })
     scene.s = walkers.s
-    if (walkers.isDone) {
-      if (walkers.members.every(isHidden)) this.#end(scene)
-      else if (!route.spot && extend(route, this.paths, this.random)) walkers.goOn()
+    if ((walkers.isDone || walkers.isStuck) && walkers.members.every(isHidden)) this.#end(scene)
+    else if (walkers.isDone) {
+      if (!route.spot && extend(route, this.paths, this.random)) walkers.goOn()
       scene.line = route.forGroup(0)
     } else if (walkers.members.every((p) => between(p, player) > LEAVE)) this.#leave(scene)
   }
