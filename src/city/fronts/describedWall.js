@@ -14,6 +14,7 @@ import { middles, openingsOf } from './format.js'
 import { between, courses, panel, pilaster, statue } from './ornaments.js'
 import { bay } from './bay.js'
 import { canopy, column } from './canopy.js'
+import { mural } from './mural.js'
 import { attic, dormer, mansard } from './roofParts.js'
 import { tower } from './tower.js'
 import { wallParts } from './wallParts.js'
@@ -170,6 +171,13 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     dormer(ctx, wall, { ...d, s }, { face: paintOf(c, trim), cover: look.roof, frame, light: lit(false), seed: random(), roofAt, near, look })
   }
   trimSkin()
+  if (front.mural) {
+    const { x, ...size } = front.mural
+    const holes = openings.map((o) => ({ s0: o.s - o.w / 2 - 0.16, s1: o.s + o.w / 2 + 0.16, y0: o.y - 0.13, y1: crownOf(o) + 0.16 }))
+    mural(ctx, wall, { ...size, s: sOf(x) }, holes, near)
+    taken.push([sOf(x) - size.w / 2, sOf(x) + size.w / 2, size.y, size.y + size.h])
+    trimSkin()
+  }
   if (front.gable) pediment(ctx, wall, { ...front.gable, s: sOf(front.gable.x), y: eave }, colour, trim, lit, random)
   /** The seed and the light of a room behind a pane. */
   const room = () => [random(), lit(false)]
@@ -254,11 +262,12 @@ function plinth(ctx, wall, { to, cellar }, { low, gaps, sOf, colour, surface, ne
   if (near && cellar) for (const x of cellar.x) cellarWindow(ctx, wall, sOf(x), cellar.y, cellar.w, cellar.h, PLINTH)
 }
 
-function pediment(ctx, wall, { s, w, y, rise, lunette, oval }, face, trim, lit, random) {
+function pediment(ctx, wall, { s, w, y, rise, lunette, oval, curved }, face, trim, lit, random) {
   const depth = 0.45
-  gable(ctx, wall, s, w, y, rise, depth, face, trim)
+  if (curved) curvedGable(ctx, wall, { s, w, y, rise, depth }, face, trim)
+  else gable(ctx, wall, s, w, y, rise, depth, face, trim)
   // Its back shows above the roof from a high place.
-  ctx.plaster.poly([wall.at(s - w / 2, y), wall.at(s + w / 2, y), wall.at(s, y + rise)], [-wall.n[0], 0, -wall.n[1]], face)
+  if (!curved) ctx.plaster.poly([wall.at(s - w / 2, y), wall.at(s + w / 2, y), wall.at(s, y + rise)], [-wall.n[0], 0, -wall.n[1]], face)
   if (oval) ovalWindow(ctx, wall, { s, y: y + rise * 0.42, h: oval, d: depth * 0.6 }, trim, { seed: random(), light: lit(false) })
   if (!lunette) return
   const foot = y + rise * 0.16
@@ -267,6 +276,25 @@ function pediment(ctx, wall, { s, w, y, rise, lunette, oval }, face, trim, lit, 
   const half = lunette / 2
   ctx.plaster.poly(points.map(([a, b]) => wall.at(s + a * (half + 0.1), foot - 0.06 + b * (half + 0.12) * 0.85, depth * 0.6 + 0.02)), out, trim)
   ctx.window.poly(points.map(([a, b]) => wall.at(s + a * half, foot + b * half * 0.85, depth * 0.6 + 0.04)), out, [1, 1, 1], points.map(([a, b]) => [0.5 - a / 2, b]), [lunette, half * 0.85, random(), lit(false)])
+}
+
+/** A gable with a round upper edge and a rim. */
+function curvedGable(ctx, wall, { s, w, y, rise, depth }, face, trim) {
+  const rim = Math.min(0.42, rise * 0.24)
+  const edge = (k, more) => {
+    const a = (Math.PI * k) / ARC
+    return [s + Math.cos(a) * (w / 2 + more), y + Math.sin(a) * (rise + more)]
+  }
+  const fan = Array.from({ length: ARC + 1 }, (_, k) => edge(k, 0))
+  for (const [d, side] of [[depth * 0.6, 1], [0, -1]]) ctx.plaster.poly(fan.map(([a, b]) => wall.at(a, b, d)), [wall.n[0] * side, 0, wall.n[1] * side], face)
+  for (let k = 0; k < ARC; k++) {
+    const [a, b, c, e] = [edge(k, 0), edge(k + 1, 0), edge(k + 1, rim), edge(k, rim)]
+    const m = (Math.PI * (k + 0.5)) / ARC
+    const up = [wall.r[0] * Math.cos(m), Math.sin(m), wall.r[1] * Math.cos(m)]
+    ctx.plaster.poly([a, b, c, e].map(([q, h]) => wall.at(q, h, depth)), [wall.n[0], 0, wall.n[1]], trim)
+    ctx.plaster.poly([wall.at(...a, 0), wall.at(...b, 0), wall.at(...b, depth), wall.at(...a, depth)], up.map((v) => -v), trim)
+    ctx.snow.poly([wall.at(...e, -0.5), wall.at(...c, -0.5), wall.at(...c, depth + 0.05), wall.at(...e, depth + 0.05)], up, SNOW)
+  }
 }
 
 /** An upright oval pane with a raised rim. `y` is its middle. */

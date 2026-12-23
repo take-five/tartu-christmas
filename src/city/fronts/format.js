@@ -33,7 +33,9 @@ const FACE = {
   cornice: { h: SIZE, 'h!': true, d: number(0.05, 1.2), 'd!': true, colour, dentils: yes },
   pilasters: listOr(PILASTERS, PILASTERS),
   quoins: listOf(oneOf(['left', 'right'])),
-  gable: { x: X, 'x!': true, w: SIZE, 'w!': true, rise: SIZE, 'rise!': true, lunette: SIZE, oval: SIZE },
+  gable: { x: X, 'x!': true, w: SIZE, 'w!': true, rise: SIZE, 'rise!': true, lunette: SIZE, oval: SIZE, curved: yes },
+  // A painting on the wall. `x` is its middle, and openings stay free.
+  mural: { x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true },
   balconies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 3), 'd!': true, colour, columns: listOf(X) }),
   // A bay hangs on the wall from `y` to `y + h`. A tower is one more storey above the eave, under a steep roof of the height `roof`.
   // On a cut corner it can be wider than the wall,
@@ -132,6 +134,7 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
   for (const x of wall.pipes ?? []) within('pipes', [x, x, real.soil, real.soil])
   for (const { x, w, from: low = real.soil, to: high = low } of [wall.pilasters ?? []].flat()) for (const m of x) within('pilasters', [m - w / 2, m + w / 2, low, high])
   if (wall.gable) within('gable', [wall.gable.x - wall.gable.w / 2, wall.gable.x + wall.gable.w / 2, real.soil, real.soil])
+  if (wall.mural) within('mural', [wall.mural.x - wall.mural.w / 2, wall.mural.x + wall.mural.w / 2, wall.mural.y, wall.mural.y + wall.mural.h])
   if (wall.plinth) within('plinth', [from, from, wall.plinth.to, wall.plinth.to])
   if (wall.mansard && !measured) problems.push(`${path}.mansard needs a measured roof`)
   ;(wall.zones ?? []).forEach(({ to: top }, i, all) => {

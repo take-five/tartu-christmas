@@ -302,3 +302,20 @@ test('a canopy and the columns of a balcony stand in front of the wall', () => {
     for (const x of [508, 510]) assert.ok(points(builders.plaster).some((p) => Math.abs(p[0] - x) < 0.35 && p[1] < 0.5 && p[2] > 511), `column at ${x}`)
   })
 })
+
+test('a painting covers the wall between its openings', () => {
+  both((level) => {
+    const plain = { windows: [{ x: [6], y: 2, w: 1, h: 2 }] }
+    const [without, painted] = [plain, { ...plain, mural: { x: 6, y: 0.5, w: 10, h: 6 } }].map((wall) => build(south(wall), { near: level }))
+    const added = points(painted.builders.plaster).length - points(without.builders.plaster).length
+    assert.ok(added > 100, `${added} points`)
+    assert.deepEqual(panes(painted), panes(without))
+  })
+})
+
+test('a curved gable has a round upper edge', () => {
+  const { builders } = build(south({ gable: { x: 6, w: 6, rise: 2, curved: true } }))
+  const top = points(builders.snow).filter(([x, y]) => y > 8.5 && x > 502 && x < 510)
+  // A straight gable would be 9 m high in the middle between its end and its top.
+  assert.ok(top.some(([x, y]) => Math.abs(x - 504) < 0.5 && y > 9.5))
+})
