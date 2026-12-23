@@ -50,7 +50,7 @@ test('the stored paths belong to the present map, trees and landmarks', () => {
 })
 
 test('people outside the centre stay out of houses, trees, stops and water, and on the ground', () => {
-  for (const [x, z] of [at('Annelinn'), at('Karlova'), at('Pauluse kirik'), at('Lõunakeskus'), at('Peetri kirik'), [1500, -300]]) {
+  for (const [x, z] of [at('Annelinn'), at('Karlova'), at('Pauluse kirik'), [-2485.7, 2442.5], at('Peetri kirik'), [1500, -300]]) {
     const [tx, tz] = tileOf(x, z)
     const colliders = [-2, -1, 0, 1, 2].flatMap((i) => [-2, -1, 0, 1, 2].flatMap((k) => buildTile(tx + i, tz + k, false, city).colliders))
     const clear = clearInCity(city, colliders, 0.12)

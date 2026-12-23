@@ -50,13 +50,16 @@
 - Five walking groups: folk dress, students in caps, kindergarten children on a rope, shoppers with bags, and two people with a Christmas tree. They wait at streets as one group and step aside for others
 - Less flicker: the depth is stored as reversed floats, neighbours and layers have their own planes, and houses that the map has twice are drawn once. `test/flicker.test.js` checks five tiles, `node tools/flicker/scan.mjs` lists shared planes, and `node tools/flicker/pictures.mjs` finds flicker in pictures
 - A panel with all sources and licences (C or its button), fonts from the project itself, licence files, a README, and a workflow that tests, builds and deploys the page to GitHub Pages. `npm run check-build` opens the build as GitHub Pages serves it
+- The song festival stage: the curved roof on four posts, the steps for the choir, the raised walkway, the white control house, the rows of benches and the gate to Laulupeo street. People can walk on the steps and the walkway
+- AHHAA with its domes, the planetarium ball, the glass stair, the terrace, the sign, the rocket, the giant tap and the yellow duck
+- Aparaaditehas as a group of houses around its yard: black ground floors with names, garlands, trees of light, the painted tower, the violet greenhouse and the way in from Kastani street
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
 - Landmarks outside the old town with their real look, and a shortcut to each one:
-  - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
+  - Model Lõunakeskus (Ringtee 75), then put it back in the Go to menu. Its houses are 712317 (east part) and 734876 (west part). The ground is at 33 to 35 m. Commons has `Lõunakeskus.jpg` (view from the car park: orange wall, round roof, glass entrance with the Rimi sign on its roof). Mapillary has more than 1,000 pictures from 2023 to 2026, mostly from the ring road. A tall sign post with names of shops stands at the ring road
   - Riia 18 to 22: the new quarter shows only its foundations, because the laser scan is older than the houses. About 20 to 30 more new houses in the town have the same fault
-  - Every building in the "Go to" menu must look close to reality. These four have no model of their own yet. The others need a comparison with photos
+  - Every building in the "Go to" menu must look close to reality. Lõunakeskus is not in the menu until it has a model
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
@@ -152,6 +155,9 @@ To come across:
 - The playground on Toome hill shows its state of 2024. The aerial photo shows a new one
 - A lantern next to that playground is not in the aerial photo of 2024
 - No fences or playgrounds outside the centre
+- Song festival stage: all lamps are guesses, the photos show the place by day. The control house and the lower rooms are simple, and the banners of sponsors are left out
+- AHHAA: the strength and colour of the lamps, the lamp posts, the picture on the screen and the positions of the flags are guesses. The way down to the car park ends after 5 m, because the ground of the town has no slope there
+- Aparaaditehas: the painting is a free drawing in the manner of the real one. The positions of names, tables, trees of light and wall lamps, the lit name over the gate, and the names RAAMATUD and KOHVIK are guesses. The outer walls to the neighbours are plain
 - The walls of Lõunakeskus are guesses
 - The choir ends of Peetri kirik, Püha Georgi kirik and Pauluse kirik are guesses, and so is the garden side of Pauluse kirik
 - The floodlight of the churches is a guess, except the orange light on the tower of Pauluse kirik, which is from a photo of 2008
