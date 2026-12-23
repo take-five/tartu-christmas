@@ -9,15 +9,18 @@ const BARK = rgb('#2b2420')
 
 const DEPTH = 6
 const FAR_DEPTH = 4
+const FLAT_WIDER = 0.5
 
-/** Bare winter tree of unit scale, about 8 m high, at two levels of detail. */
+/** Bare winter tree of unit scale, about 8 m high, at three levels of detail. */
 export function bareTree(seed) {
   const random = rng(seed)
   const position = []
   const normal = []
   const toFar = []
+  const thick = []
   const index = []
   const farIndex = []
+  const flatIndex = []
   const limb = (from, dir, length, radius, depth) => {
     const to = from.clone().addScaledVector(dir, length)
     const sides = depth === 0 ? 7 : depth < 3 ? 4 : 3
@@ -33,6 +36,7 @@ export function bareTree(seed) {
         const n = x.clone().multiplyScalar(Math.cos(a)).addScaledVector(z, Math.sin(a))
         position.push(p.x + n.x * r, p.y + n.y * r, p.z + n.z * r)
         normal.push(n.x, n.y, n.z)
+        thick.push(n.x * r, n.y * r, n.z * r)
         const reach = depth === FAR_DEPTH && p === to ? length : 0
         toFar.push(n.x * r * growth + dir.x * reach, n.y * r * growth + dir.y * reach, n.z * r * growth + dir.z * reach)
       }
@@ -42,6 +46,8 @@ export function bareTree(seed) {
       const faces = [base + i, base + sides + i, base + j, base + j, base + sides + i, base + sides + j]
       index.push(...faces)
       if (depth <= FAR_DEPTH) farIndex.push(...faces)
+      // One side of a branch is enough for a line of about one pixel.
+      if (depth === 0 || (depth <= FAR_DEPTH && i === 0)) flatIndex.push(...faces)
     }
     if (depth >= DEPTH) return
     const children = depth === 0 ? 5 : depth < 3 ? 3 : 2
@@ -63,7 +69,12 @@ export function bareTree(seed) {
   const far = near.clone()
   near.setIndex(index)
   far.setIndex(farIndex)
-  return { near, far, ...sizeOf(near) }
+  const flat = near.clone()
+  flat.setIndex(flatIndex)
+  const wide = flat.attributes.toFar.array
+  // A flat branch turns its edge to some viewers, so it is wider.
+  thick.forEach((r, i) => { wide[i] += r * FLAT_WIDER })
+  return { near, far, flat, ...sizeOf(near) }
 }
 
 function paint(geometry, colour) {
@@ -123,9 +134,11 @@ export class Trees {
   frustum = new THREE.Frustum()
   projection = new THREE.Matrix4()
 
-  constructor(scene, material, spruceMaterial, capacity = 6000) {
+  /** Trees beyond `flatFrom` metres have flat branches, with a third of the triangles. */
+  constructor(scene, material, spruceMaterial, flatFrom = Infinity, capacity = 6000) {
+    this.flatFrom = flatFrom
     this.spruces = new Spruces(scene, spruceMaterial)
-    this.meshes = this.variants.map(({ near, far }) => [near, far].map((geometry) => {
+    this.meshes = this.variants.map(({ near, far, flat }) => [near, far, ...(flatFrom < Infinity ? [flat] : [])].map((geometry) => {
       const mesh = new THREE.InstancedMesh(geometry, material, capacity)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.receiveShadow = true
@@ -167,7 +180,7 @@ export class Trees {
       group.inView = inView
       if (!inView) continue
       for (const t of group.trees) {
-        const level = levelAt(t.position.distanceTo(eye))
+        const level = levelAt(t.position.distanceTo(eye), this.flatFrom)
         this.changed ||= level !== t.level
         t.level = level
       }

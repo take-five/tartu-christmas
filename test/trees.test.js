@@ -35,6 +35,26 @@ test('both levels are the same tree, so nothing moves at the switch', () => {
   assert.ok(corners(far).isSubsetOf(corners(near)))
 })
 
+test('a flat tree has every branch of the far tree with a third of the triangles', () => {
+  const { far, flat } = bareTree(3)
+  const vertices = (g) => new Set(g.index.array)
+  assert.equal(flat.index.count / 3, 324)
+  assert.ok(vertices(flat).isSubsetOf(vertices(far)))
+  // Each branch is a tube of at most 7 sides, and its flat version has 4 of the corners.
+  assert.ok(vertices(flat).size >= (far.index.count / 3 / 14) * 4)
+})
+
+test('flat trees are drawn only beyond the distance that asks for them', () => {
+  const scene = new THREE.Scene()
+  const trees = new Trees(scene, new THREE.MeshBasicMaterial(), undefined, 60)
+  trees.add('a', [tree(0, 0, 0)])
+  const triangles = (x) => {
+    trees.update(new THREE.Vector3(x, 0, 0))
+    return scene.children.filter((o) => o.isInstancedMesh && o.visible).map((o) => o.geometry.index.count / 3)
+  }
+  assert.deepEqual([NEAR - 1, 59, 61, FAR - 1, FAR + 1].map(triangles), [[4224], [984], [324], [324], []])
+})
+
 test('the level of a tree depends on its distance to the camera', () => {
   const { scene, trees } = create()
   trees.add('a', [tree(0, 0, 0)])
