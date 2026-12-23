@@ -49,3 +49,49 @@ test('Santa and the children look at the player, who steps beside the parent and
 test('there is no offer behind the back of Santa', () => {
   assert.equal(setUp('santa', [0, -2]).scene.offers.length, 0)
 })
+
+test('the couple gives the phone to a player in front of them, looks at the picture and waves', async () => {
+  const { scene, photos, pass } = setUp('couple', [0, 3])
+  const [man] = scene.members
+  pass(1)
+  assert.equal(man.motion.clip, 'pose-pairGive')
+  scene.offers[0].act()
+  assert.ok(photos.held && man.isPhoneAway)
+  assert.equal(photos.taken.length, 0)
+  pass(1)
+  assert.match(scene.offers[0].text, /take the picture/)
+  scene.offers[0].act()
+  assert.equal(photos.taken.length, 1)
+  assert.equal(scene.offers.length, 0)
+  photos.close()
+  await settled()
+  pass(1)
+  assert.equal(man.motion.clip, 'pose-pairLook')
+  assert.ok(!man.isPhoneAway)
+  pass(6)
+  assert.equal(man.motion.clip, 'pose-pairWave')
+  assert.equal(scene.offers.length, 0)
+  pass(35)
+  assert.equal(scene.offers.length, 1)
+})
+
+test('the couple gets the phone back without a picture when the player leaves', () => {
+  for (const leave of [({ walker }) => { walker.z = 14 }, ({ walker }) => { walker.free = true }]) {
+    const made = setUp('couple', [0, 3])
+    made.pass(0.5)
+    made.scene.offers[0].act()
+    leave(made)
+    made.pass(0.5)
+    assert.equal(made.photos.held, false)
+    assert.equal(made.photos.taken.length, 0)
+    assert.equal(made.scene.members[0].isPhoneAway, false)
+  }
+})
+
+test('the couple does not ask a player behind them or far away', () => {
+  for (const at of [[0, -3], [0, 12]]) {
+    const { scene, pass } = setUp('couple', at)
+    pass(2)
+    assert.equal(scene.offers.length, 0)
+  }
+})

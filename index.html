@@ -60,7 +60,6 @@
   #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   /* The picture has the form 3 to 4, see src/photos/Photos.js. */
   #phone { --high: min(100vh, 100vw * 4 / 3); position: fixed; left: 50%; top: 50%; width: calc(var(--high) * .75 * var(--share)); height: calc(var(--high) * var(--share)); transform: translate(-50%, -50%); border-radius: 6px; outline: 14px solid #14161b; box-shadow: 0 0 0 16px #3a3e47, 0 8px 60px 12px #000b; pointer-events: none; }
-  #phone::after { content: ''; position: absolute; left: 50%; bottom: 14px; width: 46px; height: 46px; transform: translateX(-50%); border: 4px solid #fffc; border-radius: 50%; background: #fff5; }
   #phone[hidden] { display: none; }
   #photo { padding: 14px 14px 16px; border: 0; border-radius: 8px; background: #f3ece0; color: #18203a; }
   #photo::backdrop { background: #0009; }

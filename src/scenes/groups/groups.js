@@ -1,3 +1,4 @@
+import { couple } from './couple.js'
 import { folkDress } from './folkDress.js'
 import { kindergarten } from './kindergarten.js'
 import { santa } from './santa.js'
@@ -10,6 +11,6 @@ import { WAYS } from './ways.js'
 export const GROUPS = Object.entries({ folkDress, students, kindergarten, shoppers, treeCarriers }).map(([id, group]) => ({ id, ways: WAYS[id], ...group }))
 
 /** Groups that stand at one of their spots: { id, name, members, spots, room, story }, see StandingGroup. */
-export const STANDING = Object.entries({ santa }).map(([id, group]) => ({ id, ...group }))
+export const STANDING = Object.entries({ santa, couple }).map(([id, group]) => ({ id, ...group }))
 
 export const SCENES = [...GROUPS, ...STANDING]

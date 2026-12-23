@@ -24,11 +24,11 @@ export function addPhone(outfit, wearer, { isAway = () => false } = {}) {
   outfit.shape(new THREE.PlaneGeometry(0.067, 0.142).rotateY(Math.PI).translate(0, 0, -0.0055), { bones, colour: SCREEN })
   outfit.shape(new THREE.BoxGeometry(0.024, 0.03, 0.002).translate(-0.018, 0.055, 0.0055), { bones, colour: '#2c2e35', shine: 0.7 })
   const m = new THREE.Matrix4()
-  const inHand = (up, lean, turn = 0) => (matrix) => {
-    const { heading } = wearer.person
+  const inHand = (up, lean) => (matrix) => {
     if (isAway()) return matrix.copy(HIDDEN)
-    return matrix.makeRotationY(heading + turn).multiply(m.makeRotationX(lean)).setPosition(wearer.grip('R')).multiply(m.makeTranslation(0, up, 0.02))
+    return matrix.makeRotationY(wearer.person.heading).multiply(m.makeRotationX(lean)).setPosition(wearer.grip('R')).multiply(m.makeTranslation(0, up, 0.02))
   }
+  const [given, seen] = [inHand(0.05, 1.1), inHand(0.05, 0.75)]
   follow(outfit, wearer, bone, {
     'pose-photo': (matrix) => {
       const middle = wearer.grip('L').add(wearer.grip('R')).divideScalar(2)
@@ -36,7 +36,9 @@ export function addPhone(outfit, wearer, { isAway = () => false } = {}) {
       // A phone across lies in both hands.
       return matrix.makeRotationY(wearer.person.heading).multiply(m.makeRotationZ(Math.PI / 2)).setPosition(middle).multiply(m.makeTranslation(0.03, 0, 0.012))
     },
-    'pose-give': inHand(0.05, 1.1),
-    'pose-look': inHand(0.05, 0.75),
+    'pose-give': given,
+    'pose-pairGive': given,
+    'pose-look': seen,
+    'pose-pairLook': seen,
   })
 }

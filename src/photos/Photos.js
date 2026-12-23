@@ -28,10 +28,11 @@ export class Photos {
     this.phone.hidden = !isHeld
   }
 
-  /** Takes a picture of the next frame. The result resolves when the player closes the panel. `file` is the name for saving. */
-  async take({ caption, file, share = 1 }) {
+  /** Takes a picture of the next frame. The result resolves when the player closes the panel. `file` is the name for saving,
+   * and with `isPhone` the picture has only what the phone shows. */
+  async take({ caption, file, isPhone = false }) {
     await new Promise((done) => {
-      this.#wanted = { share, done }
+      this.#wanted = { share: isPhone ? PHONE : 1, done }
       setTimeout(done, LATE)
     })
     this.hold(false)
@@ -62,5 +63,3 @@ export class Photos {
     this.#address = this.save.href = URL.createObjectURL(file)
   }
 }
-
-export { PHONE }

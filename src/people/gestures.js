@@ -5,18 +5,27 @@ const wave = (phase) => Math.sin(phase * Math.PI * 2)
 const RIGHT_WAVES = (phase) => [0.33 + 0.06 * wave(phase * 4), 1.03, 0.16]
 /** The left hand is on the neck of a sack that stands on the ground. */
 const ON_SACK = [0.47, 0.56, 0.1]
+/** Two people hold hands: the left hand of one and the right hand of the other are this far from the middle of each body. */
+const [HIS, HERS] = [[0.31, 0.51, 0.02], [0.31, 0.52, 0.075]]
+const GIVES = (phase) => [0.13, 0.77 + 0.008 * wave(phase), 0.4]
+const LOOKS = [0.06, 0.76, 0.27]
 
 const GESTURES = {
   adult: {
     /** Holds a phone or a camera in front of the face with both hands. */
     photo: { hands: () => ({ L: [0.125, 0.94, 0.3], R: [0.125, 0.94, 0.3] }), out: 1.1, closed: 'LR', nod: 0.05 },
     /** Holds something out to another person with the right hand. */
-    give: { hands: (phase) => ({ R: [0.13, 0.77 + 0.008 * wave(phase), 0.4] }), out: 0.4, closed: 'R' },
+    give: { hands: (phase) => ({ R: GIVES(phase) }), out: 0.4, closed: 'R' },
     /** Looks at something small in the right hand. */
-    look: { hands: () => ({ R: [0.06, 0.76, 0.27] }), out: 0.7, closed: 'R', nod: 0.4 },
+    look: { hands: () => ({ R: LOOKS }), out: 0.7, closed: 'R', nod: 0.4 },
     wave: { hands: (phase) => ({ R: RIGHT_WAVES(phase) }), out: 1.6, closed: '' },
     sack: { sex: 'male', hands: () => ({ L: ON_SACK }), out: 0.8, closed: 'L' },
     sackWave: { sex: 'male', hands: (phase) => ({ L: ON_SACK, R: RIGHT_WAVES(phase) }), out: 1.2, closed: 'L' },
+    pair: { sex: 'male', hands: () => ({ L: HIS }), out: 0.5, closed: 'L' },
+    pairGive: { sex: 'male', hands: (phase) => ({ L: HIS, R: GIVES(phase) }), out: 0.5, closed: 'LR' },
+    pairLook: { sex: 'male', hands: () => ({ L: HIS, R: LOOKS }), out: 0.6, closed: 'LR', nod: 0.35 },
+    pairWave: { sex: 'male', hands: (phase) => ({ L: HIS, R: RIGHT_WAVES(phase) }), out: 1.2, closed: 'L' },
+    paired: { sex: 'female', hands: () => ({ R: HERS }), out: 0.5, closed: 'R' },
   },
   child: {
     wave: { hands: (phase) => ({ R: [0.27 + 0.06 * wave(phase * 5), 1.04, 0.13] }), out: 1.6, closed: '' },
