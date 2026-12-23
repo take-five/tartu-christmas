@@ -63,6 +63,27 @@ test('the player can walk from the gate on Lai to the pond, over the bridge and 
   }
 })
 
+test('the feet of the player stay on the planks of the bridge in both directions', () => {
+  const ends = [[-50.1, -571.2], [-35.4, -577.4]]
+  for (const [start, end] of [ends, ends.toReversed()]) for (const side of [-0.4, 0, 0.4]) {
+    const w = walkerIn(city)(start[0], start[1] + side)
+    let lowest = Infinity
+    const move = w.move.bind(w)
+    w.move = (dx, dz) => {
+      move(dx, dz)
+      if (w.x > -46.4 && w.x < -38.7) lowest = Math.min(lowest, w.floor)
+    }
+    assert.equal(go(w, end[0], end[1] + side), true, `stopped at ${w.x.toFixed(1)}, ${w.z.toFixed(1)}`)
+    assert.ok(lowest > pond.level + 0.7, `from ${start}: the feet were at ${lowest.toFixed(2)}`)
+  }
+})
+
+test('the player cannot walk on the ice through the low bridge', () => {
+  const w = walkerIn(city)(-40.9, -570.5)
+  assert.ok(Math.abs(w.floor - pond.level) < 0.1, `${w.floor}`)
+  assert.equal(go(w, -44.1, -578.2, 12), false)
+})
+
 test('people walk in the garden', () => {
   const paths = [[0, 0], [-1, 0], [0, -1], [-1, -1]].flatMap(([i, k]) => readPaths(i, k, loadTown([i, k]).terrain))
   const length = paths.flatMap(({ line }) => line.slice(1).map((b, i) => (inGarden(b[0], b[1]) ? Math.hypot(b[0] - line[i][0], b[1] - line[i][1]) : 0))).reduce((a, b) => a + b, 0)

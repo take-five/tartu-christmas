@@ -17,10 +17,15 @@ const POST = 1.12
 const ICE = -6.02
 /** Heights of the stone block on the west bank, and of the baskets of stones on the island. */
 const [BANK, BASKET] = [-5.12, -5.3]
+/** The banks are lower than the planks for this many metres in front of each end. */
+const [WEST, EAST] = [3.1, 2.8]
 
 const frame = ({ ring }) => walkway({ ring, ground: (x) => (x < -42.5 ? BANK : BASKET) }, { shift: 0, half: HALF, over: 0.35, camber: RISE })
-/** The ends lie on stones above the ice, so the banks stay as they are. */
-export const bridgeDeck = (site) => ({ ...frame(site).deck, flat: true })
+/** The ends lie on stones above the ice, so the banks stay as they are. The floor goes on over the approaches. */
+export function bridgeDeck(site) {
+  const { f, length, deck } = frame(site)
+  return { ...deck, ring: f.ring(-WEST, length + EAST, -HALF, HALF), flat: true }
+}
 
 export function bridge(ctx, site) {
   const near = !site.far
@@ -53,8 +58,19 @@ export function bridge(ctx, site) {
     }
     if (near) along(RAILS[0], 0.05, 0.03)
   }
+  approaches(ctx, f, length)
   baskets(ctx, f, length, near)
   planksAtTheBank(ctx, f, near)
+}
+
+/** Stone blocks under the snow lead from the banks to the planks, because a person cannot step up from the low bank. */
+function approaches(ctx, f, length) {
+  for (const [s0, s1, top] of [[-WEST, -0.35, BANK], [length + 0.35, length + EAST, BASKET]]) {
+    block(ctx.plaster, f, [s0, s1], [-HALF, HALF], [ICE - 0.6, top - 0.05], STONES[0])
+    block(ctx.snow, f, [s0, s1], [-HALF, HALF], [top - 0.05, top], SNOW)
+  }
+  // The space above the ice is too low for a person.
+  ctx.colliders.push({ ring: f.ring(-WEST, length + EAST, -HALF, HALF), y1: BANK - 0.5 })
 }
 
 /** Two crossed bars between two posts. */
