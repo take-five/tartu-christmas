@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { createGroundMaterial } from '../city/ground.js'
 import { marksTexture } from '../city/markings/marksTexture.js'
 import { toGeometry } from '../geo/MeshBuilder.js'
-import { TILE, centreTile, keyOf, tileOf, tilesAround } from './grid.js'
+import { TILE, centreTile, keyOf, neighbours, tileOf, tilesAround } from './grid.js'
 
 // Paint is mostly window frames. Their shadows are too thin to see and cost 280,000 triangles.
 const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'paint', 'printed'])
@@ -204,9 +204,11 @@ export class Tiles {
 
   /** Obstacles of the tile at a place and of its neighbours. */
   collidersAround(x, z) {
-    const [tx, tz] = tileOf(x, z)
-    const found = []
-    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) found.push(this.tiles.get(keyOf(tx + i, tz + k))?.colliders ?? [])
-    return found.flat()
+    return this.colliderLists(x, z).flat()
+  }
+
+  /** The same as one list for each tile. A list stays the same object as long as its tile. */
+  colliderLists(x, z) {
+    return neighbours(...tileOf(x, z)).map((at) => this.tiles.get(keyOf(...at))?.colliders).filter(Boolean)
   }
 }

@@ -1,6 +1,5 @@
 import * as THREE from 'three'
-import { clearInCity } from '../people/obstacles.js'
-import { cityColliders } from '../city/paths.js'
+import { clearInTiles } from '../people/obstacles.js'
 import { underfoot } from '../sound/underfoot.js'
 import { unpacked } from '../people/characters.js'
 import { compile, pause, warmUp } from '../render/loading.js'
@@ -27,7 +26,7 @@ async function fetchHorse() {
 }
 
 /** The horse and its carriage. `people` is the result of loadPeople(), `buses()` lists the buses, and `traffic` has the cars, or is missing without them. */
-export async function loadCarriage({ renderer, scene, camera, field, city, walker, interactions, square, people, traffic, buses }) {
+export async function loadCarriage({ renderer, scene, camera, field, city, tiles, walker, interactions, square, people, traffic, buses }) {
   const { terrain } = city
   const [model, map] = await Promise.all([fetchHorse(), new THREE.TextureLoader().loadAsync('./tex/horse.webp')])
   Object.assign(map, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 4 })
@@ -35,8 +34,7 @@ export async function loadCarriage({ renderer, scene, camera, field, city, walke
   const drawing = new CarriageDrawing(model, { field, terrain, map })
   await pause()
   // People can step aside as far as the walls and the posts.
-  const isOpen = clearInCity(city, [...cityColliders(city), ...square.colliders], 0.05)
-  await pause()
+  const isOpen = clearInTiles(city, (x, z) => [square.colliders, ...tiles.colliderLists(x, z)], 0.05)
   const carriage = new Carriage(terrain, { isOpen: (x, z, p) => isOpen(x, z, p.floor ?? p.y ?? 0) })
   carriage.horse = drawing.rig.horse
   const sign = createSign(field, signPlace(carriage, terrain))

@@ -6,6 +6,9 @@ const MARGIN = 16
 export const tileOf = (x, z) => [Math.floor(x / TILE), Math.floor(z / TILE)]
 export const keyOf = (tx, tz) => `${tx},${tz}`
 
+/** A tile and the eight around it, as [tx, tz]. */
+export const neighbours = (tx, tz) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => [tx + i, tz + k]))
+
 /** The tile under the player. It changes only 16 m behind a border, so a walk along a border does not load tiles again and again. */
 export function centreTile(x, z, last) {
   if (last) {

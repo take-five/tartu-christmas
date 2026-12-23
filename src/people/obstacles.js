@@ -18,9 +18,19 @@ export function clearOf(colliders, body = BODY) {
 }
 
 /** The same test for the whole city: no buildings, no obstacles and no river. */
-export function clearInCity(city, colliders, body = BODY) {
-  const { terrain, buildingLookup } = city
-  const free = clearOf(colliders, body)
+export const clearInCity = (city, colliders, body = BODY) => onLand(city, clearOf(colliders, body), body)
+
+/** The same test for a page, which has only the obstacles around the player. `lists(x, z)` returns them, and each list is prepared once. */
+export function clearInTiles(city, lists, body = BODY) {
+  const tests = new WeakMap()
+  const testOf = (list) => {
+    if (!tests.has(list)) tests.set(list, clearOf(list, body))
+    return tests.get(list)
+  }
+  return onLand(city, (x, z, y) => lists(x, z).every((list) => testOf(list)(x, z, y)), body)
+}
+
+function onLand({ terrain, buildingLookup }, free, body) {
   // The river bank under a bridge is not water on the map, but it is not a floor either.
   const wet = (x, z, y) => terrain.water(x, z) || (y <= terrain.level + 0.02 && terrain.bed(x, z) < terrain.level)
   const shore = body * 1.5
