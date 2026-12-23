@@ -16,6 +16,7 @@ import { createTouchControls } from './player/touch/controls.js'
 import { createDisplayRate, createPace, pictureRate } from './render/framePace.js'
 import { Picture, createRenderer } from './render/Picture.js'
 import { drawBehindCover, liftCover, pause } from './render/loading.js'
+import { qualityFor } from './render/quality.js'
 import { stepsOf } from './render/steps.js'
 import { Sound } from './sound/Sound.js'
 import { busesHeard } from './sound/Vehicles.js'
@@ -51,6 +52,7 @@ async function fetchFile(path, read) {
 
 async function start() {
   createCreditsPanel()
+  const quality = qualityFor(matchMedia('(pointer: coarse)').matches)
   const renderer = createRenderer()
   document.body.prepend(renderer.domElement)
   const scene = new THREE.Scene()
@@ -60,11 +62,11 @@ async function start() {
   await step('Loading the map')
   const [map, fronts, streets, heights, town, markings] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./fronts.json', 'text'), fetchFile('./streets.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json'), fetchFile('./town/markings.json', 'text')])
   const city = joinTown(new City({ ...JSON.parse(map), fronts: JSON.parse(fronts), streets: JSON.parse(streets) }, heights), town)
-  const field = new LightField(renderer, city.terrain)
-  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
-  const materials = await createMaterials(field, anisotropy, city.labels)
-  const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer)
-  const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field))
+  const field = new LightField(renderer, city.terrain, quality.noise)
+  const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
+  const materials = await createMaterials(field, anisotropy, city.labels, quality.wallTexture)
+  const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer, quality.shadowMap)
+  const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field), quality.flatTrees)
   const loader = new ChunkLoader({
     town: city.town,
     fetchText: (name) => fetchFile(`./town/${name}`, 'text'),
@@ -109,11 +111,11 @@ async function start() {
   // The loaders of people and cars start with the places around the camera.
   camera.position.set(...first.from)
   const lamps = Promise.withResolvers()
-  life = loadLife({ renderer, scene, camera, field, city, square, walker, goTo, interactions, photos, materials, lit: lamps.promise })
+  life = loadLife({ renderer, scene, camera, field, city, square, walker, goTo, interactions, photos, materials, quality, lit: lamps.promise })
   await loading
 
   await step('Lighting the lamps')
-  ambient = new Ambient(renderer, scene, city, [square.ice, materials.window, materials.pane, materials.water])
+  ambient = new Ambient(renderer, scene, city, [square.ice, materials.window, materials.pane, materials.water], quality.reflections)
   ambient.capture((eye) => {
     trees.update(eye)
     shadow.follow(eye)
@@ -125,7 +127,7 @@ async function start() {
   const snowfall = createSnowfall(field)
   scene.add(snowfall)
 
-  const picture = new Picture(renderer, scene, camera, [materials.bulbs, snowfall.material, square.steam])
+  const picture = new Picture(renderer, scene, camera, [materials.bulbs, snowfall.material, square.steam], quality)
   // Going to a place ends a ride.
   const show = createGoToMenu(VIEWS, (view) => {
     life.buses?.ride.end()
@@ -205,8 +207,9 @@ async function start() {
   const lastInput = watchInput(() => walker.held.size > 0 || Boolean(walker.push))
   renderer.setAnimationLoop((now) => {
     const travels = walker.free || walker.seat !== null
-    const rate = pictureRate({ now, lastInput: lastInput(), hasFocus: document.hasFocus(), travels, saver, hertz: displayRate(now) })
+    const rate = pictureRate({ now, lastInput: lastInput(), hasFocus: document.hasFocus(), travels, saver, hertz: displayRate(now), most: picture.rate })
     if (!isDue(now, rate)) return
+    picture.watch(now, rate)
     clock.update(now)
     frame(clock.getDelta())
   })

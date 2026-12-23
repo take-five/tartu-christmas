@@ -25,7 +25,7 @@ export const FULL = {
 }
 
 /**
- * For tablets and phones. Their graphics chips have about a tenth of the speed of a laptop, and a slow way to the memory.
+ * For tablets and phones. Their graphics chips are much slower than those of a laptop, and so is their memory.
  * The lamps, the snowflakes and the decorations stay as they are, because they make the scene and cost little.
  */
 export const LIGHT = {

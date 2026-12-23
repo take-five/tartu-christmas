@@ -20,8 +20,8 @@ export class PeopleRenderer {
   ready = new Set()
   waiting = []
 
-  constructor(scene, { capacity = 300 } = {}) {
-    Object.assign(this, { scene, capacity })
+  constructor(scene, { capacity = 300, detailed = NEAREST } = {}) {
+    Object.assign(this, { scene, capacity, detailed })
     this.contacts = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), contactMaterial(), capacity)
     this.contacts.frustumCulled = false
     this.contacts.renderOrder = 1
@@ -30,7 +30,7 @@ export class PeopleRenderer {
 
   /** People with this character stay invisible until this call. Returns the new meshes. */
   add(character) {
-    const batches = character.levels.map((geometry, level) => new Batch(geometry, character.material, level ? this.capacity : NEAREST))
+    const batches = character.levels.map((geometry, level) => new Batch(geometry, character.material, level ? this.capacity : this.detailed))
     this.scene.add(...batches.map((b) => b.mesh))
     this.batches.set(character, batches)
     this.waiting.push(character)
@@ -47,7 +47,7 @@ export class PeopleRenderer {
     if (this.waiting.length) this.ready.add(this.waiting.shift())
     camera.updateMatrixWorld()
     this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-    const drawn = pickLevels(people, camera.position, (p) => this.ready.has(p.character) && this.sees(p.x, p.y, p.z))
+    const drawn = pickLevels(people, camera.position, (p) => this.ready.has(p.character) && this.sees(p.x, p.y, p.z), this.detailed)
     const placed = new THREE.Matrix4()
     const flat = new THREE.Matrix4()
     let contacts = 0

@@ -16,8 +16,6 @@ import { Road, covers } from './Road.js'
 
 /** More than the pool, the square and the buses have together. */
 const CAPACITY = 340
-/** People on the streets around the player, with those at the stops and in the buses. */
-const MOST = 150
 
 async function readPaths(name) {
   const response = await fetch(`./town/paths/${name}.json.gz`)
@@ -45,15 +43,16 @@ async function uploadTextures(renderer, { bones, material }, uploaded) {
   }
 }
 
-/** Loads people in small steps between the frames of the city. `lit` resolves when the lamps give light, because the shaders depend on it. */
-export async function loadPeople({ renderer, scene, camera, field, city, square, lit }) {
+/** Loads people in small steps between the frames of the city. `lit` resolves when the lamps give light, because the shaders depend on it.
+ * `quality.people` limits the people on the streets around the player, with those at the stops and in the buses. */
+export async function loadPeople({ renderer, scene, camera, field, city, square, lit, quality }) {
   const network = new Network()
   const files = new PathFiles({ network, town: city.town, terrain: city.terrain, read: readPaths })
   // The paths arrive while the characters load.
   files.follow(camera.position.x, camera.position.z)
   const { characters, first, arrivals } = await loadCharacters(field, { pause })
   const group = new THREE.Group()
-  const drawing = new PeopleRenderer(group, { capacity: CAPACITY })
+  const drawing = new PeopleRenderer(group, { capacity: CAPACITY, detailed: quality.detailedPeople })
   const skates = new Skates(group, field)
   const uploaded = new Set()
   const meshes = []
@@ -80,7 +79,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   const hill = new Hill({ scene: group, field, terrain: city.terrain, cast })
   await compile(renderer, group, camera, scene)
   await warmUp([hill.sleds.gear.mesh, hill.tracks])
-  const pool = new PathPool({ network, walk, cast, limit: MOST, isReady: files.isReady })
+  const pool = new PathPool({ network, walk, cast, limit: quality.people, isReady: files.isReady })
   await pause()
   const passengers = new Passengers({ cast, pool, walk, stops: () => platformsIn(files, city) })
   let vehicles = []
@@ -137,7 +136,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       const running = buses?.fleet.buses.filter(({ pose }) => pose) ?? []
       vehicles = [...running, ...traffic]
       if (pool.strollers.road) pool.strollers.road.vehicles = vehicles
-      pool.limit = MOST - passengers.visible.length - guests.length
+      pool.limit = quality.people - passengers.visible.length - guests.length
       pool.update(dt, player, sees, [...visitors.people, ...hill.people, ...passengers.outside, ...this.guests.bodies])
       cast.people = [...visitors.people, ...hill.people, ...pool.people, ...passengers.people, ...guests]
       passengers.update(dt, t, player, sees, { buses: running, mine: buses?.ride.bus, seat: buses?.ride.seat, jumped: pool.jumped })

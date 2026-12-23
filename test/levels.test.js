@@ -14,6 +14,12 @@ test('the nearest people get the best level and the rest follow by distance', ()
   for (const p of people.slice(NEAREST)) assert.equal(p.level, p.x < MIDDLE ? 1 : 2)
 })
 
+test('a slower device draws fewer people with the best level', () => {
+  const people = row(30, 1)
+  pickLevels(people, eye, all, 6)
+  assert.deepEqual(people.map((p) => p.level), [...Array(6).fill(0), ...Array(24).fill(1)])
+})
+
 test('people out of view or beyond the fog are not drawn', () => {
   const people = row(10, 20)
   const drawn = pickLevels(people, eye, (p) => p.x !== 40)
