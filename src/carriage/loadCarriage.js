@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { clearInCity } from '../people/obstacles.js'
 import { cityColliders } from '../city/paths.js'
+import { underfoot } from '../sound/underfoot.js'
 import { unpacked } from '../people/characters.js'
 import { compile, pause, warmUp } from '../render/loading.js'
 import { clothMaterial } from '../scenes/wear/cloth.js'
@@ -65,6 +66,8 @@ export async function loadCarriage({ renderer, scene, camera, field, city, walke
   interactions.add(() => ride.offers.map((offer) => ({ ...offer, act: () => ride.getOn() && line.board() })))
   let isAsleep = false
   let hadPassengers = false
+  /** Seconds since the last hooves met the ground, for the sound. */
+  let steps = []
 
   return {
     carriage, ride, riders, drawing,
@@ -94,6 +97,8 @@ export async function loadCarriage({ renderer, scene, camera, field, city, walke
       const mayLeave = ride.isOn || riders.passengers.length > 0
       const way = carriage.update(dt, { people: everybody(), player: isPlayerThere ? { x, z } : null, vehicles: vehicles(), claims: people.claims, mayLeave })
       carriage.horse.update(way, dt)
+      // Without sound nobody reads them, so only the last ones stay.
+      steps = [...steps.map((ago) => ago + dt), ...carriage.horse.feet.landed.map(() => 0)].slice(-4)
       if (hadPassengers && carriage.isAtStand && carriage.wait > 1) {
         riders.leave(isUnseen)
         hadPassengers = false
@@ -111,6 +116,15 @@ export async function loadCarriage({ renderer, scene, camera, field, city, walke
       if (!hat) return
       hat.visible = drawing.mesh.visible && Math.hypot(carriage.place.x - x, carriage.place.z - z) < HAT
       if (hat.visible) outfit.update(0)
+    },
+    /** The carriage in the form that the sounds need. Each step is given once. */
+    heard() {
+      if (isAsleep) return null
+      const { x, z } = carriage.at.axle
+      const { y } = carriage.pose
+      const now = steps
+      steps = []
+      return { x, y: y + 0.6, z, v: carriage.v, floor: underfoot(city, x, z, y), steps: now }
     },
     collidersAround: (x, z) => {
       const near = !isAsleep && Math.hypot(carriage.place.x - x, carriage.place.z - z) < 9

@@ -140,6 +140,7 @@ async function start() {
     // Passengers sit behind glass and do not talk.
     people: () => life.people?.cast.people.filter((p) => !p.inside) ?? [],
     sleds: () => life.people?.hill.riding ?? [],
+    carriage: () => life.carriage?.heard() ?? null,
     vehicles: () => [...(life.buses ? busesHeard(life.buses) : []), ...(life.vehicles?.heard() ?? [])],
   }
 
