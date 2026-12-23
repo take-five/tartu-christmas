@@ -35,6 +35,10 @@
 - Hotel Lydia at Ülikooli 14: the pale new part with its cut corner and folded windows, the pink wing with flags, the names of the hotel and of the restaurant, and the brick wall above the steps
 - Ülikooli 16 with its three gables, its yellow half and our own drawing of the painting on the wall to Lossi street. Lossi 3 with its white columns, the row of narrow piers under the dark roof, the gate and the blue banner
 - The Hesburger café at Vabaduse puiestee 3: a small yellow house from 1889 with three tiled roofs and lit red names, and the glass pavilion with the letters VR beside it
+- Kaluri 2, an office building of rusty steel plates with five long rows of dark glass, a sloping roof line, small windows all over one end, pillars and lit names
+- Riia 4 with Pallas Art Hotel, Reval Café and the bar Humal: the concrete tower with the red box, blue glass and white columns, the long roof with flags, boards of the offices at Kalevi street and the round room in the yard
+- The bus station with canopies, red letters, the high glass part with three ways through it, a yard without snow and three coaches
+- McDonald's beside Circle K with its wooden roof, terrace, tall lit sign, flags and bushes
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -44,9 +48,37 @@
   - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
-  - Suggested, the user has not chosen yet: Hotel Pallas, V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
+  - Suggested, the user has not chosen yet: V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 - Later, because the user wants the buildings first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
+
+## Street scenes (agreed on 23.12.2026, not started)
+
+Small scenes from real life, nothing mystical. Only three or four at a time, in changing places, and drawn only near the player.
+
+To join:
+- A horse carriage at the edge of the square. The player pays a small fee and rides a loop through the old town
+- Santa on the square, who poses for photos with children. The player can have a photo taken too
+- A couple in front of the tree hands the player their phone. The player takes the picture
+- A dog walker. The player can pet the dog
+- A street musician on Küüni. The player can drop a coin
+- A snowball fight on Toome hill. One child throws a snowball at the player
+- A lost mitten on the snow. The player can hang it on a fence
+
+To come across:
+- A group in Estonian folk dress that walks through the old town. They don't sing or dance
+- A choir on the steps of the town hall
+- Students in fraternity caps on Ülikooli
+- A family that builds a snowman. The player does not take part
+- Two people who carry a Christmas tree home
+- A wedding couple at the Kissing Students fountain
+- Ice fishers on the Emajõgi. They need ice along the bank, because the river is open water now
+- A caretaker with a shovel, and a small tractor that clears Küüni
+- Shoppers with too many bags at Kaubamaja
+- A kindergarten group in reflective vests, in pairs along a rope
+- A tourist group with a guide at the town hall
+- People who walk into Jaani kirik with candles when the bell rings
+- A cat between candles in a window of the old town, which looks at the player
 
 ## Known defects
 - Heat was measured in Chrome without a window. The temperature and the use of power in Firefox on the laptop were not measured
@@ -98,10 +130,9 @@
 - The outside stairs beside Plasku cannot be climbed
 - The yard side of Tasku and its side to Soola street are guesses. Only the heights and the canopy there are from the survey data
 - The rooms behind the shop windows of Tasku, its shop dummies and the hall behind the blue glass are simple guesses. A small sign at the end of the canopy is missing, because it can't be read in the photo
-- Kaluri 2, beside Hotel Tartu, has red brick and should have dark glass
 - Snow lies high against the wall inside the shed of Püssirohukelder, because the ground model has a bank there
 - Sauna, Taara puiestee, Väike-Turu, Hermanni and Hezeli have no street sign, because no suitable house stands beside them
-- Landmarks, and houses outside the centre, have no street signs
+- Landmarks other than Kaluri 2 and Riia 4, and houses outside the centre, have no street signs
 - The playground on Toome hill shows its state of 2024. The aerial photo shows a new one
 - A lantern next to that playground is not in the aerial photo of 2024
 - No fences or playgrounds outside the centre
@@ -181,3 +212,7 @@
 - Hotel Lydia: the yard side, the door of the pink wing and the kinds of flags are guesses. The wide path below the steps, where the windows of the lowest floor are free, is missing, because the ground model has a slope there
 - Lossi 3: the measured roof has gaps between its parts, which are visible from above only. The low annex at its east end is only a roof on the wall
 - Ülikooli 16: its lamps and the light on the painting are guesses
+- Kaluri 2: two names on the front cannot be read in the evening photo, and plain blocks stand for their letters. The back towards Hotel Tartu is partly a guess
+- Riia 4: the windows towards the yard, the second red box on the roof and the pictures on the screen are guesses. The steps at the corner of the café and its summer terrace are missing
+- Bus station: few photos show the side of the platforms, so its walls and board are guesses. The coaches do not drive, and the platforms have no numbers
+- McDonald's: the end away from Turu street and the place of the menu board are guesses

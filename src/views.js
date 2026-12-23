@@ -53,10 +53,13 @@ const PLACES = {
     { name: 'Lõunakeskus', from: [-2485.7, 38, 2442.5], to: [-2560, 43, 2442.5] },
     { name: 'Aparaaditehas', from: [-454.4, 21.7, 1118], to: [-420, 27, 1090] },
     { name: 'Hotel Tartu', from: [612.3, -3.2, 266.5], to: [621.3, 4, 295] },
+    { name: 'Pallas Art Hotel', from: [292, 0.9, 344], to: [279.5, 9.7, 366] },
+    { name: "McDonald's", from: [560, -2.9, 417], to: [566, -1.6, 394] },
     { name: 'Hotel Dorpat', from: [547.7, -5.1, 52.3], to: [537, 12, 152] },
   ],
   'Districts and travel': [
     { name: 'Railway station', from: [-896, 25.6, 678], to: [-915.5, 29, 700] },
+    { name: 'Bus station', from: [592, -2.8, 228], to: [574, -1.6, 224] },
     { name: 'Supilinn', from: [-446, -3.7, -654], to: [-500, -2.4, -690] },
     { name: 'Karlova', from: [612, 4.5, 931], to: [640, 5.8, 1000] },
     { name: 'Raatuse 47', from: [668.4, -3.95, -295.4], to: [696, 0.5, -295] },

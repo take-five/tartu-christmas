@@ -6,7 +6,7 @@ const SCENE = {
   p95Ms: 20,
 }
 const ROUTE = { ...SCENE, maxMs: 33 }
-// The download includes the map around all 37 places, which one visitor hardly ever sees. The start alone needs about 17 MB.
+// The download includes the map around all 41 places, which one visitor hardly ever sees. The start alone needs about 17 MB.
 const PAGE = { loadSeconds: 6.5, downloadMB: 23, gpuMemoryTotalMB: 900 }
 
 // For `npm run heat`. `cpuMs` is for one picture, and `fps` keeps the page from drawing more often than it needs to.

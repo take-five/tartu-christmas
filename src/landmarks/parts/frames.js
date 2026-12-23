@@ -17,3 +17,6 @@ export function glass(ctx, wall, s0, s1, y0, y1, seed, level, d = 0) {
   if (right) pane(ctx, flipped(wall), -s1, -s0, y0, y1, seed, level, d)
   else pane(ctx, wall, s0, s1, y0, y1, seed, level, d)
 }
+
+/** The same wall with positions from the left end for a person who looks at it from outside. */
+export const fromLeft = (wall) => (wall.r[0] * wall.n[1] - wall.r[1] * wall.n[0] > 0 ? wall : { ...wall, r: wall.r.map((v) => -v), at: (s, y, d = 0) => wall.at(wall.length - s, y, d) })
