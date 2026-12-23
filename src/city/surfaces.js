@@ -3,6 +3,7 @@ import { edge } from '../geo/polygon.js'
 import { place } from '../square/layout.js'
 import { OLD_TOWN, inOldTown } from './oldTown.js'
 import { hasVehicles, roadWidth } from './roads.js'
+import { withStreetEnds } from './streetEnds.js'
 
 /**
  * The kinds of ground are the corners of a square, because the map is blurred and
@@ -45,7 +46,7 @@ const promenades = ({ quays }) => quays.flatMap(({ line }) => line.slice(1).map(
   return { kind: SLAB, line: [a, b].map(([x, z]) => [x + (normal[0] * width) / 2, z + (normal[1] * width) / 2]), width }
 }))
 
-/** The ground around a tile from the bottom to the top layer: areas with a `ring`, or lines with a `width`. */
+/** The ground around a tile from the bottom to the top layer: areas with a `ring`, or lines with a `width` and `flat` ends. */
 export function surfaceLayers(city, box) {
   const seen = ({ ring }) => {
     const b = boxOf(ring)
@@ -53,15 +54,16 @@ export function surfaceLayers(city, box) {
   }
   const roads = city.roadLookup.near(box).filter((r) => !r.steps && !r.bridge && (r.area || roadWidth(r)))
   const layer = (r) => ({ kind: surfaceOf(r), ...(r.area ? { ring: r.line, holes: r.holes } : { line: r.line, width: roadWidth(r), kerb: hasKerb(r) }) })
-  const layers = roads.toSorted((a, b) => !!b.area - !!a.area || roadWidth(a) - roadWidth(b)).map(layer)
+  const rank = ({ kind }) => [SOFT, SLAB].indexOf(kind) + 1 || 3
+  const layers = withStreetEnds(roads.toSorted((a, b) => !!b.area - !!a.area || roadWidth(a) - roadWidth(b)).map(layer).toSorted((a, b) => rank(a) - rank(b)))
   return [
     { kind: SLAB, ring: OLD_TOWN },
     ...[...city.parks, ...city.grass].filter(seen).map(({ ring, holes }) => ({ kind: SOFT, ring, holes })),
     ...layers.filter((l) => l.kind === SOFT),
     // Kerbs of all streets are below all streets, so that a crossing stays open.
-    ...layers.filter((l) => l.kerb).map(({ line, width }) => ({ kind: KERB, line, width: width + 0.5 })),
+    ...layers.filter((l) => l.kerb).map(({ line, width, flat }) => ({ kind: KERB, line, width: width + 0.5, flat })),
     // Grass beside cobblestone would give a kerb. A path in a park has a flat edging of slabs.
-    ...layers.filter((l) => l.kind === STONE && l.line && !l.kerb).map(({ line, width }) => ({ kind: SLAB, line, width: width + 0.5 })),
+    ...layers.filter((l) => l.kind === STONE && l.line && !l.kerb).map(({ line, width, flat }) => ({ kind: SLAB, line, width: width + 0.5, flat })),
     ...layers.filter((l) => l.kind === SLAB),
     ...promenades(city).filter((l) => seen({ ring: l.line })),
     { kind: STONE, ring: SQUARE },

@@ -56,3 +56,30 @@ test('a cobbled path in a park has no kerb', () => {
   const layers = surfaceLayers(city, [path.line[0][0] - 9, path.line[0][0] + 9, path.line[0][1] - 9, path.line[0][1] + 9]).filter((l) => l.line === path.line)
   assert.deepEqual(layers.map((l) => NAMES.get(l.kind)), ['slab', 'stone'])
 })
+
+test('a street ends in a straight line where another surface goes on, and not in a half circle', () => {
+  const road = (surface, line, kind = 'residential') => ({ kind, surface, line, width: kind === 'service' ? 3 : undefined })
+  const endsOf = (...roads) => {
+    const layers = surfaceLayers({ ...city, parks: [], grass: [], quays: [], roadLookup: { near: () => roads } }, [-700, -600, -300, -100])
+    return roads.map((r) => layers.filter((l) => l.line === r.line).map((l) => l.flat))
+  }
+  const [a, b, c, d] = [[-660, -200], [-650, -200], [-640, -200], [-650, -190]]
+  const [stone, narrow] = endsOf(road('sett', [a, b]), road('asphalt', [b, c], 'service'))
+  assert.deepEqual(stone, [[false, true], [false, true]], 'the kerb ends together with the stones')
+  assert.deepEqual(narrow, [[false, false]], 'the street below fills the corner of a bend')
+  assert.deepEqual(endsOf(road('sett', [a, b]), road('sett', [b, c]), road('asphalt', [b, d], 'service')).slice(0, 2).flat(), Array(4).fill([false, false]), 'the cobbled street goes on')
+})
+
+test('a cobbled side street ends at the edge of the street it meets', () => {
+  const road = (surface, line) => ({ kind: 'residential', surface, line })
+  const roads = [road('asphalt', [[-650, -190], [-650, -200]]), road('asphalt', [[-650, -200], [-650, -210]]), road('sett', [[-660, -200], [-650, -200]])]
+  const layers = surfaceLayers({ ...city, parks: [], grass: [], quays: [], roadLookup: { near: () => roads } }, [-700, -600, -300, -100])
+  assert.deepEqual(layers.find((l) => l.kind === STONE && l.line).line, [[-660, -200], [-652.75, -200]])
+})
+
+test('a street keeps its round end beside a track that joins from the same side', () => {
+  const road = (kind, surface, line) => ({ kind, surface, line })
+  const roads = [road('service', 'asphalt', [[-660, -196], [-650, -200]]), road('residential', 'sett', [[-660, -200], [-650, -200]])]
+  const layers = surfaceLayers({ ...city, parks: [], grass: [], quays: [], roadLookup: { near: () => roads } }, [-700, -600, -300, -100])
+  assert.deepEqual(layers.find((l) => l.kind === STONE && l.line).flat, [false, false])
+})

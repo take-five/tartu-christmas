@@ -55,6 +55,15 @@ function brush(c, px, tx, tz, near) {
   }
   c.lineCap = c.lineJoin = 'round'
   return {
+    /** One line whose ends are round, or straight where `flat` says so. */
+    street(line, width, colour, flat = [false, false]) {
+      if (!flat.includes(true)) return this.lines([line], width, colour)
+      c.lineCap = 'butt'
+      this.lines([line], width, colour)
+      c.lineCap = 'round'
+      const [x, z] = flat[0] ? line.at(-1) : line[0]
+      if (flat.includes(false)) this.lines([[[x, z], [x + 0.01, z]]], width, colour)
+    },
     lines(list, width, colour, blur = 0) {
       if (!list.length) return
       begin(blur)
@@ -78,15 +87,15 @@ function brush(c, px, tx, tz, near) {
 
 /** Red and green are the kind of ground from surfaces.js. */
 function drawKinds(c, px, city, tx, tz, near) {
-  const { lines, areas } = brush(c, px, tx, tz, near)
+  const brushes = brush(c, px, tx, tz, near)
   c.fillStyle = 'rgb(0,0,0)'
   c.fillRect(0, 0, px, px)
   for (const layer of surfaceLayers(city, tileBox(tx, tz, 14))) {
     // A kerb is narrower than a texel of a distant tile.
     if (!near && layer.kind === KERB) continue
     const colour = `rgb(${layer.kind},0)`
-    if (layer.ring) areas([layer], colour)
-    else lines([layer.line], layer.width, colour)
+    if (layer.ring) brushes.areas([layer], colour)
+    else brushes.street(layer.line, layer.width, colour, layer.flat)
   }
 }
 
