@@ -53,13 +53,15 @@
 - The song festival stage: the curved roof on four posts, the steps for the choir, the raised walkway, the white control house, the rows of benches and the gate to Laulupeo street. People can walk on the steps and the walkway
 - AHHAA with its domes, the planetarium ball, the glass stair, the terrace, the sign, the rocket, the giant tap and the yellow duck
 - Aparaaditehas as a group of houses around its yard: black ground floors with names, garlands, trees of light, the painted tower, the violet greenhouse and the way in from Kastani street
+- All places in the "Go to" menu are compared with photos. Karlova, Supilinn and Annelinn have 13 houses from street photos, and `data/fronts` can now describe houses outside the centre. The town hall has its shell relief and real door. Seven other places have a better view, no view is in a street with cars, and no car stands at the doors of Hotel Tartu and Püha Georgi kirik
+- 54 houses at the borders of the town files are drawn. They were missing before
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Model Lõunakeskus (Ringtee 75), then put it back in the Go to menu. Its houses are 712317 (east part) and 734876 (west part). The ground is at 33 to 35 m. Commons has `Lõunakeskus.jpg` (view from the car park: orange wall, round roof, glass entrance with the Rimi sign on its roof). Mapillary has more than 1,000 pictures from 2023 to 2026, mostly from the ring road. A tall sign post with names of shops stands at the ring road
   - Riia 18 to 22: the new quarter shows only its foundations, because the laser scan is older than the houses. About 20 to 30 more new houses in the town have the same fault
-  - Every building in the "Go to" menu must look close to reality. Lõunakeskus is not in the menu until it has a model
+  - Every building in the "Go to" menu must look close to reality. All are compared with photos, and the weak ones are in Known defects. Lõunakeskus is not in the menu until it has a model
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
@@ -95,6 +97,12 @@ To come across:
 - Flicker: about 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
 - Flicker: browsers without the WebGL extension `EXT_clip_control` use the 24-bit depth, where layers with a gap of a few millimetres can still flicker from afar. Firefox and Safari were not checked
 - Flicker: thin fence bars and branches far away change when the player walks. The edge of the shadow area and the switch between near and far tiles were not checked
+- Vanemuise kontserdimaja: photos show wide stairs between walls of limestone in front of the hall. The model has a narrow stair on a slope of snow
+- Tasku has no text "moe- ja vabaajakeskus" below its roof sign
+- Leaning House: the windows of the ground floor are empty fields, and photos show framed posters there
+- Railway station: the raised gable of the middle block is lower and flatter than in the photos
+- Raekoja plats: the flagpoles before the town hall and the large iron lanterns are missing
+- Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
 - The licence of the Estonian Building Registry was not found at the source, and the ministry names no licence for the open bus data. `THIRD_PARTY.md` says this for both, and offers to remove the registry data on request
 - Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
 - Kassitoome: all lamps in the hollow and the strings of lights are guesses, because no photo or map shows a lamp there. Which side of the hollow people use for sleds is a guess too

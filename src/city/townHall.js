@@ -22,14 +22,16 @@ const COLUMNS = [3.2, 6.5, 9.6, 13.7, 18.2, 22.4, 26.7, 29.9, 32.9]
 const GABLE = { w: 14.7, rise: 3.4 }
 const PINK = rgb('#e6b9ab')
 const BASE = rgb('#b03a2c')
-const JOINT = rgb('#cf7a6c')
+const JOINT = rgb('#ecdccf')
 const TRIM = rgb('#f6efe6')
 const FRAME = rgb('#7a2e25')
-const DOOR = rgb('#3d6b52')
+const DOOR = rgb('#2c473e')
 const TILES = rgb('#96402c')
 
 export const ids = [30236407]
 
+/** Half the width of the white wall around the main door. */
+const PORTAL = 1.75
 /** The foot of the walls and steps goes this far below the main entrance, because the ground is not level. */
 const FOOT = -0.4
 
@@ -58,10 +60,11 @@ function hall(ctx, { id, ring }, walls, main) {
         const door = front && level === 0 && k === middle
         const o = { s, w: 1.35, y, h }
         if (door) Object.assign(o, { w: 2.0, y: 0.5, h: 2.7, arch: true, solid: DOOR, archTrim: TRIM })
-        if (!level) gaps.push([s - o.w / 2 - 0.2, s + o.w / 2 + 0.2, o.y, o.y + o.h + (door ? 1.2 : 0.2)])
+        if (!level) gaps.push(door ? [s - PORTAL, s + PORTAL, 0, GROUND] : [s - o.w / 2 - 0.2, s + o.w / 2 + 0.2, o.y, o.y + o.h + 0.2])
         opening(ctx, wall, { s0: edges[k], s1: edges[k + 1], y0, y1 }, o, level ? PINK : BASE, random() < 0.7 ? random.range(0.5, 1) : 0.02, random)
         if (door) {
           panelDoor(ctx, wall, o, DOOR, 0.5)
+          portal(ctx, wall, o)
           continue
         }
         windowFrame(ctx, wall, o, FRAME)
@@ -91,7 +94,7 @@ function hall(ctx, { id, ring }, walls, main) {
       for (const side of [-1, 1]) upward(ctx.roof, [wall.at(s + (side * width) / 2, EAVE + 0.4, 0.4), tip, end], TILES)
       const [y, d] = [EAVE + 0.8, 0.85]
       ctx.bulbs.line([wall.at(s - width / 2, y, d), wall.at(s, y + rise, d), wall.at(s + width / 2, y, d), wall.at(s - width / 2, y, d)], 0.2, WHITE, 0.035)
-      coatOfArms(ctx, wall, s, EAVE + 1.75)
+      shell(ctx, wall, s, EAVE + 1.75)
       steps(ctx, wall, s)
       for (let k = 0; k < 6; k++) {
         const [x, , z] = wall.at(((k + 0.5) / 6) * wall.length, 0, 1.5)
@@ -158,16 +161,38 @@ function roofOutline(bulbs, ring, main) {
   bulbs.line([...levels.map((points) => points[main]), ...levels.toReversed().map((points) => points[next])], 0.24, WHITE, 0.035)
 }
 
-function coatOfArms(ctx, wall, s, y) {
-  const disc = new THREE.CylinderGeometry(0.75, 0.75, 0.16, 24).rotateX(Math.PI / 2)
-  const [x, h, z] = wall.at(s, y, 0.55)
-  const m = new THREE.Matrix4().makeRotationY(Math.atan2(wall.n[0], wall.n[1])).setPosition(x, h, z)
-  ctx.plaster.add(disc, m, TRIM)
-  ctx.plaster.add(new THREE.CylinderGeometry(0.6, 0.6, 0.2, 24).rotateX(Math.PI / 2), m, rgb('#8a2f2a'))
-  for (const dx of [-0.25, 0.25]) {
-    const [tx, , tz] = wall.at(s + dx, 0, 0.68)
-    ctx.plaster.add(new THREE.CylinderGeometry(0.12, 0.14, 0.6, 8), new THREE.Matrix4().makeTranslation(tx, y - 0.05, tz), TRIM)
+/** An upright oval of `w` by `h` metres, `thick` metres deep. Its front is `d` metres before the wall. */
+function oval(ctx, wall, s, y, w, h, d, thick, colour) {
+  const [x, , z] = wall.at(s, y, d - thick / 2)
+  const m = new THREE.Matrix4().makeRotationY(Math.atan2(wall.n[0], wall.n[1])).setPosition(x, y, z)
+  ctx.plaster.add(new THREE.CylinderGeometry(0.5, 0.5, thick, 24).rotateX(Math.PI / 2).scale(w, h, 1), m, colour)
+}
+
+/** The white shell in the gable, with a crown above it and an oval window in it. */
+function shell(ctx, wall, s, y) {
+  for (const side of [-1, 1]) {
+    oval(ctx, wall, s + side * 1.1, y + 0.08, 1.5, 1.15, 0.58, 0.14, TRIM)
+    oval(ctx, wall, s + side * 1.62, y + 0.42, 0.42, 0.42, 0.63, 0.19, TRIM)
   }
+  oval(ctx, wall, s, y, 2.1, 1.75, 0.62, 0.18, TRIM)
+  oval(ctx, wall, s, y + 1.02, 0.6, 0.5, 0.62, 0.18, TRIM)
+  oval(ctx, wall, s, y + 0.03, 1.36, 0.94, 0.68, 0.06, rgb('#d5cdc2'))
+  oval(ctx, wall, s, y + 0.03, 1.14, 0.74, 0.7, 0.04, rgb('#26282c'))
+}
+
+/** The white wall around the main door, and the white ornaments on both leaves of the door. */
+function portal(ctx, wall, { s, w, y, h }) {
+  const [inner, crown] = [w / 2, y + h + w / 2]
+  for (const side of [-1, 1]) {
+    const [a, b] = [s + side * inner, s + side * PORTAL].toSorted((p, q) => p - q)
+    ctx.plaster.box(wall, a, b, y, GROUND - 0.2, 0, 0.06, TRIM)
+    const leaf = s + side * w * 0.23
+    ctx.plaster.box(wall, leaf - 0.26, leaf + 0.26, y + 0.25, y + 0.95, -0.14, -0.12, TRIM)
+    oval(ctx, wall, leaf, y + 1.75, 0.4, 0.4, -0.12, 0.02, TRIM)
+    oval(ctx, wall, leaf, y + 1.75, 0.2, 0.2, -0.11, 0.02, DOOR)
+    ctx.plaster.box(wall, leaf - 0.32, leaf + 0.32, y + 2.2, y + 2.4, -0.14, -0.12, TRIM)
+  }
+  ctx.plaster.box(wall, s - inner, s + inner, crown + 0.16, GROUND - 0.2, 0, 0.06, TRIM)
 }
 
 function steps(ctx, wall, s) {

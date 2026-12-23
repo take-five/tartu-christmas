@@ -41,6 +41,7 @@ export class City {
     this.terrain = createTerrain(heights, { ...map, floors: rinkFloors(bare.ground) })
     // `fronts` has the described houses from public/fronts.json by their id.
     const fronts = source.fronts ?? {}
+    this.fronts = fronts
     /** The space between the houses, from public/streets.json. */
     this.streets = source.streets ?? []
     this.things = [{ kind: 'kissingStudents', at: place(FOUNTAIN.u, FOUNTAIN.v) }, ...this.streets.flatMap((s) => s.things ?? [])]

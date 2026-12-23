@@ -3,7 +3,8 @@ import { NEAR } from '../river/Banks.js'
 import { TILE } from '../tiles/grid.js'
 
 const SKIRT = { 2: 1.5, 8: 5 }
-const SLOPE_REACH = 2
+/** The normal of a point uses the heights at this distance. */
+export const SLOPE_REACH = 2
 /** Cells next to the wall of a quay have this size also in a coarse tile. */
 const FINE = 2
 

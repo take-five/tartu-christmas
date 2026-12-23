@@ -1,0 +1,74 @@
+{
+  "id": 714520,
+  "address": "Karlova, long grey timber house with a gable",
+  "sources": {
+    "near": "https://www.mapillary.com/app/?pKey=574802563773765 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "far": "https://www.mapillary.com/app/?pKey=437234411150815 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "across": "https://www.mapillary.com/app/?pKey=352915256530947 (jorrarro, CC BY-SA 4.0, 2021-09-25)"
+  },
+  "colour": "#c2c4b9",
+  "surface": "boards",
+  "trim": "#7b7e72",
+  "frame": "#eceee8",
+  "pipe": "#59605f",
+  "roof": {"cover": "sheet", "colour": "#56646a"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 34.3,
+      "source": "far",
+      "windows": [
+        {
+          "x": [1.9, 4.7, 7.5, 10.2, 15.7, 18.4, 21.1, 23.8, 29.4, 32.1],
+          "y": 1.55,
+          "w": 1.05,
+          "h": 1.8,
+          "panes": "cross",
+          "surround": "boards"
+        }
+      ],
+      "doors": [
+        {"x": 12.9, "y": 0.45, "w": 1.15, "h": 3, "colour": "#7fa98c", "light": 0.7, "surround": "boards", "steps": 1},
+        {"x": 26.7, "y": 0.45, "w": 1.1, "h": 2.9, "colour": "#b9c0b4", "light": 0.6, "surround": "boards", "steps": 1}
+      ],
+      "bands": [{"y": 1.22, "h": 0.12, "d": 0.07, "colour": "#7a322c"}],
+      "cornice": {"h": 0.2, "d": 0.4, "colour": "#7a322c"},
+      "plinth": {"to": 0.8, "colour": "#6b645a"},
+      "pipes": [0.3, 34],
+      "dormers": [{"kind": "tri", "x": [7.2, 20.6], "w": 1.7, "h": 1.7, "back": 0.9, "colour": "#a6aaa0"}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 13.8,
+      "source": "far",
+      "parts": [
+        {"from": 0, "to": 3, "colour": "#b9c491", "surface": "uprightBoards"},
+        {
+          "from": 3,
+          "to": 5.4,
+          "colour": "#b9c491",
+          "surface": "uprightBoards",
+          "windows": [
+            {"x": [4.3], "y": 1.5, "w": 1, "h": 1.7, "panes": "cross", "surround": "boards"},
+            {"x": [4.3], "y": 4.9, "w": 0.95, "h": 1.35, "panes": "cross", "surround": "boards"}
+          ]
+        },
+        {
+          "from": 5.4,
+          "to": 8.4,
+          "colour": "#b9c491",
+          "surface": "uprightBoards",
+          "windows": [{"x": [6.3], "y": 4.9, "w": 1, "h": 1.45, "panes": "cross", "surround": "boards"}]
+        },
+        {
+          "from": 8.4,
+          "to": 10.6,
+          "colour": "#b9c491",
+          "surface": "uprightBoards",
+          "windows": [{"x": [9.4], "y": 4.9, "w": 0.75, "h": 1, "panes": "cross", "surround": "boards"}]
+        },
+        {"from": 10.6, "to": 13.8, "colour": "#b9c491", "surface": "uprightBoards"}
+      ]
+    }
+  ]
+}

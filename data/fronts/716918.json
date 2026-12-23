@@ -1,0 +1,46 @@
+{
+  "id": 716918,
+  "address": "Supilinn, dark brown timber house on the corner",
+  "sources": {
+    "street": "https://www.mapillary.com/app/?pKey=137831981911284 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "corner": "https://www.mapillary.com/app/?pKey=274162497919259 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "east": "https://www.mapillary.com/app/?pKey=4376735735767768 (jorrarro, CC BY-SA 4.0, 2021-09-25)"
+  },
+  "colour": "#7a4a3a",
+  "surface": "boards",
+  "trim": "#8a4e3e",
+  "frame": "#e8e8e2",
+  "pipe": "#a7abab",
+  "roof": {"cover": "sheet", "colour": "#4a4643"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 14.5,
+      "source": "corner",
+      "windows": [
+        {"x": [1.6, 3.5, 6.1, 8.4], "y": 4.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [1.6, 3.5], "y": 1.05, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [10.6, 12.7], "y": 4.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards", "source": "guess"},
+        {"x": [8.4, 10.6, 12.7], "y": 1.05, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards", "source": "guess"}
+      ],
+      "doors": [{"x": 5.9, "y": 0.3, "w": 1.2, "h": 2.7, "colour": "#5a3a2a", "light": 0.5, "surround": "boards", "steps": 1}],
+      "bands": [{"y": 3.45, "h": 0.12, "d": 0.05, "colour": "#4a2820"}],
+      "plinth": {"to": 0.6, "colour": "#5a524d"},
+      "pipes": [0.2]
+    },
+    {
+      "ringPoint": 5,
+      "length": 11.5,
+      "source": "east",
+      "windows": [
+        {"x": [3.9, 8.4], "y": 4.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [1.9, 8.6], "y": 1.05, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [4.1], "y": 1.05, "w": 0.5, "h": 1.75, "panes": "side", "surround": "boards"}
+      ],
+      "doors": [{"x": 5.8, "y": 0.3, "w": 1, "h": 2.2, "colour": "#6b625c", "surround": "boards"}],
+      "plinth": {"to": 0.6, "colour": "#5a524d"},
+      "pipes": [0.2, 11.3]
+    },
+    {"ringPoint": 6, "length": 2.3, "source": "east", "plinth": {"to": 0.6, "colour": "#5a524d"}}
+  ]
+}

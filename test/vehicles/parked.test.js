@@ -48,6 +48,13 @@ test('the square, the car park ramps, the bus stops and the places of the menu a
   for (const track of tracks) for (const s of track.stops) for (const car of near(track.x[s], track.z[s], 3)) assert.ok(distanceTo(car.ring, track.x[s], track.z[s]) > 1.6)
 })
 
+test('the entrances of Hotel Tartu and Püha Georgi kirik have no car in front of them, as in the photos', () => {
+  const city = loadTown()
+  const cars = (x, z, r) => city.standing(x - r, x + r, z - r, z + r).filter((c) => c.ring)
+  assert.deepEqual(cars(617, 277, 5), [])
+  assert.deepEqual(cars(271, -766, 4), [])
+})
+
 test('a parked car stands on the ground and stops the player, and other places stay open', () => {
   const terrain = { ground: (x) => x * 0.05, walk: (x) => x * 0.05 }
   const key = Object.keys(file)[0]

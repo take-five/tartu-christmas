@@ -1,4 +1,5 @@
-import { keyOf } from '../tiles/grid.js'
+import { TILE, keyOf } from '../tiles/grid.js'
+import { SLOPE_REACH } from '../city/groundMesh.js'
 import { CHUNK, chunkOf } from './Chunk.js'
 
 /** Chunks within this distance of the player load ahead of the tiles. The tiles reach 500 m. */
@@ -27,10 +28,16 @@ export class ChunkLoader {
     return keyOf(...chunkOf(x, z))
   }
 
-  /** True when a tile can be built: its chunk is here, does not exist, or could not be fetched. */
+  /**
+   * True when the tile that begins at x, z can be built: each chunk that it touches is here, does not exist, or could
+   * not be fetched. The points on the border of a tile can belong to the next chunk, and slopes look a little further.
+   */
   ready(x, z) {
-    const key = this.keyAt(x, z)
-    return !this.town.exists.has(key) || this.town.chunks.has(key) || this.failed.has(key)
+    const ends = (v) => [v - SLOPE_REACH, v + TILE + SLOPE_REACH]
+    return ends(x).every((x) => ends(z).every((z) => {
+      const key = this.keyAt(x, z)
+      return !this.town.exists.has(key) || this.town.chunks.has(key) || this.failed.has(key)
+    }))
   }
 
   /** Call when the player moves. */

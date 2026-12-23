@@ -11,8 +11,8 @@ import { steps } from './parts/span.js'
 /** Püha Georgi kirik from 1870, the pink Orthodox church on Narva maantee. Photos show the tower and both long sides. The end with the altar is a guess. */
 export const ids = [719258]
 
-const PINK = rgb('#e0a6a4')
-const DEEP = rgb('#c98784')
+const PINK = rgb('#cf7f8f')
+const DEEP = rgb('#b5667a')
 const WHITE = rgb('#d8d4cc')
 const TIN = rgb('#5f6b76')
 const STEEL = rgb('#9fabb5')

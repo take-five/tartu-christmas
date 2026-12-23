@@ -9,6 +9,8 @@ const m = (v) => v.toFixed(1)
 const city = loadCity()
 for (const wanted of process.argv.slice(2)) {
   const found = city.buildings.filter((b) => String(b.id) === wanted || `${b.street} ${b.number}` === wanted)
+  // Outside the detailed centre the number of the house is the only way to find it.
+  if (!found.length && measureHouse(city, Number(wanted))) found.push({ id: Number(wanted) })
   if (!found.length) console.log(`The map has no ordinary house ${wanted}. A well-known building has its own module in src/landmarks.`)
   for (const { id } of found) {
     const house = measureHouse(city, id)

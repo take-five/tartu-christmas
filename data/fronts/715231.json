@@ -1,0 +1,32 @@
+{
+  "id": 715231,
+  "address": "Supilinn, brown timber house at the bus stop",
+  "sources": {
+    "side": "https://www.mapillary.com/app/?pKey=354442976364905 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "street": "https://www.mapillary.com/app/?pKey=137831981911284 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "far": "https://www.mapillary.com/app/?pKey=600651027618806 (jorrarro, CC BY-SA 4.0, 2021-09-25)"
+  },
+  "colour": "#8a4a38",
+  "surface": "boards",
+  "trim": "#552a22",
+  "frame": "#e8e8e2",
+  "pipe": "#6d6a66",
+  "roof": {"cover": "sheet", "colour": "#4a4643"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 13.4,
+      "source": "far",
+      "windows": [
+        {"x": [1.8, 3.7, 8.6, 10.5, 12.1], "y": 4.35, "w": 1, "h": 1.65, "panes": "cross", "surround": "boards"},
+        {"x": [1.8, 3.7, 10.5, 12.1], "y": 1.15, "w": 1, "h": 1.55, "panes": "cross", "surround": "boards"}
+      ],
+      "panels": [{"x": [6.1], "y": 4.35, "w": 1.05, "h": 1.65, "d": 0.05, "colour": "#5d2d24"}],
+      "doors": [{"x": 8.4, "y": 0.25, "w": 1.15, "h": 2.5, "colour": "#3b2620", "light": 0.4, "surround": "boards", "steps": 1}],
+      "bands": [{"y": 3.6, "h": 0.14, "d": 0.06, "colour": "#552a22"}],
+      "plinth": {"to": 0.7, "colour": "#77706a"},
+      "pipes": [0.2, 13.2]
+    },
+    {"ringPoint": 6, "length": 9.2, "source": "street", "plinth": {"to": 0.7, "colour": "#77706a"}}
+  ]
+}

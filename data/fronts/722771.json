@@ -1,0 +1,43 @@
+{
+  "id": 722771,
+  "address": "Supilinn, small yellow-brown timber house with a gable to the street",
+  "sources": {
+    "near": "https://www.mapillary.com/app/?pKey=114406710987899 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "street": "https://www.mapillary.com/app/?pKey=137831981911284 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "far": "https://www.mapillary.com/app/?pKey=600651027618806 (jorrarro, CC BY-SA 4.0, 2021-09-25)"
+  },
+  "colour": "#8c7a48",
+  "surface": "boards",
+  "trim": "#6a5a34",
+  "frame": "#eceae0",
+  "pipe": "#6d6a66",
+  "roof": {"cover": "sheet", "colour": "#5b615f"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 9.1,
+      "source": "near",
+      "parts": [
+        {
+          "from": 0,
+          "to": 3.8,
+          "windows": [{"x": [2.7], "y": 2.2, "w": 1.05, "h": 1.2, "panes": "cross", "surround": "boards"}],
+          "plinth": {"to": 1.75, "colour": "#9a958a"}
+        },
+        {
+          "from": 3.8,
+          "to": 6.4,
+          "windows": [{"x": [5], "y": 5.1, "w": 1.15, "h": 1.15, "panes": "cross", "surround": "boards", "shutters": "#d9d6c8"}],
+          "plinth": {"to": 1.75, "colour": "#9a958a"}
+        },
+        {
+          "from": 6.4,
+          "to": 9.1,
+          "windows": [{"x": [7.1], "y": 2.2, "w": 1.05, "h": 1.2, "panes": "cross", "surround": "boards"}],
+          "plinth": {"to": 1.75, "colour": "#9a958a"}
+        }
+      ]
+    },
+    {"ringPoint": 2, "length": 7.1, "source": "street", "plinth": {"to": 1.75, "colour": "#9a958a"}}
+  ]
+}

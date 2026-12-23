@@ -14,6 +14,8 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 
        node tools/fronts/walls.mjs "Rüütli 8"
 
+   A house of the town outside the centre has no address on the map. Give its id, which is the number of the way in OpenStreetMap.
+
    `ringPoint` is the number of a wall. It is the same number as in `sheet.json`. Skip walls that stand against another house.
 2. Save the printed JSON as `data/fronts/<id>.json`. Fill in the longest street wall first.
 3. Check and pack. The command names each impossible value and writes `public/fronts.json` only when all files are possible:

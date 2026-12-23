@@ -1,0 +1,47 @@
+{
+  "id": 5692532,
+  "address": "Supilinn, orange timber house with a balcony",
+  "sources": {
+    "side": "https://www.mapillary.com/app/?pKey=354442976364905 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "street": "https://www.mapillary.com/app/?pKey=137831981911284 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "near": "https://www.mapillary.com/app/?pKey=114406710987899 (jorrarro, CC BY-SA 4.0, 2021-09-25)"
+  },
+  "colour": "#e8894a",
+  "surface": "boards",
+  "trim": "#dcdcd4",
+  "frame": "#c9cdcc",
+  "pipe": "#9aa1a4",
+  "roof": {"cover": "sheet", "colour": "#7d868a"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 12.7,
+      "source": "side",
+      "zones": [
+        {"to": 0.5, "colour": "#8f8f8a", "surface": "plaster"},
+        {"to": 3.05, "colour": "#b0673c"},
+        {"to": 3.25, "colour": "#d4d4ce", "surface": "plaster"},
+        {"to": 4.35, "colour": "#54443a"},
+        {"to": 6.3, "colour": "#6e4a36"},
+        {"to": 9, "colour": "#8f979b", "surface": "plaster"}
+      ],
+      "windows": [
+        {"x": [4.4, 9], "y": 4.4, "w": 1.5, "h": 1.8, "panes": "side", "surround": "none"},
+        {"x": [5.6, 9.4], "y": 0.6, "w": 1.7, "h": 2.1, "panes": "side", "surround": "none"}
+      ],
+      "panels": [
+        {"x": [0.6, 12], "y": 3.3, "w": 1.2, "h": 3, "d": 0.08, "colour": "#54443a"},
+        {"x": [6.6], "y": 3.3, "w": 0.14, "h": 3, "d": 0.1, "colour": "#b9bdbb"}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 10,
+      "source": "street",
+      "windows": [{"x": [3.6, 7.1], "y": 4.15, "w": 0.95, "h": 1.65, "panes": "side", "surround": "none", "shutters": "#dcdcd4"}],
+      "panels": [{"x": [3.6, 7.1], "y": 0.85, "w": 1.15, "h": 1.85, "d": 0.07, "colour": "#dcdcd4"}],
+      "plinth": {"to": 0.45, "colour": "#8f8f8a"},
+      "pipes": [5.6]
+    }
+  ]
+}

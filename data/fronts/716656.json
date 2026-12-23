@@ -1,0 +1,126 @@
+{
+  "id": 716656,
+  "address": "Karlova, high brown timber house with yellow windows",
+  "sources": {
+    "corner": "https://www.mapillary.com/app/?pKey=1438318093280152 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)",
+    "front": "https://www.mapillary.com/app/?pKey=531010065417989 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)",
+    "south": "https://www.mapillary.com/app/?pKey=1052245138856857 (jorrarro, CC BY-SA 4.0, 2021-09-25)"
+  },
+  "colour": "#6b2f29",
+  "surface": "boards",
+  "trim": "#5a3a22",
+  "frame": "#b98f45",
+  "pipe": "#aab3b8",
+  "roof": {"cover": "tin", "colour": "#93a3af"},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 9.1,
+      "source": "corner",
+      "parts": [
+        {
+          "from": 0,
+          "to": 3.6,
+          "zones": [{"to": 2.35, "colour": "#9fb0c4", "surface": "peeling"}, {"to": 14, "colour": "#6b2f29", "surface": "boards"}],
+          "windows": [
+            {
+              "x": [2.2],
+              "y": 5.7,
+              "w": 1,
+              "h": 1.5,
+              "panes": "cross",
+              "surround": "boards",
+              "frame": "#b98f45",
+              "trim": "#5a3a22"
+            },
+            {
+              "x": [2.2],
+              "y": 3.1,
+              "w": 1,
+              "h": 1.55,
+              "panes": "cross",
+              "surround": "boards",
+              "frame": "#b98f45",
+              "trim": "#5a3a22"
+            }
+          ],
+          "panels": [{"x": [2.1], "y": 0.6, "w": 1.1, "h": 1.4, "d": 0.05, "colour": "#4b2b25"}]
+        },
+        {
+          "from": 3.6,
+          "to": 5.6,
+          "zones": [{"to": 2.35, "colour": "#9fb0c4", "surface": "peeling"}, {"to": 14, "colour": "#6b2f29", "surface": "boards"}],
+          "windows": [
+            {
+              "x": [4.6],
+              "y": 8.6,
+              "w": 0.95,
+              "h": 1.3,
+              "panes": "cross",
+              "surround": "boards",
+              "frame": "#b98f45",
+              "trim": "#5a3a22"
+            }
+          ],
+          "doors": [{"x": 4.6, "y": 0.2, "w": 0.95, "h": 1.95, "colour": "#3a2a26", "surround": "none"}]
+        },
+        {
+          "from": 5.6,
+          "to": 9.1,
+          "zones": [{"to": 2.35, "colour": "#9fb0c4", "surface": "peeling"}, {"to": 14, "colour": "#6b2f29", "surface": "boards"}],
+          "windows": [
+            {
+              "x": [6.7],
+              "y": 5.7,
+              "w": 1,
+              "h": 1.5,
+              "panes": "cross",
+              "surround": "boards",
+              "frame": "#e3cf2e",
+              "trim": "#e3cf2e"
+            },
+            {
+              "x": [6.7],
+              "y": 3.1,
+              "w": 1,
+              "h": 1.55,
+              "panes": "cross",
+              "surround": "boards",
+              "frame": "#b98f45",
+              "trim": "#5a3a22"
+            }
+          ],
+          "panels": [{"x": [6.8], "y": 0.6, "w": 1.1, "h": 1.4, "d": 0.05, "colour": "#4b2b25"}]
+        }
+      ]
+    },
+    {
+      "ringPoint": 10,
+      "length": 13,
+      "source": "south",
+      "zones": [{"to": 2.35, "colour": "#9fb0c4", "surface": "peeling"}, {"to": 14, "colour": "#6b2f29", "surface": "boards"}],
+      "windows": [
+        {
+          "x": [4.2, 10.6],
+          "y": 5.7,
+          "w": 1,
+          "h": 1.5,
+          "panes": "cross",
+          "surround": "boards",
+          "frame": "#b98f45",
+          "trim": "#5a3a22"
+        },
+        {
+          "x": [4.2, 10.6],
+          "y": 3.1,
+          "w": 1,
+          "h": 1.55,
+          "panes": "cross",
+          "surround": "boards",
+          "frame": "#b98f45",
+          "trim": "#5a3a22"
+        }
+      ]
+    }
+  ]
+}

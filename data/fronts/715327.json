@@ -1,0 +1,55 @@
+{
+  "id": 715327,
+  "address": "Karlova, pale blue house with two floors",
+  "sources": {
+    "south": "https://www.mapillary.com/app/?pKey=437234411150815 (jorrarro, CC BY-SA 4.0, 2021-09-25)",
+    "north": "https://www.mapillary.com/app/?pKey=1769864733184106 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)",
+    "front": "https://www.mapillary.com/app/?pKey=130777299547766 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)",
+    "gable": "https://www.mapillary.com/app/?pKey=2842770205868087 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"
+  },
+  "colour": "#b5c3d6",
+  "surface": "plaster",
+  "trim": "#e6e9ec",
+  "frame": "#eef0f0",
+  "pipe": "#7f91a4",
+  "roof": {"cover": "sheet", "colour": "#7d8c99"},
+  "walls": [
+    {
+      "ringPoint": 10,
+      "length": 28.8,
+      "source": "north",
+      "windows": [
+        {"x": [1.7, 3.9, 7.9, 11.3, 15.4, 17.3, 19.1], "y": 3.05, "w": 1.05, "h": 1.9, "panes": "side", "surround": "flat"},
+        {
+          "x": [1.7, 3.9, 7.9, 11.3, 15.4, 17.3, 19.1, 21.7, 23.3, 24.9, 27.1],
+          "y": 6.35,
+          "w": 1.05,
+          "h": 1.85,
+          "panes": "side",
+          "surround": "flat"
+        },
+        {"x": [24.1], "y": 3.05, "w": 1.05, "h": 1.9, "panes": "side", "surround": "flat"}
+      ],
+      "doors": [{"x": 27.5, "y": 1.7, "w": 1.4, "h": 3.2, "colour": "#b9b6aa", "light": 0.9, "surround": "flat", "source": "south"}],
+      "bands": [{"y": 5.5, "h": 0.3, "d": 0.1, "colour": "#dfe4e9"}],
+      "cornice": {"h": 0.45, "d": 0.4, "colour": "#e3e7ea"},
+      "plinth": {"to": 2.3, "colour": "#c9c6bc", "surface": "paintedBrick"},
+      "pipes": [0.3, 5.6, 20.4, 28.5]
+    },
+    {
+      "ringPoint": 9,
+      "length": 10.1,
+      "source": "front",
+      "doors": [{"x": 7.2, "y": 1, "w": 1.1, "h": 2.3, "colour": "#dfe3e4", "surround": "flat"}],
+      "plinth": {"to": 1.6, "colour": "#c9c6bc"}
+    },
+    {
+      "ringPoint": 11,
+      "length": 23.1,
+      "source": "gable",
+      "windows": [{"x": [12.4, 13.9], "y": 6.35, "w": 1.05, "h": 1.85, "panes": "side", "surround": "flat"}],
+      "bands": [{"y": 5.5, "h": 0.3, "d": 0.1, "colour": "#dfe4e9"}],
+      "plinth": {"to": 1.6, "colour": "#c9c6bc"}
+    }
+  ]
+}

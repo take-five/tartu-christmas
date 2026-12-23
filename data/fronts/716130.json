@@ -1,0 +1,53 @@
+{
+  "id": 716130,
+  "address": "Karlova, grey timber house at Aida street",
+  "sources": {
+    "front": "https://www.mapillary.com/app/?pKey=520854209703771 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)",
+    "gable": "https://www.mapillary.com/app/?pKey=140234545248779 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)",
+    "near": "https://www.mapillary.com/app/?pKey=501405108359877 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"
+  },
+  "colour": "#8b8272",
+  "surface": "boards",
+  "trim": "#a9a596",
+  "frame": "#e8e9e4",
+  "pipe": "#8f989a",
+  "roof": {"cover": "sheet", "colour": "#5b5a55", "chimneys": [{"at": [551, 835], "h": 1.5, "w": 0.8, "colour": "#8d8a82"}]},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 13.4,
+      "source": "front",
+      "windows": [
+        {"x": [1.9, 4.1, 6.7, 9.1, 11.6], "y": 4.55, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"},
+        {"x": [1.9, 4.1, 9.1, 11.6], "y": 1.6, "w": 0.95, "h": 1.65, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 6.7, "y": 0.55, "w": 1.2, "h": 2.7, "colour": "#4d443a", "light": 0.5, "surround": "boards"}],
+      "plinth": {"to": 0.95, "colour": "#6f6a62"},
+      "pipes": [0.25, 13.1],
+      "cornice": {"h": 0.2, "d": 0.35, "colour": "#9a968a"}
+    },
+    {
+      "ringPoint": 4,
+      "length": 7.8,
+      "source": "gable",
+      "parts": [
+        {
+          "from": 0,
+          "to": 2.7,
+          "windows": [
+            {"x": [1.7], "y": 4.55, "w": 0.95, "h": 1.5, "panes": "cross", "surround": "boards"},
+            {"x": [1.7], "y": 1.6, "w": 0.95, "h": 1.6, "panes": "cross", "surround": "boards"}
+          ],
+          "zones": [{"to": 1.5, "colour": "#c2c2b4"}, {"to": 12, "colour": "#948b79"}]
+        },
+        {
+          "from": 2.7,
+          "to": 5,
+          "windows": [{"x": [3.8], "y": 7.4, "w": 0.9, "h": 1.1, "panes": "cross", "surround": "boards"}],
+          "zones": [{"to": 1.5, "colour": "#c2c2b4"}, {"to": 12, "colour": "#948b79"}]
+        },
+        {"from": 5, "to": 7.8, "zones": [{"to": 1.5, "colour": "#c2c2b4"}, {"to": 12, "colour": "#948b79"}]}
+      ]
+    }
+  ]
+}

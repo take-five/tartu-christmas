@@ -27,6 +27,8 @@ import { alongStreet, inCarPark, inYard, onDriveway } from './traffic/places.mjs
 const ROOM = { house: 1.5, garage: 0.55, obstacle: 0.35, car: 0.5, path: 0.3, lane: 1.2, street: 1.5, service: 1.35, bus: BUS.width / 2 + 0.45, stop: 4, ramp: 6, view: 4, route: 1.2, crossing: 3.5 }
 /** A car at the edge of a street keeps this distance to a bus stop, a crossing and a junction. */
 const AT_EDGE = { stop: 15, crossing: 5.5, junction: 7 }
+/** Photos show no parked cars here: before the steps of Hotel Tartu, and between the gate and the door of Püha Georgi kirik. [x, z, radius]. */
+const FORECOURTS = [[617, 277, 8], [271, -766, 6]]
 /** The steepest ground under a parked car. */
 const STEEP = 0.14
 const FOOT = new Set(['footway', 'pedestrian', 'path', 'steps', 'cycleway'])
@@ -98,6 +100,7 @@ function problem(place, type) {
   const ring = outline(place, type)
   if (!inside(index.area, x, z)) return 'outside'
   if (onSquare(x, z)) return 'square'
+  if (FORECOURTS.some(([fx, fz, r]) => Math.hypot(x - fx, z - fz) < r)) return 'forecourt'
   // The map has the paths of the botanical garden as service roads, without a tag against cars.
   if (inGarden(x, z)) return 'garden'
   if (parked.at(x, z, 4).some((other) => distanceBetween(ring, other) < ROOM.car * (kind === 'park' ? 0.8 : 1))) return 'car'

@@ -65,6 +65,16 @@ test('the loader fetches near chunks first, tells the worker, and drops far ones
   assert.equal(posted.filter((m) => m.drop).length, asked.length)
 })
 
+test('a tile at the border of a chunk waits for the next chunk too, because its last heights are there', () => {
+  const town = new Town(index)
+  const loader = new ChunkLoader({ town })
+  town.add(0, 0, read('0_0'))
+  assert.equal(loader.ready(3 * 128, 4 * 128), true)
+  assert.equal(loader.ready(3 * 128, 5 * 128), false)
+  town.add(0, 1, read('0_1'))
+  assert.equal(loader.ready(3 * 128, 5 * 128), true)
+})
+
 test('a chunk that cannot be fetched does not stop the tiles, and is asked for again later', async (t) => {
   t.mock.method(console, 'warn', () => {})
   let [time, calls] = [0, 0]

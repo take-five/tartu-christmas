@@ -1,0 +1,134 @@
+{
+  "id": 727135,
+  "address": "Annelinn, green block of flats with five floors",
+  "sources": {
+    "front": "https://www.mapillary.com/app/?pKey=341097491453193 (jorrarro, CC BY-SA 4.0, 2022-04-03)",
+    "near": "https://www.mapillary.com/app/?pKey=342235244682520 (jorrarro, CC BY-SA 4.0, 2022-04-03)",
+    "far": "https://www.mapillary.com/app/?pKey=1099555084234985 (jorrarro, CC BY-SA 4.0, 2022-04-03)"
+  },
+  "colour": "#8fa67a",
+  "surface": "roughcast",
+  "trim": "#e6e6e0",
+  "frame": "#eceeec",
+  "roof": {"cover": "sheet", "colour": "#5b5e5c"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 54.4,
+      "source": "front",
+      "zones": [{"to": 4.6, "colour": "#6c9a5e"}, {"to": 10.2, "colour": "#8fa67a"}, {"to": 18, "colour": "#c6c6a8"}],
+      "windows": [
+        {
+          "x": [6.25, 9.75, 13.25, 23.75, 27.25, 30.75, 41.25, 44.75, 48.25],
+          "y": 13.6,
+          "w": 1.45,
+          "h": 1.4,
+          "panes": "side",
+          "surround": "sill"
+        },
+        {
+          "x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75],
+          "y": 13.55,
+          "w": 3,
+          "h": 1.5,
+          "panes": "triple",
+          "surround": "none",
+          "frame": "#c9cbc4"
+        },
+        {
+          "x": [6.25, 9.75, 13.25, 23.75, 27.25, 30.75, 41.25, 44.75, 48.25],
+          "y": 10.8,
+          "w": 1.45,
+          "h": 1.4,
+          "panes": "side",
+          "surround": "sill"
+        },
+        {
+          "x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75],
+          "y": 10.75,
+          "w": 3,
+          "h": 1.5,
+          "panes": "triple",
+          "surround": "none",
+          "frame": "#c9cbc4"
+        },
+        {
+          "x": [6.25, 9.75, 13.25, 23.75, 27.25, 30.75, 41.25, 44.75, 48.25],
+          "y": 8,
+          "w": 1.45,
+          "h": 1.4,
+          "panes": "side",
+          "surround": "sill"
+        },
+        {
+          "x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75],
+          "y": 7.95,
+          "w": 3,
+          "h": 1.5,
+          "panes": "triple",
+          "surround": "none",
+          "frame": "#c9cbc4"
+        },
+        {
+          "x": [6.25, 9.75, 13.25, 23.75, 27.25, 30.75, 41.25, 44.75, 48.25],
+          "y": 5.2,
+          "w": 1.45,
+          "h": 1.4,
+          "panes": "side",
+          "surround": "sill"
+        },
+        {
+          "x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75],
+          "y": 5.15,
+          "w": 3,
+          "h": 1.5,
+          "panes": "triple",
+          "surround": "none",
+          "frame": "#c9cbc4"
+        },
+        {
+          "x": [6.25, 9.75, 13.25, 23.75, 27.25, 30.75, 41.25, 44.75, 48.25],
+          "y": 2.4,
+          "w": 1.45,
+          "h": 1.4,
+          "panes": "side",
+          "surround": "sill"
+        },
+        {
+          "x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75],
+          "y": 2.35,
+          "w": 3,
+          "h": 1.5,
+          "panes": "triple",
+          "surround": "none",
+          "frame": "#c9cbc4"
+        }
+      ],
+      "panels": [
+        {"x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75], "y": 12.35, "w": 3.2, "h": 1.15, "d": 0.14, "colour": "#cfcfc2"},
+        {"x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75], "y": 9.55, "w": 3.2, "h": 1.15, "d": 0.14, "colour": "#cfcfc2"},
+        {"x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75], "y": 6.75, "w": 3.2, "h": 1.15, "d": 0.14, "colour": "#cfcfc2"},
+        {"x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75], "y": 3.95, "w": 3.2, "h": 1.15, "d": 0.14, "colour": "#cfcfc2"},
+        {"x": [2.75, 16.75, 20.25, 34.25, 37.75, 51.75], "y": 1.15, "w": 3.2, "h": 1.15, "d": 0.14, "colour": "#cfcfc2"}
+      ],
+      "plinth": {"to": 0.95, "colour": "#7fc887"}
+    },
+    {
+      "ringPoint": 1,
+      "length": 11.4,
+      "source": "near",
+      "parts": [
+        {
+          "from": 0,
+          "to": 10.2,
+          "zones": [{"to": 4.6, "colour": "#6c9a5e"}, {"to": 10.2, "colour": "#8fa67a"}, {"to": 18, "colour": "#c6c6a8"}]
+        },
+        {
+          "from": 10.2,
+          "to": 11.4,
+          "zones": [{"to": 4.6, "colour": "#6c9a5e"}, {"to": 10.2, "colour": "#8fa67a"}, {"to": 18, "colour": "#c6c6a8"}]
+        }
+      ]
+    }
+  ]
+}

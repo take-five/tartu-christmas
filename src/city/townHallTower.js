@@ -6,7 +6,7 @@ import { SNOW } from './building.js'
 /** Sheet metal that has become almost black. */
 const SHEET = rgb('#2a2d2e')
 const EDGE = rgb('#3a3432')
-const STONE = rgb('#eeeae2')
+const STONE = rgb('#f6f4ef')
 const GOLD = rgb('#d9a441')
 const INK = rgb('#17120e')
 

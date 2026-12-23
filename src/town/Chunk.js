@@ -12,6 +12,8 @@ const STEP = 4
 const NODES = CHUNK / STEP + 3
 
 export const chunkOf = (x, z) => [Math.floor(x / CHUNK), Math.floor(z / CHUNK)]
+/** The coordinate `v`, moved into the chunk with the number `c`. */
+export const clampTo = (v, c) => Math.max(c * CHUNK, Math.min((c + 1) * CHUNK - 1, v))
 
 const middle = (points) => [0, 1].map((k) => points.reduce((sum, p) => sum + p[k], 0) / points.length)
 
@@ -51,7 +53,8 @@ export class Chunk {
     const at = ({ x, z }) => [x, z]
     const split = (items, position) => Map.groupBy(items, (item) => keyOf(...tileOf(...position(item))))
     this.byTile = {
-      houses: split(this.houses.filter((h) => !h.landmark), (h) => middle(h.ring)),
+      // The tool puts a house into the chunk of its centre of area. The mean of its corners can be beyond the border.
+      houses: split(this.houses.filter((h) => !h.landmark), ({ ring }) => middle(ring).map((v, i) => clampTo(v, [cx, cz][i]))),
       trees: split(this.trees, (t) => t),
       lamps: split(this.lamps.map(([x, z, kind, fx, fz, y]) => ({ x: x0 + x / 10, z: z0 + z / 10, kind: ['mast', 'park', 'lantern'][kind], facing: [fx / 100, fz / 100], y: y === undefined ? undefined : y / 100 })).filter(({ x, z }) => !plots.covers(x, z)), at),
       stops: split(this.stops, at),
