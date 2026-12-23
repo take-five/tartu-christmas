@@ -24,7 +24,8 @@ export function windowWall(ctx, wall, [x0, x1, y0, y1], openings, colour, { far,
   if (!parts) throw new Error('Straight cuts cannot part these openings')
   if (far) {
     face(ctx.plaster, wall, box.s0, box.s1, y0, y1, colour)
-    for (const o of list) {
+    for (const { o } of parts) {
+      if (!o) continue
       if (o.solid) face(ctx.wood, wall, o.s - o.w / 2, o.s + o.w / 2, o.y, o.y + o.h, o.solid, 0.03)
       else pane(ctx, wall, o.s - o.w / 2, o.s + o.w / 2, o.y, o.y + o.h, o.seed, o.glow, 0.03)
     }
