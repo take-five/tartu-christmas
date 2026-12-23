@@ -44,7 +44,7 @@ function person([u, v], h, colour = C.coat) {
 
 const wheel = (u, v, r) => [2, C.coat, Array.from({ length: 8 }, (_, k) => [u + Math.cos((k * Math.PI) / 4) * r, v + Math.sin((k * Math.PI) / 4) * r])]
 
-/** The shapes as [layer, colour, points], and every shape is convex. The small ones exist near the player only. */
+/** The shapes as [group, colour, points], and every shape is convex. A higher group lies in front. The small ones exist near the player only. */
 function shapes(near) {
   const [p0, p1] = PORTICO
   const middle = onFront((p0 + p1) / 2, 1.0, 5.6)
@@ -87,6 +87,24 @@ function shapes(near) {
   return list
 }
 
+/** Do two convex shapes share more than an edge? */
+const overlap = (a, b) => [a, b].every((shape) => shape.every((p, i) => {
+  const q = shape[(i + 1) % shape.length]
+  const across = ([u, v]) => (u - p[0]) * (q[1] - p[1]) - (v - p[1]) * (q[0] - p[0])
+  const [ka, kb] = [a.map(across), b.map(across)]
+  return Math.max(...ka) > Math.min(...kb) + 1e-6 && Math.max(...kb) > Math.min(...ka) + 1e-6
+}))
+
+/** Gives each shape a layer above all earlier shapes that it covers. Two shapes in one plane flicker where they overlap. */
+function layered(list) {
+  const done = []
+  for (const [, colour, points] of list.toSorted((a, b) => a[0] - b[0])) {
+    const layer = 1 + Math.max(0, ...done.filter((d) => overlap(d.points, points)).map((d) => d.layer))
+    done.push({ layer, colour, points })
+  }
+  return done
+}
+
 /** The part of a convex shape where `side(point)` is 0 or more. */
 function cut(points, side) {
   return points.flatMap((p, i) => {
@@ -114,11 +132,11 @@ function around(points, { s0, s1, y0, y1 }) {
 /** Draws the painting on a wall between its openings. `s` is its middle, `y` its lower edge, and `holes` are { s0, s1, y0, y1 }. */
 export function mural(ctx, wall, { s, y, w, h }, holes, near) {
   const out = [wall.n[0], 0, wall.n[1]]
-  for (const [layer, colour, points] of shapes(near)) {
+  for (const { layer, colour, points } of layered(shapes(near))) {
     // `s` grows to the left for a person in front of the wall.
     let pieces = [points.map(([u, v]) => [s + w / 2 - (u / SIZE[0]) * w, y + (v / SIZE[1]) * h])]
     for (const hole of holes) pieces = pieces.flatMap((piece) => around(piece, hole))
-    for (const piece of pieces) ctx.plaster.poly(piece.map(([a, b]) => wall.at(a, b, LAYER * (layer + 1))), out, colour)
+    for (const piece of pieces) ctx.plaster.poly(piece.map(([a, b]) => wall.at(a, b, LAYER * layer)), out, colour)
   }
   // Street light reaches the whole painting at night. The place of the lamps is a guess.
   for (const side of [-0.25, 0.25]) {

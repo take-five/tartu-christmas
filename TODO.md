@@ -216,3 +216,4 @@ To come across:
 - Riia 4: the windows towards the yard, the second red box on the roof and the pictures on the screen are guesses. The steps at the corner of the café and its summer terrace are missing
 - Bus station: few photos show the side of the platforms, so its walls and board are guesses. The coaches do not drive, and the platforms have no numbers
 - McDonald's: the end away from Turu street and the place of the menu board are guesses
+- The four low steps in the park beside Lossi 3 rise only 0.26 m, and the ground covers half of them. They look like a grey patch on the snow

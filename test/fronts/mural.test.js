@@ -18,7 +18,7 @@ const middle = (triangle) => [0, 1, 2].map((k) => triangle.reduce((sum, p) => su
 
 test('the painting stays inside its place, just in front of the wall', () => {
   for (const near of [true, false]) for (const [x, y, z] of draw([], near).flat()) {
-    assert.ok(x > 4.99 && x < 19.01 && y > 1.99 && y < 10.01 && z > 0.01 && z < 0.06, `${x}, ${y}, ${z}`)
+    assert.ok(x > 4.99 && x < 19.01 && y > 1.99 && y < 10.01 && z > 0.01 && z < 0.1, `${x}, ${y}, ${z}`)
   }
 })
 
@@ -34,4 +34,26 @@ test('from afar the painting costs less, and the building in it stays', () => {
   const [near, far] = [draw().length, draw([], false).length]
   assert.ok(near < 700 && far < near / 2.5, `${near} near and ${far} far`)
   assert.ok(far > 80)
+})
+
+/** The size of the common part of two triangles in the plane of the wall, as the width of the smallest gap that would part them. */
+function overlap(a, b) {
+  let least = Infinity
+  for (const t of [a, b]) for (let i = 0; i < 3; i++) {
+    const [p, q] = [t[i], t[(i + 1) % 3]]
+    const [nx, ny] = [q[1] - p[1], p[0] - q[0]]
+    const size = Math.hypot(nx, ny)
+    if (size < 1e-9) return 0
+    const [ka, kb] = [a, b].map((c) => c.map(([x, y]) => (x * nx + y * ny) / size))
+    least = Math.min(least, Math.max(...ka) - Math.min(...kb), Math.max(...kb) - Math.min(...ka))
+  }
+  return least
+}
+
+test('shapes that overlap never lie in the same plane, because their pixels would flicker', () => {
+  for (const near of [true, false]) {
+    const triangles = draw([], near)
+    const bad = triangles.flatMap((a, i) => triangles.slice(i + 1).filter((b) => Math.abs(a[0][2] - b[0][2]) < 0.006 && overlap(a, b) > 0.002))
+    assert.equal(bad.length, 0, `${bad.length} pairs`)
+  }
 })
