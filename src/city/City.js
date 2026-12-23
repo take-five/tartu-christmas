@@ -44,6 +44,7 @@ export class City {
     /** The space between the houses, from public/streets.json. */
     this.streets = source.streets ?? []
     this.things = [{ kind: 'kissingStudents', at: place(FOUNTAIN.u, FOUNTAIN.v) }, ...this.streets.flatMap((s) => s.things ?? [])]
+    this.beds = map.grass.filter((g) => g.kind === 'flowerbed')
     this.barriers = [...map.barriers, ...this.streets.flatMap((s) => (s.hedges ?? []).map((h) => ({ kind: 'hedge', ...h })))]
     // The museum women have their own model, so the plain stand-in there goes away. The bench of the map is their block of granite.
     const women = this.things.filter((t) => t.kind === 'museumWomen')
@@ -55,13 +56,16 @@ export class City {
     this.roadLookup = new Lookup(this.roads, (r) => r.line)
     /** The places of the street names and of the names on shop signs on the text sheet. */
     this.labels = packNames(signTexts(this.roads), textsOf(Object.values(fronts)))
-    this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps] })
+    this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps, ...this.streets.flatMap((s) => (s.lamps ?? []).map(({ at: [x, z] }) => ({ x, z })))] })
     this.benches = aimBenches(map.benches.filter(apart), this.roads)
     const spruces = map.trees.filter((t) => t[4])
     /** The spruce of the map within 1.5 m of a place. */
     this.spruceAt = ([x, z]) => spruces.find((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
     const leafy = new Set(this.streets.flatMap((s) => (s.leafy ?? []).map(({ at }) => this.spruceAt(at))))
-    this.trees = placeTrunks({ ...this, trees: map.trees.map((t) => (leafy.has(t) ? [...t.slice(0, 4), 0] : t)) })
+    this.trees = placeTrunks({ ...this, trees: [
+      ...map.trees.map((t) => (leafy.has(t) ? [...t.slice(0, 4), 0] : t)),
+      ...this.streets.flatMap((s) => (s.trees ?? []).map(({ at: [x, z], height, crown, conifer }) => [x, z, height, crown, conifer ? 1 : 0])),
+    ] })
     this.quayPieces = quayPieces(this.terrain.banks)
     let signs
     /**
@@ -80,6 +84,7 @@ export class City {
       lamps: this.split(this.lamps, at),
       benches: this.split(this.benches, at),
       things: this.split(this.things, (t) => t.at),
+      beds: this.split(this.beds, (b) => middle(b.ring)),
       statues: this.split(this.statues, at),
       decks: this.split(this.decks, (d) => middle(d.ring)),
       stairs: this.split(this.stairs, (s) => middle(s.ring)),

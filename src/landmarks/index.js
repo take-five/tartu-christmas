@@ -1,6 +1,6 @@
 /**
  * Hand-made landmarks. Each module exports `ids` from OpenStreetMap and `build(ctx, site)`.
- * Optional exports: `deck(site)` for a surface that people walk on, `keepOut(site)` for
+ * Optional exports: `deck(site)` for a surface that people walk on (`flat` for a floor that has no banks), `keepOut(site)` for
  * outlines outside the footprint, and `replaces` for map items that the module draws itself.
  * In the centre a `keepOut` item can also be `{ ring, height }`, for a roof that a flight must not enter, and
  * `roads(list)` corrects the road map. An `area` with `cleared` is bare asphalt.
@@ -12,6 +12,7 @@ export * as townHall from '../city/townHall.js'
 export * as anatomicalTheatre from './anatomicalTheatre.js'
 export * as angelsBridge from './angelsBridge.js'
 export * as atlantis from './atlantis.js'
+export * as botanicalGarden from './botanicalGarden.js'
 export * as cathedral from './cathedral.js'
 export * as catholicChurch from './catholicChurch.js'
 export * as cityWall from './cityWall.js'

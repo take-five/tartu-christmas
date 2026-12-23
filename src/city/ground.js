@@ -142,13 +142,16 @@ export function createWaterMaterial(field, materials) {
     uniforms: { snow_n: materials.tex.snow_n },
     surface: /* glsl */ `
       vec2 p = vWPos.xz;
+      // Every pond is higher than the river, and it is frozen all over.
+      float pond = step( -7.2, vWPos.y );
       float depth = vWPos.y - lfBed( p );
       float sheet = fbm( p * 0.07 ) * 1.1 + 0.35 * fbm( p * 0.6 );
       float ice = smoothstep( 0.0, 0.1, sheet - 0.42 - 0.22 * depth );
-      float dust = ice * smoothstep( 0.42, 0.7, fbm( p * 0.33 + 5.0 ) + 0.25 * ice );
-      diffuseColor.rgb = mix( vec3( 0.012, 0.018, 0.026 ), vec3( 0.16, 0.21, 0.27 ), ice );
+      ice = max( ice, pond );
+      float dust = ice * smoothstep( 0.42, 0.7, fbm( p * 0.33 + 5.0 ) + 0.25 * ice - 0.27 * pond );
+      diffuseColor.rgb = mix( vec3( 0.012, 0.018, 0.026 ), mix( vec3( 0.16, 0.21, 0.27 ), vec3( 0.2, 0.225, 0.25 ) * ( 0.75 + 0.6 * fbm( p * 0.9 ) ), pond ), ice );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.7, 0.76, 0.86 ), dust );
-      roughnessFactor = clamp( 0.1 + ice * 0.22 + dust * 0.6, 0.05, 1.0 );
+      roughnessFactor = clamp( 0.1 + ice * 0.22 + dust * 0.6 + pond * 0.3, 0.05, 1.0 );
       normal = bump( normal, texture2D( snow_n, p * 0.05 ).xyz, p, 0.12 + dust * 0.4 );
     `,
   })

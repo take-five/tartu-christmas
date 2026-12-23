@@ -1,9 +1,12 @@
+import { ACTS } from './characters.js'
 import { dress } from './look.js'
 
 /** Two people with one face must not stand nearer than this. */
 export const APART = 25
 const AWARE = 60
 const CHILDREN = 0.16
+/** The long coat of this child hangs through a sled. */
+const LONG_COATS = ['c3']
 /** A change of a person this close would be noticed when the player turns back. */
 const UNNOTICED = 12
 const CHECKED_PER_FRAME = 16
@@ -20,12 +23,14 @@ export class Cast {
 
   constructor(characters, random) {
     this.random = random
-    this.groups = { child: characters.filter((c) => c.age === 'child'), adult: characters.filter((c) => c.age !== 'child') }
+    const child = characters.filter((c) => c.age === 'child')
+    this.groups = { child, rider: child.filter((c) => !LONG_COATS.includes(c.id)), adult: characters.filter((c) => c.age !== 'child') }
   }
 
-  /** A new person for a place { x, z }. */
-  choose(place, { adult = false, carries = true } = {}) {
-    const group = !adult && this.groups.child.length && this.random() < CHILDREN ? 'child' : 'adult'
+  /** A new person for a place { x, z }. A child who `rides` can sit on a sled. */
+  choose(place, { adult = false, child = false, rides = false, carries = true } = {}) {
+    const isChild = this.groups.child.length > 0 && (child || (!adult && this.random() < CHILDREN))
+    const group = !isChild ? 'adult' : rides ? 'rider' : 'child'
     const person = { group, carries, ...this.#look(place, group, carries) }
     this.people.push({ ...person, x: place.x, z: place.z })
     return person
@@ -54,7 +59,7 @@ export class Cast {
     const { idle, walk, ...rest } = character.acts
     const slow = character.age === 'older' ? walk?.filter((name) => name.endsWith('slow')) : null
     const acts = { idle: random.pick(idle), walk: random.pick(slow?.length ? slow : walk ?? idle) }
-    for (const act of ['talk', 'drink', 'serve', 'skate', 'sit']) acts[act] = rest[act] ? random.pick(rest[act]) : acts.idle
+    for (const act of ACTS) acts[act] ??= rest[act] ? random.pick(rest[act]) : acts.idle
     return {
       character,
       acts,
@@ -74,7 +79,7 @@ export class Cast {
     const { people } = this
     for (let i = 0; i < Math.min(checks, people.length); i++) {
       const p = people[this.#next++ % people.length]
-      if (between(p, player) < UNNOTICED || sees(p.x, p.y, p.z) || !this.#crowded(p)) continue
+      if (p.isGuest || between(p, player) < UNNOTICED || sees(p.x, p.y, p.z) || !this.#crowded(p)) continue
       const { scale } = p
       Object.assign(p, this.#look(p, p.group, p.carries, p))
       if (p.pace) p.pace *= p.scale / scale

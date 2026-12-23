@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { Rig } from './moves/Rig.js'
 
 /** Steps need every recorded frame. People who stand move slowly, and their recordings have 15 frames per second. */
 const RATES = { walk: 30, others: 15 }
@@ -11,14 +12,14 @@ const FLOATS = 12
  * Samples clips into one texture, so that the vertex shader can pose hundreds of
  * people without a skeleton on the CPU. A row is a frame. Three texels are the
  * top rows of one bone matrix. Each clip has one more row that repeats its start.
- * `pause()` runs between clips and lets the page draw a frame.
+ * `pause()` runs between clips and lets the page draw a frame. A clip with `shape` is a move from moves/index.js.
  */
 export async function bakeClips(root, bones, inverses, clips, { pause = () => {}, rates = RATES } = {}) {
   const width = bones.length * 3
   const index = {}
   const rows = []
   for (const clip of clips) {
-    const fps = clip.name.startsWith('walk') ? rates.walk : rates.others
+    const fps = clip.fps ?? (clip.name.startsWith('walk') ? rates.walk : rates.others)
     const frames = closeLoop(sample(root, bones, inverses, clip, fps), Math.round(SEAM * fps))
     index[clip.name] = { row: rows.length, frames: frames.length - 1, duration: (frames.length - 1) / fps }
     rows.push(...frames)
@@ -39,13 +40,22 @@ export function boneTexture({ data, width, height }) {
 
 function sample(root, bones, inverses, clip, fps) {
   const mixer = new THREE.AnimationMixer(root)
-  const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce)
+  const action = mixer.clipAction(clip.base ?? clip).setLoop(THREE.LoopOnce)
   action.clampWhenFinished = true
   action.play()
   const m = new THREE.Matrix4()
-  const frames = Array.from({ length: Math.round(clip.duration * fps) + 1 }, (_, f) => {
-    mixer.setTime(Math.min(f / fps, clip.duration))
+  const rig = clip.shape && new Rig(bones, inverses)
+  let recorded = rig?.save()
+  const count = Math.round(clip.duration * fps)
+  const frames = Array.from({ length: count + 1 }, (_, f) => {
+    // The mixer sets only the bones that changed since its last pose, so the changes of a move go away first.
+    if (rig) rig.load(recorded)
+    mixer.setTime(clip.isStill ? 0 : Math.min(f / fps, clip.duration))
     root.updateMatrixWorld(true)
+    if (rig) {
+      recorded = rig.save()
+      clip.shape(rig, f / count)
+    }
     const frame = new Float32Array(bones.length * FLOATS)
     bones.forEach((bone, b) => {
       const e = m.multiplyMatrices(bone.matrixWorld, inverses[b]).elements
@@ -53,6 +63,8 @@ function sample(root, bones, inverses, clip, fps) {
     })
     return frame
   })
+  // The next clip starts from an unchanged skeleton.
+  rig?.load(recorded)
   mixer.stopAllAction()
   mixer.uncacheRoot(root)
   return frames

@@ -9,6 +9,7 @@ import { walkedLines } from '../../src/town/paths.js'
 import { roadWidth } from '../../src/city/roads.js'
 import { Lookup, boxOf } from '../../src/geo/Lookup.js'
 import { area as areaOf, closestOnSegment, inside } from '../../src/geo/polygon.js'
+import { inGarden } from '../../src/landmarks/garden/outline.js'
 import { ENTRANCES } from '../../src/parking/entrances.js'
 import { rng } from '../../src/random.js'
 import { buildTile } from '../../src/tiles/buildTile.js'
@@ -97,6 +98,8 @@ function problem(place, type) {
   const ring = outline(place, type)
   if (!inside(index.area, x, z)) return 'outside'
   if (onSquare(x, z)) return 'square'
+  // The map has the paths of the botanical garden as service roads, without a tag against cars.
+  if (inGarden(x, z)) return 'garden'
   if (parked.at(x, z, 4).some((other) => distanceBetween(ring, other) < ROOM.car * (kind === 'park' ? 0.8 : 1))) return 'car'
   const nearLine = (list, reach, room) => list.at(x, z, reach).some((s) => distanceToLine(ring, s.a, s.b) < (typeof room === 'function' ? room(s) : room))
   if (nearLine(lanes, 8, ROOM.lane)) return 'lane'

@@ -8,7 +8,8 @@ import { inOldTown } from './oldTown.js'
 import { roadWidth } from './roads.js'
 
 const WALKED = new Set(['footway', 'pedestrian', 'path', 'cycleway', 'steps', 'living_street', 'residential', 'service', 'unclassified'])
-export const isWalked = ({ kind }) => WALKED.has(kind)
+/** Nobody goes for a walk on an `idle` way, such as the ones between the beds of a garden. */
+export const isWalked = ({ kind, idle }) => WALKED.has(kind) && !idle
 export const STEPS_WIDTH = 2
 export const SHORTEST = 60
 

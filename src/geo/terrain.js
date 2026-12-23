@@ -1,5 +1,6 @@
 import { Cuttings } from '../parking/Cuttings.js'
 import { Banks, NEAR } from '../river/Banks.js'
+import { Ponds } from './Ponds.js'
 import { inside } from './polygon.js'
 
 const HEADER = 5 * Int32Array.BYTES_PER_ELEMENT
@@ -90,13 +91,15 @@ export function createTerrain(heights, city) {
   const [x0, z0, step, nx, nz] = new Int32Array(heights, 0, 5)
   const grid = new Int16Array(heights, HEADER, nx * nz).slice()
   const river = city.water.find((w) => w.kind === 'river')
+  const ponds = new Ponds(city.water)
+  ponds.level(grid, { x0, z0, step, nx, nz })
   const banks = new Banks(city.quays ?? [])
   const behind = banks.level(grid, { x0, z0, step, nx, nz }, river.level)
-  for (const deck of city.decks) if (deck.landmark) raiseBanks(grid, banks, { x0, z0, step, nx, nz }, deck)
+  for (const deck of city.decks) if (deck.landmark && !deck.flat) raiseBanks(grid, banks, { x0, z0, step, nx, nz }, deck)
   const cuttings = new Cuttings(city.carParks ?? [])
   cuttings.level(grid, { x0, z0, step, nx, nz })
   const inRiver = within(river.ring)
-  const decks = city.decks.map((d) => deckSurface(d.landmark ? withEnds(d) : d.ring, [d.from, d.to], d.heights))
+  const decks = city.decks.map((d) => deckSurface(d.landmark && !d.flat ? withEnds(d) : d.ring, [d.from, d.to], d.heights))
   const raised = [...decks, ...city.stairs.map((s) => deckSurface(s.ring, s.line, [s.bottom, s.top])), ...(city.floors ?? []), ...cuttings.ramps.map((r) => ({ covers: r.isBelowGround, height: surface }))]
 
   function bilinear(x, z, at) {
@@ -122,8 +125,10 @@ export function createTerrain(heights, city) {
   /** Like `ground`, but goes below the water level in the river. A mesh of `bed` cuts a flat water surface along the shoreline. */
   const bed = (x, z) => cuttings.floor(x, z) ?? surface(x, z)
 
-  /** Terrain height without bridges and stairs. The river is flat. */
-  const ground = (x, z) => Math.max(river.level, bed(x, z))
+  const ice = (x, z) => ponds.ice(x, z)
+
+  /** Terrain height without bridges and stairs. The river and the ponds are flat. */
+  const ground = (x, z) => Math.max(river.level, bed(x, z), ice(x, z))
 
   /** The highest surface that a person at height `fromY` can step on. */
   function walk(x, z, fromY) {
@@ -139,5 +144,5 @@ export function createTerrain(heights, city) {
 
   const water = (x, z) => inRiver(x, z) && !decks.some((d) => d.covers(x, z)) && !(banks.at(x, z)?.built && banks.at(x, z).d >= 0)
 
-  return { ground, bed, surface, land, banks, cuttings, walk, water, level: river.level, bounds: { x0, z0, x1: x0 + (nx - 1) * step, z1: z0 + (nz - 1) * step, step } }
+  return { ground, bed, ice, ponds: ponds.list, surface, land, banks, cuttings, walk, water, level: river.level, bounds: { x0, z0, x1: x0 + (nx - 1) * step, z1: z0 + (nz - 1) * step, step } }
 }

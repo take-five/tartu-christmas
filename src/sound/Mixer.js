@@ -3,6 +3,7 @@ import { Bell } from './Bell.js'
 import { approach } from './Channel.js'
 import { Crowd } from './Crowd.js'
 import { Music } from './Music.js'
+import { Sleds } from './Sleds.js'
 import { Steps } from './Steps.js'
 import { Vehicles } from './Vehicles.js'
 import { underfoot } from './underfoot.js'
@@ -34,7 +35,7 @@ export class Mixer {
     const parts = { context, sounds, world, near: this.output }
     this.steps = new Steps(parts)
     this.vehicles = new Vehicles(parts)
-    this.parts = [new Crowd(parts), new Air(parts), new Music(parts, city.terrain.ground), new Bell(parts), this.vehicles]
+    this.parts = [new Crowd(parts), new Air(parts), new Music(parts, city.terrain.ground), new Bell(parts), new Sleds(parts), this.vehicles]
   }
 
   /** Makes everything louder or silent within `seconds`. */
@@ -42,8 +43,8 @@ export class Mixer {
     approach(this.context, this.output.gain, gain * VOLUME, seconds / 3)
   }
 
-  /** `people` are { x, y, z }, and `vehicles` are described in Vehicles.js. */
-  update(dt, { walker, people, vehicles }) {
+  /** `people` are { x, y, z }, `vehicles` are described in Vehicles.js, and `sleds` are { order, x, y, z, v }. */
+  update(dt, { walker, people, vehicles, sleds }) {
     const { terrain } = this.city
     this.steps.update(walker, (x, z, floor) => underfoot(this.city, x, z, floor))
     this.waited += dt
@@ -53,7 +54,7 @@ export class Mixer {
     this.t += passed
     const { x, y, z, yaw } = walker
     const list = vehicles()
-    const scene = { t: this.t, dt: passed, ear: { x, y, z, yaw }, walker, people: people(), vehicles: list, isWater: terrain.water, level: terrain.level }
+    const scene = { t: this.t, dt: passed, ear: { x, y, z, yaw }, walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], isWater: terrain.water, level: terrain.level }
     for (const part of this.parts) part.update(scene)
     const own = list.find((v) => v.inside)
     const share = own?.doors ?? 0

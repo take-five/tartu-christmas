@@ -1,0 +1,35 @@
+{
+  "id": 30234034,
+  "address": "Lai 40",
+  "sources": {
+    "pond": "https://commons.wikimedia.org/wiki/File:Hoone_Tartu_Botaanikaaias_02.JPG (Kyng, CC BY-SA 3.0 EE, 2012-09-29)"
+  },
+  "colour": "#dca68c",
+  "surface": "plaster",
+  "trim": "#eeeae2",
+  "frame": "#e9e4d8",
+  "roof": {
+    "cover": "sheet",
+    "colour": "#9aa3ab",
+    "eave": 3.9,
+    "slope": 0.85, "rise": 4.6,
+    "source": "pond",
+    "chimneys": [{"at": [5.7, -492.2], "w": 1.1, "h": 1.7, "colour": "#d8d4cc"}, {"at": [-2.9, -487.7], "w": 1.1, "h": 1.7, "colour": "#d8d4cc"}]
+  },
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 21.7,
+      "source": "pond",
+      "windows": [
+        {"x": [1.5, 19.3], "y": 0.8, "w": 1.1, "h": 1.3, "arch": true, "surround": "flat"},
+        {"x": [6.3, 12.6], "y": 0.7, "w": 1.1, "h": 1.7, "panes": "pair"}
+      ],
+      "doors": [{"x": 9.4, "y": 0, "w": 1.3, "h": 2.4, "kind": "glass", "colour": "#5b3a2a"}],
+      "pilasters": [{"x": [4.7, 7.8, 10.9, 14.1], "w": 0.55, "d": 0.5, "from": 0, "to": 3.35, "round": true, "colour": "#efece5", "capital": "#efece5"}],
+      "bands": [{"y": 3.35, "h": 0.25, "d": 0.5, "colour": "#e9e4da"}],
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#efece5"},
+      "dormers": [{"kind": "box", "x": [9.5], "y": 4.7, "w": 2.8, "h": 1.7, "back": 1.4, "colour": "#a5adb3"}]
+    }
+  ]
+}

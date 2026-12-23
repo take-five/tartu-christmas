@@ -3,7 +3,7 @@ import { boxOf } from '../geo/Lookup.js'
 // Points along a path are tested this often. A fence is thinner than one step, but nobody fits through it.
 const STEP = 0.5
 /** Free room beside a path is stored in these steps, as one digit of base 36 for about two metres of the path. */
-const ROOM = 0.2
+export const ROOM = 0.2
 const [MOST, DIGITS] = [35, 36]
 const THIN = 2
 /** People cut corners by about this much along the path, in metres. */

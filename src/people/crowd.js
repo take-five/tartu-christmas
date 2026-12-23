@@ -4,6 +4,7 @@ import { FOUNTAIN, RINK, TREE, heading, place } from '../square/layout.js'
 import { advance, createMotion, play } from './playback.js'
 import { pointOn, walkable } from './network.js'
 import { clearOf } from './obstacles.js'
+import { Skaters } from './skaters.js'
 import { Strollers, neighbours } from './strollers.js'
 
 // Closed walking loops in (u, v). They go around the rink, the tree and between the stalls.
@@ -16,7 +17,7 @@ const LOOPS = [
   [[128, -6], [100, -9.4], [40, -11.4], [-26, -15], [-10, -13], [40, -9.8], [100, -7]],
 ]
 
-const STANDERS = [
+export const STANDERS = [
   // Around the tree, most of them look up at it.
   ...[[32, -2.2], [32.6, 0.8], [31.4, 2.3], [17.4, -2], [17, 0.6], [24, -7.4], [27, 7.2], [31, -4.4]].map(([u, v], i) => ({ u, v, facing: [TREE.u, TREE.v], mood: i % 3 === 1 ? 4 : 3 })),
   // Queues at the counters.
@@ -32,9 +33,6 @@ const STANDERS = [
 ]
 
 const LOOP_WIDTH = 3
-const SKATERS = 13
-/** Skaters slow down when somebody is this close in front of them. */
-const SKATE_GAP = 2.2
 
 /** Closed lines through the points of the loops, as walkable paths between the obstacles of the square. */
 function loopPaths(colliders, walk) {
@@ -65,11 +63,7 @@ export class Crowd {
       spawn({ kind: 'stand', x, z, facing: heading(facing[0] - u, facing[1] - v), act: ['idle', 'drink', 'talk', 'idle', 'idle'][mood] })
     }
     for (const { position: [x, y, z], angle } of vendors) spawn({ kind: 'stand', x, y, z, facing: angle, turns: 0.3, act: 'serve', raised: y }, { adult: true, carries: false })
-    this.skaters = Array.from({ length: SKATERS }, (_, k) => {
-      const [ring, a] = [random.range(0.56, 0.88), ((k + random() * 0.4) / SKATERS) * Math.PI * 2]
-      const [x, z] = place(RINK.u + Math.cos(a) * RINK.ru * ring, RINK.v + Math.sin(a) * RINK.rv * ring)
-      return spawn({ kind: 'skate', ring, a, x, z, pace: random.range(1.7, 3.6), speed: 0 }, { adult: true, carries: false })
-    })
+    this.skaters = new Skaters({ spawn, random, ice })
 
     this.strollers = new Strollers({ paths: loopPaths(colliders, walk), walk, random })
     for (const edge of this.strollers.network.edges) {
@@ -82,8 +76,9 @@ export class Crowd {
     this.update(0, 0, { x: 1e6, z: 1e6 })
   }
 
-  update(t, dt, player) {
-    const near = neighbours(this.people)
+  /** `others` are people whom this crowd does not move, but walks around. */
+  update(t, dt, player, others = []) {
+    const near = neighbours([...this.people, ...others])
     for (const p of this.people) this[p.kind](p, t, dt, player, near)
   }
 
@@ -100,29 +95,12 @@ export class Crowd {
     if (p.act === 'serve') Object.assign(p.motion, { from: p.acts.idle, fade: 0.5 })
   }
 
-  skate(p, t, dt) {
-    const [ru, rv] = [RINK.ru * p.ring, RINK.rv * p.ring]
-    const along = heading(-Math.sin(p.a) * ru, Math.cos(p.a) * rv)
-    p.speed += (Math.min(p.pace, this.#room(p, along)) - p.speed) * Math.min(1, dt * 4)
-    p.a += (p.speed * dt) / Math.hypot(ru * Math.sin(p.a), rv * Math.cos(p.a))
-    const [x, z] = place(FOUNTAIN.u + Math.cos(p.a) * ru, FOUNTAIN.v + Math.sin(p.a) * rv)
-    Object.assign(p, { x, z, y: this.ice + 0.01 })
-    p.heading = along + Math.sin(t * 1.9 + p.seed * 6) * 0.14
-    play(p.motion, p.acts.skate)
-    advance(p.motion, p.character.clips, dt, (p.speed * dt) / p.scale)
+  skate(p, t, dt, player) {
+    this.skaters.skate(p, dt, player)
   }
 
-  /** The speed at which a skater does not run into the next one. */
-  #room(p, along) {
-    const [fx, fz] = [Math.sin(along), Math.cos(along)]
-    let speed = Infinity
-    for (const q of this.skaters) {
-      const [dx, dz] = [q.x - p.x, q.z - p.z]
-      const front = dx * fx + dz * fz
-      if (q === p || front <= 0 || front > SKATE_GAP || Math.abs(dz * fx - dx * fz) > 0.8) continue
-      speed = Math.min(speed, q.speed * Math.max(0, (front - 0.8) / (SKATE_GAP - 0.8)))
-    }
-    return speed
+  rest(p, t, dt) {
+    this.skaters.rest(p, dt)
   }
 
   put(p, x, z, raised = 0) {

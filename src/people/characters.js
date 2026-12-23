@@ -2,9 +2,12 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { bakeClips, boneTexture } from './clips.js'
+import { heldMoves } from './holds.js'
 import { REACH, personMaterial } from './material.js'
+import { short } from './moves/Rig.js'
+import { movesFrom, withMoves } from './moves/index.js'
 
-const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'sit']
+export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'sit', 'rideHigh', 'rideLow', 'pull']
 const actOf = (name) => name.split('_')[0]
 
 /**
@@ -13,9 +16,12 @@ const actOf = (name) => name.split('_')[0]
  * The part of a clip name before "_" is its act. The rest tells variants apart.
  */
 export function describe(entry) {
-  const names = Object.keys(entry.clips).filter((name) => ACTS.includes(actOf(name)))
-  const clips = Object.fromEntries(names.map((name) => [name, { ...entry.clips[name] }]))
-  return { ...entry, clips, acts: Object.groupBy(names, actOf) }
+  const all = withMoves(entry)
+  const names = Object.keys(all).filter((name) => ACTS.includes(actOf(name)))
+  const clips = Object.fromEntries(names.map((name) => [name, { ...all[name] }]))
+  const held = heldMoves(entry)
+  for (const { name, base } of held) clips[name] = { ...entry.clips[base] }
+  return { ...entry, clips, acts: Object.groupBy(names, actOf), held }
 }
 
 /** The files are packed with gzip. Some servers tell the browser to unpack them, and others send them as they are. */
@@ -85,11 +91,18 @@ export async function complete(character, scene, animations, field, { rigs = new
   const rest = bones.map((b) => b.matrixWorld.clone())
   const key = `${character.animations} ${rest.flatMap((m) => m.elements.map((v) => v.toFixed(3)))}`
   if (!rigs.has(key)) {
-    const played = animations.filter(({ name }) => ACTS.includes(actOf(name)))
+    const held = character.held.map((move) => {
+      const base = animations.find(({ name }) => name === move.base)
+      return { ...move, base, duration: base.duration }
+    })
+    const moves = [...movesFrom(animations, character.clips), ...held]
+    const played = [...animations.filter(({ name }) => character.clips[name]), ...moves]
     const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, { pause })
     rigs.set(key, { bake, texture: boneTexture(bake) })
   }
   const { bake, texture } = rigs.get(key)
+  // For things that people wear or hold. The names are those of moves/Rig.js.
+  const skeleton = { names: bones.map((b) => short(b.name)), rest }
   for (const [name, clip] of Object.entries(character.clips)) Object.assign(clip, bake.clips[name])
 
   const { map, normalMap } = meshes[0].material
@@ -100,7 +113,7 @@ export async function complete(character, scene, animations, field, { rigs = new
   const levels = meshes
     .toSorted((a, b) => levelOf(a) - levelOf(b))
     .map((mesh) => personGeometry(mesh, new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])))
-  return Object.assign(character, { bake, bones: texture, material, levels })
+  return Object.assign(character, { skeleton, bake, bones: texture, material, levels })
 }
 
 function levelOf(object) {

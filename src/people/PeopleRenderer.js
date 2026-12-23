@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { placeOf } from './gear/bone.js'
 import { NEAREST, pickLevels } from './levels.js'
 import { packLook } from './look.js'
 import { contactMaterial } from './material.js'
@@ -8,7 +9,7 @@ const CONTACT_RANGE = 90
 
 /**
  * Draws people: { character, x, y, z, heading, scale, width, look, act, motion }.
- * `inside` people have no shadow on the ground, and `light` is the light of their bus: 'bright' or 'calm'.
+ * `lift`, `pitch` and `roll` are optional, see gear/bone.js, and `slope` { y, pitch, roll } is the steep ground below. `inside` people have no shadow on the ground, and `light` is the light of their bus: 'bright' or 'calm'.
  * Behaviour modules own those objects. This class only reads them and sets `level`.
  */
 export class PeopleRenderer {
@@ -47,17 +48,12 @@ export class PeopleRenderer {
     camera.updateMatrixWorld()
     this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const drawn = pickLevels(people, camera.position, (p) => this.ready.has(p.character) && this.sees(p.x, p.y, p.z))
-    const placed = new THREE.Object3D()
+    const placed = new THREE.Matrix4()
     const flat = new THREE.Matrix4()
     let contacts = 0
     for (const p of drawn) {
-      placed.position.set(p.x, p.y, p.z)
-      placed.rotation.y = p.heading
-      // A step keeps its length, or feet would slide. So a wide person is not deeper.
-      placed.scale.set(p.scale * p.width, p.scale, p.scale)
-      placed.updateMatrix()
-      this.batches.get(p.character)[p.level].add(p, placed.matrix)
-      if (p.reach < CONTACT_RANGE && !p.inside) this.contacts.setMatrixAt(contacts++, flat.makeScale(p.scale, 1, p.scale).setPosition(p.x, p.y + 0.022, p.z))
+      this.batches.get(p.character)[p.level].add(p, placeOf(p, placed))
+      if (p.reach < CONTACT_RANGE && !p.inside) this.contacts.setMatrixAt(contacts++, flatOn(p, flat))
     }
     this.contacts.count = contacts
     upload(this.contacts.instanceMatrix, contacts)
@@ -95,6 +91,12 @@ class Batch {
     this.mesh.visible = this.count > 0
     this.count = 0
   }
+}
+
+/** The place of the shadow under a person. `slope` has the angles of a steep ground. */
+function flatOn({ x, y, z, scale, heading, slope }, target) {
+  if (!slope) return target.makeScale(scale, 1, scale).setPosition(x, y + 0.022, z)
+  return placeOf({ x, y: slope.y + 0.03, z, heading, scale, width: 1, pitch: slope.pitch, roll: slope.roll }, target)
 }
 
 const instanced = (capacity, size) => new THREE.InstancedBufferAttribute(new Float32Array(capacity * size), size).setUsage(THREE.DynamicDrawUsage)

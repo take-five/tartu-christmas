@@ -1,4 +1,5 @@
 import { Lookup } from '../geo/Lookup.js'
+import { LAMPS as SLED_HILL } from '../kassitoome/site.js'
 import { distanceToSegment, edge, inside } from '../geo/polygon.js'
 import { locate } from '../square/layout.js'
 import { inOldTown } from './oldTown.js'
@@ -48,6 +49,8 @@ export function placeLamps({ roads, parks, decks, lamps: mapped, buildingLookup,
   const free = (x, z) => !onSquare(x, z) && !known.some((ring) => inside(ring, x, z)) && !placed.at(x, z, CLEAR).some((l) => Math.hypot(l.x - x, l.z - z) < CLEAR)
     && !inBuilding(x, z) && !onRoad(x, z) && terrain.bed(x, z) > terrain.level + 0.3 && !(terrain.banks.at(x, z)?.d < KEEP_OFF) && !decks.some((d) => inside(d.ring, x, z))
 
+  // These have their own place and kind.
+  for (const lamp of SLED_HILL) put(lamp)
   for (const { x, z } of mapped) if (free(x, z)) put({ x, z, kind: 'park', facing: [1, 0] })
   for (const deck of decks) if (deck.width > 7 && !deck.landmark) lampsOnDeck(deck, put)
   // Lamps of the big streets go first, because a side street must not take their places.

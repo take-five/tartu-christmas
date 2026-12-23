@@ -23,12 +23,14 @@ const PLACES = {
     { name: 'University', from: [-122, 1.8, -152], to: [-143, 9, -105] },
     { name: 'Cathedral ruins', from: [-366, 26.4, -44], to: [-415, 34, -18] },
     { name: "Angel's Bridge", from: [-262, 17.2, 48], to: [-284, 23, 56] },
+    { name: 'Kassitoome', from: [-630.3, 9.4, -103.2], to: [-616, 11.6, -128] },
     { name: 'Püssirohukelder', from: [-195.8, 10.7, 71], to: [-211, 12, 92] },
   ],
   'River and parks': [
     { name: 'Kaarsild', from: [245.9, -5.5, -41.7], to: [193, -1, -78] },
     { name: 'Atlantis', from: [265, -4.69, -28], to: [296, 0, -23] },
     { name: 'Ülejõe park', from: [230, -2.6, -200], to: [236, -1.5, -300] },
+    { name: 'Botaanikaaed', from: [-52, -2.08, -566], to: [-36, -4.4, -577.5] },
     { name: 'Over the city', from: [215, 46, -122], to: [-20, 2, -10] },
   ],
   Churches: [

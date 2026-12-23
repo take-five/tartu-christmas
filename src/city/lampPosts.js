@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { WARM } from '../light/Bulbs.js'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 
 const SNOW = rgb('#c9d2e0')
@@ -16,7 +17,7 @@ const FAR_POST = new THREE.CylinderGeometry(0.06, 0.1, 3.44, 4, 1, true).transla
 const FAR_GLASS = new THREE.CylinderGeometry(0.2, 0.12, 0.42, 4).translate(0, 0.21, 0)
 
 /** Old-town lantern on an iron post. */
-export function lantern(ctx, { x, z, y = 0 }, { colour = '#ffa64d', power = 44, near = true, glow = [5.2, 2.9, 1.15] } = {}) {
+export function lantern(ctx, { x, z, y = 0 }, { colour = '#ffa64d', power = 44, reach = 20, near = true, glow = [5.2, 2.9, 1.15] } = {}) {
   if (near) {
     ctx.metal.add(POST, at(x, y, z), IRON)
     ctx.glow.add(GLASS, at(x, y + 3.44, z), glow)
@@ -27,7 +28,7 @@ export function lantern(ctx, { x, z, y = 0 }, { colour = '#ffa64d', power = 44, 
     ctx.metal.add(FAR_POST, at(x, y, z), IRON)
     ctx.glow.add(FAR_GLASS, at(x, y + 3.44, z), glow)
   }
-  ctx.field.add(x, y + 3.6, z, colour, power, 20)
+  ctx.field.add(x, y + 3.6, z, colour, power, reach)
   ctx.colliders.push({ x, z, r: 0.25 })
 }
 
@@ -51,5 +52,17 @@ export function addLamp(ctx, lamp, ground, near) {
   const spot = { ...lamp, y: lamp.y ?? ground(lamp.x, lamp.z) }
   if (lamp.kind === 'mast') mast(ctx, spot, near)
   else if (lamp.kind === 'park') lantern(ctx, spot, { colour: '#ffbd78', power: 26, near, glow: [4.2, 2.7, 1.3] })
-  else lantern(ctx, spot, { near })
+  else lantern(ctx, spot, { near, power: lamp.power, reach: lamp.reach })
+  if (lamp.string) stringTo(ctx, spot, lamp.string, ground)
+}
+
+/** Small warm lights on a cable from the top of a lamp to the next one at [x, z]. */
+function stringTo(ctx, { x, y, z }, [tx, tz], ground) {
+  const ty = ground(tx, tz)
+  const sag = 0.9
+  const points = Array.from({ length: 9 }, (_, i) => {
+    const t = i / 8
+    return [x + (tx - x) * t, y + (ty - y) * t + 3.3 - sag * 4 * t * (1 - t), z + (tz - z) * t]
+  })
+  ctx.bulbs.line(points, 0.42, WARM, 0.04)
 }

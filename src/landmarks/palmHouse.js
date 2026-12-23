@@ -7,6 +7,7 @@ export const ids = [30222487]
 
 const STEEL = rgb('#a9b3b5')
 const WALL = rgb('#cfc8b8')
+const PINK = rgb('#d6a690')
 const PLINTH = rgb('#77746c')
 
 // Glass parts from the LOD2 model. `s` runs east along the south front, `d` to
@@ -138,7 +139,7 @@ function plants({ ctx, random }, { point, width, height, n }, count) {
   }
 }
 
-/** Low brick-and-plaster rooms along the north side. */
+/** Pink rooms along the north side, with the rows of windows that aerial photos show. */
 function workrooms({ ctx, frame, near, low, random }) {
   for (const [s0, s1, d0, d1, top] of [[34.1, 79, 12.9, 16.2, 6.4], [31, 44.6, 15.2, 20.6, 7.4]]) {
     const ring = [[s0, d1], [s1, d1], [s1, d0], [s0, d0]].map(([s, d]) => {
@@ -146,10 +147,10 @@ function workrooms({ ctx, frame, near, low, random }) {
       return [x, z]
     })
     for (const wall of wallsOf(ring, 0)) {
-      plain(ctx.plaster, wall, 0, wall.length, low, top, WALL)
+      plain(ctx.plaster, wall, 0, wall.length, low, top, PINK)
       plain(ctx.paint, wall, 0, wall.length, top - 0.05, top + 0.2, STEEL, 0.06)
       if (wall.length < 5) continue
-      for (let s = 2; s < wall.length - 1.5; s += 3.6) inset(ctx, wall, { s, y: 1.2, w: 1.4, h: 1.7 }, { light: random() < 0.3 ? 0.5 : 0.03, seed: random(), rim: WALL, width: 0.14, depth: 0.1, near })
+      for (let s = 2; s < wall.length - 1.5; s += 3) for (const y of [0.9, 3.9]) inset(ctx, wall, { s, y, w: 1.3, h: 1.6 }, { light: random() < 0.3 ? 0.5 : 0.03, seed: random(), rim: WALL, width: 0.14, depth: 0.1, near })
     }
     const roof = ring.map(([x, z]) => [x, top + 0.18, z])
     ctx.snow.poly(roof, [0, 1, 0], SNOW)

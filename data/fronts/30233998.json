@@ -1,0 +1,12 @@
+{
+  "id": 30233998,
+  "address": "Lai 40",
+  "sources": {
+    "pond": "https://commons.wikimedia.org/wiki/File:Hoone_Tartu_Botaanikaaias_02.JPG (Kyng, CC BY-SA 3.0 EE, 2012-09-29)"
+  },
+  "colour": "#dca68c",
+  "surface": "plaster",
+  "trim": "#eeeae2",
+  "frame": "#e9e4d8",
+  "roof": {"cover": "sheet", "colour": "#9aa3ab", "source": "pond"}
+}

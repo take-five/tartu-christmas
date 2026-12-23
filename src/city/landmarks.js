@@ -16,13 +16,13 @@ function inBounds({ bounds: { x0, x1, z0, z1 } }, ring) {
 }
 
 /** The walking surface of a landmark bridge, in the form of the decks on the map. */
-function deckOf(item, { ring, height }) {
+function deckOf(item, { ring, height, flat }) {
   const [from, to] = [mid(ring[0], ring[3]), mid(ring[1], ring[2])]
   const heights = Array.from({ length: DECK_SAMPLES + 1 }, (_, i) => {
     const t = i / DECK_SAMPLES
     return height(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t)
   })
-  return { ...item, ring, from, to, heights, width: edge([ring[0], ring[3]], 0).length, landmark: true }
+  return { ...item, ring, from, to, heights, width: edge([ring[0], ring[3]], 0).length, landmark: true, ...(flat && { flat }) }
 }
 
 function deckAt(site, item) {

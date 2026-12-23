@@ -1,4 +1,4 @@
-import { listOf, number, oneOf, place, shape, sources, text } from '../facts.js'
+import { listOf, number, oneOf, place, shape, sources, text, yes } from '../facts.js'
 import { closestOnSegment, distanceToSegment, inside } from '../../geo/polygon.js'
 import { PAVING_NAMES } from './kinds.js'
 import { THINGS, reachOf } from './things.js'
@@ -19,8 +19,12 @@ const STREET = {
   hedges: listOf({ line: listOf(place), 'line!': true, height: number(0.3, 3), 'height!': true }),
   // Trees that the map has as spruces, and that have leaves on photos.
   leafy: listOf({ at: place, 'at!': true }),
-  // `facing` is a compass direction in degrees, with 90 for east. A lamp on a cable hangs between `at` and `to`.
-  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12) }),
+  // More trees than the map has. The page moves a trunk off a path, as it does for the trees of the map.
+  trees: listOf({ at: place, 'at!': true, height: number(2, 35), 'height!': true, crown: number(1, 14), 'crown!': true, conifer: yes }),
+  // Lamps on posts in a park.
+  lamps: listOf({ at: place, 'at!': true }),
+  // `size` is the height of a plant or a stone. `facing` is a compass direction in degrees, with 90 for east. A lamp on a cable hangs between `at` and `to`.
+  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12), size: number(0.3, 10) }),
 }
 
 const nearWall = (city, [x, z]) => city.buildingLookup.at(x, z, 1.5).some(({ ring }) => ring.some((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length]) < 1.5))
@@ -44,7 +48,7 @@ export function problemsOf(street, city) {
   shape(street, STREET, '', problems)
   if (problems.length) return problems
   sources(street, new Set(Object.keys(street.sources ?? {})), 'the street', problems)
-  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], leafy = [], things = [] } = street
+  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], leafy = [], trees = [], lamps = [], things = [] } = street
   const long = (line, path, least = 2) => line.length < least && problems.push(`${path} needs at least ${least} places`)
   for (const [name, line] of Object.entries(lines)) long(line, `lines.${name}`)
   lampsKnown.forEach(({ ring }, i) => long(ring, `lampsKnown[${i}].ring`, 3))
@@ -63,6 +67,7 @@ export function problemsOf(street, city) {
   const inHouse = ([x, z]) => city.buildingLookup.at(x, z).some((b) => inside(b.ring, x, z))
   hedges.forEach(({ line }, i) => line.forEach((p) => inHouse(p) && problems.push(`hedges[${i}] has the place ${p}, which is inside a house`)))
   leafy.forEach(({ at }, i) => city.spruceAt(at) || problems.push(`leafy[${i}] at ${at} is more than 1.5 m from every spruce of the map`))
+  for (const [name, list] of Object.entries({ trees, lamps })) list.forEach(({ at }, i) => inHouse(at) && problems.push(`${name}[${i}] at ${at} is inside a house`))
   things.forEach((thing, i) => {
     const path = `things[${i}] (${thing.kind})`
     if (thing.kind === 'cableLamp') {

@@ -13,6 +13,7 @@ import { watchInput } from './player/lastInput.js'
 import { createDisplayRate, createPace, pictureRate } from './render/framePace.js'
 import { Picture, createRenderer } from './render/Picture.js'
 import { stepsOf } from './render/steps.js'
+import { loadScenes } from './scenes/loadScenes.js'
 import { Sound } from './sound/Sound.js'
 import { busesHeard } from './sound/Vehicles.js'
 import { StatueDetails } from './statues/StatueDetails.js'
@@ -123,12 +124,14 @@ async function start() {
     walker,
     // Passengers sit behind glass and do not talk.
     people: () => people?.cast.people.filter((p) => !p.inside) ?? [],
+    sleds: () => people?.hill.riding ?? [],
     vehicles: () => [...(buses ? busesHeard(buses) : []), ...(vehicles?.heard() ?? [])],
   }
 
   const clock = new THREE.Timer()
   let t = 0
   let people = null
+  let scenes = null
   let roads = null
   const crowd = () => people?.walking ?? []
   const move = (dt) => {
@@ -136,6 +139,7 @@ async function start() {
     buses?.update(dt, t)
     walker.update(dt)
     vehicles?.update(dt)
+    scenes?.update(dt, walker)
     people?.update(t, dt, walker, buses, vehicles?.traffic.cars)
   }
   const frame = (dt) => {
@@ -155,6 +159,7 @@ async function start() {
     camera.updateMatrixWorld()
     buses?.draw(t)
     vehicles?.draw(t)
+    scenes?.draw(dt)
     snowfall.keepOut(buses?.ride.bus)
     sound.update(dt, heard)
     picture.draw(t, dt)
@@ -192,6 +197,10 @@ async function start() {
       people?.watch(roads)
     })
     .catch((error) => console.warn('The town has no cars:', error))
+    .then(() => people && loadScenes({ renderer, scene, camera, field, city, people }))
+    // `tartu.scenes.start('students', [x, z])` starts a scene at once. The names are in src/scenes/groups/groups.js.
+    .then((loaded) => { window.tartu.scenes = scenes = loaded ?? null })
+    .catch((error) => console.warn('The town has no street scenes:', error))
 }
 
 start().catch((error) => {

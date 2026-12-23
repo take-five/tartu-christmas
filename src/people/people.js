@@ -1,8 +1,10 @@
 import * as THREE from 'three'
+import { Hill } from '../kassitoome/Hill.js'
 import { Passengers } from '../passengers/Passengers.js'
 import { rng } from '../random.js'
 import { stopFrame } from '../town/furniture.js'
 import { PeopleRenderer } from './PeopleRenderer.js'
+import { Skates } from './gear/skates.js'
 import { Cast } from './cast.js'
 import { loadCharacters, unpacked } from './characters.js'
 import { Crowd } from './crowd.js'
@@ -34,7 +36,7 @@ function platformsIn(files, { town, terrain }) {
 }
 
 /** The shaders for the screen and for a render target differ, and the city is drawn into a target. */
-function compile(renderer, group, camera, scene) {
+export function compile(renderer, group, camera, scene) {
   const target = new THREE.WebGLRenderTarget(1, 1)
   renderer.setRenderTarget(target)
   const compiled = renderer.compileAsync(group, camera, scene)
@@ -47,9 +49,10 @@ function compile(renderer, group, camera, scene) {
  * The driver finishes a shader at its first draw, which takes some tens of milliseconds.
  * Each kind of material is drawn once in its own frame, with matrices of zero size.
  */
-async function warmUp(meshes) {
+export async function warmUp(meshes) {
   for (const mesh of meshes) {
-    Object.assign(mesh, { count: 1, visible: true })
+    if (mesh.isInstancedMesh) mesh.count = 1
+    mesh.visible = true
     await nextFrame()
     mesh.visible = false
     await nextFrame()
@@ -78,6 +81,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
   const { characters, first, arrivals } = await loadCharacters(field, { pause: nextFrame })
   const group = new THREE.Group()
   const drawing = new PeopleRenderer(group, { capacity: CAPACITY })
+  const skates = new Skates(group, field)
   const uploaded = new Set()
   const receive = async (count = Infinity) => {
     for (let i = 0; i < count; i++) {
@@ -88,7 +92,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
       if (i === 0 && !scene.children.includes(group)) {
         await compile(renderer, group, camera, scene)
         scene.add(group)
-        await warmUp([meshes[0], drawing.contacts])
+        await warmUp([meshes[0], drawing.contacts, skates.gear.mesh])
       }
     }
   }
@@ -98,6 +102,9 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
   const cast = new Cast(characters, rng(77))
   const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground, walk, ice: square.iceLevel }, cast)
   await nextFrame()
+  const hill = new Hill({ scene: group, field, terrain: city.terrain, cast })
+  await compile(renderer, group, camera, scene)
+  await warmUp([hill.sleds.gear.mesh, hill.tracks])
   const pool = new PathPool({ network, walk, cast, limit: MOST, isReady: files.isReady })
   await nextFrame()
   const passengers = new Passengers({ cast, pool, walk, stops: () => platformsIn(files, city) })
@@ -107,17 +114,24 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
   const people = {
     visitors,
     pool,
+    hill,
     passengers,
     drawing,
     characters,
     cast,
+    /** The people of the street scenes: { people, bodies }. They move by themselves, see src/scenes. */
+    guests: { people: [], bodies: [] },
+    /** Everybody in the open who is not a guest. */
+    get others() {
+      return [...visitors.people, ...hill.people, ...pool.people, ...passengers.outside]
+    },
     /** People in the open, whom a vehicle has to see. */
     get walking() {
-      return [...pool.people, ...passengers.outside]
+      return [...pool.people, ...passengers.outside, ...this.guests.people]
     },
     /** Parts of the crossings that the cars keep free for people. */
     get claims() {
-      return pool.strollers.road?.claimsOf(pool.people) ?? []
+      return pool.strollers.road?.claimsOf([...pool.people, ...this.guests.people]) ?? []
     },
     /** From now on people look at the traffic lights and at the vehicles before they cross. `roads` is the result of loadTraffic(). */
     watch(roads) {
@@ -127,18 +141,22 @@ export async function loadPeople({ renderer, scene, camera, field, city, square 
     update(t, dt, player, buses, traffic = []) {
       const sees = (x, y, z) => drawing.sees(x, y, z)
       files.follow(player.x, player.z)
-      visitors.update(t, dt, player)
+      const guests = this.guests.people
+      visitors.update(t, dt, player, this.guests.bodies)
+      hill.update(dt, player)
       const running = buses?.fleet.buses.filter(({ pose }) => pose) ?? []
       vehicles = [...running, ...traffic]
       if (pool.strollers.road) pool.strollers.road.vehicles = vehicles
-      pool.limit = MOST - passengers.visible.length
-      pool.update(dt, player, sees, [...visitors.people, ...passengers.outside])
-      cast.people = [...visitors.people, ...pool.people, ...passengers.people]
+      pool.limit = MOST - passengers.visible.length - guests.length
+      pool.update(dt, player, sees, [...visitors.people, ...hill.people, ...passengers.outside, ...this.guests.bodies])
+      cast.people = [...visitors.people, ...hill.people, ...pool.people, ...passengers.people, ...guests]
       passengers.update(dt, t, player, sees, { buses: running, mine: buses?.ride.bus, seat: buses?.ride.seat, jumped: pool.jumped })
-      cast.people = [...visitors.people, ...pool.people, ...passengers.people]
+      cast.people = [...visitors.people, ...hill.people, ...pool.people, ...passengers.people, ...guests]
       if (pool.filling) cast.settle()
       else cast.update(player, sees)
-      drawing.update([...(square.sight.people ? visitors.people : []), ...pool.people, ...passengers.visible], camera)
+      drawing.update([...(square.sight.people ? visitors.people : []), ...hill.people, ...pool.people, ...passengers.visible, ...guests], camera)
+      skates.update(square.sight.people ? visitors.skaters.people : [])
+      hill.draw(player)
     },
   }
   // A missing file leaves some people invisible, but the others stay.

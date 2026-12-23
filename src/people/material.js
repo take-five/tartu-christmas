@@ -57,8 +57,15 @@ const VERTEX_PARS = /* glsl */ `
     else if ( part < 9.5 ) vTint = unpacked( dressB.z );
     else vTint = vec3( 0.8, 0.76, 0.7 );
   }
-  bool absent() { return part > 7.5 && ! styled( dressB.w, part < 8.5 ? 8.0 : part < 9.5 ? 16.0 : 32.0 ); }
+  bool absent() {
+    if ( part > 5.5 && part < 7.5 ) return styled( dressB.w, part < 6.5 ? 256.0 : 512.0 );
+    if ( part > 0.5 && part < 1.5 ) return styled( dressB.w, 2048.0 );
+    return part > 7.5 && ! styled( dressB.w, part < 8.5 ? 8.0 : part < 9.5 ? 16.0 : 32.0 );
+  }
 `
+
+// The coat below a wrap is thinner, or the shoulders would come through the wrap in some steps.
+const UNDER_WRAP = 'if ( abs( part - 5.0 ) < 0.5 && styled( dressB.w, 4096.0 ) ) transformed -= normal * 0.04 * smoothstep( 1.0, 1.1, transformed.y );'
 
 const FRAGMENT_PARS = /* glsl */ `
   uniform sampler2D clothes;
@@ -81,6 +88,7 @@ const COLOUR = /* glsl */ `
   vec2 atX = dFdx( at );
   vec2 atY = dFdy( at );
   bool onHead = vPart < 1.5;
+  float vest = 0.0;
   if ( onHead ) {
     vec4 texel = textureGrad( map, at, atX, atY );
     if ( ${is('skin')} ) {
@@ -103,6 +111,15 @@ const COLOUR = /* glsl */ `
       vec2 line = abs( fract( vRest.xy * 11.0 ) - 0.5 );
       vec2 wide = smoothstep( vec2( 0.24 ), vec2( 0.2 ), line );
       tint *= mix( 1.25, 0.6, ( wide.x + wide.y ) * 0.5 );
+    }
+    if ( ${is('coat')} && styled( 1024.0 ) ) {
+      // A vest covers the coat without its sleeves. The two bands reflect the lamps.
+      float up = vRest.y / eyeHeight;
+      if ( abs( vRest.x ) < eyeHeight * 0.115 && up > 0.54 ) {
+        bool band = abs( up - 0.62 ) < 0.018 || abs( up - 0.72 ) < 0.018 || ( up > 0.72 && abs( abs( vRest.x ) - eyeHeight * 0.06 ) < eyeHeight * 0.014 );
+        tint = band ? vec3( 0.75, 0.78, 0.8 ) : vec3( 0.62, 0.85, 0.05 );
+        vest = band ? 0.1 : 0.05;
+      }
     }
     float grey = textureGrad( clothes, at, atX, atY ).r;
     diffuseColor = vec4( tint * pow( grey, 2.2 ), 1.0 );
@@ -129,6 +146,7 @@ const SURFACE = /* glsl */ `
 
 // The lamps in a bus are not in the light field.
 const EMISSIVE = /* glsl */ `
+  totalEmissiveRadiance += diffuseColor.rgb * vest;
   if ( styled( 64.0 ) || styled( 128.0 ) ) {
     float above = 0.6 + 0.4 * inverseTransformDirection( normal, viewMatrix ).y;
     totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.95, 0.86 ) * above * ( styled( 64.0 ) ? 0.5 : 0.16 );
@@ -154,7 +172,7 @@ export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6 }, 
   material.onBeforeCompile = (shader) => {
     withLight(shader)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};\nwear();`)
+      .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};\nwear();\n${UNDER_WRAP}`)
       .replace('#include <skinbase_vertex>', `
         mat3x4 posedBy = poseAt( pose.y );
         if ( pose.z < 1.0 ) posedBy = poseAt( pose.x ) * ( 1.0 - pose.z ) + posedBy * pose.z;`)

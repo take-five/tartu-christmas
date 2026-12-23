@@ -32,10 +32,13 @@
 - The house at Raatuse 47 with its round corner, terrace, car port and sign. A lamp and two containers stand beside it as in photos
 - Less heat: glow and tone mapping in one pass, a smaller picture format, fewer pixels, 30 pictures per second without input and 10 without focus. P or the button switches on a battery saver. `npm run heat` measures GPU power and CPU time and fails over the limits in `src/budget.js`
 - The space between the houses of Raekoja plats, Rüütli and Küüni: patterns of the paving with borders and a drain, swept ground, a hedge, lamps on cables and tall lamps in place of invented posts, bicycle stands, bins, planters, a signpost, a post box and the museum women. Each street has a file in `data/streets`, and `tools/streets/README.md` tells how to describe the next one
+- The botanical garden on Lai: the gate with its name and the pink wall, the island with the white rotunda, the arched bridge, frozen ponds, 20 more trees from the laser survey, thujas, willows, bushes, the rock garden, beds under snow and lamps. No cars stand there. "Botaanikaaed" is in the menu
 - Atlantis with the names and the blue light of today: Atlantise maja, Tartu Tantsuakadeemia and Shaté tantsukool. The round pavilion stands on columns that widen at the top, and the street side has its rows of small windows. A shortcut leads to it
 - The four cafes at the river: Loore in Ülejõe park, Väike Kuuba and the middle pavilion are closed for the winter, with dim rooms, stacked chairs and snow. TOKO is open and lit. The map had ordinary houses there
 - Tartu Linnamuuseum at Narva mnt 23 with its pale pink front, white columns, tile roof, and the yard behind a white wall with a gate. A shortcut leads to it
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
+- The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
+- Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
 - Hotel Lydia at Ülikooli 14: the pale new part with its cut corner and folded windows, the pink wing with flags, the names of the hotel and of the restaurant, and the brick wall above the steps
 - Ülikooli 16 with its three gables, its yellow half and our own drawing of the painting on the wall to Lossi street. Lossi 3 with its white columns, the row of narrow piers under the dark roof, the gate and the blue banner
 - The Hesburger café at Vabaduse puiestee 3: a small yellow house from 1889 with three tiled roofs and lit red names, and the glass pavilion with the letters VR beside it
@@ -43,11 +46,14 @@
 - Riia 4 with Pallas Art Hotel, Reval Café and the bar Humal: the concrete tower with the red box, blue glass and white columns, the long roof with flags, boards of the offices at Kalevi street and the round room in the yard
 - The bus station with canopies, red letters, the high glass part with three ways through it, a yard without snow and three coaches
 - McDonald's beside Circle K with its wooden roof, terrace, tall lit sign, flags and bushes
+- Street scenes, first step: three or four at a time in the centre, in other places on each visit. They begin and end out of sight, and have people and clothes only near the player. `tartu.scenes.start('folkDress', [x, z])` starts one at once
+- Five walking groups: folk dress, students in caps, kindergarten children on a rope, shoppers with bags, and two people with a Christmas tree. They wait at streets as one group and step aside for others
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
+  - The user wants every building in the "Go to" menu close to reality. These four have no model of their own yet. The others need a comparison with photos
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
@@ -56,7 +62,7 @@
 - Later, because the user wants the buildings first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
-## Street scenes (agreed on 23.12.2026, not started)
+## Street scenes (agreed on 23.12.2026, the walking groups are done)
 
 Small scenes from real life, nothing mystical. Only three or four at a time, in changing places, and drawn only near the player.
 
@@ -70,21 +76,20 @@ To join:
 - A lost mitten on the snow. The player can hang it on a fence
 
 To come across:
-- A group in Estonian folk dress that walks through the old town. They don't sing or dance
 - A choir on the steps of the town hall
-- Students in fraternity caps on Ülikooli
 - A family that builds a snowman. The player does not take part
-- Two people who carry a Christmas tree home
 - A wedding couple at the Kissing Students fountain
 - Ice fishers on the Emajõgi. They need ice along the bank, because the river is open water now
 - A caretaker with a shovel, and a small tractor that clears Küüni
-- Shoppers with too many bags at Kaubamaja
-- A kindergarten group in reflective vests, in pairs along a rope
 - A tourist group with a guide at the town hall
 - People who walk into Jaani kirik with candles when the bell rings
 - A cat between candles in a window of the old town, which looks at the player
 
 ## Known defects
+- Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
+- Kassitoome: all lamps in the hollow and the strings of lights are guesses, because no photo or map shows a lamp there. Which side of the hollow people use for sleds is a guess too
+- Kassitoome: the children have no voices, because no free recording was looked for. The sound of the sleds is calculated
+- Kassitoome: a child who meets the player on the way up stops until the player moves, and does not walk around
 - Heat was measured in Chrome without a window. The temperature and the use of power in Firefox on the laptop were not measured
 - With the battery saver the blue garlands glow less, because the smallest lights are smaller than the drawn pixels
 - Evidence sheets: walls in narrow yards and behind trees have no useful picture, and the ground floor is often in shadow. Signs, ornaments and window frames cannot be read from the aerial photos
@@ -228,4 +233,8 @@ To come across:
 - Riia 4: the windows towards the yard, the second red box on the roof and the pictures on the screen are guesses. The steps at the corner of the café and its summer terrace are missing
 - Bus station: few photos show the side of the platforms, so its walls and board are guesses. The coaches do not drive, and the platforms have no numbers
 - McDonald's: the end away from Turu street and the place of the menu board are guesses
+- The folk dress follows pictures and texts of Tartu-Maarja, Nõo and South Estonia on rahvaroivad.ee. The jacket below the wrap and the details of the patterns are guesses
+- The colours of the student caps are invented, because the caps must not show a real organisation
+- The people of the walking groups don't turn their heads or move their hands while they talk, because there is no recording of that
+- No shopper drops a parcel, because there is no recording of a person who bends down
 - The four low steps in the park beside Lossi 3 rise only 0.26 m, and the ground covers half of them. They look like a grey patch on the snow

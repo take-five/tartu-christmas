@@ -1,0 +1,121 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { rng } from '../../src/random.js'
+import { MOST, Scenes } from '../../src/scenes/Scenes.js'
+import { GROUPS } from '../../src/scenes/groups/groups.js'
+import { known } from './characters.js'
+import { loadCentre } from './world.js'
+
+const centre = loadCentre()
+for (const c of known.values()) for (const clip of Object.values(c.clips)) Object.assign(clip, { row: 0, frames: 30 })
+const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
+
+/** Counts the clothes that are in use. They need three steps. */
+function createWardrobe() {
+  const used = new Set()
+  return { used, start(group) {
+    let steps = 0
+    const own = { step: () => ++steps >= 3, draw() {}, remove: () => used.delete(own), group }
+    used.add(own)
+    return own
+  } }
+}
+
+const create = (seed, options) => {
+  const wardrobe = createWardrobe()
+  return { wardrobe, scenes: new Scenes({ groups: GROUPS, paths: centre, characters: known, wardrobe, random: rng(seed), ...options }) }
+}
+/** A player who looks along +x sees 62 degrees and a little more. */
+const looks = (player) => (x, y, z) => Math.abs(Math.atan2(z - player.z, x - player.x)) < 0.75
+
+const history = (seed) => {
+  const { scenes } = create(seed)
+  const seen = []
+  const player = { x: 30, z: -10 }
+  for (let t = 0; t < 1500; t += 0.25) {
+    scenes.update(0.25, player, { sees: looks(player) })
+    for (const { group, route } of scenes.active) if (!seen.some((s) => s.route === route)) seen.push({ id: group.id, route, from: `${route.points[0].x.toFixed()},${route.points[0].z.toFixed()}` })
+  }
+  return seen.map(({ id, from }) => `${id} ${from}`)
+}
+
+test('three or four different scenes take place at a time, and all five come during a walk', () => {
+  const { scenes } = create(3)
+  const player = { x: 30, z: -10 }
+  const met = new Set()
+  let most = 0
+  for (let t = 0; t < 1800; t += 0.25) {
+    scenes.update(0.25, player, { sees: looks(player) })
+    const ids = scenes.active.map(({ group }) => group.id)
+    ids.forEach((id) => met.add(id))
+    most = Math.max(most, ids.length)
+    assert.ok(ids.length <= MOST && new Set(ids).size === ids.length, ids.join())
+    if (t === 5) assert.ok(ids.length >= 3, ids.join())
+  }
+  assert.equal(met.size, GROUPS.length)
+  assert.equal(most, MOST)
+})
+
+test('a second walk differs from the first one', () => {
+  assert.notDeepEqual(history(1).slice(0, 5), history(2).slice(0, 5))
+})
+
+test('nobody appears or disappears in view of the player', () => {
+  let changes = 0
+  for (const seed of [1, 2, 3, 4]) {
+    const { scenes } = create(seed)
+    const player = { x: 30, z: -10 }
+    let before = new Map()
+    for (let t = 0; t < 1200; t += 0.1) {
+      // The player walks up and down the square, and later to Küüni.
+      player.x = 30 + 50 * Math.sin(t / 50)
+      player.z = -10 + (t > 500 ? Math.min(150, (t - 500) * 0.8) : 0)
+      scenes.update(0.1, player, { sees: looks(player) })
+      const now = new Map(scenes.people.map((p) => [p, { x: p.x, y: p.y, z: p.z }]))
+      const check = (p, what) => {
+        changes++
+        assert.ok(between(p, player) > 152 || (between(p, player) > 27 && !looks(player)(p.x, p.y, p.z)), `somebody ${what} ${between(p, player).toFixed()} m away at ${t.toFixed()} s`)
+      }
+      for (const [p, at] of now) if (!before.has(p)) check(at, 'appears')
+      for (const [p, at] of before) if (!now.has(p)) check(at, 'disappears')
+      before = now
+    }
+  }
+  assert.ok(changes > 40, `${changes}`)
+})
+
+test('the children go home early, so their scene does not start in the evening', () => {
+  const { scenes } = create(5, { hour: () => 18 })
+  const player = { x: 30, z: -10 }
+  for (let t = 0; t < 900; t += 0.5) {
+    scenes.update(0.5, player, { sees: looks(player) })
+    assert.ok(!scenes.active.some(({ group }) => group.id === 'kindergarten'))
+  }
+  assert.ok(scenes.active.length >= 2)
+})
+
+test('scenes far from the player have no people and no clothes, and nothing happens outside the centre', () => {
+  const { scenes, wardrobe } = create(6)
+  const player = { x: 30, z: -10 }
+  const all = { sees: () => false }
+  for (let t = 0; t < 120; t += 0.25) scenes.update(0.25, player, all)
+  assert.ok(scenes.people.length > 0)
+  for (const { walkers, clothes } of scenes.active) if (walkers) assert.ok(clothes)
+  Object.assign(player, { x: 3000, z: 0 })
+  scenes.update(0.25, player, all)
+  assert.equal(scenes.people.length, 0)
+  Object.assign(player, { x: 500, z: 500 })
+  for (let t = 0; t < 10; t += 0.25) scenes.update(0.25, player, all)
+  assert.equal(scenes.people.length, 0)
+  assert.equal(wardrobe.used.size, 0)
+})
+
+test('a named scene starts at a place at once', () => {
+  const { scenes } = create(7)
+  const { walkers } = scenes.start('students', [-120, -100])
+  assert.ok(between(walkers.members[0], { x: -120, z: -100 }) < 12)
+  assert.equal(scenes.people.length, 5)
+  scenes.start('students', [-120, -100])
+  assert.equal(scenes.active.length, 1)
+  assert.throws(() => scenes.start('carnival'), /There is no scene "carnival"/)
+})

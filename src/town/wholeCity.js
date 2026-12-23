@@ -22,7 +22,7 @@ export function joinTerrain(centre, town, decks = []) {
     return s === 0 ? t : t + (own(x, z) - t) * s
   }
   const [bed, surface, land] = [blend(centre.bed), blend(centre.surface), blend(centre.land)]
-  const ground = (x, z) => Math.max(centre.level, bed(x, z))
+  const ground = (x, z) => Math.max(centre.level, bed(x, z), centre.ice(x, z))
 
   function walk(x, z, fromY) {
     const s = share(x, z)

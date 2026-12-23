@@ -2,6 +2,7 @@ import { addBarrier } from '../city/barriers.js'
 import { addBuilding, frontBase } from '../city/building.js'
 import { addThing } from '../city/streets/things.js'
 import { addDeck, addStairs } from '../city/crossings.js'
+import { addBed } from '../city/flowerBeds.js'
 import { addBench, addCourt, addStatue } from '../city/furniture.js'
 import { groundMesh } from '../city/groundMesh.js'
 import { addLamp } from '../city/lampPosts.js'
@@ -60,15 +61,15 @@ function landmark(ctx, { module, ...item }, near) {
 }
 
 function water(ctx, city, tx, tz) {
-  const { bed, level } = city.terrain
+  const { bed, level, ponds } = city.terrain
   const [x0, z0] = [tx * TILE, tz * TILE]
   const up = [0, 1, 0]
   let wet = false
   for (let x = 0; x <= TILE && !wet; x += 4) for (let z = 0; z <= TILE && !wet; z += 4) wet = bed(x0 + x, z0 + z) < level
   if (wet) ctx.water.poly([[x0, level, z0], [x0 + TILE, level, z0], [x0 + TILE, level, z0 + TILE], [x0, level, z0 + TILE]], up, [1, 1, 1])
-  for (const { kind, ring, level: height } of city.water) {
-    if (kind === 'river' || !inside([[x0, z0], [x0 + TILE, z0], [x0 + TILE, z0 + TILE], [x0, z0 + TILE]], ...ring[0])) continue
-    ctx.water.concave(ring.map(([x, z]) => [x, height + 0.05, z]), up, [1, 1, 1])
+  for (const { ring, height } of ponds) {
+    if (!inside([[x0, z0], [x0 + TILE, z0], [x0 + TILE, z0 + TILE], [x0, z0 + TILE]], ...ring[0])) continue
+    ctx.water.concave(ring.map(([x, z]) => [x, height, z]), up, [1, 1, 1])
   }
 }
 
@@ -93,6 +94,7 @@ export function buildTile(tx, tz, near, city) {
   for (const boat of of('boats')) addBoat(ctx, boat, near)
   for (const statue of of('statues')) addStatue(ctx, statue, ground, near)
   for (const thing of of('things')) addThing(ctx, thing, ground, near)
+  for (const { ring } of of('beds')) addBed(ctx, ring, ground, near)
   for (const court of of('courts')) addCourt(ctx, court, ground, near)
   for (const bench of of('benches')) addBench(ctx, bench, city, near)
   for (const lamp of of('lamps')) addLamp(ctx, lamp, ground, near)

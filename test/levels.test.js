@@ -33,3 +33,9 @@ test('a small move does not switch the level back and forth', () => {
   pickLevels([p], eye, all)
   assert.equal(p.level, 2)
 })
+
+test('people with steps get a simpler level nearer to the player', () => {
+  const people = row(30, 1).map((p) => ({ ...p, steps: [7, 20] }))
+  pickLevels(people, eye, all)
+  assert.deepEqual([3, 10, 25].map((x) => people.find((p) => p.x === x).level), [0, 1, 2])
+})

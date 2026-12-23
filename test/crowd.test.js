@@ -16,7 +16,7 @@ test('everyone has a place, and vendors are adults behind their counters', () =>
   const { people } = create()
   const kinds = Object.groupBy(people, (p) => p.kind)
   assert.ok(kinds.walk.length > 30, `${kinds.walk.length} walkers`)
-  assert.equal(kinds.skate.length, 13)
+  assert.ok(kinds.skate.length >= 10 && kinds.rest.length >= 4)
   const vendor = people.find((p) => p.act === 'serve')
   assert.deepEqual([vendor.x, vendor.y, vendor.z, vendor.character.age], [20, 0.1, -10, 'adult'])
   assert.equal(vendor.motion.clip, 'idle', 'an act without a clip falls back to standing')
@@ -26,7 +26,7 @@ test('nobody walks or skates through anybody, or through the tree, a stall or th
   const crowd = create()
   const player = at(60, -0.6)
   const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
-  const moving = crowd.people.filter((p) => p.kind !== 'stand')
+  const moving = crowd.people.filter((p) => p.kind === 'walk' || p.kind === 'skate')
   const stopped = new Map()
   for (let i = 0; i < 30 * 180; i++) {
     const before = new Map(moving.map((p) => [p, { x: p.x, z: p.z }]))
@@ -48,7 +48,7 @@ test('skaters stay on the ice', () => {
   const crowd = create()
   for (let i = 0; i < 30 * 60; i++) {
     crowd.update(i / 30, 1 / 30, { x: 1e6, z: 0 })
-    for (const p of crowd.people) if (p.kind === 'skate') {
+    for (const p of crowd.people) if (p.kind === 'skate' || p.kind === 'rest') {
       const [u, v] = locate(p.x, p.z)
       assert.ok(((u - RINK.u) / RINK.ru) ** 2 + ((v - RINK.v) / RINK.rv) ** 2 < 1)
       assert.ok(Math.hypot(u - FOUNTAIN.u, v - FOUNTAIN.v) > FOUNTAIN.radius)
