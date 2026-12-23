@@ -1,4 +1,5 @@
 import { createChoice } from './choice.js'
+import { label } from './label.js'
 
 /** Button and key P for the battery saver. Calls `onChange` with the state, also at the start. */
 export function createSaverButton(onChange) {
@@ -6,7 +7,7 @@ export function createSaverButton(onChange) {
   const choice = createChoice('tartu-saver')
   let isOn = choice.read() === 'on'
   const show = () => {
-    button.textContent = isOn ? 'Battery saver on (P)' : 'Battery saver off (P)'
+    label(button, isOn ? 'Battery saver on' : 'Battery saver off', 'P')
     onChange(isOn)
   }
   const toggle = () => {

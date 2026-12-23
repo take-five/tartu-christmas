@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Christmas walk in the centre of Tartu</title>
 <meta name="claude:search" content="A 3D winter evening in the centre of Tartu, Estonia. The visitor walks from the Christmas market on Raekoja plats through the old town, up Toome hill and along both banks of the Emajõgi in light snow. First-person browser game preview.">
 <link rel="icon" href="data:,">
@@ -68,30 +68,50 @@
   #credits p, #credits ul { margin: 6px 0; }
   #credits ul { padding-left: 18px; }
   #credits button { background: #26345a; }
+  .fingers, .touch .key, .touch .keys, #stick, #flight { display: none; }
+  .touch .fingers { display: inline; }
+  /* A long touch must not select text or open a menu. */
+  .touch { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  .touch #credits { user-select: text; -webkit-user-select: text; }
+  .touch button { touch-action: manipulation; }
+  .touch #places button, .touch #lines button { min-height: 44px; }
+  .touch footer { left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+  .touch.ready:not(.seated) #stick { position: fixed; left: calc(max(24px, env(safe-area-inset-left)) + 76px); bottom: calc(24% - 56px); display: grid; place-items: center; width: 112px; height: 112px; margin: -56px 0 0 -56px; border: 2px solid #f3ece066; border-radius: 50%; background: #10172a40; pointer-events: none; }
+  .touch #stick.held { border-color: #f3ece0b0; }
+  .touch #stick.runs { border-color: #ffc27a; }
+  #stick i { width: 46px; height: 46px; border-radius: 50%; background: #f3ece080; }
+  .touch.ready:not(.seated) #flight { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: 24%; display: flex; flex-direction: column; gap: 12px; }
+  #flight button { width: 76px; height: 76px; border-radius: 50%; touch-action: none; font-size: 17px; }
+  body:not(.flying) #down { visibility: hidden; }
   @media (max-width: 600px) { header { left: 16px; right: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } #places button { min-height: 44px; } #lines button { min-height: 44px; } .ready #places, .ready #lines { max-height: calc(100vh - 230px); } #bus { left: 12px; right: 12px; top: 140px; width: auto; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Tartu at Christmas</h1>
-  <p id="hint">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus, B to choose one. M for sound. P for the battery saver: fewer pictures per second and a less sharp picture, so the computer stays cooler</p>
+  <p id="hint"><span class="keys">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus, B to choose one. M for sound. P for the battery saver: fewer pictures per second and a less sharp picture, so the computer stays cooler</span><span class="fingers">Walk or fly through all of Tartu. Slide your left thumb to walk, and further to run. Slide another finger to look around. Hold Up to take off or rise, and Down to land. The battery saver draws fewer and less sharp pictures, so the tablet stays cooler</span></p>
   <p id="edge" role="status">The map of Tartu ends here.</p>
 </header>
 <section id="bus" aria-label="Bus" aria-live="polite" hidden></section>
 <div id="status" role="status">Loading</div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="flight">
+  <button type="button" id="up">Up</button>
+  <button type="button" id="down">Down</button>
+</div>
 <footer>
   <nav id="menu" aria-label="Places">
     <div id="places" hidden></div>
     <div id="lines" role="group" aria-label="Bus lines" hidden></div>
-    <button type="button" id="go-to" aria-expanded="false" aria-controls="places">Go to (G)</button>
-    <button type="button" id="ride" aria-expanded="false" aria-controls="lines" hidden>Ride a bus (B)</button>
-    <button type="button" id="sound">Sound on (M)</button>
-    <button type="button" id="saver">Battery saver off (P)</button>
+    <button type="button" id="go-to" aria-expanded="false" aria-controls="places">Go to<span class="key"> (G)</span></button>
+    <button type="button" id="ride" aria-expanded="false" aria-controls="lines" hidden>Ride a bus<span class="key"> (B)</span></button>
+    <button type="button" id="sound">Sound on<span class="key"> (M)</span></button>
+    <button type="button" id="saver">Battery saver off<span class="key"> (P)</span></button>
   </nav>
-  <small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Buildings and heights: Maa- ja Ruumiamet 2026 <button type="button" id="open-credits">Credits (C)</button></small>
+  <small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Buildings and heights: Maa- ja Ruumiamet 2026 <button type="button" id="open-credits">Credits<span class="key"> (C)</span></button></small>
 </footer>
 <dialog id="credits" aria-labelledby="credits-title" tabindex="-1">
-  <form method="dialog"><h2 id="credits-title">Credits</h2><button>Close (Esc)</button></form>
+  <form method="dialog"><h2 id="credits-title">Credits</h2><button>Close<span class="key"> (Esc)</span></button></form>
   <p>This is a private hobby project. It is not connected with the places, companies and institutions that it shows. Their names and signs belong to their owners.</p>
   <h3>Map and buildings</h3>
   <ul>

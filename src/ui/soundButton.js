@@ -1,8 +1,10 @@
+import { label } from './label.js'
+
 /** Button and key M to switch the sound off and on. */
 export function createSoundButton(sound) {
   const button = document.querySelector('#sound')
   const show = () => {
-    button.textContent = sound.isOn ? 'Sound on (M)' : 'Sound off (M)'
+    label(button, sound.isOn ? 'Sound on' : 'Sound off', 'M')
   }
   const toggle = () => {
     sound.toggle()

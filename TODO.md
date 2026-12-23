@@ -183,7 +183,7 @@ To come across:
 - Some women wear high heels in the snow
 - The coats of w1, w2, w6, w7 and w11 open or fold at the leg when they walk, and the scarf of m2 has a flat end at the back
 - Some footpaths and service roads are blocked for the player
-- A phone has no way to take off
+- The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
 - Visitors on a public link don't get the ground heights, the people and their paths, because of their file types
 - Some houses still have holes smaller than 1.2 m²
 - Kerbs are a soft line on the ground

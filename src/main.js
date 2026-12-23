@@ -9,6 +9,7 @@ import { loadLife } from './life.js'
 import { createMaterials } from './materials.js'
 import { Walker } from './player/Walker.js'
 import { watchInput } from './player/lastInput.js'
+import { createTouchControls } from './player/touch/controls.js'
 import { createDisplayRate, createPace, pictureRate } from './render/framePace.js'
 import { Picture, createRenderer } from './render/Picture.js'
 import { drawBehindCover, liftCover, pause } from './render/loading.js'
@@ -90,6 +91,7 @@ async function start() {
     isOpen: (x, z) => tiles.isOpen(x, z),
     collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? [])],
   })
+  const showTouch = createTouchControls(walker)
   const goTo = async (view) => {
     const [x, , z] = view.from
     walker.show(view)
@@ -148,6 +150,7 @@ async function start() {
   const frame = (dt) => {
     renderer.info.reset()
     for (const step of stepsOf(dt)) move(step)
+    showTouch()
     document.body.classList.toggle('at-edge', walker.atEdge)
     const { position } = camera
     const [ahead, files] = life.buses?.ahead() ?? []

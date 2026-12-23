@@ -4,6 +4,8 @@ import { inside } from '../src/geo/polygon.js'
 import { loadCity } from './centre.js'
 import { go, walkerIn } from './support/walk.js'
 
+const { RISE, SINK } = await import('../src/player/Walker.js')
+
 const city = loadCity()
 const { ground, level, bed } = city.terrain
 const walker = walkerIn(city)
@@ -188,4 +190,27 @@ test('each shortcut in the centre puts the player on the ground, except the two 
     return player.free && inside(city.area, player.x, player.z)
   })
   assert.deepEqual(flying.map((v) => v.name), ['Above the roofs', 'Over the city'])
+})
+
+test('a player on a touch screen runs with the stick, takes off with Up, and lands with Down', () => {
+  const w = walker(-32, -104)
+  const wait = (seconds) => { for (let t = 0; t < seconds * 60; t++) w.update(1 / 60) }
+  const { x, z } = w
+  const distance = (runs) => {
+    Object.assign(w, { x, z, push: [0, 1], runs })
+    wait(1)
+    return Math.hypot(w.x - x, w.z - z)
+  }
+  w.yaw = Math.atan2(22, 73)
+  assert.ok(distance(true) > distance(false) * 2)
+  Object.assign(w, { push: null, runs: false })
+  w.held.add(RISE)
+  wait(2)
+  w.held.delete(RISE)
+  assert.ok(w.free && w.y - w.floor > 15, `${w.y - w.floor}`)
+  w.pitch = 0.3
+  w.held.add(SINK)
+  wait(6)
+  assert.equal(w.free, false)
+  assert.ok(Math.abs(w.y - w.floor - 1.68) < 0.1)
 })

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { axesOf, within } from '../bus/pose.js'
 import { closestOnSegment, distanceToSegment, inside, pushOut } from '../geo/polygon.js'
+import { Fingers } from './touch/Fingers.js'
 
 const EYE = 1.68
 const RADIUS = 0.35
@@ -11,7 +12,9 @@ const CLEARANCE = 1.5
 const CEILING = 120
 /** A short press of the key rises to this height above the ground. */
 const TAKE_OFF = 8
-const RISE = 'Space'
+export const RISE = 'Space'
+/** Not a key. The button Down of a touch screen holds it. */
+export const SINK = 'Sink'
 /** The steepest climb is 45 degrees. A fall of more than 1.2 m is a wall or a bridge edge. */
 const [CLIMB, DROP] = [1, 1.2]
 const PROBE = 0.5
@@ -33,6 +36,10 @@ export class Walker {
   /** The height of a climb that is still going on. */
   goal = null
   held = new Set()
+  fingers = new Fingers()
+  /** The steps of a finger on the stick, or null, and whether they are fast. */
+  push = null
+  runs = false
   speed = { x: 0, z: 0 }
   stride = 0
   /** On board: the place of the eyes in a vehicle, and the vehicle { place, pose }. */
@@ -66,23 +73,38 @@ export class Walker {
       this.yaw -= dx * k
       this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch - dy * k))
     }
+    const { fingers } = this
+    const steer = () => Object.assign(this, { push: fingers.push, runs: fingers.runs })
     element.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        fingers.down(e.pointerId, e.clientX, e.clientY, innerWidth, !this.seat)
+        return steer()
+      }
       last = [e.clientX, e.clientY]
-      this.touchWalk = e.pointerType === 'touch' && !this.seat && e.clientX < innerWidth * 0.35 ? [e.clientX, e.clientY] : null
       if (e.pointerType === 'mouse') Promise.resolve(element.requestPointerLock?.()).catch(() => {})
     })
     addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') {
+        const moved = fingers.move(e.pointerId, e.clientX, e.clientY)
+        if (moved) turn(...moved, 0.004)
+        return steer()
+      }
       if (document.pointerLockElement === element) return turn(e.movementX, e.movementY, 0.0021)
       if (!last) return
-      if (this.touchWalk) this.push = [(e.clientX - this.touchWalk[0]) / 60, (this.touchWalk[1] - e.clientY) / 60]
-      else turn(e.clientX - last[0], e.clientY - last[1], 0.004)
+      turn(e.clientX - last[0], e.clientY - last[1], 0.004)
       last = [e.clientX, e.clientY]
     })
     for (const type of ['pointerup', 'pointercancel']) {
-      addEventListener(type, () => {
-        last = this.push = this.touchWalk = null
+      addEventListener(type, (e) => {
+        if (e.pointerType !== 'touch') return void (last = null)
+        fingers.up(e.pointerId)
+        steer()
       })
     }
+    addEventListener('blur', () => {
+      fingers.clear()
+      steer()
+    })
   }
 
   /** Puts the camera at a view: { from: [x, y, z], to: [x, y, z] }. Well above the ground the camera floats. */
@@ -100,7 +122,7 @@ export class Walker {
 
   /** Takes a seat { x, y, z } in a vehicle, and looks along `yaw`. */
   sit(seat, yaw, carrier) {
-    Object.assign(this, { seat, yaw, carrier, pitch: -0.04, free: false, goal: null, heading: null, push: null, touchWalk: null, speed: { x: 0, z: 0 } })
+    Object.assign(this, { seat, yaw, carrier, pitch: -0.04, free: false, goal: null, heading: null, push: null, speed: { x: 0, z: 0 } })
   }
 
   /** Leaves the vehicle and stands at a place { x, z, yaw }. */
@@ -130,7 +152,7 @@ export class Walker {
     let [sx, sz] = this.push ?? [0, 0]
     for (const code of this.held) if (KEYS[code]) [sx, sz] = [sx + KEYS[code][0], sz + KEYS[code][1]]
     const size = Math.hypot(sx, sz)
-    const fast = this.held.has('ShiftLeft') || this.held.has('ShiftRight')
+    const fast = this.held.has('ShiftLeft') || this.held.has('ShiftRight') || this.runs
     const pace = this.free ? (fast ? FLY_FAST : FLY) : fast ? RUN : WALK
     const k = size > 0 ? (pace * Math.min(1, size)) / size : 0
     const [sin, cos] = [Math.sin(this.yaw), Math.cos(this.yaw)]
@@ -141,6 +163,7 @@ export class Walker {
       this.free = true
       this.goal = Math.max(this.floor + EYE + TAKE_OFF, this.y + FLY * dt)
     }
+    if (this.held.has(SINK)) this.goal = null
     if (this.free) this.fly(dt)
     else {
       this.move(this.speed.x * dt, this.speed.z * dt)
@@ -163,7 +186,7 @@ export class Walker {
     const ahead = -this.speed.x * Math.sin(this.yaw) - this.speed.z * Math.cos(this.yaw)
     const slow = this.nearEdge(this.speed.x * dt, this.speed.z * dt) * Math.cos(this.pitch)
     const [x, z] = [this.x + this.speed.x * dt * slow, this.z + this.speed.z * dt * slow]
-    const rise = ahead * Math.sin(this.pitch) * dt
+    const rise = ahead * Math.sin(this.pitch) * dt - (this.held.has(SINK) ? FLY * dt : 0)
     // In front of a house the camera first climbs above the roof.
     if (this.lowest(x, z) - 1 > this.y) {
       this.y += Math.hypot(this.speed.x, this.speed.z) * dt

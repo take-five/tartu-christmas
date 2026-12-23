@@ -1,3 +1,4 @@
+import { label } from '../ui/label.js'
 import { SEATS } from './seats.js'
 
 const make = (tag, props = {}, ...children) => {
@@ -18,7 +19,8 @@ export class BusPanel {
     this.board = make('ol')
     this.answer = make('p')
     this.use = make('button', { type: 'button', onclick: () => this.press() })
-    this.seat = make('button', { type: 'button', textContent: 'Change seat (A, D)', onclick: () => ride.changeSeat() })
+    this.seat = make('button', { type: 'button', onclick: () => ride.changeSeat() })
+    label(this.seat, 'Change seat', 'A, D')
     this.card.append(this.title, this.board, this.answer, make('div', {}, this.use, this.seat))
     this.lines = document.querySelector('#lines')
     this.open = document.querySelector('#ride')
@@ -104,7 +106,7 @@ export class BusPanel {
     this.board.replaceChildren(...[`Line ${bus.trip.line} to ${bus.trip.to}, ${this.timetable.label(this.ride.fleet.clock)}. ${SEATS[this.ride.seat].name}`, ...rows].map((textContent) => make('li', { textContent })))
     this.use.hidden = false
     this.use.disabled = !bus.open
-    this.use.textContent = bus.open ? 'Get off (E)' : 'Get off at the next stop (E)'
+    label(this.use, bus.open ? 'Get off' : 'Get off at the next stop', 'E')
   }
 
   #atStop(near, stop) {
@@ -118,7 +120,7 @@ export class BusPanel {
     this.board.replaceChildren(...rows)
     this.use.hidden = !near
     this.use.disabled = false
-    if (near) this.use.textContent = `Get on bus ${near.trip.line} to ${near.trip.to} (E)`
+    if (near) label(this.use, `Get on bus ${near.trip.line} to ${near.trip.to}`, 'E')
   }
 
   /** A screen reader reads the title again only when it changed. */
