@@ -8,7 +8,7 @@ import { REACH, personMaterial } from './material.js'
 import { short } from './moves/Rig.js'
 import { movesFrom, withMoves } from './moves/index.js'
 
-export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'sit', 'rideHigh', 'rideLow', 'pull', 'fish']
+export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'sit', 'rideHigh', 'rideLow', 'pull', 'fish', 'shovel', 'shovelRest']
 const actOf = (name) => name.split('_')[0]
 
 /**
