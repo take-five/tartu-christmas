@@ -17,7 +17,7 @@ const SANTA = {
   ],
 }
 const HAIR = '#7a5434'
-const child = (id, height, at, faces, coat, hat, extra) => ({ id, height, at, faces, look: { coat, hat, scarf: hat, trousers: '#33363f', shoes: '#22242a', hair: HAIR, bag: '#2c3a5a' }, ...extra })
+const child = (id, height, at, faces, coat, hat, { scarf = hat, ...extra } = {}) => ({ id, height, at, faces, look: { coat, hat, scarf, trousers: '#33363f', shoes: '#22242a', hair: HAIR, bag: '#2c3a5a' }, ...extra })
 const adult = (id, size, at, faces, coat, hat, scarf, extra) => ({ id, size, at, faces, look: { coat, hat, scarf, trousers: '#33363f', shoes: '#2c221c', hair: '#4a3020', bag: '#1f2126' }, ...extra })
 
 /** The first five are in the picture or take it, see SantaStory. The others wait for their turn. */
@@ -25,7 +25,8 @@ export const santa = {
   name: 'Santa',
   members: [
     SANTA,
-    child('c4', 1.12, [0.52, 0.22], 0.1, '#2f6a8a', '#d0a840'),
+    // This model has the scarf below its hood, so little strips of it show.
+    child('c4', 1.12, [0.52, 0.22], 0.1, '#2f6a8a', '#d0a840', { scarf: '#2f6a8a' }),
     child('c6', 1.26, [0.95, 0.08], 0.2, '#c98a24', '#2f7a5a'),
     adult('w2', 0.98, [0.15, 3.1], Math.PI, '#96503b', '#3a3a3e', '#d9d2c4', { pose: 'pose-photo', dress: [(outfit, wearer) => addPhone(outfit, wearer)] }),
     adult('m6', 1, [-1.7, 4.6], Math.PI * 0.86, '#3a5145', '#2b2d33', '#7f8b96', { poses: ['idle_a', 'idle_b', 'talk_a'] }),
