@@ -31,6 +31,7 @@
 - Evidence sheets for a house (`tools/evidence/evidence.py`): straightened aerial photos of each outer wall with a grid of 1 m, a view from above, street photos and known facts
 - The house at Raatuse 47 with its round corner, terrace, car port and sign. A lamp and two containers stand beside it as in photos
 - Less heat: glow and tone mapping in one pass, a smaller picture format, fewer pixels, 30 pictures per second without input and 10 without focus. P or the button switches on a battery saver. `npm run heat` measures GPU power and CPU time and fails over the limits in `src/budget.js`
+- Tablets and phones get a lighter level of `src/render/quality.js`: at most a million pixels, fewer samples, smaller textures, simpler trees and fewer people. When pictures stay late, `src/render/QualitySteps.js` lowers the resolution and the rate, and tries the better step again later
 - The space between the houses of Raekoja plats, Rüütli and Küüni: patterns of the paving with borders and a drain, swept ground, a hedge, lamps on cables and tall lamps in place of invented posts, bicycle stands, bins, planters, a signpost, a post box and the museum women. Each street has a file in `data/streets`, and `tools/streets/README.md` tells how to describe the next one
 - The botanical garden on Lai: the gate with its name and the pink wall, the island with the white rotunda, the arched bridge, frozen ponds, 20 more trees from the laser survey, thujas, willows, bushes, the rock garden, beds under snow and lamps. No cars stand there. "Botaanikaaed" is in the menu
 - Atlantis with the names and the blue light of today: Atlantise maja, Tartu Tantsuakadeemia and Shaté tantsukool. The round pavilion stands on columns that widen at the top, and the street side has its rows of small windows. A shortcut leads to it
@@ -197,6 +198,9 @@ To come across:
 - The coats of w1, w2, w6, w7 and w11 open or fold at the leg when they walk, and the scarf of m2 has a flat end at the back
 - Some footpaths and service roads are blocked for the player
 - The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
+- The light level was measured only on a Mac with a slower processor setting. The steps of `src/render/quality.js` need a test on a real tablet, also one with 30 pictures per second
+- On the light level the pictures for saving have the low resolution of the screen, about 340 x 450 pixels at the lowest step
+- Trees on the light level change a little at 60 m from the player
 - Visitors on a public link don't get the ground heights, the people and their paths, because of their file types
 - Some houses still have holes smaller than 1.2 m²
 - Kerbs are a soft line on the ground
