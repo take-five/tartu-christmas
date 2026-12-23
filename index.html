@@ -54,6 +54,9 @@
   #bus button { background: #a5232b; }
   #bus button + button { background: #26345a; }
   #bus button:disabled { background: #26345a80; cursor: default; }
+  #offer { position: fixed; left: 50%; bottom: 96px; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 0 18px; background: #10172ae0; font-size: 19px; }
+  #offer:hover { background: #26345a; }
+  #offer[hidden] { display: none; }
   #lines[hidden], #bus[hidden], #bus [hidden], #menu [hidden] { display: none !important; }
   small { font-size: 13px; text-shadow: 0 1px 6px #000; }
   small a, small button { pointer-events: auto; }
@@ -89,10 +92,11 @@
 <body>
 <header>
   <h1>Tartu at Christmas</h1>
-  <p id="hint"><span class="keys">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus, B to choose one. M for sound. P for the battery saver: fewer pictures per second and a less sharp picture, so the computer stays cooler</span><span class="fingers">Walk or fly through all of Tartu. Slide your left thumb to walk, and further to run. Slide another finger to look around. Hold Up to take off or rise, and Down to land. The battery saver draws fewer and less sharp pictures, so the tablet stays cooler</span></p>
+  <p id="hint"><span class="keys">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus or to join what the line on the screen offers, B to choose a bus. M for sound. P for the battery saver: fewer pictures per second and a less sharp picture, so the computer stays cooler</span><span class="fingers">Walk or fly through all of Tartu. Slide your left thumb to walk, and further to run. Slide another finger to look around. Hold Up to take off or rise, and Down to land. Touch a line on the screen to join what it offers. The battery saver draws fewer and less sharp pictures, so the tablet stays cooler</span></p>
   <p id="edge" role="status">The map of Tartu ends here.</p>
 </header>
 <section id="bus" aria-label="Bus" aria-live="polite" hidden></section>
+<div role="status"><button type="button" id="offer" hidden></button></div>
 <div id="status" role="status">Loading</div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div id="flight">

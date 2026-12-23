@@ -9,6 +9,7 @@ import { poseOf, wheelsOf } from '../../src/bus/pose.js'
 import { SEATS } from '../../src/bus/seats.js'
 import { BUS, FRONT, REAR } from '../../src/bus/size.js'
 import { inside } from '../../src/geo/polygon.js'
+import { Interactions } from '../../src/interactions/Interactions.js'
 import { buildTile } from '../../src/tiles/buildTile.js'
 import { keyOf, tileOf } from '../../src/tiles/grid.js'
 import { index, loadTown } from '../town/town.js'
@@ -245,4 +246,23 @@ test('no departure is shown on the way and at the last stop', () => {
   bus.next--
   bus.standing = false
   assert.equal(ride.leavesIn, null)
+})
+
+test('E gets on a bus before it accepts an offer, and one press does only one of them', () => {
+  const presses = [(ride, interactions) => [ride.use(), interactions.act()], (ride, interactions) => [interactions.act(), ride.use()].reverse()]
+  for (const press of presses) {
+    const walker = newWalker()
+    const { ride, bus } = atStop(0, 1, walker)
+    const [x, z] = ride.exit(bus)
+    walker.stand({ x, z, yaw: 0 })
+    let calls = 0
+    const interactions = new Interactions({ walker, isTaken: () => Boolean(ride.near) })
+    interactions.add({ x, z, reach: 2, text: 'wave', act: () => calls++ })
+    assert.deepEqual(press(ride, interactions), [true, false])
+    assert.deepEqual(press(ride, interactions), [true, false], 'the player gets off, and the offer is not accepted by the same key')
+    assert.equal(calls, 0)
+    bus.doors = 0
+    assert.deepEqual(press(ride, interactions), [false, true])
+    assert.equal(calls, 1)
+  }
 })

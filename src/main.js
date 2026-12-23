@@ -5,6 +5,8 @@ import { Trees, createTreeMaterial } from './city/trees.js'
 import { Ambient } from './light/Ambient.js'
 import { LightField } from './light/LightField.js'
 import { PlayerShadow } from './light/shadow.js'
+import { Interactions } from './interactions/Interactions.js'
+import { createOfferLine } from './interactions/offerLine.js'
 import { loadLife } from './life.js'
 import { createMaterials } from './materials.js'
 import { Walker } from './player/Walker.js'
@@ -91,6 +93,8 @@ async function start() {
     isOpen: (x, z) => tiles.isOpen(x, z),
     collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? [])],
   })
+  const interactions = new Interactions({ walker, isTaken: () => Boolean(life?.buses?.ride.near) })
+  const showOffer = createOfferLine(interactions)
   const showTouch = createTouchControls(walker)
   const goTo = async (view) => {
     const [x, , z] = view.from
@@ -103,7 +107,7 @@ async function start() {
   // The loaders of people and cars start with the places around the camera.
   camera.position.set(...first.from)
   const lamps = Promise.withResolvers()
-  life = loadLife({ renderer, scene, camera, field, city, square, walker, goTo, lit: lamps.promise })
+  life = loadLife({ renderer, scene, camera, field, city, square, walker, goTo, interactions, lit: lamps.promise })
   await loading
 
   await step('Lighting the lamps')
@@ -150,6 +154,7 @@ async function start() {
   const frame = (dt) => {
     renderer.info.reset()
     for (const step of stepsOf(dt)) move(step)
+    showOffer()
     showTouch()
     document.body.classList.toggle('at-edge', walker.atEdge)
     const { position } = camera
@@ -171,7 +176,7 @@ async function start() {
     picture.draw(t, dt)
   }
   // Used by tools/measure.mjs.
-  window.tartu = Object.assign(life, { show, frame, walker, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture })
+  window.tartu = Object.assign(life, { show, frame, walker, interactions, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture })
   await show(0)
   drawBehindCover(() => frame(0))
   lamps.resolve()
