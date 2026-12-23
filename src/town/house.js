@@ -81,7 +81,8 @@ export function addHouse(ctx, { id, type, height, step = 0, ring: outline, roof:
   if (!roof) flatRoof(ctx, ring, walls, height, paint, near)
   else {
     for (const { points, normal } of roof.faces) {
-      if (normal[1] > 0.985) ctx.snow.concave(points, normal, SNOW)
+      // Faces of the measured roof can overlap in one plane.
+      if (normal[1] > 0.985) ctx.snow.concave(points.map(([x, y, z]) => [x, y + 0.012, z]), normal, SNOW)
       else ctx.roof.concave(points, normal, paint.roof)
     }
     ctx.plaster.surface = skin
@@ -114,7 +115,7 @@ function eaves(ctx, wall, tops, { trim, step }) {
 }
 
 function flatRoof(ctx, ring, walls, height, { trim, step }, near) {
-  ctx.snow.concave(ring.map(([x, z]) => [x, height, z]), [0, 1, 0], SNOW)
+  ctx.snow.concave(ring.map(([x, z]) => [x, height + step, z]), [0, 1, 0], SNOW)
   if (!near) return
   for (const wall of walls) if (wall.length > 0.6) ctx.plaster.box(wall, -0.05, wall.length + 0.05, height - 0.18 - step, height + 0.12, -0.25, 0.06, trim, { back: true, topColour: SNOW })
 }

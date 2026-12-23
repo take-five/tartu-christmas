@@ -289,7 +289,7 @@ function yellowHouse(c) {
     inset(ctx, wall, o, { light: i === 2 ? 0.8 : 0.02, rim: WHITE, width: 0.2, depth: 0.1, near })
     if (!near) return
     bars(ctx, wall, o, WHITE, 2, 2)
-    for (const s of [0.3, wall.length - 0.3]) ctx.plaster.box(wall, s - 0.28, s + 0.28, 0, 4.2, 0, 0.1, WHITE)
+    for (const s of [0.3, wall.length - 0.3]) ctx.plaster.box(wall, s - 0.28, s + 0.27, 0, 4.2, 0, 0.1, WHITE)
   })
   band(ctx.plaster, ring, base, [[0, 4.1], [0.12, 4.2], [0.35, 4.6], [0.35, 4.75]], WHITE)
   hipRoof(ctx, ring, base + 4.75, 0.3, METAL, { over: 0.4 })

@@ -61,3 +61,14 @@ test('a request draws the map again without movement', () => {
   assert.equal(draw(shadow, 1, 0, 0), true)
   assert.equal(draw(shadow, 1, 0, 0), false)
 })
+
+test('with a reversed depth the shadow map also compares the other way round', () => {
+  const compare = (reversed) => new PlayerShadow(reversed).light.shadow.map.depthTexture.compareFunction
+  assert.deepEqual([compare(false), compare(true)], [THREE.LessEqualCompare, THREE.GreaterEqualCompare])
+  // The near side of the box has the depth 1 when it is reversed, and -1 otherwise.
+  const near = (reversed) => {
+    const { camera } = new PlayerShadow(reversed).light.shadow
+    return Math.round(new THREE.Vector3(0, 0, -camera.near).applyMatrix4(camera.projectionMatrix).z)
+  }
+  assert.deepEqual([near(false), near(true)], [-1, 1])
+})

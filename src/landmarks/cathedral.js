@@ -105,7 +105,7 @@ function towers(c) {
     ctx.colliders.push({ ring: f.ring(0, DEEP, t0, t1) })
   }
   // The faces that look into the passage between the towers.
-  pierced(c.brick, f.north(GAP0), [0, DEEP], [c.foot, SOUTH], [], BRICK)
+  pierced(c.brick, shifted(f.north(GAP0), -0.01), [0, DEEP], [c.foot, SOUTH], [], BRICK)
   pierced(c.brick, f.south(GAP1), [0, DEEP], [c.foot, NORTH], [], BRICK)
   pierced(ctx.plaster, shifted(f.north(GAP0), 0.02), [6.5, 9.4], [2, 9], [], LIME)
   pierced(ctx.plaster, shifted(f.south(GAP1), 0.02), [5.2, 8], [3, 11], [], LIME)

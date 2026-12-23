@@ -129,7 +129,7 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
     // Below the glass the walls to the street and to the back stand a little further in.
     for (const [wall, from, to] of [[street, 0, street.length - PORCH], [back, 0, back.length]]) {
       face(ctx.plaster, wall, from, to, foot, at(under), SLATE, -0.5)
-      ctx.paint.poly([wall.at(from, at(under), -0.6), wall.at(to, at(under), -0.6), wall.at(to, at(under), -0.05), wall.at(from, at(under), -0.05)], [0, -1, 0], CONCRETE)
+      ctx.paint.poly([[from, -0.6], [to, -0.6], [to, -0.05], [from, -0.05]].map(([s, d]) => wall.at(s, at(under) + 0.01, d)), [0, -1, 0], CONCRETE)
       for (let s = from + 1.5; s < to; s += 3.4) {
         if (!far) ctx.plaster.box(wall, s - 0.14, s + 0.14, foot, at(under), -0.5, 0, CONCRETE)
         if (s + 3 < to) pane(ctx, wall, s + 0.7, s + 2.6, at(4.6), at(6.4), plainSeed(random, false), random() < 0.45 ? 0.5 : 0.015, -0.47)
@@ -150,7 +150,8 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
       return ground(x, z)
     }
     face(ctx.plaster, wall, 0, L, foot, at(LEVELS.under), SLATE)
-    ctx.paint.poly([front.at(0, at(LEVELS.under), -0.05), front.at(L, at(LEVELS.under), -0.05), wall.at(L, at(LEVELS.under)), wall.at(0, at(LEVELS.under))], [0, -1, 0], CONCRETE)
+    const ceiling = at(LEVELS.under) + 0.01
+    ctx.paint.poly([front.at(0, ceiling, -0.05), front.at(L, ceiling, -0.05), wall.at(L, ceiling), wall.at(0, ceiling)], [0, -1, 0], CONCRETE)
     paving(ctx.paint, front, { s0: 0, s1: L, d0: -PORCH, d1: 0, ground, lift: 0.14, step: far ? 20 : 1.6, colour: CONCRETE })
     // The doors are at the side of the restaurant, where the ground is highest.
     const y = level(L - 6, -PORCH + 0.5) + 0.14

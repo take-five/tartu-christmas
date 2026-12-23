@@ -88,7 +88,7 @@ function tower(c) {
     }
     if (near) {
       for (const ds of [-2.05, 0, 2.05]) corbels(ctx.plaster, wall, m + ds - 0.8, m + ds + 0.8, 27.7, 0.75, 0.53, SHADOW)
-      ledge(c, wall, a, b, top, 0.25)
+      ledge(c, wall, a, b, top, 0.27)
       ledge(c, wall, a, b, 21.2, 0.45, 0.6)
       corbels(ctx.plaster, wall, a + 1.4, b - 1.4, 20.1, 0.4, 0.5, DEEP)
     }

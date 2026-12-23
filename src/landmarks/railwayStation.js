@@ -297,8 +297,7 @@ function porch(c) {
     for (const [a, l] of [[2.6, 0.2], [Math.PI / 2 + Math.PI / 3, 0.29]]) ctx.paint.poly([[-0.03, -0.02], [l, 0], [-0.03, 0.02]].map(([q, w]) => bay.at(Math.cos(a) * q - Math.sin(a) * w, 3.75 + Math.sin(a) * q + Math.cos(a) * w, 0.14)), [bay.n[0], 0, bay.n[1]], IRON)
   }
   // Floor and six steps.
-  ctx.snow.poly([wall.at(-half, 0, 0), wall.at(half, 0, 0), wall.at(half, 0, deep), wall.at(-half, 0, deep)], [0, 1, 0], PLINTH)
-  for (let k = 0; k < 6; k++) ctx.snow.box(wall, -half, half, low, (STREET * k) / 6, 0, deep + ((front - foot) * k) / 5, CONCRETE, { topColour: TRODDEN })
+  for (let k = 0; k < 6; k++) ctx.snow.box(wall, -half, half, low, (STREET * k) / 6, 0, deep + ((front - foot) * k) / 5, CONCRETE, { topColour: k ? TRODDEN : PLINTH })
   for (const side of [-1, 1]) {
     ctx.paint.box(wall, side * (half + 0.4) - 0.4, side * (half + 0.4) + 0.4, low, 0.12, 0, deep + 1, PLINTH, { topColour: SNOW })
     const [x, , z] = wall.at(side * (half + 0.4), 0, deep + 0.6)

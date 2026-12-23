@@ -79,7 +79,7 @@ function edgeOf(ctx, low) {
     const length = Math.hypot(bx - ax, bz - az)
     const r = [(bx - ax) / length, (bz - az) / length]
     const wall = wallFrame([ax, az], r, [r[1], -r[0]])
-    ctx.wood.box(wall, 0, length, low, ICE - UNDER, -0.3, 0.1, rgb('#4e3a28'), { back: true })
+    ctx.wood.box(wall, 0, length, low, ICE - UNDER - 0.008, -0.3, 0.1, rgb('#4e3a28'), { back: true })
     // Two entrances: one towards the tree, one towards the town hall.
     if (k < 2 || k > count - 3 || Math.abs(k - count / 2) < 2) continue
     ctx.paint.box(wall, 0, length, 0, 0.92, -0.04, 0.04, rgb('#d7dbe0'), { back: true })
