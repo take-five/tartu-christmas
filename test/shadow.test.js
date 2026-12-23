@@ -54,6 +54,12 @@ test('the map is drawn again only after enough movement', () => {
   assert.equal(draw(shadow, REDRAW_DISTANCE + 5, 0, 0), false)
 })
 
+test('a smaller map has equally soft edges', () => {
+  const softness = (shadow) => shadow.light.shadow.radius / shadow.light.shadow.mapSize.x
+  assert.equal(new PlayerShadow(false, 2048).light.shadow.map.width, 2048)
+  assert.equal(softness(new PlayerShadow(false, 2048)), softness(new PlayerShadow()))
+})
+
 test('a request draws the map again without movement', () => {
   const shadow = new PlayerShadow()
   draw(shadow, 0, 0, 0)

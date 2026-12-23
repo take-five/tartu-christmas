@@ -21,17 +21,18 @@ export class PlayerShadow {
   light = new THREE.DirectionalLight('#9db4ea', 0.24)
   drawnAt = new THREE.Vector3(Infinity, 0, 0)
 
-  /** `reversed` is true when the renderer stores near things with a large depth. */
-  constructor(reversed = false) {
+  /** `reversed` is true when the renderer stores near things with a large depth. `size` is the side of the map in texels. */
+  constructor(reversed = false, size = 4096) {
     const { shadow } = this.light
     this.light.castShadow = true
-    shadow.mapSize.set(4096, 4096)
+    shadow.mapSize.set(size, size)
     Object.assign(shadow.camera, { left: -115, right: 115, top: 70, bottom: -70, near: 10, far: 200 })
     // three.js does this only for a map that it makes itself.
     shadow.camera._reversedDepth = reversed
     shadow.camera.updateProjectionMatrix()
     shadow.map = depthOnly(shadow.mapSize, reversed)
-    shadow.radius = 9
+    // In texels, so the edges are equally soft at every size.
+    shadow.radius = (9 * size) / 4096
     shadow.normalBias = 0.12
     shadow.autoUpdate = false
     const turn = new THREE.Matrix4().lookAt(new THREE.Vector3(), DIRECTION, shadow.camera.up)

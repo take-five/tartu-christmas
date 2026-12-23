@@ -63,10 +63,10 @@ function labelSheet(labels, anisotropy) {
   return texture
 }
 
-export async function createMaterials(field, anisotropy, labels) {
+export async function createMaterials(field, anisotropy, labels, wallTexture) {
   const files = ['snow_c.jpg', 'snow_n.jpg', 'cobble_c.jpg', 'cobble_n.jpg', 'cobble_h.jpg', 'asphalt.jpg', 'slab.jpg', 'roof_c.avif', 'roof_n.avif', 'wood_c.avif', 'wood_n.avif']
   const names = files.map((f) => f.split('.')[0])
-  const [walls, ...loaded] = await Promise.all([loadWalls(anisotropy), ...files.map((f, i) => texture(f, names[i].endsWith('_c'), anisotropy))])
+  const [walls, ...loaded] = await Promise.all([loadWalls(anisotropy, wallTexture), ...files.map((f, i) => texture(f, names[i].endsWith('_c'), anisotropy))])
   const tex = Object.fromEntries(names.map((n, i) => [n, { value: loaded[i] }]))
   tex.cobble = { value: withHeight(tex.cobble_c.value, tex.cobble_h.value) }
   const standard = (options) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, ...options })

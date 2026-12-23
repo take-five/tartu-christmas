@@ -2,7 +2,6 @@ import * as THREE from 'three'
 import { inside } from '../geo/polygon.js'
 import { locate, place, FOUNTAIN } from '../square/layout.js'
 
-const SIZE = 512
 const EYE = 3.2
 /** The sky dome has a radius of 900 m. */
 const VIEW = 1000
@@ -47,9 +46,9 @@ export class Ambient {
   left = []
   level = 0
 
-  /** `glossy` materials have their own strength of reflections. */
-  constructor(renderer, scene, city, glossy) {
-    Object.assign(this, { renderer, scene, city, glossy })
+  /** `glossy` materials have their own strength of reflections. `size` is the side of the pictures in texels. */
+  constructor(renderer, scene, city, glossy, size = 512) {
+    Object.assign(this, { renderer, scene, city, glossy, size })
     this.material = blendMaterial()
     this.box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), this.material)
     this.stage = new THREE.Scene().add(this.box)
@@ -64,7 +63,7 @@ export class Ambient {
   /** `prepare(eye)` moves everything that follows the viewer to the place of the picture. */
   capture(prepare) {
     const { renderer, scene } = this
-    const probe = new THREE.WebGLCubeRenderTarget(SIZE, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })
+    const probe = new THREE.WebGLCubeRenderTarget(this.size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })
     const camera = new THREE.CubeCamera(0.3, VIEW, probe)
     const generator = new THREE.PMREMGenerator(renderer)
     scene.environment = null
@@ -111,7 +110,7 @@ export class Ambient {
   }
 
   mix(level, share) {
-    const { renderer, stage, current, material } = this
+    const { renderer, stage, current, material, size } = this
     material.uniforms.goal.value = this.maps[this.zone].texture
     material.uniforms.share.value = share
     const { autoClear } = renderer
@@ -120,9 +119,9 @@ export class Ambient {
     material.uniforms.level.value = level
     camera.activeMipmapLevel = level
     // The renderer does not scale the viewport to the level.
-    current.viewport.set(0, 0, SIZE >> level, SIZE >> level)
+    current.viewport.set(0, 0, size >> level, size >> level)
     camera.update(renderer, stage)
-    current.viewport.set(0, 0, SIZE, SIZE)
+    current.viewport.set(0, 0, size, size)
     renderer.autoClear = autoClear
   }
 }

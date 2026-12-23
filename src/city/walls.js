@@ -1,14 +1,15 @@
 import * as THREE from 'three'
 import { LAYERS, SURFACE } from './wallSurfaces.js'
 
-/** A picture with the layers below each other becomes one texture array, so all walls share a draw call. */
-async function layers(name, srgb, anisotropy) {
+/** A picture with the layers below each other becomes one texture array, so all walls share a draw call. `most` limits the side of a layer in texels. */
+async function layers(name, srgb, anisotropy, most) {
   const response = await fetch(`./tex/${name}.avif`)
   if (!response.ok) throw new Error(`tex/${name}.avif is missing (${response.status})`)
   const picture = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none' })
-  const { width, height } = picture
+  const width = Math.min(most, picture.width)
+  const height = (picture.height / picture.width) * width
   const context = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })
-  context.drawImage(picture, 0, 0)
+  context.drawImage(picture, 0, 0, width, height)
   picture.close()
   const texture = new THREE.DataArrayTexture(new Uint8Array(context.getImageData(0, 0, width, height).data.buffer), width, width, height / width)
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
@@ -60,8 +61,8 @@ const PARS = /* glsl */ `
   }
 `
 
-export async function loadWalls(anisotropy) {
-  const [c, d] = await Promise.all([layers('walls_c', true, anisotropy), layers('walls_d', false, anisotropy)])
+export async function loadWalls(anisotropy, most = 1024) {
+  const [c, d] = await Promise.all([layers('walls_c', true, anisotropy, most), layers('walls_d', false, anisotropy, most)])
   return { uniforms: { walls_c: { value: c }, walls_d: { value: d } }, pars: PARS }
 }
 

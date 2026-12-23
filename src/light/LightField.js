@@ -23,8 +23,10 @@ export class LightField extends LightList {
     lfBlend: { value: new THREE.Vector2(...BLEND) },
   }
 
-  constructor(renderer, terrain) {
+  /** `noise` is the number of layers of the noise in the surfaces, 4 or 2. */
+  constructor(renderer, terrain, noise = 4) {
     super()
+    this.noise = noise
     const groundAt = terrain?.ground
     if (terrain) {
       this.terrain = new TerrainWindow(terrain.bed)
@@ -175,7 +177,7 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         vWPos = ( modelMatrix * lfPos ).xyz;
         ${vertex}`)
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n${FIELD_PARS}\n${NOISE}\n${pars}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n${FIELD_PARS}\n${NOISE}\n${FBM[field.noise ?? 4]}\n${pars}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float occlusion = 1.0;
         ${surface}
@@ -194,5 +196,9 @@ const NOISE = /* glsl */ `
     f = f * f * ( 3.0 - 2.0 * f );
     return mix( mix( hash21( i ), hash21( i + vec2( 1, 0 ) ), f.x ), mix( hash21( i + vec2( 0, 1 ) ), hash21( i + vec2( 1, 1 ) ), f.x ), f.y );
   }
-  float fbm( vec2 p ) { return vnoise( p ) * 0.5 + vnoise( p * 2.03 + 7.1 ) * 0.27 + vnoise( p * 4.1 + 3.7 ) * 0.15 + vnoise( p * 8.3 ) * 0.08; }
 `
+// Both have the same mean and the same spread, because the surfaces compare the noise with fixed limits.
+const FBM = {
+  4: 'float fbm( vec2 p ) { return vnoise( p ) * 0.5 + vnoise( p * 2.03 + 7.1 ) * 0.27 + vnoise( p * 4.1 + 3.7 ) * 0.15 + vnoise( p * 8.3 ) * 0.08; }',
+  2: 'float fbm( vec2 p ) { return vnoise( p ) * 0.5 + vnoise( p * 2.03 + 7.1 ) * 0.32 + 0.09; }',
+}
