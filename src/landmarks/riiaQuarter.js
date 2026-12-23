@@ -1,9 +1,9 @@
 import { rgb } from '../geo/MeshBuilder.js'
 import { lettering } from './parts/lettering.js'
+import { paving } from './parts/paving.js'
 import { longHouse } from './riiaQuarter/longHouse.js'
 import { BRICK, terraceHouse } from './riiaQuarter/terraceHouse.js'
 import { wallBetween } from './riiaQuarter/walls.js'
-import { yard } from './riiaQuarter/yard.js'
 
 // New quarter by Salto architects, 2022 and 2023: five houses with a round end that fall in terraces, and a long one on
 // Riia street. The laser scan has the terraces of 20b, 22a and 22b, and their steps are from it. The scan saw 20, 20a and
@@ -40,7 +40,7 @@ export const ids = [LONG, ...Object.keys(PLANS).map(Number)]
 export const keepOut = ({ id }) => YARDS[id] ?? []
 
 export function build(ctx, site) {
-  for (const ring of YARDS[site.id] ?? []) yard(ctx, ring, site.ground)
+  for (const ring of YARDS[site.id] ?? []) paving(ctx, ring, site.ground)
   if (site.id === LONG) return longHouse(ctx, site)
   terraceHouse(ctx, site, PLANS[site.id])
   if (site.id !== 8130510) return
