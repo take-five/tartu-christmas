@@ -3,6 +3,7 @@ import { withSteps, withoutCovered } from '../geo/overlaps.js'
 import { area } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
 import { FOUNTAIN, place } from '../square/layout.js'
+import { iceFloor } from '../iceFishing/sheet.js'
 import { rinkFloors } from '../square/rink.js'
 import { quayLamps, quayPieces } from '../river/pieces.js'
 import { withRiverEdge } from '../river/riverEdge.js'
@@ -38,7 +39,7 @@ export class City {
     const bare = createTerrain(heights, data)
     const map = withEdge(withLandmarks(data, bare))
     Object.assign(this, map)
-    this.terrain = createTerrain(heights, { ...map, floors: rinkFloors(bare.ground) })
+    this.terrain = createTerrain(heights, { ...map, floors: rinkFloors(bare.ground), ice: iceFloor(bare.level) })
     // `fronts` has the described houses from public/fronts.json by their id.
     const fronts = source.fronts ?? {}
     this.fronts = fronts

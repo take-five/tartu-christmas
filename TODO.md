@@ -67,6 +67,7 @@
 - A horse carriage at the edge of Raekoja plats, beside the town hall. The player reads the sign, pays 10 € with E and sits behind the driver. The horse walks a loop of 475 m in about 5 minutes: Ülikooli, Gildi, Rüütli and back across the square. It waits for people and cars, and the player can get off on the way. Without the player it drives with two other passengers. `node --test test/carriage/*.test.js` drives whole rounds
 - A cat between candles in a window of the old town, in one of five windows on each visit. It breathes, blinks, moves its ears and tail, and looks at a walker who comes near
 - A lost mitten with a knitted star pattern on the snow beside a fence, in one of eight places on each visit. The player picks it up with E and hangs it on a post of any iron fence in the centre
+- Three ice fishers on a strip of ice along the bank of Annelinn, downstream of Rahu sild, with rods, a drill, a lantern, boxes and cups. The player can walk on the ice, except on its thin edge
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -93,7 +94,6 @@ To join:
 To come across:
 - A choir on the steps of the town hall
 - A family that builds a snowman. The player does not take part
-- Ice fishers on the Emajõgi. They need ice along the bank, because the river is open water now
 - A caretaker with a shovel, and a small tractor that clears Küüni
 - People who walk into Jaani kirik with candles when the bell rings
 
@@ -226,6 +226,7 @@ To come across:
 - Rüütli 8: the real corner is cut off and has the door. Here the door is beside a sharp corner. The diamond panes in the top lights are missing, and the text on the hanging sign is small
 - Ülikooli 15: the middle part does not stand forward, and the ground floor has no lines in the plaster. The garlands are simple
 - Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses
+- Ice fishers: the place, the people and the shape of the ice are guesses. They do not catch fish, and they do not react to the player
 - Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
 - Küüni 4: only aerial photos were used. The shops and the door to Küüni street and the shop windows below the awnings are guesses, because trees hide them
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows

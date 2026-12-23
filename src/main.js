@@ -92,7 +92,7 @@ async function start() {
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),
-    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? [])],
+    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? []), ...(life?.encounters?.colliders ?? [])],
   })
   const interactions = new Interactions({ walker, isTaken: () => Boolean(life?.buses?.ride.near) })
   const showOffer = createOfferLine(interactions)

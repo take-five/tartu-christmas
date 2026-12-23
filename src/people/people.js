@@ -84,6 +84,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   await pause()
   const passengers = new Passengers({ cast, pool, walk, stops: () => platformsIn(files, city) })
   let vehicles = []
+  let scenes = { people: [], bodies: [] }
   pool.strollers.covered = (x, z) => vehicles.find((v) => covers(v, x, z))
 
   const people = {
@@ -95,7 +96,15 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
     characters,
     cast,
     /** The people of the street scenes: { people, bodies }. They move by themselves, see src/scenes. */
-    guests: { people: [], bodies: [] },
+    get guests() {
+      const all = [scenes, ...this.residents]
+      return { people: all.flatMap(({ people }) => people), bodies: all.flatMap(({ bodies }) => bodies) }
+    },
+    set guests(guests) {
+      scenes = guests
+    },
+    /** People of src/encounters: sources of { people, bodies }. They also move by themselves. */
+    residents: [],
     /** The people in the horse carriage, who move with it, see src/carriage. */
     riders: [],
     /** True when the streets around the player have their people. */

@@ -7,6 +7,8 @@ const FORWARD = new THREE.Vector3(0, 0, 1)
 const LONGEST = 0.995
 
 export const short = (name) => name.replace(/^Bip01[ _]/, '').replaceAll(/[ _]/g, '')
+/** Turn of each finger joint of a closed hand, as in holds.js. */
+const [CLOSED, THUMB] = [1.05, 0.35]
 const euler = ({ yaw = 0, pitch = 0, roll = 0 }) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ'))
 
 /**
@@ -107,5 +109,12 @@ export class Rig {
   hand(side, [x, y, z], out = 0.5) {
     const sign = side === 'L' ? 1 : -1
     this.#reach([`${side}UpperArm`, `${side}Forearm`, `${side}Hand`], new THREE.Vector3(x, y, z), new THREE.Vector3(sign * out, -1, -0.8))
+  }
+
+  /** Closes a hand around something. */
+  close(side) {
+    for (const finger of [1, 2, 3, 4]) for (const joint of ['', 1, 2]) this.bones.get(`${side}Finger${finger}${joint}`)?.rotateZ(CLOSED)
+    for (const joint of ['', 1, 2]) this.bones.get(`${side}Finger0${joint}`)?.rotateZ(THUMB)
+    this.bones.get(`${side}Hand`).updateMatrixWorld(true)
   }
 }

@@ -1,3 +1,4 @@
+import { FISHING } from './fishing.js'
 import { SKATING } from './skating.js'
 import { SLEDDING } from './sledding.js'
 
@@ -5,11 +6,11 @@ import { SLEDDING } from './sledding.js'
  * Motion that is calculated and not recorded. Each move starts from a recorded clip, its `base`, and `shape(rig, phase)`
  * changes the pose. The phase goes from 0 to 1. Without a `duration` the move is as long as its base and also moves with it.
  */
-const MOVES = [...SKATING, ...SLEDDING]
+const MOVES = [...SKATING, ...SLEDDING, ...FISHING]
 
 /** The moves of a character by name, as in manifest.json. The skating of the files is replaced. */
-export function withMoves({ age, clips }) {
-  const known = MOVES.filter((move) => clips[move.base] && (!move.age || move.age === age))
+export function withMoves({ age, sex, clips }) {
+  const known = MOVES.filter((move) => clips[move.base] && (!move.age || move.age === age || (move.age === 'grown' && age !== 'child')) && (!move.sex || move.sex === sex))
   const kept = Object.entries(clips).filter(([name]) => name !== 'skate' || !known.length)
   return Object.fromEntries([...kept, ...known.map(({ name, base, duration }) => [name, duration ? { speed: 0, duration } : { ...clips[base] }])])
 }

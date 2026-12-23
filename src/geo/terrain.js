@@ -73,7 +73,7 @@ function withEnds({ ring, from, to }) {
 }
 
 /**
- * The ground of the centre. `city.floors` are more places to walk on: { covers(x, z), height(x, z) }. `heights` is the ArrayBuffer of heights.bin and `city` is the parsed city.json.
+ * The ground of the centre. `city.floors` are more places to walk on: { covers(x, z), height(x, z) }, and `city.ice` is such a place on the river. `heights` is the ArrayBuffer of heights.bin and `city` is the parsed city.json.
  * It has no DOM use, because the city is also built in a Web Worker.
  */
 export function createTerrain(heights, city) {
@@ -89,7 +89,7 @@ export function createTerrain(heights, city) {
   cuttings.level(grid, { x0, z0, step, nx, nz })
   const inRiver = insideOf(river.ring)
   const decks = city.decks.map((d) => deckSurface(d.landmark && !d.flat ? withEnds(d) : d.ring, [d.from, d.to], d.heights))
-  const raised = [...decks, ...city.stairs.map((s) => deckSurface(s.ring, s.line, [s.bottom, s.top])), ...(city.floors ?? []), ...cuttings.ramps.map((r) => ({ covers: r.isBelowGround, height: surface }))]
+  const raised = [...decks, ...city.stairs.map((s) => deckSurface(s.ring, s.line, [s.bottom, s.top])), ...(city.floors ?? []), ...(city.ice ? [city.ice] : []), ...cuttings.ramps.map((r) => ({ covers: r.isBelowGround, height: surface }))]
 
   function bilinear(x, z, at) {
     const column = Math.max(0, Math.min(nx - 1, (x - x0) / step))
@@ -131,7 +131,7 @@ export function createTerrain(heights, city) {
     return best === -Infinity ? floor : best
   }
 
-  const water = (x, z) => inRiver(x, z) && !decks.some((d) => d.covers(x, z)) && !(banks.at(x, z)?.built && banks.at(x, z).d >= 0)
+  const water = (x, z) => inRiver(x, z) && !city.ice?.covers(x, z) && !decks.some((d) => d.covers(x, z)) && !(banks.at(x, z)?.built && banks.at(x, z).d >= 0)
 
   return { ground, bed, ice, ponds: ponds.list, surface, land, banks, cuttings, walk, water, level: river.level, bounds: { x0, z0, x1: x0 + (nx - 1) * step, z1: z0 + (nz - 1) * step, step } }
 }
