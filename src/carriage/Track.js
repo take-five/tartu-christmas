@@ -78,7 +78,11 @@ export class Track {
     return [ax + (bx - ax) * (f - i), az + (bz - az) * (f - i)]
   }
 
+  /** The place between the fore feet of the horse. */
   pointAt = (s) => this.#at(this.feet, s)
+
+  /** The middle of the front axle, for the same `s`. */
+  axleAt = (s) => this.#at(this.front, s)
 
   /**
    * Where everything is: { horse, coach }, both { x, z, dx, dz }. The place of the horse is between its fore feet, and it stands in line
