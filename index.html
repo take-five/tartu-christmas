@@ -6,8 +6,10 @@
 <title>Christmas walk in the centre of Tartu</title>
 <meta name="claude:search" content="A 3D winter evening in the centre of Tartu, Estonia. The visitor walks from the Christmas market on Raekoja plats through the old town, up Toome hill and along both banks of the Emajõgi in light snow. First-person browser game preview.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Alegreya:wght@500&display=swap">
 <style>
+  @font-face { font-family: 'Alegreya'; font-weight: 500; font-display: swap; src: url(./fonts/alegreya-500.woff2) format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: swap; src: url(./fonts/alegreya-sans-400.woff2) format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; font-display: swap; src: url(./fonts/alegreya-sans-500.woff2) format('woff2'); }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #10172a; color: #f3ece0; font: 17px/1.4 'Alegreya Sans', system-ui, sans-serif; }
   canvas { position: fixed; inset: 0; display: block; opacity: 0; transition: opacity 1.4s; touch-action: none; cursor: grab; }
@@ -54,7 +56,18 @@
   #bus button:disabled { background: #26345a80; cursor: default; }
   #lines[hidden], #bus[hidden], #bus [hidden], #menu [hidden] { display: none !important; }
   small { font-size: 13px; text-shadow: 0 1px 6px #000; }
-  small a { color: inherit; pointer-events: auto; }
+  small a, small button { pointer-events: auto; }
+  small a, #credits a { color: inherit; }
+  #open-credits { margin-left: 8px; text-shadow: none; }
+  #credits { width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 48px); padding: 0 22px 14px; overflow-y: auto; border: 0; border-radius: 8px; background: #10172a; color: inherit; overflow-wrap: anywhere; }
+  #credits:focus { outline: none; }
+  #credits::backdrop { background: #0008; }
+  #credits form { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 0 8px; background: #10172a; }
+  #credits h2, #credits h3 { margin: 0; font: 500 24px/1.2 Alegreya, Georgia, serif; }
+  #credits h3 { margin-top: 16px; font-size: 18px; color: #ffc27a; }
+  #credits p, #credits ul { margin: 6px 0; }
+  #credits ul { padding-left: 18px; }
+  #credits button { background: #26345a; }
   @media (max-width: 600px) { header { left: 16px; right: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } #places button { min-height: 44px; } #lines button { min-height: 44px; } .ready #places, .ready #lines { max-height: calc(100vh - 230px); } #bus { left: 12px; right: 12px; top: 140px; width: auto; } }
 </style>
 </head>
@@ -75,8 +88,53 @@
     <button type="button" id="sound">Sound on (M)</button>
     <button type="button" id="saver">Battery saver off (P)</button>
   </nav>
-  <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Buildings (LOD2, 14.11.2026), trees (27.08.2025), ground heights (DTM and DSM 1 m, downloaded 22.12.2026) and looks of some houses from aerial photos (27.04.2024): Maa- ja Ruumiamet, Estonian Land and Spatial Development Board, <a href="https://geoportaal.maaruum.ee/avaandmete-litsents">open data licence</a>. Wall and roof materials of houses: Estonian Building Registry, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, changed. Bus routes and times: Tartu city GTFS feed, timetable of 23.12.2026. Textures: Poly Haven, CC0. People: <a href="./people/CREDITS.md">Microsoft Rocketbox and others</a>, MIT and CC BY 4.0. Sounds: voices from <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a>, Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, mixed. Steps, engine, water and bell: Joseph Sardin, <a href="https://bigsoundbank.com">BigSoundBank</a>, and Corsica_S, CC0.</small>
+  <small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Buildings and heights: Maa- ja Ruumiamet 2026 <button type="button" id="open-credits">Credits (C)</button></small>
 </footer>
+<dialog id="credits" aria-labelledby="credits-title" tabindex="-1">
+  <form method="dialog"><h2 id="credits-title">Credits</h2><button>Close (Esc)</button></form>
+  <p>This is a private hobby project. It is not connected with the places, companies and institutions that it shows. Their names and signs belong to their owners.</p>
+  <h3>Map and buildings</h3>
+  <ul>
+    <li>Streets, water and uses of buildings: © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a target="_blank" rel="noopener" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. The derived map data has the same licence.</li>
+    <li>Building 3D model data 14.11.2026, trees 27.08.2025, elevation data downloaded 22.12.2026, orthophotos and aerial photos 2022–2024: Republic of Estonia Land and Spatial Development Board (Maa- ja Ruumiamet), <a target="_blank" rel="noopener" href="https://geoportaal.maaruum.ee/opendata-licence">open data licence</a>. Changed.</li>
+    <li>Wall and roof materials: Estonian Building Registry, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Changed.</li>
+    <li>Bus lines and times of 23.12.2026: <a target="_blank" rel="noopener" href="https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed">open data of the public transport register</a>, Ministry of Regional Affairs and Agriculture. Changed.</li>
+    <li>Looks of houses: our own measurements in photos. The project names the photos of Wikimedia Commons and Mapillary, and contains none of them.</li>
+  </ul>
+  <h3>Surfaces and people</h3>
+  <ul>
+    <li>Surfaces: Poly Haven, <a target="_blank" rel="noopener" href="https://polyhaven.com/license">CC0</a>.</li>
+    <li>Bodies, faces, hats and motion: <a target="_blank" rel="noopener" href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, MIT. Changed.</li>
+    <li>Coats and jackets, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, all changed:
+      <ul>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/4bc89e3be7fb4c11b3b1153e9ea384dd">Female Overcoat</a> by 3DGunsmith</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/e31287fefdfb444aaae36ce68fa5ce16">Tan Woman's Coat</a> by nicoletabb</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/2c940d298d7e417fabbb0bea3324f7b7">Jacket</a> by nancythompson</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/83d077705836402eb86e713d3396f9be">Turtle Neck and PeaCoat</a> by Shaquille Horton-Mcglaston</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/a7665e0f9f9c4b1fb3cccb14a5bbbba0">Men's Jacket</a> by FrazierChristopher</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/7abd885594bc4b18ad1ea5828c7a45ee">Heavy Worn Jacket</a> by ALCArt</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/09bdd9d188e9405b88bbafdbbffbd93d">Wool Jacket</a> by DerekHill1</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/562280813fa74612a89369d4b791e011">Hooded Jacket</a> by ArtDevice</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/9aed1de5f9434435a461c597360d9a91">Corduroy Jacket</a> by oaperez1996</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/a01d9f81e26749aabd7bdca3726236f5">Grey Suede Jacket</a> by IsraelK</li>
+      <li><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/26e7c5710ca5471d9f5f977dd1499ea0">Fleece Jacket</a> by Jonathan Millhauser</li>
+      </ul>
+    </li>
+  </ul>
+  <h3>Sounds</h3>
+  <ul>
+    <li>Voices: <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/google/fleurs">FLEURS</a>, Google, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cut and mixed.</li>
+    <li>Steps, engine, water and bell: Joseph Sardin, <a target="_blank" rel="noopener" href="https://bigsoundbank.com">BigSoundBank</a>, CC0.</li>
+    <li>Steps on snow: <a target="_blank" rel="noopener" href="https://opengameart.org/content/42-snow-and-gravel-footsteps">Corsica_S</a>, CC0.</li>
+  </ul>
+  <h3>Code and fonts</h3>
+  <ul>
+    <li><a target="_blank" rel="noopener" href="https://threejs.org">three.js</a> and the meshoptimizer decoder, MIT.</li>
+    <li>Alegreya and Alegreya Sans, Huerta Tipográfica, SIL Open Font License 1.1.</li>
+    <li>This page: <a target="_blank" rel="noopener" href="https://github.com/take-five/tartu-christmas">source code</a>, © 2026 Alexei Mikhailov. The MIT licence covers only our own code. All other material keeps its own licence.</li>
+  </ul>
+  <p><a target="_blank" rel="noopener" href="./THIRD_PARTY.txt">All sources and full licence texts</a></p>
+</dialog>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ import { railing } from './parts/railing.js'
 
 // House with flats and shops from 2013 on the corner of Raatuse and Pikk. The outline and the heights of the roofs are
 // from the 3D building model. Everything else was measured with cameras fitted to that outline:
-// - Pikk wall, corner, terrace, sign and colours: the photo of 2026 from the user, and Mapillary 736234463700213 of 2019
+// - Pikk wall, corner, terrace, sign and colours: a photo of 2026, and Mapillary 736234463700213 of 2019
 // - Brick ground floor below the corner: the same two, and Mapillary 848405729675763 of 2022
 // - South wall, car port and containers: Mapillary 1569615376570782 and 517058039700818 of 2020
 // - Raatuse wall: the photo of 2026, and Mapillary 693299915115650 of 2022

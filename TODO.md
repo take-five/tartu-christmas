@@ -48,18 +48,21 @@
 - McDonald's beside Circle K with its wooden roof, terrace, tall lit sign, flags and bushes
 - Street scenes, first step: three or four at a time in the centre, in other places on each visit. They begin and end out of sight, and have people and clothes only near the player. `tartu.scenes.start('folkDress', [x, z])` starts one at once
 - Five walking groups: folk dress, students in caps, kindergarten children on a rope, shoppers with bags, and two people with a Christmas tree. They wait at streets as one group and step aside for others
+- Less flicker: the depth is stored as reversed floats, neighbours and layers have their own planes, and houses that the map has twice are drawn once. `test/flicker.test.js` checks five tiles, `node tools/flicker/scan.mjs` lists shared planes, and `node tools/flicker/pictures.mjs` finds flicker in pictures
+- A panel with all sources and licences (C or its button), fonts from the project itself, licence files, a README, and a workflow that tests, builds and deploys the page to GitHub Pages. `npm run check-build` opens the build as GitHub Pages serves it
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
 - Landmarks outside the old town with their real look, and a shortcut to each one:
   - Suggested first: song festival stage (Laulupeo pst 25), AHHAA (Sadama 1), Lõunakeskus, Aparaaditehas (Kastani 42)
-  - The user wants every building in the "Go to" menu close to reality. These four have no model of their own yet. The others need a comparison with photos
+  - Riia 18 to 22: the new quarter shows only its foundations, because the laser scan is older than the houses. About 20 to 30 more new houses in the town have the same fault
+  - Every building in the "Go to" menu must look close to reality. These four have no model of their own yet. The others need a comparison with photos
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
-  - Suggested, the user has not chosen yet: V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
-- Later, because the user wants the buildings first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
+  - Suggested, not decided yet: V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
+- Later, because the buildings come first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Street scenes (agreed on 23.12.2026, the walking groups are done)
@@ -86,6 +89,10 @@ To come across:
 - A cat between candles in a window of the old town, which looks at the player
 
 ## Known defects
+- Flicker: about 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
+- Flicker: browsers without the WebGL extension `EXT_clip_control` use the 24-bit depth, where layers with a gap of a few millimetres can still flicker from afar. Firefox and Safari were not checked
+- Flicker: thin fence bars and branches far away change when the player walks. The edge of the shadow area and the switch between near and far tiles were not checked
+- The licence of the Estonian Building Registry was not found at the source, and the ministry names no licence for the open bus data. `THIRD_PARTY.md` says how we treat both
 - Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
 - Kassitoome: all lamps in the hollow and the strings of lights are guesses, because no photo or map shows a lamp there. Which side of the hollow people use for sleds is a guess too
 - Kassitoome: the children have no voices, because no free recording was looked for. The sound of the sleds is calculated
@@ -97,7 +104,7 @@ To come across:
 - Turu street has no street sign in the centre, because its only sign was on the plain house at the place of Swedbank
 - Circle K: the back and the far end of the shop, the name on the south-east side of the canopy and the flagpoles without flags are guesses. The shop cannot be entered
 - Circle K: the asphalt shows few reflections, and the posters and the banner show plain shapes. The map had a lane through the pumps, and its new place between them is a guess
-- The music at the market sounds unnatural, because the page calculates it and it has no visible source. The user wants to keep it for now. An idea for later: free recordings from small speakers on the stalls
+- The music at the market sounds unnatural, because the page calculates it and it has no visible source. It stays as it is for now. An idea for later: free recordings from small speakers on the stalls
 - The voices of the murmur read sentences aloud, because free recordings of Estonian talk were not found
 - The bus engine is a recording of a small diesel lorry at a lower pitch, and the doors are calculated
 - The times and the pitch of the bell of Jaani kirik are guesses. The recording is from a church in France

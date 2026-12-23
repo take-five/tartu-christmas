@@ -100,7 +100,7 @@ test('from every seat of the player nothing covers the panel with the next stop'
 
 test('the player sees the whole panel after getting on, without turning the head', () => {
   for (const seat of SEATS) {
-    // The window of the user who reported the rails. The angles are those of Walker.sit and main.js.
+    // The window of a player who reported the rails. The angles are those of Walker.sit and main.js.
     // The card of the page with the stop is in the upper right corner.
     const camera = new THREE.PerspectiveCamera(62, 1244 / 745, 0.12, 100)
     camera.position.copy(eyeOf(seat))

@@ -1,12 +1,14 @@
 {
   "name": "tartu-christmas",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "test": "node --test 'test/**/*.test.js'",
     "measure": "node tools/measure.mjs",
+    "check-build": "node tools/checkBuild.mjs",
     "heat": "node tools/heat/heat.mjs"
   },
   "dependencies": {

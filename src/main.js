@@ -23,6 +23,7 @@ import { ChunkLoader } from './town/ChunkLoader.js'
 import { GroundPatches } from './town/GroundPatches.js'
 import { joinTown } from './town/wholeCity.js'
 import { loadTraffic } from './traffic/loadTraffic.js'
+import { createCreditsPanel } from './ui/creditsPanel.js'
 import { createGoToMenu } from './ui/goToMenu.js'
 import { createSaverButton } from './ui/saverButton.js'
 import { createSoundButton } from './ui/soundButton.js'
@@ -44,6 +45,7 @@ async function fetchFile(path, read) {
 }
 
 async function start() {
+  createCreditsPanel()
   const renderer = createRenderer()
   document.body.prepend(renderer.domElement)
   const scene = new THREE.Scene()
