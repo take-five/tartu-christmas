@@ -117,8 +117,9 @@ function mainEave(walls, eaves) {
 export function addBuilding(ctx, building, { buildings, roads, near, signs = [], texts, ground = () => 0 }) {
   const random = rng(building.id)
   const others = buildings.filter((b) => b.id !== building.id)
-  const ring = simplify(building.ring)
-  if (ring.length < 3) return
+  const mapped = simplify(building.ring)
+  if (mapped.length < 3) return
+  const ring = offset(mapped, building.step ?? 0)
   const walls = ring.map((_, i) => wallOf(ring, i))
   const roof = building.roof && measuredRoof(building.roof)
   const tops = roof && walls.map((wall) => wallTop(roof, wall))
@@ -127,7 +128,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   const described = new Map(building.front?.walls?.map((front) => {
     // A wall is known by its left end, which is where its edge ends.
     const [x, z] = building.ring[front.ringPoint]
-    return [walls.findIndex((_, i) => Math.hypot(edge(ring, i).b[0] - x, edge(ring, i).b[1] - z) < 0.01), front]
+    return [walls.findIndex((_, i) => Math.hypot(edge(mapped, i).b[0] - x, edge(mapped, i).b[1] - z) < 0.01), front]
   }))
   const shared = ring.map((_, i) => sharedWith(ring, i, others))
   const free = ring.map((_, i) => i).filter((i) => !shared[i])
@@ -451,7 +452,8 @@ function addMeasuredRoof(ctx, roof, walls, tops, skip, style, skin, near, random
       const eaves = { ...wall, at: (s, y, d) => wall.at(s, y + y0 + pitch * (s - s0), d) }
       ctx.plaster.box(eaves, s0 - 0.2, s1 + 0.2, -0.24, 0.03, -0.1, 0.28, trim)
       if (near) {
-        ctx.plaster.box(eaves, s0, s1, -0.4, -0.24, 0, 0.13, trim)
+        // Its ends would lie in the plane of the next wall.
+        ctx.plaster.box(eaves, s0 + 0.012, s1 - 0.012, -0.4, -0.24, 0, 0.13, trim)
         ctx.snow.box(eaves, s0 - 0.17, s1 + 0.17, 0.03, 0.13, -0.1, 0.25, SNOW)
       }
     }

@@ -95,8 +95,8 @@ export function turuFront(ctx, wall, { base, low, far, random }) {
     const fill = (points, colour, d) => ctx.glow.poly(points.map(([s, y]) => wall.at(s, base + y, d)), n, colour)
     for (const [y0, y1, flight] of [[8.1, 9.9], [13.1, 15.3], [16.7, 19.2, true], [20.4, 22.7, true]]) {
       fill([[s0, y0], [s1, y0], [s1, y1], [s0, y1]], STAIRS, 0.06)
-      if (flight) fill([[s1, y0 + 0.3], [s1, y1], [s0, y1], [s0, y1 - 0.35]], NIGHT_GLASS, 0.07)
-      else fill([[s0, y0], [s1, y0], [s1, y0 + 0.5], [s0, y0 + 0.9]], [0.2, 0.13, 0.05], 0.07)
+      if (flight) fill([[s1, y0 + 0.3], [s1, y1], [s0, y1], [s0, y1 - 0.35]], NIGHT_GLASS, 0.075)
+      else fill([[s0, y0], [s1, y0], [s1, y0 + 0.5], [s0, y0 + 0.9]], [0.2, 0.13, 0.05], 0.075)
       if (!far) for (const s of [s0, (s0 + s1) / 2, s1]) ctx.metal.box(wall, s - 0.04, s + 0.04, base + y0, base + y1, 0.05, 0.13, DARK_FRAME)
     }
   }

@@ -11,7 +11,7 @@ export function attic(ctx, wall, { s, w, y, h, kind = 'wall', d = 0 }, colour, n
   const [l, r, top] = [s - w / 2, s + w / 2, y + h]
   const [d0, d1] = [WALL[0], WALL[1] + d]
   const block = (a, b, y0, y1, more = 0) => ctx.plaster.box(wall, a, b, y0, y1, d0 - more, d1 + more, colour, { back: true })
-  if (near) ctx.snow.box(wall, l, r, top, top + 0.05, d0, d1, SNOW)
+  if (near) ctx.snow.box(wall, l, r, top, top + 0.05, d0 + 0.01, d1 - 0.01, SNOW)
   if (kind === 'wall') {
     block(l, r, y, top - 0.14)
     return block(l - 0.06, r + 0.06, top - 0.14, top, 0.06)

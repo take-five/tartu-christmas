@@ -231,7 +231,7 @@ export function build(ctx, site) {
     const over = (wall, s, height, i) => tops[i](s) + height
     write(left, 'Luminor', 14, 19.6, over(left, 17, 0.35, SW), 1.15, WHITE, 0.16, -0.4)
     write(right, 'KPMG', 2.2, 5.4, over(right, 3, 0.35, SW_SOUTH), 1.05, BLUE, 0.22, -0.4)
-    for (const [s, colour] of [[7.2, GREEN], [8.1, [0.05, 0.4, 1.1]]]) disc(ctx.glow, right, { s, y: y(tops[SW_SOUTH](s) + 0.95), r: 0.55, inner: 0.3, d: -0.36, colour, parts: far ? 10 : 20 })
+    for (const [s, colour, d] of [[7.2, GREEN, -0.36], [8.1, [0.05, 0.4, 1.1], -0.345]]) disc(ctx.glow, right, { s, y: y(tops[SW_SOUTH](s) + 0.95), r: 0.55, inner: 0.3, d, colour, parts: far ? 10 : 20 })
     write(right, 'Travel', 9, 11.4, over(right, 9, 0.5, SW_SOUTH), 0.85, WHITE, 0.14, -0.4)
     write(right, 'ZEBRA AUTOKOOL', 3.4, 8.8, SOFFIT + 0.08, 0.42, WHITE, 0.15)
     if (!far) streetPlate(ctx, { ...left, at: (s, h, d) => left.at(s, h, d + 0.14) }, 'Kaluri', 1, y(SOFFIT + 0.2))

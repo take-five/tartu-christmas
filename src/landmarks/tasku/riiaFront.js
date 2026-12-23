@@ -115,7 +115,7 @@ export function riiaFront(ctx, ring, { base, far, random }) {
     const wall = wallOf([ring[16], ring[20]], 0)
     const [s, y, d] = [2.7, base + ROOF + 1, -0.6]
     text(wall, 'TASKU', { s, y, height: 1.75, width: 7.4, weight: 0.17, d, depth: 0.25 })
-    for (const e of [-3.2, -1.6, 0, 1.6, 3.2]) ctx.metal.box(wall, s + e - 0.04, s + e + 0.04, base + ROOF - 0.4, y + 0.1, d, d + 0.08, DARK, { back: true })
+    for (const e of [-3.2, -1.6, 0, 1.6, 3.2]) ctx.metal.box(wall, s + e - 0.04, s + e + 0.04, base + ROOF - 0.4, y + 0.1, d + 0.01, d + 0.09, DARK, { back: true })
     // The hat sits on the last letter, which is on the right for a reader.
     const n = [wall.n[0], 0, wall.n[1]]
     const hat = (points, colour, e = 0) => {

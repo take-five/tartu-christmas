@@ -66,7 +66,7 @@ export function addBarrier(ctx, { kind, height, material, line }, city, near) {
         const half = shape.thick / 2
         const [builder, colour] = kind === 'hedge' ? [ctx.fabric, HEDGE] : [ctx.plaster, /brick/.test(material ?? '') || kind === 'city_wall' ? BRICK : STONE]
         builder.box(frame, a, b, -drop, tall, -half, half, colour, { back: true })
-        ctx.snow.box(frame, a, b, tall, tall + 0.1, -half - 0.03, half + 0.03, SNOW, { back: true })
+        ctx.snow.box(frame, a, b, tall, tall + 0.1, -half - 0.03, half + 0.03, SNOW, { back: true, bottom: false })
       } else fencePanel(ctx, frame, a, b, tall, drop, /wood/.test(material ?? ''))
     }
   }

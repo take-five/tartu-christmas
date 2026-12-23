@@ -9,10 +9,10 @@ const DIRECTION = new THREE.Vector3(45, -95, -60)
  * The map that three.js would make itself for PCFShadowMap, but with one byte of colour for each texel instead of four.
  * Nothing reads the colour, and four bytes take 67 MB.
  */
-function depthOnly({ x, y }) {
+function depthOnly({ x, y }, reversed) {
   const map = new THREE.WebGLRenderTarget(x, y, { format: THREE.RedFormat })
   const depth = new THREE.DepthTexture(x, y, THREE.UnsignedIntType)
-  map.depthTexture = Object.assign(depth, { compareFunction: THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
+  map.depthTexture = Object.assign(depth, { compareFunction: reversed ? THREE.GreaterEqualCompare : THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
   return map
 }
 
@@ -21,13 +21,16 @@ export class PlayerShadow {
   light = new THREE.DirectionalLight('#9db4ea', 0.24)
   drawnAt = new THREE.Vector3(Infinity, 0, 0)
 
-  constructor() {
+  /** `reversed` is true when the renderer stores near things with a large depth. */
+  constructor(reversed = false) {
     const { shadow } = this.light
     this.light.castShadow = true
     shadow.mapSize.set(4096, 4096)
     Object.assign(shadow.camera, { left: -115, right: 115, top: 70, bottom: -70, near: 10, far: 200 })
+    // three.js does this only for a map that it makes itself.
+    shadow.camera._reversedDepth = reversed
     shadow.camera.updateProjectionMatrix()
-    shadow.map = depthOnly(shadow.mapSize)
+    shadow.map = depthOnly(shadow.mapSize, reversed)
     shadow.radius = 9
     shadow.normalBias = 0.12
     shadow.autoUpdate = false

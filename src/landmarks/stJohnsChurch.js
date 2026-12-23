@@ -281,7 +281,7 @@ function annexes(c) {
 /** The small plastered house against the south side of the tower. */
 function yellowHouse(c) {
   const { ctx, near, base, low, frame } = c
-  const ring = boxRing(frame, 0.4, 7, -13.7, -8.6)
+  const ring = boxRing(frame, 0.4, 7, -13.72, -8.6)
   wallsOf(ring, base).forEach((wall, i) => {
     if (!i) return
     plain(ctx.plaster, wall, 0, wall.length, low, 4.6, YELLOW)

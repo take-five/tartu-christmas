@@ -80,7 +80,7 @@ function towers(c) {
     { s: 25.5, w: 1.6, y: 14.5, h: 2.4, rise: 1.2 }, { s: 26.1, w: 2.1, y: 7.9, h: 3.2, rise: 1.7 },
     { s: 26.0, w: 1.8, y: 3.1, h: 2.3, rise: 1.4 }, { ...slit(21.1, 17.4), w: 0.5, lit: 1 },
   ], jagged)
-  pierced(c.brick, shifted(west, -0.7), [GAP1, WIDE], [19.5, NORTH], [], BRICK)
+  pierced(c.brick, shifted(west, -0.72), [GAP1, WIDE], [19.5, NORTH], [], BRICK)
 
   front(c, f.south(0), [0, DEEP], SOUTH, [
     { s: 5.6, w: 1.7, y: 16.2, h: 2.6, rise: 1.4 }, { s: 5.6, w: 1.8, y: 11, h: 3.6, rise: 1.5 },

@@ -41,7 +41,7 @@ export function pilaster(ctx, wall, { s, w, y0, y1, d, round }, colour, capital,
     for (const [e, side] of [[s - w / 2, -1], [s + w / 2, 1]]) ctx.plaster.poly([at(e, y0, 0), at(e, y0, reach), at(e, y1, reach), at(e, y1, 0)], [r[0] * side, 0, r[1] * side], colour)
     return
   }
-  if (!round) ctx.plaster.box(wall, s - w / 2, s + w / 2, y0, y1, 0, d, colour)
+  if (!round) ctx.plaster.box(wall, s - w / 2, s + w / 2, y0, y1 - 0.02, 0, d, colour)
   else {
     const p = (a, y) => at(s + (Math.cos(a) * w) / 2, y, d + (Math.sin(a) * w) / 2)
     for (let k = 0; k < SEGMENTS; k++) {

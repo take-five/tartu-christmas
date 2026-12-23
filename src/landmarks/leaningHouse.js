@@ -71,7 +71,7 @@ function pane(c, wall, area, o, closed, colour, light) {
   if (!near) return
   windowFrame(ctx, wall, o, WHITE, { transom: o.h > 2 ? 0.7 : 0.66 })
   if (closed) ctx.paint.box(wall, o.s - o.w / 2, o.s + o.w / 2, o.y + o.h * 0.33, o.y + o.h * 0.33 + 0.04, -0.2, -0.15, WHITE)
-  ctx.paint.box(wall, o.s - o.w / 2 - 0.08, o.s + o.w / 2 + 0.08, o.y - 0.06, o.y, -0.02, 0.1, SLATE)
+  ctx.paint.box(wall, o.s - o.w / 2 - 0.08, o.s + o.w / 2 + 0.08, o.y - 0.06, o.y, 0, 0.1, SLATE)
   ctx.snow.box(wall, o.s - o.w / 2 - 0.06, o.s + o.w / 2 + 0.06, o.y, o.y + 0.03, -0.02, 0.09, SNOW)
 }
 

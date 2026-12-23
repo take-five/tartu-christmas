@@ -230,10 +230,10 @@ function doorLeaves(ctx, wall, o) {
 function podium(ctx, wall, axis, near) {
   const { s0, s1, depth, floor, foot } = PORTICO
   for (const [a, b, d0] of [[s0, axis(1) + 1.05, 0], [axis(4) - 1.05, s1, 0], [axis(2) - 1.05, axis(2) + 1.05, 1.35], [axis(3) - 1.05, axis(3) + 1.05, 1.35]]) {
-    ctx.plaster.box(wall, a, b, 0, foot - 0.4, d0, depth, GRANITE, { back: true, topColour: SNOW })
+    ctx.plaster.box(wall, a, b, 0, foot - 0.4, d0, depth + 0.02, GRANITE, { back: true, topColour: SNOW })
   }
   const [a, b] = [axis(1) + 1.05, axis(4) - 1.05]
-  ctx.plaster.box(wall, a, b, 0, floor, 0, 1.9, rgb('#8d8983'))
+  ctx.plaster.box(wall, a, b, 0, floor + 0.01, 0, 1.9, rgb('#8d8983'))
   const count = near ? 5 : 1
   for (let k = 0; k < count; k++) ctx.plaster.box(wall, a, b, 0, floor * (1 - (k + 1) / (count + 1)), 1.9, 1.9 + (k + 1) * 0.3, rgb('#8d8983'), { topColour: SNOW })
 }

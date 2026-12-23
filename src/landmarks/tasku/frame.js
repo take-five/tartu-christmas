@@ -7,13 +7,15 @@ import { darkGlass, frameSide } from './turuFront.js'
 import { posterLamp } from './names.js'
 
 const TOP = 24.5
+const WALLS = [FRAME_SOUTH, FRAME_FRONT, FRAME_FRONT + 1]
+export const isFrame = (i) => WALLS.includes(i)
 const CONCRETE = rgb('#a5a49d')
 const STEEL = rgb('#5d6972')
 
 /** Concrete frame that stands out from the corner, with a lit picture between its posts. */
 export function frame(ctx, ring, { base, low, far, random }) {
   const top = base + TOP
-  for (const i of [FRAME_SOUTH, FRAME_FRONT, FRAME_FRONT + 1]) {
+  for (const i of WALLS) {
     const wall = wallOf(ring, i)
     const L = wall.length
     face(ctx.plaster, wall, 0, L, low - 0.4, top, CONCRETE)

@@ -187,7 +187,7 @@ export function build(ctx, site) {
       for (const t of L > 20 ? [0.2, 0.5, 0.8] : [0.35, 0.75]) ctx.field.add(...wall.at(L * t, g + (i ? 6 : 8), 3), '#ffac62', i ? 16 : 45, 15)
     })
     ctx.plaster.surface = 0
-    flatRoof(ctx, ring, top - 0.4, ROOF, { rim: 0.4, over: 0.3 })
+    flatRoof(ctx, ring, top - 0.4, ROOF, { rim: 0.4, over: 0.31 })
   }
 
   /** Long thin roof across the whole front. Its ends reach over the stairs on both sides. */

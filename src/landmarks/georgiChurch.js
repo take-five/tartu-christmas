@@ -56,7 +56,7 @@ export function build(ctx, site) {
 const sign = ({ left }, wall) => (wall === left ? 1 : -1)
 
 function walls({ ctx, near, site, low }) {
-  for (const wall of wallsOf(site.ring, BASE)) plain(ctx.plaster, wall, 0, wall.length, low, EAVE, PINK)
+  for (const wall of wallsOf(site.ring, BASE)) plain(ctx.plaster, wall, 0, wall.length, low, EAVE, PINK, -0.02)
   band(ctx.plaster, site.ring, BASE, [[0, 1.95], [0.14, 2], [0.14, 2.12], [0, 2.2]], WHITE)
   band(ctx.plaster, site.ring, BASE, [[0, EAVE - 0.4], [0.12, EAVE - 0.35], [0.35, EAVE - 0.05], [0.35, EAVE + 0.1], [-0.5, EAVE + 0.1]], WHITE)
   if (near) for (const h of [0.55, 0.95, 1.35, 1.7]) band(ctx.plaster, site.ring, BASE, [[0, h], [0.03, h], [0.03, h + 0.05], [0, h + 0.05]], WHITE)
@@ -80,7 +80,8 @@ function keel({ ctx, near }, wall, s, y, inner, outer, point, depth, colour = WH
 function arched(c, wall, s, y, w, h, light = c.random.range(0.35, 0.6)) {
   const { ctx, near, random } = c
   const o = { s, y, w, h, kind: 'round' }
-  inset(ctx, wall, o, { light, seed: plainSeed(random, false), near })
+  // The wall of the map stands up to 3 cm in front of this one.
+  inset(ctx, wall, o, { light, seed: plainSeed(random, false), near, lift: 0.045 })
   keel(c, wall, s, y + h, w / 2, w / 2 + 0.32, 0.22, 0.13)
   for (const k of [-1, 1]) ctx.plaster.box(wall, s + k * (w / 2 + 0.16) - 0.16, s + k * (w / 2 + 0.16) + 0.16, y - 0.1, y + h, 0, 0.13, WHITE)
   if (!near) return

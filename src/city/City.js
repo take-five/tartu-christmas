@@ -1,4 +1,5 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
+import { withSteps, withoutCovered } from '../geo/overlaps.js'
 import { area } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
 import { FOUNTAIN, place } from '../square/layout.js'
@@ -48,7 +49,7 @@ export class City {
     const women = this.things.filter((t) => t.kind === 'museumWomen')
     const apart = ({ x, z }) => !women.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 4)
     this.statues = map.statues.filter(apart)
-    this.buildings = map.buildings.map((b) => ({ ...withHeight(b), ...(fronts[b.id] && { front: fronts[b.id] }) }))
+    this.buildings = withSteps(withoutCovered(map.buildings)).map((b) => ({ ...withHeight(b), ...(fronts[b.id] && { front: fronts[b.id] }) }))
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])
     this.roadLookup = new Lookup(this.roads, (r) => r.line)

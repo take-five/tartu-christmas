@@ -36,8 +36,8 @@ export function panelDoor(ctx, wall, o, colour, ground) {
   }
   if (leaves > 1) bar(ctx.paint, wall, o.s - 0.03, o.s + 0.03, b, top, BACK, BACK + 0.06, dark)
   const handle = leaves > 1 ? o.s + 0.09 : l + 0.16
-  ctx.metal.box(wall, handle - 0.02, handle + 0.02, b + 0.95, b + 1.17, BACK, BACK + 0.04, IRON)
-  ctx.metal.box(wall, handle - 0.02, handle + 0.12, b + 1.07, b + 1.1, BACK + 0.04, BACK + 0.075, IRON)
+  ctx.metal.box(wall, handle - 0.02, handle + 0.02, b + 0.95, b + 1.17, BACK, BACK + 0.05, IRON)
+  ctx.metal.box(wall, handle - 0.02, handle + 0.12, b + 1.07, b + 1.1, BACK + 0.05, BACK + 0.075, IRON)
   if (ground === null) return
   // A stone step with trodden snow at its sides.
   ctx.plaster.box(wall, l - 0.12, r + 0.12, ground - 0.3, b, 0, 0.34, STONE)

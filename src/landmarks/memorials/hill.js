@@ -120,7 +120,7 @@ export function skytte(m) {
   for (const [text, s] of [['1577', -0.82], ['1645', 0.82]]) lettering(ctx.metal, face(0), text, { s, y: -0.07, height: 0.15, weight: 0.13, d: 0, depth: 0.006, colour: IRON, sides: false })
   ctx.metal.add(new THREE.TorusGeometry(0.6, 0.018, 4, n), shift(0.14), GREY)
   // The portrait is an engraving, so flat dark and light shapes stand for the hair, the beard, the collar and the coat.
-  const shape = (points, colour, d) => ctx.metal.concave(points.map(([s, y]) => face(0).at(s, y, d)), [wall.n[0], 0, wall.n[1]], colour)
+  const shape = (points, colour, d) => ctx.metal.concave(points.map(([s, y]) => face(0).at(s, y, d * 4)), [wall.n[0], 0, wall.n[1]], colour)
   const oval = (s, y, rx, ry) => Array.from({ length: 14 }, (_, k) => [s + Math.cos((k / 14) * 6.283) * rx, y + Math.sin((k / 14) * 6.283) * ry])
   shape([[-0.42, -0.4], [0.42, -0.4], [0.5, -0.25], [0.3, -0.08], [-0.28, -0.08], [-0.5, -0.25]], IRON, 0.004)
   shape(oval(0, -0.09, 0.27, 0.09), BRIGHT, 0.006)

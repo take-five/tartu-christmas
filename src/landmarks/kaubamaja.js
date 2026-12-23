@@ -144,7 +144,7 @@ export function build(ctx, site) {
     const w = (s1 - s0) / count
     roomLights(count, { random, lit, levels, run: 6, drapes: false }).forEach(({ seed, level }, k) => {
       pane(ctx, wall, s0 + k * w, s0 + (k + 1) * w, y0, y1, seed, level, -0.12)
-      if (!far) ctx.metal.box(wall, s0 + k * w - 0.03, s0 + k * w + 0.03, y0, y1, -0.12, 0, DARK)
+      if (!far) ctx.metal.box(wall, s0 + k * w - 0.03, s0 + k * w + 0.03, y0, y1, -0.12, -0.01, DARK)
     })
     ctx.metal.box(wall, s0, s1, y0 - 0.07, y0, -0.12, 0.06, DARK)
     ctx.metal.box(wall, s0, s1, y1, y1 + 0.07, -0.12, 0.06, DARK)

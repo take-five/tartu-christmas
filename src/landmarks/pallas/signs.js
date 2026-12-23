@@ -23,8 +23,8 @@ export function redBox(ctx, { s0, s1, d0, d1, y0, y1 }) {
     const each = wide / 6
     ;[...'HOTELL'].forEach((letter, k) => text(ctx.glow, wall, letter, m + (k - 2.5) * each, y0 + h * 0.17, h * 0.13, WHITE, { d: 0.02, weight: 0.13 }))
   }
-  ctx.snow.poly([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map((p) => [spot(p)[0], y1, spot(p)[1]]), [0, 1, 0], [0.82, 0.87, 0.94])
-  ctx.metal.poly([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map((p) => [spot(p)[0], y0, spot(p)[1]]), [0, -1, 0], DARK)
+  ctx.snow.poly([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map((p) => [spot(p)[0], y1 + 0.01, spot(p)[1]]), [0, 1, 0], [0.82, 0.87, 0.94])
+  ctx.metal.poly([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map((p) => [spot(p)[0], y0 - 0.01, spot(p)[1]]), [0, -1, 0], DARK)
 }
 
 /** Boards of the offices, from the top down, as on a photo of 2022: name, colour of the board, colour of the name. */
@@ -60,13 +60,14 @@ export function screen(ctx, y0, far) {
   const [s0, s1, d0, d1, y1] = [56, 62.4, -4, -9.5, y0 + 4.6]
   const walls = [wallBetween([s1, d0], [s0, d0]), wallBetween([s1, d1], [s1, d0]), wallBetween([s0, d0], [s0, d1]), wallBetween([s0, d1], [s1, d1])]
   for (const [k, wall] of walls.entries()) {
-    ctx.metal.box(wall, 0, wall.length, y0 + 0.5, y1, -0.1, 0, k < 2 ? DARK : STEEL)
+    // At a corner the end of a side stays behind the front of the next one.
+    ctx.metal.box(wall, 0.01, wall.length - 0.01, y0 + 0.5, y1, -0.1, 0, k < 2 ? DARK : STEEL)
     if (k < 2) poster(ctx, wall, { s0: 0.15, s1: wall.length - 0.15, y0: y0 + 0.65, y1: y1 - 0.15, d: 0, depth: 0.05, picture: k ? 'ball' : 'tree' })
     if (!far) for (const s of [0.4, wall.length - 0.4]) ctx.metal.box(wall, s - 0.06, s + 0.06, y0 - 0.2, y0 + 0.5, -0.3, -0.18, DARK, { back: true })
     if (k < 2) ctx.field.add(...wall.at(wall.length / 2, y0 + 2, 3), '#7fa0ff', 6, 10)
   }
-  ctx.snow.poly([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map((p) => [spot(p)[0], y1, spot(p)[1]]), [0, 1, 0], [0.82, 0.87, 0.94])
-  ctx.metal.poly([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map((p) => [spot(p)[0], y0 + 0.5, spot(p)[1]]), [0, -1, 0], DARK)
+  ctx.snow.poly([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map((p) => [spot(p)[0], y1 + 0.01, spot(p)[1]]), [0, 1, 0], [0.82, 0.87, 0.94])
+  ctx.metal.poly([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map((p) => [spot(p)[0], y0 + 0.49, spot(p)[1]]), [0, -1, 0], DARK)
 }
 
 const [BLUE, NAVY, BLACK, PALE] = ['#2a64b0', '#1c3a8c', '#17181a', '#d8dade'].map(rgb)
@@ -88,7 +89,7 @@ export function flags(ctx, front, y, far) {
     const plain = colours.filter((c) => c !== 'cross')
     const drop = 1.7
     plain.forEach((colour, i) => {
-      const [h0, h1] = [(drop * i) / plain.length, (drop * (i + 1)) / plain.length]
+      const [h0, h1] = [Math.max(0.04, (drop * i) / plain.length), (drop * (i + 1)) / plain.length]
       ctx.fabric.poly([at(0.52, h0), at(0.98, h0), at(0.98, h1), at(0.52, h1)], [front.r[0], 0, front.r[1]], colour)
     })
     if (colours.includes('cross')) for (const e of [-0.02, 0.02]) {

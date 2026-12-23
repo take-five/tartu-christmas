@@ -2,7 +2,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
 import { curtain, face, flatRoof, footing, punched } from './parts/building.js'
-import { frame } from './tasku/frame.js'
+import { frame, isFrame } from './tasku/frame.js'
 import { BLOCK, CANOPY, LINK, ROOF, SOOLA, TERRACE, TURU, innerWalls, isEast, masses } from './tasku/plan.js'
 import { riiaFront } from './tasku/riiaFront.js'
 import { HEAD, foot } from './tasku/shopWindows.js'
@@ -28,7 +28,8 @@ export function build(ctx, site) {
 
   ring.forEach((_, i) => {
     const wall = wallOf(ring, i)
-    face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
+    // The walls of the frame reach down to the ground.
+    if (!isFrame(i)) face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
     if (isEast(i)) windows(wall, ROOF)
     else if (i < SOOLA) windows(wall, BLOCK)
   })
@@ -37,7 +38,7 @@ export function build(ctx, site) {
   frame(ctx, ring, place)
   soola(wallOf(ring, SOOLA))
   upperWalls()
-  for (const [name, top] of [['main', ROOF], ['podium', TERRACE], ['strip', BLOCK], ['block', BLOCK], ['link', LINK]]) flatRoof(ctx, mass[name], base + top - 0.5, STEEL, { rim: 0.5, over: 0.08 })
+  for (const [name, top] of [['main', ROOF], ['podium', TERRACE], ['strip', BLOCK], ['block', BLOCK], ['link', LINK]]) flatRoof(ctx, mass[name], base + top - 0.5, STEEL, { rim: 0.5, over: 0.1 })
 
   function soola(wall) {
     const L = wall.length

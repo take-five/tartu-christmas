@@ -30,17 +30,23 @@ export const RED = [1.3, 0.03, 0.02]
 export function shell(ctx, wall, s0, s1, { colour, surface, seams, top, out, low, far, inner = 0.5 }) {
   ctx.plaster.surface = surfaceValue(surface, 0.4)
   face(ctx.plaster, wall, s0, s1, low, top, colour, out)
-  for (const [s, sign] of [[s0, -1], [s1, 1]]) ctx.plaster.poly([wall.at(s, low, -inner), wall.at(s, low, out), wall.at(s, top, out), wall.at(s, top, -inner)], [wall.r[0] * sign, 0, wall.r[1] * sign], colour)
+  for (const [s, sign] of [[s0, -1], [s1, 1]]) {
+    const side = (at, d0, d1) => ctx.plaster.poly([wall.at(at, low, d0), wall.at(at, low, d1), wall.at(at, top, d1), wall.at(at, top, d0)], [wall.r[0] * sign, 0, wall.r[1] * sign], colour)
+    // At a corner the part behind the front lies in the plane of the next wall.
+    side(s - sign * 0.01, -inner, 0)
+    if (out > 0) side(s, 0, out)
+  }
   face(ctx.plaster, { ...wall, n: wall.n.map((v) => -v) }, s0, s1, ROOF - 0.5, top, colour, -0.5)
   ctx.plaster.surface = 0
   ctx.metal.box(wall, s0 - 0.03, s1 + 0.03, top, top + 0.09, -0.55, out + 0.06, FRAME)
   ctx.snow.poly([[s0, -0.5], [s1, -0.5], [s1, out], [s0, out]].map(([s, d]) => wall.at(s, top + 0.1, d)), [0, 1, 0], SNOW)
-  if (seams && !far) for (let s = s0 + 0.5; s < s1 - 0.1; s += 0.5) ctx.plaster.box(wall, s, s + 0.03, low, top, out, out + 0.035, colour)
+  if (seams && !far) for (let s = s0 + 0.494; s < s1 - 0.1; s += 0.5) ctx.plaster.box(wall, s, s + 0.03, low, top, out, out + 0.035, colour)
 }
 
 /** Window with a dark frame. Wide windows have a bar in the middle. */
 export function framed(ctx, wall, [a, b, y0, y1], { seed, level, out, far }) {
-  pane(ctx, wall, a, b, y0, y1, seed, level, out + 0.03)
+  // In front of the seams of the wall.
+  pane(ctx, wall, a, b, y0, y1, seed, level, out + 0.045)
   if (far) return
   for (const [p, q, u, v] of [[a - 0.07, a, y0, y1], [b, b + 0.07, y0, y1], [a - 0.07, b + 0.07, y0 - 0.07, y0], [a - 0.07, b + 0.07, y1, y1 + 0.07]]) ctx.metal.box(wall, p, q, u, v, out, out + 0.1, FRAME)
   const m = (a + b) / 2

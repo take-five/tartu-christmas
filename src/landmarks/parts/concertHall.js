@@ -124,11 +124,12 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
       panels(wall, 0, s1, at(under), at(g0))
       curtain(ctx, wall, { s1, y0: at(g0), y1: at(g1), floors: 1, spandrel: 0, bay: 1.15, random, lit: 0.85, levels: [0.55, 0.85], run: 9, shelves: false, colour: WHITE, far, d: 0.02 })
     }
-    flatRoof(ctx, ring, at(top) - 0.35, PANEL, { rim: 0.35, over: 0.1 })
+    // Its edge stays 2 cm below the top of the panels.
+    flatRoof(ctx, ring, at(top) - 0.35, PANEL, { rim: 0.33, over: 0.1 })
     // Below the glass the walls to the street and to the back stand a little further in.
     for (const [wall, from, to] of [[street, 0, street.length - PORCH], [back, 0, back.length]]) {
       face(ctx.plaster, wall, from, to, foot, at(under), SLATE, -0.5)
-      ctx.paint.poly([wall.at(from, at(under), -0.6), wall.at(to, at(under), -0.6), wall.at(to, at(under), 0.1), wall.at(from, at(under), 0.1)], [0, -1, 0], CONCRETE)
+      ctx.paint.poly([wall.at(from, at(under), -0.6), wall.at(to, at(under), -0.6), wall.at(to, at(under), -0.05), wall.at(from, at(under), -0.05)], [0, -1, 0], CONCRETE)
       for (let s = from + 1.5; s < to; s += 3.4) {
         if (!far) ctx.plaster.box(wall, s - 0.14, s + 0.14, foot, at(under), -0.5, 0, CONCRETE)
         if (s + 3 < to) pane(ctx, wall, s + 0.7, s + 2.6, at(4.6), at(6.4), plainSeed(random, false), random() < 0.45 ? 0.5 : 0.015, -0.47)
@@ -149,7 +150,7 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
       return ground(x, z)
     }
     face(ctx.plaster, wall, 0, L, foot, at(LEVELS.under), SLATE)
-    ctx.paint.poly([front.at(0, at(LEVELS.under), 0.1), front.at(L, at(LEVELS.under), 0.1), wall.at(L, at(LEVELS.under)), wall.at(0, at(LEVELS.under))], [0, -1, 0], CONCRETE)
+    ctx.paint.poly([front.at(0, at(LEVELS.under), -0.05), front.at(L, at(LEVELS.under), -0.05), wall.at(L, at(LEVELS.under)), wall.at(0, at(LEVELS.under))], [0, -1, 0], CONCRETE)
     paving(ctx.paint, front, { s0: 0, s1: L, d0: -PORCH, d1: 0, ground, lift: 0.14, step: far ? 20 : 1.6, colour: CONCRETE })
     // The doors are at the side of the restaurant, where the ground is highest.
     const y = level(L - 6, -PORCH + 0.5) + 0.14
@@ -173,11 +174,11 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
     const y = Math.min(ground(x, z), at(4.6))
     face(ctx.plaster, front, 0, L, foot, y + 0.1, CONCRETE)
     curtain(ctx, front, { y0: y + 0.1, y1: at(WING_TOP) - 1, floors: 2, spandrel: 0.16, bay: 1.9, random, lit: 0.8, levels: [0.45, 0.8], run: 6, shelves: false, colour: WHITE, far })
-    ctx.wood.box(front, 0, L, at(WING_TOP) - 1, at(WING_TOP) - 0.1, 0, 0.15, rgb('#6b5a4a'))
+    ctx.wood.box(front, 0, L, at(WING_TOP) - 1, at(WING_TOP) - 0.1, 0, 0.17, rgb('#6b5a4a'))
     flatRoof(ctx, ring, at(WING_TOP) - 0.3, PANEL, { rim: 0.3, over: 0.15 })
     for (const s of [4, 11, 18]) ctx.field.add(...front.at(s, y + 3.4, 3), '#ffe2ba', 9, 10)
     const rear = sides(BACK)
     face(ctx.plaster, rear.back, 0, rear.back.length, foot, at(WING_TOP) + 1, SLATE)
-    flatRoof(ctx, rear.ring, at(WING_TOP) + 1, PANEL, { rim: 0.3, over: 0.1 })
+    flatRoof(ctx, rear.ring, at(WING_TOP) + 1, PANEL, { rim: 0.3, over: 0.12 })
   }
 }

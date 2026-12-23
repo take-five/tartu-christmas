@@ -55,7 +55,7 @@ async function start() {
   const field = new LightField(renderer, city.terrain)
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy, city.labels)
-  const shadow = new PlayerShadow()
+  const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer)
   const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field))
   const loader = new ChunkLoader({
     town: city.town,

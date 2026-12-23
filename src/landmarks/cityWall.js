@@ -111,7 +111,7 @@ function stones(ctx, random, wall, length, half, top, foot) {
       const points = Array.from({ length: 8 }, (_, i) => {
         const a = ((i + 0.5 + random.range(-0.2, 0.2)) / 8) * Math.PI * 2
         const round = (v) => Math.sign(v) * Math.abs(v) ** 0.7
-        return wall.at(cx + (round(Math.cos(a)) * w) / 2, cy + (round(Math.sin(a)) * h) / 2, half + 0.025)
+        return wall.at(cx + (round(Math.cos(a)) * w) / 2, cy + (round(Math.sin(a)) * h) / 2, half + (k % 2 ? 0.025 : 0.035))
       })
       const light = random.range(0.85, 1.1)
       ctx.plaster.poly(points, out, random.pick(STONES).map((v) => v * light))
@@ -130,5 +130,5 @@ function tileRoof(ctx, near, wall, [s0, s1], y, half) {
     // Tile ends show under the snow along the eaves.
     if (near) for (let s = s0 + 0.12; s < s1; s += 0.26) ctx.paint.poly([wall.at(s - 0.09, y - 0.2, sign * (eave + 0.02)), wall.at(s + 0.09, y - 0.2, sign * (eave + 0.02)), wall.at(s + 0.09, y - 0.06, sign * (eave + 0.02)), wall.at(s - 0.09, y - 0.06, sign * (eave + 0.02))], out, TILE)
   }
-  for (const [s, sign] of [[s0, -1], [s1, 1]]) ctx.wood.poly([wall.at(s, y - 0.1, -eave), wall.at(s, y - 0.1, eave), wall.at(s, y + rise, 0)], [wall.r[0] * sign, 0, wall.r[1] * sign], TILE_DARK)
+  for (const [s, sign] of [[s0, -1], [s1, 1]]) ctx.wood.poly([[y - 0.1, -eave], [y - 0.1, eave], [y + rise, 0]].map(([h, d]) => wall.at(s + sign * 0.01, h, d)), [wall.r[0] * sign, 0, wall.r[1] * sign], TILE_DARK)
 }

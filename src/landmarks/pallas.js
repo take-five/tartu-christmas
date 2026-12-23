@@ -75,7 +75,7 @@ export function build(ctx, site) {
       for (let y = FRONT.glass; y < MAIN.top - 0.4; y += step / 3) ctx.metal.box(wall, y < FRONT.plates ? 0 : plates, L, y - 0.02, y + 0.02, 0.03, 0.09, COLUMN)
     }
     for (let s = 0.12; s < plates; s += 2.48) ctx.metal.box(wall, s - 0.1, s + 0.1, FRONT.glass, FRONT.plates, 0.02, 0.24, COLUMN)
-    for (let s = plates; s < L + 0.1; s += (L - plates) / 7) ctx.metal.box(wall, s - 0.14, s + 0.14, FRONT.glass, MAIN.top, 0.02, 0.32, COLUMN)
+    for (let s = plates; s < L + 0.1; s += (L - plates) / 7) ctx.metal.box(wall, s - 0.14, s + 0.14, FRONT.glass, MAIN.top - 0.02, 0.02, 0.32, COLUMN)
 
     // Below the long roof: the entrance of the hotel, then shop windows.
     glass(wall, 0.4, 3.4, 0.85, 3.4, { lit: 1, levels: [0.9, 1], bay: 1 })
@@ -93,7 +93,7 @@ export function build(ctx, site) {
     ctx.paint.box(wall, s0, s1, y0, y0 + 0.95, 0, out, COLUMN)
     ribbon(ctx, wall, { s0, s1, y0: y0 + 0.95, top: y1, bay: 2.2, d: out, random, lit: 0.8, levels: [0.6, 0.9], run: 6, office: true, colour: COLUMN, far })
     for (const [s, way] of [[s0, -1], [s1, 1]]) {
-      ctx.metal.poly([[y0, 0], [y0, out], [y1, out], [y1 + 0.55, 0]].map(([y, d]) => wall.at(s, y, d)), [wall.r[0] * way, 0, wall.r[1] * way], BAND)
+      ctx.metal.poly([[y0 + 0.95, 0], [y0 + 0.95, out], [y1, out], [y1 + 0.55, 0]].map(([y, d]) => wall.at(s, y, d)), [wall.r[0] * way, 0, wall.r[1] * way], BAND)
     }
     ctx.snow.poly([wall.at(s0, y1, out), wall.at(s1, y1, out), wall.at(s1, y1 + 0.55, 0), wall.at(s0, y1 + 0.55, 0)], [wall.n[0] * 0.4, 0.9, wall.n[1] * 0.4], SNOW)
     if (!far) for (let s = s0 + 1.1; s < s1; s += 2.2) domus(ctx, wall, s, y0 + 0.3, out + 0.01)

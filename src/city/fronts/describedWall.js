@@ -239,7 +239,9 @@ function dress(ctx, wall, o, { trim, frame, kind, panes, door, ground }) {
 }
 
 /** A straight moulding. A `d` beyond the ends of the wall brings it round the corners. */
-function ledge(ctx, wall, [s0, s1], y0, y1, d, colour, near, snow = near) {
+function ledge(ctx, wall, [s0, s1], y0, y1, depth, colour, near, snow = near) {
+  // The files have whole centimetres, and the wall of the next part can stand out equally far.
+  const d = depth + 0.008
   if (near) ctx.plaster.box(wall, s0, s1, y0, y1, 0, d, colour)
   else {
     // From afar the ends of a moulding are too small to see.

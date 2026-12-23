@@ -277,8 +277,9 @@ export function build(ctx, site) {
         const [s0, s1] = [k, k + 1].map((v) => (v / blocks) * wall.length)
         const heights = [s0, s1].flatMap((s) => [-0.3, 0.3].map((d) => site.ground(...[0, 2].map((c) => wall.at(s, 0, d)[c]))))
         const top = Math.max(...heights) + 0.95
-        ctx.plaster.box(wall, s0, s1, Math.min(...heights) - 0.4, top, -0.27, 0.27, BRICK, { back: true })
-        ctx.snow.box(wall, s0, s1, top, top + 0.08, -0.29, 0.29, SNOW, { back: true })
+        // The low wall of the map is inside.
+        ctx.plaster.box(wall, s0 - 0.02, s1 + 0.02, Math.min(...heights) - 0.4, top, -0.27, 0.27, BRICK, { back: true })
+        ctx.snow.box(wall, s0 - 0.03, s1 + 0.03, top, top + 0.08, -0.29, 0.29, SNOW, { back: true, bottom: false })
       }
     }
     ctx.plaster.surface = concrete

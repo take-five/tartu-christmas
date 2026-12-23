@@ -209,7 +209,7 @@ export function build(ctx, site) {
   function freeWall([l, r, b, t]) {
     const thick = 0.3
     const [n, m] = [[-pikk.n[0], 0, -pikk.n[1]], [-south.n[0], 0, -south.n[1]]]
-    const back = (wall, normal, s0, s1, y0, y1) => ctx.plaster.poly([wall.at(s0, y0, -thick), wall.at(s1, y0, -thick), wall.at(s1, y1, -thick), wall.at(s0, y1, -thick)], normal, RED)
+    const back = (wall, normal, s0, s1, y0, y1) => ctx.plaster.poly([wall.at(s0, y0, 0.01 - thick), wall.at(s1, y0, 0.01 - thick), wall.at(s1, y1, 0.01 - thick), wall.at(s0, y1, 0.01 - thick)], normal, RED)
     for (const box of [[0, l, Y.terrace, Y.top], [r, 3.1, Y.terrace, Y.top], [l, r, Y.terrace, b], [l, r, t, Y.top]]) back(pikk, n, ...box)
     back(south, m, q(SOUTH), south.length, Y.terrace, Y.top)
     ctx.plaster.poly([south.at(q(SOUTH), Y.terrace, 0), south.at(q(SOUTH), Y.terrace, -thick), south.at(q(SOUTH), Y.top, -thick), south.at(q(SOUTH), Y.top, 0)], [-south.r[0], 0, -south.r[1]], RED)

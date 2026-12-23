@@ -11,7 +11,8 @@ const SHARP = 1.25
 const SAVER = 1
 
 export function createRenderer() {
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  // Together with float depth this separates layers of 1 mm at any distance. A 24-bit depth needs 5 mm at 100 m.
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', reversedDepthBuffer: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -30,6 +31,8 @@ export class Picture {
     Object.assign(this, { renderer, camera, points })
     // No pass reads the depth, and without this setting three.js copies it after each picture.
     const target = new THREE.WebGLRenderTarget(1, 1, { ...colourFormat(renderer.getContext(), SAMPLES), samples: SAMPLES, resolveDepthBuffer: false })
+    // three.js takes the type of the depth from this texture. Without a texture it uses 24 bits.
+    if (renderer.capabilities.reversedDepthBuffer) target.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType)
     this.composer = new EffectComposer(renderer, target)
     const glow = new Glow(new THREE.Vector2(1, 1), 0.42, 0.62, 1.0)
     this.last = new LastPass(glow.texture)

@@ -64,14 +64,14 @@ export class MeshBuilder {
   }
 
   /** Box in the local frame of a wall: s along it, y up, d outwards. */
-  box(wall, s0, s1, y0, y1, d0, d1, colour, { back = false, topColour = colour } = {}) {
+  box(wall, s0, s1, y0, y1, d0, d1, colour, { back = false, bottom = true, topColour = colour } = {}) {
     const p = (s, y, d) => wall.at(s, y, d)
     const { r, n } = wall
     this.poly([p(s0, y0, d1), p(s1, y0, d1), p(s1, y1, d1), p(s0, y1, d1)], [n[0], 0, n[1]], colour)
     this.poly([p(s0, y0, d0), p(s0, y0, d1), p(s0, y1, d1), p(s0, y1, d0)], [-r[0], 0, -r[1]], colour)
     this.poly([p(s1, y0, d0), p(s1, y0, d1), p(s1, y1, d1), p(s1, y1, d0)], [r[0], 0, r[1]], colour)
     this.poly([p(s0, y1, d0), p(s1, y1, d0), p(s1, y1, d1), p(s0, y1, d1)], [0, 1, 0], topColour)
-    this.poly([p(s0, y0, d0), p(s1, y0, d0), p(s1, y0, d1), p(s0, y0, d1)], [0, -1, 0], colour)
+    if (bottom) this.poly([p(s0, y0, d0), p(s1, y0, d0), p(s1, y0, d1), p(s0, y0, d1)], [0, -1, 0], colour)
     if (back) this.poly([p(s0, y0, d0), p(s1, y0, d0), p(s1, y1, d0), p(s0, y1, d0)], [-n[0], 0, -n[1]], colour)
   }
 

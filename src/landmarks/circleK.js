@@ -358,7 +358,7 @@ export function build(ctx, { ground, far }) {
         lettering(ctx.glow, wall, price, { s: place(0.26), y: h(y0 + 0.08), height: 0.44, width: 1.24, weight: 0.17, lean: 0.08, d: 0.105, depth: 0.012, colour: DIGIT, font: BRAND, sides: false })
       }
       // The banner has soft shapes in place of its advert.
-      for (const [u, v, size, colour] of [[0.42, 2.55, 0.42, AMBER], [0.12, 2.35, 0.3, [1, 0.42, 0.06]], [0.7, 2.9, 0.2, YELLOW]]) disc(ctx.glow, wall, { s: place(u), y: h(v), r: size, d: 0.105 + size * 0.02, colour, parts: 14 })
+      for (const [u, v, size, colour] of [[0.42, 2.55, 0.42, AMBER], [0.12, 2.35, 0.3, [1, 0.42, 0.06]], [0.7, 2.9, 0.2, YELLOW]]) disc(ctx.glow, wall, { s: place(u), y: h(v), r: size, d: 0.105 + size * 0.06, colour, parts: 14 })
       for (const [u, v, w] of [[-0.55, 3.05, 0.35], [-0.62, 2.7, 0.26]]) ctx.glow.box(wall, place(u) - w, place(u) + w, h(v), h(v + 0.12), 0.1, 0.105, WHITE.map((k) => k * 0.6))
       ctx.field.add(...wall.at(0, h(6.4), 1.3), '#ff6a48', 9, 10)
       ctx.field.add(...wall.at(0, h(2.4), 1.2), '#ff8a68', 4, 7)

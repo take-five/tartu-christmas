@@ -8,8 +8,8 @@ const HULL = rgb('#e2e1dc')
 const NAVY = rgb('#25394f')
 
 /** Hull with a pointed bow, from the outline at the deck to a narrower one at the water. */
-function hull(ctx, frame, length, half, y0, y1, colour) {
-  const shape = (k, inset) => [[0, -half * inset], [length * 0.72, -half * inset], [length * (0.9 + 0.1 * inset), 0], [length * 0.72, half * inset], [0, half * inset]].map(([s, d]) => frame.at(s, k, d))
+function hull(ctx, frame, length, half, y0, y1, colour, stern = 0) {
+  const shape = (k, inset) => [[stern, -half * inset], [length * 0.72, -half * inset], [length * (0.9 + 0.1 * inset), 0], [length * 0.72, half * inset], [stern, half * inset]].map(([s, d]) => frame.at(s, k, d))
   const [low, high] = [shape(y0, 0.78), shape(y1, 1)]
   high.forEach((p, i) => {
     const j = (i + 1) % high.length
@@ -29,7 +29,7 @@ export function riverBoat(ctx, at, heading, { water = WATER, length = 19, far = 
   const half = 2.1
   const deck = water + 0.95
   hull(ctx, frame, length, half, water - 0.3, deck, HULL)
-  hull(ctx, frame, length + 0.06, half + 0.06, deck - 0.3, deck - 0.12, NAVY)
+  hull(ctx, frame, length + 0.06, half + 0.06, deck - 0.3, deck - 0.12, NAVY, -0.02)
   cabin(1.4, length * 0.66, half - 0.4, deck, deck + 1.95, 1.35, 0.05)
   cabin(length * 0.46, length * 0.62, half - 0.75, deck + 2.05, deck + 3.6, 1.1, 0.012)
   ctx.bulbs.line([frame.at(0.3, deck + 1, 0), frame.at(length * 0.54, deck + 4.3, 0), frame.at(length - 0.4, deck + 0.7, 0)], 0.4, [3.2, 2, 0.9], 0.04, 0.2)

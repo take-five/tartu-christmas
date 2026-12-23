@@ -61,7 +61,7 @@ export function build(ctx, site) {
     for (const s of posts) for (const t of [-HALF + 0.4, HALF - 0.4]) {
       const [foot, high] = [Math.min(top, ground(s, t)) - 0.3, level(s) - 0.62]
       if (high - foot < 0.4) continue
-      block(ctx.plaster, f, [s - 0.34, s + 0.34], [t - 0.34, t + 0.34], [foot, high], CREAM)
+      block(ctx.plaster, f, [s - 0.34, s + 0.34], [t - 0.34, t + 0.34], [foot, high - 0.1], CREAM)
       block(ctx.plaster, f, [s - 0.42, s + 0.42], [t - 0.42, t + 0.42], [high - 0.16, high], WHITE)
     }
   }
@@ -91,10 +91,10 @@ function panel(ctx, f, side, y, near) {
   const box = (builder, s0, s1, y0, y1, d, colour, d0 = -0.28) => builder.box(wall, s0, s1, y + y0, y + y1, d0, d, colour, { back: true })
   box(ctx.wood, LEFT, RIGHT, -0.5, 0.98, 0.06, SALMON)
   box(ctx.wood, MIDDLE - 2.6, MIDDLE + 2.6, 0.98, 1.68, 0.06, SALMON)
-  box(ctx.wood, LEFT - 0.05, RIGHT + 0.05, -0.58, -0.4, 0.2, RUST)
+  box(ctx.wood, LEFT - 0.05, RIGHT + 0.05, -0.58, -0.4, 0.2, RUST, -0.3)
   box(ctx.plaster, LEFT - 0.05, RIGHT + 0.05, -0.92, -0.58, 0.1, CREAM)
-  box(ctx.paint, LEFT - 0.05, RIGHT + 0.05, -0.98, -0.9, 0.18, WHITE)
-  box(ctx.wood, LEFT - 0.05, RIGHT + 0.05, -1.22, -0.98, 0.08, RUST)
+  box(ctx.paint, LEFT - 0.08, RIGHT + 0.08, -0.98, -0.9, 0.18, WHITE, -0.3)
+  box(ctx.wood, LEFT - 0.065, RIGHT + 0.065, -1.22, -0.98, 0.08, RUST, -0.27)
   for (const [a, b, h] of [[LEFT - 0.08, MIDDLE - 2.6, 0.98], [MIDDLE + 2.6, RIGHT + 0.08, 0.98], [MIDDLE - 2.72, MIDDLE + 2.72, 1.68]]) {
     box(ctx.paint, a, b, h, h + 0.1, 0.16, WHITE, -0.36)
     snowOn(ctx, wall, a, b, y + h + 0.1, -0.34, 0.14, 0.1)

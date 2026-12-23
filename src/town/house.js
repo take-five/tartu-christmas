@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { wallOf } from '../city/facade.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { courtWalls, measuredRoof, wallTop } from '../geo/measuredRoof.js'
-import { edge, inside, simplify } from '../geo/polygon.js'
+import { edge, inside, offset, simplify } from '../geo/polygon.js'
 import { ROOF, SURFACE, surfaceValue } from '../city/wallSurfaces.js'
 import { rng } from '../random.js'
 import { FACADES } from './facades.js'
@@ -36,14 +36,15 @@ const GLASS = [[1, 0], [0, 0], [0, 1], [1, 1]]
  * of flat layers: a window costs 2 to 6 triangles, and in the centre it costs over 100.
  * Lights and random choices are equal for near and far.
  */
-export function addHouse(ctx, { id, type, height, ring: outline, roof: measured }, { others, near, ground }) {
-  const ring = simplify(outline, 0.15)
-  if (ring.length < 3) return
+export function addHouse(ctx, { id, type, height, step = 0, ring: outline, roof: measured }, { others, near, ground }) {
+  const plain = simplify(outline, 0.15)
+  if (plain.length < 3) return
+  const ring = offset(plain, step)
   const random = rng(id)
   const look = FACADES[type]
   const colour = random.pick(look.walls)
   const accent = look.accents ? random.pick(look.accents) : colour
-  const paint = { colour, accent, trim: random.pick(look.trim), roof: random.pick(look.roofs), door: random.pick(DOORS) }
+  const paint = { colour, accent, trim: random.pick(look.trim), roof: random.pick(look.roofs), door: random.pick(DOORS), step }
   const gap = near ? GAP.near : GAP.far
   const skin = surfaceValue(SURFACE[look.skin], random())
   const walls = ring.map((_, i) => wallOf(ring, i))
@@ -104,18 +105,18 @@ function plinth(ctx, wall, ground) {
   ctx.plaster.poly(quad(wall, 0, wall.length, low - 0.4, low < -0.02 ? 0.02 : 0, 0.03), [wall.n[0], 0, wall.n[1]], PLINTH)
 }
 
-function eaves(ctx, wall, tops, { trim }) {
+function eaves(ctx, wall, tops, { trim, step }) {
   for (const { s0, s1, y0, y1 } of tops) {
     if (Math.abs(y1 - y0) > 0.15 || y0 < 1.8 || s1 - s0 < 0.6) continue
     const y = Math.min(y0, y1)
-    ctx.plaster.box(wall, s0 - 0.25, s1 + 0.25, y - 0.2, y + 0.02, -0.1, 0.35, trim, { topColour: SNOW })
+    ctx.plaster.box(wall, s0 - 0.25, s1 + 0.25, y - 0.2 - step, y + 0.02, -0.1, 0.35, trim, { topColour: SNOW })
   }
 }
 
-function flatRoof(ctx, ring, walls, height, { trim }, near) {
+function flatRoof(ctx, ring, walls, height, { trim, step }, near) {
   ctx.snow.concave(ring.map(([x, z]) => [x, height, z]), [0, 1, 0], SNOW)
   if (!near) return
-  for (const wall of walls) if (wall.length > 0.6) ctx.plaster.box(wall, -0.05, wall.length + 0.05, height - 0.18, height + 0.12, -0.25, 0.06, trim, { back: true, topColour: SNOW })
+  for (const wall of walls) if (wall.length > 0.6) ctx.plaster.box(wall, -0.05, wall.length + 0.05, height - 0.18 - step, height + 0.12, -0.25, 0.06, trim, { back: true, topColour: SNOW })
 }
 
 function gate(ctx, { wall, out }, { door }, gap, w, h) {
@@ -194,7 +195,7 @@ function openings(ctx, { wall, out, eave, long }, look, paint, { near, gap, rand
   }
   if (look.shop && front && eave > 3.4) {
     const [a, b] = [wall.length * 0.38, wall.length * 0.62]
-    ctx.paint.box(wall, a, Math.min(b, a + 9), eave - 1.2, eave - 0.25, 0, 0.25, paint.accent)
+    ctx.paint.box(wall, a, Math.min(b, a + 9), eave - 1.2, eave - 0.25, 0, 0.27, paint.accent)
   }
 }
 

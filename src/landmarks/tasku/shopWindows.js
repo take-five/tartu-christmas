@@ -38,7 +38,8 @@ export function shopWindows(ctx, wall, { base, far }) {
       quad([[s0, a, -depth], [s1, a, -depth], [s1, b, -depth], [s0, b, -depth]], n, colour)
       for (const [s, sign] of [[s0, 1], [s1, -1]]) quad([[s, a, -depth], [s, a, 0], [s, b, 0], [s, b, -depth]], [wall.r[0] * sign, 0, wall.r[1] * sign], colour.map((v) => v * 0.8))
     }
-    quad([[s0, y0, -depth], [s1, y0, -depth], [s1, y0, 0], [s0, y0, 0]], [0, 1, 0], look.floor)
+    // The sill covers the rest.
+    quad([[s0, y0, -depth], [s1, y0, -depth], [s1, y0, -0.06], [s0, y0, -0.06]], [0, 1, 0], look.floor)
     quad([[s0, y1, -depth], [s1, y1, -depth], [s1, y1, 0], [s0, y1, 0]], [0, -1, 0], look.ceiling)
     if (far) return
     if (look !== DIM) for (let s = s0 + 0.9; s < s1 - 0.4; s += BAY) ctx.glow.box(wall, s - 0.35, s + 0.35, y1 - 0.05, y1 - 0.01, -0.5, -0.4, LAMP, { back: true })

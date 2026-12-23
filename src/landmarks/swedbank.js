@@ -185,8 +185,8 @@ export function build(ctx, site) {
     const n = [wall.n[0], 0, wall.n[1]]
     const steps = 9
     const [dx, dy] = [(s1 - s0) / steps, 2.7 / steps]
-    const at = (s, y) => wall.at(s, base + y, 0.02)
-    ctx.paint.poly([at(s0, 0.25), at(s0 + 0.35, 0.25), at(s1, 2.8), at(s1, 3.1)], n, PALE)
+    const at = (s, y, d = 0.03) => wall.at(s, base + y, d)
+    ctx.paint.poly([at(s0, 0.25, 0.02), at(s0 + 0.35, 0.25, 0.02), at(s1, 2.8, 0.02), at(s1, 3.1, 0.02)], n, PALE)
     if (!far) for (let k = 0; k < steps; k++) ctx.paint.poly([at(s0 + k * dx, 0.3 + k * dy), at(s0 + (k + 1) * dx, 0.3 + (k + 1) * dy), at(s0 + k * dx, 0.3 + (k + 1) * dy)], n, STEEL)
     ctx.paint.poly([at(s0, 1.25), at(s0, 1.32), at(s1 - 0.9, 3.2), at(s1 - 0.8, 3.2)], n, STEEL)
   }
@@ -232,7 +232,7 @@ export function build(ctx, site) {
   }
 
   function roofs() {
-    flatRoof(ctx, ring, roof, BAND, { rim: 0.3, over: 0.04 })
+    flatRoof(ctx, ring, roof, BAND, { rim: 0.3, over: 0.06 })
     for (const { ring: points, top } of UPPER) {
       const outline = area(points) > 0 ? points : points.toReversed()
       outline.forEach((_, i) => {

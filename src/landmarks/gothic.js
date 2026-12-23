@@ -121,7 +121,7 @@ export function glazing(ctx, wall, o, light, seed, { bars = [1, 3], colour = rgb
 }
 
 /** Snow that lies on a sill or on top of a wall. */
-export const snowOn = (ctx, wall, s0, s1, y, d0, d1, thick = 0.09) => ctx.snow.box(wall, s0, s1, y, y + thick, d0, d1, SNOW, { back: true })
+export const snowOn = (ctx, wall, s0, s1, y, d0, d1, thick = 0.09) => ctx.snow.box(wall, s0, s1, y, y + thick, d0, d1, SNOW, { back: d0 !== 0 })
 
 /** Axes of a building: `east` and `north` unit vectors from `origin`, in local metres [s, t]. */
 export function axes(origin, angle, base = 0) {

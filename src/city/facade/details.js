@@ -42,6 +42,9 @@ export function cornerBoards(ctx, wall, y0, y1, colour) {
   for (const [s0, s1] of [[0, 0.16], [wall.length - 0.16, wall.length]]) bar(ctx.paint, wall, s0, s1, y0, y1, 0, 0.035, colour)
 }
 
+// Many mouldings are 20 cm deep, and the blocks need a plane of their own.
+const DENTIL = 0.22
+
 /** A row of small blocks below the eaves. */
 export function dentils(ctx, wall, y, colour) {
   const count = Math.floor(wall.length / 0.42)
@@ -49,8 +52,8 @@ export function dentils(ctx, wall, y, colour) {
     const s = ((k + 0.5) / count) * wall.length
     // The cornice hides the upper side.
     const [a, b, low, at] = [s - 0.09, s + 0.09, y - 0.2, wall.at]
-    ctx.plaster.poly([at(a, low, 0.2), at(b, low, 0.2), at(b, y, 0.2), at(a, y, 0.2)], [wall.n[0], 0, wall.n[1]], colour)
-    ctx.plaster.poly([at(a, low, 0), at(b, low, 0), at(b, low, 0.2), at(a, low, 0.2)], [0, -1, 0], colour)
-    for (const [e, side] of [[a, -1], [b, 1]]) ctx.plaster.poly([at(e, low, 0), at(e, low, 0.2), at(e, y, 0.2), at(e, y, 0)], [wall.r[0] * side, 0, wall.r[1] * side], colour)
+    ctx.plaster.poly([at(a, low, DENTIL), at(b, low, DENTIL), at(b, y, DENTIL), at(a, y, DENTIL)], [wall.n[0], 0, wall.n[1]], colour)
+    ctx.plaster.poly([at(a, low, 0), at(b, low, 0), at(b, low, DENTIL), at(a, low, DENTIL)], [0, -1, 0], colour)
+    for (const [e, side] of [[a, -1], [b, 1]]) ctx.plaster.poly([at(e, low, 0), at(e, low, DENTIL), at(e, y, DENTIL), at(e, y, 0)], [wall.r[0] * side, 0, wall.r[1] * side], colour)
   }
 }

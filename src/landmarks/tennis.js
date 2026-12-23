@@ -86,7 +86,7 @@ function furniture(ctx, site, [a, b, c, d]) {
   for (const [ds, dt] of [[0, -0.3], [0.5, -0.3], [0, 0.3], [0.5, 0.3]]) block(ctx.wood, f, [s + ds - 0.03, s + ds + 0.03], [dt - 0.03, dt + 0.03], [-0.1, 1.5], WOOD)
   block(ctx.wood, f, [s - 0.05, s + 0.55], [-0.35, 0.35], [1.42, 1.5], WOOD)
   block(ctx.snow, f, [s - 0.05, s + 0.55], [-0.35, 0.35], [1.5, 1.62], SNOW)
-  block(ctx.wood, f, [s + 0.5, s + 0.56], [-0.35, 0.35], [1.5, 2.1], WOOD)
+  block(ctx.wood, f, [s + 0.5, s + 0.56], [-0.36, 0.36], [1.49, 2.1], WOOD)
   block(ctx.wood, f, [s, s + 0.4], [1.5, 3.3], [0.38, 0.45], WOOD)
   block(ctx.snow, f, [s, s + 0.4], [1.5, 3.3], [0.45, 0.55], SNOW)
   for (const t of [1.65, 3.1]) block(ctx.wood, f, [s + 0.05, s + 0.35], [t - 0.04, t + 0.04], [-0.1, 0.38], WOOD)
