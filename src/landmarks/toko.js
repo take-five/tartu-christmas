@@ -71,11 +71,11 @@ export function build(ctx, site) {
     for (let s = 0.12; s < wall.length - 0.1; k++) {
       const open = wall === river && BAYS.some(([a, b]) => s > a - 0.1 && s < b + 0.1) || wall === back && s > 5.9 && s < 9.1
       const lit = k % 7 === 3 && !open
+      const w = far ? 0.1 : 0.045
       if (k % step === 0 || lit) {
-        const w = far ? 0.1 : 0.045
         ctx.paint.box(wall, s - w, s + w, open ? base + 2.7 : low - 0.3, base + TOP, 0.03, 0.12, BOARD, { back: true })
       }
-      if (lit) ctx.glow.box(wall, s + 0.06, s + 0.1, base + 0.3, base + TOP - 0.1, 0.03, 0.1, STRIP, { back: true })
+      if (lit) ctx.glow.box(wall, s + w + 0.015, s + w + 0.055, base + 0.3, base + TOP - 0.1, 0.03, 0.1, STRIP, { back: true })
       s += 0.2 + random() * 0.28
     }
     ctx.field.add(...wall.at(wall.length / 2, base + 2.4, 1), '#ffa557', 6, 7)

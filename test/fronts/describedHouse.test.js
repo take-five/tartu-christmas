@@ -87,7 +87,7 @@ test('a sign has its text, and a street sign avoids the windows of the file', ()
 test('a band stops at a door, and the roof has an edge below it', () => {
   const { position } = build({ trim: '#ffffff', ...south({ doors: [{ x: 6, y: 0, w: 1, h: 2.4 }], bands: [{ y: 1, h: 0.1, d: 0.1 }] }) }).builders.plaster
   const points = Array.from({ length: position.length / 3 }, (_, i) => position.slice(i * 3, i * 3 + 3))
-  const band = points.filter(([, y, z]) => Math.abs(y - 1.1) < 1e-6 && Math.abs(z - 510.1) < 1e-6).map(([x]) => x).sort((a, b) => a - b)
+  const band = points.filter(([, y, z]) => Math.abs(y - 1.1) < 1e-6 && Math.abs(z - 510.108) < 1e-6).map(([x]) => x).sort((a, b) => a - b)
   assert.deepEqual([...new Set(band.map((x) => Math.round(x * 10) / 10))], [499.9, 505.5, 506.5, 512.1])
   // The roof ends 0.5 m in front of the wall and 0.36 m above it. Without a cornice its edge closes the gap.
   const edge = points.filter(([, , z]) => z > 510.5).map(([, y]) => y)

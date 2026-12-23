@@ -1,4 +1,4 @@
-// node tools/flicker/scan.mjs [far] [gap=0.0025] [tiles=x0,z0,x1,z1] [json=file]
+// node tools/flicker/scan.mjs [far] [gap=0.0025] [least=0.004] [tiles=x0,z0,x1,z1] [top=60] [json=file]
 // Lists the lines of the source that make visible surfaces of different looks in one plane.
 import { fork } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
