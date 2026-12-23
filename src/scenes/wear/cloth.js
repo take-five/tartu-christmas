@@ -71,6 +71,14 @@ function hair(x, y) {
   return [v, v, v, y < end ? 0 : 255]
 }
 
+/** Curls of a long white beard, or the pile of fur. */
+const curls = (dense) => (x, y) => {
+  const lock = strands(x + 0.03 * Math.sin(y * 2 * Math.PI * 2 + strands(x, 9, 11) * 6), dense, 3)
+  const strand = strands(x + 0.012 * Math.sin(y * 6 * Math.PI + lock * 5), dense * 4, 31)
+  const v = 255 * (0.62 + 0.22 * lock + 0.2 * strand)
+  return [v, v, v]
+}
+
 const PATTERNS = {
   wool: () => [255, 255, 255],
   // The first skirt has the colours of the Tartu-Maarja skirt on rahvaroivad.ee. The others are guesses in the same manner.
@@ -82,6 +90,8 @@ const PATTERNS = {
   border,
   fringe,
   hair,
+  beard: curls(13),
+  fur: curls(29),
 }
 const NAMES = Object.keys(PATTERNS)
 /** The number of a pattern for the third part of a motif. */

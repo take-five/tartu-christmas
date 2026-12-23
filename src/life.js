@@ -7,7 +7,8 @@ import { loadVehicles } from './vehicles/vehicles.js'
 /**
  * Loads everything that moves: { people, buses, vehicles, scenes }. Each part is null until it is there, and `arrival` tells
  * when the last one has come. The city also works when a part is missing. `lit` resolves when the lamps give light, because
- * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js.
+ * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js,
+ * and `world.photos` takes pictures.
  */
 export function loadLife({ goTo, square, ...world }) {
   const life = { people: null, buses: null, vehicles: null, scenes: null }

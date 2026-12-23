@@ -10,7 +10,7 @@ const ease = (t) => t * t * (3 - 2 * t)
 const clamp = (v) => Math.max(0, Math.min(1, v))
 
 /** Weights of the body points nearest to a place, so that cloth moves like the body below it: up to four of [joint, weight]. */
-function jointsNear(points, p, count = 8) {
+export function jointsNear(points, p, count = 8) {
   const near = []
   for (const q of points) {
     const d = q.at.distanceToSquared(p)
@@ -41,8 +41,11 @@ const [SHELF, BELT] = [0.03, 0.026]
 /** Metres between the coat of the character and the cloth over it. */
 const OVER = 0.007
 
-/** A woollen skirt over the lower part of the coat, with a woven belt around the waist and the two ends of the belt on the left hip. */
-export function addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.075 }) {
+/**
+ * A woollen skirt over the lower part of the coat, with a woven belt around the waist and the two ends of the belt on the left hip.
+ * The result is that of addSkirt().
+ */
+export function addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.075, front = true }) {
   // The belt goes around the buttons, which only the close view has.
   const [close, coarse] = [coatOutline(wearer, { isClose: true, low: waist - 0.1, high: waist + 0.1, count: 64 }), coatOutline(wearer)]
   const outer = (a, b) => a.map((r, i) => Math.max(r, b[i]))
@@ -61,7 +64,7 @@ export function addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.075
     const r = around(rings[0], angle)
     return jointsNear(near, new THREE.Vector3(Math.sin(angle) * r, waist, Math.cos(angle) * r)).map(([name, w]) => [outfit.bodyBone(wearer, name), w])
   }
-  const on = addSkirt(outfit, wearer, { top: waist, hem, shape, waist: bonesAt, held: BELT / (waist - hem), pattern: 'wool', colour, repeat: 14, pleat: 0.004, leg: 0.1, front: true, isTight: true })
+  const on = addSkirt(outfit, wearer, { top: waist, hem, shape, waist: bonesAt, held: BELT / (waist - hem), pattern: 'wool', colour, repeat: 14, pleat: 0.004, leg: 0.1, front, isTight: true })
   const upper = beltAt(0.01, 0.02, BELT)
   outfit.sheet(4, 41, (i, k) => {
     const angle = (k / 40) * TURN
@@ -76,6 +79,7 @@ export function addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.075
     const out = r + 0.016
     return { p: [Math.sin(a) * out, y, Math.cos(a) * out], bones, motif: [(i / 5) * length * 7, 0.02 + k * 0.96, layer('belt')] }
   })
+  return on
 }
 
 const WRAP = { rows: 15, columns: 49 }

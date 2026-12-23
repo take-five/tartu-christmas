@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { closeHand } from './gestures.js'
 
 // The recordings have no people who carry something. These clips keep the legs of a recording and give the arms a new direction.
 // A direction is [out, up, forward] from the body, for the upper arm and for the forearm. `still` is the share of the arm swing that goes away.
@@ -13,9 +14,6 @@ const HOLDS = {
   female: { carry: both(HANGING), wrap: both(FOLDED) },
 }
 const STAND = 'idle_a'
-/** Turn of each finger joint of a closed hand. */
-const [CLOSED, THUMB] = [1.05, 0.35]
-const FINGERS = [1, 2, 3, 4].flatMap((finger) => ['', 1, 2].map((joint) => `Finger${finger}${joint}`))
 
 /** The moves of a character with something in the hands: { name, base, shape }, see moves/index.js. Each hold has one for walking and one for standing. */
 export function heldMoves({ age, sex, clips }) {
@@ -50,8 +48,7 @@ function poseArms({ bones, root }, arms) {
     const [arm, forearm, hand] = ['UpperArm', 'Forearm', 'Hand'].map((name) => bones.get(side + name))
     aim(arm, forearm, out(upper), still)
     aim(forearm, hand, out(fore), still)
-    for (const name of FINGERS) bones.get(side + name)?.rotateZ(CLOSED)
-    for (const joint of ['', 1, 2]) bones.get(`${side}Finger0${joint}`)?.rotateZ(THUMB)
+    closeHand({ bones }, side)
   }
   root.updateMatrixWorld(true)
 }

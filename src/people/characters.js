@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { bakeClips, boneTexture } from './clips.js'
+import { gesturesOf } from './gestures.js'
 import { heldMoves } from './holds.js'
 import { REACH, personMaterial } from './material.js'
 import { short } from './moves/Rig.js'
@@ -19,7 +20,7 @@ export function describe(entry) {
   const all = withMoves(entry)
   const names = Object.keys(all).filter((name) => ACTS.includes(actOf(name)))
   const clips = Object.fromEntries(names.map((name) => [name, { ...all[name] }]))
-  const held = heldMoves(entry)
+  const held = [...heldMoves(entry), ...gesturesOf(entry)]
   for (const { name, base } of held) clips[name] = { ...entry.clips[base] }
   return { ...entry, clips, acts: Object.groupBy(names, actOf), held }
 }

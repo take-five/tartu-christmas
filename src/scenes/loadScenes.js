@@ -3,7 +3,7 @@ import { rng } from '../random.js'
 import { compile, warmUp } from '../render/loading.js'
 import { Scenes } from './Scenes.js'
 import { Wardrobe } from './Wardrobe.js'
-import { GROUPS } from './groups/groups.js'
+import { SCENES } from './groups/groups.js'
 import { createMembers } from './members.js'
 import { clothMaterial } from './wear/cloth.js'
 import { Outfit } from './wear/Outfit.js'
@@ -13,22 +13,27 @@ import { addFeltHat } from './wear/headwear.js'
 const NOW = 16 + 50 / 60
 
 /** Loads the street scenes after the people and the streets. Each visit has its own scenes. */
-export async function loadScenes({ renderer, scene, camera, field, city, people }) {
+export async function loadScenes({ renderer, scene, camera, field, city, people, walker, interactions, photos }) {
   const characters = new Map(people.characters.map((c) => [c.id, c]))
   // A missing file leaves some characters without a body, and their groups stay at home.
-  const groups = GROUPS.filter(({ members }) => members.every(({ id }) => characters.get(id)?.levels))
+  const groups = SCENES.filter(({ members }) => members.every(({ id }) => characters.get(id)?.levels))
   const material = clothMaterial(field)
   await prepare({ renderer, scene, camera, material, characters })
   const { strollers } = people.pool
   const paths = { network: strollers.network, walk: city.terrain.walk, crossingsOn: (edge) => strollers.road?.along(edge) ?? [] }
-  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW })
+  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos } })
+  interactions.add(() => scenes.offers)
   return {
     scenes,
     start: (id, at) => scenes.start(id, at),
     clear: () => scenes.clear(),
+    /** Standing people and their things, as obstacles for the player. */
+    get colliders() {
+      return scenes.colliders
+    },
     update(dt, player) {
       const { road, covered } = strollers
-      scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: people.others, road, covered })
+      scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: people.others, road, covered, isNew: people.pool.jumped })
       people.guests = scenes
     },
     draw: (dt) => scenes.draw(dt),

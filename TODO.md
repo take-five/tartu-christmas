@@ -47,6 +47,9 @@
 - The bus station with canopies, red letters, the high glass part with three ways through it, a yard without snow and three coaches
 - McDonald's beside Circle K with its wooden roof, terrace, tall lit sign, flags and bushes
 - Street scenes, first step: three or four at a time in the centre, in other places on each visit. They begin and end out of sight, and have people and clothes only near the player. `tartu.scenes.start('folkDress', [x, z])` starts one at once
+- Standing street scenes: a scene can stay at one of several places on the square, and the crowd walks around it. When the player comes to a place at once, the people of the scenes are there already
+- One line on the screen offers what the player can do, and E or a click accepts it. A bus with open doors comes first
+- Santa (Jõuluvana) on Raekoja plats with a red coat, fur, a woven belt, a beard and a sack. A parent takes pictures of two children with him, and others wait. The player can take a picture too, look at it and save it as a file. The picture stays in the browser
 - Five walking groups: folk dress, students in caps, kindergarten children on a rope, shoppers with bags, and two people with a Christmas tree. They wait at streets as one group and step aside for others
 - Less flicker: the depth is stored as reversed floats, neighbours and layers have their own planes, and houses that the map has twice are drawn once. `test/flicker.test.js` checks five tiles, `node tools/flicker/scan.mjs` lists shared planes, and `node tools/flicker/pictures.mjs` finds flicker in pictures
 - A panel with all sources and licences (C or its button), fonts from the project itself, licence files, a README, and a workflow that tests, builds and deploys the page to GitHub Pages. `npm run check-build` opens the build as GitHub Pages serves it
@@ -78,7 +81,6 @@ Small scenes from real life, nothing mystical. Only three or four at a time, in 
 
 To join:
 - A horse carriage at the edge of the square. The player pays a small fee and rides a loop through the old town
-- Santa on the square, who poses for photos with children. The player can have a photo taken too
 - A couple in front of the tree hands the player their phone. The player takes the picture
 - A dog walker. The player can pet the dog
 - A street musician on Küüni. The player can drop a coin

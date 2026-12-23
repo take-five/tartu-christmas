@@ -57,6 +57,19 @@
   #offer { position: fixed; left: 50%; bottom: 96px; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 0 18px; background: #10172ae0; font-size: 19px; }
   #offer:hover { background: #26345a; }
   #offer[hidden] { display: none; }
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  /* The picture has the form 3 to 4, see src/photos/Photos.js. */
+  #phone { --high: min(100vh, 100vw * 4 / 3); position: fixed; left: 50%; top: 50%; width: calc(var(--high) * .75 * var(--share)); height: calc(var(--high) * var(--share)); transform: translate(-50%, -50%); border-radius: 6px; outline: 14px solid #14161b; box-shadow: 0 0 0 16px #3a3e47, 0 8px 60px 12px #000b; pointer-events: none; }
+  #phone::after { content: ''; position: absolute; left: 50%; bottom: 14px; width: 46px; height: 46px; transform: translateX(-50%); border: 4px solid #fffc; border-radius: 50%; background: #fff5; }
+  #phone[hidden] { display: none; }
+  #photo { padding: 14px 14px 16px; border: 0; border-radius: 8px; background: #f3ece0; color: #18203a; }
+  #photo::backdrop { background: #0009; }
+  #photo canvas { position: static; display: block; opacity: 1; width: auto; max-width: calc(100vw - 60px); height: auto; max-height: calc(100vh - 190px); margin: 0 auto; cursor: default; }
+  #photo p { margin: 10px 0; max-width: 460px; font: 500 20px/1.3 Alegreya, Georgia, serif; }
+  #photo div { display: flex; flex-wrap: wrap; gap: 8px; }
+  #photo a, #photo button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 6px; background: #26345a; color: #f3ece0; font-size: 16px; text-decoration: none; }
+  #photo a:hover, #photo button:hover { background: #3a4c7d; }
+  #photo a:focus-visible { outline: 2px solid #a5232b; outline-offset: 2px; }
   #lines[hidden], #bus[hidden], #bus [hidden], #menu [hidden] { display: none !important; }
   small { font-size: 13px; text-shadow: 0 1px 6px #000; }
   small a, small button { pointer-events: auto; }
@@ -96,6 +109,7 @@
   <p id="edge" role="status">The map of Tartu ends here.</p>
 </header>
 <section id="bus" aria-label="Bus" aria-live="polite" hidden></section>
+<div id="phone" hidden></div>
 <div role="status"><button type="button" id="offer" hidden></button></div>
 <div id="status" role="status">Loading</div>
 <div id="stick" aria-hidden="true"><i></i></div>
@@ -114,6 +128,12 @@
   </nav>
   <small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Buildings and heights: Maa- ja Ruumiamet 2026 <button type="button" id="open-credits">Credits<span class="key"> (C)</span></button></small>
 </footer>
+<div id="flash"></div>
+<dialog id="photo" aria-label="Your picture">
+  <canvas></canvas>
+  <p></p>
+  <form method="dialog"><div><a href="#">Save the picture</a><button>Close (Esc)</button></div></form>
+</dialog>
 <dialog id="credits" aria-labelledby="credits-title" tabindex="-1">
   <form method="dialog"><h2 id="credits-title">Credits</h2><button>Close<span class="key"> (Esc)</span></button></form>
   <p>This is a private hobby project. It is not connected with the places, companies and institutions that it shows. Their names and signs belong to their owners.</p>

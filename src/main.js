@@ -9,6 +9,7 @@ import { Interactions } from './interactions/Interactions.js'
 import { createOfferLine } from './interactions/offerLine.js'
 import { loadLife } from './life.js'
 import { createMaterials } from './materials.js'
+import { Photos } from './photos/Photos.js'
 import { Walker } from './player/Walker.js'
 import { watchInput } from './player/lastInput.js'
 import { createTouchControls } from './player/touch/controls.js'
@@ -91,10 +92,11 @@ async function start() {
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),
-    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? [])],
+    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? [])],
   })
   const interactions = new Interactions({ walker, isTaken: () => Boolean(life?.buses?.ride.near) })
   const showOffer = createOfferLine(interactions)
+  const photos = new Photos()
   const showTouch = createTouchControls(walker)
   const goTo = async (view) => {
     const [x, , z] = view.from
@@ -107,7 +109,7 @@ async function start() {
   // The loaders of people and cars start with the places around the camera.
   camera.position.set(...first.from)
   const lamps = Promise.withResolvers()
-  life = loadLife({ renderer, scene, camera, field, city, square, walker, goTo, interactions, lit: lamps.promise })
+  life = loadLife({ renderer, scene, camera, field, city, square, walker, goTo, interactions, photos, lit: lamps.promise })
   await loading
 
   await step('Lighting the lamps')
@@ -174,6 +176,7 @@ async function start() {
     snowfall.keepOut(life.buses?.ride.bus)
     sound.update(dt, heard)
     picture.draw(t, dt)
+    photos.develop(renderer.domElement)
   }
   // Used by tools/measure.mjs.
   window.tartu = Object.assign(life, { show, frame, walker, interactions, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture })

@@ -57,7 +57,7 @@ export function addShortHair(outfit, wearer, colour) {
 }
 
 /** The ring of the head at the height where a hat sits, with its middle: { x, z, radii, top }. */
-function hatRing(wearer, above, { hair = true, height = 0.03 } = {}) {
+export function hatRing(wearer, above, { hair = true, height = 0.03 } = {}) {
   const bare = skull(wearer, hair)
   // A model with its own hat has no head below it.
   const knit = wearer.body.filter(onHat).map(({ p }) => new THREE.Vector3(p.x * 0.88, p.y - KNIT, p.z * 0.88))

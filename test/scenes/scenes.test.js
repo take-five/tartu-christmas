@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { rng } from '../../src/random.js'
 import { MOST, Scenes } from '../../src/scenes/Scenes.js'
-import { GROUPS } from '../../src/scenes/groups/groups.js'
+import { SCENES } from '../../src/scenes/groups/groups.js'
 import { known } from './characters.js'
 import { loadCentre } from './world.js'
 
@@ -23,7 +23,7 @@ function createWardrobe() {
 
 const create = (seed, options) => {
   const wardrobe = createWardrobe()
-  return { wardrobe, scenes: new Scenes({ groups: GROUPS, paths: centre, characters: known, wardrobe, random: rng(seed), ...options }) }
+  return { wardrobe, scenes: new Scenes({ groups: SCENES, paths: centre, characters: known, wardrobe, random: rng(seed), ...options }) }
 }
 /** A player who looks along +x sees 62 degrees and a little more. */
 const looks = (player) => (x, y, z) => Math.abs(Math.atan2(z - player.z, x - player.x)) < 0.75
@@ -39,7 +39,7 @@ const history = (seed) => {
   return seen.map(({ id, from }) => `${id} ${from}`)
 }
 
-test('three or four different scenes take place at a time, and all five come during a walk', () => {
+test('three or four different scenes take place at a time, and all of them come during a walk', () => {
   const { scenes } = create(3)
   const player = { x: 30, z: -10 }
   const met = new Set()
@@ -50,9 +50,11 @@ test('three or four different scenes take place at a time, and all five come dur
     ids.forEach((id) => met.add(id))
     most = Math.max(most, ids.length)
     assert.ok(ids.length <= MOST && new Set(ids).size === ids.length, ids.join())
+    const spots = scenes.active.flatMap(({ route }) => route.spot ?? [])
+    for (const [i, a] of spots.entries()) for (const b of spots.slice(i + 1)) assert.ok(between(a, b) > 10, 'two scenes stand at one place')
     if (t === 5) assert.ok(ids.length >= 3, ids.join())
   }
-  assert.equal(met.size, GROUPS.length)
+  assert.equal(met.size, SCENES.length)
   assert.equal(most, MOST)
 })
 
@@ -118,4 +120,24 @@ test('a named scene starts at a place at once', () => {
   scenes.start('students', [-120, -100])
   assert.equal(scenes.active.length, 1)
   assert.throws(() => scenes.start('carnival'), /There is no scene "carnival"/)
+})
+
+test('people appear in sight only at the moment when the player has come to a place at once', () => {
+  for (const isNew of [false, true]) {
+    const { scenes } = create(7)
+    const player = { x: 107, z: -45 }
+    for (let t = 0; t < 1; t += 1 / 30) scenes.update(1 / 30, player, { sees: () => true, isNew: isNew && t === 0 })
+    const near = scenes.people.filter((p) => between(p, player) < 150)
+    assert.equal(near.length > 0, isNew)
+  }
+})
+
+test('a scene that stands starts at the nearest of its spots, or at a place without one', () => {
+  const { scenes } = create(7)
+  const { spots } = SCENES.find(({ id }) => id === 'santa')
+  const [x, z] = spots[0].at
+  const { walkers } = scenes.start('santa', [x + 9, z])
+  assert.ok(between(walkers.members[0], { x, z }) < 0.01)
+  assert.equal(scenes.colliders.length, walkers.members.length)
+  assert.ok(between(scenes.start('santa', [-120, -100]).walkers.members[0], { x: -120, z: -100 }) < 0.01)
 })

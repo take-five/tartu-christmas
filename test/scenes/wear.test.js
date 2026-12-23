@@ -5,27 +5,30 @@ import { advance } from '../../src/people/playback.js'
 import { rng } from '../../src/random.js'
 import { folkDress } from '../../src/scenes/groups/folkDress.js'
 import { kindergarten } from '../../src/scenes/groups/kindergarten.js'
+import { santa } from '../../src/scenes/groups/santa.js'
 import { shoppers } from '../../src/scenes/groups/shoppers.js'
 import { students } from '../../src/scenes/groups/students.js'
 import { treeCarriers } from '../../src/scenes/groups/treeCarriers.js'
+import { STANDING } from '../../src/scenes/groups/groups.js'
 import { createMembers, dressMembers } from '../../src/scenes/members.js'
 import { Outfit } from '../../src/scenes/wear/Outfit.js'
 import { layer } from '../../src/scenes/wear/cloth.js'
 import { readCharacters } from './characters.js'
 
 const GROUPS = [folkDress, students, kindergarten, shoppers, treeCarriers]
-const characters = await readCharacters(GROUPS.flatMap(({ members }) => members.map(({ id }) => id)))
+const characters = await readCharacters([...GROUPS, ...STANDING].flatMap(({ members }) => members.map(({ id }) => id)))
 
 function dressed(group) {
   const people = createMembers(group, characters, rng(3))
-  people.forEach((p) => Object.assign(p, { x: p.side, z: -p.back, heading: 0, speed: group.pace }))
+  const { pace = 0 } = group
+  people.forEach((p) => Object.assign(p, { x: p.side ?? -p.at[0], z: p.at?.[1] ?? -p.back, heading: 0, speed: pace }))
   const outfit = new Outfit(people)
   for (const _ of dressMembers(outfit, group));
   const mesh = outfit.mesh(new THREE.MeshBasicMaterial())
   const step = (dt = 1 / 30) => {
     for (const p of people) {
-      p.z += group.pace * dt
-      advance(p.motion, p.character.clips, dt, (group.pace * dt) / p.scale)
+      p.z += pace * dt
+      advance(p.motion, p.character.clips, dt, (pace * dt) / p.scale)
     }
     outfit.update(dt)
     mesh.skeleton.update()
@@ -80,7 +83,7 @@ test('a rope or a bag stays above the ground, and a skirt does not touch it', ()
 })
 
 test('every cap and hat covers the top of its head and moves with it', () => {
-  for (const group of [students, folkDress]) {
+  for (const group of [students, folkDress, withHats(santa, 1)]) {
     const { outfit, points, step } = dressed(group)
     for (let i = 0; i < 17; i++) step()
     const all = points()
@@ -101,15 +104,18 @@ test('people of a group do not walk in the same rhythm', () => {
 })
 
 test('the clothes of one group stay inside the budget', () => {
-  for (const group of GROUPS) {
+  for (const group of [...GROUPS, ...STANDING]) {
     const { mesh } = dressed(group)
     assert.ok(mesh.geometry.index.count / 3 < 25_000, `${group.name}: ${mesh.geometry.index.count / 3} triangles`)
     assert.ok(!Array.from(mesh.geometry.attributes.position.array).some(Number.isNaN), `${group.name} has broken points`)
   }
 })
 
+/** Only the first people of the group wear a hat of the scene. */
+const withHats = (group, count) => ({ ...group, members: group.members.slice(0, count) })
+
 test('nobody has a gap between the head and the hat', () => {
-  for (const group of [students, folkDress]) {
+  for (const group of [students, folkDress, withHats(santa, 1)]) {
     const { outfit, mesh, points } = dressed(group)
     const all = points()
     for (const wearer of outfit.wearers) {
@@ -215,4 +221,20 @@ test('the hair of a man has strands down to the neck', () => {
     const behind = isHair.map((is, i) => (is && position.getZ(i) < 0 ? position.getY(i) : Infinity))
     assert.ok(Math.min(...behind) < wearer.person.character.eye - 0.02, `${id}: no hair at the back`)
   })
+})
+
+test('Santa holds the neck of the sack in each pose, and the beard does not hide the mouth', () => {
+  const made = dressed(withHats(santa, 1))
+  const [wearer] = made.outfit.wearers
+  const { eye } = wearer.person.character
+  for (const clip of ['pose-sack', 'pose-sackWave']) for (let k = 0; k < 6; k++) {
+    Object.assign(wearer.person.motion, { clip, from: clip, time: k * 0.8 })
+    made.outfit.update(1 / 30)
+    made.mesh.skeleton.update()
+    const away = nearest(made.points(), made.mesh.geometry.index, wearer.grip('L'))
+    assert.ok(away < 0.045, `${clip}: ${away.toFixed(3)} m`)
+  }
+  const { motif, position } = made.mesh.geometry.attributes
+  const beard = Array.from({ length: motif.count }, (_, i) => i).filter((i) => motif.getZ(i) === layer('beard') && Math.abs(position.getX(i)) < 0.02 && position.getY(i) < eye - 0.08)
+  assert.ok(Math.max(...beard.map((i) => position.getY(i))) < eye - 0.085)
 })
