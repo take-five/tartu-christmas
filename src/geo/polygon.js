@@ -16,6 +16,30 @@ export function inside(ring, x, z) {
   return hit
 }
 
+/**
+ * The same test as `inside` for a ring that does not change. The edges are sorted into bands
+ * along z, because the river has many edges and people ask about it in every frame.
+ */
+export function insideOf(ring) {
+  const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]
+  const size = (z1 - z0) / ring.length || 1
+  const band = (z) => Math.floor((z - z0) / size)
+  const bands = Array.from({ length: band(z1) + 1 }, () => [])
+  ring.forEach((b, i) => {
+    const a = ring[(i + ring.length - 1) % ring.length]
+    for (let k = band(Math.min(a[1], b[1])); k <= band(Math.max(a[1], b[1])); k++) bands[k].push([b, a])
+  })
+  return (x, z) => {
+    if (!(x >= x0 && x <= x1 && z >= z0 && z <= z1)) return false
+    let hit = false
+    for (const [[xi, zi], [xj, zj]] of bands[band(z)]) {
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) hit = !hit
+    }
+    return hit
+  }
+}
+
 export function edge(ring, i) {
   const a = ring[i]
   const b = ring[(i + 1) % ring.length]

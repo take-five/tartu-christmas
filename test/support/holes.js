@@ -99,5 +99,8 @@ export function holesOf(builders, { ground = () => 0, views = VIEWS } = {}) {
   return found
 }
 
+// Square metres in one view. Smaller ones are the open ends of mouldings and roof edges, where the next house stands.
+export const LIMIT = 1.2
+
 /** The largest hole, or 0. */
 export const worst = (holes) => holes.reduce((m, h) => Math.max(m, h.size), 0)

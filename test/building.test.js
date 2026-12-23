@@ -4,7 +4,7 @@ import { addBuilding } from '../src/city/building.js'
 import { styleOf } from '../src/city/styles.js'
 import { MeshBuilder } from '../src/geo/MeshBuilder.js'
 import { Bulbs } from '../src/light/Bulbs.js'
-import { LightField } from '../src/light/LightField.js'
+import { LightList } from '../src/light/LightList.js'
 import { courtWalls, measuredRoof } from '../src/geo/measuredRoof.js'
 import { simplify } from '../src/geo/polygon.js'
 import { wallOf } from '../src/city/facade.js'
@@ -18,7 +18,7 @@ function build(building, near, { buildings, roads } = city.around(building.ring)
   const names = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane']
   const builders = Object.fromEntries(names.map((n) => [n, new MeshBuilder()]))
   builders.window = new MeshBuilder({ windows: true })
-  const ctx = { ...builders, builders, field: new LightField(), bulbs: new Bulbs() }
+  const ctx = { ...builders, builders, field: new LightList(), bulbs: new Bulbs() }
   addBuilding(ctx, building, { buildings, roads, near })
   const { window, roof } = builders
   return { windows: [window.position, window.win], roofColour: roof.color.slice(0, 3), wallColour: builders.plaster.color.slice(0, 3), lights: ctx.field.lights, builders }
@@ -26,14 +26,21 @@ function build(building, near, { buildings, roads } = city.around(building.ring)
 const look = ({ builders, ...rest }) => rest
 const corners = ({ position, color }) => Array.from({ length: position.length / 3 }, (_, i) => [...position.slice(i * 3, i * 3 + 3), ...color.slice(i * 3, i * 3 + 3)].join())
 
-test('near and far detail give equal lit windows, doors, colours and lights', () => {
+const triangles = ({ builders }) => Object.values(builders).reduce((n, m) => n + m.index.length / 3, 0)
+
+// One test for both, because it takes long to build all houses twice.
+test('near and far detail give equal lit windows, doors, colours and lights, and far detail has fewer triangles', () => {
+  const sum = { far: 0, near: 0 }
   for (const b of buildings) {
     const [far, near] = [build(b, false), build(b, true)]
     assert.deepEqual(look(far), look(near), `building ${b.id}`)
     // The near door also has panels and a frame.
     const parts = new Set(corners(near.builders.wood))
     assert.ok(corners(far.builders.wood).every((c) => parts.has(c)), `doors of building ${b.id}`)
+    sum.far += triangles(far)
+    sum.near += triangles(near)
   }
+  assert.ok(sum.far < sum.near / 2, `${sum.far} and ${sum.near}`)
 })
 
 test('each door leaf up close is a painted door with panels, also under an arch', () => {
@@ -63,11 +70,6 @@ test('the build order does not change a building', () => {
   const forward = sample.map((b) => build(b, true))
   const backward = sample.toReversed().map((b) => build(b, true)).reverse()
   assert.deepEqual(backward, forward)
-})
-
-test('far detail has fewer triangles', () => {
-  const triangles = (near) => buildings.reduce((sum, b) => sum + Object.values(build(b, near).builders).reduce((n, m) => n + m.index.length / 3, 0), 0)
-  assert.ok(triangles(false) < triangles(true) / 2)
 })
 
 // The south wall of this house looks along +z.

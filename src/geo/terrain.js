@@ -1,24 +1,13 @@
 import { Cuttings } from '../parking/Cuttings.js'
 import { Banks, NEAR } from '../river/Banks.js'
 import { Ponds } from './Ponds.js'
-import { inside } from './polygon.js'
+import { insideOf } from './polygon.js'
 
 const HEADER = 5 * Int32Array.BYTES_PER_ELEMENT
 const STEP_UP = 0.5
 /** Length of the bank that is filled in front of a bridge. */
 const BANK = 8
 const ABUTMENT = 2
-
-const boxOf = (ring) => {
-  const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
-  return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]
-}
-
-/** A test for points inside a ring that rejects distant points quickly. */
-function within(ring) {
-  const [x0, x1, z0, z1] = boxOf(ring)
-  return (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && inside(ring, x, z)
-}
 
 /** Position along a line as a share of its length, 0 to 1, at the nearest point. */
 function share(line) {
@@ -49,7 +38,7 @@ function between(heights, t) {
 }
 
 function deckSurface(ring, line, heights) {
-  const [covers, along] = [within(ring), share(line)]
+  const [covers, along] = [insideOf(ring), share(line)]
   return { covers, height: (x, z) => between(heights, along(x, z)) }
 }
 
@@ -98,7 +87,7 @@ export function createTerrain(heights, city) {
   for (const deck of city.decks) if (deck.landmark && !deck.flat) raiseBanks(grid, banks, { x0, z0, step, nx, nz }, deck)
   const cuttings = new Cuttings(city.carParks ?? [])
   cuttings.level(grid, { x0, z0, step, nx, nz })
-  const inRiver = within(river.ring)
+  const inRiver = insideOf(river.ring)
   const decks = city.decks.map((d) => deckSurface(d.landmark && !d.flat ? withEnds(d) : d.ring, [d.from, d.to], d.heights))
   const raised = [...decks, ...city.stairs.map((s) => deckSurface(s.ring, s.line, [s.bottom, s.top])), ...(city.floors ?? []), ...cuttings.ramps.map((r) => ({ covers: r.isBelowGround, height: surface }))]
 
