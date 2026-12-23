@@ -27,12 +27,13 @@ export function createPace() {
 
 /**
  * Pictures per second for this moment. `lastInput` is a time in ms, `travels` is true in the air and on a bus.
+ * `most` is what the device can show.
  * A window without focus still moves slowly, because a frozen picture on a second screen looks broken.
  */
-export function pictureRate({ now, lastInput, hasFocus, travels, saver, hertz }) {
+export function pictureRate({ now, lastInput, hasFocus, travels, saver, hertz, most = FULL }) {
   const isInUse = now - lastInput < QUIET_AFTER
   if (!hasFocus && !isInUse) return UNWATCHED
-  const rate = isInUse || travels ? FULL : QUIET
+  const rate = Math.min(most, isInUse || travels ? FULL : QUIET)
   return saver ? Math.min(rate, evenRate(hertz, SAVER)) : rate
 }
 

@@ -54,6 +54,13 @@ test('the rate falls when nobody uses the page', () => {
   assert.equal(pictureRate({ ...moment, travels: true, hasFocus: false }), 10)
 })
 
+test('a device that shows at most 30 pictures in time gets no more', () => {
+  const slow = { ...moment, hertz: 60, most: 30 }
+  assert.equal(pictureRate({ ...slow, lastInput: 99_000 }), 30)
+  assert.equal(pictureRate({ ...slow, travels: true, saver: true }), 30)
+  assert.equal(pictureRate({ ...slow, hasFocus: false }), 10)
+})
+
 test('a pointer over a window without focus brings the full rate back', () => {
   assert.equal(pictureRate({ ...moment, hasFocus: false, lastInput: 99_000 }), 60)
 })
