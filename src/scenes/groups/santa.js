@@ -23,6 +23,7 @@ const adult = (id, size, at, faces, coat, hat, scarf, extra) => ({ id, size, at,
 /** The first five are in the picture or take it, see SantaStory. The others wait for their turn. */
 export const santa = {
   name: 'Santa',
+  isAlways: true,
   members: [
     SANTA,
     // This model has the scarf below its hood, so little strips of it show.
@@ -37,6 +38,7 @@ export const santa = {
   /** Others do not walk through the picture. */
   room: [[0, 1.4], [0.5, 2.2]],
   story: (group, world) => new SantaStory(group, world),
+  /** He stands at the first one, where the player sees him at the start of the game. */
   spots: [
     { at: place(98.6, 2.7), heading: heading(1, 0) },
     { at: place(12.2, 0), heading: heading(-1, 0) },

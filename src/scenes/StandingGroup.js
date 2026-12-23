@@ -7,8 +7,8 @@ const KEEPS = [5, 11]
 const LASTS = [150, 300]
 
 /** A place for a standing scene as a route for Scenes: its metres are seconds, and all of them are at one point. `spot` is { at: [x, z], heading }. */
-export function stay({ at: [x, z], heading }, random) {
-  const line = { length: random.range(...LASTS), at: () => ({ x, z }), crossings: [] }
+export function stay({ at: [x, z], heading }, random, lasts = random.range(...LASTS)) {
+  const line = { length: lasts, at: () => ({ x, z }), crossings: [] }
   return { points: [{ x, z }], length: line.length, spot: { x, z, heading }, forGroup: () => line }
 }
 

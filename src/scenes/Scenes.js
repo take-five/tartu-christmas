@@ -5,7 +5,7 @@ import { WalkingGroup } from './WalkingGroup.js'
 import { createMembers } from './members.js'
 import { extend, planRoute, reversed, routeFrom } from './planRoute.js'
 
-/** No more scenes than this at a time, and at least one less. */
+/** No more scenes than this take turns at a time, and at least one less. */
 export const MOST = 4
 /** Seconds between the end of a scene and the choice of the next one. */
 const PAUSE = [20, 60]
@@ -102,7 +102,7 @@ export class Scenes {
     const group = this.groups.find((g) => g.id === id)
     if (!group) throw new Error(`There is no scene "${id}". The scenes are ${this.groups.map((g) => g.id).join(', ')}.`)
     for (const old of this.active.filter((scene) => scene.group === group)) this.#end(old)
-    if (this.active.length >= MOST) this.#end(this.active[0])
+    if (this.#turns.length >= MOST) this.#end(this.#turns[0])
     const place = { x: at[0], z: at[1] }
     const planned = (group.spots ?? group.ways).map((way) => this.#plan(group, way)).filter(Boolean)
     const found = planned.flatMap((route) => route.points.map((p, i) => ({ route, s: i * 0.5, away: between(p, place) }))).sort((a, b) => a.away - b.away)[0]
@@ -121,18 +121,25 @@ export class Scenes {
     for (const scene of [...this.active]) this.#end(scene)
   }
 
+  /** The scenes that come and go. */
+  get #turns() {
+    return this.active.filter(({ group }) => !group.isAlways)
+  }
+
   #count() {
     return MOST - Math.floor(this.random() * 2)
   }
 
   #choose(dt) {
+    const isActive = (group) => this.active.some((scene) => scene.group === group)
+    for (const group of this.groups) if (group.isAlways && !isActive(group)) this.#add(group, stay(group.spots[0], this.random, Infinity), 0)
     if ((this.#pause -= dt) > 0) return
-    if (this.active.length >= this.#wanted) {
+    if (this.#turns.length >= this.#wanted) {
       this.#isFirst = false
       return
     }
     this.#pause = this.#isFirst ? 0 : TRY
-    const isPossible = ({ id, until = 24 }) => this.hour() < until && !this.active.some(({ group }) => group.id === id)
+    const isPossible = (group) => this.hour() < (group.until ?? 24) && !isActive(group)
     const possible = this.groups.filter((group) => isPossible(group) && (!group.spots || this.#freeSpots(group).length))
     // The scene that has just ended waits for its turn, when there are others.
     const others = possible.filter(({ id }) => id !== this.#recent)

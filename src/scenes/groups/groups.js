@@ -12,7 +12,7 @@ import { WAYS } from './ways.js'
 /** All groups that walk through the centre: { id, name, pace, members, ways, isOneWay, isTied, until }. */
 export const GROUPS = Object.entries({ folkDress, students, kindergarten, shoppers, treeCarriers }).map(([id, group]) => ({ id, ways: WAYS[id], ...group }))
 
-/** Groups that stand at one of their spots: { id, name, members, spots, room, story }, see StandingGroup. */
+/** Groups that stand at one of their spots: { id, name, members, spots, room, story, isAlways }, see StandingGroup. One that is there `isAlways` does not take turns. */
 export const STANDING = Object.entries({ santa, couple, wedding, tour }).map(([id, group]) => ({ id, ...group }))
 
 export const SCENES = [...GROUPS, ...STANDING]

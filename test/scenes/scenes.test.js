@@ -46,8 +46,8 @@ test('three or four different scenes take place at a time, and all of them come 
   let most = 0
   for (let t = 0; t < 1800; t += 0.25) {
     scenes.update(0.25, player, { sees: looks(player) })
-    const ids = scenes.active.map(({ group }) => group.id)
-    ids.forEach((id) => met.add(id))
+    scenes.active.forEach(({ group }) => met.add(group.id))
+    const ids = scenes.active.filter(({ group }) => !group.isAlways).map(({ group }) => group.id)
     most = Math.max(most, ids.length)
     assert.ok(ids.length <= MOST && new Set(ids).size === ids.length, ids.join())
     const spots = scenes.active.flatMap(({ route }) => route.spot ?? [])
@@ -56,6 +56,26 @@ test('three or four different scenes take place at a time, and all of them come 
   }
   assert.equal(met.size, SCENES.length)
   assert.equal(most, MOST)
+})
+
+test('Santa stands at the same place of the square during the whole visit', () => {
+  const [spot] = SCENES.find(({ id }) => id === 'santa').spots
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const { scenes } = create(seed)
+    const player = { x: 113, z: -45 }
+    let first = null
+    for (let t = 0; t < 1200; t += 0.25) {
+      scenes.update(0.25, player, { sees: () => true, isNew: t === 0 })
+      if (t < 1) continue
+      const at = scenes.active.filter(({ group }) => group.id === 'santa')
+      assert.equal(at.length, 1)
+      const [santa] = at[0].walkers?.members ?? []
+      assert.ok(santa, `nobody at ${t} s`)
+      first ??= santa
+      assert.equal(santa, first)
+      assert.ok(between(santa, { x: spot.at[0], z: spot.at[1] }) < 0.01)
+    }
+  }
 })
 
 test('a second walk differs from the first one', () => {
