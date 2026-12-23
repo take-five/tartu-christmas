@@ -18,7 +18,7 @@ export const wedding = {
       dress: [addButtonhole],
     },
     {
-      id: 'w12', size: 0.98, at: [0.3, 4.5], faces: Math.PI, poses: ['pose-photo', 'pose-photo', 'pose-look'],
+      id: 'w12', size: 0.98, at: [0.3, 4.5], faces: Math.PI, pose: 'pose-photo', poses: ['pose-photo', 'pose-photo', 'pose-look'],
       look: { coat: '#4f5540', hat: '#3a3a3e', scarf: '#c08a2f', trousers: '#33363f', shoes: '#2c221c', hair: '#2a1c12', bag: '#1f2126' },
       dress: [addCamera],
     },

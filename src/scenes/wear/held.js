@@ -58,3 +58,28 @@ export function addCamera(outfit, wearer) {
   const middle = () => wearer.grip('L').add(wearer.grip('R')).divideScalar(2)
   follow(outfit, wearer, bone, { 'pose-photo': at(middle, 0, [0, 0.035, 0]), 'pose-look': at(() => wearer.grip('R'), 0.7, [0.05, 0.02, 0.03]) })
 }
+
+/** The Estonian colours from the top to the bottom. */
+const STRIPES = ['#2a6fc4', '#121214', '#f0f0ee']
+
+/** A small flag on a stick, which a guide holds up in the right hand. */
+export function addFlag(outfit, wearer) {
+  const bone = outfit.bone()
+  const bones = [[bone, 1]]
+  outfit.shape(new THREE.CylinderGeometry(0.006, 0.006, 0.8, 8).translate(0, 0.3, 0), { bones, colour: '#b08a5a' })
+  outfit.shape(new THREE.SphereGeometry(0.011, 8, 6).translate(0, 0.7, 0), { bones, colour: '#b08a5a' })
+  STRIPES.forEach((colour, i) => {
+    // A thin box shows from both sides. The cloth bends and hangs lower away from the stick.
+    const stripe = new THREE.BoxGeometry(0.3, 0.063, 0.004, 10, 1, 1).translate(-0.156, 0.65 - i * 0.063, 0)
+    const { position } = stripe.attributes
+    for (let k = 0; k < position.count; k++) {
+      const out = -position.getX(k)
+      position.setZ(k, position.getZ(k) + 0.022 * Math.sin(out * 16))
+      position.setY(k, position.getY(k) - 0.35 * out ** 2)
+    }
+    stripe.computeVertexNormals()
+    outfit.shape(stripe, { bones, colour })
+  })
+  const hold = (matrix) => matrix.makeRotationY(wearer.person.heading).setPosition(wearer.grip('R'))
+  follow(outfit, wearer, bone, { 'pose-flag': hold, 'pose-flagTalk': hold })
+}

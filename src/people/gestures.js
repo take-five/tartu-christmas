@@ -10,6 +10,9 @@ const [HIS, HERS] = [[0.31, 0.51, 0.02], [0.31, 0.52, 0.075]]
 const GIVES = (phase) => [0.13, 0.77 + 0.008 * wave(phase), 0.4]
 const LOOKS = [0.06, 0.76, 0.27]
 
+/** The right hand holds up a stick with a flag. */
+const HOLDS_UP = [0.27, 0.9, 0.22]
+
 const GESTURES = {
   adult: {
     /** Holds a phone or a camera in front of the face with both hands. */
@@ -21,6 +24,9 @@ const GESTURES = {
     wave: { hands: (phase) => ({ R: RIGHT_WAVES(phase) }), out: 1.6, closed: '' },
     sack: { sex: 'male', hands: () => ({ L: ON_SACK }), out: 0.8, closed: 'L' },
     sackWave: { sex: 'male', hands: (phase) => ({ L: ON_SACK, R: RIGHT_WAVES(phase) }), out: 1.2, closed: 'L' },
+    flag: { sex: 'male', hands: () => ({ R: HOLDS_UP }), out: 0.8, closed: 'R' },
+    /** The other hand moves while the person explains something. */
+    flagTalk: { sex: 'male', hands: (phase) => ({ R: HOLDS_UP, L: [0.26 + 0.05 * wave(phase), 0.7 + 0.03 * wave(phase * 2), 0.3] }), out: 0.8, closed: 'R' },
     pair: { sex: 'male', hands: () => ({ L: HIS }), out: 0.5, closed: 'L' },
     pairGive: { sex: 'male', hands: (phase) => ({ L: HIS, R: GIVES(phase) }), out: 0.5, closed: 'LR' },
     pairLook: { sex: 'male', hands: () => ({ L: HIS, R: LOOKS }), out: 0.6, closed: 'LR', nod: 0.35 },

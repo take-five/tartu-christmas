@@ -35,3 +35,18 @@ test('a hand that gives something is in front of the body', () => {
   const { R, eye } = fists('m3', 'pose-give')
   assert.ok(R.z > 0.4 && R.y > eye * 0.65 && R.y < eye * 0.85, `${R.toArray().map((v) => v.toFixed(2))}`)
 })
+
+test('a guide holds the flag up beside the head, and the other hand moves only while the guide explains', async () => {
+  const guide = await readCharacters(['m12'])
+  const place = (pose, time) => {
+    const [person] = createMembers({ members: [{ id: 'm12', size: 1, look: {}, pose }] }, guide, rng(1))
+    person.motion.time = time
+    const wearer = new Wearer(person)
+    wearer.follow()
+    return { L: wearer.grip('L'), R: wearer.grip('R'), eye: person.character.eye }
+  }
+  const moved = (pose) => place(pose, 0).L.distanceTo(place(pose, 0.6).L)
+  const { R, eye } = place('pose-flagTalk', 0)
+  assert.ok(R.x < -0.2 && R.y > eye * 0.82 && R.z > 0.1, `${R.toArray()}`)
+  assert.ok(moved('pose-flagTalk') > 0.02 && moved('pose-flag') < 0.02, `${moved('pose-flagTalk')}, ${moved('pose-flag')}`)
+})
