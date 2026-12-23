@@ -57,6 +57,7 @@
 - 54 houses at the borders of the town files are drawn. They were missing before
 - 61 finished houses that the laser scan saw as building sites have their real outline and height, from the map and the building registry
 - The new quarter at Riia 20 to 22b: five dark houses with a round end that fall in terraces, and the long house on Riia street with its high windows. Brick paving lies between them. The ambulance station at Riia 18 has no shop windows any more
+- Paju 2 with the office of Pipedrive: the tower of 16 storeys with its lit sign on the roof, the glass ground floor, the paving with concrete blocks, and the parking deck beside it with slats and a gate. The white house at Paju 1a stands beside the bridge. The names are only those that photos show
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -105,6 +106,9 @@ To come across:
 - Raekoja plats: the flagpoles before the town hall and the large iron lanterns are missing
 - Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
 - Riia 20 to 22b: the place of each window and balcony, the canopies, the wall lamps and the yard side of Riia 20 are guesses. The terraces of 20a and 22 are read from an aerial photo and are less exact than the others
+- Paju 2: the place of each bright panel, the details of the ground floor, the beds and lamps on the paving, and which offices are lit are guesses. Some names on the stair tower of the parking deck cannot be read in the photos, and the model has plain blocks there. No photo shows a sign of River Cafe outside
+- Paju 1a: the end to the west is a guess, and its sign cannot be read in the photo
+- Paju 2 is visible only up to about 400 m, because the fog hides everything behind the third tile
 - The low part between the houses of Riia 18 is 7 m high in our data and 4 m in the surface model. Houses that only the map has get a default height
 - Office houses with the use `commercial` in the map look like shops with one very high storey
 - Ropka tee 29 is 1.8 m high in our data, but an aerial photo shows a hall there. No second source gives its height
