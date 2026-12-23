@@ -24,6 +24,7 @@ The derived map data is available under the ODbL 1.0. The files are in this repo
 | Surfaces | `public/tex/` | Poly Haven, CC0, https://polyhaven.com/license |
 | Bodies, faces, hats and motion of people | `public/people/` | Microsoft Rocketbox, MIT, https://github.com/microsoft/Microsoft-Rocketbox. Changed. `public/people/CREDITS.md` lists the avatars |
 | Coats and jackets | `public/people/` | Eleven models from Sketchfab, CC BY 4.0, listed below. Changed |
+| Horse | `public/horse.bin.gz`, `public/tex/horse.webp` | "HORSE [DRAFT HORSE]" by BlueMesh, https://sketchfab.com/3d-models/horse-draft-horse-725065392aad4b04b7a172f8cd965497, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: simplified, with a new coat, mane, harness and motion |
 | Voices | `public/sound.bin` | FLEURS, Google, https://huggingface.co/datasets/google/fleurs, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: cut and mixed |
 | Steps on concrete and wood, engine, water, bell | `public/sound.bin` | Joseph Sardin, BigSoundBank, https://bigsoundbank.com/licenses.html, CC0 |
 | Steps on snow | `public/sound.bin` | Corsica_S, https://opengameart.org/content/42-snow-and-gravel-footsteps, CC0 |

@@ -64,6 +64,7 @@
 - 61 finished houses that the laser scan saw as building sites have their real outline and height, from the map and the building registry
 - The new quarter at Riia 20 to 22b: five dark houses with a round end that fall in terraces, and the long house on Riia street with its high windows. Brick paving lies between them. The ambulance station at Riia 18 has no shop windows any more
 - Paju 2 with the office of Pipedrive: the tower of 16 storeys with its lit sign on the roof, the glass ground floor, the paving with concrete blocks, and the parking deck beside it with slats and a gate. The white house at Paju 1a stands beside the bridge. The names are only those that photos show
+- A horse carriage at the edge of Raekoja plats, beside the town hall. The player reads the sign, pays 10 € with E and sits behind the driver. The horse walks a loop of 475 m in about 5 minutes: Ülikooli, Gildi, Rüütli and back across the square. It waits for people and cars, and the player can get off on the way. Without the player it drives with two other passengers. `node --test test/carriage/*.test.js` drives whole rounds
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -78,12 +79,11 @@
 - Later, because the buildings come first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 - Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
-## Street scenes (agreed on 23.12.2026, the walking groups and four standing scenes are done)
+## Street scenes (agreed on 23.12.2026, the walking groups, four standing scenes and the horse carriage are done)
 
 Small scenes from real life, nothing mystical. Only three or four at a time, in changing places, and drawn only near the player.
 
 To join:
-- A horse carriage at the edge of the square. The player pays a small fee and rides a loop through the old town
 - A dog walker. The player can pet the dog
 - A street musician on Küüni. The player can drop a coin
 - A snowball fight on Toome hill. One child throws a snowball at the player
@@ -98,6 +98,9 @@ To come across:
 - A cat between candles in a window of the old town, which looks at the player
 
 ## Known defects
+- Horse carriage: the route, the price and the colours are guesses. People step aside late, and once in 48 test rounds a person stood 0.1 m from a wheel
+- Horse carriage: the driver holds the hands low, and the reins end in front of them. The driver covers the right half of the view ahead
+- Horse carriage: it has one horse and iron wheels in every weather, and no sleigh for deep snow. Tartu had both in other years
 - Santa: the lower end of the beard stands away from the chest when somebody looks from the side
 - The bride and the groom stand beside each other without holding hands, and the woman at the tree does not look at the phone when the couple gets it back
 - Walking groups can block each other at a narrow place on Küüni. After 45 seconds such a group leaves, but only while the player does not see it
