@@ -7,7 +7,7 @@ import { poseOf } from '../src/bus/pose.js'
 import { SEATS } from '../src/bus/seats.js'
 import { BUS, DOORS, FRONT, HALF_DOOR, REAR } from '../src/bus/size.js'
 import { Passengers } from '../src/passengers/Passengers.js'
-import { PLACES } from '../src/passengers/plan.js'
+import { PLACES, quietest } from '../src/passengers/plan.js'
 import { Cast } from '../src/people/cast.js'
 import { connect } from '../src/people/network.js'
 import { PathPool } from '../src/people/paths.js'
@@ -55,6 +55,33 @@ const patterns = [0, 7, 14, 21].filter((k) => rides.patterns[k])
 test('the seats of the player are not for passengers', () => {
   assert.ok(PLACES.length > 20)
   for (const { x, z } of SEATS) assert.ok(PLACES.every((p) => Math.hypot(p.x - x, p.z - z) > 0.35))
+})
+
+const isBeside = (a, b) => a !== b && Math.abs(a.z - b.z) < 0.15 && Math.abs(a.x - b.x) < 0.6
+
+test('people keep their distance: an empty pair first, then beside a passenger, and beside the player last', () => {
+  const random = rng(3)
+  for (let round = 0; round < 50; round++) {
+    const taken = new Set()
+    const kinds = []
+    while (taken.size < PLACES.length) {
+      const seats = PLACES.filter((s) => !taken.has(s) && !taken.has(s.inner))
+      const seat = random.pick(quietest(seats, taken))
+      kinds.push(SEATS.some((s) => isBeside(seat, s)) ? 2 : [...taken].some((s) => isBeside(seat, s)) ? 1 : 0)
+      taken.add(seat)
+    }
+    assert.deepEqual(kinds, kinds.toSorted(), `${kinds}`)
+    assert.deepEqual([0, 1, 2].map((kind) => kinds.filter((k) => k === kind).length), [11, 7, 4])
+  }
+})
+
+test('nobody sits next to the player on a ride', () => {
+  for (const pattern of patterns) {
+    const { step } = ride(pattern, { mine: true })
+    for (let i = 0; i < 20 * 120; i++) for (const { ride: { seat } } of step().people) {
+      assert.ok(!SEATS.some((s) => isBeside(seat, s)), `${pattern}: ${seat.x}, ${seat.z}`)
+    }
+  }
 })
 
 test('people get on and off only through open doors, and nobody shares a seat', () => {

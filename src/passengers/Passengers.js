@@ -5,7 +5,7 @@ import { createMotion } from '../people/playback.js'
 import { rng } from '../random.js'
 import { Cabin } from './Cabin.js'
 import { Platform } from './Platform.js'
-import { BESIDE, nearestDoor } from './plan.js'
+import { BESIDE, nearestDoor, quietest } from './plan.js'
 
 /** Stops within the first distance get people, and those beyond the second lose them, in metres. */
 const [NEAR, GONE] = [160, 176]
@@ -138,7 +138,7 @@ export class Passengers {
       const share = Math.min(1, bus.next / 4, (bus.last - bus.next + 0.6) / 4)
       const count = Math.round(this.random.range(5, 15) * share)
       for (let i = 0; i < count && cabin.free.length; i++) {
-        const seat = this.random.pick(cabin.free)
+        const seat = this.random.pick(quietest(cabin.free, cabin.taken))
         const [x, z] = beside(bus.place, seat.x, seat.z)
         const who = this.cast.choose({ x, z }, { carries: false })
         cabin.seat({ ...who, motion: createMotion(who.acts.sit, this.random() * 5) }, seat)
@@ -172,7 +172,7 @@ export class Passengers {
       const seats = cabin.free.filter((s) => !reserved.has(s) && !reserved.has(s.inner) && ![...reserved].some((r) => r.inner === s))
       const allowed = doors.filter((d) => person.stand.slot[2] & (1 << d))
       if (!seats.length || !allowed.length) continue
-      const seat = this.random.pick(seats)
+      const seat = this.random.pick(quietest(seats, new Set([...cabin.taken, ...reserved])))
       reserved.add(seat)
       this.#queue(person, platform, cabin, seat, nearestDoor(insideOf(bus.place, person.x, person.z)[1], allowed), queues)
     }

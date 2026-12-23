@@ -15,6 +15,9 @@ export const EDGE = 1
 
 const isOfPlayer = (x, z) => SEATS.some((s) => Math.hypot(s.x - x, s.z - z) < 0.35)
 
+/** Two seats of one row are side by side when they are nearer than this, in metres. */
+const PAIR = 0.6
+
 /** Somebody in this seat has the head between the eyes of the player and the panel with the next stop. */
 const coversNews = ({ x, cushion, hips }) => SEATS.some((eye) => {
   const panel = NEWS.filter(({ z }) => z < eye.z - 1).sort((a, b) => b.z - a.z)[0]
@@ -34,6 +37,22 @@ export const PLACES = ROWS.flatMap(({ z, raise, xs }) => xs.filter((x) => !isOfP
   return { x, z, floor, cushion: floor + CUSHION, front: z - LEGS, hips: z - HIPS }
 }).filter((place) => !coversNews(place)))
 for (const seat of PLACES) seat.inner = PLACES.find((s) => s.z === seat.z && Math.sign(s.x) === Math.sign(seat.x) && Math.abs(s.x) < Math.abs(seat.x))
+
+const isBesidePlayer = ({ x, z }) => SEATS.some((s) => Math.abs(s.z - z) < 0.15 && Math.abs(s.x - x) < PAIR)
+
+/** How much a person dislikes a free seat. The window seat of an empty pair comes before the aisle seat, because nobody could pass later. */
+function company(seat, taken) {
+  if (isBesidePlayer(seat)) return 3
+  if ([...taken].some((s) => s.z === seat.z && Math.abs(s.x - seat.x) < PAIR)) return 2
+  return PLACES.some((s) => s.inner === seat) ? 1 : 0
+}
+
+/** The seats that people in Estonia choose first: away from others, and beside the player only when no other seat is free. */
+export function quietest(seats, taken) {
+  const costs = seats.map((seat) => company(seat, taken))
+  const least = Math.min(...costs)
+  return seats.filter((_, i) => costs[i] === least)
+}
 
 /** Points from a seat to the ground beside a door. */
 export const wayOut = (seat, door) => [{ x: 0, z: seat.front }, { x: 0, z: DOORS[door] }, { x: EDGE, z: DOORS[door] }, { x: BESIDE, z: DOORS[door] }]
