@@ -33,7 +33,7 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
     },
     update(dt, player) {
       const { road, covered } = strollers
-      scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: people.others, road, covered, isNew: people.pool.jumped })
+      scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: [...people.others, ...people.residents.flatMap(({ bodies }) => bodies)], road, covered, isNew: people.pool.jumped })
       people.guests = scenes
     },
     draw: (dt) => scenes.draw(dt),

@@ -6,6 +6,8 @@ const KINDS = {
   bus: { pitch: 0.8, engine: 0.5, tyres: 0.34, near: 5 },
   lorry: { pitch: 0.88, engine: 0.5, tyres: 0.36, near: 5 },
   car: { pitch: 1.3, engine: 0.14, tyres: 0.3, near: 3.5 },
+  // Its brush is louder than its tyres, and it drives at a walking pace.
+  tractor: { pitch: 0.95, engine: 0.15, tyres: 2.6, near: 3 },
 }
 const REACH = 110
 /** Only the nearest vehicles have a sound. */

@@ -141,7 +141,7 @@ async function start() {
     people: () => life.people?.cast.people.filter((p) => !p.inside) ?? [],
     sleds: () => life.people?.hill.riding ?? [],
     carriage: () => life.carriage?.heard() ?? null,
-    vehicles: () => [...(life.buses ? busesHeard(life.buses) : []), ...(life.vehicles?.heard() ?? [])],
+    vehicles: () => [...(life.buses ? busesHeard(life.buses) : []), ...(life.vehicles?.heard() ?? []), ...(life.encounters?.heard ?? [])],
   }
 
   const clock = new THREE.Timer()

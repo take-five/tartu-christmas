@@ -1,3 +1,4 @@
+import { DRIVING } from './driving.js'
 import { FISHING } from './fishing.js'
 import { SHOVELLING } from './shovelling.js'
 import { SKATING } from './skating.js'
@@ -7,7 +8,7 @@ import { SLEDDING } from './sledding.js'
  * Motion that is calculated and not recorded. Each move starts from a recorded clip, its `base`, and `shape(rig, phase)`
  * changes the pose. The phase goes from 0 to 1. Without a `duration` the move is as long as its base and also moves with it.
  */
-const MOVES = [...SKATING, ...SLEDDING, ...FISHING, ...SHOVELLING]
+const MOVES = [...SKATING, ...SLEDDING, ...DRIVING, ...FISHING, ...SHOVELLING]
 
 /** The moves of a character by name, as in manifest.json. The skating of the files is replaced. */
 export function withMoves({ age, sex, clips }) {

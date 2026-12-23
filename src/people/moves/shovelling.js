@@ -40,22 +40,12 @@ export function shovelAt(clip, phase) {
   return { ...state, edge: [ax * reach, height, az * reach], along: [-ax * flat - sx * ASIDE, Math.sin(slope), -az * flat - sz * ASIDE] }
 }
 
-const KNUCKLES = ['Finger1', 'Finger11', 'Finger12', 'Finger3', 'Finger31', 'Finger32']
-
-/** Closes both hands around the shaft. The middle of a closed hand is beside its wrist, so the arm goes to its place in several steps. */
+/** Closes both hands around the shaft. */
 function hold(rig, clip, phase) {
   const { edge, along } = shovelAt(clip, phase)
   const size = Math.hypot(...along)
   for (const [side, far] of Object.entries(HOLDS[clip])) {
-    const goal = edge.map((v, i) => v + (along[i] / size) * far)
-    const wrist = [...goal]
-    rig.close(side)
-    for (let step = 0; step < 5; step++) {
-      rig.hand(side, wrist, clip === 'shovelRest' ? 0.35 : side === 'L' ? 0.7 : 1)
-      const grip = [0, 0, 0]
-      for (const name of KNUCKLES) rig.at(side + name).toArray().forEach((v, i) => { grip[i] += v / KNUCKLES.length })
-      goal.forEach((v, i) => { wrist[i] += v - grip[i] })
-    }
+    rig.grip(side, edge.map((v, i) => v + (along[i] / size) * far), clip === 'shovelRest' ? 0.35 : side === 'L' ? 0.7 : 1)
   }
 }
 

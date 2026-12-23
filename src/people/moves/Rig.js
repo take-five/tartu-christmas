@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { closeHand } from '../gestures.js'
 
 const UP = new THREE.Vector3(0, 1, 0)
 const SIDEWAYS = new THREE.Vector3(1, 0, 0)
@@ -7,8 +8,8 @@ const FORWARD = new THREE.Vector3(0, 0, 1)
 const LONGEST = 0.995
 
 export const short = (name) => name.replace(/^Bip01[ _]/, '').replaceAll(/[ _]/g, '')
-/** Turn of each finger joint of a closed hand, as in holds.js. */
-const [CLOSED, THUMB] = [1.05, 0.35]
+/** Their middle is the middle of a closed hand, as in Wearer.js. */
+const KNUCKLES = ['Finger1', 'Finger11', 'Finger12', 'Finger3', 'Finger31', 'Finger32']
 const euler = ({ yaw = 0, pitch = 0, roll = 0 }) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ'))
 
 /**
@@ -113,8 +114,19 @@ export class Rig {
 
   /** Closes a hand around something. */
   close(side) {
-    for (const finger of [1, 2, 3, 4]) for (const joint of ['', 1, 2]) this.bones.get(`${side}Finger${finger}${joint}`)?.rotateZ(CLOSED)
-    for (const joint of ['', 1, 2]) this.bones.get(`${side}Finger0${joint}`)?.rotateZ(THUMB)
+    closeHand(this, side)
     this.bones.get(`${side}Hand`).updateMatrixWorld(true)
+  }
+
+  /** Closes a hand with its middle at `goal`. The middle is beside the wrist, so the arm goes to its place in several steps. */
+  grip(side, goal, out) {
+    const wrist = [...goal]
+    this.close(side)
+    for (let step = 0; step < 5; step++) {
+      this.hand(side, wrist, out)
+      const middle = [0, 0, 0]
+      for (const name of KNUCKLES) this.at(side + name).toArray().forEach((v, i) => { middle[i] += v / KNUCKLES.length })
+      goal.forEach((v, i) => { wrist[i] += v - middle[i] })
+    }
   }
 }
