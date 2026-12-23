@@ -3,6 +3,7 @@
 1. python -I cut_osm.py <estonia.osm.pbf> <data>/osm.json
 2. python -I build.py <data> <gtfs folder> <project>
 3. node tools/town/finish.mjs   (moves tree trunks off the streets and places the lamps)
+Run registry.py before step 2 after new scan or map data. It asks the building registry about houses that the scan shows too low.
 The data folder has osm.json, lod2/*.gml, puud/*.gpkg, dtm/*.tif and dsm/*.tif.
 Needs numpy, scipy, rasterio, pyproj and shapely.
 """
@@ -26,7 +27,9 @@ import kinds
 import nature
 import osm
 import streets
+import unfinished
 from extent import CHUNK
+from site_ground import SiteGround
 
 SOURCE = ('Streets, water and uses of buildings: © OpenStreetMap contributors, ODbL 1.0. Buildings, trees and heights: Estonian Land and Spatial Development Board. '
           'Bus lines: Ministry of Regional Affairs and Agriculture, national public transport register')
@@ -71,7 +74,7 @@ def main(data, gtfs, project):
     raw = json.loads(Path(data, 'osm.json').read_text())['elements']
     features = osm.read(f'{data}/osm.json')
     town = extent.Extent(features, gtfs)
-    lidar, surface = ground.Raster(f'{data}/dtm/*.tif'), ground.Raster(f'{data}/dsm/*.tif')
+    lidar, surface = SiteGround(ground.Raster(f'{data}/dtm/*.tif')), ground.Raster(f'{data}/dsm/*.tif')
     river = next(f for f in features if f.id == nature.EMAJOGI).polygon
     ponds = nature.ponds(features, lidar, town.view)
     decks = streets.Decks(features, lidar, surface, town.view)
@@ -81,7 +84,8 @@ def main(data, gtfs, project):
     near = lambda x, z: lidar.window(min(x) - 2, min(z) - 2, max(x) + 2, max(z) + 2)(x, z)
     shapes = [s for s in houses.measured(f'{data}/lod2', town) if centre.intersection(s['plan']).area < 0.12 * s['plan'].area]
     mapped = [(f, p) for f, p in houses.from_map(features, town) if centre.intersection(p).area < 0.12 * p.area]
-    built, new = houses.join(shapes, mapped, near)
+    sites = unfinished.find(shapes, mapped, unfinished.read_records())
+    built, new = houses.join(shapes, mapped, near, sites)
 
     pictures = [(p, s) for p, s in streets.drawn(features) if s.intersects(town.view)]
     lines = [s for p, s in pictures if p['kind'] in streets.VEHICLES and not p.get('area')]

@@ -46,3 +46,13 @@ test('every bus line drives along joined streets, in the allowed direction, and 
   const lines = new Set(patterns.map((p) => p.line))
   for (const line of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '21', '22', '31', '69']) assert.ok(lines.has(line), line)
 })
+
+test('houses that were finished after the laser scan have the height of the building registry', () => {
+  const { houses } = JSON.parse(readFileSync(new URL('../../tools/town/registry.json', import.meta.url)))
+  const shown = new Map(index.chunks.flatMap(([cx, cz]) => read(`${cx}_${cz}`).houses ?? []).map(([id, , , height]) => [id, height / 10]))
+  const recent = Object.entries(houses).filter(([id, { year }]) => year > 2020 && shown.has(Number(id)))
+  assert.ok(recent.length > 25)
+  assert.deepEqual(recent.filter(([id, { height }]) => shown.get(Number(id)) < 0.8 * height), [])
+  assert.equal(shown.get(8130510), 26.7)
+  assert.equal(shown.get(711343), 2.9, 'the shed at Kuu 39a, where the map has 17 m')
+})

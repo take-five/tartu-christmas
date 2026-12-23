@@ -61,7 +61,7 @@ for (const file of readdirSync(folder)) {
   const chunk = new Chunk(cx, cz, data)
   const [x0, z0] = [cx * CHUNK, cz * CHUNK]
   const own = ({ x, z }) => x >= x0 && x < x0 + CHUNK && z >= z0 && z < z0 + CHUNK
-  const terrain = { bed: chunk.bed, level }
+  const terrain = { bed: chunk.bed, level, banks: centre.terrain.banks }
   const mapped = []
   for (let i = 0; i < (data.mapped ?? []).length; i += 2) mapped.push({ x: x0 + data.mapped[i] / 10, z: z0 + data.mapped[i + 1] / 10 })
   const roads = chunk.roads.filter((r) => !r.unlit && r.kind !== 'railway' && r.kind !== 'track')

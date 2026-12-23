@@ -38,6 +38,8 @@ def kind(h, is_flat):
         return CHURCH
     if use in SMALL or (h['use'] == 20 and area < 130) or area < 28 or height < 2.6:
         return SHED
+    if h['tags'].get('emergency') == 'ambulance_station':
+        return PUBLIC
     if use in SHOPS or h['tags'].get('shop'):
         return SHOP
     if use in WORKS or (h['use'] == 20 and use == 'yes'):
@@ -47,6 +49,8 @@ def kind(h, is_flat):
     box = plan.minimum_rotated_rectangle.exterior.coords
     sides = sorted(np.hypot(*np.subtract(box[i], box[i + 1])) for i in (0, 1))
     if is_flat or height > 14:
+        if h.get('finished'):
+            return PLASTER if use == 'detached' or area < 100 else BLOCK
         if ANNELINN.contains(place) and height > 12.5 and area > 260:
             return PANEL
         if height < 7 and area > 600:

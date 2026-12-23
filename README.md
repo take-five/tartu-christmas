@@ -39,7 +39,7 @@ A push to `master` runs the tests, builds the page and deploys it to GitHub Page
 
 - Streets and water: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0
 - Buildings, trees and ground: Republic of Estonia Land and Spatial Development Board, [open data licence](https://geoportaal.maaruum.ee/opendata-licence)
-- Materials of houses: Estonian Building Registry. We found no licence for it, and we will remove it on request
+- Materials of houses and heights of new houses: Estonian Building Registry. We found no licence for it, and we will remove it on request
 - Buses: open data of the Estonian public transport register
 
 ## Licence

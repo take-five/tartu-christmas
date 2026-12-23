@@ -12,6 +12,7 @@ from buildings import _corners, _largest
 from lod2 import BLDG, FLAT, GML, SEAM, _normal
 from ground import ZERO
 
+CORE = '{http://www.opengis.net/citygml/2.0}'
 GEN = '{http://www.opengis.net/citygml/generics/2.0}'
 HOUSE, OUTBUILDING = 10, 20
 SMALLEST = 14
@@ -54,15 +55,22 @@ def _shape(faces):
     return dict(plan=plan, base=base - ZERO, top=max(ring[:, 2].max() for ring in faces) - ZERO, roof=roof, steps=steps)
 
 
+def _registry(element):
+    """The number of the house in the building registry."""
+    links = {r.findtext(CORE + 'informationSystem'): r.findtext(f'{CORE}externalObject/{CORE}name') for r in element.iter(CORE + 'externalReference')}
+    return next((number for system, number in links.items() if 'ehr.ee' in system), None)
+
+
 def measured(folder, extent):
     """Every building of the Land Board model that the player can see."""
+    text = lambda element, name: element.find(f'{GEN}*[@name="{name}"]/{GEN}value').text
     found = {}
     for path in sorted(glob.glob(folder + '/*.gml')):
         for _, element in ET.iterparse(path):
             if element.tag != BLDG + 'Building':
                 continue
             number = int(element.get(GML + 'id').split('_')[1])
-            use = int(element.find(f'{GEN}intAttribute[@name="tyyp"]/{GEN}value').text)
+            use = int(text(element, 'tyyp'))
             first = element.find('.//' + GML + 'posList')
             if use in (HOUSE, OUTBUILDING) and number not in found and first is not None:
                 north, east = map(float, first.text.split()[:2])
@@ -70,7 +78,7 @@ def measured(folder, extent):
                     shape = _shape(_rings(element))
                     if shape['plan'] is not None and shape['plan'].area > SMALLEST and shape['roof']:
                         shape['plan'] = _largest(shape['plan'])
-                        found[number] = dict(id=number, use=use, **shape)
+                        found[number] = dict(id=number, use=use, scan=int(text(element, 'als_aasta')[:4]), registry=_registry(element), **shape)
             element.clear()
     return list(found.values())
 
@@ -122,11 +130,23 @@ def from_map(features, extent):
     return out
 
 
-def join(shapes, mapped, ground_at):
+def finished(shape, f, plan, record, ground_at):
+    """A house that was a building site in the scan, as it stands today. For houses that the scan shows complete, the height
+    in the registry is within 1 m of the scan. The map is often some metres higher, because it counts from the lowest ground."""
+    # The base in the scan is the bottom of the building pit.
+    base = float(np.nanmedian(ground_at(*np.array(outline(plan)).T)))
+    if np.isnan(base):
+        base = shape['base']
+    return dict(shape, plan=plan, base=base, top=base + min(f.number('height'), record['height']), roof=None, steps=[], record=record, finished=True)
+
+
+def join(shapes, mapped, ground_at, unfinished=()):
     """Gives every measured building the tags of the map building it shares most of its area with.
-    New map buildings that the laser scan does not have yet get walls from the map."""
+    New map buildings that the laser scan does not have yet get walls from the map, and so do the `unfinished` houses."""
     tree = STRtree([p for _, p in mapped])
     covered = np.zeros(len(mapped))
+    ready = {s['id']: finished(s, f, plan, record, ground_at) for s, f, plan, record in unfinished}
+    shapes = [ready.get(s['id'], s) for s in shapes]
     for s in shapes:
         best = 0.4 * s['plan'].area
         s['tags'] = {}
@@ -135,6 +155,8 @@ def join(shapes, mapped, ground_at):
             covered[i] += common
             if common > best:
                 best, s['tags'] = common, mapped[i][0].tags
+        if s.get('finished'):
+            s['tags'] = dict(s['tags'], building=s['record']['use'])
     new = []
     for (f, plan), area in zip(mapped, covered):
         if area > 0.25 * plan.area or f.tags['building'] in NO_WALLS:
