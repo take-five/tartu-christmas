@@ -43,17 +43,19 @@ const OVER = 0.007
 
 /**
  * A woollen skirt over the lower part of the coat, with a woven belt around the waist and the two ends of the belt on the left hip.
- * The result is that of addSkirt().
+ * It takes too long for one frame, so it is made in parts. The last result is that of addSkirt().
  */
-export function addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.075, front = true }) {
+export function* addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.075, front = true }) {
   // The belt goes around the buttons, which only the close view has.
   const [close, coarse] = [coatOutline(wearer, { isClose: true, low: waist - 0.1, high: waist + 0.1, count: 64 }), coatOutline(wearer)]
   const outer = (a, b) => a.map((r, i) => Math.max(r, b[i]))
   // Cloth hangs straight down from the widest place above it.
   const beltAt = (...ups) => tight(ups.map((up) => close(waist + up)).reduce(outer))
   const rings = [beltAt(-0.02, -0.01, 0)]
+  yield
   const lowest = coatHem(wearer)
   while (waist - rings.length * SHELF > lowest) rings.push(outer(tight(coarse(waist - rings.length * SHELF)), rings.at(-1)))
+  yield
   const shape = (angle, t) => {
     const f = Math.min(rings.length - 1.001, (t * (waist - hem)) / SHELF)
     const i = Math.floor(f)
@@ -65,6 +67,7 @@ export function addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.075
     return jointsNear(near, new THREE.Vector3(Math.sin(angle) * r, waist, Math.cos(angle) * r)).map(([name, w]) => [outfit.bodyBone(wearer, name), w])
   }
   const on = addSkirt(outfit, wearer, { top: waist, hem, shape, waist: bonesAt, held: BELT / (waist - hem), pattern: 'wool', colour, repeat: 14, pleat: 0.004, leg: 0.1, front, isTight: true })
+  yield
   const upper = beltAt(0.01, 0.02, BELT)
   outfit.sheet(4, 41, (i, k) => {
     const angle = (k / 40) * TURN
@@ -87,9 +90,9 @@ const WRAP = { rows: 15, columns: 49 }
 /**
  * The large woollen wrap that women of south Estonia wore over the shoulders. It covers the upper arms, crosses at the
  * front and is lowest at the back. The form is made around the standing person, because nobody holds the arms out in it.
- * With `isFur` it is a plain fur cape without a border, a fringe and a brooch.
+ * With `isFur` it is a plain fur cape without a border, a fringe and a brooch. It is made in parts, as the belted coat.
  */
-export function addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8], isFur = false } = {}) {
+export function* addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8], isFur = false } = {}) {
   const { eye } = wearer.person.character
   const size = eye / 1.612
   const covered = wearer.body.filter((b) => b.part === 'coat')
@@ -110,6 +113,7 @@ export function addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8
   motion.time = time
   wearer.follow()
   const points = posed().filter((b) => !b.isArm)
+  yield
   const neck = wearer.joint('Neck')
   const axis = { x: neck.x, z: neck.z + 0.02 }
   const shelf = 0.035
@@ -146,6 +150,7 @@ export function addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8
     for (const [name, w] of joints) wearer.pose(name).elements.forEach((v, i) => { m.elements[i] += v * w })
     return { p: at.clone().applyMatrix4(m.invert()).toArray(), bones: joints.map(([name, w]) => [outfit.bodyBone(wearer, name), w]) }
   }
+  yield
   const { rows, columns } = WRAP
   const length = 0.62
   outfit.sheet(rows, columns, (i, k) => {
@@ -154,6 +159,7 @@ export function addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.8
     return { ...toRest(spot(angle, t)), colour, motif: isFur ? [(angle / TURN) * 16, t * 9, layer('fur')] : [(angle / TURN) * 7, clamp((1 - t) * length / 0.2) * 0.98, layer('border')] }
   })
   if (isFur) return
+  yield
   // The upper corner of the wrap lies over the lower one from the left shoulder to the right hip.
   outfit.sheet(2, 9, (i, k) => {
     const t = mix(0.02, 1, k / 8)

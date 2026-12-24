@@ -1,5 +1,6 @@
 import { neighbours } from '../people/strollers.js'
 import { FAR } from '../people/levels.js'
+import { isBehindCover } from '../render/loading.js'
 import { StandingGroup, stay } from './StandingGroup.js'
 import { WalkingGroup } from './WalkingGroup.js'
 import { createMembers } from './members.js'
@@ -86,8 +87,8 @@ export class Scenes {
     if (isAway) return
     this.#unseen = isNew ? NEW : this.#unseen - dt
     this.#choose(dt)
-    // The first frame at a new place has enough other work.
-    this.#tailorUntil = isJump ? 0 : performance.now() + TAILOR
+    // Clothes that are not ready when the cover goes make the first pictures late. The first frame at a new place has enough other work.
+    this.#tailorUntil = isBehindCover() ? Infinity : isJump ? 0 : performance.now() + TAILOR
     const isHidden = (p) => this.#unseen > 0 || between(p, player) > IN_SIGHT || (between(p, player) > UNSEEN && !sees(p.x, p.y, p.z))
     const near = this.active.some(({ walkers }) => walkers) ? neighbours([...others, ...this.bodies]) : undefined
     for (const scene of [...this.active]) {

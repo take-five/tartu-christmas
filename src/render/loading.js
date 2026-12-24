@@ -23,6 +23,9 @@ export function liftCover() {
   drawCovered = null
 }
 
+/** Tells whether the cover of the page still hides the city. A late frame does not matter then. */
+export const isBehindCover = () => isCovered
+
 /** Runs between two small steps of loading. */
 export const pause = () => (isCovered ? nextTask() : nextFrame())
 

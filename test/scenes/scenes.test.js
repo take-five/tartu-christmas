@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { rng } from '../../src/random.js'
+import { liftCover } from '../../src/render/loading.js'
 import { MOST, Scenes } from '../../src/scenes/Scenes.js'
 import { SCENES } from '../../src/scenes/groups/groups.js'
 import { known } from './characters.js'
@@ -181,4 +182,19 @@ test('a group that others block for a long time leaves when the player does not 
     if (isSeen) assert.equal(left, null)
     else assert.ok(left > 40, `left after ${left} s`)
   }
+})
+
+// The last test, because the cover does not come back.
+test('all clothes near the player are ready before the cover goes, and later a frame at a new place makes none', () => {
+  const player = { x: 30, z: -10 }
+  const all = { sees: () => true, isNew: true }
+  const near = (scenes) => scenes.active.filter(({ clothes }) => clothes)
+  const { scenes } = create(6)
+  scenes.update(0.016, player, all)
+  assert.ok(near(scenes).length > 0 && near(scenes).every(({ isDressed }) => isDressed))
+  liftCover()
+  const later = create(6).scenes
+  later.update(0.016, { x: 400, z: -10 }, all)
+  later.update(0.016, player, all)
+  assert.ok(near(later).length > 0 && near(later).every(({ isDressed }) => !isDressed))
 })

@@ -18,7 +18,7 @@ const fur = (x, y) => [x, y, layer('fur')]
  * The coat of the character has to be red too. It takes too long for one frame, so it is made in parts.
  */
 export function* addSantaCoat(outfit, wearer, { waist, hem = 0.2 }) {
-  const on = addBeltedCoat(outfit, wearer, { waist, hem, colour: RED, wide: 0.12, front: false })
+  const on = yield* addBeltedCoat(outfit, wearer, { waist, hem, colour: RED, wide: 0.12, front: false })
   yield
   const random = rng(12)
   const rough = () => random.range(-0.004, 0.004)
