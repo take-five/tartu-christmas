@@ -75,6 +75,7 @@
 - One click takes the cursor back when a touchpad stops turning the view, Q and R turn without a cursor, and `tartu.controls()` records the control events. The help text is hidden while a bus or the carriage is on its way
 - Passages through 28 houses are open. The blocked ways at Kroonuaia sild, Vabadussild, Hotel Dorpat and Musumägi are repaired
 - The town hall front from measured photos: walls, door, shell, tower and clock, six steps, six flagpoles, two wall flags, and two iron lamps with six lanterns each
+- Jumps to a new place and Santa's coat no longer stop the picture, because the work is done in small steps. Late pictures: 4 of 129 jumps, before 85 of 86, and none on the measured route
 
 ## Plan (agreed on 24.12.2026)
 
@@ -161,7 +162,8 @@ Details that no source confirms are in `GUESSES.md`.
 - Night lines 21, 22 and 31R are missing, because parts of them are outside the map
 - Buses touch two trees and two pieces of railing on Sõpruse bridge. The steepest road is 18 % on line 7
 - Some stop signs stand up to 9 m from the front door of the bus
-- About one start in four has a late frame of 33 ms when the buses load
+- About 1 jump in 30 has one picture of 33 ms, at changing places (Kassitoome, bus station, Christmas tree, Leaning House). The cause is not known
+- A jump to a new place takes about 0.1 s longer than before, and the cars appear some frames after it
 - Queues form near the roundabout at Lõunakeskus and at the crossing of Riia and Turu. At Riia and Turu a car waits 46 seconds on average, and a few wait for 3 to 4.5 minutes. Buses there wait for up to 3 minutes
 - The phases of the traffic lights are guesses, and all left turns share the green light with the traffic from the front. There are no turning arrows
 - Where the map has a cycleway or a pavement inside a street, as at Raekoja plats near (149, -47), people walk on the street without looking, and slow cars touch them. This is about 1 % of the places where a path meets a lane
