@@ -14,6 +14,8 @@ import { centreWays, halfWidth, townWays } from './ways.mjs'
 import { createWorld } from './world.mjs'
 
 const PART = 24
+/** The player walks more and more slowly before the edge of the map, and stops there. */
+const EDGE = 14
 const lengthOf = (line) => line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0)
 
 const { values, positionals: [where = 'centre'] } = parseArgs({ allowPositionals: true, options: { json: { type: 'string' }, map: { type: 'string' }, threads: { type: 'string', default: '2' } } })
@@ -25,9 +27,11 @@ if (isMainThread) {
   })))
   const isClosed = values.map ? closedWays(readMap(values.map)) : () => false
   const found = parts.flatMap((p) => p.blocks)
-  const blocks = found.filter((b) => !isClosed(b))
+  const atEdge = ({ x, z }) => index.area.some((p, i, all) => distanceToSegment(x, z, p, all[(i + 1) % all.length]) < EDGE)
+  const inside = found.filter((b) => !atEdge(b))
+  const blocks = inside.filter((b) => !isClosed(b))
   const reasons = Map.groupBy(blocks, (b) => b.reason)
-  console.log(`${parts.reduce((sum, p) => sum + p.ways, 0)} ways, ${Math.round(parts.reduce((sum, p) => sum + p.length, 0) / 1000)} km. ${blocks.length} places are blocked, and ${found.length - blocks.length} more on private ways.`)
+  console.log(`${parts.reduce((sum, p) => sum + p.ways, 0)} ways, ${Math.round(parts.reduce((sum, p) => sum + p.length, 0) / 1000)} km. ${blocks.length} places are blocked, ${inside.length - blocks.length} more on private ways, and ${found.length - inside.length} more at the edge of the map.`)
   for (const [reason, list] of [...reasons].sort((a, b) => b[1].length - a[1].length)) console.log(`${String(list.length).padStart(5)} ${reason}`)
   if (values.json) writeFileSync(values.json, `[\n${blocks.map((b) => JSON.stringify(b)).join(',\n')}\n]\n`)
   process.exit()

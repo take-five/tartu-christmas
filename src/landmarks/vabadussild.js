@@ -13,7 +13,7 @@ const TOP = 20.2
 const FOOT = -4
 const TURN = Math.atan2(1, 2)
 /** Paths leave the bridge to the side here, so the railing ends before the end of the deck. */
-const SIDE_PATH = { [-1]: 3.8, 1: 5.2 }
+const SIDE_PATH = { [-1]: 3.8, 1: 7.6 }
 
 const WHITE = rgb('#dcdcd8')
 const CONCRETE = rgb('#a9a8a3')

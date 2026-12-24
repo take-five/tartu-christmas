@@ -1,0 +1,37 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { chunkOf } from '../../src/town/Chunk.js'
+import { centreWays, halfWidth, townWays } from '../../tools/ways/ways.mjs'
+import { blocksOn } from '../../tools/ways/follow.mjs'
+import { createWorld } from '../../tools/ways/world.mjs'
+import { distanceToSegment } from '../../src/geo/polygon.js'
+import { index, loadTown } from '../town/town.js'
+
+// The whole check takes minutes: node tools/ways/check.mjs town. This test walks the ways that were closed before.
+const CENTRE = {
+  'the pavement of Kroonuaia sild': [-40.8, -701.3],
+  'the steps at the old town end of Vabadussild': [111, -597.9],
+  'the path at the old town end of Vabadussild': [111.3, -600.3],
+  'the path at the other end of Vabadussild': [50.4, -529.4],
+  'the path below the bridge between Tasku and Hotel Dorpat': [565.5, 154.9],
+  'the steps of Musumägi': [-510.8, -114.8],
+}
+const TOWN = {
+  'the paths where two boardwalks meet': [1191.1, -1415.6],
+  'the cycleway beside a road bridge': [3470.9, 755.5],
+  'the driveway at Nõlvakaare': [1868.2, -3074.7],
+}
+const wanted = new Set([...Object.values(CENTRE), ...Object.values(TOWN)].map((p) => String(chunkOf(...p))))
+const city = loadTown(...index.chunks.filter((chunk) => wanted.has(String(chunk))))
+const { walker } = createWorld(city)
+
+for (const [places, ways] of [[CENTRE, centreWays(city)], [TOWN, townWays(city)]]) for (const [name, [x, z]] of Object.entries(places)) {
+  test(`the player can follow ${name}`, () => {
+    const here = ways.filter(({ line }) => line.slice(1).some((b, i) => distanceToSegment(x, z, line[i], b) < 0.5))
+    assert.ok(here.length > 0)
+    for (const way of here) for (const line of [way.line, way.line.toReversed()]) {
+      const blocks = blocksOn(walker, { ...way, line }, halfWidth(way)).filter((b) => Math.hypot(b.x - x, b.z - z) < 5)
+      assert.deepEqual(blocks, [])
+    }
+  })
+}
