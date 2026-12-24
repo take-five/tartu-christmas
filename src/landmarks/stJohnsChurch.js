@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
+import { addDoorLamp, openPortal } from './stJohnsDoor.js'
+import { AXIS, DOOR } from './stJohnsDoorway.js'
 import { SNOW, across, axisFrame, band, bars, brickwork, boxRing, broachSpire, buttress, finial, inset, leanTo, lowest, mirrored, plain, saddleRoof, hipRoof, wallsOf } from './masonry.js'
 
 export const ids = [30232915]
@@ -19,7 +21,7 @@ const LEAD = rgb('#2a2d31')
 
 // Metres along the church from the west front, and to the north of the tower axis.
 // Heights come from the LOD2 model and the levels of the bands from photos.
-const TOWER = { size: 12.4, d: -2.45, eave: 34.4, tip: 54.6 }
+const TOWER = { size: 12.4, d: AXIS.middle, eave: 34.4, tip: 54.6 }
 const NAVE = { s0: 12.2, s1: 41, north: 2.6, south: -7.4, eave: 18.4, ridge: 25.8 }
 
 export function build(ctx, site) {
@@ -28,7 +30,7 @@ export function build(ctx, site) {
   const near = !site.far
   const base = site.ground(-165.2, -281)
   const low = lowest(site) - base
-  const frame = axisFrame([-165.4, -282.2], [0.97, -0.242], base)
+  const frame = axisFrame(AXIS.origin, AXIS.way, base)
   const c = { ctx, near, random, base, low, frame, north: frame, south: mirrored(frame), east: across(frame) }
   tower(c)
   nave(c)
@@ -77,9 +79,18 @@ function tower(c) {
   const [north, east, south, west] = walls
   const middle = size / 2
   walls.forEach((wall) => {
+    if (near && wall === west) return
     plain(ctx.plaster, wall, 0, size, low, 0.6, STONE)
     brickwork(ctx, near, wall, 0, size, 0.6, eave, BRICK)
   })
+  if (near) {
+    // The wall has a hole behind the gable of the open door.
+    for (const [a, b] of [[0, middle - DOOR.hole], [middle + DOOR.hole, size]]) {
+      plain(ctx.plaster, west, a, b, low, 0.6, STONE)
+      brickwork(ctx, near, west, a, b, 0.6, DOOR.top, BRICK)
+    }
+    brickwork(ctx, near, west, 0, size, DOOR.top, eave, BRICK)
+  }
   if (near) {
     // The lower stages are a little wider, which the string courses make visible.
     course(c, ring, 9.1, (i) => i === 1)
@@ -141,8 +152,9 @@ function arcade(c, wall, s0, count) {
 function portal(c, wall, s) {
   const { ctx, near } = c
   const out = [wall.n[0], 0, wall.n[1]]
-  const [half, foot, tip, d] = [3.1, 4.4, 11.6, 0.5]
-  ctx.plaster.poly([wall.at(s - half, c.low, d), wall.at(s + half, c.low, d), wall.at(s + half, foot, d), wall.at(s, tip, d), wall.at(s - half, foot, d)], out, BRICK)
+  const [half, foot, tip, d] = [3.1, 4.4, 11.6, AXIS.gable]
+  // Far away the door is a flat picture on the gable. Near the player it is open.
+  if (!near) ctx.plaster.poly([wall.at(s - half, c.low, d), wall.at(s + half, c.low, d), wall.at(s + half, foot, d), wall.at(s, tip, d), wall.at(s - half, foot, d)], out, BRICK)
   for (const side of [-1, 1]) {
     ctx.plaster.poly([wall.at(s + side * half, c.low, 0), wall.at(s + side * half, c.low, d), wall.at(s + side * half, foot, d), wall.at(s + side * half, foot, 0)], [wall.r[0] * side, 0, wall.r[1] * side], BRICK)
     const slope = Math.hypot(half, tip - foot)
@@ -152,9 +164,12 @@ function portal(c, wall, s) {
     ctx.paint.poly([wall.at(e, foot, d + 0.2), wall.at(s, t, d + 0.2), wall.at(s, t - 0.75, d + 0.2), wall.at(e - side * 0.32, foot, d + 0.2)], out, GLAZED)
   }
   const front = { ...wall, at: (a, y, b = 0) => wall.at(a, y, b + d) }
-  const steps = near ? 4 : 1
-  for (let k = 0; k < steps; k++) inset(ctx, front, { s, y: 0, w: 4.0 - k * 0.5, h: 2.6, kind: 'pointed' }, { fill: k % 2 ? BRICK : DEEP, rim: k % 2 ? DEEP : TERRACOTTA, width: 0.16, depth: 0.36 - k * 0.07, lift: 0.03 + k * 0.03, near })
-  inset(ctx, front, { s, y: 0.1, w: 2.0, h: 2.7, kind: 'pointed' }, { fill: rgb('#4b2e20'), builder: ctx.wood, lift: 0.15 })
+  addDoorLamp(c, front, s)
+  if (near) openPortal(c, front, s, { half, foot, tip, low: c.low }, { BRICK, DEEP, TERRACOTTA, LIME, STONE })
+  else {
+    inset(ctx, front, { s, y: 0, w: 4.0, h: 2.6, kind: 'pointed' }, { fill: DEEP, near })
+    inset(ctx, front, { s, y: 0.1, w: 2.0, h: 2.7, kind: 'pointed' }, { fill: rgb('#4b2e20'), builder: ctx.wood, lift: 0.15 })
+  }
   inset(ctx, front, { s, y: 7.2, w: 0.9, h: 1.3, kind: 'pointed' }, { fill: SHADOW, rim: DEEP, near })
   if (!near) return
   for (const k of [0, 1, 3, 5, 6]) {
