@@ -27,11 +27,11 @@ const foldAt = (s, kind) => -FOLD[kind] * smooth(0, 0.22, s) * (1 - smooth(0.4, 
 
 /**
  * The legs of a horse or a dog, whose bones have the names of a horse. `size` compares the legs with those of a horse, and `stand` moves
- * the feet of the standing animal ahead of their place in the model, in metres.
+ * the feet of the standing animal ahead of their place in the model, in metres. `lead` is how far the elbow goes before the knee in the air.
  */
 export class Legs {
-  constructor(bones, { size: share, stand }) {
-    this.share = share
+  constructor(bones, { size: share, stand, lead }) {
+    Object.assign(this, { share, lead })
     const joints = new Map(bones.map(({ name, at, end }) => [name, { at: [-at[2], at[1]], end: [-end[2], end[1]] }]))
     const bone = (name) => {
       const { at, end } = joints.get(`${name}R`)
@@ -44,14 +44,16 @@ export class Legs {
     this.stand = { fore: plus(this.fore.hoof.at, [stand.fore, 0]), hind: plus(this.hind.hoof.at, [stand.hind, 0]) }
   }
 
-  /** The turns of the bones of a foot from Feet.js. The body is lower by `drop` and turned by `pitch` around the joint of the pelvis, and `rest` from 0 to 1 is a hind leg that rests on its toe. */
-  solve(foot, { drop = 0, pitch = 0 } = {}, rest = 0) {
+  /** The turns of the bones of a foot from Feet.js. The body is lower by `drop` and turned by `pitch` around the joint of the pelvis. `roll` is the angle of a foot that rolls over its toe, and `rest` from 0 to 1 is a hind leg that rests on its toe. */
+  solve(foot, { drop = 0, pitch = 0, roll = 0 } = {}, rest = 0) {
     const kind = foot.isFore ? 'fore' : 'hind'
-    const fold = (foot.swing === null ? 0 : foldAt(foot.swing, kind) * foot.size) - 0.55 * rest
+    const fold = (foot.swing === null ? 0 : foldAt(foot.swing, kind) * foot.size) - 0.55 * rest - roll
     // A resting hoof stands on its toe.
     const fetlock = plus(this.stand[kind], [foot.ahead + rest * 0.1 * this.share, foot.lift + rest * 0.045 * this.share])
+    const { way } = this[kind].hoof
+    const rolled = plus(fetlock, minus(way, turned(way, -roll)))
     // The body moves, and the feet on the ground don't.
-    const goal = plus(this.pelvis, turned(minus(plus(fetlock, [0, drop]), this.pelvis), -pitch))
+    const goal = plus(this.pelvis, turned(minus(plus(rolled, [0, drop]), this.pelvis), -pitch))
     return foot.isFore ? this.#fore(goal, foot, fold - pitch) : this.#hind(goal, fold - pitch)
   }
 
@@ -68,7 +70,7 @@ export class Legs {
     const inner = Math.acos(clamp((near * near + far * far - long * long) / (2 * near * far), -1, 1))
     const straight = angle(arm.way, turned(way, -inner))
     const free = swing === null ? 0 : smooth(0, 0.35, swing) * (1 - smooth(0.3, 0.95, swing))
-    const upper = straight + (0.35 * ahead + 0.25 - straight) * free
+    const upper = straight + (0.35 * ahead + this.lead - straight) * free
     const elbow = plus(shoulder, turned(arm.way, upper))
     const [first, second] = reach(forearm.way, cannon.way, minus(goal, elbow), 1)
     return { blade: turn, arm: upper, forearm: first, cannon: second, hoof }

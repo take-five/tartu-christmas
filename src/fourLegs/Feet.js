@@ -10,6 +10,9 @@ export const DUTY = 0.62
 /** Below this speed an animal ends its steps and stands, in m/s. */
 const STANDS = 0.12
 
+/** How far a foot is from its place. An animal that turns also has feet `out` to the side. */
+const farOf = ({ ahead, out = 0 }) => Math.hypot(ahead, out)
+
 /** From `a` to `b` with the speed `m` at both ends, so that a foot meets the ground without sliding. */
 function glide(a, b, m, s) {
   const [s2, s3] = [s * s, s * s * s]
@@ -22,7 +25,9 @@ function glide(a, b, m, s) {
  *
  * `gait` has the sizes of the animal, in metres and seconds: `stride` is its way in one cycle, at no speed and more for each m/s.
  * `step` is the time of a step in place, and `smallest` the smallest one that a standing animal makes. The fore feet work `fore`
- * before their place under the shoulder, and `lift` { fore, hind } is the height of the steps.
+ * before their place under the shoulder, and `lift` { fore, hind } is the height of the steps. `hurry` from 0 to 1 makes the first steps
+ * shorter, because a foot that waits for its first step gets far behind a small animal. `begin` is the part of the cycle with which
+ * a walk starts.
  */
 export class Feet {
   cycle = 0
@@ -47,10 +52,11 @@ export class Feet {
 
   #walk(way, dt, speed) {
     const { stride: [short, longer], fore } = this.gait
-    const stride = short + longer * speed
+    if (!this.isWalking) this.begun = 0
+    const stride = (short + longer * speed) * (1 - (this.gait.hurry ?? 0) * Math.max(0, 1 - this.begun * 2))
     const more = way / stride
     // From a stand the left hind foot goes first.
-    if (!this.isWalking) this.cycle = DUTY
+    if (!this.isWalking) this.cycle = this.gait.begin
     this.isWalking = true
     for (const foot of this.feet) {
       const t = (this.cycle - foot.beat + 1) % 1
@@ -66,6 +72,7 @@ export class Feet {
       this.#fly(foot, more >= 1 - t ? 1 : ((1 - foot.swing) * more) / (1 - t), 'before', (DUTY * stride) / 2 + (foot.isFore ? fore : 0), -stride * (1 - DUTY))
     }
     this.cycle = (this.cycle + more) % 1
+    this.begun = Math.min(1, this.begun + more)
   }
 
   /** The steps that have begun end under the body, and then one foot after the other goes to its place. */
@@ -76,8 +83,8 @@ export class Feet {
       else this.#fly(foot, dt / this.gait.step, 'under', 0)
     }
     if (this.feet.some(({ swing }) => swing !== null)) return
-    const far = this.feet.reduce((a, b) => (Math.abs(b.ahead) > Math.abs(a.ahead) ? b : a))
-    if (Math.abs(far.ahead) > this.gait.smallest) Object.assign(far, { swing: 0, size: Math.min(1, 0.35 + Math.abs(far.ahead)) })
+    const far = this.feet.reduce((a, b) => (farOf(b) > farOf(a) ? b : a))
+    if (farOf(far) > this.gait.smallest) Object.assign(far, { swing: 0, size: Math.min(1, 0.35 + farOf(far)) })
   }
 
   /** Moves a foot in the air to its goal `to`. A step whose goal changes goes on from where the foot is now. */

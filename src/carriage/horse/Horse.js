@@ -1,14 +1,14 @@
 import * as THREE from 'three'
 import { rng } from '../../random.js'
-import { Feet } from '../../fourLegs/Feet.js'
+import { DUTY, Feet } from '../../fourLegs/Feet.js'
 import { Legs } from '../../fourLegs/legs.js'
 
 const { sin, cos, PI } = Math
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const soft = (t) => t * t * (3 - 2 * t)
-export const GAIT = { stride: [1, 0.36], step: 0.55, smallest: 0.05, fore: 0.1, lift: { fore: 0.13, hind: 0.1 } }
+export const GAIT = { begin: DUTY, stride: [1, 0.36], step: 0.55, smallest: 0.05, fore: 0.1, lift: { fore: 0.13, hind: 0.1 } }
 /** The hind feet of the model stand too far back. */
-const LEGS = { size: 1, stand: { fore: 0.015, hind: 0.13 } }
+const LEGS = { size: 1, stand: { fore: 0.015, hind: 0.13 }, lead: 0.25 }
 /** The neck is lower than in the model, because a horse in harness pulls: when it walks and when it stands, in radians. */
 const NECK = { walk: -0.2, stand: -0.34 }
 /** Seconds between two moves of a standing horse. */

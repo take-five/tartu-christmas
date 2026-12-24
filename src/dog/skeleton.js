@@ -1,0 +1,33 @@
+// tools/dog/build_dog.py writes this file.
+
+/** The bones of the dog in metres: x to the right, y up and z backwards, from the ground between the fore feet. */
+export const BONES = [
+  { name: 'pelvis', parent: null, at: [0, 0.4183, 0.2768], end: [0, 0.4045, 0.5074] },
+  { name: 'chest', parent: 'pelvis', at: [0, 0.4183, 0.2768], end: [0, 0.3907, 0.0554] },
+  { name: 'neck1', parent: 'chest', at: [0, 0.4183, 0.0277], end: [0, 0.5014, -0.0323] },
+  { name: 'neck2', parent: 'neck1', at: [0, 0.5014, -0.0323], end: [0, 0.5844, -0.0738] },
+  { name: 'head', parent: 'neck2', at: [0, 0.5844, -0.0738], end: [0, 0.5613, -0.2334] },
+  { name: 'tail1', parent: 'pelvis', at: [0, 0.4552, 0.5074], end: [0, 0.4391, 0.5858] },
+  { name: 'tail2', parent: 'tail1', at: [0, 0.4391, 0.5858], end: [0, 0.4206, 0.6734] },
+  { name: 'tail3', parent: 'tail2', at: [0, 0.4206, 0.6734], end: [0, 0.4875, 0.7703] },
+  { name: 'earL', parent: 'head', at: [-0.0369, 0.6351, -0.0923], end: [-0.06, 0.5126, -0.0978] },
+  { name: 'earR', parent: 'head', at: [0.0369, 0.6351, -0.0923], end: [0.06, 0.5126, -0.0978] },
+  { name: 'bladeL', parent: 'chest', at: [-0.0415, 0.4552, 0.0923], end: [-0.0646, 0.3399, -0.0369] },
+  { name: 'bladeR', parent: 'chest', at: [0.0415, 0.4552, 0.0923], end: [0.0646, 0.3399, -0.0369] },
+  { name: 'armL', parent: 'bladeL', at: [-0.0646, 0.3399, -0.0369], end: [-0.077, 0.2667, 0.0464] },
+  { name: 'armR', parent: 'bladeR', at: [0.0646, 0.3399, -0.0369], end: [0.077, 0.2667, 0.0464] },
+  { name: 'forearmL', parent: 'armL', at: [-0.077, 0.2667, 0.0464], end: [-0.077, 0.1165, 0.0185] },
+  { name: 'forearmR', parent: 'armR', at: [0.077, 0.2667, 0.0464], end: [0.077, 0.1165, 0.0185] },
+  { name: 'cannonL', parent: 'forearmL', at: [-0.077, 0.1165, 0.0185], end: [-0.077, 0.0394, 0.0185] },
+  { name: 'cannonR', parent: 'forearmR', at: [0.077, 0.1165, 0.0185], end: [0.077, 0.0394, 0.0185] },
+  { name: 'hoofL', parent: 'cannonL', at: [-0.077, 0.0394, 0.0185], end: [-0.077, 0.0069, -0.0475] },
+  { name: 'hoofR', parent: 'cannonR', at: [0.077, 0.0394, 0.0185], end: [0.077, 0.0069, -0.0475] },
+  { name: 'thighL', parent: 'pelvis', at: [-0.0461, 0.3953, 0.4382], end: [-0.0691, 0.2626, 0.3961] },
+  { name: 'thighR', parent: 'pelvis', at: [0.0461, 0.3953, 0.4382], end: [0.0691, 0.2626, 0.3961] },
+  { name: 'shankL', parent: 'thighL', at: [-0.0691, 0.2626, 0.3961], end: [-0.0759, 0.1287, 0.5082] },
+  { name: 'shankR', parent: 'thighR', at: [0.0691, 0.2626, 0.3961], end: [0.0759, 0.1287, 0.5082] },
+  { name: 'shinL', parent: 'shankL', at: [-0.0759, 0.1287, 0.5082], end: [-0.077, 0.0394, 0.495] },
+  { name: 'shinR', parent: 'shankR', at: [0.0759, 0.1287, 0.5082], end: [0.077, 0.0394, 0.495] },
+  { name: 'heelL', parent: 'shinL', at: [-0.077, 0.0394, 0.495], end: [-0.077, 0.0069, 0.4357] },
+  { name: 'heelR', parent: 'shinR', at: [0.077, 0.0394, 0.495], end: [0.077, 0.0069, 0.4357] },
+]
