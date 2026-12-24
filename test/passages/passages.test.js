@@ -75,8 +75,8 @@ test('nothing is drawn across a passage at the height of a head', () => {
     const { ring } = houseOf(passage)
     // A house is drawn with the tile of its middle.
     const place = [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / ring.length)
-    for (const near of [true, false]) {
-      const { parts } = buildTile(...tileOf(...place), near, city)
+    for (const [near, plain] of [[true, false], [false, false], [false, true]]) {
+      const { parts } = buildTile(...tileOf(...place), near, city, plain)
       const [a, b] = passage.line.map(([x, z]) => new THREE.Vector3(x, city.terrain.ground(x, z) + 1.6, z))
       const dir = b.clone().sub(a).normalize()
       ray.set(a.clone().addScaledVector(dir, -1), dir)
@@ -85,7 +85,7 @@ test('nothing is drawn across a passage at the height of a head', () => {
         if (!arrays?.index) continue
         const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(arrays.position), 3)).setIndex([...arrays.index])
         const hits = ray.intersectObject(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })))
-        if (hits.length) closed.push(`${name} in house ${passage.id}, near: ${near}, after ${hits.map((h) => h.distance.toFixed(1))} m`)
+        if (hits.length) closed.push(`${name} in house ${passage.id}, near: ${near}, plain: ${plain}, after ${hits.map((h) => h.distance.toFixed(1))} m`)
       }
     }
   }

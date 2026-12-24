@@ -118,6 +118,8 @@ export function onDriveway({ points }, houses, random) {
   if (length < 9 || length > 60 || random() > 0.4) return []
   const line = houses(...points.at(-1), 4).length ? points : points.toReversed()
   const [place] = every(line, 1e6, length - 3.4 - random() * 2)
+  if (!place) return []
+  const car = { ...loosely(place, random), kind: 'drive' }
   // A driveway with no house at its end goes on to somewhere, and a car would close it.
-  return place && houses(...line.at(-1), 4).length ? [{ ...loosely(place, random), kind: 'drive' }] : []
+  return houses(...line.at(-1), 4).length ? [car] : []
 }

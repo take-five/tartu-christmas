@@ -31,7 +31,9 @@ test('Kaarsild has a level deck with the arch above it', () => {
   const { near } = checkLandmark(kaarsild, siteOf(kaarsild.ids[0]), { top: 8.0, outside: 2.5 })
   const { ring } = checkDeck(kaarsild, { rise: 0.2, width: 7.5 })
   const middle = near.ctx.colliders.filter((c) => c.r === 0.6)
-  assert.ok(middle.length > 80 && middle.every((c) => inside(ring, c.x, c.z)), 'the wall under the arch blocks the player')
+  assert.equal(middle.length, 1)
+  const [{ from, to }] = middle
+  assert.ok(Math.hypot(to[0] - from[0], to[1] - from[1]) > 48 && [from, to].every((p) => inside(ring, ...p)), 'the wall under the arch blocks the player')
 })
 
 test('Vabadussild has an arch 20 m above the road', () => {
