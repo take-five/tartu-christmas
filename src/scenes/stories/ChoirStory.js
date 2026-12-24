@@ -2,7 +2,7 @@ import { Performance } from '../music/Performance.js'
 
 /** The bell of the church does not ring in the first seconds of a song. */
 const QUIET = 25
-const SOUND = { near: 9, reach: 85, loudness: 0.9 }
+const SOUND = { near: 9, reach: 85, loudness: 0.42 }
 const SINGS = ['pose-sing', 'pose-sing', 'pose-singUp']
 /** The choir gets ready this many seconds before a song. After it the conductor looks at the people on the square. */
 const READY = 3

@@ -1,4 +1,5 @@
 // node tools/sound/render.mjs <output directory> [places]
+// A place can be a name with one part of the mixer, for example choirWalk:Concerts.
 // Renders places of the city with the real mixer in Chrome, faster than real time, and writes WAV files and their levels.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -8,6 +9,8 @@ import { createServer } from 'vite'
 
 const [output, ...wanted] = [resolve(process.argv[2]), ...process.argv.slice(3)]
 const RATE = 48000
+/** Seconds of the places that need more or less than 20. */
+const SECONDS = { busRide: 30, musicianWalk: 41, choirWalk: 30, choirToMarket: 48 }
 
 /** Runs in the page. Returns the levels of a place and its samples as base64. */
 async function render({ name, seconds, rate, only: part }) {
@@ -38,10 +41,17 @@ async function render({ name, seconds, rate, only: part }) {
     flight: { at: [215, -122], to: [-200, 0], speed: 24, height: 46 },
     busPasses: { at: [230, -400], yaw: 0, vehicles: (t) => [bus('a', 224, -480 + 11 * t, { speed: 11 })] },
     busRide: { at: [230, -400], yaw: 0, seat: true, vehicles: (t) => [bus('a', 230, -400, { inside: true, speed: t < 4 ? 0 : t < 18 ? Math.min(12, (t - 4) * 1.1) : Math.max(0, 12 - (t - 18) * 2), doors: Math.max(0, Math.min(1, t < 3 ? 1 - (t - 1) / 1.4 : (t - 25) / 1.4)) })] },
+    // A walk past the violinist on Küüni and past the choir, a walk from the choir to the market, and one turn before the choir.
+    musicianWalk: { at: [92, 121], to: [146, 184], speed: 2, concert: { id: 'musician', at: [115.7, 158.9], from: 8 } },
+    choirWalk: { at: [-20, 34], to: [-37, -22], speed: 1.9, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
+    choirToMarket: { at: place(-26, 12), to: place(66, 0), speed: 1.9, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
+    choirTurn: { at: [-21, 1], yaw: 0, turn: Math.PI / 10, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
     bell: { at: [-180, -284.8], yaw: -1.5, late: 30 },
     worst: { at: [mx, mz], yaw: 1.9, late: 30, vehicles: (t) => [0, 1, 2, 3].map((k) => bus(`${k}`, mx + 3 + k, mz + 3, { speed: 12, doors: (t * 0.7 + k * 0.2) % 1 })) },
   }
-  const { at, to, speed = 0, yaw, height = 0, seat = null, vehicles = () => [], late = 0, turn = 0, only = part } = PLACES[name]
+  const { at, to, speed = 0, yaw, height = 0, seat = null, vehicles = () => [], late = 0, turn = 0, only = part, concert: scene } = PLACES[name]
+  const music = scene && window.tartu.scenes.start(scene.id, scene.at).walkers.story.concert
+  if (music) music.at = scene.from
   let [x, z] = at
   const length = to ? Math.hypot(to[0] - x, to[1] - z) : 1
   const dir = to ? [(to[0] - x) / length, (to[1] - z) / length] : [0, 0]
@@ -58,9 +68,12 @@ async function render({ name, seconds, rate, only: part }) {
     walker.stride += (speed * dt * Math.PI * 2) / 1.5
     walker.floor = city.terrain.walk(walker.x, walker.z, walker.floor || 60)
     walker.y = walker.floor + 1.68 + height
-    mixer.update(dt, { walker, people: () => crowd, vehicles: () => vehicles(t).map((v) => ({ ...v, y: walker.y - 0.7 })) })
+    music?.update(dt)
+    mixer.update(dt, { walker, people: () => crowd, concerts: () => (music ? [music] : []), vehicles: () => vehicles(t).map((v) => ({ ...v, y: walker.y - 0.7 })) })
   }
   step(0.02)
+  // The recording of a scene arrives before the first sample.
+  if (music) await new Promise((done) => setTimeout(done, 1500))
   for (let k = 1; k < seconds * 50; k++) context.suspend(k / 50).then(() => { step(0.02); return context.resume() })
   const buffer = await context.startRendering()
   const [left, right] = [0, 1].map((c) => buffer.getChannelData(c))
@@ -140,11 +153,12 @@ try {
   console.log(await page.evaluate(joins))
   const names = wanted.length ? wanted : ['market', 'marketWalk', 'voicesTurn', 'voicesWalk', 'streetWalk', 'streetRun', 'quietStreet', 'river', 'flight', 'busPasses', 'busRide', 'bell', 'worst']
   const reports = []
-  for (const name of names) {
-    const report = await page.evaluate(render, { name, seconds: name === 'busRide' ? 30 : 20, rate: RATE })
+  for (const wish of names) {
+    const [name, only] = wish.split(':')
+    const report = await page.evaluate(render, { name, seconds: SECONDS[name] ?? 20, rate: RATE, only })
     const { pcm, ...rest } = report
-    await writeFile(join(output, `${name}.wav`), wav(Buffer.from(pcm, 'base64')))
-    reports.push(rest)
+    await writeFile(join(output, `${wish.replace(':', '-')}.wav`), wav(Buffer.from(pcm, 'base64')))
+    reports.push({ ...rest, name: wish })
   }
   console.table(reports)
   const market = []

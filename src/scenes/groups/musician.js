@@ -7,15 +7,16 @@ export const musician = {
   members: [
     {
       id: 'm9', size: 1, at: [0, 0], pose: 'pose-violinRest',
-      look: { coat: '#4a3a2c', hat: '#6b2f2a', scarf: '#8a7a62', trousers: '#2b2d33', shoes: '#1b1715', hair: '#3d2a1c', bag: '#1f2126', noScarf: true },
+      look: { coat: '#8c7350', hat: '#7d2f2a', scarf: '#8a7a62', trousers: '#3b3f4a', shoes: '#2c221c', hair: '#3d2a1c', bag: '#1f2126', noScarf: true },
       dress: [addViolin, addViolinCase],
     },
   ],
   room: [CASE],
   story: (group, world) => new MusicianStory(group, world),
+  /** Two places before the shop windows, and one on the side of the park. The tractor passes them with room to spare. */
   spots: [
-    { at: [66.9, 85.8], heading: -0.84 },
-    { at: [90.9, 112.6], heading: -0.84 },
-    { at: [137, 164.2], heading: -0.85 },
+    { at: [115.7, 158.9], heading: 2.29 },
+    { at: [139.4, 186], heading: 2.29 },
+    { at: [86.9, 108.2], heading: -0.84 },
   ],
 }

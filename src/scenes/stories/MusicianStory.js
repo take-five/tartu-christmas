@@ -10,7 +10,7 @@ const [FALLS, WAITS, NODS, RESTS] = [0.7, 0.2, 0.75, 1.6]
 const [HAND, ARC] = [0.45, 0.35]
 /** The bow moves this many metres in a second of a long note, as a share of the whole stroke. Short notes need a little more. */
 const [SPEED, LEAST] = [0.85, 0.1]
-const SOUND = { near: 5, reach: 70, loudness: 0.8 }
+const SOUND = { near: 5, reach: 70, loudness: 0.4 }
 
 /** The place of the bow, from 0 at the hand to 1 at the tip. Each note goes the other way, around the middle of the bow. */
 const bowAt = ({ index, share, gap }) => {

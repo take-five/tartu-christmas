@@ -295,7 +295,7 @@ test('a mouth is closed without a voice, and opens on the face of its singer', (
   for (const [i, p] of people.entries()) {
     const made = size(i)
     const { x, y } = made.getSize(new THREE.Vector3())
-    assert.ok(x < 0.04 && y > 0.015 && y < 0.03, `${p.character.id}: ${x}, ${y}`)
+    assert.ok(x < 0.04 && y > 0.015 && y < 0.022, `${p.character.id}: ${x}, ${y}`)
     assert.ok(made.getCenter(new THREE.Vector3()).distanceTo(outfit.wearers[i].joint('LUpperlip').applyMatrix4(outfit.wearers[i].place)) < 0.035, `${p.character.id}: ${made.getCenter(new THREE.Vector3()).sub(outfit.wearers[i].joint('LUpperlip').applyMatrix4(outfit.wearers[i].place)).toArray().map((v) => v.toFixed(3))}`)
   }
 })

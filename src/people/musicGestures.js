@@ -8,7 +8,7 @@ const cross = ([a, b, c], [d, e, f]) => [b * f - c * e, c * d - a * f, a * e - b
 
 /** The way of the violin from the chin to the scroll, and how the strings lean to the right hand. */
 const ALONG = unit([Math.sin(0.62), -0.04, Math.cos(0.62)])
-const LEAN = 0.4
+const LEAN = 0.24
 /**
  * The violin on the left shoulder. `chin` is the end of the body on the shoulder, `neck` the metres from there to the left hand,
  * and `strings` the metres to the bow. `up` leads out of the strings.

@@ -7,12 +7,12 @@ const [DOOR, OUT] = [[-33.13, 7.54], Math.atan2(0.9104, -0.4137)]
 /** Metres from the wall to the conductor. The rows are on the third step, on the fifth one, and on the landing. */
 const [CONDUCTOR, FRONT, MIDDLE, BACK] = [3.75, 2.4, 1.8, 1.12]
 const SCARF = '#8e1f26'
-const [BLACK, NAVY, GREY] = ['#1f2024', '#232a3d', '#3c3e44']
+const [BLACK, NAVY, GREY] = ['#2e3036', '#33436b', '#6a6d74']
 
 /** `side` is in metres to the right as the choir looks. All have a scarf of one colour and dark coats. */
 const singer = (id, side, out, coat, hat, extra) => ({
   id, size: 1, at: [side, out - CONDUCTOR], faces: Math.atan2(side, CONDUCTOR - out) * 0.5, pose: 'pose-singRest',
-  look: { coat, hat, scarf: SCARF, trousers: '#1f2126', shoes: '#141212', hair: '#4a3020', bag: '#1f2126', ...extra },
+  look: { coat, hat, scarf: SCARF, trousers: '#2b2d35', shoes: '#1b1715', hair: '#4a3020', bag: '#1f2126', ...extra },
   dress: [addFolder, addMouth],
 })
 
