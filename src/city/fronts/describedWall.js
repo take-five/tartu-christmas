@@ -61,7 +61,8 @@ export function addDescribedWall(ctx, wall, front, { usual, tops, holes = [], ..
     const { taken, doors, top, plinthTop } = addPart(ctx, face, part.front, { ...rest, holes: holes.map((h) => ({ ...h, s0: h.s0 - s0, s1: h.s1 - s0 })).filter((h) => h.s1 > 0 && h.s0 < s1 - s0), eave: part.eave, measured: Boolean(tops), sOf: (x) => to - x })
     above(ctx, face, part, rest)
     return {
-      taken: taken.map(([a, b, ...heights]) => [a + s0, b + s0, ...heights]),
+      // A street sign hangs on the line of the wall, and a part that stands forward would hide it.
+      taken: [...taken.map(([a, b, ...heights]) => [a + s0, b + s0, ...heights]), ...(out ? [[s0, s1, -Infinity, Infinity]] : [])],
       doors: doors.map((o) => ({ ...o, s: o.s + s0, out })),
       top, plinthTop,
     }
