@@ -48,3 +48,4 @@ No photo or map confirms these details. They need a source and not repair work.
 - Tablet: that a driver copies a whole light texture for each small change. The 0.5 MB sent in one picture and the 8 s of loading without a change of sharpness are chosen, not measured on a tablet
 - Kompanii and Gildi streets: the upper windows of Gildi 2, the east wall of Kompanii 5, the south wall of the shed at Kompanii 12, the sides of Munga 14 and the strips without snow. Munga 9 is from photos of 2012, and Munga 14 from 2015
 - Dog walker and snowball fight: the walks, the three places on Toome hill and the times between two throws. The coat of the dog comes from photos of several Estonian Hounds
+- Violinist and choir: their places and clothes, the choice of the pieces, and the times of songs and pauses. The loudness was set by numbers, not by ear
