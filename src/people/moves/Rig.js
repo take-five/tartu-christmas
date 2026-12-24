@@ -39,6 +39,13 @@ export class Rig {
     return new THREE.Vector3().setFromMatrixPosition(this.bones.get(name).matrixWorld)
   }
 
+  /** The direction of the face, in radians: { yaw, pitch }. A positive yaw is to the left, and a positive pitch is down. */
+  facing() {
+    const rest = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(this.rest.get('Head')))
+    const { x, y, z } = FORWARD.clone().applyQuaternion(this.#turnOf('Head').multiply(rest.invert()))
+    return { yaw: Math.atan2(x, z), pitch: Math.asin(-y) }
+  }
+
   save() {
     return this.all.map((bone) => [bone.position.clone(), bone.quaternion.clone()])
   }

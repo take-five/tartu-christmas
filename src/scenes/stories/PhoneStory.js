@@ -29,6 +29,7 @@ export class PhoneStory {
     this.state = state
     this.#left = seconds
     this.man.pose = { asks: 'pose-pairGive', looks: 'pose-pairLook', waves: 'pose-pairWave' }[state] ?? 'pose-pair'
+    this.woman.pose = state === 'looks' ? 'pose-pairedLook' : 'pose-paired'
     this.man.isPhoneAway = state === 'poses'
   }
 

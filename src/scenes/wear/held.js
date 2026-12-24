@@ -24,9 +24,9 @@ export function addPhone(outfit, wearer, { isAway = () => false } = {}) {
   outfit.shape(new THREE.PlaneGeometry(0.067, 0.142).rotateY(Math.PI).translate(0, 0, -0.0055), { bones, colour: SCREEN })
   outfit.shape(new THREE.BoxGeometry(0.024, 0.03, 0.002).translate(-0.018, 0.055, 0.0055), { bones, colour: '#2c2e35', shine: 0.7 })
   const m = new THREE.Matrix4()
-  const inHand = (up, lean) => (matrix) => {
+  const inHand = (up, lean, aside = 0) => (matrix) => {
     if (isAway()) return matrix.copy(HIDDEN)
-    return matrix.makeRotationY(wearer.person.heading).multiply(m.makeRotationX(lean)).setPosition(wearer.grip('R')).multiply(m.makeTranslation(0, up, 0.02))
+    return matrix.makeRotationY(wearer.person.heading + aside).multiply(m.makeRotationX(lean)).setPosition(wearer.grip('R')).multiply(m.makeTranslation(0, up, 0.02))
   }
   const [given, seen] = [inHand(0.05, 1.1), inHand(0.05, 0.75)]
   follow(outfit, wearer, bone, {
@@ -39,7 +39,8 @@ export function addPhone(outfit, wearer, { isAway = () => false } = {}) {
     'pose-give': given,
     'pose-pairGive': given,
     'pose-look': seen,
-    'pose-pairLook': seen,
+    // Two people see the screen.
+    'pose-pairLook': inHand(0.05, 0.75, -0.35),
   })
 }
 

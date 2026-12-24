@@ -52,9 +52,10 @@ test('there is no offer behind the back of Santa', () => {
 
 test('the couple gives the phone to a player in front of them, looks at the picture and waves', async () => {
   const { scene, photos, pass } = setUp('couple', [0, 3])
-  const [man] = scene.members
+  const [man, woman] = scene.members
   pass(1)
   assert.equal(man.motion.clip, 'pose-pairGive')
+  assert.equal(woman.motion.clip, 'pose-paired')
   scene.offers[0].act()
   assert.ok(photos.held && man.isPhoneAway)
   assert.equal(photos.taken.length, 0)
@@ -67,9 +68,11 @@ test('the couple gives the phone to a player in front of them, looks at the pict
   await settled()
   pass(1)
   assert.equal(man.motion.clip, 'pose-pairLook')
+  assert.equal(woman.motion.clip, 'pose-pairedLook')
   assert.ok(!man.isPhoneAway)
   pass(6)
   assert.equal(man.motion.clip, 'pose-pairWave')
+  assert.equal(woman.motion.clip, 'pose-paired')
   assert.equal(scene.offers.length, 0)
   pass(35)
   assert.equal(scene.offers.length, 1)
