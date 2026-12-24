@@ -86,7 +86,7 @@ async function start() {
   })
   let life = null
   let ambient = null
-  const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain })
+  const tiles = new Tiles({ gl: renderer.getContext(), scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain, slice: quality.slice, wear: quality.wear })
   tiles.open(map, fronts, streets, heights, town, markings)
 
   // The worker builds the tiles while the page builds the square.
@@ -228,7 +228,7 @@ async function start() {
     const travels = walker.free || walker.seat !== null
     const rate = pictureRate({ now, lastInput: lastInput(), hasFocus: document.hasFocus(), travels, saver, hertz: displayRate(now), most: picture.rate })
     if (!isDue(now, rate)) return
-    picture.watch(now, rate)
+    picture.watch(now, rate, tiles.isLoading)
     clock.update(now)
     draw(clock.getDelta())
   }

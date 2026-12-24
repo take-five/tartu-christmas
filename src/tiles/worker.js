@@ -6,13 +6,15 @@ import { detailedModel } from '../statues/detailedModel.js'
 import { joinTown } from '../town/wholeCity.js'
 import { buildTile } from './buildTile.js'
 
-const WEAR_PX = { near: 768, far: 192 }
+const FAR_WEAR = 192
 let city
 let plain
+let nearWear
 
 self.onmessage = ({ data }) => {
   if (data.map) {
     plain = data.plain
+    nearWear = data.wear
     city = new City({ ...JSON.parse(data.map), fronts: JSON.parse(data.fronts), streets: JSON.parse(data.streets) }, data.heights)
     if (data.town) city = joinTown(city, data.town)
     city.markings = new Markings(JSON.parse(data.markings), pavingOf(city.streets))
@@ -24,7 +26,7 @@ self.onmessage = ({ data }) => {
   if (data.drop) return city.town.drop(data.drop)
   const { tx, tz, near, job } = data
   const tile = buildTile(tx, tz, near, city, plain)
-  const wear = wearMap(near ? WEAR_PX.near : WEAR_PX.far, city, tx, tz, near)
+  const wear = wearMap(near ? nearWear : FAR_WEAR, city, tx, tz, near)
   const marks = city.markings.map(tx, tz)
   const buffers = Object.values(tile.parts).flatMap(({ arrays }) => Object.values(arrays).map((a) => a.buffer))
   self.postMessage({ job, wear, marks, ...tile }, [wear.buffer, ...(marks ? [marks.buffer] : []), ...buffers])

@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { createGroundMaterial } from '../city/ground.js'
 import { marksTexture } from '../city/markings/marksTexture.js'
-import { toGeometry } from '../geo/MeshBuilder.js'
 import { TILE, centreTile, keyOf, neighbours, tileOf, tilesAround, tilesWithin } from './grid.js'
+import { Upload } from './Upload.js'
 
 // Paint is mostly window frames. Their shadows are too thin to see and cost 280,000 triangles.
 const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'paint', 'printed'])
@@ -32,16 +32,16 @@ export class Tiles {
   swaps = []
   job = 0
 
-  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. `plain` tiles have fewer triangles. */
-  constructor({ scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, plain = false }) {
-    Object.assign(this, { scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, plain })
+  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. `plain` tiles have fewer triangles. `slice` is the most bytes of meshes in one frame. */
+  constructor({ gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, plain = false, slice = Infinity, wear }) {
+    Object.assign(this, { gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, plain, slice, wear })
     this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
     this.worker.onmessage = ({ data }) => this.receive(data)
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
   }
 
   open(map, fronts, streets, heights, town, markings) {
-    this.worker.postMessage({ map, fronts, streets, heights, town, markings, plain: this.plain })
+    this.worker.postMessage({ map, fronts, streets, heights, town, markings, plain: this.plain, wear: this.wear })
   }
 
   /** Builds the tiles that waited for a part of the city. Tiles that were built without it start again. */
@@ -59,7 +59,12 @@ export class Tiles {
       onProgress(this.wanted.filter((w) => this.isCurrent(w)).length / this.wanted.length)
       await new Promise((resolve, reject) => Object.assign(this, { arrived: resolve, failed: reject }))
     }
-    while (this.swaps.length) this.swapOne()
+    while (this.swaps.length) this.swapOne(Infinity)
+  }
+
+  /** True while a new part of the city arrives. The pictures of this time tell little about the speed of the device. */
+  get isLoading() {
+    return this.swaps.length > 0
   }
 
   isCurrent({ key, near }) {
@@ -124,12 +129,11 @@ export class Tiles {
       if (!tile) {
         tile = { tx, tz, meshes: new Map(), colliders, figures, bare: this.loader?.failed.has(this.loader.keyAt(tx * TILE, tz * TILE)) }
         this.tiles.set(key, tile)
-        this.field.addLights(key, lights)
-        this.trees.add(key, trees)
+        this.swaps.push({ tile, key, lights, trees })
       }
       tile.near = near
       // An older swap would bring back the detail of before.
-      this.swaps = this.swaps.filter((s) => s.tile !== tile)
+      this.cancel(tile, (swap) => !swap.lights)
       const names = new Set(['ground', ...Object.keys(parts), ...tile.meshes.keys()])
       for (const name of names) this.swaps.push({ tile, name, part: parts[name], spans: figures.map((f) => f.spans[name]), ...(name === 'ground' && { wear, marks }) })
       if (near) this.swaps.at(-1).last = true
@@ -138,14 +142,36 @@ export class Tiles {
     this.arrived?.()
   }
 
-  /** Changes one mesh to its new detail. More uploads in one frame would delay it. */
-  swapOne() {
-    const swap = this.swaps.shift()
+  /** Gives up the waiting work of a tile. */
+  cancel(tile, isOld = () => true) {
+    this.swaps = this.swaps.filter((swap) => {
+      if (swap.tile !== tile || !isOld(swap)) return true
+      swap.upload?.dispose()
+      return false
+    })
+  }
+
+  /** Places the lights and trees of a tile, or changes one mesh to its new detail. More work in one frame would delay it. */
+  swapOne(bytes = this.slice) {
+    const [swap] = this.swaps
     if (!swap) return
     const { tile, name, part, spans, wear, marks, last } = swap
+    if (swap.lights) {
+      this.swaps.shift()
+      this.field.addLights(swap.key, swap.lights)
+      this.trees.add(swap.key, swap.trees)
+      return
+    }
+    if (part) {
+      swap.upload ??= new Upload(this.gl, part)
+      swap.upload.send(bytes)
+      // The mesh of before stays in the picture until the new one is complete.
+      if (!swap.upload.isDone) return
+    }
+    this.swaps.shift()
     this.drop(tile, name)
     if (part) {
-      const mesh = this.mesh(name, part, tile, wear, marks)
+      const mesh = this.mesh(name, swap.upload, tile, wear, marks)
       tile.meshes.set(name, mesh)
       mesh.userData.spans = spans
       leaveOut(mesh, tile.figures)
@@ -155,17 +181,11 @@ export class Tiles {
     if (last) this.shadow.redraw()
   }
 
-  mesh(name, { arrays, sphere }, { tx, tz, near }, wear, marks) {
-    const geometry = toGeometry(arrays)
-    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(...sphere.slice(0, 3)), sphere[3])
-    // The graphics card has its own copy after the first frame.
-    for (const attribute of [...Object.values(geometry.attributes), geometry.index]) {
-      attribute?.onUpload(function () {
-        this.array = null
-      })
-    }
+  mesh(name, upload, { tx, tz, near }, wear, marks) {
+    const { geometry } = upload
     const material = name === 'ground' ? createGroundMaterial(this.field, this.materials, this.wearTexture(wear), marksTexture(marks), tx, tz) : this.materials[name]
     const mesh = name === 'bulbs' ? new THREE.Points(geometry, material) : new THREE.Mesh(geometry, material)
+    mesh.userData.upload = upload
     mesh.castShadow = near && !QUIET.has(name)
     mesh.receiveShadow = name !== 'glow' && name !== 'bulbs'
     mesh.renderOrder = ORDER[name] ?? 0
@@ -201,7 +221,7 @@ export class Tiles {
     if (!mesh) return
     tile.meshes.delete(name)
     mesh.removeFromParent()
-    mesh.geometry.dispose()
+    mesh.userData.upload.dispose()
     if (name !== 'ground') return
     for (const texture of mesh.material.userData.maps) texture.dispose()
     if (mesh.material !== this.keptGround) mesh.material.dispose()
@@ -210,7 +230,7 @@ export class Tiles {
   unload(key) {
     const tile = this.tiles.get(key)
     this.tiles.delete(key)
-    this.swaps = this.swaps.filter((s) => s.tile !== tile)
+    this.cancel(tile)
     for (const name of [...tile.meshes.keys()]) this.drop(tile, name)
     this.field.removeLights(key)
     this.trees.remove(key)

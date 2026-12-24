@@ -41,6 +41,9 @@ export const FULL = {
   scenes: 4,
   /** Tiles within `view` metres of the player, with all details within `detail` metres. Without it they are a square of 7 x 7. */
   tiles: null,
+  /** The most bytes of new meshes in one picture, and texels along the map of worn snow of a near tile. */
+  slice: 4e6,
+  wear: 768,
   /** Vehicles beyond this many metres are not drawn, and the fog hides the rest. */
   sight: 480,
   fog: 0.0052,
@@ -77,6 +80,8 @@ export const LIGHT = {
   traffic: 0.5,
   scenes: 2,
   tiles: { view: 260, detail: 40 },
+  slice: 5e5,
+  wear: 512,
   sight: 290,
   fog: 0.0068,
 }

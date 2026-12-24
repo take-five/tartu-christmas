@@ -115,7 +115,8 @@ export class MeshBuilder {
   }
 }
 
-const SIZE = { position: 3, normal: 3, uv: 2, color: 3, win: 4, shape: 2, surf: 2 }
+/** Numbers for each corner. */
+export const SIZE = { position: 3, normal: 3, uv: 2, color: 3, win: 4, shape: 2, surf: 2 }
 
 /** Geometry from named typed arrays. */
 export function toGeometry({ index, ...attributes }) {
