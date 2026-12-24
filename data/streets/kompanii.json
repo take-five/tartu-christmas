@@ -1,0 +1,71 @@
+{
+  "name": "Kompanii",
+  "sources": {
+    "ivo25": "https://commons.wikimedia.org/wiki/File:Kompanii_4,_Tartu.jpg, 2025-10-24, by Ivo Kruusamägi, CC BY-SA 4.0",
+    "north25": "https://commons.wikimedia.org/wiki/File:Kompanii_tänav_10.jpg, 2025-09-23, by Ypsilon from Finland, CC0",
+    "drive22": "Mapillary 495636202288421 and 562907815251934, 2022-05-04, by roadexplorer001, CC BY-SA 4.0",
+    "drive15": "Mapillary 300034875020222, 304465797747550 and 1313149195733179, 2015-10-14, by jaakl, CC BY-SA 4.0",
+    "old08": "https://commons.wikimedia.org/wiki/File:Kompanii_street,_Tartu_08.jpg and _11.jpg, 2008-08-18, by HendrixEesti, public domain",
+    "ortho": "Maa- ja Ruumiamet, orthophoto, newest layer on 2026-12-24, https://kaart.maaamet.ee/wms/fotokaart",
+    "osm": "OpenStreetMap, extract of 2026-12, ODbL"
+  },
+  "lines": {
+    "north": [[17, -242], [30.7, -196]],
+    "middle": [[33.3, -187.2], [47.6, -139]],
+    "south": [[47.6, -139], [68, -107.6], [99, -58.5]],
+    "yard": [[38.4, -170], [45.5, -146]]
+  },
+  "paving": [
+    {"kind": "grey", "line": "north", "from": 3.2, "to": 5.8, "source": "north25"},
+    {"kind": "granite", "line": "north", "from": 3.02, "to": 3.2, "source": "north25"},
+    {"kind": "grey", "line": "middle", "from": -3.1, "to": 3.1, "source": "ivo25"},
+    {"kind": "brown", "line": "middle", "from": 3.2, "to": 6, "source": "ivo25"},
+    {"kind": "granite", "line": "middle", "from": 3.02, "to": 3.2, "source": "ivo25"},
+    {"kind": "rose", "line": "yard", "from": -9, "to": -3.2, "source": "drive15"},
+    {"kind": "granite", "line": "middle", "from": -3.2, "to": -3.02, "source": "drive15"},
+    {"kind": "red", "corners": [[41, -134.6], [43.6, -136.4], [44.6, -133.4], [42, -132.4]], "source": "ivo25"},
+    {"kind": "grey", "line": "south", "from": 3.2, "to": 5.9, "source": "old08"},
+    {"kind": "granite", "line": "south", "from": 3.02, "to": 3.2, "source": "old08"},
+    {"kind": "grey", "line": "south", "from": -5.6, "to": -3.2, "source": "old08"},
+    {"kind": "granite", "line": "south", "from": -3.2, "to": -3.02, "source": "old08"}
+  ],
+  "swept": [
+    {"line": "north", "from": 3.4, "to": 4.9, "bare": 0.8, "source": "guess"},
+    {"line": "middle", "from": -2.8, "to": 5.2, "bare": 0.8, "source": "guess"},
+    {"line": "middle", "from": -5.6, "to": -3.4, "bare": 0.8, "source": "guess"},
+    {"line": "south", "from": 3.4, "to": 5.1, "bare": 0.8, "source": "guess"},
+    {"line": "south", "from": -4.9, "to": -3.4, "bare": 0.8, "source": "guess"}
+  ],
+  "lampsKnown": [
+    {"ring": [[6, -248], [26, -190], [40, -137], [60, -104], [93, -52], [109, -58], [76, -112], [56, -143], [48, -165], [43, -190], [34, -194], [32, -225], [25, -248]], "source": "drive22"}
+  ],
+  "lamps": [
+    {"at": [45.9, -161.4], "source": "drive15"},
+    {"at": [48.6, -150.2], "source": "drive15"}
+  ],
+  "fences": [
+    {"line": [[59.2, -132.4], [66.9, -120]], "height": 1.25, "material": "bars", "source": "old08"},
+    {"line": [[12.6, -235.9], [13.9, -234.3]], "height": 2.2, "material": "wood", "source": "drive15"},
+    {"line": [[36.45, -158], [36.55, -156.5]], "height": 2.9, "material": "wood", "source": "drive15"},
+    {"line": [[48, -127.2], [61.2, -106.9]], "height": 1.9, "material": "bars", "source": "ivo25"},
+    {"line": [[32.3, -122.9], [47.2, -127.2]], "height": 0.6, "material": "bars", "source": "ivo25"}
+  ],
+  "gone": [
+    {"at": [48.5, -127.6], "source": "ivo25"}
+  ],
+  "trees": [
+    {"at": [63.9, -127.4], "height": 17, "crown": 5, "conifer": true, "source": "drive15"},
+    {"at": [65.3, -124.3], "height": 15, "crown": 4.6, "conifer": true, "source": "drive15"},
+    {"at": [50.4, -167.2], "height": 15, "crown": 5, "conifer": true, "source": "drive22"},
+    {"at": [55.4, -163.4], "height": 12, "crown": 4.4, "conifer": true, "source": "old08"}
+  ],
+  "things": [
+    {"kind": "bicycleStand", "at": [51.6, -149.2], "facing": 335, "count": 8, "source": "osm"},
+    {"kind": "bicycleStand", "at": [38.5, -196.8], "facing": 73, "count": 4, "source": "osm"},
+    {"kind": "bicycleStand", "at": [20.2, -245], "facing": 73, "count": 6, "source": "osm"},
+    {"kind": "squareBin", "at": [36.4, -200.5], "source": "north25"},
+    {"kind": "manhole", "at": [36.6, -176.5], "source": "drive15"},
+    {"kind": "manhole", "at": [42.8, -156.8], "source": "drive15"},
+    {"kind": "manhole", "at": [47.3, -135.6], "source": "ivo25"}
+  ]
+}

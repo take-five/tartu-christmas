@@ -1,0 +1,44 @@
+{
+  "name": "Gildi",
+  "sources": {
+    "city24": "photos of 2024 in the valuation 172-0824M of the city of Tartu, info.raad.tartu.ee, for looking at only",
+    "drive22": "Mapillary 1191754998089995, 892512738606438 and 2985725161723404, 2022-12-01, by marekontheroad, CC BY-SA 4.0",
+    "ortho": "Maa- ja Ruumiamet, orthophoto, newest layer on 2026-12-24, https://kaart.maaamet.ee/wms/fotokaart"
+  },
+  "lines": {
+    "west": [[-122, -165.4], [-59.5, -176.2]],
+    "middle": [[-49, -178], [27.5, -190.4]],
+    "east": [[36, -191.8], [100, -202.4]]
+  },
+  "paving": [
+    {"kind": "red", "line": "west", "from": -5.4, "to": -3, "source": "ortho"},
+    {"kind": "granite", "line": "west", "from": -3, "to": -2.84, "source": "ortho"},
+    {"kind": "red", "line": "west", "from": 2.9, "to": 4.1, "source": "ortho"},
+    {"kind": "granite", "line": "west", "from": 2.74, "to": 2.9, "source": "ortho"},
+    {"kind": "red", "line": "middle", "from": -4.7, "to": -2.9, "source": "city24"},
+    {"kind": "granite", "line": "middle", "from": -2.9, "to": -2.74, "source": "city24"},
+    {"kind": "red", "line": "middle", "from": 2.9, "to": 4.7, "source": "ortho"},
+    {"kind": "granite", "line": "middle", "from": 2.74, "to": 2.9, "source": "ortho"},
+    {"kind": "grey", "line": "east", "from": -3, "to": 3, "source": "drive22"},
+    {"kind": "grey", "line": "east", "from": 3.2, "to": 5.8, "source": "drive22"},
+    {"kind": "granite", "line": "east", "from": 3, "to": 3.2, "source": "drive22"}
+  ],
+  "swept": [
+    {"line": "west", "from": -4.8, "to": -3.3, "bare": 0.8, "source": "guess"},
+    {"line": "west", "from": 3, "to": 3.9, "bare": 0.8, "source": "guess"},
+    {"line": "middle", "from": -4.3, "to": -3.1, "bare": 0.8, "source": "guess"},
+    {"line": "middle", "from": 3.1, "to": 4.3, "bare": 0.8, "source": "guess"},
+    {"line": "east", "from": 3.4, "to": 5.2, "bare": 0.8, "source": "guess"}
+  ],
+  "lampsKnown": [
+    {"ring": [[-80, -182], [-48, -188], [30, -197], [30, -182], [-48, -171], [-80, -167]], "source": "drive22"}
+  ],
+  "fences": [
+    {"line": [[-102.6, -174.6], [-78.6, -179.3]], "height": 1.5, "material": "bars", "source": "drive22"}
+  ],
+  "things": [
+    {"kind": "manhole", "at": [-97.4, -169.2], "source": "drive22"},
+    {"kind": "manhole", "at": [-12.5, -183.2], "source": "city24"},
+    {"kind": "manhole", "at": [37.6, -192.4], "source": "drive22"}
+  ]
+}
