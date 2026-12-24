@@ -5,7 +5,7 @@ import { rgb } from '../../geo/MeshBuilder.js'
 export const WORDS = ['KOHVIK', 'RAAMATUD', 'PAGAR', 'APTEEK', 'LILLED', 'RESTORAN', 'KELLAD', 'JUUKSUR', 'KINGAD', 'GALERII', 'VEIN', 'KINGITUSED']
 export const GLYPHS = [...'0123456789ABCDEFGHabcde/']
 /** A taller sheet has room for more street names. The picture has one byte for each pixel. */
-export const SHEET = { width: 2048, height: 1152, row: 64, columns: 4, word: 512, glyph: 40 }
+export const SHEET = { width: 2048, height: 1344, row: 64, columns: 4, word: 512, glyph: 40 }
 /** The paint material reads the text sheet where v is above this value. Metres do not reach it. */
 export const TEXT_V = 1000
 /** The paint material writes dark letters on a board that is brighter than this, and light letters on the others. */
