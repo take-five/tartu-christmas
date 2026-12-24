@@ -11,7 +11,7 @@ export class Step {
     const yaw = Math.atan2(x - tx, z - tz)
     // The shorter way round.
     this.to.yaw = this.from.yaw + Math.atan2(Math.sin(yaw - walker.yaw), Math.cos(yaw - walker.yaw))
-    this.to.pitch = Math.atan2(ty - floor - EYE, Math.hypot(tx - x, tz - z))
+    this.to.pitch = Math.atan2(ty - floor - EYE + (walker.crouch ?? 0), Math.hypot(tx - x, tz - z))
   }
 
   /** Returns true at the end. */

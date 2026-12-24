@@ -2,6 +2,7 @@ import { advance, play } from '../people/playback.js'
 import { gapTo } from '../people/crossings.js'
 import { turn } from '../people/turn.js'
 import { KERB } from '../people/network.js'
+import { LENGTH } from '../dog/Dog.js'
 
 /** People walk towards a point this far ahead on their line, which rounds the corners. In metres. */
 const AHEAD = 0.9
@@ -55,7 +56,8 @@ export function stopsOf(crossings, size) {
 /**
  * People who walk together along a route. The group has one place `s` on the route, and each person keeps a place in the group.
  * With `isStiff` they hold one long thing, and keep its length between them.
- * `members` come from createMembers(). `road` tells when a street is free, and `covered(x, z)` returns the vehicle at a place.
+ * `members` come from createMembers(). `story` makes an object with update(dt, player) and `offers`, as for a StandingGroup, and it can
+ * set `isHeld` to stop the group. Then each person looks along `facing`. `road` tells when a street is free, and `covered(x, z)` returns the vehicle at a place.
  */
 export class WalkingGroup {
   #time = 0
@@ -63,8 +65,9 @@ export class WalkingGroup {
   #waited = 0
   #entered = null
   #blocked = 0
+  isHeld = false
 
-  constructor({ pace, isTied = false, isStiff = false, members }, route, { walk, random, s = 0 }) {
+  constructor({ pace, isTied = false, isStiff = false, members, story }, route, { walk, random, s = 0, world }) {
     Object.assign(this, { pace, isTied, isStiff, members, route, walk })
     this.size = Math.max(...members.map(({ back }) => back))
     this.half = Math.max(...members.map(({ side }) => Math.abs(side)))
@@ -77,6 +80,16 @@ export class WalkingGroup {
     this.s = Math.max(s, this.size + 1)
     this.goOn()
     this.place()
+    this.story = story?.(this, world)
+  }
+
+  get offers() {
+    return this.story?.offers ?? []
+  }
+
+  /** From the kerb to the other side of a street. */
+  get isOnStreet() {
+    return this.#entered !== null
   }
 
   /** Puts everybody at their place at once. */
@@ -87,6 +100,9 @@ export class WalkingGroup {
       const { x, y, z, dx, dz } = this.#point(p, p.s)
       Object.assign(p, { x, z, floor: this.walk(x, z, y + 0.3), heading: Math.atan2(dx, dz), speed: 0 })
       p.y = p.floor
+      p.course = { heading: p.heading }
+      p.animal?.jump()
+      this.#lead(p, 0)
     }
   }
 
@@ -121,6 +137,11 @@ export class WalkingGroup {
 
   /** `near(p)` lists the other people around a person. */
   update(dt, { player, near = () => [], road, covered = () => null }) {
+    this.story?.update(dt, player)
+    if (this.isHeld) {
+      for (const p of this.members) this.#stand(p, dt)
+      return
+    }
     this.#time += dt
     const waits = this.#waitsAtKerb(dt, road)
     if (this.isTied) this.#dodgeTogether(dt, player, near)
@@ -175,11 +196,14 @@ export class WalkingGroup {
     const behind = this.isStiff && p !== front ? Math.hypot(front.x - p.x, front.z - p.z) - p.back : this.s - p.lag + drift - p.s
     const pace = speed < STANDS && behind < 0.5 ? 0 : clamp(speed + (this.isStiff ? behind * 2.5 : clamp(behind * 0.8, -CATCH_UP, CATCH_UP)), 0, this.pace + CATCH_UP) * p.free
     const aim = this.#point(p, p.s + AHEAD)
-    const error = pace ? turn(p, Math.atan2(aim.x - p.x, aim.z - p.z), dt) : 0
+    const course = p.animal ? p.course : p
+    const error = pace ? turn(course, Math.atan2(aim.x - p.x, aim.z - p.z), dt) : 0
     const from = { x: p.x, z: p.z }
     const step = pace * Math.max(0, Math.cos(error)) * dt
-    p.x += Math.sin(p.heading) * step
-    p.z += Math.cos(p.heading) * step
+    p.x += Math.sin(course.heading) * step
+    p.z += Math.cos(course.heading) * step
+    // The hind legs of an animal follow its fore legs, as a trailer follows a car.
+    if (p.animal) p.heading += (step / LENGTH) * Math.sin(course.heading - p.heading)
     if (step && !this.isTied) this.#keepApart(p, dt)
     const moved = Math.hypot(p.x - from.x, p.z - from.z)
     const here = this.line.at(p.s)
@@ -188,8 +212,26 @@ export class WalkingGroup {
     p.y += (p.floor - p.y) * Math.min(1, CLIMB * dt)
     p.speed = dt > 0 ? moved / dt : 0
     this.#noteStreet(p)
+    if (p.animal) return this.#lead(p, dt)
     play(p.motion, p.acts[p.speed > STANDS ? 'walk' : 'idle'])
     advance(p.motion, p.character.clips, dt, moved / p.scale)
+  }
+
+  #stand(p, dt) {
+    p.speed = 0
+    if (p.animal) return this.#lead(p, dt)
+    turn(p, p.facing ?? p.heading, dt)
+    play(p.motion, p.acts.idle)
+    advance(p.motion, p.character.clips, dt, 0)
+  }
+
+  /** Brings an animal to the place that its member of the group has now. */
+  #lead({ animal, x, y, z, heading }, dt) {
+    if (!animal) return
+    Object.assign(animal, { x, z, heading, floor: y })
+    const slope = Math.atan2(y - this.walk(x - Math.sin(heading) * LENGTH, z - Math.cos(heading) * LENGTH, y + 0.3), LENGTH)
+    animal.slope += (Math.max(-0.5, Math.min(0.5, slope)) - animal.slope) * (dt ? Math.min(1, CLIMB * dt) : 1)
+    animal.update(dt)
   }
 
   #keepApart(p, dt) {

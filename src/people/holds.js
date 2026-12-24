@@ -7,10 +7,12 @@ const HANGING = { upper: [0.2, -1, 0], fore: [0.1, -1, 0.08], still: 0.8 }
 const TO_ROPE = { upper: [0.42, -1, 0.05], fore: [0.5, -1, 0.3], still: 0.9 }
 // The hands hold a wrap together from inside.
 const FOLDED = { upper: [0.16, -1, 0.06], fore: [-0.42, -0.5, 0.75], still: 0.93 }
+// The lead goes ahead and down to the dog.
+const TO_DOG = { upper: [0.2, -1, 0.12], fore: [0.12, -0.62, 0.85], still: 0.82 }
 const both = (arm) => ({ L: arm, R: arm })
 const HOLDS = {
   child: { 'rope-left': { L: TO_ROPE }, 'rope-right': { R: TO_ROPE } },
-  male: { carry: both(HANGING) },
+  male: { carry: both(HANGING), lead: { L: TO_DOG } },
   female: { carry: both(HANGING), wrap: both(FOLDED) },
 }
 const STAND = 'idle_a'

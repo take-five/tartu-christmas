@@ -43,7 +43,8 @@ export class PeopleRenderer {
     return this.frustum.intersectsSphere(this.body)
   }
 
-  update(people, camera) {
+  /** `spots` { x, y, z, scale } get a shadow on the ground without a person, for example below a dog. */
+  update(people, camera, spots = []) {
     if (this.waiting.length) this.ready.add(this.waiting.shift())
     camera.updateMatrixWorld()
     this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
@@ -55,6 +56,7 @@ export class PeopleRenderer {
       this.batches.get(p.character)[p.level].add(p, placeOf(p, placed))
       if (p.reach < CONTACT_RANGE && !p.inside) this.contacts.setMatrixAt(contacts++, flatOn(p, flat))
     }
+    for (const spot of spots) if (camera.position.distanceTo(spot) < CONTACT_RANGE && this.sees(spot.x, spot.y, spot.z)) this.contacts.setMatrixAt(contacts++, flatOn(spot, flat))
     this.contacts.count = contacts
     upload(this.contacts.instanceMatrix, contacts)
     for (const levels of this.batches.values()) for (const batch of levels) batch.flush()

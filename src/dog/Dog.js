@@ -52,6 +52,8 @@ export class Dog {
   bones = new Map()
   /** The rise of the ground from the hind feet to the fore feet, in radians. Its owner sets it. */
   slope = 0
+  /** Whether the dog is in the picture. Its drawing sets it. */
+  isSeen = false
   /** Shares from 0 to 1 that follow the present state softly. */
   #soft = { going: 0, happy: 0, sniff: 0 }
   #look = { yaw: 0, pitch: 0 }
@@ -228,6 +230,13 @@ export class Dog {
     bone.updateMatrix()
     bone.matrixWorld.multiplyMatrices(parent, bone.matrix)
     for (const child of bone.children) this.#follow(child, bone.matrixWorld)
+  }
+
+  /** The places of the shadows below the fore feet and the hind feet, for the renderer of the people. */
+  get spots() {
+    const { x, z, floor, heading } = this
+    const [dx, dz] = [Math.sin(heading) * LENGTH, Math.cos(heading) * LENGTH]
+    return [{ x, y: floor, z, scale: 0.45 }, { x: x - dx, y: floor - Math.tan(this.slope) * LENGTH, z: z - dz, scale: 0.42 }]
   }
 
   /** The place in the world of a point of the model that moves with a bone. */

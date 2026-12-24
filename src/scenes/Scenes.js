@@ -59,7 +59,12 @@ export class Scenes {
 
   /** Everybody who is there now, as the renderer needs them. */
   get people() {
-    return this.active.flatMap(({ walkers }) => walkers?.members ?? [])
+    return this.active.flatMap(({ walkers }) => walkers?.members.filter(({ animal }) => !animal) ?? [])
+  }
+
+  /** The dogs of all scenes, see src/dog/Dog.js. */
+  get animals() {
+    return this.active.flatMap(({ walkers }) => walkers?.members.flatMap(({ animal }) => animal ?? []) ?? [])
   }
 
   /** What others have to walk around. */
@@ -97,9 +102,9 @@ export class Scenes {
     }
   }
 
-  /** Moves the clothes of the people who are drawn. Call after the renderer has chosen them. */
+  /** Moves the clothes of the people who are drawn. Call after the renderer has chosen them, and after the dogs. */
   draw(dt) {
-    for (const { clothes, walkers } of this.active) clothes?.draw(dt, Boolean(walkers?.members.some(({ level }) => level >= 0)))
+    for (const { clothes, walkers } of this.active) clothes?.draw(dt, Boolean(walkers?.members.some(({ level, animal }) => level >= 0 || animal?.isSeen)))
   }
 
   /**

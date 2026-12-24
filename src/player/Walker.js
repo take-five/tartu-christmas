@@ -48,6 +48,8 @@ export class Walker {
   speed = { x: 0, z: 0 }
   stride = 0
   spin = 0
+  /** How far the player bends down, in metres. */
+  crouch = 0
   /** On board: the place of the eyes in a vehicle, and the vehicle { place, pose }. */
   seat = null
   carrier = null
@@ -191,7 +193,7 @@ export class Walker {
     if (this.free) this.fly(dt)
     else {
       this.move(this.speed.x * dt, this.speed.z * dt)
-      this.y += (this.floor + EYE - this.y) * (1 - Math.exp(-dt * 14))
+      this.y += (this.floor + EYE - this.crouch - this.y) * (1 - Math.exp(-dt * (this.crouch ? 5 : 14)))
     }
     const v = Math.hypot(this.speed.x, this.speed.z)
     this.stride += (v * dt * Math.PI * 2) / 1.5

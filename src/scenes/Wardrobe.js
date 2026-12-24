@@ -9,8 +9,8 @@ export class Wardrobe {
 
   start(group, members) {
     const { scene, material } = this
-    const outfit = new Outfit(members)
-    const steps = dressMembers(outfit, group)
+    const outfit = new Outfit(members.filter(({ animal }) => !animal))
+    const steps = dressMembers(outfit, group, members)
     let mesh = null
     let passed = 0
     return {

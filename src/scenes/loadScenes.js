@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { loadDog } from '../dog/loadDog.js'
 import { rng } from '../random.js'
 import { compile, warmUp } from '../render/loading.js'
 import { Scenes } from './Scenes.js'
@@ -16,7 +17,8 @@ const NOW = 16 + 50 / 60
 export async function loadScenes({ renderer, scene, camera, field, city, people, walker, interactions, photos, quality }) {
   const characters = new Map(people.characters.map((c) => [c.id, c]))
   // A missing file leaves some characters without a body, and their groups stay at home.
-  const groups = SCENES.filter(({ members }) => members.every(({ id }) => characters.get(id)?.levels))
+  const dogs = await loadDog({ renderer, scene, camera, field, quality }).catch((error) => console.warn('The dog is missing:', error))
+  const groups = SCENES.filter(({ members }) => members.every(({ id, animal }) => (animal ? dogs : characters.get(id)?.levels)))
   const material = clothMaterial(field)
   await prepare({ renderer, scene, camera, material, characters })
   const { strollers } = people.pool
@@ -36,7 +38,10 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
       scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: [...people.others, ...people.residents.flatMap(({ bodies }) => bodies)], road, covered, isNew: people.pool.jumped })
       people.guests = scenes
     },
-    draw: (dt) => scenes.draw(dt),
+    draw(dt) {
+      dogs?.draw(scenes.animals, camera)
+      scenes.draw(dt)
+    },
   }
 }
 

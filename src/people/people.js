@@ -94,10 +94,10 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
     drawing,
     characters,
     cast,
-    /** The people of the street scenes: { people, bodies }. They move by themselves, see src/scenes. */
+    /** The people of the street scenes: { people, bodies }, and `spots` below their dogs. They move by themselves, see src/scenes. */
     get guests() {
       const all = [scenes, ...this.residents]
-      return { people: all.flatMap(({ people }) => people), bodies: all.flatMap(({ bodies }) => bodies) }
+      return { spots: scenes.animals?.flatMap((dog) => dog.spots) ?? [], people: all.flatMap(({ people }) => people), bodies: all.flatMap(({ bodies }) => bodies) }
     },
     set guests(guests) {
       scenes = guests
@@ -143,7 +143,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       cast.people = [...visitors.people, ...hill.people, ...pool.people, ...passengers.people, ...guests]
       if (pool.filling) cast.settle()
       else cast.update(player, sees)
-      drawing.update([...(square.sight.people ? visitors.people : []), ...hill.people, ...pool.people, ...passengers.visible, ...guests], camera)
+      drawing.update([...(square.sight.people ? visitors.people : []), ...hill.people, ...pool.people, ...passengers.visible, ...guests], camera, this.guests.spots)
       skates.update(square.sight.people ? visitors.skaters.people : [])
       hill.draw(player)
     },
