@@ -49,7 +49,7 @@ A street without a file keeps the paving that `src/city/surfaces.js` takes from 
 - `trees`: more trees than the map has, each with `height` and `crown` in metres, and `conifer` for a spruce. The page moves a trunk off a path.
 - `lamps`: lamps on posts in a park.
 - `leafy`: trees that the map has as spruces, and that have leaves on photos.
-- `things`: each has a `kind` and a place `at`. The list is in `src/city/streets/things.js`. A `bicycleStand` has `count` hoops, and `at` is the middle of the row. It faces the wall or away from it. A `cableLamp` hangs in the middle between the walls at `at` and `to`, at the height `y`. A `bush`, a `thuja`, a `willow` and a `boulder` have their height in `size`.
+- `things`: each has a `kind` and a place `at`. The list is in `src/city/streets/things.js`. A `bicycleStand` has `count` hoops, and `at` is the middle of the row. It faces the wall or away from it. A `cableLamp` hangs in the middle between the walls at `at` and `to`, at the height `y`. A `chainPost` has a chain to the next post at `to`, and `base` is the height of the wall below it. A `roadSign` has the names of its plates in `sign`. A `bush`, a `thuja`, a `willow` and a `boulder` have their height in `size`.
 
 Steps at a door belong to the door in `data/fronts`. Mapped benches, walls and fences are already on the page.
 Add a bench only where a photo or the map shows one. Leave out furniture that is there only in summer, such as terraces.

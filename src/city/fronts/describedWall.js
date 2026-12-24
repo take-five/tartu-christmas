@@ -70,6 +70,15 @@ export function addDescribedWall(ctx, wall, front, { usual, tops, holes = [], ..
   return { taken: drawn.flatMap((d) => d.taken), doors: drawn.flatMap((d) => d.doors), top: Math.min(...drawn.map((d) => d.top)), plinthTop: Math.max(...drawn.map((d) => d.plinthTop)) }
 }
 
+/** The back, the top and the ends of a wall that stands above the roof behind it. */
+function freeWall(ctx, face, a, b, y0, y1, d, colour) {
+  if (b - a < 0.05) return
+  const [r, n] = [face.r, face.n]
+  ctx.plaster.poly([face.at(a, y0, d), face.at(b, y0, d), face.at(b, y1, d), face.at(a, y1, d)], [-n[0], 0, -n[1]], colour)
+  ctx.plaster.poly([face.at(a, y1, d), face.at(b, y1, d), face.at(b, y1, 0), face.at(a, y1, 0)], [0, 1, 0], colour)
+  for (const [s, side] of [[a, -1], [b, 1]]) ctx.plaster.poly([face.at(s, y0, d), face.at(s, y0, 0), face.at(s, y1, 0), face.at(s, y1, d)], [r[0] * side, 0, r[1] * side], colour)
+}
+
 /** The wall or the steep roof between the masonry of a part and the roof, and the ends of a part that stands forward. */
 function above(ctx, face, { front, s0, out, eave, tops }, { look, ground, roofAt }) {
   const back = tops.map((t) => ({ ...t, s0: t.s0 - s0, s1: t.s1 - s0 }))
@@ -80,6 +89,8 @@ function above(ctx, face, { front, s0, out, eave, tops }, { look, ground, roofAt
     ctx.plaster.surface = look.skin.gable
     for (const { s0: a, s1: b, y0, y1 } of back) if (Math.max(y0, y1) > eave + 0.01) ctx.plaster.poly([at(a, eave), at(b, eave), at(b, y1), at(a, y0)], n, front.colour ? rgb(front.colour) : look.wall)
   }
+  // Where the described eave is above the measured roof, the wall stands free and needs a back, a top and ends.
+  for (const { s0: a, s1: b, y0, y1 } of back) if (Math.max(y0, y1) < eave - 0.3 && !front.mansard) freeWall(ctx, face, Math.max(a, 0), Math.min(b, face.length), Math.min(y0, y1) - 0.5, eave, -out - THICK, front.colour ? rgb(front.colour) : look.wall)
   if (!out) return
   const low = soilAt(face, ground)[0] - FOOT
   ctx.plaster.surface = look.skin.wall
@@ -87,6 +98,9 @@ function above(ctx, face, { front, s0, out, eave, tops }, { look, ground, roofAt
   for (const [s, side] of [[0, -1], [face.length, 1]]) ctx.plaster.poly([at(s, low), face.at(s, low), face.at(s, eave), at(s, eave)], [face.r[0] * side, 0, face.r[1] * side], colour)
   ctx.plaster.poly([at(0, eave), at(face.length, eave), face.at(face.length, eave), face.at(0, eave)], [0, 1, 0], colour)
 }
+
+/** The thickness of a wall that stands above the roof. */
+const THICK = 0.3
 
 function addPart(ctx, wall, front, { near, eave, measured, look, ground, random, lit, roofAt, sOf, holes }) {
   const { length } = wall
