@@ -72,6 +72,15 @@
 - A caretaker in a yellow vest who clears a pavement in the old town with a snow shovel, in one of six places on each visit, with a cleared strip and a heap of snow along the wall
 - A small tractor with a brush and an orange lamp that clears Küüni between the square and the end of the paving. It stops for people, they walk around it, and it stays away for some minutes between two rounds
 
+## Plan (agreed on 24.12.2026)
+
+At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
+
+- Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
+- Round 2: town hall front. Ülikooli street. Kompanii and Gildi streets. Heino Eller music school, stairs of Vanemuise kontserdimaja, gable of the railway station
+- Round 3: dog walker and snowball fight. Street musician and choir. Snowman family and visitors with candles. Repairs of Santa, the wedding couple and the carriage driver
+- Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Surroundings of Raatuse 47. Office houses with one high storey
+
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
 - Landmarks outside the old town with their real look, and a shortcut to each one:
@@ -100,6 +109,9 @@ To come across:
 - People who walk into Jaani kirik with candles when the bell rings
 
 ## Known defects
+
+Details that no source confirms are in `GUESSES.md`.
+
 - Horse carriage: the route, the price and the colours are guesses. People step aside late, and once in 48 test rounds a person stood 0.1 m from a wheel
 - Horse carriage: the driver holds the hands low, and the reins end in front of them. The driver covers the right half of the view ahead
 - Horse carriage: it has one horse and iron wheels in every weather, and no sleigh for deep snow. Tartu had both in other years
@@ -116,15 +128,12 @@ To come across:
 - Raekoja plats: the flagpoles before the town hall and the large iron lanterns are missing
 - Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
 - Riia 20 to 22b: the place of each window and balcony, the canopies, the wall lamps and the yard side of Riia 20 are guesses. The terraces of 20a and 22 are read from an aerial photo and are less exact than the others
-- Paju 2: the place of each bright panel, the details of the ground floor, the beds and lamps on the paving, and which offices are lit are guesses. Some names on the stair tower of the parking deck cannot be read in the photos, and the model has plain blocks there. No photo shows a sign of River Cafe outside
-- Paju 1a: the end to the west is a guess, and its sign cannot be read in the photo
 - Paju 2 is visible only up to about 400 m, because the fog hides everything behind the third tile
 - The low part between the houses of Riia 18 is 7 m high in our data and 4 m in the surface model. Houses that only the map has get a default height
 - Office houses with the use `commercial` in the map look like shops with one very high storey
 - Ropka tee 29 is 1.8 m high in our data, but an aerial photo shows a hall there. No second source gives its height
 - The licence of the Estonian Building Registry was not found at the source, and the ministry names no licence for the open bus data. `THIRD_PARTY.md` says this for both, and offers to remove the registry data on request
 - Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
-- Kassitoome: all lamps in the hollow and the strings of lights are guesses, because no photo or map shows a lamp there. Which side of the hollow people use for sleds is a guess too
 - Kassitoome: the children have no voices, because no free recording was looked for. The sound of the sleds is calculated
 - Kassitoome: a child who meets the player on the way up stops until the player moves, and does not walk around
 - Heat was measured in Chrome without a window. The temperature and the use of power in Firefox on the laptop were not measured
@@ -141,14 +150,11 @@ To come across:
 - The ice of the rink sounds like wood. Other people and skaters have no steps
 - Sounds go through houses, because walls don't make them quieter
 - The sounds were not tried in Safari or on a phone
-- Beside many main streets the map has no pavement, so the pavement where people walk there is a guess
-- The number of people in a street is a guess from the shops, stops and houses around it, not from a count
 - People turn round where a path of the map ends, and nobody goes into a house
 - At 14 of the 409 bus stops nobody waits or gets on and off, because there is no free way to the doors. The same is true for a bus that stops far behind another one
 - The far model of a bus shows no passengers. They appear with the near model at 55 m
 - Passengers do not hold the rails, and the hands of those who sit do not move
 - A bus that is early waits at its stop for the time of the timetable, up to 7 minutes at Kesklinn II. The bus of the player does not wait and runs ahead of the timetable, and a bus in front of it leaves early too
-- The buses have no small stickers and no fleet numbers, and all have the same invented number plate
 - Night lines 21, 22 and 31R are missing, because parts of them are outside the map
 - Buses touch two trees and two pieces of railing on Sõpruse bridge. The steepest road is 18 % on line 7
 - Some stop signs stand up to 9 m from the front door of the bus
@@ -161,21 +167,16 @@ To come across:
 - The numbers of cars per street are guesses from the kind of street. Parked cars stand where there is room, because the map has few marked places
 - Cars don't change lanes between crossings. Nobody parks or drives away
 - Some narrow streets have no traffic, because a car would touch a house there
-- The seat colours, the driver's place and the back wall inside the bus are guesses
 - The places of the rails and poles inside the bus come from a photo of a Scania city bus in Poland, because no photo of the inside of a Tartu bus was found. The rails have gaps before the displays
 - From the back row, a tall person in the aisle hides the display while they walk past. No passenger stands during the ride
 - The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
 - The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h
-- The opening of the Kaubamaja way in at Uueturu is a guess, because no photo shows it
 - The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
 - Passages through houses, which the map marks as tunnels, end at a closed wall. An example is the one at Raekoja plats
-- The sides of Kvartal towards Soola and Aleksandri street and its courtyards are guesses, and so are the windows of its new floors above Riia street
 - The front of Kvartal to Riia street follows a photo of about 2020. The curtains of light there are a guess from Turu street
 - Some small or unclear names on Kvartal are missing. The rooms behind its white windows are flat pictures
-- The backs of Hotel Tartu and Vanemuise kontserdimaja are guesses, because no photo shows them
 - The outside stairs beside Plasku cannot be climbed
 - The yard side of Tasku and its side to Soola street are guesses. Only the heights and the canopy there are from the survey data
-- The rooms behind the shop windows of Tasku, its shop dummies and the hall behind the blue glass are simple guesses. A small sign at the end of the canopy is missing, because it can't be read in the photo
 - Snow lies high against the wall inside the shed of Püssirohukelder, because the ground model has a bank there
 - Sauna, Taara puiestee, Väike-Turu, Hermanni and Hezeli have no street sign, because no suitable house stands beside them
 - Landmarks other than Kaluri 2 and Riia 4, and houses outside the centre, have no street signs
@@ -185,10 +186,6 @@ To come across:
 - Song festival stage: all lamps are guesses, the photos show the place by day. The control house and the lower rooms are simple, and the banners of sponsors are left out
 - AHHAA: the strength and colour of the lamps, the lamp posts, the picture on the screen and the positions of the flags are guesses. The way down to the car park ends after 5 m, because the ground of the town has no slope there
 - Aparaaditehas: the painting is a free drawing in the manner of the real one. The positions of names, tables, trees of light and wall lamps, the lit name over the gate, and the names RAAMATUD and KOHVIK are guesses. The outer walls to the neighbours are plain
-- The walls of Lõunakeskus are guesses
-- The choir ends of Peetri kirik, Püha Georgi kirik and Pauluse kirik are guesses, and so is the garden side of Pauluse kirik
-- The floodlight of the churches is a guess, except the orange light on the tower of Pauluse kirik, which is from a photo of 2008
-- The south end of the railway station, the middle of the island roof and the places of the platform lamps are guesses
 - Maarja kirik shows its state of May 2026, with the old roof and plaster of the hall. Change it when the new roof is built
 - Large open areas without streets are very dark
 - Sõpruse bridge has some doubled railings
@@ -212,14 +209,11 @@ To come across:
 - The letters in the granite line of Küüni, the steel poster walls at its south end and the traffic signs of the three streets are missing
 - The benches of Küüni come from photos of 2018. More benches can stand there today
 - A hedge is a plain box with snow on it
-- The spruce in northern Küüni at (40, 40) is from the laser scan, and no photo was found that shows it
 - Yards and passages of the three streets have no description yet, because no street photo shows them
 - Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods
 - The warm lamps make the green, pink and white houses of the square look brown in the evening
 - Snow beside the bridge walls has sharp edges
 - The pattern on the glass of Eesti Rahva Muuseum is computed and is not the real cornflower pattern. The clear panes and the hall behind them are simple, and their places are guesses
-- The runway end of Eesti Rahva Muuseum is plain concrete with an invented glass front, because no photo shows it well
-- The back walls of the Raadi wings and the brick house have invented windows and doors. The lamps at the gate and the floodlight for its name are guesses too
 - The manor ruin at Raadi has windows at even distances. The real ones differ, and old photos cover some of them
 - The white pavilion, the distillery ruin and the lawn paths in Raadi park are missing
 - The stairs on the Raadi tower cannot be climbed
@@ -237,51 +231,37 @@ To come across:
 - Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
 - Küüni 4: only aerial photos were used. The shops and the door to Küüni street and the shop windows below the awnings are guesses, because trees hide them
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
-- Rüütli 4: the dormers are at guessed places, because only two of them show in a photo
 - Rüütli 9: the places of the two pipes are read from a slanted photo. The survey roof has a hole above the middle of the wall to the other side
 - Rüütli 11: the steps to the doors and the lamps on the wall are missing
-- Rüütli 12: the ground floor to Gildi street is partly a guess, and a sign there is not readable in the photo
 - Rüütli 13: the slope with the windows of the mansard floor is missing, because the survey has a flat roof edge there. The dormers stand for it
 - Rüütli 15: the tower has no iron railing, and the steep red slope is missing for the same reason
 - Rüütli 18: no sign, because GAMBRINUS is known only from 2022 and the business register does not have it. The gate beside the yard wall is missing
 - Rüütli 22: the survey has a hole in the roof. The heights of the floors, the door and the ground floor come from an aerial photo and are partly guesses
-- Rüütli 23: two of the round dormers are guesses, because no photo shows them
 - Küüni 7: the tower on the right is a copy of the left one, and the glass front between them is hidden behind sunshades in all photos
 - Town hall: the steps are lower than the real ones, the relief in the gable is a plain disc, and the sides have windows at equal distances
-- Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
 - Raekoja plats 2: it shows its state of 2012. In April 2026 the house stood behind scaffolding and had a new tile roof with copper dormers. The ground floor to the south-west is a guess
 - Raekoja plats 4: a new building (Radhaus) stands there instead of Hotell Draakon since 2026. Our front is from 2012. It needs a new photo
-- Raekoja plats 4, 6, 8, 9, 10 and 16: the names on the signs are from lists of 2026, but nobody has seen where the signs hang
 - Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
-- Raekoja plats 8: the west wall is a guess, and the relief on the attic is missing
 - Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
-- Raekoja plats 11: the small towers on the roof are missing, the bays are flat, and part of the ground floor is a guess
 - Raekoja plats 12 and 14: no signs, because Pierre closed in October 2026 and a new restaurant is planned there
 - Raekoja plats 14: the name on the shop is from 2012
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
-- Raekoja plats 20: the east wall is a guess, and the statues are simple figures
 - The walls to the yards on Raekoja plats have random windows
 - Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
 - Raatuse 47: the brick house at number 49 still has walls of pale boards. The hedge, the fence, the gate and the crossing signs around number 47 are missing
 - Atlantis: the evening photo of the signs has no date. One name beside the stairs could not be read and is missing. The service yard and the lights of the street side are guesses
-- Loore: the lit sign in winter is a guess. Väike Kuuba: the heights and the place of the outside stairs are guesses. No source gives the name of the middle pavilion, and that it is closed in winter is a guess
 - The new steps to the river beside Kaarsild on the east bank, which opened in 2023, were not compared with our model
 - Tartu Linnamuuseum: the round corner with half columns is square, the ornate piece above the door is a plain stepped wall, and the flags and the two name plates at the door are missing. The heights of the yard wall and the gate are guesses
 - Statues: the faces are only roughly like the real ones, and folds in the clothes are simple. The weakest are the weapons at the foot of Barclay de Tolly, the coats of Kreutzwald and Pirogov, and the portrait of Skytte
-- Statues: no photo was found of Faehlmann and none from near of Tubin, and Schmidt was not compared with one. For this reason the pillar of Faehlmann and the direction of Tubin are guesses. The Latin text for Gustav II Adolf and the colours in lamp light are guesses too
 - Statues: the small lamps on the ground before them are invented. Without them bronze is almost black in the evening
 - The statues of Karl Menning, Friedebert Tuglas and Juri Lotman, and the bronze pig, are still simple shapes
 - Hesburger: no photo shows its sides to the river and to the north, and their windows are guesses. Aerial photos of 2024 show the VR pavilion. Nobody checked that it still stands in 2026
 - Hotel Lydia: the yard side, the door of the pink wing and the kinds of flags are guesses. The wide path below the steps, where the windows of the lowest floor are free, is missing, because the ground model has a slope there
 - Lossi 3: the measured roof has gaps between its parts, which are visible from above only. The low annex at its east end is only a roof on the wall
-- Ülikooli 16: its lamps and the light on the painting are guesses
-- Kaluri 2: two names on the front cannot be read in the evening photo, and plain blocks stand for their letters. The back towards Hotel Tartu is partly a guess
 - Riia 4: the windows towards the yard, the second red box on the roof and the pictures on the screen are guesses. The steps at the corner of the café and its summer terrace are missing
 - Bus station: few photos show the side of the platforms, so its walls and board are guesses. The coaches do not drive, and the platforms have no numbers
-- McDonald's: the end away from Turu street and the place of the menu board are guesses
 - Two of the folk dress men have hair in the form of their knitted hat, because their models have no head below it. It looks like combed short hair from 2 m on, but it has no loose strands
 - The folk dress follows pictures and texts of Tartu-Maarja, Nõo and South Estonia on rahvaroivad.ee. The jacket below the wrap and the details of the patterns are guesses
-- The colours of the student caps are invented, because the caps must not show a real organisation
 - The people of the walking groups don't turn their heads or move their hands while they talk, because there is no recording of that
 - No shopper drops a parcel, because there is no recording of a person who bends down
 - The four low steps in the park beside Lossi 3 rise only 0.26 m, and the ground covers half of them. They look like a grey patch on the snow
