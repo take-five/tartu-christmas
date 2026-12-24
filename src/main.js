@@ -15,7 +15,7 @@ import { watchInput } from './player/lastInput.js'
 import { createTouchControls } from './player/touch/controls.js'
 import { createDisplayRate, createPace, pictureRate } from './render/framePace.js'
 import { Picture, createRenderer } from './render/Picture.js'
-import { drawBehindCover, liftCover, pause } from './render/loading.js'
+import { drawBehindCover, inSteps, liftCover, pause } from './render/loading.js'
 import { qualityFor } from './render/quality.js'
 import { stepsOf } from './render/steps.js'
 import { Sound } from './sound/Sound.js'
@@ -39,6 +39,8 @@ import { createSnowfall } from './weather/snowfall.js'
 /** The page waits this long for people and vehicles after the city is there. */
 const LONGEST_WAIT_MS = 10_000
 const MOST_FRAMES = 60
+/** The share of each picture for the light of the place that the player goes to. */
+const PREPARE_MS = 5
 /** The end of the drawn space, just behind the sky, in metres. */
 const FAR = 1000
 const BARE_FLAKES = 2500
@@ -105,14 +107,23 @@ async function start() {
   const showOffer = createOfferLine(interactions)
   const photos = new Photos()
   const showTouch = createTouchControls(walker)
+  let jumps = 0
+  /** Resolves to false when the player chose another place in the meantime. */
   const showControl = createControlNotice(walker.cursor)
   const goTo = async (view) => {
     const [x, , z] = view.from
+    const jump = ++jumps
+    // The present place stays in the picture for these 0.1 to 0.3 seconds, because the work in one step made a pause of 0.1 s.
+    await inSteps(field.prepare(x, z), PREPARE_MS)
+    if (jump !== jumps) return false
+    // Going to a place ends a ride.
+    life.buses?.ride.end()
     walker.show(view)
     ambient.jump()
     await tiles.load(x, z)
     // A place outside the centre gets its exact ground only now, and the player must stand on it.
     if (walker.x === x && walker.z === z) walker.show(view)
+    return jump === jumps
   }
   // The loaders of people and cars start with the places around the camera.
   camera.position.set(...first.from)
@@ -134,11 +145,7 @@ async function start() {
   scene.add(snowfall)
 
   const picture = new Picture(renderer, scene, camera, [materials.bulbs, snowfall.material, square.steam], quality)
-  // Going to a place ends a ride.
-  const show = createGoToMenu(VIEWS, (view) => {
-    life.buses?.ride.end()
-    return goTo(view)
-  })
+  const show = createGoToMenu(VIEWS, goTo)
 
   createSoundButton(sound)
   let saver = false

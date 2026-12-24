@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { EYE } from '../player/Walker.js'
 import { compile, pause } from '../render/loading.js'
 import { BusRenderer, buildModel } from './BusRenderer.js'
 import { Fleet } from './Fleet.js'
@@ -35,7 +36,7 @@ function stopsOf(patterns, tracks) {
 }
 
 /**
- * Loads the buses in small steps between the frames of the city. `goTo(view)` moves the player and loads the place.
+ * Loads the buses in small steps between the frames of the city. `goTo(view)` moves the player, loads the place, and resolves to false when the player went somewhere else.
  * `people()` lists people who can stand on the road, and `cars()` the cars. `gatesAlong(track)` finds the traffic lights of a track.
  */
 export async function loadBuses({ renderer, scene, camera, field, walker, city, goTo, lit, quality, people = () => [], signals = null, gatesAlong = () => [], cars = () => [] }) {
@@ -88,16 +89,10 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
     ride.end()
     const found = ride.find(line, to)
     if (found.clock) fleet.start(found.clock)
-    const stand = () => {
-      const place = ride.waitingPlace(found)
-      walker.stand(place)
-      return place
-    }
-    const { x, z, yaw } = stand()
-    const y = walker.y
-    await goTo({ from: [x, y, z], to: [x - Math.sin(yaw), y, z - Math.cos(yaw)] })
+    const { x, z, yaw } = ride.waitingPlace(found)
+    const y = terrain.walk(x, z, walker.floor) + EYE
     // Only now the obstacles of the place are known.
-    stand()
+    if (await goTo({ from: [x, y, z], to: [x - Math.sin(yaw), y, z - Math.cos(yaw)] })) walker.stand(ride.waitingPlace(found))
   }
   const panel = new BusPanel({ timetable, rows: [...new Set(rides.patterns.map(({ line, to }) => `${line}|${to}`))], ride, goToRide })
 

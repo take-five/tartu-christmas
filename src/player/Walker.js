@@ -4,7 +4,7 @@ import { closestOnSegment, distanceToSegment, inside, pushOut } from '../geo/pol
 import { Cursor } from './Cursor.js'
 import { Fingers } from './touch/Fingers.js'
 
-const EYE = 1.68
+export const EYE = 1.68
 const RADIUS = 0.35
 const [WALK, RUN] = [1.9, 5.2]
 const [FLY, FLY_FAST] = [11, 24]

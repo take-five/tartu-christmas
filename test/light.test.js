@@ -20,6 +20,8 @@ function windowAt(options, x, z, lights, groundAt) {
   w.fill()
   return w
 }
+/** deepEqual would print millions of numbers. */
+const assertSame = (a, b) => assert.ok(Buffer.from(a.buffer).equals(Buffer.from(b.buffer)))
 const value = (w, x, y, z) => Array.from(w.colour.subarray(w.offsetAt(x, y, z), w.offsetAt(x, y, z) + 3), DataUtils.fromHalfFloat)
 
 for (const [name, options] of Object.entries({ fine: FINE, coarse: COARSE })) {
@@ -82,6 +84,48 @@ test('height is measured from the local ground', () => {
   const flat = windowAt(FINE, 0, 0, lights)
   const raised = windowAt(FINE, 0, 0, lights.map((l) => ({ ...l, y: l.y + 32 })), () => 32)
   assert.deepEqual(raised.colour, flat.colour)
+})
+
+test('the light of another place is made in small steps, and is sent only when the player is there', () => {
+  const lights = [...street(60), ...street(40, 900, 1300)]
+  const [field, direct] = [new LightField(), new LightField()]
+  for (const f of [field, direct]) f.addLights('a', lights)
+  field.follow(0, 0)
+  const versions = () => field.levels.flatMap(({ pairs }) => pairs.map(([, texture]) => texture.version))
+  const before = versions()
+  let steps = 0
+  for (const _ of field.prepare(1100, 0)) {
+    steps++
+    field.follow(1, 0)
+  }
+  assert.ok(steps > 1000, `${steps}`)
+  assert.deepEqual(versions(), before)
+  field.follow(1100, 0)
+  assert.deepEqual(versions(), before.map((v) => v + 1))
+  field.follow(1100, 0)
+  assert.deepEqual(versions(), before.map((v) => v + 1))
+  direct.follow(1100, 0)
+  field.levels.forEach(({ window }, i) => {
+    assert.ok(window.colour.some((v) => v > 0))
+    assertSame(window.colour, direct.levels[i].window.colour)
+    assertSame(window.direction, direct.levels[i].window.direction)
+  })
+})
+
+test('a second preparation ends the first one', () => {
+  const [field, direct] = [new LightField(), new LightField()]
+  const lights = street(80, -200, 1300)
+  for (const f of [field, direct]) f.addLights('a', lights)
+  const [first, second] = [field.prepare(1100, 0), field.prepare(300, 0)]
+  for (let i = 0; i < 5; i++) first.next()
+  second.next()
+  assert.equal(first.next().done, true)
+  assert.ok(field.preparing)
+  for (const _ of second);
+  assert.equal(field.preparing, null)
+  field.follow(300, 0)
+  direct.follow(300, 0)
+  field.levels.forEach(({ window }, i) => assertSame(window.colour, direct.levels[i].window.colour))
 })
 
 test('a tile replaces its own lights, and other tiles keep theirs', () => {

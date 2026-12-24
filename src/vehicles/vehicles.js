@@ -1,4 +1,4 @@
-import { compile, pause } from '../render/loading.js'
+import { compile, inSteps, pause } from '../render/loading.js'
 import { ParkedCars } from './parked/ParkedCars.js'
 import { TrafficLights } from '../traffic/TrafficLights.js'
 import { PARKED_REACH, VehicleRenderer } from './VehicleRenderer.js'
@@ -52,13 +52,6 @@ export async function loadVehicles({ renderer, scene, camera, field, city, walke
   await compile(renderer, drawing.group, camera, scene)
   await drawing.warmUp()
   const busesNear = ({ x, z }) => buses()?.fleet.buses.filter(({ place }) => Math.hypot(place.x - x, place.z - z) < 560) ?? []
-  const inSteps = async (steps) => {
-    let since = performance.now()
-    for (const _ of steps) if (performance.now() > since + 4) {
-      await pause()
-      since = performance.now()
-    }
-  }
   await inSteps(traffic.prepare(camera.position.x, camera.position.z))
   traffic.buses = busesNear(camera.position)
   await inSteps(traffic.filling(camera.position.x, camera.position.z))

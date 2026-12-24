@@ -17,6 +17,9 @@ const TERRAIN_BUDGET_MS = 1
 
 export class LightField extends LightList {
   tiles = new Map()
+  /** The preparation that runs now, or null. */
+  preparing = null
+  isPrepared = false
 
   uniforms = {
     lfCentre: { value: new THREE.Vector2() },
@@ -69,9 +72,36 @@ export class LightField extends LightList {
     }
   }
 
+  /**
+   * Computes the light and the ground of another place in small steps, before a jump to it. The graphics chip keeps those of the
+   * present place until then. The first `follow` after the last step has to be at x, z. A newer preparation ends an older one.
+   */
+  *prepare(x, z) {
+    const mine = (this.preparing = {})
+    const windows = [this.terrain, ...this.levels.map(({ window }) => window)].filter(Boolean)
+    for (const window of windows) {
+      window.moveTo(x, z)
+      for (const _ of window.filling()) {
+        yield
+        if (this.preparing !== mine) return
+      }
+    }
+    this.preparing = null
+    this.isPrepared = true
+  }
+
+  /** Sends everything to the graphics chip at the next picture. */
+  #sendAll() {
+    if (this.terrain) this.terrain.texture.needsUpdate = true
+    for (const { pairs } of this.levels) for (const [, texture] of pairs) texture.needsUpdate = true
+    this.isPrepared = false
+  }
+
   /** Call once per frame. A walk is spread over frames. A jump is filled at once, because the light there would be wrong. */
   follow(x, z) {
     this.uniforms.lfCentre.value.set(x, z)
+    if (this.preparing) return
+    if (this.isPrepared) this.#sendAll()
     this.followTerrain(x, z)
     const end = performance.now() + FRAME_BUDGET_MS
     for (const { window, pairs } of this.levels) {

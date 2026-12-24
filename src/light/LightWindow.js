@@ -26,6 +26,8 @@ export class LightWindow {
     this.direction = new Uint16Array(this.colour.length)
     this.colourSum = new Float32Array(BLOCK * height * BLOCK * 4)
     this.directionSum = new Float32Array(this.colourSum.length)
+    // Many lamps reach the same cells of a block, and the ground below a cell takes longer than its light.
+    this.grounds = new Float64Array(BLOCK * samples[0] * BLOCK * samples[2])
   }
 
   add(lights) {
@@ -81,20 +83,33 @@ export class LightWindow {
   /** Computes dirty blocks until `budget` milliseconds have passed, and at least one. */
   fill(budget = Infinity, onBlock) {
     const end = performance.now() + budget
+    for (const slot of this.filling()) {
+      onBlock?.((slot % BLOCKS) * BLOCK, Math.floor(slot / BLOCKS) * BLOCK)
+      if (performance.now() >= end) return
+    }
+  }
+
+  /** Computes one dirty block in each step. */
+  *filling() {
     for (const slot of this.dirty) {
       this.dirty.delete(slot)
       this.fillBlock(slot)
-      onBlock?.((slot % BLOCKS) * BLOCK, Math.floor(slot / BLOCKS) * BLOCK)
-      if (performance.now() >= end) return
+      yield slot
     }
   }
 
   fillBlock(slot) {
     const { colourSum, directionSum, height } = this
     const block = this.held[slot]
+    const lights = this.lightsIn.get(block.key)
+    if (!lights) {
+      this.clearBlock(slot)
+      return
+    }
     colourSum.fill(0)
     directionSum.fill(0)
-    for (const light of this.lightsIn.get(block.key) ?? []) this.sum(light, block)
+    this.grounds.fill(NaN)
+    for (const light of lights) this.sum(light, block)
     let from = 0
     for (let k = 0; k < BLOCK; k++) for (let j = 0; j < height; j++) {
       let to = 4 * ((slot % BLOCKS) * BLOCK + ACROSS * (j + height * (Math.floor(slot / BLOCKS) * BLOCK + k)))
@@ -108,8 +123,16 @@ export class LightWindow {
     }
   }
 
+  clearBlock(slot) {
+    for (let k = 0; k < BLOCK; k++) for (let j = 0; j < this.height; j++) {
+      const from = 4 * ((slot % BLOCKS) * BLOCK + ACROSS * (j + this.height * (Math.floor(slot / BLOCKS) * BLOCK + k)))
+      this.colour.fill(0, from, from + BLOCK * 4)
+      this.direction.fill(0, from, from + BLOCK * 4)
+    }
+  }
+
   sum(light, block) {
-    const { colourSum, directionSum, height, samples: [nx, ny, nz] } = this
+    const { grounds, colourSum, directionSum, height, samples: [nx, ny, nz] } = this
     const [sx, sy, sz] = [this.cell[0] / nx, this.cell[1] / ny, this.cell[2] / nz]
     const share = 1 / (nx * ny * nz)
     const [r, g, b] = light.c.map((v) => v * share)
@@ -123,7 +146,9 @@ export class LightWindow {
         const dx = light.x - x
         const flat = dx * dx + dz * dz
         if (flat >= reach) continue
-        const ground = this.groundAt(x, z)
+        const spot = k * BLOCK * nx + i
+        if (Number.isNaN(grounds[spot])) grounds[spot] = this.groundAt(x, z)
+        const ground = grounds[spot]
         const half = Math.sqrt(reach - flat)
         const j0 = Math.max(0, Math.floor((light.y - ground - half) / sy))
         const j1 = Math.min(height * ny - 1, Math.floor((light.y - ground + half) / sy))

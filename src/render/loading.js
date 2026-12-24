@@ -26,6 +26,15 @@ export function liftCover() {
 /** Runs between two small steps of loading. */
 export const pause = () => (isCovered ? nextTask() : nextFrame())
 
+/** Runs a generator to its end, with some milliseconds of its work in each frame. */
+export async function inSteps(steps, milliseconds = 4) {
+  let since = performance.now()
+  for (const _ of steps) if (performance.now() > since + milliseconds) {
+    await pause()
+    since = performance.now()
+  }
+}
+
 /** The shaders for the screen and for a render target differ, and the city is drawn into a target. */
 export async function compile(renderer, group, camera, scene) {
   const target = new THREE.WebGLRenderTarget(1, 1)

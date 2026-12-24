@@ -58,6 +58,14 @@ export class TerrainWindow {
   /** Computes dirty blocks until `budget` milliseconds have passed, and at least one. */
   fill(budget = Infinity, onBlock) {
     const end = performance.now() + budget
+    for (const [i0, k0] of this.filling()) {
+      onBlock?.(i0, k0, BLOCK)
+      if (performance.now() >= end) return
+    }
+  }
+
+  /** Computes one dirty block in each step. */
+  *filling() {
     for (const slot of this.dirty) {
       this.dirty.delete(slot)
       const [bx, bz] = this.held[slot]
@@ -65,8 +73,7 @@ export class TerrainWindow {
       for (let k = 0; k < BLOCK; k++) for (let i = 0; i < BLOCK; i++) {
         this.data[(k0 + k) * ACROSS + i0 + i] = THREE.DataUtils.toHalfFloat(this.bed((bx * BLOCK + i) * STEP, (bz * BLOCK + k) * STEP))
       }
-      onBlock?.(i0, k0, BLOCK)
-      if (performance.now() >= end) return
+      yield [i0, k0]
     }
   }
 
