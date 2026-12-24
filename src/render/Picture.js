@@ -23,6 +23,7 @@ export function createRenderer() {
 export class Picture {
   #saver = false
   #steps
+  #held = null
 
   /** `points` are materials with a size in pixels. They need the height of the view and the pixel ratio. `quality` is a level of quality.js. */
   constructor(renderer, scene, camera, points, quality) {
@@ -48,25 +49,35 @@ export class Picture {
     this.resize()
   }
 
-  /** The most pictures per second that this device shows evenly. */
-  get rate() {
-    return this.#steps.current.rate
+  /** One of `quality.steps`, or the step from `hold`. */
+  get step() {
+    return this.#held ?? this.#steps.current
   }
 
-  /** Call before each picture with the time and the wanted rate. Pictures that stay late become smaller. Returns true when the step has changed. */
+  /** Keeps this step until a call with null, for measurements. */
+  hold(step) {
+    this.#held = step
+    this.apply()
+  }
+
+  /** The most pictures per second that this device shows evenly. */
+  get rate() {
+    return this.step.rate
+  }
+
+  /** Call before each picture with the time and the wanted rate. Pictures that stay late become smaller. */
   watch(now, rate) {
-    const hasChanged = this.#steps.update(now, rate)
+    const hasChanged = !this.#held && this.#steps.update(now, rate)
     if (hasChanged) this.apply()
-    return hasChanged
   }
 
   /** The last step before the device is too slow. */
   get isBare() {
-    return Boolean(this.#steps.current.bare)
+    return Boolean(this.step.bare)
   }
 
   apply() {
-    const { sight, fog } = this.#steps.current.bare ?? this.plain
+    const { sight, fog } = this.step.bare ?? this.plain
     this.camera.far = sight
     this.scene.fog.density = fog
     this.glow.enabled = !this.isBare
@@ -77,7 +88,7 @@ export class Picture {
     const { renderer, composer, camera } = this
     const { sharp, saverSharp, pixels } = this.quality
     const screen = { width: innerWidth, height: innerHeight, density: devicePixelRatio }
-    renderer.setPixelRatio(pixelRatio(screen, { sharp: this.#saver ? saverSharp : sharp, pixels }, this.#steps.current.share))
+    renderer.setPixelRatio(pixelRatio(screen, { sharp: this.#saver ? saverSharp : sharp, pixels }, this.step.share))
     renderer.setSize(innerWidth, innerHeight)
     composer.setPixelRatio(renderer.getPixelRatio())
     composer.setSize(innerWidth, innerHeight)
@@ -89,7 +100,7 @@ export class Picture {
       uniforms.pixelRatio.value = renderer.getPixelRatio()
     }
     // The last pass would add the glow of an earlier picture.
-    if (this.isBare) this.glow.clear(renderer)
+    if (this.isBare) this.glow.empty(renderer)
   }
 
   draw(t, dt) {

@@ -183,8 +183,8 @@ export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6 }, 
       .replace('#include <map_fragment>', COLOUR)
       .replace('#include <normal_fragment_maps>', BUMP)
   }
-  const key = material.customProgramCacheKey()
-  material.customProgramCacheKey = () => `person|${key}`
+  const key = material.customProgramCacheKey
+  material.customProgramCacheKey = () => `person|${key()}`
   return material
 }
 

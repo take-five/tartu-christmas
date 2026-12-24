@@ -32,7 +32,7 @@ const VARYINGS = /* glsl */ `
 /** Adds the turning wheels, the snow on top and the hidden driver to a material that reads the light field. */
 function moving(material, name) {
   const before = material.onBeforeCompile
-  const key = material.customProgramCacheKey()
+  const key = material.customProgramCacheKey
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer)
     shader.vertexShader = shader.vertexShader
@@ -44,7 +44,7 @@ function moving(material, name) {
         if ( part.x < 2.5 ) transformed += normal * mood.y * 0.045 * smoothstep( 0.55, 0.95, normal.y );
         vKind = part.x; vPaint = paint; vCar = position; vCarN = objectNormal; vShow = uv; vState = state; vMood = mood;`)
   }
-  material.customProgramCacheKey = () => `${name}|${key}`
+  material.customProgramCacheKey = () => `${name}|${key()}`
   return material
 }
 

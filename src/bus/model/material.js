@@ -39,7 +39,7 @@ const MOVES = /* glsl */ `
 /** Adds the moving parts to a material that already reads the light field. */
 function moving(material) {
   const before = material.onBeforeCompile
-  const key = material.customProgramCacheKey()
+  const key = material.customProgramCacheKey
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer)
     shader.vertexShader = shader.vertexShader
@@ -49,7 +49,7 @@ function moving(material) {
         transformed = moved( transformed );
         vKind = part.x; vBus = position; vBusN = objectNormal; vShow = uv; vMood = mood; vRow = state.w;`)
   }
-  material.customProgramCacheKey = () => `bus|${key}`
+  material.customProgramCacheKey = () => `bus|${key()}`
   return material
 }
 

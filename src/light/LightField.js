@@ -196,10 +196,11 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         float occlusion = 1.0;
         ${surface}
         ${emissive}`)
-      .replace('#include <lights_fragment_end>', `${FIELD_SHADE}\n#include <lights_fragment_end>`)
+      .replace('#include <lights_fragment_end>', `${field.isDark ? '' : FIELD_SHADE}\n#include <lights_fragment_end>`)
   }
   const key = [vertexPars, vertex, pars, surface, emissive, matte].join('|')
-  material.customProgramCacheKey = () => key
+  // src/stats measures the picture without the lamps.
+  material.customProgramCacheKey = () => (field.isDark ? `dark|${key}` : key)
   return material
 }
 

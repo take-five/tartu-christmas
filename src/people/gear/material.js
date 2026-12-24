@@ -10,7 +10,7 @@ export function gearMaterial(field) {
     vertexPars: 'attribute float dye;\nattribute float kind;\nattribute vec4 look;',
     vertex: 'vColor.rgb *= mix( vec3( 1.0 ), look.rgb, dye );\nif ( abs( kind - look.w ) > 0.5 ) gl_Position = vec4( 0.0 );',
   })
-  const key = material.customProgramCacheKey()
-  material.customProgramCacheKey = () => `gear|${key}`
+  const key = material.customProgramCacheKey
+  material.customProgramCacheKey = () => `gear|${key()}`
   return material
 }

@@ -188,6 +188,7 @@ async function start() {
     life.vehicles?.draw(t)
     life.carriage?.draw()
     life.scenes?.draw(dt)
+    snowfall.geometry.setDrawRange(0, picture.isBare ? BARE_FLAKES : Infinity)
     snowfall.keepOut(life.buses?.ride.bus)
     sound.update(dt, heard)
     picture.draw(t, dt)
@@ -214,14 +215,20 @@ async function start() {
   const isDue = createPace()
   const displayRate = createDisplayRate()
   const lastInput = watchInput(() => walker.held.size > 0 || Boolean(walker.push))
-  renderer.setAnimationLoop((now) => {
+  let draw = frame
+  const loop = (now) => {
     const travels = walker.free || walker.seat !== null
     const rate = pictureRate({ now, lastInput: lastInput(), hasFocus: document.hasFocus(), travels, saver, hertz: displayRate(now), most: picture.rate })
     if (!isDue(now, rate)) return
-    if (picture.watch(now, rate)) snowfall.geometry.setDrawRange(0, picture.isBare ? BARE_FLAKES : Infinity)
+    picture.watch(now, rate)
     clock.update(now)
-    frame(clock.getDelta())
-  })
+    draw(clock.getDelta())
+  }
+  if (new URLSearchParams(location.search).has('stats')) {
+    const { createStats } = await import('./stats/stats.js')
+    draw = createStats({ frame, renderer, scene, camera, field, shadow, picture, tiles, life, snowfall, goTo, view: first }, loop)
+  }
+  renderer.setAnimationLoop(loop)
 }
 
 start().catch((error) => {

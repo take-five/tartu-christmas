@@ -71,8 +71,8 @@ export function bodyMaterial(field, state) {
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = turned( objectNormal );')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = turned( position ) + hub;')
   }
-  const key = material.customProgramCacheKey()
-  material.customProgramCacheKey = () => `tractor|${key}`
+  const key = material.customProgramCacheKey
+  material.customProgramCacheKey = () => `tractor|${key()}`
   return material
 }
 

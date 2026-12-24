@@ -38,7 +38,7 @@ export class Glow extends UnrealBloomPass {
   }
 
   /** Makes the texture black. */
-  clear(renderer) {
+  empty(renderer) {
     renderer.setRenderTarget(this.renderTargetsHorizontal[0])
     renderer.clear()
     renderer.setRenderTarget(null)
