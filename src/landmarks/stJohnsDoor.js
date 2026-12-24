@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { inset, outline, plain } from './masonry.js'
-import { BACK, DOOR, INSIDE, LEAVES, ROOM, STEPS } from './stJohnsDoorway.js'
+import { BACK, DOOR, INSIDE, LEAVES, ROOM, STAIR, STEPS } from './stJohnsDoorway.js'
 
 // The open west door of Jaani kirik and the small dark room behind it. Heights are metres above the ground at the tower, and distances count
 // from the front of the gable, outwards.
@@ -90,7 +90,7 @@ function frame({ ctx }, front, o, rim, depth) {
 }
 
 function steps({ ctx }, front, s, { low }, colour) {
-  STEPS.forEach(([y, out], k) => ctx.plaster.box(front, s - 2.3 + k * 0.16, s + 2.3 - k * 0.16, k ? STEPS[k - 1][0] : low, y, 0, out, colour))
+  STEPS.forEach(([y, out], k) => ctx.plaster.box(front, s - STAIR + k * 0.16, s + STAIR - k * 0.16, k ? STEPS[k - 1][0] : low, y, 0, out, colour))
 }
 
 /** Two leaves of oak with iron bands, which stand open into the room. */

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
 import { addDoorLamp, openPortal } from './stJohnsDoor.js'
-import { AXIS, DOOR } from './stJohnsDoorway.js'
+import { AXIS, DOOR, stepsRing } from './stJohnsDoorway.js'
 import { SNOW, across, axisFrame, band, bars, brickwork, boxRing, broachSpire, buttress, finial, inset, leanTo, lowest, mirrored, plain, saddleRoof, hipRoof, wallsOf } from './masonry.js'
 
 export const ids = [30232915]
@@ -29,6 +29,7 @@ export function build(ctx, site) {
   const random = rng(site.id)
   const near = !site.far
   const base = site.ground(-165.2, -281)
+  ctx.colliders.push({ ring: stepsRing(), y1: base + DOOR.sill })
   const low = lowest(site) - base
   const frame = axisFrame(AXIS.origin, AXIS.way, base)
   const c = { ctx, near, random, base, low, frame, north: frame, south: mirrored(frame), east: across(frame) }

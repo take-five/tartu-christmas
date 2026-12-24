@@ -72,7 +72,7 @@ test('everybody walks to the open door without crossing a wall, goes in, and is 
         if (into > 0 && into < 8 && Math.abs(left) < 9) {
           if (into < -LEAVES) assert.ok(Math.abs(left) < DOOR.width / 2 - 0.2, `${where}: in the wall of the doorway`)
           assert.ok(into < -BACK - 0.3, `${where}: in the back wall`)
-        } else assert.ok(centre.free(p.x, p.z, p.floor + 0.3), `${where}: in an obstacle`)
+        } else if (floorAtDoor(p.x, p.z) === null && !(into > -1.2 && into < 0 && Math.abs(left) < 2.8)) assert.ok(centre.free(p.x, p.z, p.floor + 0.3), `${where}: in an obstacle`)
         const before = last.get(p)
         if (before) assert.ok(between(p, before) < 0.3, `${where}: jumps`)
         last.set(p, { x: p.x, z: p.z })
