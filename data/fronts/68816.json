@@ -1,0 +1,41 @@
+{
+  "id": 68816,
+  "address": "Ülikooli 11",
+  "sources": {
+    "walk18": "https://www.mapillary.com/app/?pKey=2963114524013277, https://www.mapillary.com/app/?pKey=483223969686153, https://www.mapillary.com/app/?pKey=908121696699446 (richlv, CC BY-SA 4.0, 2018-04-30)",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 8492859, 7202414, 5612123, 2022-04-13 to 2024-04-27",
+    "osm": "https://www.openstreetmap.org, name of the café checked by a mapper on 2025-12-06"
+  },
+  "colour": "#e6dcc4",
+  "surface": "plaster",
+  "trim": "#e6e1d4",
+  "frame": "#ebe9e2",
+  "pipe": "#a9b1b5",
+  "roof": {"cover": "tile", "colour": "#b0603c", "eave": 7.9, "slope": 0.9, "rise": 5.5, "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 22.2,
+      "source": "walk18",
+      "zones": [{"to": 4.3, "colour": "#c79a4c"}],
+      "windows": [
+        {"x": [1.6, 4.1, 6.6, 9, 11.5, 14, 19, 21], "y": 5.2, "w": 1, "h": 1.7, "panes": "cross", "surround": "flat", "source": "aerial"},
+        {"x": [1.6, 4.1, 6.6, 14.6, 16.9, 19.1], "y": 0.75, "w": 1.35, "h": 2.5, "panes": "low", "surround": "none", "kind": "shop"}
+      ],
+      "doors": [
+        {"x": 9, "y": -0.15, "w": 1.2, "h": 3.2, "light": 0.8, "colour": "#6b5540"},
+        {"x": 11.6, "y": -0.35, "w": 2.2, "h": 2.4, "arch": true, "colour": "#33302c"},
+        {"x": 21.1, "y": -0.3, "w": 1.2, "h": 3.3, "light": 0.8, "kind": "glass", "colour": "#4a3a33"}
+      ],
+      "panels": [{"x": [1.6, 4.1, 6.6, 14.6, 16.9, 19.1], "y": 3.55, "w": 1.3, "h": 0.5, "d": 0.03, "colour": "#e6e1d4"}],
+      "plinth": {"to": 0.6, "colour": "#a3a39e", "surface": "plaster", "cellar": {"x": [1.6, 4.1, 16.9], "y": -0.05, "w": 0.8, "h": 0.4}},
+      "bands": [{"y": 4.3, "h": 0.3, "d": 0.2}],
+      "cornice": {"h": 0.5, "d": 0.4},
+      "bays": [{"x": 16.6, "y": 4.6, "w": 2, "h": 3, "d": 0.7, "floors": 1, "colour": "#ebe9e2"}],
+      "gable": {"x": 11.5, "w": 8.6, "rise": 4.8, "lunette": 1.8, "source": "aerial"},
+      "pipes": [22],
+      "lamps": [{"x": 10.2, "y": 2.9}],
+      "signs": [{"text": "WERNER", "kind": "hanging", "x": 18, "y": 2.75, "w": 1.2, "h": 0.6, "colour": "#1f1d1b", "source": "osm"}]
+    }
+  ]
+}

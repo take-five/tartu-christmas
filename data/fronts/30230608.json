@@ -1,0 +1,42 @@
+{
+  "id": 30230608,
+  "address": "Ülikooli 17",
+  "sources": {
+    "drive22": "https://www.mapillary.com/app/?pKey=3475372772696084, https://www.mapillary.com/app/?pKey=812529416517041 (marekontheroad, CC BY-SA 4.0, 2022-12-01)",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 5593298, 5591091, 7202414, 2022-04-13 to 2024-04-27"
+  },
+  "colour": "#dcc9a8",
+  "surface": "plaster",
+  "trim": "#ebe7dc",
+  "frame": "#57483c",
+  "pipe": "#dcd6c8",
+  "roof": {"cover": "tin", "colour": "#8b9292", "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 27.15,
+      "source": "aerial",
+      "windows": [
+        {"x": [1.7, 7.5, 10.2, 12.9, 15.7, 18.5, 21.5, 24.6], "y": 8.9, "w": 1.05, "h": 1.75, "panes": "low", "surround": "flat"},
+        {"x": [1.7, 7.5, 10.2, 12.9, 15.7, 18.5, 21.5, 24.6], "y": 5.3, "w": 1.05, "h": 2.1, "panes": "low", "surround": "flat"},
+        {"x": [7.5, 10.2, 12.9, 15.7, 18.5], "y": 1.5, "w": 1.05, "h": 2.1, "panes": "low", "surround": "flat"},
+        {"x": [1.9], "y": 1, "w": 1.8, "h": 2.8, "panes": "triple", "surround": "none", "source": "drive22"}
+      ],
+      "doors": [
+        {"x": 21.5, "y": 0.25, "w": 1.2, "h": 3.4, "light": 1.1, "colour": "#6b5540", "surround": "flat", "source": "drive22"},
+        {"x": 24.6, "y": 0.1, "w": 2.4, "h": 2.5, "arch": 0.8, "colour": "#3a302b", "surround": "flat", "source": "drive22"}
+      ],
+      "panels": [
+        {"x": [4.6], "y": 5.4, "w": 1, "h": 1.9, "d": 0.03, "colour": "#e3d3b6", "source": "drive22"},
+        {"x": [4.6], "y": 8.9, "w": 1, "h": 1.6, "d": 0.03, "colour": "#e3d3b6", "source": "drive22"},
+        {"x": [24.6], "y": 3.85, "w": 2.6, "h": 0.7, "d": 0.05, "colour": "#ebe7dc", "source": "drive22"}
+      ],
+      "plinth": {"to": 0.9, "colour": "#b9b4a8", "surface": "plaster"},
+      "bands": [{"y": 4.75, "h": 0.22, "d": 0.08}, {"y": 8.1, "h": 0.25, "d": 0.08}],
+      "pilasters": {"x": [0.4, 6, 11.55, 14.3, 20, 26.75], "w": 0.6, "d": 0.07, "from": 0.9, "to": 11.2, "colour": "#ebe7dc", "source": "drive22"},
+      "cornice": {"h": 0.6, "d": 0.45},
+      "pipes": [14.75, 26.3],
+      "lamps": [{"x": 26, "y": 4.2, "source": "drive22"}]
+    }
+  ]
+}

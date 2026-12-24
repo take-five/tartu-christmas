@@ -1,0 +1,57 @@
+{
+  "id": 30223239,
+  "address": "Ülikooli 21",
+  "sources": {
+    "drive22": "https://www.mapillary.com/app/?pKey=562503055712099, https://www.mapillary.com/app/?pKey=548154977200158 (marekontheroad, CC BY-SA 4.0, 2022-12-01)",
+    "walk18": "https://www.mapillary.com/app/?pKey=824486471815337, https://www.mapillary.com/app/?pKey=500367254325303 (richlv, CC BY-SA 4.0, 2018-04-30)"
+  },
+  "colour": "#e4c6b3",
+  "surface": "plaster",
+  "trim": "#e9e4d8",
+  "frame": "#ebe9e2",
+  "pipe": "#dcd6c8",
+  "roof": {"cover": "tile", "colour": "#b0603c", "source": "walk18"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 15.6,
+      "source": "drive22",
+      "eave": 8.2,
+      "windows": [
+        {"x": [2.4, 5.9, 9.6, 13.1], "y": 2.1, "w": 1.05, "h": 1.7, "panes": "six", "surround": "flat"},
+        {"x": [2.4, 5.9, 9.6, 13.1], "y": 5.6, "w": 1.05, "h": 1.7, "panes": "six", "surround": "flat"}
+      ],
+      "plinth": {"to": 1.5, "colour": "#b9b2a6", "surface": "plaster"},
+      "bands": [{"y": 4.75, "h": 0.22, "d": 0.08}],
+      "cornice": {"h": 0.45, "d": 0.35},
+      "lamps": [{"x": 14.6, "y": 4}]
+    },
+    {
+      "ringPoint": 10,
+      "length": 10.3,
+      "source": "drive22",
+      "eave": 8.2,
+      "windows": [
+        {"x": [1.9, 5.2, 8.5], "y": 2.1, "w": 1.05, "h": 1.7, "panes": "six", "surround": "flat"},
+        {"x": [1.9, 5.2, 8.5], "y": 5.6, "w": 1.05, "h": 1.7, "panes": "six", "surround": "flat"}
+      ],
+      "plinth": {"to": 1.5, "colour": "#b9b2a6", "surface": "plaster"},
+      "bands": [{"y": 4.75, "h": 0.22, "d": 0.08}],
+      "cornice": {"h": 0.45, "d": 0.35}
+    },
+    {
+      "ringPoint": 2,
+      "length": 27,
+      "source": "walk18",
+      "eave": 8.2,
+      "windows": [
+        {"x": {"from": 2, "to": 25, "count": 9}, "y": 2.1, "w": 1.05, "h": 1.7, "panes": "six", "surround": "flat"},
+        {"x": {"from": 2, "to": 25, "count": 9}, "y": 5.6, "w": 1.05, "h": 1.7, "panes": "six", "surround": "flat"}
+      ],
+      "plinth": {"to": 1.5, "colour": "#b9b2a6", "surface": "plaster"},
+      "bands": [{"y": 4.75, "h": 0.22, "d": 0.08}],
+      "cornice": {"h": 0.45, "d": 0.35},
+      "pipes": [13.5]
+    }
+  ]
+}

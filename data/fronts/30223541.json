@@ -1,0 +1,46 @@
+{
+  "id": 30223541,
+  "address": "Ülikooli 1a",
+  "sources": {
+    "drive17": "KartaView 18271527, 18271528, https://kartaview.org/details/49859, 2017-02-24, CC BY-SA 4.0",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 8090219, 5591091, 5593235, 2022-04-13 to 2024-04-27",
+    "osm": "https://www.openstreetmap.org, name checked by a mapper on 2026-11-23"
+  },
+  "colour": "#45484d",
+  "surface": "plaster",
+  "trim": "#e6e6e2",
+  "frame": "#e6e6e2",
+  "pipe": "#2c2d30",
+  "roof": {"cover": "sheet", "colour": "#7d8184", "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 10,
+      "length": 25.2,
+      "source": "drive17",
+      "eave": 18,
+      "windows": [
+        {"x": [2.4, 4.6, 9, 11.6, 16.4, 21.5], "y": 14.8, "w": 1.1, "h": 1.7, "panes": "pair", "surround": "flat", "behind": "office"},
+        {"x": [2.4, 4.6, 9, 11.6, 16.4, 21.5], "y": 11.2, "w": 1.1, "h": 2.2, "panes": "pair", "surround": "flat", "behind": "office"},
+        {"x": [3.4, 10.2, 16.4, 21.5], "y": 4.9, "w": 2.6, "h": 2.7, "panes": "wideShop", "surround": "flat", "kind": "shop"}
+      ],
+      "courses": [{"from": 4.4, "to": 17.6, "step": 0.9, "colour": "#3c3f44"}],
+      "cornice": {"h": 0.3, "d": 0.12, "colour": "#45484d"},
+      "pipes": [7, 14],
+      "signs": [{"text": "PLAYTECH", "kind": "board", "x": 10.4, "y": 8.6, "w": 3.4, "h": 0.6, "colour": "#2b2d31", "source": "osm"}]
+    },
+    {
+      "ringPoint": 11,
+      "length": 7.3,
+      "source": "drive17",
+      "eave": 18,
+      "colour": "#807d72",
+      "windows": [
+        {"x": [3.6], "y": 5.4, "w": 0.9, "h": 2, "panes": "pair", "surround": "flat", "behind": "office"},
+        {"x": [3.6], "y": 8.6, "w": 0.9, "h": 2, "panes": "pair", "surround": "flat", "behind": "office"},
+        {"x": [3.6], "y": 11.8, "w": 0.9, "h": 2, "panes": "pair", "surround": "flat", "behind": "office"},
+        {"x": [3.6], "y": 14.9, "w": 0.9, "h": 2, "panes": "pair", "surround": "flat", "behind": "office"}
+      ],
+      "cornice": {"h": 0.35, "d": 0.9, "colour": "#3a3b3d"}
+    }
+  ]
+}

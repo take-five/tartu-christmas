@@ -1,0 +1,51 @@
+{
+  "id": 30235975,
+  "address": "Ülikooli 20",
+  "sources": {
+    "photo13": "https://commons.wikimedia.org/wiki/File:Elamu_Tartus_Ülikooli_20,_19.saj._2013_2.jpg (Wikimedia Commons 28764761, 2013-09-04)",
+    "walk20": "https://www.mapillary.com/app/?pKey=833696694219836 (jorrarro, CC BY-SA 4.0, 2020-10)",
+    "drive22": "https://www.mapillary.com/app/?pKey=548154977200158 (marekontheroad, CC BY-SA 4.0, 2022-12-01)",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 7206316, 8091011, 5591971, 2022-04-13 to 2024-04-27"
+  },
+  "colour": "#bfc8a6",
+  "surface": "plaster",
+  "trim": "#ddd8cb",
+  "frame": "#5a4438",
+  "pipe": "#4d4a45",
+  "roof": {"cover": "tin", "colour": "#575f60", "eave": 11.7, "slope": 0.35, "rise": 2, "source": "photo13"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 24.2,
+      "source": "aerial",
+      "windows": [
+        {"x": [5.2, 9.4, 12.3, 15.3, 18.2, 21.1], "y": 0.9, "w": 0.95, "h": 2, "panes": "low", "surround": "none"},
+        {"x": [5.2, 9.4, 12.3, 15.3, 18.2, 21.1], "y": 6, "w": 1, "h": 1.7, "panes": "cross", "surround": "flat", "arch": true, "source": "photo13"},
+        {"x": [5.2, 9.4, 12.3, 15.3, 18.2, 21.1], "y": 9.6, "w": 0.8, "h": 0.9, "panes": "side", "surround": "none", "source": "photo13"}
+      ],
+      "zones": [{"to": 5, "colour": "#ddd8cb"}],
+      "courses": [{"from": -0.6, "to": 4.9, "step": 0.55, "colour": "#c9c4b6"}],
+      "bands": [{"y": 5, "h": 0.25, "d": 0.1, "colour": "#ddd8cb"}],
+      "cornice": {"h": 0.35, "d": 1.15, "colour": "#51402f"},
+      "pilasters": {"x": [2.6, 7.3, 23.8], "w": 0.7, "d": 0.1, "from": -1.5, "to": 11.2, "colour": "#ddd8cb", "source": "photo13"},
+      "pipes": [7.85],
+      "lamps": [{"x": 3.4, "y": 2.6, "source": "photo13"}]
+    },
+    {
+      "ringPoint": 0,
+      "length": 17.3,
+      "source": "walk20",
+      "windows": [
+        {"x": [9.5], "y": 6, "w": 1, "h": 1.7, "panes": "cross", "surround": "flat", "arch": true},
+        {"x": [3.2, 5.8], "y": -1.2, "w": 0.8, "h": 0.6, "panes": "side", "surround": "none"}
+      ],
+      "doors": [{"x": 9.2, "y": -1.6, "w": 1.4, "h": 3, "arch": true, "colour": "#4a3a33", "surround": "flat"}],
+      "zones": [{"to": 5, "colour": "#ddd8cb"}],
+      "courses": [{"from": -0.6, "to": 4.9, "step": 0.55, "colour": "#c9c4b6"}],
+      "bands": [{"y": 5, "h": 0.25, "d": 0.1, "colour": "#ddd8cb"}],
+      "cornice": {"h": 0.35, "d": 1.15, "colour": "#51402f"},
+      "pilasters": {"x": [0.4, 16.9], "w": 0.7, "d": 0.1, "from": -1.5, "to": 11.2, "colour": "#ddd8cb"},
+      "pipes": [0.95]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": 30230623,
+  "address": "Gildi 1",
+  "sources": {
+    "photo21": "https://commons.wikimedia.org/wiki/File:Tartu_Postimehe_maja.jpg (Wikimedia Commons 104673614, 2021-04-30)",
+    "drive22": "https://www.mapillary.com/app/?pKey=812529416517041 (marekontheroad, CC BY-SA 4.0, 2022-12-01)",
+    "drive17": "https://www.mapillary.com/app/?pKey=2779135569006240, https://www.mapillary.com/app/?pKey=176722774334426 (Mapillary, CC BY-SA 4.0, 2017-04)"
+  },
+  "colour": "#b89a5c",
+  "surface": "plaster",
+  "trim": "#ebe7dc",
+  "frame": "#5d5145",
+  "pipe": "#e4e0d4",
+  "roof": {"cover": "tin", "colour": "#7d8486", "source": "photo21"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 16.3,
+      "source": "photo21",
+      "parts": [
+        {
+          "from": 0,
+          "to": 4.4,
+          "eave": 11.1,
+          "windows": [
+            {"x": [2.4], "y": 2.5, "w": 1.1, "h": 1.9, "panes": "low", "surround": "key", "arch": 0.3},
+            {"x": [2.4], "y": 7, "w": 1, "h": 2.2, "panes": "low", "surround": "ears", "hood": "flat", "apron": "panel"}
+          ],
+          "plinth": {"to": 1.5, "colour": "#8c857a", "surface": "plaster"},
+          "bands": [{"y": 1.5, "h": 0.75, "d": 0.14, "colour": "#ebe7dc"}, {"y": 5.75, "h": 0.4, "d": 0.2, "colour": "#ebe7dc"}],
+          "courses": [{"from": 2.4, "to": 5.6, "step": 0.5, "colour": "#a58850"}, {"from": 6.3, "to": 10, "step": 0.5, "colour": "#a58850"}],
+          "cornice": {"h": 0.9, "d": 0.6, "colour": "#ebe7dc", "dentils": true},
+          "quoins": ["left"]
+        },
+        {
+          "from": 4.4,
+          "to": 11.8,
+          "out": 0.2,
+          "eave": 12.2,
+          "windows": [
+            {"x": [6, 8.1, 10.2], "y": 2.5, "w": 1.1, "h": 1.9, "panes": "low", "surround": "key", "arch": 0.3},
+            {"x": [6, 10.2], "y": 6.9, "w": 1, "h": 2.3, "panes": "low", "surround": "flat", "hood": "flat"}
+          ],
+          "doors": [{"x": 8.1, "y": 6.3, "w": 1.2, "h": 2.6, "arch": true, "kind": "glass", "colour": "#5d5145", "surround": "key"}],
+          "plinth": {"to": 1.5, "colour": "#8c857a", "surface": "plaster"},
+          "bands": [{"y": 1.5, "h": 0.75, "d": 0.14, "colour": "#ebe7dc"}, {"y": 5.75, "h": 0.4, "d": 0.2, "colour": "#ebe7dc"}],
+          "courses": [{"from": 2.4, "to": 5.6, "step": 0.5, "colour": "#a58850"}, {"from": 6.3, "to": 10, "step": 0.5, "colour": "#a58850"}],
+          "pilasters": {"x": [5, 7.05, 9.15, 11.2], "w": 0.4, "d": 0.3, "from": 6.2, "to": 9.7, "round": true, "colour": "#ebe7dc", "capital": "#ebe7dc"},
+          "balconies": [{"x": 8.1, "y": 6.2, "w": 6.4, "d": 1.2, "colour": "#ebe7dc"}],
+          "cornice": {"h": 0.9, "d": 0.6, "colour": "#ebe7dc", "dentils": true},
+          "attics": [{"kind": "wall", "x": 8.1, "w": 7.2, "h": 0.7}]
+        },
+        {
+          "from": 11.8,
+          "to": 16.3,
+          "eave": 11.1,
+          "windows": [
+            {"x": [14], "y": 2.5, "w": 1.1, "h": 1.9, "panes": "low", "surround": "key", "arch": 0.3},
+            {"x": [14], "y": 7, "w": 1, "h": 2.2, "panes": "low", "surround": "ears", "hood": "flat", "apron": "panel"}
+          ],
+          "plinth": {"to": 1.5, "colour": "#8c857a", "surface": "plaster"},
+          "bands": [{"y": 1.5, "h": 0.75, "d": 0.14, "colour": "#ebe7dc"}, {"y": 5.75, "h": 0.4, "d": 0.2, "colour": "#ebe7dc"}],
+          "courses": [{"from": 2.4, "to": 5.6, "step": 0.5, "colour": "#a58850"}, {"from": 6.3, "to": 10, "step": 0.5, "colour": "#a58850"}],
+          "cornice": {"h": 0.9, "d": 0.6, "colour": "#ebe7dc", "dentils": true},
+          "quoins": ["right"],
+          "pipes": [16.15]
+        }
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 27.5,
+      "source": "drive17",
+      "eave": 11.1,
+      "windows": [
+        {"x": [4, 8, 12, 16, 20, 24.2], "y": 2.5, "w": 1.1, "h": 1.9, "panes": "low", "surround": "key", "arch": 0.3},
+        {"x": [4, 8, 12, 16, 20, 24.2], "y": 7, "w": 1, "h": 2.2, "panes": "low", "surround": "ears", "hood": "flat", "apron": "panel"}
+      ],
+      "plinth": {"to": 1.5, "colour": "#8c857a", "surface": "plaster"},
+      "bands": [{"y": 1.5, "h": 0.75, "d": 0.14, "colour": "#ebe7dc"}, {"y": 5.75, "h": 0.4, "d": 0.2, "colour": "#ebe7dc"}],
+      "courses": [{"from": 2.4, "to": 5.6, "step": 0.5, "colour": "#a58850"}, {"from": 6.3, "to": 10, "step": 0.5, "colour": "#a58850"}],
+      "cornice": {"h": 0.9, "d": 0.6, "colour": "#ebe7dc", "dentils": true},
+      "quoins": ["right"]
+    }
+  ]
+}

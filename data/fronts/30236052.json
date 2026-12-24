@@ -1,0 +1,44 @@
+{
+  "id": 30236052,
+  "address": "Munga 10",
+  "sources": {
+    "walk20": "https://www.mapillary.com/app/?pKey=833696694219836, https://www.mapillary.com/app/?pKey=3986024168140564 (jorrarro, CC BY-SA 4.0, 2020-10)"
+  },
+  "colour": "#d9a545",
+  "surface": "plaster",
+  "trim": "#e8e2d2",
+  "frame": "#5d5145",
+  "pipe": "#8d9296",
+  "roof": {"cover": "tin", "colour": "#575f60", "source": "walk20"},
+  "walls": [
+    {
+      "ringPoint": 14,
+      "length": 6.45,
+      "source": "walk20",
+      "eave": 9,
+      "windows": [
+        {"x": [3.1], "y": 5.8, "w": 1.1, "h": 1.7, "panes": "low", "surround": "none"},
+        {"x": [2.3], "y": 1.5, "w": 2.2, "h": 2.4, "panes": "shop", "surround": "none", "kind": "shop"}
+      ],
+      "doors": [{"x": 4.9, "y": 0.5, "w": 1.1, "h": 3.1, "light": 0.8, "kind": "glass", "colour": "#3b332c"}],
+      "panels": [{"x": [2.25, 3.95], "y": 5.6, "w": 0.45, "h": 2.1, "d": 0.06, "colour": "#e8e2d2"}],
+      "plinth": {"to": 1.2, "colour": "#8d9296", "surface": "plaster"},
+      "bands": [{"y": 4.6, "h": 0.22, "d": 0.08, "colour": "#d9a545"}],
+      "cornice": {"h": 0.45, "d": 0.4, "colour": "#e8e2d2"}
+    },
+    {
+      "ringPoint": 15,
+      "length": 14.7,
+      "source": "walk20",
+      "eave": 9,
+      "windows": [
+        {"x": [3, 6.4, 9.8, 13], "y": 5.8, "w": 1.1, "h": 1.7, "panes": "low", "surround": "none"},
+        {"x": [3, 6.4, 9.8, 13], "y": 1.9, "w": 1.1, "h": 1.7, "panes": "low", "surround": "flat", "arch": 0.2}
+      ],
+      "plinth": {"to": 1.2, "colour": "#8d9296", "surface": "plaster"},
+      "bands": [{"y": 4.6, "h": 0.22, "d": 0.08, "colour": "#d9a545"}],
+      "cornice": {"h": 0.45, "d": 0.4, "colour": "#e8e2d2"},
+      "pipes": [14.5]
+    }
+  ]
+}
