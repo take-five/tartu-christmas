@@ -2,6 +2,7 @@ import { MUSIC } from './musicGestures.js'
 
 // Poses of the arms that the recordings do not have. A place of a hand is [out from the middle, up, forward]. Upwards 1 is the height of the eyes,
 // and the two other numbers are metres on a grown-up. `out` moves the elbow to the side, and `closed` lists the hands that hold something.
+// `hands` are the places of the wrists. `grips` are those of the middles of closed hands, for a hand that has to meet something exactly.
 const wave = (phase) => Math.sin(phase * Math.PI * 2)
 
 const RIGHT_WAVES = (phase) => [0.33 + 0.06 * wave(phase * 4), 1.03, 0.16]
@@ -11,6 +12,9 @@ const ON_SACK = [0.47, 0.56, 0.1]
 const [HIS, HERS] = [[0.31, 0.51, 0.02], [0.31, 0.52, 0.075]]
 const GIVES = (phase) => [0.13, 0.77 + 0.008 * wave(phase), 0.4]
 const LOOKS = [0.06, 0.76, 0.27]
+/** The bride and the groom hold hands at one point between them. They stand 0.8 m apart and are turned to each other, see groups/wedding.js. */
+const [GROOM, BRIDE] = [[0.346, 0.513, 0.138], [0.383, 0.553, 0.118]]
+const FLOWERS = (phase) => [0.03, 0.6 + 0.004 * wave(phase), 0.28]
 
 /** The right hand holds up a stick with a flag. */
 const HOLDS_UP = [0.27, 0.9, 0.22]
@@ -35,6 +39,8 @@ const GESTURES = {
     pairWave: { sex: 'male', hands: (phase) => ({ L: HIS, R: RIGHT_WAVES(phase) }), out: 1.2, closed: 'L' },
     ...MUSIC,
     paired: { sex: 'female', hands: () => ({ R: HERS }), out: 0.5, closed: 'R' },
+    groom: { sex: 'male', grips: () => ({ R: GROOM }), out: 0.4 },
+    bride: { sex: 'female', grips: (phase) => ({ L: BRIDE, R: FLOWERS(phase) }), out: 0.5 },
   },
   child: {
     wave: { hands: (phase) => ({ R: [0.27 + 0.06 * wave(phase * 5), 1.04, 0.13] }), out: 1.6, closed: '' },
@@ -50,10 +56,12 @@ export function closeHand({ bones }, side) {
   for (const joint of ['', 1, 2]) bones.get(`${side}Finger0${joint}`)?.rotateZ(THUMB)
 }
 
-function pose(rig, phase, eye, { hands, out, closed, nod = 0 }) {
+function pose(rig, phase, eye, { hands, grips, out, closed = '', nod = 0 }) {
   if (nod) rig.turn('Neck', { pitch: nod })
   const size = eye / ADULT_EYE
-  for (const [side, [x, y, z]] of Object.entries(hands(phase))) rig.hand(side, [(side === 'L' ? x : -x) * size, y * eye, z * size], out)
+  const at = (side, [x, y, z]) => [(side === 'L' ? x : -x) * size, y * eye, z * size]
+  for (const [side, place] of Object.entries(hands?.(phase) ?? {})) rig.hand(side, at(side, place), out)
+  for (const [side, place] of Object.entries(grips?.(phase) ?? {})) rig.grip(side, at(side, place), out)
   for (const side of closed) closeHand(rig, side)
   rig.root.updateMatrixWorld(true)
 }

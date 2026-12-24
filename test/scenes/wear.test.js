@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { advance } from '../../src/people/playback.js'
 import { rng } from '../../src/random.js'
 import { choir } from '../../src/scenes/groups/choir.js'
 import { dogWalker } from '../../src/scenes/groups/dogWalker.js'
@@ -17,42 +16,12 @@ import { createMembers, dressMembers } from '../../src/scenes/members.js'
 import { Outfit } from '../../src/scenes/wear/Outfit.js'
 import { layer } from '../../src/scenes/wear/cloth.js'
 import { readCharacters } from './characters.js'
+import { dress, nearest } from './dressed.js'
 
 const GROUPS = [folkDress, students, kindergarten, shoppers, treeCarriers, dogWalker]
 const characters = await readCharacters([...GROUPS, ...STANDING].flatMap(({ members }) => members.flatMap(({ id }) => id ?? [])))
 
-function dressed(group) {
-  const members = createMembers(group, characters, rng(3))
-  const people = members.filter(({ animal }) => !animal)
-  const { pace = 0 } = group
-  people.forEach((p) => Object.assign(p, { x: p.side ?? -p.at[0], z: p.at?.[1] ?? -p.back, heading: 0, speed: pace }))
-  const outfit = new Outfit(people)
-  for (const _ of dressMembers(outfit, group, members));
-  const mesh = outfit.mesh(new THREE.MeshBasicMaterial())
-  const step = (dt = 1 / 30) => {
-    for (const p of people) {
-      p.z += pace * dt
-      advance(p.motion, p.character.clips, dt, (pace * dt) / p.scale)
-    }
-    outfit.update(dt)
-    mesh.skeleton.update()
-  }
-  const points = () => Array.from({ length: mesh.geometry.attributes.position.count }, (_, i) => mesh.getVertexPosition(i, new THREE.Vector3()))
-  step()
-  return { people, outfit, mesh, step, points }
-}
-
-/** Metres from a place to the surface of the nearest triangle. */
-function nearest(points, { array: index }, p) {
-  const triangle = new THREE.Triangle()
-  const closest = new THREE.Vector3()
-  let best = Infinity
-  for (let i = 0; i < index.length; i += 3) {
-    triangle.set(points[index[i]], points[index[i + 1]], points[index[i + 2]])
-    if (triangle.a.distanceTo(p) - 0.6 < best) best = Math.min(best, triangle.closestPointToPoint(p, closest).distanceTo(p))
-  }
-  return best
-}
+const dressed = (group) => dress(group, characters)
 
 /** Every hand that holds something touches it during the whole step. The closed hand is about 4 cm thick. */
 function assertHeld(group, hands, reach = 0.045) {

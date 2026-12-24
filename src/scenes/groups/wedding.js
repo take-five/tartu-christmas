@@ -8,12 +8,12 @@ export const wedding = {
   name: 'wedding',
   members: [
     {
-      id: 'w7', size: 0.97, at: [0.4, 0], faces: 0.22, pose: 'idle-wrap',
+      id: 'w7', size: 0.97, at: [0.4, 0], faces: 0.22, pose: 'pose-bride',
       look: { wrapped: true, noHat: true, noScarf: true, coat: '#e9e5dd', hat: '#e9e5dd', scarf: '#e9e5dd', trousers: '#e9e5dd', shoes: '#e9e5dd', hair: '#8a6a42', bag: '#222222' },
       dress: [addWeddingDress, addFlowerBand, (outfit, wearer) => addWrap(outfit, wearer, { colour: '#f1eee8', isFur: true, bottom: [1.0, 0.9] }), addBouquet],
     },
     {
-      id: 'm11', size: 1, at: [-0.4, 0], faces: -0.3, poses: ['idle_a', 'idle_b'],
+      id: 'm11', size: 1, at: [-0.4, 0], faces: -0.3, pose: 'pose-groom',
       look: { noHat: true, coat: '#23262e', hat: '#23262e', scarf: '#d9d2c4', trousers: '#1d1f26', shoes: '#121113', hair: '#4a3020', bag: '#222222' },
       dress: [addButtonhole],
     },

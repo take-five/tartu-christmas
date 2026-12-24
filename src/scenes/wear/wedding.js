@@ -35,7 +35,7 @@ export function addFlowerBand(outfit, wearer) {
   }
 }
 
-/** A round bouquet in front of both hands. */
+/** A round bouquet in the right hand, because the groom holds the left one. */
 export function addBouquet(outfit, wearer) {
   const bone = outfit.bone()
   const bones = [[bone, 1]]
@@ -52,8 +52,7 @@ export function addBouquet(outfit, wearer) {
   }
   const lean = new THREE.Matrix4().makeRotationX(0.5)
   outfit.each(() => {
-    const at = wearer.grip('L').add(wearer.grip('R')).divideScalar(2)
-    outfit.matrixOf(bone).makeRotationY(wearer.person.heading).multiply(lean).setPosition(at)
+    outfit.matrixOf(bone).makeRotationY(wearer.person.heading).multiply(lean).setPosition(wearer.grip('R'))
   })
 }
 
