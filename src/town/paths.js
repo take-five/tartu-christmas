@@ -31,7 +31,7 @@ const [ASIDE, PAVED] = [1.1, 1.8]
 const [PART, PARALLEL] = [16, 0.85]
 
 /** Joins the segments of a cut line that follow each other. */
-function clip(line, box) {
+export function clip(line, box) {
   const out = []
   for (const [a, b] of insideBox(line, box)) {
     const last = out.at(-1)
