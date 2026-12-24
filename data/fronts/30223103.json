@@ -2,6 +2,7 @@
   "id": 30223103,
   "address": "Rüütli 14",
   "sources": {
+    "west": "Mapillary 6182713471739896, 2022-12-01, by marekontheroad, CC BY-SA 4.0",
     "photo": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_Streets_54269127542.jpg (Ninara, CC BY 2.0, 2025)",
     "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
   },
@@ -12,6 +13,16 @@
   "pipe": "#d9d4ca",
   "roof": {"cover": "sheet", "colour": "#8d8f92", "source": "air"},
   "walls": [
+    {"ringPoint": 0, "length": 8.7, "source": "west"},
+    {
+      "ringPoint": 1, "length": 4.2, "source": "west",
+      "windows": [
+        {"x": [2.3], "y": 1.6, "w": 1.2, "h": 1.6, "panes": "cross", "surround": "none"},
+        {"x": [2.3], "y": 5.3, "w": 1.2, "h": 1.6, "panes": "cross", "surround": "none"},
+        {"x": [2.3], "y": 8.5, "w": 1.2, "h": 1.6, "panes": "cross", "surround": "none"},
+        {"x": [2.3], "y": 11.7, "w": 1.2, "h": 1.6, "panes": "cross", "surround": "none"}
+      ]
+    },
     {
       "ringPoint": 8,
       "length": 12.3,
