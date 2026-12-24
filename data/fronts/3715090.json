@@ -1,0 +1,83 @@
+{
+  "id": 3715090,
+  "address": "Ülikooli 5",
+  "sources": {
+    "drive17": "KartaView 18271542, 18271543 and 18271544, https://kartaview.org/details/49859, 2017-02-24, CC BY-SA 4.0",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 5591898, 7202392 and 5593235, 2022-04-13 to 2023-05-10"
+  },
+  "colour": "#d2ac9c",
+  "surface": "plaster",
+  "trim": "#d9d2c6",
+  "frame": "#6b2f2c",
+  "pipe": "#a9b1b5",
+  "roof": {"cover": "tile", "colour": "#a8573a", "eave": 9.2, "slope": 0.95, "rise": 5.6, "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 32,
+      "source": "drive17",
+      "parts": [
+        {
+          "from": 0, "to": 4.7, "out": 0.12,
+          "zones": [{"to": 0.85, "colour": "#77726e"}, {"to": 1.6, "colour": "#c4be88"}, {"to": 4.6, "colour": "#97644f"}, {"to": 5.3, "colour": "#c4be88"}],
+          "windows": [
+            {"x": [2.7], "y": 1.85, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "key"},
+            {"x": [2.7], "y": 5.55, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "key"}
+          ],
+          "bands": [{"y": 0.85, "h": 0.12, "d": 0.08}, {"y": 1.6, "h": 0.2, "d": 0.12}, {"y": 4.6, "h": 0.2, "d": 0.12}, {"y": 5.25, "h": 0.25, "d": 0.16}],
+          "quoins": ["left", "right"],
+          "cornice": {"h": 0.6, "d": 0.4},
+          "gable": {"x": 2.35, "w": 3.6, "rise": 2.6, "curved": true, "source": "aerial"}
+        },
+        {
+          "from": 4.7, "to": 11.9,
+          "zones": [{"to": 0.85, "colour": "#77726e"}, {"to": 1.6, "colour": "#c4be88"}, {"to": 4.6, "colour": "#97644f"}, {"to": 5.3, "colour": "#c4be88"}, {"to": 8.0, "colour": "#d2ac9c"}, {"to": 9.2, "colour": "#c4be88"}],
+          "windows": [
+            {"x": [6.2, 8.15, 10.0], "y": 1.85, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "key"},
+            {"x": [6.2, 8.15, 10.0], "y": 5.55, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "key"}
+          ],
+          "plinth": {"to": 0.85, "colour": "#77726e", "surface": "plaster", "cellar": {"x": [7.8], "y": 0.05, "w": 0.9, "h": 0.5}},
+          "bands": [{"y": 0.85, "h": 0.12, "d": 0.08}, {"y": 1.6, "h": 0.2, "d": 0.12}, {"y": 4.6, "h": 0.2, "d": 0.12}, {"y": 5.25, "h": 0.25, "d": 0.16}],
+          "cornice": {"h": 0.6, "d": 0.5},
+          "pipes": [4.95, 11.7]
+        },
+        {
+          "from": 11.9, "to": 20.5, "out": 0.12,
+          "zones": [{"to": 0.85, "colour": "#77726e"}, {"to": 1.6, "colour": "#c4be88"}, {"to": 4.6, "colour": "#97644f"}, {"to": 5.3, "colour": "#c4be88"}],
+          "windows": [
+            {"x": [16.2, 19.1], "y": 1.85, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "key"},
+            {"x": [13.3, 19.1], "y": 5.55, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "key"},
+            {"x": [16.2], "y": 5.55, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "key", "hood": "tri"}
+          ],
+          "doors": [{"x": 13.5, "y": -0.45, "w": 1.9, "h": 3.9, "light": 0.9, "colour": "#7c4437", "surround": "key"}],
+          "bands": [{"y": 4.6, "h": 0.2, "d": 0.12}, {"y": 5.25, "h": 0.25, "d": 0.16}],
+          "quoins": ["left", "right"],
+          "gable": {"x": 16.2, "w": 8.4, "rise": 5.0, "oval": 1.0},
+          "lamps": [{"x": 19.9, "y": 3.0}]
+        },
+        {
+          "from": 20.5, "to": 27.3,
+          "zones": [{"to": 0.85, "colour": "#77726e"}, {"to": 1.6, "colour": "#c4be88"}, {"to": 4.6, "colour": "#97644f"}, {"to": 5.3, "colour": "#c4be88"}, {"to": 8.0, "colour": "#d2ac9c"}, {"to": 9.2, "colour": "#c4be88"}],
+          "windows": [
+            {"x": [22.0, 24.05, 26.0], "y": 1.85, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "key"},
+            {"x": [22.0, 24.05, 26.0], "y": 5.55, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "key"}
+          ],
+          "plinth": {"to": 0.85, "colour": "#77726e", "surface": "plaster", "cellar": {"x": [23.0], "y": 0.3, "w": 0.6, "h": 0.4}},
+          "bands": [{"y": 0.85, "h": 0.12, "d": 0.08}, {"y": 1.6, "h": 0.2, "d": 0.12}, {"y": 4.6, "h": 0.2, "d": 0.12}, {"y": 5.25, "h": 0.25, "d": 0.16}],
+          "cornice": {"h": 0.6, "d": 0.5},
+          "pipes": [20.75, 27.0]
+        },
+        {
+          "from": 27.3, "to": 31.99, "out": 0.12,
+          "zones": [{"to": 0.85, "colour": "#77726e"}, {"to": 1.6, "colour": "#c4be88"}, {"to": 4.6, "colour": "#97644f"}, {"to": 5.3, "colour": "#c4be88"}],
+          "windows": [{"x": [29.6], "y": 5.55, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "key"}],
+          "doors": [{"x": 29.6, "y": 0.1, "w": 1.2, "h": 3.6, "light": 0.8, "colour": "#7c4437", "surround": "key"}],
+          "bands": [{"y": 4.6, "h": 0.2, "d": 0.12}, {"y": 5.25, "h": 0.25, "d": 0.16}],
+          "quoins": ["left", "right"],
+          "cornice": {"h": 0.6, "d": 0.4},
+          "gable": {"x": 29.65, "w": 3.6, "rise": 2.6, "curved": true}
+        }
+      ]
+    }
+  ]
+}
