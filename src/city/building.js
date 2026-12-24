@@ -3,6 +3,8 @@ import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { courtWalls, measuredRoof, wallTop } from '../geo/measuredRoof.js'
 import { edge, inside, offset, simplify } from '../geo/polygon.js'
 import { COARSE_GRID, FINE_GRID, gableUnder, roofFaces, roofHeight } from '../geo/roof.js'
+import { holesOf, splitAt, topsBetween } from '../passages/cut.js'
+import { addPassage, measuredPassages } from '../passages/passages.js'
 import { rng } from '../random.js'
 import { locate, heading } from '../square/layout.js'
 import { gable, moulding, opening, wallOf, windowTrim } from './facade.js'
@@ -79,11 +81,17 @@ export function spansOf(wall, tops) {
     } else spans.push({ s0, s1, eave: low })
   }
   return spans.map(({ s0, s1, eave }) => ({
-    eave,
+    eave, from: s0,
     part: { ...wall, length: s1 - s0, at: (s, y, d) => wall.at(s0 + s, y, d) },
     tops: tops.filter((t) => t.s0 >= s0 - 0.01 && t.s1 <= s1 + 0.01).map((t) => ({ ...t, s0: t.s0 - s0, s1: t.s1 - s0 })),
   }))
 }
+
+/** Splits the parts of a wall { part, eave, from, tops } at the openings of passages. */
+const cutParts = (parts, holes) => (holes.length ? parts.flatMap(({ part, eave, from = 0, tops }) =>
+  splitAt(part.length, holes.map((h) => ({ ...h, s0: h.s0 - from, s1: h.s1 - from }))).map(({ s0, s1, hole }) => ({
+    eave, hole, tops: topsBetween(tops, s0, s1), part: { ...part, length: s1 - s0, at: (s, y, d) => part.at(s0 + s, y, d) },
+  }))) : parts)
 
 /** Walls around a yard inside the outline, as facades. Short walls and slopes keep the plain face of `courtWalls`. */
 function courtyard(roof, walls) {
@@ -154,12 +162,17 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   const plate = timber ? DARK_PLATE : WHITE_PLATE
   let numbered = false
 
+  const limit = (i) => Math.min(eaves ? eaves[i] : style.eave, style.levels > 1 ? style.groundTop : Infinity)
+  const passages = measuredPassages(building.passages, ring, ground, limit)
+  for (const passage of passages) addPassage(ctx, passage, { ground, colour: groundColour, near })
+
   walls.forEach((whole, i) => {
     if (described.has(i)) return describedFacade(whole, i, described.get(i))
     const parts = tops?.[i].length ? spansOf(whole, tops[i]) : [{ part: whole, eave: eaves ? eaves[i] : style.eave, tops: [] }]
-    const high = parts.filter((p) => p.eave > 2.8 && p.part.length > 2.2)
-    for (const { part, eave, tops: top } of parts) {
-      facade(part, i, eave, top, signs.filter((sign) => sign.wall === i && part === high.at(sign.end ? -1 : 0)?.part))
+    const pieces = cutParts(parts, holesOf(whole, i, passages))
+    const high = pieces.filter((p) => !p.hole && p.eave > 2.8 && p.part.length > 2.2)
+    for (const { part, eave, tops: top, hole } of pieces) {
+      facade(part, i, eave, top, signs.filter((sign) => sign.wall === i && part === high.at(sign.end ? -1 : 0)?.part), hole?.top)
     }
   })
   if (roof) for (const { wall, eave } of courtyard(roof, walls)) facade(wall, null, eave, [])
@@ -178,7 +191,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
     const street = style.dark ? null : streetInFront(edge(ring, i), { roads, buildings: others })
     const lit = (shop) => (own() < (shop ? 0.88 : 0.5) ? (shop ? 1.15 : own.range(0.35, 1)) : 0.015)
     const look = { wall: wallColour, trim, frame, plinth, door: style.door, surround: style.surround, panes: style.panes, seed: style.seed, skin, pipe, texts, roof: rgb(style.roof), roofSkin: surfaceValue(style.roofKind, style.seed) }
-    const { taken, doors, top, plinthTop } = addDescribedWall(ctx, wall, front, { near, usual: style.eave, tops: tops?.[i], look, roofAt: roof ? roof.height : simpleRoof(ring, free, style).height, ground, random: own, lit })
+    const { taken, doors, top, plinthTop } = addDescribedWall(ctx, wall, front, { near, usual: style.eave, tops: tops?.[i], look, roofAt: roof ? roof.height : simpleRoof(ring, free, style).height, ground, random: own, lit, holes: holesOf(wall, i, passages) })
     if (street && !front.lamps) facadeLights(ctx, wall, style.groundTop, street.light, style, own)
     if (!near) return
     const [door] = doors
@@ -191,7 +204,8 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
     hangNames(ctx, wall, signs.filter((sign) => sign.wall === i), taken, { ground, top, plinthTop, plate })
   }
 
-  function facade(wall, i, eave, top, names = []) {
+  /** `free` is the height of a passage that takes the whole width of this piece of wall. */
+  function facade(wall, i, eave, top, names = [], free) {
     const out = [wall.n[0], 0, wall.n[1]]
     const { levels, groundTop, upper } = storeys(style, eave)
     const plain = (y0, y1, colour, s0 = 0, s1 = wall.length, surface = skin.wall) => {
@@ -199,11 +213,11 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
       ctx.plaster.poly([wall.at(s0, y0), wall.at(s1, y0), wall.at(s1, y1), wall.at(s0, y1)], out, colour, undefined, [0, 0, 0.55, 0.55])
     }
     ctx.plaster.surface = skin.plinth
-    foundation(ctx, wall, ground, plinth)
+    if (free === undefined) foundation(ctx, wall, ground, plinth)
     slopes(wall, eave, top)
     if (eave < 0.05) return
     if (shared[i] || wall.length < 2.2 || eave < 2.1) {
-      plain(0, groundTop, groundColour, 0, wall.length, shared[i] ? skin.back : skin.wall)
+      plain(free ?? 0, groundTop, groundColour, 0, wall.length, shared[i] ? skin.back : skin.wall)
       if (eave > groundTop) plain(groundTop, eave, wallColour, 0, wall.length, shared[i] ? skin.back : skin.wall)
       return
     }
@@ -223,6 +237,10 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
       const y0 = level ? groundTop + (level - 1) * upper : 0
       const y1 = level === levels - 1 ? eave : level ? y0 + upper : groundTop
       const colour = level ? wallColour : groundColour
+      if (!level && free !== undefined) {
+        plain(free, y1, colour)
+        continue
+      }
       for (let k = 0; k < bays; k++) {
         const s = (k + 0.5) * step
         const cell = { s0: k * step, s1: (k + 1) * step, y0, y1 }
@@ -288,6 +306,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
         if (awningColour) awning(ctx, wall, o, awningColour)
       }
     }
+    if (free !== undefined) return
     if (lamps) facadeLights(ctx, wall, groundTop, front.light, style, random)
     base(ctx, wall, plinthTop, doors, plinth, skin.plinth, near)
     if (!near) return

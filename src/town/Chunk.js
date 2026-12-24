@@ -1,6 +1,7 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
 import { withSteps, withoutCovered } from '../geo/overlaps.js'
 import { inside } from '../geo/polygon.js'
+import { withPassages } from '../passages/passages.js'
 import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { deckHeight, insideBox, piecesOf } from './decks.js'
 import { sampler, unpack } from './heights.js'
@@ -36,8 +37,8 @@ export class Chunk {
       id, type, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id),
       // Only the worker needs the roof, and only for tiles in view.
       roof: roof && (() => ({ points: place(roof[0], 3), faces: roof[1], walls: roof[2] })),
-    }))))
-    const neighbours = outlines.map(([id, base, height, ring]) => ({ id, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id) }))
+    })))).map(withPassages)
+    const neighbours = outlines.map(([id, base, height, ring]) => ({ id, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id) })).map(withPassages)
     this.buildingLookup = new Lookup([...this.houses, ...neighbours])
     this.roads = [...roads.map((r) => ({ ...r, line: place(r.line) })), ...areas.map((r) => ({ ...r, line: place(r.line), holes: r.holes?.map((h) => place(h)) }))]
     this.roadLookup = new Lookup(this.roads, (r) => r.line)

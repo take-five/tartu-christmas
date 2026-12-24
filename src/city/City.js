@@ -13,6 +13,7 @@ import { placeLamps } from './lamps.js'
 import { aimBenches } from './benches.js'
 import { packNames } from './facade/labels.js'
 import { textsOf } from './fronts/format.js'
+import { withPassages } from '../passages/passages.js'
 import { withLandmarks } from './landmarks.js'
 import { signTexts } from './signs/names.js'
 import { placeSigns } from './signs/placeSigns.js'
@@ -52,7 +53,7 @@ export class City {
     const women = this.things.filter((t) => t.kind === 'museumWomen')
     const apart = ({ x, z }) => !women.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 4)
     this.statues = map.statues.filter(apart)
-    this.buildings = withSteps(withoutCovered(map.buildings)).map((b) => ({ ...withHeight(b), ...(fronts[b.id] && { front: fronts[b.id] }) }))
+    this.buildings = withSteps(withoutCovered(map.buildings)).map((b) => withPassages({ ...withHeight(b), ...(fronts[b.id] && { front: fronts[b.id] }) }))
     /** Also has the outlines of landmarks, marked with `landmark`. */
     this.buildingLookup = new Lookup([...this.buildings, ...map.footprints.map(withHeight)])
     this.roadLookup = new Lookup(this.roads, (r) => r.line)

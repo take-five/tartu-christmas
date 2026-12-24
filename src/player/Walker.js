@@ -288,8 +288,7 @@ export class Walker {
     for (const b of city.buildingLookup.at(x, z, RADIUS + 0.1)) {
       // Landmarks have their own colliders, because some of them can be entered.
       if (b.landmark) continue
-      const p = pushOut(b.ring, x, z, RADIUS)
-      if (p) [x, z] = p
+      for (const ring of b.solid ?? [b.ring]) [x, z] = pushOut(ring, x, z, RADIUS) ?? [x, z]
     }
     for (const c of collidersAround(x, z)) {
       // y0 and y1 limit an obstacle to people at that height, for a bridge railing or a pier below a deck.

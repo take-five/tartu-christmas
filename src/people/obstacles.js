@@ -37,7 +37,7 @@ function onLand({ terrain, buildingLookup }, free, body) {
   const around = [[0, 0], [shore, 0], [-shore, 0], [0, shore], [0, -shore]]
   return (x, z, y) => {
     if (around.some(([dx, dz]) => wet(x + dx, z + dz, y))) return false
-    if (buildingLookup.at(x, z, body).some((b) => !b.landmark && nearRing(b.ring, x, z, body))) return false
+    if (buildingLookup.at(x, z, body).some((b) => !b.landmark && (b.solid ?? [b.ring]).some((ring) => nearRing(ring, x, z, body)))) return false
     return free(x, z, y)
   }
 }

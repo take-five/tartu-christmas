@@ -5,7 +5,7 @@ import { buildTile } from '../../src/tiles/buildTile.js'
 import { TILE, keyOf, tileOf } from '../../src/tiles/grid.js'
 
 globalThis.addEventListener ??= () => {}
-globalThis.document ??= {}
+globalThis.document ??= { addEventListener() {} }
 const { Walker } = await import('../../src/player/Walker.js')
 
 const place = (x, z) => `${x.toFixed(2)},${z.toFixed(2)}`

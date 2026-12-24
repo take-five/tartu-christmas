@@ -4,6 +4,8 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { courtWalls, measuredRoof, wallTop } from '../geo/measuredRoof.js'
 import { edge, inside, offset, simplify } from '../geo/polygon.js'
 import { ROOF, SURFACE, surfaceValue } from '../city/wallSurfaces.js'
+import { holesOf, splitAt, topsBetween } from '../passages/cut.js'
+import { addPassage, measuredPassages } from '../passages/passages.js'
 import { rng } from '../random.js'
 import { FACADES } from './facades.js'
 
@@ -36,7 +38,7 @@ const GLASS = [[1, 0], [0, 0], [0, 1], [1, 1]]
  * of flat layers: a window costs 2 to 6 triangles, and in the centre it costs over 100.
  * Lights and random choices are equal for near and far.
  */
-export function addHouse(ctx, { id, type, height, step = 0, ring: outline, roof: measured }, { others, near, ground }) {
+export function addHouse(ctx, { id, type, height, step = 0, ring: outline, roof: measured, passages: planned }, { others, near, ground }) {
   const plain = simplify(outline, 0.15)
   if (plain.length < 3) return
   const ring = offset(plain, step)
@@ -52,22 +54,27 @@ export function addHouse(ctx, { id, type, height, step = 0, ring: outline, roof:
   const longest = Math.max(...walls.map((w) => w.length))
   const neighbours = others.filter((o) => o.id !== id)
 
+  const topsOf = (wall) => (roof ? wallTop(roof, wall) : [{ s0: 0, s1: wall.length, y0: height, y1: height }])
+  const passages = measuredPassages(planned, ring, ground, (i) => Math.min(...topsOf(walls[i]).flatMap((t) => [t.y0, t.y1])))
+  for (const passage of passages) addPassage(ctx, passage, { ground, colour, near })
+
   walls.forEach((wall, i) => {
     if (wall.length < 0.05) return
     const out = [wall.n[0], 0, wall.n[1]]
-    const tops = roof ? wallTop(roof, wall) : [{ s0: 0, s1: wall.length, y0: height, y1: height }]
-    for (const { s0, s1, y0, y1 } of tops) {
-      const corners = [wall.at(s0, 0), wall.at(s1, 0), wall.at(s1, y1), wall.at(s0, y0)]
+    const tops = topsOf(wall)
+    const holes = holesOf(wall, i, passages)
+    for (const { s0, s1, y0, y1, from } of withHoles(tops, wall.length, holes)) {
+      const corners = [wall.at(s0, from), wall.at(s1, from), wall.at(s1, y1), wall.at(s0, y0)]
       ctx.plaster.surface = skin
       ctx.plaster.poly(corners, out, colour)
     }
     ctx.plaster.surface = surfaceValue(SURFACE.roughcast)
-    plinth(ctx, wall, ground)
+    for (const { s0, s1, hole } of splitAt(wall.length, holes)) if (!hole) plinth(ctx, wall, ground, s0, s1)
     const eave = tops.reduce((low, t) => Math.min(low, t.y0, t.y1), Infinity)
     if (roof && near) eaves(ctx, wall, tops, paint)
-    const front = { wall, out, eave, i, long: wall.length > 0.7 * longest }
+    const front = { wall, out, eave, i, holes, long: wall.length > 0.7 * longest }
     if (look.blank) {
-      if (front.long && eave > 1.9 && wall.length > 2.6) gate(ctx, front, paint, gap, Math.min(2.6, wall.length - 0.6), Math.min(2.2, eave - 0.2))
+      if (front.long && eave > 1.9 && wall.length > 2.6 && !holes.length) gate(ctx, front, paint, gap, Math.min(2.6, wall.length - 0.6), Math.min(2.2, eave - 0.2))
       return
     }
     if (eave < LOWEST_WALL || wall.length < 1.8 || eave === Infinity || isShared(ring, i, neighbours)) return
@@ -91,6 +98,11 @@ export function addHouse(ctx, { id, type, height, step = 0, ring: outline, roof:
   }
 }
 
+/** The wall below each piece of its top edge. `from` is its lower end, which is higher above a passage. */
+const withHoles = (tops, length, holes) => (holes.length
+  ? splitAt(length, holes).flatMap(({ s0, s1, hole }) => topsBetween(tops, s0, s1).map((t) => ({ ...t, s0: t.s0 + s0, s1: t.s1 + s0, from: hole?.top ?? 0 })))
+  : tops.map((t) => ({ ...t, from: 0 })))
+
 /** Height of the ground in front of a wall, and at least the base of the house. */
 function soilAt(wall, s, ground) {
   const [x, , z] = wall.at(s, 0, 0.3)
@@ -98,12 +110,12 @@ function soilAt(wall, s, ground) {
 }
 
 /** Masonry from the base down to lower ground beside the wall. */
-function plinth(ctx, wall, ground) {
+function plinth(ctx, wall, ground, s0, s1) {
   const low = Math.min(0, ...[0, 0.5, 1].map((t) => {
-    const [x, , z] = wall.at(t * wall.length, 0, 0.2)
+    const [x, , z] = wall.at(s0 + t * (s1 - s0), 0, 0.2)
     return ground(x, z)
   }))
-  ctx.plaster.poly(quad(wall, 0, wall.length, low - 0.4, low < -0.02 ? 0.02 : 0, 0.03), [wall.n[0], 0, wall.n[1]], PLINTH)
+  ctx.plaster.poly(quad(wall, s0, s1, low - 0.4, low < -0.02 ? 0.02 : 0, 0.03), [wall.n[0], 0, wall.n[1]], PLINTH)
 }
 
 function eaves(ctx, wall, tops, { trim, step }) {
@@ -143,7 +155,7 @@ function seams(ctx, { wall, out, eave }, { bay, storey }) {
   for (let k = 1; k < columns; k++) ctx.plaster.poly(quad(wall, (k * wall.length) / columns - 0.02, (k * wall.length) / columns + 0.02, 0, eave, 0.008), out, SEAM)
 }
 
-function openings(ctx, { wall, out, eave, long }, look, paint, { near, gap, random, ground }) {
+function openings(ctx, { wall, out, eave, long, holes }, look, paint, { near, gap, random, ground }) {
   const floors = look.one ? 1 : Math.max(1, Math.round(eave / look.storey))
   const storey = eave / floors
   const bays = Math.max(1, Math.round(wall.length / look.bay))
@@ -166,7 +178,7 @@ function openings(ctx, { wall, out, eave, long }, look, paint, { near, gap, rand
       const light = random() < look.lit ? random.range(0.35, 1) : 0.015
       // The window material shows goods behind the glass when the light is below 0.
       const on = look.shop && floor === 0 ? -light : light
-      if (h < 0.4) continue
+      if (h < 0.4 || holes.some((o) => y < o.top + 0.1 && s + w / 2 + 0.1 > o.s0 && s - w / 2 - 0.1 < o.s1)) continue
       if (floor === 0) {
         const soil = soilAt(wall, s, ground)
         if (soil > y - 0.1) continue
