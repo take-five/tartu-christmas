@@ -1,0 +1,60 @@
+{
+  "id": 30235185,
+  "address": "Ülikooli 12",
+  "sources": {
+    "drive17": "KartaView 18271540, 18271541, 18271542, 18271543, https://kartaview.org/details/49859, 2017-02-24, CC BY-SA 4.0",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 7205564, 5593235, 6838894, 2022-04-13 to 2024-04-27"
+  },
+  "colour": "#b4b4a0",
+  "surface": "plaster",
+  "trim": "#e6e5dd",
+  "frame": "#ebebe6",
+  "pipe": "#4a3f3a",
+  "roof": {"cover": "tin", "colour": "#8b9292", "eave": 7.6, "slope": 0.6, "rise": 4, "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 33.8,
+      "source": "aerial",
+      "parts": [
+        {
+          "from": 0,
+          "to": 7.7,
+          "colour": "#dfcba0",
+          "eave": 8.9,
+          "windows": [
+            {"x": [0.75, 2.75, 5.4], "y": 1.65, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "ears", "hood": "flat", "apron": "panel"},
+            {"x": [0.75, 2.75, 5.4], "y": 6.1, "w": 0.95, "h": 1.3, "panes": "cross", "surround": "flat", "hood": "flat"},
+            {"x": [5.4], "y": -3.7, "w": 1.3, "h": 2.4, "panes": "shop", "surround": "flat"}
+          ],
+          "doors": [{"x": 1.75, "y": -5.2, "w": 2.3, "h": 3.4, "arch": 0.85, "colour": "#b09a6a", "surround": "flat", "source": "drive17"}],
+          "bands": [
+            {"y": -0.15000000000000036, "h": 0.2, "d": 0.1, "colour": "#ebe6da"},
+            {"y": 0.6499999999999995, "h": 0.3, "d": 0.22, "colour": "#ebe6da"},
+            {"y": 5.299999999999999, "h": 0.4, "d": 0.28, "colour": "#ebe6da"}
+          ],
+          "cornice": {"h": 0.7, "d": 0.45, "colour": "#ebe6da"},
+          "plinth": {"to": -4.1, "colour": "#c07860", "surface": "plaster"},
+          "pilasters": {"x": [0.3, 3.5, 7], "w": 0.55, "d": 0.12, "from": -4.1, "to": -0.15, "colour": "#ebe6da"},
+          "pipes": [7.55],
+          "panels": [{"x": [7], "y": -3.2, "w": 0.6, "h": 1.4, "d": 0.17, "colour": "#6d6a68", "source": "drive17"}]
+        },
+        {
+          "from": 7.7,
+          "to": 33.8,
+          "windows": [
+            {"x": [9.7, 13, 15.4, 18.6, 21.4, 24, 27.4, 29.8, 32.6], "y": 5.1, "w": 1.05, "h": 1.5, "panes": "low", "surround": "flat"},
+            {"x": [9.7, 13, 15.4, 18.6, 21.4, 24, 27.4, 29.8, 32.6], "y": 1.6, "w": 1.05, "h": 2, "panes": "low", "surround": "flat"},
+            {"x": [9.7, 13, 15.4, 27.4, 29.8], "y": -2.6, "w": 1.05, "h": 2, "panes": "low", "surround": "flat"},
+            {"x": [18.6, 21.4, 24], "y": -2.6, "w": 1.05, "h": 2, "panes": "low", "surround": "key", "arch": 0.12, "source": "drive17"}
+          ],
+          "doors": [{"x": 32.6, "y": -5, "w": 1.4, "h": 4, "light": 0.9, "colour": "#6a4634", "surround": "flat", "source": "drive17"}],
+          "plinth": {"to": -3.6, "colour": "#c6c8c6", "surface": "plaster", "cellar": {"x": [27.4, 29.8], "y": -4.7, "w": 0.9, "h": 0.45}},
+          "bands": [{"y": 0.5, "h": 0.35, "d": 0.12}, {"y": 4.1, "h": 0.2, "d": 0.08}],
+          "pilasters": {"x": [8.15, 11.35, 17, 25.7, 31.2, 33.5], "w": 0.55, "d": 0.07, "from": -3.6, "to": 7, "colour": "#e6e5dd"},
+          "cornice": {"h": 0.6, "d": 0.45}
+        }
+      ]
+    }
+  ]
+}

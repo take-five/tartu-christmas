@@ -1,0 +1,99 @@
+{
+  "id": 1115074308,
+  "address": "Ülikooli 8",
+  "sources": {
+    "drive17": "KartaView 18271538, 18271539, 18271540, https://kartaview.org/details/49859, 2017-02-24, CC BY-SA 4.0",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 8091011, 5591971, 7205564, 2022-04-13 to 2024-04-27"
+  },
+  "colour": "#97958a",
+  "surface": "roughcast",
+  "trim": "#d9d7cd",
+  "frame": "#eceae2",
+  "pipe": "#2c2d30",
+  "roof": {"cover": "tile", "colour": "#4b4648", "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 26.1,
+      "source": "drive17",
+      "parts": [
+        {
+          "from": 0,
+          "to": 2.6,
+          "zones": [{"to": 0.9, "colour": "#6e6a66", "surface": "plaster"}, {"to": 4.4, "colour": "#8d8d6c", "surface": "plaster"}],
+          "mansard": {"colour": "#33363b", "cover": "tile", "out": 0.35},
+          "eave": 12.9,
+          "cornice": {"h": 0.4, "d": 0.4, "colour": "#d9d7cd"},
+          "pipes": [0.3]
+        },
+        {
+          "from": 2.6,
+          "to": 6,
+          "out": 0.12,
+          "colour": "#d9d7cd",
+          "surface": "plaster",
+          "zones": [{"to": 0.9, "colour": "#6e6a66", "surface": "plaster"}, {"to": 4.4, "colour": "#8d8d6c", "surface": "plaster"}],
+          "windows": [
+            {"x": [3.75, 4.85], "y": 5.1, "w": 0.6, "h": 1.8, "panes": "low", "surround": "sill"},
+            {"x": [3.75, 4.85], "y": 8.7, "w": 0.6, "h": 1.8, "panes": "low", "surround": "sill"},
+            {"x": [4.3], "y": 1.1, "w": 2.4, "h": 1.5, "panes": "wideShop", "surround": "flat", "kind": "shop", "arch": true}
+          ],
+          "bands": [{"y": 4, "h": 0.4, "d": 0.4, "colour": "#d9d7cd"}],
+          "mansard": {"colour": "#33363b", "cover": "tile", "out": 0.35},
+          "eave": 12.9,
+          "cornice": {"h": 0.4, "d": 0.4, "colour": "#d9d7cd"},
+          "dormers": [{"kind": "arch", "x": [4.3], "y": 13, "w": 2.6, "h": 3.3, "back": -0.3, "colour": "#d9d7cd"}]
+        },
+        {
+          "from": 6,
+          "to": 13,
+          "zones": [{"to": 0.9, "colour": "#6e6a66", "surface": "plaster"}, {"to": 4.4, "colour": "#8d8d6c", "surface": "plaster"}],
+          "windows": [
+            {"x": [8.1, 11.3], "y": 5.1, "w": 0.95, "h": 1.85, "panes": "low", "surround": "sill"},
+            {"x": [8.1, 11.3], "y": 8.7, "w": 0.95, "h": 1.85, "panes": "low", "surround": "sill"},
+            {"x": [9.4], "y": 1.1, "w": 2.8, "h": 1.5, "panes": "wideShop", "surround": "flat", "kind": "shop", "arch": true}
+          ],
+          "mansard": {"colour": "#33363b", "cover": "tile", "out": 0.35},
+          "eave": 12.9,
+          "cornice": {"h": 0.4, "d": 0.4, "colour": "#d9d7cd"},
+          "dormers": [{"kind": "box", "x": [8.4, 11.3], "y": 13.2, "w": 1.4, "h": 1.5, "back": 0, "colour": "#d9d7cd"}],
+          "pipes": [6.3, 12.8]
+        },
+        {
+          "from": 13,
+          "to": 20.6,
+          "out": 0.12,
+          "colour": "#d9d7cd",
+          "surface": "plaster",
+          "zones": [{"to": 0.9, "colour": "#6e6a66", "surface": "plaster"}, {"to": 4.4, "colour": "#8d8d6c", "surface": "plaster"}],
+          "eave": 12.9,
+          "windows": [
+            {"x": [14.9, 16.9, 18.9], "y": 5.1, "w": 0.75, "h": 1.85, "panes": "low", "surround": "sill"},
+            {"x": [14.9, 16.9, 18.9], "y": 8.7, "w": 0.75, "h": 1.85, "panes": "low", "surround": "sill"},
+            {"x": [14.6], "y": 1.1, "w": 1.8, "h": 1.5, "panes": "wideShop", "surround": "flat", "kind": "shop", "arch": true}
+          ],
+          "doors": [{"x": 17.9, "y": 0.2, "w": 2.4, "h": 2.4, "arch": true, "kind": "glass", "colour": "#3b3733", "surround": "flat"}],
+          "balconies": [{"x": 17.2, "y": 4.5, "w": 6.4, "d": 1.2, "colour": "#55534f"}],
+          "panels": [{"x": [13.9, 15.9, 17.9, 19.9], "y": 11.1, "w": 0.9, "h": 0.7, "d": 0.16, "colour": "#3e4044"}],
+          "gable": {"x": 16.8, "w": 7.2, "rise": 4.6, "oval": 0.8}
+        },
+        {
+          "from": 20.6,
+          "to": 26.1,
+          "zones": [{"to": 0.9, "colour": "#6e6a66", "surface": "plaster"}, {"to": 4.4, "colour": "#8d8d6c", "surface": "plaster"}],
+          "windows": [
+            {"x": [22.3, 24.2], "y": 5.1, "w": 0.9, "h": 2, "panes": "low", "surround": "sill"},
+            {"x": [22.3, 24.2], "y": 8.7, "w": 0.9, "h": 2, "panes": "low", "surround": "sill"},
+            {"x": [23.2], "y": 1.1, "w": 2.2, "h": 1.5, "panes": "wideShop", "surround": "flat", "kind": "shop", "arch": true}
+          ],
+          "mansard": {"colour": "#33363b", "cover": "tile", "out": 0.35},
+          "eave": 12.9,
+          "cornice": {"h": 0.4, "d": 0.4, "colour": "#d9d7cd"},
+          "balconies": [{"x": 23.2, "y": 4.6, "w": 3.4, "d": 1, "colour": "#55534f"}, {"x": 23.2, "y": 8.2, "w": 3.4, "d": 1, "colour": "#55534f"}],
+          "dormers": [{"kind": "box", "x": [23.2], "y": 13.2, "w": 1.4, "h": 1.5, "back": 0, "colour": "#d9d7cd"}],
+          "pipes": [20.85, 25.8]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "id": 30235487,
+  "address": "Ülikooli 8a",
+  "sources": {
+    "drive17": "KartaView 18271536, 18271537, 18271538, https://kartaview.org/details/49859, 2017-02-24, CC BY-SA 4.0",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 8091011, 7205564, 5591982, 8090219, 2022-04-13 to 2024-04-27"
+  },
+  "colour": "#7d7b66",
+  "surface": "plaster",
+  "trim": "#5f6163",
+  "frame": "#2f3335",
+  "pipe": "#2c2d30",
+  "roof": {"cover": "sheet", "colour": "#55585a", "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 8,
+      "length": 28.3,
+      "source": "drive17",
+      "parts": [
+        {
+          "from": 0,
+          "to": 12.4,
+          "eave": 15.4,
+          "zones": [{"to": 0.9, "colour": "#5f6163"}, {"to": 12.2, "colour": "#2f3335"}],
+          "windows": [
+            {"x": {"from": 1.3, "to": 10.9, "count": 6}, "y": 1.1, "w": 1.85, "h": 2.65, "panes": "triple", "surround": "none", "behind": "office"},
+            {"x": {"from": 1.3, "to": 10.9, "count": 6}, "y": 3.85, "w": 1.85, "h": 2.65, "panes": "triple", "surround": "none", "behind": "office"},
+            {"x": {"from": 1.3, "to": 10.9, "count": 6}, "y": 6.6, "w": 1.85, "h": 2.65, "panes": "triple", "surround": "none", "behind": "office"},
+            {"x": {"from": 1.3, "to": 10.9, "count": 6}, "y": 9.35, "w": 1.85, "h": 2.65, "panes": "triple", "surround": "none", "behind": "office"},
+            {"x": [6.2, 8.8], "y": 13, "w": 1.2, "h": 0.9, "panes": "pair", "surround": "none"}
+          ],
+          "bands": [{"y": 12.2, "h": 0.3, "d": 0.3, "colour": "#8d8f8c"}],
+          "cornice": {"h": 0.35, "d": 1, "colour": "#2f3335"}
+        },
+        {
+          "from": 12.4,
+          "to": 20.4,
+          "out": 0.3,
+          "eave": 15.7,
+          "colour": "#5f6163",
+          "zones": [{"to": 3.3, "colour": "#7d7b66"}],
+          "windows": [
+            {"x": [15.4, 16.8, 18.2], "y": 5.4, "w": 0.85, "h": 1.95, "panes": "side", "surround": "none"},
+            {"x": [15.4, 16.8, 18.2], "y": 9.2, "w": 0.85, "h": 1.9, "panes": "side", "surround": "none"},
+            {"x": [15.4, 16.8, 18.2], "y": 13.2, "w": 0.85, "h": 1.4, "panes": "side", "surround": "none"},
+            {"x": [17.1], "y": 0.9, "w": 4.4, "h": 2.3, "panes": "wideShop", "surround": "none", "kind": "shop"}
+          ],
+          "balconies": [{"x": 17, "y": 8.3, "w": 5.2, "d": 1.1, "colour": "#4a4c4d"}],
+          "cornice": {"h": 0.35, "d": 0.6, "colour": "#2f3335"},
+          "pipes": [12.7]
+        },
+        {
+          "from": 20.4,
+          "to": 23.7,
+          "eave": 15.7,
+          "windows": [
+            {"x": [21.4], "y": 1.2, "w": 0.85, "h": 1.9, "panes": "side", "surround": "none"},
+            {"x": [21.4], "y": 5.4, "w": 0.85, "h": 1.95, "panes": "side", "surround": "none"},
+            {"x": [21.4], "y": 9.2, "w": 0.85, "h": 1.9, "panes": "side", "surround": "none"},
+            {"x": [21.4], "y": 13.2, "w": 0.85, "h": 1.4, "panes": "side", "surround": "none"}
+          ],
+          "cornice": {"h": 0.35, "d": 0.6, "colour": "#2f3335"}
+        },
+        {
+          "from": 23.7,
+          "to": 26,
+          "eave": 15.7,
+          "colour": "#2f3335",
+          "windows": [
+            {"x": [24.85], "y": 3.6, "w": 1.8, "h": 2.7, "panes": "pair", "surround": "none"},
+            {"x": [24.85], "y": 6.5, "w": 1.8, "h": 2.7, "panes": "pair", "surround": "none"},
+            {"x": [24.85], "y": 9.4, "w": 1.8, "h": 2.7, "panes": "pair", "surround": "none"}
+          ],
+          "doors": [{"x": 24.85, "y": 0.3, "w": 1.5, "h": 2.6, "kind": "glass", "colour": "#2f3335"}],
+          "balconies": [{"x": 24.85, "y": 12.6, "w": 2.2, "d": 0.35, "colour": "#8d8f8c"}],
+          "cornice": {"h": 0.35, "d": 0.6, "colour": "#2f3335"}
+        },
+        {"from": 26, "to": 28.3, "eave": 15.7, "cornice": {"h": 0.35, "d": 0.6, "colour": "#2f3335"}, "pipes": [28.1]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 17.6,
+      "source": "aerial",
+      "parts": [
+        {
+          "from": 0,
+          "to": 11.4,
+          "eave": 15.7,
+          "windows": [
+            {"x": [6.5, 8.6, 10.4], "y": 5.4, "w": 0.85, "h": 1.95, "panes": "side", "surround": "none"},
+            {"x": [6.5, 8.6, 10.4], "y": 9.2, "w": 0.85, "h": 1.9, "panes": "side", "surround": "none"},
+            {"x": [6.5, 8.6, 10.4], "y": 13.2, "w": 0.85, "h": 1.4, "panes": "side", "surround": "none"}
+          ],
+          "zones": [{"to": 3.3, "colour": "#5f6163"}],
+          "cornice": {"h": 0.35, "d": 0.6, "colour": "#2f3335"}
+        },
+        {"from": 11.4, "to": 14.6, "out": 0.4, "eave": 16.6, "colour": "#a3a29b", "zones": [{"to": 3.4, "colour": "#2f3335"}]},
+        {
+          "from": 14.6,
+          "to": 17.6,
+          "eave": 15.7,
+          "windows": [
+            {"x": [16.1], "y": 3.9, "w": 1.6, "h": 2.4, "panes": "pair", "surround": "none"},
+            {"x": [16.1], "y": 7.4, "w": 1.6, "h": 2.4, "panes": "pair", "surround": "none"},
+            {"x": [16.1], "y": 10.9, "w": 1.6, "h": 2.4, "panes": "pair", "surround": "none"}
+          ],
+          "cornice": {"h": 0.35, "d": 0.6, "colour": "#2f3335"}
+        }
+      ]
+    }
+  ]
+}

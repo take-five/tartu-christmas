@@ -1,0 +1,71 @@
+{
+  "id": 53879360,
+  "address": "Ülikooli 2",
+  "sources": {
+    "drive17": "KartaView 18271525, 18271526, 18271527, https://kartaview.org/details/49859, 2017-02-24, CC BY-SA 4.0",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 7205564, 5593235, 8091011, 5591091, 8090219, 2022-04-13 to 2024-04-27",
+    "osm": "https://www.openstreetmap.org, name checked by a mapper on 2026-05"
+  },
+  "colour": "#5c5e68",
+  "surface": "plaster",
+  "trim": "#8d8f96",
+  "frame": "#2d3034",
+  "pipe": "#6b6d70",
+  "roof": {"cover": "sheet", "colour": "#85888b", "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 31,
+      "source": "aerial",
+      "eave": 21.8,
+      "zones": [{"to": 3.9, "colour": "#4a4c54"}],
+      "windows": [
+        {"x": [1.9, 5.5, 9.2, 13.1, 17, 20.9, 25, 28.9], "y": 4.6, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": [1.9, 5.5, 9.2, 13.1, 17, 20.9, 25, 28.9], "y": 8, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": [1.9, 5.5, 9.2, 13.1, 17, 20.9, 25, 28.9], "y": 11.3, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": [1.9, 5.5, 9.2, 13.1, 17, 20.9, 25, 28.9], "y": 14.7, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": [1.9, 5.5, 9.2, 13.1, 17, 20.9, 25, 28.9], "y": 18, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {
+          "x": [2.4, 6.2, 10, 17.6, 21.4, 25.2, 28.9],
+          "y": 0.6,
+          "w": 3,
+          "h": 2.8,
+          "panes": "wideShop",
+          "surround": "none",
+          "kind": "shop",
+          "source": "drive17"
+        }
+      ],
+      "doors": [{"x": 13.8, "y": 0.2, "w": 2.2, "h": 2.9, "kind": "glass", "colour": "#2d3034", "source": "drive17"}],
+      "signs": [{"text": "SEB", "kind": "board", "x": 13.8, "y": 3.25, "w": 1.8, "h": 0.55, "colour": "#e8e8e6", "source": "osm"}],
+      "bands": [{"y": 3.9, "h": 0.25, "d": 0.12, "colour": "#8d8f96"}],
+      "cornice": {"h": 0.5, "d": 0.2, "colour": "#4a4c54"}
+    },
+    {
+      "ringPoint": 0,
+      "length": 32.4,
+      "source": "aerial",
+      "eave": 21.8,
+      "zones": [{"to": 3.9, "colour": "#4a4c54"}],
+      "windows": [
+        {"x": [2.5, 6.5, 10.4, 14.3, 18.1, 22, 25.9, 29.8], "y": 4.6, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": [2.5, 6.5, 10.4, 14.3, 18.1, 22, 25.9, 29.8], "y": 8, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": [2.5, 6.5, 10.4, 14.3, 18.1, 22, 25.9, 29.8], "y": 11.3, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": [2.5, 6.5, 10.4, 14.3, 18.1, 22, 25.9, 29.8], "y": 14.7, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": [2.5, 6.5, 10.4, 14.3, 18.1, 22, 25.9, 29.8], "y": 18, "w": 2.3, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"},
+        {
+          "x": [2.5, 6.5, 10.4, 14.3, 18.1, 22, 25.9, 29.8],
+          "y": 0.6,
+          "w": 3,
+          "h": 2.8,
+          "panes": "wideShop",
+          "surround": "none",
+          "kind": "shop",
+          "source": "drive17"
+        }
+      ],
+      "bands": [{"y": 3.9, "h": 0.25, "d": 0.12, "colour": "#8d8f96"}],
+      "cornice": {"h": 0.5, "d": 0.2, "colour": "#4a4c54"}
+    }
+  ]
+}

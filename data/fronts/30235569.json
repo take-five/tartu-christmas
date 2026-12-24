@@ -1,0 +1,58 @@
+{
+  "id": 30235569,
+  "address": "Ülikooli 10",
+  "sources": {
+    "drive17": "KartaView 18271539, 18271540, 18271541, https://kartaview.org/details/49859, 2017-02-24, CC BY-SA 4.0",
+    "aerial": "Maa- ja Ruumiamet, aerial photos 7205564, 5593235, 8091011, 2022-04-13 to 2024-04-27",
+    "osm": "https://www.openstreetmap.org, name of the shop checked by a mapper on 2026-05-08"
+  },
+  "colour": "#dfcba0",
+  "surface": "plaster",
+  "trim": "#ebe6da",
+  "frame": "#e9e7e0",
+  "pipe": "#4a3f3a",
+  "roof": {"cover": "tin", "colour": "#7d8486", "source": "aerial"},
+  "walls": [
+    {
+      "ringPoint": 13,
+      "length": 7.75,
+      "source": "aerial",
+      "windows": [
+        {"x": [2.8, 5.5], "y": 6.55, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "ears", "hood": "flat", "apron": "panel"},
+        {"x": [2.8, 5.5], "y": 11, "w": 0.95, "h": 1.3, "panes": "cross", "surround": "flat", "hood": "flat"},
+        {"x": [5.5], "y": 1, "w": 1.5, "h": 2.6, "panes": "shop", "surround": "flat", "source": "drive17"}
+      ],
+      "doors": [{"x": 2.8, "y": 0.25, "w": 1.2, "h": 3.4, "light": 0.8, "kind": "glass", "colour": "#4a3a33", "surround": "flat", "source": "drive17"}],
+      "bands": [
+        {"y": 4.75, "h": 0.2, "d": 0.1, "colour": "#ebe6da"},
+        {"y": 5.55, "h": 0.3, "d": 0.22, "colour": "#ebe6da"},
+        {"y": 10.2, "h": 0.4, "d": 0.28, "colour": "#ebe6da"}
+      ],
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#ebe6da"},
+      "pilasters": {"x": [0.45, 4.15, 7.35], "w": 0.6, "d": 0.12, "from": 0.6, "to": 4.75, "colour": "#ebe6da"},
+      "pipes": [0.12]
+    },
+    {
+      "ringPoint": 12,
+      "length": 14.3,
+      "source": "aerial",
+      "windows": [
+        {"x": [1.3, 4.3, 7.6, 10.2], "y": 6.55, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "ears", "hood": "flat", "apron": "panel"},
+        {"x": [1.3, 4.3, 7.6, 10.2], "y": 11, "w": 0.95, "h": 1.3, "panes": "cross", "surround": "flat", "hood": "flat"},
+        {"x": [1.3, 4.3], "y": 1, "w": 1.5, "h": 2.6, "panes": "shop", "surround": "flat", "source": "drive17"},
+        {"x": [10.2], "y": 1, "w": 1.6, "h": 2.6, "panes": "shop", "surround": "flat", "source": "drive17"}
+      ],
+      "doors": [{"x": 7.6, "y": 0.2, "w": 1.3, "h": 3.4, "light": 0.8, "kind": "glass", "colour": "#4a3a33", "surround": "flat", "source": "drive17"}],
+      "bands": [
+        {"y": 4.75, "h": 0.2, "d": 0.1, "colour": "#ebe6da"},
+        {"y": 5.55, "h": 0.3, "d": 0.22, "colour": "#ebe6da"},
+        {"y": 10.2, "h": 0.4, "d": 0.28, "colour": "#ebe6da"}
+      ],
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#ebe6da"},
+      "pilasters": {"x": [2.8, 5.9, 8.9, 12.2, 13.9], "w": 0.6, "d": 0.12, "from": 0.6, "to": 4.75, "colour": "#ebe6da"},
+      "pipes": [12.75],
+      "lamps": [{"x": 13.2, "y": 3.4, "source": "drive17"}],
+      "signs": [{"text": "KOOPIATEHAS", "kind": "board", "x": 4.3, "y": 3.95, "w": 2.2, "h": 0.6, "colour": "#e8e8e6", "source": "osm"}]
+    }
+  ]
+}
