@@ -50,3 +50,5 @@ No photo or map confirms these details. They need a source and not repair work.
 - Dog walker and snowball fight: the walks, the three places on Toome hill and the times between two throws. The coat of the dog comes from photos of several Estonian Hounds
 - Violinist and choir: their places and clothes, the choice of the pieces, and the times of songs and pauses. The loudness was set by numbers, not by ear
 - Petting the dog: the coat of the player, the pattern of the mitten and the creases of the sleeve
+- Snowman family: its places, clothes and times
+- Jaani kirik: the times of the bell, the visitors, the open door, its steps and the room behind it

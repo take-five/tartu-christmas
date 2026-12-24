@@ -41,6 +41,7 @@
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
+- A family that builds a snowman in one of three parks. The snowman stays for the rest of the visit. People with candles and lanterns who walk into Jaani kirik when its bell rings
 - A violinist on Küüni, who nods when the player drops a coin, and a choir of men with a conductor on the steps of the town hall. Their music is a real recording, has a place in the street and loads near it
 - A dog walker whose dog the player can pet. A snowball fight on Toome hill, where a child throws at the player and the player can throw back
 - Kompanii and Gildi streets: 14 houses, Munga 9 and 14, paving, fences, spruces and lanterns from photos. The old wall at the car park is gone
@@ -89,7 +90,7 @@
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 3: snowman family and visitors with candles. Repairs of Santa, the wedding couple and the carriage driver
+- Round 3: repairs of Santa, the wedding couple and the carriage driver
 - Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Surroundings of Raatuse 47. Office houses with one high storey
 
 ## Next
@@ -102,16 +103,6 @@ At most four tasks at the same time. After each round: merge, all tests, speed a
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
   - Suggested, not decided yet: V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 - Later, because the buildings come first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
-
-## Street scenes (agreed on 23.12.2026, the walking groups, four standing scenes and the horse carriage are done)
-
-Small scenes from real life, nothing mystical. Only three or four at a time, in changing places, and drawn only near the player.
-
-To join:
-
-To come across:
-- A family that builds a snowman. The player does not take part
-- People who walk into Jaani kirik with candles when the bell rings
 
 ## Known defects
 
@@ -230,6 +221,7 @@ Details that no source confirms are in `GUESSES.md`.
 - The triangles of a give-way line are missing
 - Rüütli 8: the real corner is cut off and has the door. Here the door is beside a sharp corner. The diamond panes in the top lights are missing, and the text on the hanging sign is small
 - Ülikooli 15: the garlands are simple
+- Snowman family: it adds about 100,000 triangles and 7 draw calls near it. The candles at Jaani kirik light only the people who carry them, not the snow or the walls
 - Choir: it has one song, in English, because no free Estonian recording was found. It adds 13 draw calls near it. An open mouth is a dark shape, because the faces have no jaw
 - Violinist: a falling coin has no sound
 - The test of the carriage round failed twice in full test runs and passed alone. The traffic has a time limit from the real clock, and a busy computer probably changes the result
