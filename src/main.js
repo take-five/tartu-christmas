@@ -28,6 +28,7 @@ import { GroundPatches } from './town/GroundPatches.js'
 import { joinTown } from './town/wholeCity.js'
 import { createCreditsPanel } from './ui/creditsPanel.js'
 import { createGoToMenu } from './ui/goToMenu.js'
+import { isOnTheWay } from './ui/rideHint.js'
 import { createSaverButton } from './ui/saverButton.js'
 import { createSoundButton } from './ui/soundButton.js'
 import { VIEWS } from './views.js'
@@ -163,6 +164,7 @@ async function start() {
     for (const step of stepsOf(dt)) move(step)
     showOffer()
     showTouch()
+    document.body.classList.toggle('on-the-way', isOnTheWay(life))
     document.body.classList.toggle('at-edge', walker.atEdge)
     const { position } = camera
     const [ahead, files] = life.buses?.ahead() ?? []
