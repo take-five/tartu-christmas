@@ -14,6 +14,10 @@ export class Step {
     this.to.pitch = Math.atan2(ty - floor - EYE + (walker.crouch ?? 0), Math.hypot(tx - x, tz - z))
   }
 
+  get isDone() {
+    return this.#t === 1
+  }
+
   /** Returns true at the end. */
   update(dt) {
     const { walker, from, to } = this
@@ -21,6 +25,6 @@ export class Step {
     for (const key of ['x', 'z', 'yaw', 'pitch']) walker[key] = from[key] + (to[key] - from[key]) * ease(this.#t)
     walker.speed = { x: 0, z: 0 }
     walker.floor = walker.world.city.terrain.walk(walker.x, walker.z, walker.floor)
-    return this.#t === 1
+    return this.isDone
   }
 }

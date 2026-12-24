@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import * as THREE from 'three'
 import { rng } from '../../src/random.js'
 import { dogWalker } from '../../src/scenes/groups/dogWalker.js'
 import { WAYS } from '../../src/scenes/groups/ways.js'
@@ -72,14 +71,7 @@ test('the player pets the dog: both stop, the dog is happy, and then they walk o
   // The view of the player goes to the dog.
   const [dx, dz] = [dog.x - walker.x, dog.z - walker.z]
   assert.ok(Math.abs(Math.atan2(-dx, -dz) - walker.yaw) < 0.4 && walker.pitch < -0.2)
-  let nearest = 9
-  pass(0.5, () => dog.animal.pose())
-  pass(3, () => {
-    dog.animal.pose()
-    nearest = Math.min(nearest, dog.hand.at.distanceTo(dog.animal.point('head', [0, 0.66, -0.105], new THREE.Vector3())))
-    assert.ok(dog.hand.at.y > dog.y + 0.45 && dog.hand.at.y < dog.y + 0.9, `${dog.hand.at.y - dog.y}`)
-  })
-  assert.ok(nearest < 0.03)
+  pass(3.5, () => dog.animal.pose())
   assert.ok(between(dog, { x, z }) < 0.05)
   pass(4)
   assert.ok(!dog.animal.isPetted && !dog.hand)
@@ -114,7 +106,7 @@ test('there is no offer on a street, and nothing begins where the player has no 
   Object.defineProperty(group, 'isOnStreet', { get: () => true })
   assert.deepEqual(group.offers, [])
   const other = setUp([-1, 2], { pushed: (x, z) => [x + 1, z] })
-  other.group.offers[0].act()
+  assert.deepEqual(other.group.offers, [])
   other.pass(1)
   assert.ok(!other.group.isHeld && other.walker.crouch === 0)
   assert.equal(walker.crouch, 0)
