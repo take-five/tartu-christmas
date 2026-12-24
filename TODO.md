@@ -74,13 +74,14 @@
 - A small tractor with a brush and an orange lamp that clears Küüni between the square and the end of the paving. It stops for people, they walk around it, and it stays away for some minutes between two rounds
 - One click takes the cursor back when a touchpad stops turning the view, Q and R turn without a cursor, and `tartu.controls()` records the control events. The help text is hidden while a bus or the carriage is on its way
 - Passages through 28 houses are open. The blocked ways at Kroonuaia sild, Vabadussild, Hotel Dorpat and Musumägi are repaired
+- The town hall front from measured photos: walls, door, shell, tower and clock, six steps, six flagpoles, two wall flags, and two iron lamps with six lanterns each
 
 ## Plan (agreed on 24.12.2026)
 
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 2: town hall front. Ülikooli street. Kompanii and Gildi streets. Heino Eller music school, stairs of Vanemuise kontserdimaja, gable of the railway station
+- Round 2: Ülikooli street. Kompanii and Gildi streets. Heino Eller music school, stairs of Vanemuise kontserdimaja, gable of the railway station
 - Round 3: dog walker and snowball fight. Street musician and choir. Snowman family and visitors with candles. Repairs of Santa, the wedding couple and the carriage driver
 - Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Surroundings of Raatuse 47. Office houses with one high storey
 
@@ -128,7 +129,6 @@ Details that no source confirms are in `GUESSES.md`.
 - Tasku has no text "moe- ja vabaajakeskus" below its roof sign
 - Leaning House: the windows of the ground floor are empty fields, and photos show framed posters there
 - Railway station: the raised gable of the middle block is lower and flatter than in the photos
-- Raekoja plats: the flagpoles before the town hall and the large iron lanterns are missing
 - Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
 - Riia 20 to 22b: the place of each window and balcony, the canopies, the wall lamps and the yard side of Riia 20 are guesses. The terraces of 20a and 22 are read from an aerial photo and are less exact than the others
 - Paju 2 is visible only up to about 400 m, because the fog hides everything behind the third tile
@@ -206,7 +206,6 @@ Details that no source confirms are in `GUESSES.md`.
 - The paving of data/streets has colours by eye. Most photos of Rüütli and Küüni are from 2018 and 2019, so later repairs can be missing
 - The widths of the strips in Rüütli are right within about 0.5 m. North of Munga street they are guesses
 - The lamps on cables in Rüütli and northern Küüni hang at guessed places. The photos show the kind of lamp, and only some of the places
-- The big iron lamps with several arms in front of the town hall are plain lanterns, and the flagpoles there are missing
 - The signpost at the river end of Raekoja plats has no names, and its place is right within about 3 m
 - The letters in the granite line of Küüni, the steel poster walls at its south end and the traffic signs of the three streets are missing
 - The benches of Küüni come from photos of 2018. More benches can stand there today
@@ -240,7 +239,7 @@ Details that no source confirms are in `GUESSES.md`.
 - Rüütli 18: no sign, because GAMBRINUS is known only from 2022 and the business register does not have it. The gate beside the yard wall is missing
 - Rüütli 22: the survey has a hole in the roof. The heights of the floors, the door and the ground floor come from an aerial photo and are partly guesses
 - Küüni 7: the tower on the right is a copy of the left one, and the glass front between them is hidden behind sunshades in all photos
-- Town hall: the steps are lower than the real ones, the relief in the gable is a plain disc, and the sides have windows at equal distances
+- Town hall: the ground at the steps is 16 % brighter than before, the crest on the flag of Tartu is missing, and so is the red panel without a window on the back wall
 - Raekoja plats 2: it shows its state of 2012. In April 2026 the house stood behind scaffolding and had a new tile roof with copper dormers. The ground floor to the south-west is a guess
 - Raekoja plats 4: a new building (Radhaus) stands there instead of Hotell Draakon since 2026. Our front is from 2012. It needs a new photo
 - Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
