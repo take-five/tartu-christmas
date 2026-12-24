@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import * as THREE from 'three'
-import { DUTY, FEET, Feet } from '../../src/carriage/horse/Feet.js'
-import { Horse } from '../../src/carriage/horse/Horse.js'
-import { readHorse } from '../../src/carriage/horse/model.js'
+import { DUTY, FEET, Feet } from '../../src/fourLegs/Feet.js'
+import { GAIT, Horse } from '../../src/carriage/horse/Horse.js'
+import { readAnimal } from '../../src/fourLegs/model.js'
 
 const data = gunzipSync(readFileSync(new URL('../../public/horse.bin.gz', import.meta.url)))
-const { bones, levels } = readHorse(data.buffer.slice(data.byteOffset, data.byteOffset + data.length))
+const { bones, levels } = readAnimal(data.buffer.slice(data.byteOffset, data.byteOffset + data.length))
 const DT = 1 / 60
 const run = (horse, speed, seconds, each = () => {}) => {
   for (let i = 0; i < seconds / DT; i++) {
@@ -38,7 +38,7 @@ test('the model is a heavy horse of a real size', () => {
 })
 
 test('a walk has four beats: left hind, left fore, right hind, right fore', () => {
-  const feet = new Feet()
+  const feet = new Feet(GAIT)
   const beats = []
   for (let i = 0; i < 8 / DT; i++) {
     feet.update(1.7 * DT, DT)
@@ -51,7 +51,7 @@ test('a walk has four beats: left hind, left fore, right hind, right fore', () =
 })
 
 test('two or three feet carry the walking horse', () => {
-  const feet = new Feet()
+  const feet = new Feet(GAIT)
   const seen = new Set()
   for (let i = 0; i < 8 / DT; i++) {
     feet.update(1.7 * DT, DT)

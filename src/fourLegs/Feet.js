@@ -5,19 +5,10 @@ export const FEET = [
   { name: 'hindR', isFore: false, side: 1, beat: 0.5 },
   { name: 'foreR', isFore: true, side: 1, beat: 0.75 },
 ]
-/** The share of the cycle in which a foot is on the ground. Always two or three feet carry the horse. */
+/** The share of the cycle in which a foot is on the ground. Always two or three feet carry the animal. */
 export const DUTY = 0.62
-/** The way of the horse in one cycle: at no speed, and more for each m/s, in metres. */
-const [SHORT, MORE] = [1, 0.36]
-/** Below this speed the horse ends its steps and stands, in m/s. */
+/** Below this speed an animal ends its steps and stands, in m/s. */
 const STANDS = 0.12
-/** Seconds of a step in place, and the smallest one that a standing horse makes, in metres. */
-const [STEP, SMALLEST] = [0.55, 0.05]
-/** The fore feet work a little before their place under the shoulder, in metres. */
-const FORE = 0.1
-const LIFT = { fore: 0.13, hind: 0.1 }
-
-const strideAt = (speed) => SHORT + MORE * speed
 
 /** From `a` to `b` with the speed `m` at both ends, so that a foot meets the ground without sliding. */
 function glide(a, b, m, s) {
@@ -26,14 +17,22 @@ function glide(a, b, m, s) {
 }
 
 /**
- * Where the four feet are. A foot is { ahead, lift, swing }: `ahead` is its distance before its place under the standing horse,
+ * Where the four feet are. A foot is { ahead, lift, swing }: `ahead` is its distance before its place under the standing animal,
  * `lift` its height, and `swing` goes from 0 to 1 in the air and is null on the ground. A foot on the ground does not slide.
+ *
+ * `gait` has the sizes of the animal, in metres and seconds: `stride` is its way in one cycle, at no speed and more for each m/s.
+ * `step` is the time of a step in place, and `smallest` the smallest one that a standing animal makes. The fore feet work `fore`
+ * before their place under the shoulder, and `lift` { fore, hind } is the height of the steps.
  */
 export class Feet {
   cycle = 0
   feet = FEET.map((foot) => ({ ...foot, ahead: 0, lift: 0, swing: null, size: 1, goal: null }))
   /** The feet that met the ground in the last update. */
   landed = []
+
+  constructor(gait) {
+    this.gait = gait
+  }
 
   update(way, dt) {
     const speed = dt > 0 ? way / dt : 0
@@ -42,12 +41,13 @@ export class Feet {
     else this.#stand(way, dt)
     for (const foot of this.feet) {
       const s = foot.swing
-      foot.lift = s === null ? 0 : (foot.isFore ? LIFT.fore : LIFT.hind) * foot.size * Math.sin(Math.PI * s ** 0.8) ** 1.2
+      foot.lift = s === null ? 0 : (foot.isFore ? this.gait.lift.fore : this.gait.lift.hind) * foot.size * Math.sin(Math.PI * s ** 0.8) ** 1.2
     }
   }
 
   #walk(way, dt, speed) {
-    const stride = strideAt(speed)
+    const { stride: [short, longer], fore } = this.gait
+    const stride = short + longer * speed
     const more = way / stride
     // From a stand the left hind foot goes first.
     if (!this.isWalking) this.cycle = DUTY
@@ -63,7 +63,7 @@ export class Feet {
       if (foot.swing === null) Object.assign(foot, { swing: 0, size: 1 })
       foot.size = Math.min(1, foot.size + dt * 3)
       // It lands when its part of the cycle ends, also when it began late.
-      this.#fly(foot, more >= 1 - t ? 1 : ((1 - foot.swing) * more) / (1 - t), 'before', (DUTY * stride) / 2 + (foot.isFore ? FORE : 0), -stride * (1 - DUTY))
+      this.#fly(foot, more >= 1 - t ? 1 : ((1 - foot.swing) * more) / (1 - t), 'before', (DUTY * stride) / 2 + (foot.isFore ? fore : 0), -stride * (1 - DUTY))
     }
     this.cycle = (this.cycle + more) % 1
   }
@@ -73,11 +73,11 @@ export class Feet {
     this.isWalking = false
     for (const foot of this.feet) {
       if (foot.swing === null) foot.ahead -= way
-      else this.#fly(foot, dt / STEP, 'under', 0)
+      else this.#fly(foot, dt / this.gait.step, 'under', 0)
     }
     if (this.feet.some(({ swing }) => swing !== null)) return
     const far = this.feet.reduce((a, b) => (Math.abs(b.ahead) > Math.abs(a.ahead) ? b : a))
-    if (Math.abs(far.ahead) > SMALLEST) Object.assign(far, { swing: 0, size: Math.min(1, 0.35 + Math.abs(far.ahead)) })
+    if (Math.abs(far.ahead) > this.gait.smallest) Object.assign(far, { swing: 0, size: Math.min(1, 0.35 + Math.abs(far.ahead)) })
   }
 
   /** Moves a foot in the air to its goal `to`. A step whose goal changes goes on from where the foot is now. */

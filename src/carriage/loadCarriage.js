@@ -3,6 +3,7 @@ import { clearInTiles } from '../people/obstacles.js'
 import { underfoot } from '../sound/underfoot.js'
 import { unpacked } from '../people/characters.js'
 import { compile, pause, warmUp } from '../render/loading.js'
+import { readAnimal } from '../fourLegs/model.js'
 import { clothMaterial } from '../scenes/wear/cloth.js'
 import { addFeltHat } from '../scenes/wear/headwear.js'
 import { Outfit } from '../scenes/wear/Outfit.js'
@@ -12,7 +13,6 @@ import { RideLine } from './RideLine.js'
 import { Riders } from './Riders.js'
 import { CarriageDrawing } from './drawing/CarriageDrawing.js'
 import { createSign, signPlace } from './drawing/sign.js'
-import { readHorse } from './horse/model.js'
 
 /** Farther away than this nothing moves, and the carriage goes back to its stand, in metres. */
 const REACH = 340
@@ -22,7 +22,7 @@ const [HAT, WAITS_FOR] = [45, 14]
 async function fetchHorse() {
   const response = await fetch('./horse.bin.gz')
   if (!response.ok) throw new Error(`horse.bin.gz is missing (${response.status})`)
-  return readHorse(await unpacked(await response.arrayBuffer()))
+  return readAnimal(await unpacked(await response.arrayBuffer()))
 }
 
 /** The horse and its carriage. `people` is the result of loadPeople(), `buses()` lists the buses, and `traffic` has the cars, or is missing without them. */

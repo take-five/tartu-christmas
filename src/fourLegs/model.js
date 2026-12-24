@@ -4,11 +4,12 @@ import * as THREE from 'three'
 const [UV, NORMAL] = [2047, 124]
 
 /**
- * Reads public/horse.bin.gz after unpacking. tools/carriage/build-horse.py writes it. The result is { bones, levels }: `bones` are
- * { name, parent, at, end } in metres from the point between the fore feet, and `levels` the geometries by name.
+ * Reads public/horse.bin.gz or public/dog.bin.gz after unpacking. tools/carriage/build-horse.py and tools/dog/build_dog.py write them.
+ * The result is { bones, levels }: `bones` are { name, parent, at, end } in metres from the point between the fore feet, and `levels`
+ * the geometries by name. The bones of the dog are in src/dog/skeleton.js.
  * The fourth number of a colour is the gloss.
  */
-export function readHorse(buffer) {
+export function readAnimal(buffer) {
   const bytes = new Uint8Array(buffer)
   const size = new DataView(buffer).getUint32(0, true)
   const { perMetre, bones, levels } = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)))

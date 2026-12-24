@@ -14,7 +14,7 @@ export class CarriageDrawing {
   frustum = new THREE.Frustum()
   #view = new THREE.Matrix4()
 
-  /** `model` comes from readHorse(). */
+  /** `model` comes from readAnimal(). */
   constructor(model, { field, terrain, map }) {
     this.rig = new Rig(model.bones)
     this.levels = Object.fromEntries(['near', 'far'].map((name) => [name, mergeGeometries([model.levels[name], buildCoach(name).geometry(this.rig.first)])]))

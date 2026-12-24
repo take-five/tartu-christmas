@@ -1,11 +1,14 @@
 import * as THREE from 'three'
 import { rng } from '../../random.js'
-import { Feet } from './Feet.js'
-import { Legs } from './legs.js'
+import { Feet } from '../../fourLegs/Feet.js'
+import { Legs } from '../../fourLegs/legs.js'
 
 const { sin, cos, PI } = Math
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const soft = (t) => t * t * (3 - 2 * t)
+export const GAIT = { stride: [1, 0.36], step: 0.55, smallest: 0.05, fore: 0.1, lift: { fore: 0.13, hind: 0.1 } }
+/** The hind feet of the model stand too far back. */
+const LEGS = { size: 1, stand: { fore: 0.015, hind: 0.13 } }
 /** The neck is lower than in the model, because a horse in harness pulls: when it walks and when it stands, in radians. */
 const NECK = { walk: -0.2, stand: -0.34 }
 /** Seconds between two moves of a standing horse. */
@@ -14,7 +17,7 @@ const LASTS = { weight: 1.6, look: 3.5, ear: 0.45, tail: 1.8, shake: 1.3 }
 
 /** One horse: its skeleton, and how it walks and stands. It has no drawing, so tests can look at its joints. */
 export class Horse {
-  feet = new Feet()
+  feet = new Feet(GAIT)
   bones = new Map()
   /** 1 when it walks and 0 when it stands, with a soft change. */
   going = 0
@@ -25,7 +28,7 @@ export class Horse {
 
   constructor(bones, random = rng(12)) {
     this.random = random
-    this.legs = new Legs(bones)
+    this.legs = new Legs(bones, LEGS)
     const places = new Map(bones.map(({ name, at }) => [name, at]))
     this.root = new THREE.Bone()
     for (const { name, parent, at } of bones) {

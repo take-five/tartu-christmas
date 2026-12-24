@@ -1,4 +1,4 @@
-// The legs are solved in the side view of the horse: `f` is ahead and `y` is up. An angle turns a bone from the pose of the model, and a
+// The legs are solved in the side view of the animal: `f` is ahead and `y` is up. An angle turns a bone from the pose of the model, and a
 // positive one swings a hanging leg forward.
 const turned = ([f, y], a) => [f * Math.cos(a) - y * Math.sin(a), y * Math.cos(a) + f * Math.sin(a)]
 const plus = (p, q) => [p[0] + q[0], p[1] + q[1]]
@@ -21,13 +21,17 @@ function reach(u, v, way, bend) {
   return [first, angle(v, minus([(way[0] / size(way)) * c, (way[1] / size(way)) * c], middle))]
 }
 
-/** How the hoof turns in the air: it rolls over its toe, folds back, and is level again before it lands. */
+/** How the hoof or the paw turns in the air: it rolls over its toe, folds back, and is level again before it lands. */
 const FOLD = { fore: 1.25, hind: 0.75 }
 const foldAt = (s, kind) => -FOLD[kind] * smooth(0, 0.22, s) * (1 - smooth(0.4, 0.92, s)) + 0.1 * smooth(0.75, 0.92, s) * (1 - smooth(0.92, 1, s))
 
-/** `at(name)` gives the joint of a bone and `end(name)` its other end, as [f, y] in the pose of the model. */
+/**
+ * The legs of a horse or a dog, whose bones have the names of a horse. `size` compares the legs with those of a horse, and `stand` moves
+ * the feet of the standing animal ahead of their place in the model, in metres.
+ */
 export class Legs {
-  constructor(bones) {
+  constructor(bones, { size: share, stand }) {
+    this.share = share
     const joints = new Map(bones.map(({ name, at, end }) => [name, { at: [-at[2], at[1]], end: [-end[2], end[1]] }]))
     const bone = (name) => {
       const { at, end } = joints.get(`${name}R`)
@@ -36,8 +40,8 @@ export class Legs {
     this.fore = { blade: bone('blade'), arm: bone('arm'), forearm: bone('forearm'), cannon: bone('cannon'), hoof: bone('hoof') }
     this.hind = { thigh: bone('thigh'), shank: bone('shank'), shin: bone('shin'), hoof: bone('heel') }
     this.pelvis = joints.get('pelvis').at
-    /** The place of each fetlock above the ground when the horse stands. The hind feet of the model stand too far back. */
-    this.stand = { fore: plus(this.fore.hoof.at, [0.015, 0]), hind: plus(this.hind.hoof.at, [0.13, 0]) }
+    /** The place of each fetlock above the ground when the horse stands. */
+    this.stand = { fore: plus(this.fore.hoof.at, [stand.fore, 0]), hind: plus(this.hind.hoof.at, [stand.hind, 0]) }
   }
 
   /** The turns of the bones of a foot from Feet.js. The body is lower by `drop` and turned by `pitch` around the joint of the pelvis, and `rest` from 0 to 1 is a hind leg that rests on its toe. */
@@ -45,14 +49,15 @@ export class Legs {
     const kind = foot.isFore ? 'fore' : 'hind'
     const fold = (foot.swing === null ? 0 : foldAt(foot.swing, kind) * foot.size) - 0.55 * rest
     // A resting hoof stands on its toe.
-    const fetlock = plus(this.stand[kind], [foot.ahead + rest * 0.1, foot.lift + rest * 0.045])
+    const fetlock = plus(this.stand[kind], [foot.ahead + rest * 0.1 * this.share, foot.lift + rest * 0.045 * this.share])
     // The body moves, and the feet on the ground don't.
     const goal = plus(this.pelvis, turned(minus(plus(fetlock, [0, drop]), this.pelvis), -pitch))
     return foot.isFore ? this.#fore(goal, foot, fold - pitch) : this.#hind(goal, fold - pitch)
   }
 
-  #fore(goal, { ahead, swing }, hoof) {
+  #fore(goal, { ahead: moved, swing }, hoof) {
     const { blade, arm, forearm, cannon } = this.fore
+    const ahead = moved / this.share
     // The shoulder blade swings more to the back than ahead, and gives the leg its length there.
     const turn = ahead * (0.47 - (0.23 * ahead) / Math.hypot(ahead, 0.2))
     const shoulder = plus(blade.at, turned(blade.way, turn))
