@@ -5,9 +5,11 @@ import { layer } from './cloth.js'
 import { coatOutline } from './coat.js'
 import { hatRing } from './headwear.js'
 import { addBeltedCoat, jointsNear } from './overcoat.js'
+import { underBeard } from './underBeard.js'
 
 const TURN = Math.PI * 2
 const mix = (a, b, t) => a + (b - a) * t
+const ease = (t) => t * t * (3 - 2 * t)
 const clamp = (v) => Math.max(0, Math.min(1, v))
 const FUR = '#f2efe8'
 const RED = '#a3161c'
@@ -102,10 +104,10 @@ export function addSantaHat(outfit, wearer) {
   outfit.shape(new THREE.IcosahedronGeometry(0.036, 2).translate(ring.x + x, ring.base + y - 0.02, ring.z + z - 0.006), { bones: head, colour: FUR })
 }
 
-const BEARD = { rows: 13, columns: 27, half: 1.8 }
+export const BEARD = { rows: 13, columns: 27, half: 1.8 }
 
-/** A long white beard with a moustache and white eyebrows. */
-export function addBeard(outfit, wearer) {
+/** A long white beard with a moustache and white eyebrows. Its upper part moves with the head, and the lower one with the coat below it. It is made in parts, as the coat. */
+export function* addBeard(outfit, wearer) {
   const { eye } = wearer.person.character
   const { rows, columns, half } = BEARD
   const face = wearer.body.filter(({ part, p }) => part === 'skin' && p.y > eye - 0.16 && p.y < eye + 0.04).map(({ p }) => p)
@@ -114,18 +116,15 @@ export function addBeard(outfit, wearer) {
   const ringAt = (y) => smooth(girth(face.filter((p) => Math.abs(p.y - y) < 0.018), centre, 32), 1)
   const rings = Array.from({ length: 6 }, (_, i) => ringAt(eye - 0.02 - i * 0.02))
   const skin = (angle, y) => around(rings[Math.max(0, Math.min(5, Math.round((eye - 0.02 - y) / 0.02)))], angle)
-  // Below the chin the beard lies on the scarf and the coat.
-  const cloth = wearer.body.filter(({ part, isArm }) => !isArm && (part === 'scarf' || part === 'coat')).map(({ p }) => p)
-  const [first, shelf] = [eye - 0.1, 0.03]
-  // It hangs straight down from the widest place above, and lies over the folds.
-  let widest = rings[4]
-  const below = Array.from({ length: 11 }, (_, i) => {
-    const near = cloth.filter((p) => Math.abs(p.y - (first - i * shelf)) < shelf)
-    const ring = near.length ? girth(near, centre, 32) : widest
-    return (widest = widest.map((v, k) => Math.max(v - 0.006, ring.at(k - 1), ring[k], ring[(k + 1) % 32])))
-  })
-  const over = (angle, y) => around(below[Math.max(0, Math.min(below.length - 1, Math.round((first - y) / shelf)))], angle)
-  const [head, chest] = [outfit.bodyBone(wearer, 'Head'), outfit.bodyBone(wearer, 'Spine2')]
+  yield
+  const first = eye - 0.1
+  const over = underBeard(wearer, { first, z: centre.z, fur: wearer.joints.Neck.origin.y - 0.03 })
+  yield
+  const head = outfit.bodyBone(wearer, 'Head')
+  const chest = wearer.body.filter((b) => b.part === 'coat' && !b.isArm && b.p.z > 0).map((b) => ({ ...b, at: b.p }))
+  const at = new THREE.Vector3()
+  /** `lies` is 0 at the chin and 1 where the beard lies on the coat. */
+  const bonesAt = (p, lies) => [[head, 1 - lies], ...(lies ? jointsNear(chest, at.set(...p)).map(([name, w]) => [outfit.bodyBone(wearer, name), w * lies]) : [])]
   const random = rng(3)
   const dents = Array.from({ length: rows * columns }, () => random.range(-0.005, 0.005))
   outfit.sheet(rows, columns, (i, k) => {
@@ -139,14 +138,17 @@ export function addBeard(outfit, wearer) {
     // Below the chin it becomes narrow.
     const hangs = clamp((first - y) / 0.3)
     const angle = share * half * (1 - 0.8 * Math.sqrt(hangs))
-    const thick = 0.036 * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.02)) ** 0.6 * (1 - side ** 6 * 0.7)
-    const base = mix(skin(angle, y), Math.max(skin(angle, first), over(angle, y) + 0.012), clamp((eye - 0.075 - y) / 0.05))
+    // It is thinner where it lies on the coat.
+    const thick = mix(0.03, 0.02, hangs) * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.02)) ** 0.6 * (1 - side ** 6 * 0.7)
+    const base = mix(skin(angle, y), Math.max(skin(angle, first), over(angle, y, t ** 3) + mix(0.02, 0.013, clamp(hangs * 2.5)) * (1 - 0.4 * t ** 3)), clamp((eye - 0.075 - y) / 0.05))
+    const lies = ease(clamp(hangs * 1.4))
     const r = base - 0.004 + thick + (i && i < rows - 1 ? dents[i * columns + k] : 0)
+    const p = [Math.sin(angle) * r, y, centre.z + Math.cos(angle) * r + 0.004]
     return {
-      p: [Math.sin(angle) * r, y, centre.z + Math.cos(angle) * r + 0.004],
-      bones: [[head, 1 - 0.45 * hangs], [chest, 0.45 * hangs]], colour: '#efece6', motif: [share * 1.6, t * 1.5, layer('beard')],
+      p, bones: bonesAt(p, lies), colour: '#efece6', motif: [share * 1.6, t * 1.5, layer('beard')],
     }
   })
+  yield
   // The moustache.
   const lip = around(ringAt(eye - 0.062), 0)
   const bones = [[head, 1]]
@@ -154,10 +156,10 @@ export function addBeard(outfit, wearer) {
     const curve = new THREE.CatmullRomCurve3([[0.002, -0.056, 0.006], [0.022, -0.061, 0.004], [0.04, -0.076, -0.008], [0.048, -0.1, -0.018]].map(([x, y, z]) => new THREE.Vector3(s * x, eye + y, centre.z + lip + z)))
     outfit.sheet(9, 9, (i, k) => {
       const t = i / 8
-      const at = curve.getPoint(t)
+      const middle = curve.getPoint(t)
       const a = (k / 8) * TURN
       const r = 0.0135 * Math.sin(Math.PI * mix(0.18, 0.97, t)) ** 0.7
-      return { p: [at.x, at.y + Math.sin(a) * r, at.z + Math.cos(a) * r], bones, colour: '#f6f3ee', motif: [k / 16, t * 0.5, layer('beard')] }
+      return { p: [middle.x, middle.y + Math.sin(a) * r, middle.z + Math.cos(a) * r], bones, colour: '#f6f3ee', motif: [k / 16, t * 0.5, layer('beard')] }
     })
     // The eyebrow lies on the skin.
     const brow = ringAt(eye + 0.02)
