@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { quietFor, strikesBetween } from '../../src/sound/Bell.js'
+import { quietFor, strikesBetween } from '../../src/sound/bellTimes.js'
 import { concertHeard, nextStep, LOAD } from '../../src/sound/Concerts.js'
 
 const concert = { file: 'music/rose.m4a', x: 0, y: 1.6, z: 0, near: 5, reach: 60, loudness: 0.8, at: 10 }

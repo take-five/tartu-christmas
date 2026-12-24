@@ -1,6 +1,6 @@
 import { Mixer } from './Mixer.js'
 import { createChoice } from '../ui/choice.js'
-import { quietFor } from './Bell.js'
+import { quietFor } from './bellTimes.js'
 import { decode, unpack } from './pack.js'
 
 const GESTURES = ['pointerdown', 'pointerup', 'keydown']
@@ -51,7 +51,7 @@ export class Sound {
     if (this.isOn) this.mixer.fade(1, 2)
   }
 
-  /** Seconds until the bell rings. The time of the bell stands still while the sound is off. */
+  /** Seconds until the bell rings. Nobody hears it while the sound is off. */
   get quiet() {
     return this.mixer && this.context.state === 'running' ? quietFor(this.mixer.bell.time) : Infinity
   }

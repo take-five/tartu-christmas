@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { strikesBetween } from '../../src/sound/Bell.js'
+import { ringingAt, strikesBetween } from '../../src/sound/bellTimes.js'
 import { toneFor } from '../../src/sound/Music.js'
 import { CAROLS, arrange, barsOf, toneNames } from '../../src/sound/carols.js'
 

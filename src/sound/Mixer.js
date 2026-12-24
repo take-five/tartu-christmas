@@ -48,8 +48,8 @@ export class Mixer {
   }
 
   /** `people` are { x, y, z }, `vehicles` are described in Vehicles.js, `sleds` are { order, x, y, z, v }, `carriage` is described in Carriage.js,
-   * `snow` in Snow.js, and `concerts` in Concerts.js. */
-  update(dt, { walker, people, vehicles, sleds, carriage, snow, concerts }) {
+   * `snow` in Snow.js, `concerts` in Concerts.js, and `time` gives the seconds since the start of the visit. */
+  update(dt, { walker, people, vehicles, sleds, carriage, snow, concerts, time }) {
     const { terrain } = this.city
     this.steps.update(walker, (x, z, floor) => underfoot(this.city, x, z, floor))
     this.waited += dt
@@ -59,7 +59,7 @@ export class Mixer {
     this.t += passed
     const { x, y, z, yaw } = walker
     const list = vehicles()
-    const scene = { t: this.t, dt: passed, ear: { x, y, z, yaw }, walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], concerts: concerts?.() ?? [], isWater: terrain.water, level: terrain.level }
+    const scene = { t: this.t, time: time?.() ?? this.t, dt: passed, ear: { x, y, z, yaw }, walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], concerts: concerts?.() ?? [], isWater: terrain.water, level: terrain.level }
     for (const part of this.parts) part.update(scene)
     const own = list.find((v) => v.inside)
     const share = own?.doors ?? 0

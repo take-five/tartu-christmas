@@ -79,7 +79,7 @@ export class Scenes {
 
   /** The player can not walk through people who stand. Groups that walk step aside instead. */
   get colliders() {
-    return this.active.flatMap(({ route, walkers }) => (route.spot && walkers ? [...walkers.members.map(({ x, y, z }) => ({ x, z, r: 0.2, y0: y - 1, y1: y + 2 })), ...(walkers.story?.things ?? [])] : []))
+    return this.active.flatMap(({ route, walkers }) => (route.spot && walkers && !walkers.isWalking ? [...walkers.members.map(({ x, y, z }) => ({ x, z, r: 0.2, y0: y - 1, y1: y + 2 })), ...(walkers.story?.things ?? [])] : []))
   }
 
   /** What the player can do in the scenes, see Interactions. */
@@ -140,6 +140,22 @@ export class Scenes {
     return scene
   }
 
+  /** Begins a scene that does not take turns, when the player is near its place. False when that is not possible now. */
+  call(id) {
+    const group = this.groups.find((g) => g.id === id)
+    if (!group || !this.#last || this.active.some((scene) => scene.group === group)) return false
+    const [at] = group.spots
+    if (between({ x: at.at[0], z: at.at[1] }, this.#last) > PREPARE) return false
+    if (this.#turns.length >= this.most) {
+      // A scene that nobody can see makes room.
+      const unseen = this.#turns.find(({ walkers }) => !walkers)
+      if (!unseen) return false
+      this.#end(unseen)
+    }
+    this.#add(group, this.#plan(group, at), 0)
+    return true
+  }
+
   /** Ends all scenes, for a picture without them. */
   clear() {
     for (const scene of [...this.active]) this.#end(scene)
@@ -176,7 +192,7 @@ export class Scenes {
       this.#add(group, this.#plan(group, spot), 0)
       return
     }
-    const isPossible = (group) => this.hour() < (group.until ?? 24) && !isActive(group)
+    const isPossible = (group) => !group.isCalled && this.hour() < (group.until ?? 24) && !isActive(group)
     const possible = this.groups.filter((group) => isPossible(group) && (!group.spots || this.#freeSpots(group).length))
     // The scene that has just ended waits for its turn, when there are others.
     const others = possible.filter(({ id }) => id !== this.#recent)
@@ -204,7 +220,7 @@ export class Scenes {
 
   /** The free spots around the player, where a scene can begin now. */
   #spotsAround(player) {
-    const groups = this.groups.filter((group) => group.spots && !group.isAlways && this.hour() < (group.until ?? 24) && !this.active.some((scene) => scene.group === group))
+    const groups = this.groups.filter((group) => group.spots && !group.isAlways && !group.isCalled && this.hour() < (group.until ?? 24) && !this.active.some((scene) => scene.group === group))
     return groups.flatMap((group) => this.#freeSpots(group).filter(({ at: [x, z] }) => between({ x, z }, player) < NEAR && between({ x, z }, player) > CLOSE).map((spot) => ({ group, spot })))
   }
 
@@ -244,18 +260,18 @@ export class Scenes {
 
   #move(scene, dt, player, around, isHidden) {
     const { walkers, route } = scene
-    walkers.update(dt, { player, ...around })
+    walkers.update(dt, { player, isHidden, ...around })
     scene.s = walkers.s
     if ((walkers.isDone || walkers.isStuck) && walkers.members.every(isHidden)) this.#end(scene)
     else if (walkers.isDone) {
       if (!route.spot && extend(route, this.paths, this.random)) walkers.goOn()
       scene.line = route.forGroup(0)
-    } else if (walkers.members.every((p) => between(p, player) > LEAVE)) this.#leave(scene)
+    } else if (walkers.members.length && walkers.members.every((p) => between(p, player) > LEAVE)) this.#leave(scene)
   }
 
   #walkers({ group, members, route, s }) {
     const Group = group.Actors ?? (route.spot ? StandingGroup : WalkingGroup)
-    return new Group({ ...group, members }, route, { walk: this.paths.walk, random: this.random, s, world: this.world })
+    return new Group({ ...group, members }, route, { walk: this.paths.walk, paths: this.paths, random: this.random, s, world: this.world })
   }
 
   #dress(scene) {

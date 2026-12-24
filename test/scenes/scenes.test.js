@@ -55,7 +55,7 @@ test('three or four different scenes take place at a time, and all of them come 
     for (const [i, a] of spots.entries()) for (const b of spots.slice(i + 1)) assert.ok(between(a, b) > 10, 'two scenes stand at one place')
     if (t === 5) assert.ok(ids.length >= 3, ids.join())
   }
-  assert.equal(met.size, SCENES.length)
+  assert.equal(met.size, SCENES.filter(({ isCalled }) => !isCalled).length)
   assert.equal(most, MOST)
 })
 

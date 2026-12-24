@@ -156,6 +156,7 @@ async function start() {
     // Passengers sit behind glass and do not talk.
     people: () => life.people?.cast.people.filter((p) => !p.inside) ?? [],
     sleds: () => life.people?.hill.riding ?? [],
+    time: () => t,
     carriage: () => life.carriage?.heard() ?? null,
     snow: () => life.scenes?.heard() ?? [],
     concerts: () => life.scenes?.concerts ?? [],
@@ -170,7 +171,7 @@ async function start() {
     life.carriage?.update(dt)
     walker.update(dt)
     life.vehicles?.update(dt)
-    life.scenes?.update(dt, walker)
+    life.scenes?.update(dt, walker, t)
     life.encounters?.update(dt, walker)
     life.people?.update(t, dt, walker, life.buses, [...(life.vehicles?.traffic.cars ?? []), ...(life.carriage?.bodies ?? [])])
   }

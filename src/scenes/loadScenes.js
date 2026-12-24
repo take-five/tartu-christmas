@@ -5,6 +5,7 @@ import { compile, warmUp } from '../render/loading.js'
 import { Scenes } from './Scenes.js'
 import { SnowMark } from './SnowMark.js'
 import { Wardrobe } from './Wardrobe.js'
+import { Service } from './church/Service.js'
 import { SCENES } from './groups/groups.js'
 import { createMembers } from './members.js'
 import { Snowmen } from './snowman/Snowmen.js'
@@ -34,6 +35,7 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
   await prepareSnowman(snowmenDrawing, { renderer, scene, camera })
   const paths = { network: strollers.network, walk: city.terrain.walk, crossingsOn: (edge) => strollers.road?.along(edge) ?? [] }
   const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow, quiet, snowmen }, most: quality.scenes })
+  const service = new Service(scenes)
   interactions.add(() => scenes.offers)
   return {
     scenes,
@@ -48,9 +50,11 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
     get concerts() {
       return scenes.concerts
     },
-    update(dt, player) {
+    /** `time` is the seconds since the start of the visit. The bell of the church rings by it. */
+    update(dt, player, time) {
       const { road, covered } = strollers
       scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: [...people.others, ...people.residents.flatMap(({ bodies }) => bodies)], road, covered, isNew: people.pool.jumped })
+      service.update(time)
       people.guests = scenes
       snowmen.update(player)
       snowmenDrawing.update(player)

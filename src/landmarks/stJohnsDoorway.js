@@ -15,6 +15,8 @@ export const STEPS = [[0.153, 0.68], [0.306, 0.38], [DOOR.sill, 0.08]]
 export const AXIS = { origin: [-165.4, -282.2], way: [0.97, -0.242], middle: -2.45, gable: 0.5 }
 /** Somebody in the room who is this far beside the middle of the doorway can not be seen from outside. */
 const UNSEEN = 2.35
+/** The walks end behind the side walls of the room, up to this far beside the doorway. */
+const BEHIND = ROOM.half + 6
 const frame = axisFrame(AXIS.origin, AXIS.way, 0)
 
 /** A place [x, z] near the door: metres in through the doorway, and to the left of somebody who goes in. */
@@ -32,11 +34,11 @@ export function fromDoor(x, z) {
 /** The height of the steps or of the floor inside, above the ground at the tower. Null at all other places. */
 export function floorAtDoor(x, z) {
   const { into, left } = fromDoor(x, z)
-  if (into < -STEPS[0][1] || Math.abs(left) > (into < 0 ? 1.95 : ROOM.half + 6) || into > 8) return null
+  if (into < -STEPS[0][1] || Math.abs(left) > (into < 0 ? 1.95 : BEHIND) || into > 8) return null
   return STEPS.findLast(([, out]) => into > -out)[0]
 }
 
 export function isInside(x, z) {
   const { into, left } = fromDoor(x, z)
-  return into > -INSIDE && Math.abs(left) > UNSEEN
+  return into > -INSIDE && into < -BACK && Math.abs(left) > UNSEEN && Math.abs(left) < BEHIND
 }
