@@ -3,6 +3,7 @@
   "address": "Raekoja plats 1",
   "sources": {
     "square": "https://commons.wikimedia.org/wiki/File:Tartu_Landmarks_28.jpg (Scotch Mist, CC BY-SA 4.0, 2019-06-04)",
+    "drive17": "KartaView photo 18271545, 2017-02-24, CC BY-SA 4.0",
     "air": "aerial photo 5591898, 8090165, 7202489 and 8091786 of 2022 to 2024, fotoladu.maaamet.ee (Maa- ja Ruumiamet)"
   },
   "colour": "#8e8f93",
@@ -94,7 +95,8 @@
             {"x": [17.4, 20.0, 22.2, 24.4, 26.8, 32.0], "y": 5.9, "w": 1.0, "h": 1.7, "surround": "none", "panes": "cross", "frame": "#d9d6cc"},
             {"x": [17.4, 22.2, 24.4, 26.8, 32.0], "y": 2.4, "w": 1.1, "h": 2.0, "surround": "none", "panes": "cross", "frame": "#d9d6cc"}
           ],
-          "passages": [{"x": 20.0, "y": 1.2, "w": 2.4, "h": 2.9}]
+          "passages": [{"x": 20.0, "y": 1.2, "w": 2.4, "h": 1.9, "arch": true, "source": "drive17"}],
+          "lamps": [{"x": 18.2, "y": 4.3, "source": "drive17"}]
         }
       ]
     }
