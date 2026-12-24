@@ -170,7 +170,16 @@ export class Tiles {
     mesh.receiveShadow = name !== 'glow' && name !== 'bulbs'
     mesh.renderOrder = ORDER[name] ?? 0
     mesh.matrixAutoUpdate = false
+    if (name === 'ground' && !this.keptGround) mesh.onAfterRender = (renderer, scene) => this.keepGround(material, scene)
     return mesh
+  }
+
+  /**
+   * A jump removes all tiles, and three.js deletes a shader with its last material. To link it again took up to 60 ms, so one
+   * material stays. Only a material that was drawn has the shader, and the pictures for the reflections use another one.
+   */
+  keepGround(material, scene) {
+    if (scene.environment) this.keptGround ??= material
   }
 
   wearTexture(pixels) {
@@ -195,7 +204,7 @@ export class Tiles {
     mesh.geometry.dispose()
     if (name !== 'ground') return
     for (const texture of mesh.material.userData.maps) texture.dispose()
-    mesh.material.dispose()
+    if (mesh.material !== this.keptGround) mesh.material.dispose()
   }
 
   unload(key) {

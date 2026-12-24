@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
+import { compile } from '../render/loading.js'
 import { nearestFigures } from './nearest.js'
 
 const PAUSE = 10
@@ -84,7 +85,7 @@ export class StatueDetails {
     mesh.matrix.fromArray(figure.matrix)
     mesh.castShadow = mesh.receiveShadow = true
     this.meshes.set(figure, mesh)
-    this.renderer.compileAsync(mesh, this.camera, this.scene).then(() => {
+    compile(this.renderer, mesh, this.camera, this.scene).then(() => {
       if (this.meshes.get(figure) !== mesh) return
       this.scene.add(mesh)
       this.exchange(figure, true)
