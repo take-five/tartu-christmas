@@ -8,7 +8,7 @@ import { REACH, personMaterial } from './material.js'
 import { short } from './moves/Rig.js'
 import { movesFrom, withMoves } from './moves/index.js'
 
-export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'sit', 'rideHigh', 'rideLow', 'pull', 'drive', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck']
+export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'sit', 'rideHigh', 'rideLow', 'pull', 'drive', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck', 'packSmall', 'packLarge', 'rollSmall', 'rollLarge', 'heave', 'hold', 'putOn', 'armsOn', 'carryBall', 'pat', 'reach']
 const actOf = (name) => name.split('_')[0]
 
 /**
@@ -99,7 +99,7 @@ export async function complete(character, scene, animations, field, { rigs = new
       const base = animations.find(({ name }) => name === move.base)
       return { ...move, base, duration: base.duration }
     })
-    const moves = [...movesFrom(animations, character.clips), ...held]
+    const moves = [...movesFrom(animations, character), ...held]
     const played = [...animations.filter(({ name }) => character.clips[name]), ...moves]
     const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, { pause })
     rigs.set(key, { bake, texture: boneTexture(bake) })
