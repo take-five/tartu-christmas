@@ -7,7 +7,7 @@
 const cross = { cat: -0.27, candles: [[-0.47, 0.1], [0.2, 0.2], [0.38, 0.13]] }
 const thirds = { cat: 0.02, candles: [[-0.44, 0.12], [-0.31, 0.2], [0.42, 0.16]] }
 export const WINDOWS = [
-  { house: 'Munga 9', at: [-16.63, 0.38, -237.1], out: [-0.26, -0.97], size: [1.25, 1.94], room: 0.608, ...cross },
+  { house: 'Munga 9', at: [-7.49, -0.12, -239.53], out: [-0.26, -0.97], size: [1.25, 1.94], room: 0.608, ...cross },
   { house: 'Küütri 8', at: [-73.13, 1.67, -124.73], out: [0.95, -0.31], size: [1.25, 1.8], room: 0.869, ...thirds },
   { house: 'Rüütli 19', at: [-90.28, 1.02, -304.5], out: [-0.96, 0.29], size: [1.1, 1.8], room: 0.434, ...cross },
   { house: 'Rüütli 17', at: [-86.54, 1.02, -292.16], out: [-0.96, 0.29], size: [1.1, 1.8], room: 0.304, ...cross },

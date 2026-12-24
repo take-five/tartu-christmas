@@ -1,0 +1,26 @@
+{
+  "id": 30225943,
+  "address": "Munga 9",
+  "sources": {
+    "2012": "https://commons.wikimedia.org/wiki/File:Munga_9_1.JPG and Munga_9_2.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-23)"
+  },
+  "colour": "#e4e0d0",
+  "surface": "plaster",
+  "trim": "#dcd8c9",
+  "frame": "#4f7278",
+  "roof": {"cover": "tile", "colour": "#5f5b56", "eave": 3.45, "slope": 0.85, "source": "2012"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 16.1,
+      "source": "2012",
+      "windows": [{"x": [2.0, 4.4, 9.2, 11.7, 14.2], "y": 0.6, "w": 1.25, "h": 1.94, "panes": "cross", "surround": "flat", "hood": "flat"}],
+      "doors": [{"x": 7.05, "y": -0.3, "w": 1.25, "h": 2.6, "colour": "#b9b5a8", "light": 0.55, "surround": "wide"}],
+      "bands": [{"y": 0.42, "h": 0.12, "d": 0.08}],
+      "plinth": {"to": 0.2, "colour": "#9aa2ad", "surface": "peeling"},
+      "cornice": {"h": 0.36, "d": 0.3},
+      "lamps": [{"x": 1.0, "y": 2.0}, {"x": 15.5, "y": 2.0}],
+      "pipes": [0.35, 15.9]
+    }
+  ]
+}
