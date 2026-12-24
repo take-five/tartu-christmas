@@ -1,0 +1,57 @@
+{
+  "id": 30225896,
+  "address": "Gildi 8",
+  "sources": {
+    "2024": "photos of 2024 in the valuation 172-0824M of the city of Tartu, info.raad.tartu.ee, for looking at only",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaruum.ee)"
+  },
+  "colour": "#e6d9b8",
+  "surface": "plaster",
+  "trim": "#e2dac4",
+  "frame": "#9a5b38",
+  "pipe": "#a9b0b5",
+  "roof": {"cover": "tin", "colour": "#a8474a", "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 34.5,
+      "source": "2024",
+      "zones": [{"to": 2.6, "colour": "#b9b6af"}],
+      "windows": [
+        {"x": {"from": 3.5, "to": 31.6, "count": 11}, "y": 14.4, "w": 1.1, "h": 1.5, "panes": "cross", "surround": "sill", "source": "air"},
+        {"x": {"from": 3.5, "to": 31.6, "count": 11}, "y": 10.9, "w": 1.15, "h": 1.75, "panes": "cross", "surround": "none", "hood": "flat", "source": "air"},
+        {"x": {"from": 3.5, "to": 31.6, "count": 11}, "y": 7.3, "w": 1.2, "h": 1.9, "panes": "cross", "surround": "none", "hood": "flat", "source": "air"},
+        {"x": [3.5, 6.31, 17.55, 20.36, 23.17, 25.98, 28.79], "y": 3.3, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "none", "hood": "flat"},
+        {"x": [9.12, 11.93, 14.74], "y": 4.4, "w": 1.1, "h": 1.0, "panes": "pair", "surround": "none"},
+        {"x": [31.6], "y": 3.75, "w": 1.25, "h": 1.0, "arch": 0.3, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [
+        {"x": 9.12, "y": 0.75, "w": 1.35, "h": 2.5, "colour": "#5a3a2a", "light": 0.5},
+        {"x": 14.74, "y": 0.65, "w": 1.35, "h": 2.5, "colour": "#5a3a2a", "light": 0.5},
+        {"x": 28.6, "y": 0.45, "w": 1.1, "h": 2.1, "kind": "glass", "colour": "#2f2622", "steps": 2}
+      ],
+      "passages": [{"x": 31.75, "y": 0.15, "w": 2.7, "h": 3.05}],
+      "plinth": {"to": 1.0, "colour": "#a8a59e", "cellar": {"x": [3.5, 6.31, 17.55, 20.36, 23.17], "y": 0.62, "w": 0.9, "h": 0.34}},
+      "bands": [{"y": 2.62, "h": 0.14, "d": 0.08}, {"y": 6.25, "h": 0.16, "d": 0.08}, {"y": 6.95, "h": 0.14, "d": 0.08}, {"y": 10.4, "h": 0.14, "d": 0.08}, {"y": 13.75, "h": 0.14, "d": 0.08}],
+      "cornice": {"h": 0.6, "d": 0.5, "dentils": true},
+      "pipes": [0.3, 18.95, 33.6],
+      "lamps": [{"x": 1.6, "y": 4.8}, {"x": 24.6, "y": 5.0}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 28.0,
+      "source": "2024",
+      "zones": [{"to": 2.6, "colour": "#b9b6af"}],
+      "windows": [
+        {"x": {"from": 0.95, "to": 25.9, "count": 11}, "y": 14.4, "w": 1.1, "h": 1.5, "panes": "cross", "surround": "sill", "source": "air"},
+        {"x": {"from": 0.95, "to": 25.9, "count": 11}, "y": 10.9, "w": 1.15, "h": 1.75, "panes": "cross", "surround": "none", "hood": "flat", "source": "air"},
+        {"x": {"from": 0.95, "to": 25.9, "count": 11}, "y": 7.3, "w": 1.2, "h": 1.9, "panes": "cross", "surround": "none", "hood": "flat", "source": "air"},
+        {"x": {"from": 0.95, "to": 25.9, "count": 11}, "y": 3.3, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "none", "hood": "flat"}
+      ],
+      "plinth": {"to": 1.3, "colour": "#a8a59e", "cellar": {"x": [3.45, 5.94, 8.44, 13.43, 15.92, 18.42, 23.41], "y": 0.9, "w": 0.9, "h": 0.34}},
+      "bands": [{"y": 2.62, "h": 0.14, "d": 0.08}, {"y": 6.25, "h": 0.16, "d": 0.08}, {"y": 6.95, "h": 0.14, "d": 0.08}, {"y": 10.4, "h": 0.14, "d": 0.08}, {"y": 13.75, "h": 0.14, "d": 0.08}],
+      "cornice": {"h": 0.6, "d": 0.5, "dentils": true},
+      "pipes": [14.7, 27.75]
+    }
+  ]
+}

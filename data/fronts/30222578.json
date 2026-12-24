@@ -1,0 +1,70 @@
+{
+  "id": 30222578,
+  "address": "Kompanii 10",
+  "sources": {
+    "2025": "https://commons.wikimedia.org/wiki/File:Kompanii_tänav_10.jpg (Ypsilon from Finland, CC0, 2025-09-23)",
+    "street": "Mapillary 211677357429324, 466932427919399, 175139821040874 and 4274499045903271, 2015-10-14, by jaakl, CC BY-SA 4.0",
+    "2008": "https://commons.wikimedia.org/wiki/File:Kompanii_street,_Tartu_02.jpg (HendrixEesti, public domain, 2008-08-18)",
+    "osm": "OpenStreetMap, La Dolce Vita, checked there on 2026-10-01",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaruum.ee)"
+  },
+  "colour": "#dfca88",
+  "surface": "plaster",
+  "trim": "#e9e7df",
+  "frame": "#efede6",
+  "pipe": "#2b2928",
+  "roof": {"cover": "tile", "colour": "#c4633a", "source": "2025"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 34.2,
+      "source": "street",
+      "windows": [
+        {"x": [2.2], "y": 4.0, "w": 1.15, "h": 2.3, "kind": "blind", "surround": "flat", "hood": "flat", "source": "2025"},
+        {"x": [4.9, 7.6, 10.3], "y": 4.0, "w": 1.15, "h": 2.3, "panes": "low", "surround": "flat", "hood": "flat"},
+        {"x": [3.5], "y": 0.55, "w": 1.9, "h": 1.35, "panes": "pair", "surround": "none", "source": "2025"},
+        {"x": [8.9], "y": 0.55, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "none", "source": "2025"},
+        {"x": [14.95, 16.25], "y": 5.1, "w": 0.85, "h": 1.75, "panes": "cross", "surround": "none"},
+        {"x": [20.3, 23.2, 26.1, 29.0, 31.9], "y": 5.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "flat", "hood": "flat"},
+        {"x": [20.3, 23.2, 26.1, 29.0], "y": 1.75, "w": 0.95, "h": 1.6, "panes": "cross", "surround": "sill"}
+      ],
+      "doors": [
+        {"x": 15.6, "y": 0.35, "w": 1.7, "h": 3.05, "colour": "#4a3626", "light": 0.6, "surround": "wide", "hood": "flat"},
+        {"x": 32.3, "y": 0.35, "w": 1.6, "h": 2.95, "kind": "glass", "colour": "#7d6b52"}
+      ],
+      "plinth": {"to": 0.5, "colour": "#8f8c86"},
+      "courses": [{"from": 0.6, "to": 3.0, "step": 0.42, "colour": "#b3a372"}, {"from": 4.3, "to": 6.9, "step": 0.42, "colour": "#b3a372"}],
+      "bands": [{"y": 3.7, "h": 0.2, "d": 0.12}, {"y": 2.95, "h": 0.12, "d": 0.08}],
+      "cornice": {"h": 0.55, "d": 0.4, "colour": "#dfca88"},
+      "pilasters": [
+        {"x": [0.35], "w": 0.7, "d": 0.1, "from": 3.05, "source": "2008"},
+        {"x": [13.15, 18.05], "w": 0.75, "d": 0.12, "to": 7.6}
+      ],
+      "attics": [{"x": 15.6, "w": 6.0, "h": 1.2, "colour": "#dfca88", "source": "2025"}],
+      "pipes": [0.95, 12.55, 18.65, 33.9],
+      "signs": [{"text": "LA DOLCE VITA", "kind": "hanging", "x": 1.7, "y": 2.35, "w": 0.9, "h": 0.75, "colour": "#8c1f22", "source": "osm"}],
+      "lamps": [{"x": 18.3, "y": 4.3}, {"x": 33.6, "y": 4.2}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 22.4,
+      "source": "2008",
+      "windows": [
+        {"x": {"from": 2.2, "to": 20.2, "count": 7}, "y": 4.0, "w": 1.15, "h": 2.3, "panes": "low", "surround": "flat", "hood": "flat", "source": "air"},
+        {"x": [2.2, 5.2, 8.2, 14.2, 17.2], "y": 0.75, "w": 1.15, "h": 1.5, "panes": "cross", "surround": "none", "source": "guess"}
+      ],
+      "doors": [
+        {"x": 20.2, "y": 0.15, "w": 1.5, "h": 2.05, "kind": "glass", "colour": "#e4e2da", "awning": "#6d6a64"},
+        {"x": 11.2, "y": 0.2, "w": 1.4, "h": 2.5, "colour": "#4a3626", "light": 0.5, "source": "guess"}
+      ],
+      "plinth": {"to": 0.55, "colour": "#8f8c86"},
+      "courses": [{"from": 0.65, "to": 3.0, "step": 0.42, "colour": "#b3a372"}, {"from": 4.3, "to": 6.9, "step": 0.42, "colour": "#b3a372"}],
+      "bands": [{"y": 3.7, "h": 0.2, "d": 0.12}, {"y": 2.95, "h": 0.12, "d": 0.08}],
+      "cornice": {"h": 0.55, "d": 0.4, "colour": "#dfca88"},
+      "pilasters": {"x": [22.05], "w": 0.7, "d": 0.1, "from": 3.05},
+      "pipes": [0.3],
+      "signs": [{"text": "LA DOLCE VITA", "kind": "board", "x": 17.2, "y": 2.5, "w": 2.2, "h": 0.4, "colour": "#8c1f22", "source": "osm"}],
+      "lamps": [{"x": 21.3, "y": 4.3}]
+    }
+  ]
+}
