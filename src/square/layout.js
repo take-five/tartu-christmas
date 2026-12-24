@@ -37,7 +37,8 @@ export const STALLS = [
   { u: 75, v: 4.8, side: -1, kind: 'tent', stripe: '#a3262a', goods: 'jars' },
 ]
 
+/** The lamps before the town hall are in city/townHall/plan.js. */
 export const LANTERNS = [
-  ...[-30, -8, 10, 26, 42, 58, 74, 90, 106].map((u) => ({ u, v: -13.2 + Math.max(0, u - 30) * 0.03 })),
-  ...[-30, -8, 10, 42, 58, 74, 90, 106].map((u) => ({ u, v: 14.6 - Math.max(0, u - 8) * 0.045 })),
+  ...[-8, 10, 26, 42, 58, 74, 90, 106].map((u) => ({ u, v: -13.2 + Math.max(0, u - 30) * 0.03 })),
+  ...[-8, 10, 42, 58, 74, 90, 106].map((u) => ({ u, v: 14.6 - Math.max(0, u - 8) * 0.045 })),
 ]
