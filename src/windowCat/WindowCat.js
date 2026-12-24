@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { compile } from '../render/loading.js'
+import { compile, pause } from '../render/loading.js'
 import { BONES, PIVOTS } from './buildCat.js'
 import { CatMind } from './CatMind.js'
 import { catMaterial, innerUniforms, nicheMaterial } from './material.js'
@@ -42,7 +42,7 @@ export class WindowCat {
 
   update(dt, { x, z, camera }) {
     const away = Math.hypot(x - this.foot[0], z - this.foot[2])
-    if (!this.room && away < ROOM) this.#openRoom()
+    if (!this.room && away < ROOM) this.opening = this.#openRoom()
     if (this.room && away > ROOM + KEEP) this.#closeRoom()
     if (this.room && !this.loading && away < CAT) this.loading = this.#bringCat()
     const { cat } = this
@@ -56,14 +56,21 @@ export class WindowCat {
     this.#move(this.mind.update(dt, place.toArray()))
   }
 
-  #openRoom() {
+  /** Makes one thing in each frame. The window opens when the shaders are ready, because to wait for them took 54 ms. */
+  async #openRoom() {
     const { group, window, materials, field, inner } = this
-    this.room = roomMesh(window, materials.window)
+    const room = (this.room = roomMesh(window, materials.window))
+    await pause()
+    if (this.room !== room) return
     this.niche = nicheMesh(window, nicheMaterial(field, inner))
+    await pause()
+    if (this.room !== room) return
     this.flames = this.#flameMesh(window)
     group.add(this.room, this.niche, this.flames)
     for (const mesh of group.children) mesh.updateMatrixWorld(true)
     this.#lightCandles(0)
+    await compile(this.renderer, group, this.camera, this.scene)
+    if (this.room !== room) return
     this.scene.add(group)
     const { at, out: [nx, nz], size: [w, h] } = window
     const half = new THREE.Vector3(Math.abs(nz) * w + Math.abs(nx) * 0.12, h, Math.abs(nx) * w + Math.abs(nz) * 0.12).divideScalar(2).addScalar(0.03)
@@ -82,7 +89,7 @@ export class WindowCat {
     const { low, high } = this.materials.window.userData.opened
     low.value.setScalar(1)
     high.value.setScalar(-1)
-    this.room = this.cat = this.loading = null
+    this.room = this.niche = this.flames = this.cat = this.loading = null
   }
 
   #flameMesh({ candles }) {
@@ -137,6 +144,8 @@ export class WindowCat {
     this.skull = new THREE.Vector3(...SKULL)
     this.#move(this.mind.pose)
     await compile(this.renderer, cat, this.camera, this.scene)
+    // The cat stands between the candles, so they come first.
+    await this.opening
     if (!this.room) return
     this.group.add(cat)
     cat.updateMatrixWorld(true)

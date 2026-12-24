@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { EYE } from '../player/Walker.js'
-import { compile, pause } from '../render/loading.js'
+import { compile, pause, warmUp } from '../render/loading.js'
 import { BusRenderer, buildModel } from './BusRenderer.js'
 import { Fleet } from './Fleet.js'
 import { Ride } from './Ride.js'
@@ -80,6 +80,7 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
   let signsAt = 0
   await pause()
   await compile(renderer, drawing.group, camera, scene)
+  await compile(renderer, signs.mesh, camera, scene)
   await pause()
   fleet.start(START)
   await pause()
@@ -155,6 +156,8 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
   }
   // Every material is drawn once before the player looks at a bus, because the driver finishes a shader at its first draw.
   await drawing.warmUp()
+  // Without this the first stop on a walk stopped the page for up to 0.15 s.
+  await warmUp([signs.mesh])
   return buses
 }
 
