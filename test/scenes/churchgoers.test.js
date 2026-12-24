@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BACK, DOOR, LEAVES, atDoor, floorAtDoor, fromDoor, isInside } from '../../src/landmarks/stJohnsDoorway.js'
+import { AXIS, BACK, DOOR, LEAVES, atDoor, floorAtDoor, fromDoor, isInside } from '../../src/landmarks/stJohnsDoorway.js'
 import { rng } from '../../src/random.js'
 import { MOST, Scenes } from '../../src/scenes/Scenes.js'
 import { Service } from '../../src/scenes/church/Service.js'
@@ -55,6 +55,17 @@ test('nobody goes to the church before the bell rings, and nobody comes between 
   assert.ok(v.scene)
 })
 
+test('a player who has no scene around them near the church gets another one, and no visitors without the bell', () => {
+  const player = placeOf(atDoor(-60, 40))
+  for (let seed = 0; seed < 12; seed++) {
+    const scenes = new Scenes({ groups: SCENES, paths: centre, characters: known, wardrobe, random: rng(seed) })
+    for (let i = 0; i < 600; i++) {
+      scenes.update(0.5, player, { sees: () => false })
+      assert.ok(!scenes.active.some(({ group }) => group.isCalled))
+    }
+  }
+})
+
 test('a player who is far from the church does not call anybody, and the scenes there go on', () => {
   const v = visit(2, { x: 60, z: 90 })
   v.run(280, () => assert.ok(!v.scene))
@@ -69,7 +80,8 @@ test('everybody walks to the open door without crossing a wall, goes in, and is 
       for (const p of members) {
         const { into, left } = fromDoor(p.x, p.z)
         const where = `${p.id ?? p.character.id} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}, ${time.toFixed(0)} s: ${into.toFixed(2)} in, ${left.toFixed(2)} to the left`
-        if (into > 0 && into < 8 && Math.abs(left) < 9) {
+        // The street goes on beside the gable, which stands out from the tower by half a metre.
+        if (into > (Math.abs(left) < 3 ? 0 : AXIS.gable) && into < 8 && Math.abs(left) < 9) {
           if (into < -LEAVES) assert.ok(Math.abs(left) < DOOR.width / 2 - 0.2, `${where}: in the wall of the doorway`)
           assert.ok(into < -BACK - 0.3, `${where}: in the back wall`)
         } else if (floorAtDoor(p.x, p.z) === null && !(into > -1.2 && into < 0 && Math.abs(left) < 2.8)) assert.ok(centre.free(p.x, p.z, p.floor + 0.3), `${where}: in an obstacle`)
@@ -98,6 +110,8 @@ test('nobody outside can see the place where the visitors leave the scene', () =
 
 test('the feet go up the steps to the floor of the church', () => {
   assert.equal(floorAtDoor(...atDoor(-3)), null)
+  // The street beside the gable is not higher.
+  for (const left of [-9, -3, 3, 9]) assert.equal(floorAtDoor(...atDoor(0.02, left)), null)
   const heights = [-0.6, -0.2, 0, 2].map((into) => floorAtDoor(...atDoor(into)))
   assert.deepEqual(heights, heights.toSorted((a, b) => a - b))
   assert.equal(heights.at(-1), DOOR.sill)

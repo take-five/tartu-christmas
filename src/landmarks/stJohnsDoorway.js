@@ -41,7 +41,8 @@ export const stepsRing = () => {
 /** The height of the steps or of the floor inside, above the ground at the tower. Null at all other places. */
 export function floorAtDoor(x, z) {
   const { into, left } = fromDoor(x, z)
-  if (into < -STEPS[0][1] || Math.abs(left) > (into < 0 ? 1.95 : BEHIND) || into > 8) return null
+  const half = into < 0 ? 1.95 : into < -INSIDE ? DOOR.hole : BEHIND
+  if (into < -STEPS[0][1] || Math.abs(left) > half || into > 8) return null
   return STEPS.findLast(([, out]) => into > -out)[0]
 }
 
