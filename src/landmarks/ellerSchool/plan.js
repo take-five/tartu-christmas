@@ -54,9 +54,5 @@ function floorAt(s, t) {
 
 export const courtyardFloors = () => [{ covers: (x, z) => floorAt(...place(x, z)) !== undefined, height: (x, z) => floorAt(...place(x, z)) ?? FLOOR }]
 
-/** In the survey the ground rises to the level of the doors like a slope, because it has no steps. */
-export const courtyardGrades = () => [
-  { ring: ringOf(15.5, 27.4, 4.6, 14), height: () => YARD - 0.02 },
-  { ring: ringOf(15.5, 26.4, 0.4, 5.6), height: (x, z) => (floorAt(...place(x, z)) ?? YARD) - 0.7 },
-  { ring: ringOf(15.5, 24.5, -5, 0.6), height: () => FLOOR - 0.7 },
-]
+/** In the survey the ground rises to the level of the doors like a slope, because it has no steps. Here the level of the courtyard goes on below them. */
+export const courtyardGrades = () => [ringOf(15.5, 27.4, 4.6, 14), ringOf(15.5, 26.4, -5, 5.6)].map((ring) => ({ ring, height: () => YARD - 0.02 }))

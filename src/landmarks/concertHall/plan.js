@@ -65,8 +65,8 @@ export function hallGrades(frame, ground) {
   }
   const below = (x, z) => {
     const d = at(x, z)[1]
-    if (d > STAIRS.foot) return STAIRS.bottom - 0.02
-    return (STEPS.find((step) => d >= step.d0)?.y ?? TERRACE) - 0.6
+    // A person must be able to step from the ground to the lowest step.
+    return Math.max(STAIRS.bottom - 0.02, (STEPS.find((step) => d >= step.d0)?.y ?? TERRACE) - 0.6)
   }
   return [
     { ring: rectangle(frame, -49.5, -45.2, 14, 64), height: pavement },

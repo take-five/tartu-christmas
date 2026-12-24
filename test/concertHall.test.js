@@ -46,6 +46,13 @@ test('no step is higher than 0.2 m and no ground comes through the stairs', () =
   }
 })
 
+test('a person can step from the pavement to the lowest step everywhere', () => {
+  for (const s of [-45.5, -44, -42, -40.6]) {
+    const rise = STEPS[0].y - city.terrain.ground(...at(s, STAIRS.foot + 0.1))
+    assert.ok(rise > 0 && rise < 0.45, `${rise} m at ${s}`)
+  }
+})
+
 test('the narrow stairs of the map are gone', () => {
   assert.equal(city.stairs.filter((s) => s.id === 1305534114).length, 0)
 })
