@@ -10,3 +10,12 @@ Put the files into one folder and pass it to `build.py`. WAV copies are made wit
 
 Mozilla Common Voice needs an account, so it is not used.
 The kannel, the noise and the doors are made in build.py.
+
+# Recordings for pieces.py
+
+`node tools/sound/decode.mjs <recording> <folder>/<name>.s16` decodes a recording, and `pieces.py <folder> <repository>` makes the files of the page.
+
+| File in the folder | Source | Licence |
+| --- | --- | --- |
+| `rose.s16` | "Lo, How a Rose E'er Blooming", Michael Praetorius 1609, English words by Theodore Baker 1894. The U.S. Army Chorus, album "Christmas with the Chorus". https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Lo_How_a_Rose.ogg | Public domain, work of the US federal government |
+| `garner7.s16` | J. S. Bach, Partita No. 1, BWV 1002, "Tempo di Borea", played by John Garner. `bach-violin/audio/john-garner/` in https://github.com/salu133445/bach-violin-dataset, which has it from https://musopen.org/music/13574-violin-partita-no-1-bwv-1002/ | CC BY 3.0 |
