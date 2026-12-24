@@ -31,7 +31,8 @@
 - Evidence sheets for a house (`tools/evidence/evidence.py`): straightened aerial photos of each outer wall with a grid of 1 m, a view from above, street photos and known facts
 - The house at Raatuse 47 with its round corner, terrace, car port and sign. A lamp and two containers stand beside it as in photos
 - Less heat: glow and tone mapping in one pass, a smaller picture format, fewer pixels, 30 pictures per second without input and 10 without focus. P or the button switches on a battery saver. `npm run heat` measures GPU power and CPU time and fails over the limits in `src/budget.js`
-- Tablets and phones get a lighter level of `src/render/quality.js`: at most a million pixels, fewer samples, smaller textures, simpler trees and fewer people. When pictures stay late, `src/render/QualitySteps.js` lowers the resolution and the rate, and tries the better step again later
+- Tablets and phones get a lighter level of `src/render/quality.js`: at most 800,000 pixels, fewer samples, smaller textures, simpler trees and fewer people. When pictures stay late, `src/render/QualitySteps.js` lowers the resolution and the rate, and tries the better step again later
+- The light level has about a third of the triangles, 60 % of the draw calls and half of the processor time that it had before. `?stats` measures a device and has a test of one minute, and `?light` shows the light level on a computer
 - The space between the houses of Raekoja plats, Rüütli and Küüni: patterns of the paving with borders and a drain, swept ground, a hedge, lamps on cables and tall lamps in place of invented posts, bicycle stands, bins, planters, a signpost, a post box and the museum women. Each street has a file in `data/streets`, and `tools/streets/README.md` tells how to describe the next one
 - The botanical garden on Lai: the gate with its name and the pink wall, the island with the white rotunda, the arched bridge, frozen ponds, 20 more trees from the laser survey, thujas, willows, bushes, the rock garden, beds under snow and lamps. No cars stand there. "Botaanikaaed" is in the menu
 - Atlantis with the names and the blue light of today: Atlantise maja, Tartu Tantsuakadeemia and Shaté tantsukool. The round pavilion stands on columns that widen at the top, and the street side has its rows of small windows. A shortcut leads to it
@@ -196,6 +197,7 @@ Details that no source confirms are in `GUESSES.md`.
 - Some footpaths and service roads are blocked for the player
 - The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
 - The light level was measured only on a Mac with a slower processor setting. The steps of `src/render/quality.js` need a test on a real tablet, also one with 30 pictures per second
+- Light level: districts beyond about 260 m are lost in the fog from the air. The draw calls are above the aim of half, because distant tiles and people need one call for each kind. A long bus ride on this level was not checked
 - On the light level the pictures for saving have the low resolution of the screen, about 340 x 450 pixels at the lowest step
 - Trees on the light level change a little at 60 m from the player
 - Visitors on a public link don't get the ground heights, the people and their paths, because of their file types

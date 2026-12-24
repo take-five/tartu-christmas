@@ -35,3 +35,4 @@ No photo or map confirms these details. They need a source and not repair work.
 - McDonald's: the end away from Turu street and the place of the menu board are guesses
 - The colours of the student caps are invented, because the caps must not show a real organisation
 - Touchpad: macOS possibly ignores it while keys are held. The 3 s before a click renews the lock, the turning speed of 1.6 rad/s and the 5 s of help text are our choice
+- Tablet: the low speed possibly comes from triangles, draw calls, light per pixel and processor work. The table of `?stats` from a real tablet will show it
