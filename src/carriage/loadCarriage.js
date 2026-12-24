@@ -8,6 +8,7 @@ import { clothMaterial } from '../scenes/wear/cloth.js'
 import { addFeltHat } from '../scenes/wear/headwear.js'
 import { Outfit } from '../scenes/wear/Outfit.js'
 import { Carriage } from './Carriage.js'
+import { Reins, addReinEnds } from './Reins.js'
 import { Ride } from './Ride.js'
 import { RideLine } from './RideLine.js'
 import { Riders } from './Riders.js'
@@ -16,7 +17,7 @@ import { createSign, signPlace } from './drawing/sign.js'
 
 /** Farther away than this nothing moves, and the carriage goes back to its stand, in metres. */
 const REACH = 340
-/** The hat of the driver is drawn up to this distance, and the player keeps the carriage at the stand, in metres. */
+/** The hat of the driver and the reins in the hands are drawn up to this distance, and the player keeps the carriage at the stand, in metres. */
 const [HAT, WAITS_FOR] = [45, 14]
 
 async function fetchHorse() {
@@ -44,9 +45,11 @@ export async function loadCarriage({ renderer, scene, camera, field, city, tiles
   const riders = new Riders({ carriage, characters, cast: people.cast, pool: people.pool, walk: terrain.walk })
   let hat = null
   const outfit = riders.driver && new Outfit([riders.driver])
+  const reins = outfit && new Reins(drawing.rig, outfit.wearers[0])
   if (outfit) {
     riders.update(0)
     addFeltHat(outfit, outfit.wearers[0])
+    addReinEnds(outfit, outfit.wearers[0])
     hat = outfit.mesh(clothMaterial(field))
     drawing.group.add(hat)
   }
@@ -110,7 +113,9 @@ export async function loadCarriage({ renderer, scene, camera, field, city, tiles
       sign.mesh.visible = Math.hypot(sign.collider.x - x, sign.collider.z - z) < 140
       if (!hat) return
       hat.visible = drawing.mesh.visible && Math.hypot(carriage.place.x - x, carriage.place.z - z) < HAT
-      if (hat.visible) outfit.update(0)
+      if (!hat.visible) return
+      outfit.update(0)
+      reins.follow()
     },
     /** The carriage in the form that the sounds need. Each step is given once. */
     heard() {

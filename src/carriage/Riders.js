@@ -23,7 +23,7 @@ export class Riders {
   constructor({ carriage, characters, cast, pool, walk }) {
     Object.assign(this, { carriage, cast, pool, walk })
     const character = characters.get(DRIVER.id)
-    if (character?.levels) this.driver = { character, acts: { sit: 'sit', idle: 'sit', walk: 'walk_a' }, look: DRIVER.look, isGuest: true, scale: DRIVER.size, width: 1, motion: createMotion('sit'), inside: true, x: 0, y: 0, z: 0, heading: 0, speed: 0 }
+    if (character?.levels) this.driver = { character, acts: { sit: 'reins', idle: 'reins', walk: 'walk_a' }, look: DRIVER.look, isGuest: true, scale: DRIVER.size, width: 1, motion: createMotion('reins'), inside: true, x: 0, y: 0, z: 0, heading: 0, speed: 0 }
   }
 
   get people() {
