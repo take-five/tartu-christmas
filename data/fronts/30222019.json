@@ -19,7 +19,7 @@
       "windows": [{"x": [1.35, 3.75, 9.2, 11.35], "y": 2.0, "w": 1.05, "h": 1.6, "panes": "six", "surround": "flat"}],
       "doors": [{"x": 6.6, "y": 0.5, "w": 1.05, "h": 3.05, "colour": "#8b958a", "light": 0.5, "surround": "flat", "steps": 2}],
       "plinth": {"to": 1.05, "colour": "#b9c0c9"},
-      "cornice": {"h": 0.4, "d": 0.3},
+      "cornice": {"h": 0.42, "d": 0.3},
       "pipes": [0.2, 12.4]
     }
   ]

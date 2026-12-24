@@ -25,7 +25,7 @@
           ],
           "plinth": {"to": 2.0, "colour": "#b7c3d2", "cellar": {"x": [1.2, 4.2], "y": 1.12, "w": 0.95, "h": 0.32}},
           "bands": [{"y": 6.35, "h": 0.2, "d": 0.06}],
-          "cornice": {"h": 0.4, "d": 0.25},
+          "cornice": {"h": 0.42, "d": 0.25},
           "mansard": {"colour": "#b04a35", "cover": "tile", "out": 0.2},
           "dormers": [{"kind": "box", "x": [1.6, 4.3], "y": 10.45, "w": 1.05, "h": 2.2, "back": -0.22, "colour": "#d3bf95"}],
           "pipes": [0.15],
@@ -45,7 +45,7 @@
           "from": 9.4, "to": 10.4, "eave": 10.3,
           "plinth": {"to": 2.0, "colour": "#b7c3d2"},
           "bands": [{"y": 6.35, "h": 0.2, "d": 0.06}],
-          "cornice": {"h": 0.4, "d": 0.25},
+          "cornice": {"h": 0.42, "d": 0.25},
           "mansard": {"colour": "#b04a35", "cover": "tile", "out": 0.2}
         }
       ]
@@ -61,7 +61,7 @@
       ],
       "plinth": {"to": 2.0, "colour": "#b7c3d2", "cellar": {"x": [0.75, 2.4], "y": 1.12, "w": 0.95, "h": 0.32}},
       "bands": [{"y": 6.35, "h": 0.2, "d": 0.06}],
-      "cornice": {"h": 0.4, "d": 0.25},
+      "cornice": {"h": 0.42, "d": 0.25},
       "mansard": {"colour": "#b04a35", "cover": "tile", "out": 0.2},
       "dormers": [{"kind": "box", "x": [0.7, 2.4], "y": 10.45, "w": 1.05, "h": 2.2, "back": -0.22, "colour": "#d3bf95"}],
       "lamps": [{"x": 3.1, "y": 4.8}]
@@ -89,7 +89,7 @@
       "doors": [{"x": 4.4, "y": 6.15, "w": 1.0, "h": 2.5, "kind": "glass", "colour": "#77725f"}],
       "plinth": {"to": 2.0, "colour": "#b7c3d2", "cellar": {"x": [0.75, 4.6], "y": 1.25, "w": 1.1, "h": 0.3}},
       "bands": [{"y": 6.3, "h": 0.2, "d": 0.06}],
-      "cornice": {"h": 0.4, "d": 0.25},
+      "cornice": {"h": 0.42, "d": 0.25},
       "balconies": [{"x": 6.1, "y": 6.1, "w": 4.9, "d": 1.1, "colour": "#cdbb95"}],
       "mansard": {"colour": "#b04a35", "cover": "tile", "out": 0.2},
       "dormers": [{"kind": "box", "x": [0.75, 4.1, 7.6, 12.1], "y": 10.45, "w": 1.05, "h": 2.0, "back": -0.22, "colour": "#d3bf95"}],

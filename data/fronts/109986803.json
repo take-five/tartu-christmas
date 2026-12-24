@@ -22,7 +22,7 @@
       "doors": [{"x": 2.6, "y": -0.15, "w": 1.15, "h": 2.45, "kind": "glass", "colour": "#5a3b2f"}],
       "plinth": {"to": 0.3, "colour": "#8f8a82"},
       "bands": [{"y": 3.0, "h": 0.14, "d": 0.07, "source": "guess"}],
-      "cornice": {"h": 0.4, "d": 0.3},
+      "cornice": {"h": 0.42, "d": 0.3},
       "signs": [{"text": "THALEIA", "kind": "board", "x": 5.5, "y": 2.45, "w": 1.8, "h": 0.36, "colour": "#4a3530", "source": "osm"}]
     }
   ]
