@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { LightList } from './LightList.js'
-import { ACROSS, BLOCK, LightWindow } from './LightWindow.js'
+import { regionsOf } from './regions.js'
+import { ACROSS, BLOCK, BLOCKS, LightWindow } from './LightWindow.js'
 import { TERRAIN_UV, TerrainWindow } from './TerrainWindow.js'
 
 // The city has far more lamps than WebGL can shade one by one, so all of them
@@ -14,12 +15,16 @@ const BLEND = [100, 120]
 const END = [420, 480]
 const FRAME_BUDGET_MS = 2
 const TERRAIN_BUDGET_MS = 1
+/** Changed light is sent after this many pictures, also when more is being computed. The window has room for this delay on a bus. */
+const LONGEST_DELAY = 12
 
 export class LightField extends LightList {
   tiles = new Map()
   /** The preparation that runs now, or null. */
   preparing = null
   isPrepared = false
+  /** Changed parts of the light that wait for a frame: { volume, regions, height }. */
+  sending = []
 
   uniforms = {
     lfCentre: { value: new THREE.Vector2() },
@@ -41,7 +46,7 @@ export class LightField extends LightList {
         const drawn = this.uniforms[`lf${kind}${name}`] = { value: volume(data, window.height) }
         return { source: volume(data, window.height), drawn, next: null }
       })
-      return { window, volumes }
+      return { window, volumes, changed: new Set(), age: 0 }
     })
     this.renderer = renderer
   }
@@ -100,6 +105,7 @@ export class LightField extends LightList {
   }
 
   #showPrepared() {
+    this.sending = []
     if (this.terrain) this.terrain.texture.needsUpdate = true
     for (const { volumes } of this.levels) for (const v of volumes) {
       v.drawn.value.dispose()
@@ -116,16 +122,39 @@ export class LightField extends LightList {
     if (this.isPrepared) this.#showPrepared()
     this.followTerrain(x, z)
     const end = performance.now() + FRAME_BUDGET_MS
-    for (const { window, volumes } of this.levels) {
+    for (const level of this.levels) {
+      const { window, volumes, changed } = level
       if (window.moveTo(x, z) > 1) {
         window.fill()
+        changed.clear()
         for (const { drawn } of volumes) drawn.value.needsUpdate = true
       } else if (window.dirty.size && performance.now() < end) {
-        window.fill(end - performance.now(), (i, k) => {
-          const region = new THREE.Box3(new THREE.Vector3(i, 0, k), new THREE.Vector3(i + BLOCK, window.height, k + BLOCK))
-          for (const { source, drawn } of volumes) this.renderer.copyTextureToTexture(source, drawn.value, region, region.min)
-        })
+        window.fill(end - performance.now(), (slot) => changed.add(slot))
       }
+    }
+    this.#send()
+  }
+
+  /**
+   * Sends changed light to one texture. A driver for a tablet can copy a whole texture of 17 MB when a part of it changes
+   * while the picture before still reads it. So the changes are collected, and one frame changes one texture.
+   */
+  #send() {
+    if (!this.sending.length) for (const level of this.levels) {
+      const { window, volumes, changed } = level
+      level.age = changed.size ? level.age + 1 : 0
+      if (!changed.size || (window.dirty.size && level.age < LONGEST_DELAY)) continue
+      const regions = regionsOf(changed, BLOCKS)
+      for (const volume of volumes) this.sending.push({ volume, regions, height: window.height })
+      changed.clear()
+      level.age = 0
+    }
+    const next = this.sending.shift()
+    if (!next) return
+    const { volume: { source, drawn }, regions, height } = next
+    for (const [i0, k0, i1, k1] of regions) {
+      const region = new THREE.Box3(new THREE.Vector3(i0 * BLOCK, 0, k0 * BLOCK), new THREE.Vector3(i1 * BLOCK, height, k1 * BLOCK))
+      this.renderer.copyTextureToTexture(source, drawn.value, region, region.min)
     }
   }
 }

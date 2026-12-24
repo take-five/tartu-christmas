@@ -2,7 +2,7 @@ import { DataUtils } from 'three'
 
 export const ACROSS = 256
 export const BLOCK = 8
-const BLOCKS = ACROSS / BLOCK
+export const BLOCKS = ACROSS / BLOCK
 
 const mod = (a, n) => ((a % n) + n) % n
 const key = (bx, bz) => (bx + 32768) * 65536 + bz + 32768
@@ -84,7 +84,7 @@ export class LightWindow {
   fill(budget = Infinity, onBlock) {
     const end = performance.now() + budget
     for (const slot of this.filling()) {
-      onBlock?.((slot % BLOCKS) * BLOCK, Math.floor(slot / BLOCKS) * BLOCK)
+      onBlock?.(slot)
       if (performance.now() >= end) return
     }
   }

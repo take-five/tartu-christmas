@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { DataUtils } from 'three'
 import { LightField } from '../src/light/LightField.js'
 import { LightWindow } from '../src/light/LightWindow.js'
+import { regionsOf } from '../src/light/regions.js'
 import { rng } from '../src/random.js'
 
 const FINE = { cell: [1, 1, 1], height: 32 }
@@ -149,4 +150,69 @@ test('a tile replaces its own lights, and other tiles keep theirs', () => {
   assert.deepEqual(snapshot(), both)
   field.removeLights('b')
   assert.deepEqual(snapshot(), onlyA)
+})
+
+/** The memory of a graphics card for the textures of the light. A texture arrives whole at its first use, and later in regions. */
+function createCard() {
+  const held = new Map()
+  const card = {
+    held,
+    writes: [],
+    draw(field) {
+      for (const { volumes } of field.levels) for (const { drawn: { value } } of volumes) {
+        if (held.get(value)?.version === value.version) continue
+        held.set(value, { version: value.version, data: value.image.data.slice() })
+      }
+    },
+    copyTextureToTexture(source, target, { min, max }) {
+      card.writes.push(target)
+      if (!held.has(target)) return
+      const { data, width, height } = source.image
+      for (let z = min.z; z < max.z; z++) for (let y = min.y; y < max.y; y++) {
+        const from = 4 * (min.x + width * (y + height * z))
+        held.get(target).data.set(data.subarray(from, from + 4 * (max.x - min.x)), from)
+      }
+    },
+  }
+  return card
+}
+
+test('a walk changes one texture of the light in a frame, in few pieces, and the card has all light at the end', () => {
+  const card = createCard()
+  const field = new LightField(card)
+  field.addLights('a', street(150))
+  field.follow(0, 0)
+  card.draw(field)
+  let [frames, most] = [0, 0]
+  const step = (x, z) => {
+    card.writes = []
+    field.follow(x, z)
+    card.draw(field)
+    assert.ok(new Set(card.writes).size <= 1)
+    most = Math.max(most, card.writes.length)
+    if (card.writes.length) frames++
+  }
+  for (let i = 0; i < 300; i++) {
+    if (i === 100) field.addLights('b', street(60))
+    step(i * 0.17, i * 0.05)
+  }
+  for (let i = 0; i < 60; i++) step(51, 15)
+  assert.ok(most <= 48, `${most} pieces`)
+  assert.ok(frames < 120, `${frames} frames`)
+  for (const { window, volumes } of field.levels) for (const [i, name] of ['colour', 'direction'].entries()) {
+    assert.ok(window[name].some((v) => v > 0))
+    assertSame(card.held.get(volumes[i].drawn.value).data, window[name])
+  }
+})
+
+test('squares join to rectangles that cover each one once', () => {
+  assert.deepEqual(regionsOf([0, 32, 64, 1, 33, 65], 32), [[0, 0, 2, 3]])
+  assert.deepEqual(regionsOf([5, 5, 69], 32), [[5, 0, 6, 1], [5, 2, 6, 3]])
+  const slots = Array.from({ length: 300 }, () => Math.floor(random() * 1024))
+  const covered = regionsOf(slots, 32).flatMap(([i0, k0, i1, k1]) => {
+    const inside = []
+    for (let i = i0; i < i1; i++) for (let k = k0; k < k1; k++) inside.push(i + 32 * k)
+    return inside
+  })
+  assert.deepEqual(covered.sort((a, b) => a - b), [...new Set(slots)].sort((a, b) => a - b))
 })
