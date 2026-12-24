@@ -18,8 +18,8 @@ function createNoise(seed) {
   const ease = (t) => t * t * (3 - 2 * t)
   const mix = (a, b, t) => a + (b - a) * t
   return (x, y, z) => {
-    const [i, j, k] = [x, y, z].map(Math.floor)
-    const [u, v, w] = [x - i, y - j, z - k].map(ease)
+    const [i, j, k] = [Math.floor(x), Math.floor(y), Math.floor(z)]
+    const [u, v, w] = [ease(x - i), ease(y - j), ease(z - k)]
     const row = (b, c) => mix(at(i, j + b, k + c), at(i + 1, j + b, k + c), u)
     return mix(mix(row(0, 0), row(1, 0), v), mix(row(0, 1), row(1, 1), v), w)
   }
@@ -30,8 +30,10 @@ const uneven = (noise) => (x, y, z, k) => 0.075 * noise(x * 1.7 + k, y * 1.7, z 
 
 /** A ball with a radius of about 1 m around the origin. */
 function ball(noise, k, detail) {
-  const g = new THREE.IcosahedronGeometry(1, detail)
-  const { position } = g.attributes
+  // Each point is in six triangles, and the noise is the slowest part of the work.
+  const { points, index } = welded(new THREE.IcosahedronGeometry(1, detail))
+  const position = new THREE.Float32BufferAttribute(points.flat(), 3)
+  const g = new THREE.BufferGeometry().setAttribute('position', position).setIndex(index)
   const rough = uneven(noise)
   for (let i = 0; i < position.count; i++) {
     const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)]
@@ -114,32 +116,31 @@ function scarf(noise) {
 
 /**
  * The whole snowman in one geometry, which looks along +z. The three balls lie around the origin with a radius of 1 m, and everything else is at
- * its place in the finished snowman. `dirt` is -1 on things that are not snow.
+ * its place in the finished snowman. `dirt` is -1 on things that are not snow. `pause` runs between the parts, because all of them at once would
+ * take longer than one picture.
  */
-export function snowmanGeometry({ isPlain = false } = {}) {
+export async function snowmanGeometry({ isPlain = false, pause = () => {} } = {}) {
   const noise = createNoise(91)
-  const numbers = { position: [], normal: [], color: [], dirt: [], skinIndex: [] }
+  const numbers = { position: [], normal: [], color: [], dirt: [], skinIndex: [], index: [] }
   const add = (bone, geometry, colour = [1, 1, 1]) => {
-    const { position } = geometry.attributes
-    // One normal for all points at one place, or each triangle would show.
-    geometry.deleteAttribute('normal')
-    geometry.deleteAttribute('uv')
-    const flat = geometry.index ? geometry.toNonIndexed() : geometry
-    const normals = smoothNormals(flat)
-    for (let i = 0; i < flat.attributes.position.count; i++) {
-      const p = [flat.attributes.position.getX(i), flat.attributes.position.getY(i), flat.attributes.position.getZ(i)]
+    const first = numbers.dirt.length
+    const { points, normals, index } = welded(geometry)
+    for (const [i, p] of points.entries()) {
       numbers.position.push(...p)
       numbers.normal.push(...normals[i])
       numbers.color.push(...(typeof colour === 'function' ? colour(p) : colour))
       numbers.dirt.push(DIRT[bone] ?? -1)
       numbers.skinIndex.push(BONES.indexOf(bone), 0, 0, 0)
     }
-    return position
+    for (const i of index) numbers.index.push(first + i)
   }
   const detail = isPlain ? 8 : 15
   add('base', ball(noise, 3, detail))
+  await pause()
   add('middle', ball(noise, 11, detail))
+  await pause()
   add('head', ball(noise, 17, isPlain ? 7 : 12))
+  await pause()
   add('lowerJoint', joint(noise, 5, { y: 0.635, radius: 0.225, high: 0.17 }))
   add('upperJoint', joint(noise, 9, { y: 1.082, radius: 0.142, high: 0.11 }))
   const face = { y: HEIGHTS.head, radius: HEAD.full }
@@ -155,25 +156,34 @@ export function snowmanGeometry({ isPlain = false } = {}) {
   const g = new THREE.BufferGeometry()
   for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3], ['dirt', 1]]) g.setAttribute(name, new THREE.Float32BufferAttribute(numbers[name], size))
   g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(numbers.skinIndex, 4))
+  g.setIndex(numbers.index)
   g.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(numbers.dirt.flatMap(() => [255, 0, 0, 0]), 4, true))
   return g
 }
 
-function smoothNormals({ attributes: { position } }) {
-  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
-  const sums = new Map()
-  const keys = []
-  for (let i = 0; i < position.count; i += 3) {
-    ;[a, b, c].forEach((p, k) => {
-      p.fromBufferAttribute(position, i + k)
-      keys.push(p.toArray().map((v) => Math.round(v * 5000)).join())
-    })
-    const n = b.sub(a).cross(c.sub(a))
-    for (let k = 0; k < 3; k++) sums.has(keys[i + k]) ? sums.get(keys[i + k]).add(n) : sums.set(keys[i + k], n.clone())
+/** The points of a geometry without copies at one place, each with one normal, or each triangle would show. */
+function welded({ index: corners, attributes: { position } }) {
+  const [points, sums, index] = [[], [], []]
+  const known = new Map()
+  const numberOf = (i) => {
+    const p = [position.getX(i), position.getY(i), position.getZ(i)]
+    // 0.2 mm is one step of the grid, and 16 bits are enough for 6 m. A number is a faster key than a text.
+    const key = p.reduce((sum, v) => sum * 65536 + Math.round(v * 5000) + 32768, 0)
+    if (!known.has(key)) {
+      known.set(key, points.length)
+      points.push(p)
+      sums.push(new THREE.Vector3())
+    }
+    return known.get(key)
   }
-  return keys.map((key) => {
-    const n = sums.get(key)
-    const size = n.length() || 1
-    return [n.x / size, n.y / size, n.z / size]
-  })
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
+  const count = corners?.count ?? position.count
+  for (let i = 0; i < count; i += 3) {
+    const triangle = [0, 1, 2].map((k) => numberOf(corners ? corners.getX(i + k) : i + k))
+    ;[a, b, c].forEach((v, k) => v.set(...points[triangle[k]]))
+    const n = b.sub(a).cross(c.sub(a))
+    for (const k of triangle) sums[k].add(n)
+    index.push(...triangle)
+  }
+  return { points, index, normals: sums.map((n) => n.normalize().toArray()) }
 }

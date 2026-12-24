@@ -11,7 +11,7 @@ import { SnowmenDrawing } from '../../src/scenes/snowman/SnowmenDrawing.js'
 import { SIDE } from '../../src/scenes/snowman/track.js'
 
 const matrices = BONES.map(() => new THREE.Matrix4())
-const geometry = snowmanGeometry()
+const geometry = await snowmanGeometry()
 /** The points of some parts at a time of the work. */
 function pointsAt(time, wanted = BONES) {
   poseSnowman(time, matrices)
@@ -71,7 +71,7 @@ test('all marks of the balls are on the sheet', () => {
 test('a snowman is drawn only near the player, and a finished one stays as it is', () => {
   const scene = new THREE.Scene()
   const snowmen = new Snowmen()
-  const drawing = new SnowmenDrawing({ scene, field: new LightField(), snowmen, walk: () => 2, isPlain: true })
+  const drawing = new SnowmenDrawing({ scene, field: new LightField(), snowmen, walk: () => 2, geometry })
   const site = snowmen.at({ x: 10, z: 20, heading: 1 })
   drawing.update({ x: 1000, z: 0 })
   assert.equal(scene.children.length, 0)

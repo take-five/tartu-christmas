@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { compile, warmUp } from '../../render/loading.js'
-import { BONES, snowmanGeometry } from './shape.js'
+import { BONES } from './shape.js'
 import { packedSnow } from './packedSnow.js'
 import { ballsAt, jointsAt, rolledAt } from './plan.js'
 import { poseSnowman } from './pose.js'
@@ -14,9 +14,9 @@ const [SEEN, MARKS] = [220, 110]
 export class SnowmenDrawing {
   #drawn = new Map()
 
-  constructor({ scene, field, snowmen, walk, isPlain }) {
-    Object.assign(this, { scene, field, snowmen, walk })
-    this.geometry = snowmanGeometry({ isPlain })
+  /** `geometry` is from `snowmanGeometry`. */
+  constructor({ scene, field, snowmen, walk, geometry }) {
+    Object.assign(this, { scene, field, snowmen, walk, geometry })
     this.material = packedSnow(field)
     this.ways = trackTexture()
   }

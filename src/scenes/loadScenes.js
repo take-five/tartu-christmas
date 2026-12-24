@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { loadDog } from '../dog/loadDog.js'
 import { rng } from '../random.js'
-import { compile, warmUp } from '../render/loading.js'
+import { compile, pause, warmUp } from '../render/loading.js'
 import { Scenes } from './Scenes.js'
 import { SnowMark } from './SnowMark.js'
 import { Wardrobe } from './Wardrobe.js'
@@ -10,6 +10,7 @@ import { SCENES } from './groups/groups.js'
 import { createMembers } from './members.js'
 import { Snowmen } from './snowman/Snowmen.js'
 import { SnowmenDrawing, prepareSnowman } from './snowman/SnowmenDrawing.js'
+import { snowmanGeometry } from './snowman/shape.js'
 import { clothMaterial } from './wear/cloth.js'
 import { Outfit } from './wear/Outfit.js'
 import { addFeltHat } from './wear/headwear.js'
@@ -31,7 +32,7 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
   let broken = []
   const snow = { mark: (side) => mark.show(side), sound: ({ x, y, z }) => { broken = [...broken, { x, y, z }].slice(-4) } }
   const snowmen = new Snowmen()
-  const snowmenDrawing = new SnowmenDrawing({ scene, field, snowmen, walk: city.terrain.walk, isPlain: quality.plain })
+  const snowmenDrawing = new SnowmenDrawing({ scene, field, snowmen, walk: city.terrain.walk, geometry: await snowmanGeometry({ isPlain: quality.plain, pause }) })
   await prepareSnowman(snowmenDrawing, { renderer, scene, camera })
   const paths = { network: strollers.network, walk: city.terrain.walk, crossingsOn: (edge) => strollers.road?.along(edge) ?? [] }
   const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow, quiet, snowmen }, most: quality.scenes })
