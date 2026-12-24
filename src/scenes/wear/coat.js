@@ -14,10 +14,12 @@ export function coatRing(wearer, low, high, more = 0) {
 /**
  * Returns a function that gives the outer edge of the coat, and of a scarf that hangs over it, at a height: the distance from the
  * axis of the person in `count` directions. Below the coat all numbers are 0. `detail` chooses the triangles, see Wearer.
+ * The rows of a sheet ask for the same height many times, and each ring goes through all triangles, so the rings are kept.
  */
 export function coatOutline(wearer, { count = 32, ...detail } = {}) {
   const faces = wearer.faces(['coat', 'scarf'], detail).filter((corners) => corners.every((b) => !b.isArm)).map((corners) => corners.map(({ p }) => p))
-  return (y) => {
+  const rings = new Map()
+  const ringAt = (y) => {
     const radii = new Float32Array(count)
     for (const corners of faces) {
       if (corners.every((p) => p.y > y) || corners.every((p) => p.y <= y)) continue
@@ -35,5 +37,9 @@ export function coatOutline(wearer, { count = 32, ...detail } = {}) {
       }
     }
     return filled(radii)
+  }
+  return (y) => {
+    if (!rings.has(y)) rings.set(y, ringAt(y))
+    return rings.get(y)
   }
 }

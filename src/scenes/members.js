@@ -21,11 +21,12 @@ export function createMembers({ members }, characters, random) {
   })
 }
 
-/** Makes the clothes of a group in steps, because each one takes some milliseconds. `dress` of a member lists the steps. */
+/** Makes the clothes of a group in steps, because each one takes some milliseconds. `dress` of a member lists the steps, and a long one is a generator. */
 export function* dressMembers(outfit, { members, dress }) {
   for (const [i, member] of members.entries()) {
     for (const step of member.dress ?? []) {
-      step(outfit, outfit.wearers[i])
+      const parts = step(outfit, outfit.wearers[i])
+      if (parts?.next) yield* parts
       yield
     }
   }

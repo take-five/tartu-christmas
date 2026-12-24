@@ -15,10 +15,11 @@ const fur = (x, y) => [x, y, layer('fur')]
 
 /**
  * The coat of Jõuluvana: red wool down to the boots with a woven belt, and white fur along the front, at the hem and at the wrists.
- * The coat of the character has to be red too.
+ * The coat of the character has to be red too. It takes too long for one frame, so it is made in parts.
  */
-export function addSantaCoat(outfit, wearer, { waist, hem = 0.2 }) {
+export function* addSantaCoat(outfit, wearer, { waist, hem = 0.2 }) {
   const on = addBeltedCoat(outfit, wearer, { waist, hem, colour: RED, wide: 0.12, front: false })
+  yield
   const random = rng(12)
   const rough = () => random.range(-0.004, 0.004)
   // The fur at the hem is a thick roll: its rows go up inside and down outside.
@@ -42,6 +43,7 @@ export function addSantaCoat(outfit, wearer, { waist, hem = 0.2 }) {
     const y = mix(waist - 0.045, hem + 0.06, t)
     return { ...on((share * 0.045) / 0.3, y), y }
   })
+  yield
   const outer = coatOutline(wearer, { isClose: true, low: waist, high: waist + 0.6, count: 64 })
   const chest = wearer.body.filter((b) => b.part === 'coat' && !b.isArm && b.p.z > 0).map((b) => ({ ...b, at: b.p }))
   const top = wearer.joints.Neck.origin.y - 0.03
@@ -52,6 +54,7 @@ export function addSantaCoat(outfit, wearer, { waist, hem = 0.2 }) {
     const near = jointsNear(chest, new THREE.Vector3(share * 0.045, y, r))
     return { r, y, bones: near.map(([name, w]) => [outfit.bodyBone(wearer, name), w]) }
   })
+  yield
   for (const side of ['L', 'R']) addCuff(outfit, wearer, side)
 }
 
