@@ -31,12 +31,12 @@ export function lightStringAnchors(city) {
   return anchors
 }
 
-/** The market, the tree, the rink and their visitors. This part is always loaded. */
-export function createSquare(field, materials, city) {
+/** The market, the tree, the rink and their visitors. This part is always loaded. A `plain` one has fewer triangles, and houses hide it. */
+export function createSquare(field, materials, city, plain = false) {
   const market = new THREE.Group()
   const { ground } = city.terrain
   const sight = new Sight(city.buildingLookup)
-  const ctx = { ...createContext(), field }
+  const ctx = { ...createContext({ plain }), field }
   const ice = createIceMaterial(field, materials)
   createTree(ctx, market, ground)
   trimTree(ctx, ground)
@@ -61,7 +61,7 @@ export function createSquare(field, materials, city) {
 
   const follow = (eye) => {
     sight.update(eye)
-    market.visible = sight.market
+    market.visible = sight.market && !(plain && sight.isHidden)
   }
   return { ice, iceLevel: rinkLevel(ground), steam: steam.material, colliders: ctx.colliders, vendors: ctx.vendors, sight, objects: [market], follow }
 }

@@ -64,11 +64,11 @@ async function start() {
   await step('Loading the map')
   const [map, fronts, streets, heights, town, markings] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./fronts.json', 'text'), fetchFile('./streets.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json'), fetchFile('./town/markings.json', 'text')])
   const city = joinTown(new City({ ...JSON.parse(map), fronts: JSON.parse(fronts), streets: JSON.parse(streets) }, heights), town)
-  const field = new LightField(renderer, city.terrain, quality.noise)
+  const field = new LightField(renderer, city.terrain, quality)
   const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy, city.labels, quality.wallTexture)
   const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer, quality.shadowMap)
-  const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field), quality.flatTrees, quality.trees)
+  const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field), quality.trees)
   const loader = new ChunkLoader({
     town: city.town,
     fetchText: (name) => fetchFile(`./town/${name}`, 'text'),
@@ -81,14 +81,14 @@ async function start() {
   })
   let life = null
   let ambient = null
-  const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles })
+  const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain })
   tiles.open(map, fronts, streets, heights, town, markings)
 
   // The worker builds the tiles while the page builds the square.
   const [first] = VIEWS
   const loading = tiles.load(first.from[0], first.from[2], (share) => (status.textContent = `Building the town, ${Math.round(share * 100)}%`))
   await step('Decorating the square')
-  const square = createSquare(field, materials, city)
+  const square = createSquare(field, materials, city, quality.plain)
   const sky = createSky()
   scene.add(...square.objects, sky, shadow.light, shadow.light.target)
   let startSound

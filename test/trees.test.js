@@ -46,7 +46,7 @@ test('a flat tree has every branch of the far tree with a third of the triangles
 
 test('flat trees are drawn only beyond the distance that asks for them', () => {
   const scene = new THREE.Scene()
-  const trees = new Trees(scene, new THREE.MeshBasicMaterial(), undefined, 60)
+  const trees = new Trees(scene, new THREE.MeshBasicMaterial(), undefined, { flat: 60 })
   trees.add('a', [tree(0, 0, 0)])
   const triangles = (x) => {
     trees.update(new THREE.Vector3(x, 0, 0))

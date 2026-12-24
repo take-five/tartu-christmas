@@ -32,16 +32,16 @@ export class Tiles {
   swaps = []
   job = 0
 
-  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. */
-  constructor({ scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null }) {
-    Object.assign(this, { scene, field, materials, trees, shadow, anisotropy, loader, patches, reach })
+  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. `plain` tiles have fewer triangles. */
+  constructor({ scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, plain = false }) {
+    Object.assign(this, { scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, plain })
     this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
     this.worker.onmessage = ({ data }) => this.receive(data)
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
   }
 
   open(map, fronts, streets, heights, town, markings) {
-    this.worker.postMessage({ map, fronts, streets, heights, town, markings })
+    this.worker.postMessage({ map, fronts, streets, heights, town, markings, plain: this.plain })
   }
 
   /** Builds the tiles that waited for a part of the city. Tiles that were built without it start again. */

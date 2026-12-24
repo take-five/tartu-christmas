@@ -14,9 +14,9 @@ export class MeshBuilder {
   /** Surface of the next polygons, from city/wallSurfaces.js. */
   surface = 0
 
-  constructor({ windows = false, surfaces = false } = {}) {
-    this.windows = windows
-    this.surfaces = surfaces
+  /** Boxes that stand out by less than `thin` metres have only their front. */
+  constructor({ windows = false, surfaces = false, thin = 0 } = {}) {
+    Object.assign(this, { windows, surfaces, thin })
   }
 
   /**
@@ -68,6 +68,7 @@ export class MeshBuilder {
     const p = (s, y, d) => wall.at(s, y, d)
     const { r, n } = wall
     this.poly([p(s0, y0, d1), p(s1, y0, d1), p(s1, y1, d1), p(s0, y1, d1)], [n[0], 0, n[1]], colour)
+    if (d1 - d0 < this.thin && !back) return
     this.poly([p(s0, y0, d0), p(s0, y0, d1), p(s0, y1, d1), p(s0, y1, d0)], [-r[0], 0, -r[1]], colour)
     this.poly([p(s1, y0, d0), p(s1, y0, d1), p(s1, y1, d1), p(s1, y1, d0)], [r[0], 0, r[1]], colour)
     this.poly([p(s0, y1, d0), p(s1, y1, d0), p(s1, y1, d1), p(s0, y1, d1)], [0, 1, 0], topColour)

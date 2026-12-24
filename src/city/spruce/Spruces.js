@@ -63,7 +63,7 @@ export class Spruces {
     for (const trees of this.groups.values()) {
       for (const tree of trees) {
         const distance = tree.position.distanceTo(cameraPosition)
-        const level = distance > DISTANT && distance < this.far ? 2 : levelAt(distance, Infinity, this.far)
+        const level = distance > DISTANT && distance < this.far ? 2 : levelAt(distance, { far: this.far })
         if (level === tree.level) continue
         tree.level = level
         this.mesh.setVisibleAt(tree.id, level >= 0)

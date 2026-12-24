@@ -23,10 +23,10 @@ export class LightField extends LightList {
     lfBlend: { value: new THREE.Vector2(...BLEND) },
   }
 
-  /** `noise` is the number of layers of the noise in the surfaces, 4 or 2. */
-  constructor(renderer, terrain, noise = 4) {
+  /** `noise` is the number of layers of the noise in the surfaces, 4 or 2. With `matte`, rough surfaces have no reflections. */
+  constructor(renderer, terrain, { noise = 4, matte = false } = {}) {
     super()
-    this.noise = noise
+    Object.assign(this, { noise, matte })
     const groundAt = terrain?.ground
     if (terrain) {
       this.terrain = new TerrainWindow(terrain.bed)
@@ -159,12 +159,25 @@ const FIELD_SHADE = /* glsl */ `
   }
 `
 
+/** Replaces the light model of a rough surface. Its reflections are weak, and they cost about as much as the rest of the light. */
+const MATTE = /* glsl */ `
+  #undef RE_Direct
+  #undef RE_IndirectDiffuse
+  #undef RE_IndirectSpecular
+  #define RE_Direct( light, position, normal, viewDir, coatNormal, material, reflected ) reflected.directDiffuse += saturate( dot( normal, light.direction ) ) * light.color * BRDF_Lambert( material.diffuseContribution )
+  #define RE_IndirectDiffuse( irradiance, position, normal, viewDir, coatNormal, material, reflected ) reflected.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution )
+`
+/** Glass, ice, water and metal are smoother than this. */
+const ROUGH = 0.5
+const isMatte = ({ roughness, metalness }, field) => Boolean(field.matte) && roughness >= ROUGH && !metalness
+
 /**
  * Makes a standard material read the light field, with optional GLSL inserts.
  * `surface` runs before lighting and may change diffuseColor, roughnessFactor,
  * the view-space `normal` and `occlusion`.
  */
 export function lit(material, field, { vertexPars = '', vertex = '', pars = '', surface = '', emissive = '', uniforms = {} } = {}) {
+  const matte = isMatte(material, field)
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, field.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
@@ -178,13 +191,14 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         ${vertex}`)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n${FIELD_PARS}\n${NOISE}\n${FBM[field.noise ?? 4]}\n${pars}`)
+      .replace('#include <lights_physical_pars_fragment>', (chunk) => (matte ? chunk + MATTE : chunk))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float occlusion = 1.0;
         ${surface}
         ${emissive}`)
       .replace('#include <lights_fragment_end>', `${FIELD_SHADE}\n#include <lights_fragment_end>`)
   }
-  const key = [vertexPars, vertex, pars, surface, emissive].join('|')
+  const key = [vertexPars, vertex, pars, surface, emissive, matte].join('|')
   material.customProgramCacheKey = () => key
   return material
 }

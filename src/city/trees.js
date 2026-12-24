@@ -3,15 +3,17 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
 import { Spruces } from './spruce/Spruces.js'
-import { FAR, FAR_SHARE, levelAt } from './treeLevels.js'
+import { FAR_SHARE, levelAt } from './treeLevels.js'
 
 const BARK = rgb('#2b2420')
 
 const DEPTH = 6
 const FAR_DEPTH = 4
 const FLAT_WIDER = 0.5
+/** The last branches of a sparse tree are this deep, and as much longer and wider, because each one stands for several. */
+const [SPARSE_DEPTH, SPARSE_LONGER, SPARSE_WIDER] = [3, 0.9, 1.6]
 
-/** Bare winter tree of unit scale, about 8 m high, at three levels of detail. */
+/** Bare winter tree of unit scale, about 8 m high, at four levels of detail. */
 export function bareTree(seed) {
   const random = rng(seed)
   const position = []
@@ -21,6 +23,8 @@ export function bareTree(seed) {
   const index = []
   const farIndex = []
   const flatIndex = []
+  const sparseIndex = []
+  const tips = []
   const limb = (from, dir, length, radius, depth) => {
     const to = from.clone().addScaledVector(dir, length)
     const sides = depth === 0 ? 7 : depth < 3 ? 4 : 3
@@ -38,6 +42,8 @@ export function bareTree(seed) {
         normal.push(n.x, n.y, n.z)
         thick.push(n.x * r, n.y * r, n.z * r)
         const reach = depth === FAR_DEPTH && p === to ? length : 0
+        const further = depth === SPARSE_DEPTH && p === to ? length * SPARSE_LONGER : 0
+        tips.push(dir.x * further, dir.y * further, dir.z * further)
         toFar.push(n.x * r * growth + dir.x * reach, n.y * r * growth + dir.y * reach, n.z * r * growth + dir.z * reach)
       }
     }
@@ -48,6 +54,7 @@ export function bareTree(seed) {
       if (depth <= FAR_DEPTH) farIndex.push(...faces)
       // One side of a branch is enough for a line of about one pixel.
       if (depth === 0 || (depth <= FAR_DEPTH && i === 0)) flatIndex.push(...faces)
+      if (depth <= SPARSE_DEPTH && i % 2 === 0 && (i === 0 || depth === 0)) sparseIndex.push(...faces)
     }
     if (depth >= DEPTH) return
     const children = depth === 0 ? 5 : depth < 3 ? 3 : 2
@@ -74,7 +81,11 @@ export function bareTree(seed) {
   const wide = flat.attributes.toFar.array
   // A flat branch turns its edge to some viewers, so it is wider.
   thick.forEach((r, i) => { wide[i] += r * FLAT_WIDER })
-  return { near, far, flat, ...sizeOf(near) }
+  const sparse = near.clone()
+  sparse.setIndex(sparseIndex)
+  const long = sparse.attributes.toFar.array
+  tips.forEach((v, i) => { long[i] += v + thick[i] * SPARSE_WIDER })
+  return { near, far, flat, sparse, ...sizeOf(near) }
 }
 
 function paint(geometry, colour) {
@@ -129,16 +140,19 @@ export const createTreeMaterial = (field) => lit(new THREE.MeshStandardMaterial(
  * tile took an eighth of the draw calls. Only trees of the groups in view are drawn.
  */
 export class Trees {
-  variants = [3, 8, 21].map(bareTree)
   groups = new Map()
   frustum = new THREE.Frustum()
   projection = new THREE.Matrix4()
 
-  /** Trees beyond `flatFrom` metres have flat branches, with a third of the triangles. Trees beyond `far` metres are not drawn. */
-  constructor(scene, material, spruceMaterial, flatFrom = Infinity, far = FAR, capacity = 6000) {
-    Object.assign(this, { flatFrom, far })
-    this.spruces = new Spruces(scene, spruceMaterial, far)
-    this.meshes = this.variants.map(({ near, far, flat }) => [near, far, ...(flatFrom < Infinity ? [flat] : [])].map((geometry) => {
+  /**
+   * `limits` are distances in metres: trees beyond `flat` have flat branches with a third of the triangles, those beyond
+   * `sparse` have an eighth, and those beyond `far` are not drawn. `kinds` is the number of shapes.
+   */
+  constructor(scene, material, spruceMaterial, { kinds = 3, ...limits } = {}, capacity = 6000) {
+    this.variants = [3, 8, 21].slice(0, kinds).map(bareTree)
+    this.limits = limits
+    this.spruces = new Spruces(scene, spruceMaterial, limits.far)
+    this.meshes = this.variants.map(({ near, far, flat, sparse }) => [near, far, ...(limits.flat < Infinity ? [flat, sparse] : [])].map((geometry) => {
       const mesh = new THREE.InstancedMesh(geometry, material, capacity)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.receiveShadow = true
@@ -180,7 +194,7 @@ export class Trees {
       group.inView = inView
       if (!inView) continue
       for (const t of group.trees) {
-        const level = levelAt(t.position.distanceTo(eye), this.flatFrom, this.far)
+        const level = levelAt(t.position.distanceTo(eye), this.limits)
         this.changed ||= level !== t.level
         t.level = level
       }

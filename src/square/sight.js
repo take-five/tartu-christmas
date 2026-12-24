@@ -26,6 +26,11 @@ export class Sight {
     this.buildingLookup = buildingLookup
   }
 
+  /** True when houses stand between the viewer and every spot. */
+  get isHidden() {
+    return this.blocked >= SPOTS.length
+  }
+
   update({ x, y, z }) {
     const [u, v] = locate(x, z)
     const away = Math.hypot(Math.max(U0 - u, 0, u - U1), Math.max(Math.abs(v) - V, 0))
@@ -41,7 +46,7 @@ export class Sight {
       this.blocked = this.open(x, z, ...SPOTS[this.next]) ? 0 : this.blocked + 1
       if (!this.blocked) this.people = true
     }
-    if (this.blocked >= SPOTS.length) this.people = false
+    if (this.isHidden) this.people = false
   }
 
   open(x, z, tx, tz) {

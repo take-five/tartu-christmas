@@ -226,11 +226,12 @@ function cabinTop(ctx, f, W, D, accent) {
 
 function goods(ctx, f, kind, W, D, random) {
   const put = (builder, geometry, s, y, d, colour) => builder.add(geometry, new THREE.Matrix4().makeRotationY(random() * 6).setPosition(...f.at(s, y, d)), colour)
-  const mug = lathe([[0.045, 0], [0.05, 0.1], [0.042, 0.1], [0.038, 0.02]], 10)
-  const jar = new THREE.CylinderGeometry(0.06, 0.06, 0.15, 10)
-  const lid = new THREE.CylinderGeometry(0.062, 0.062, 0.03, 10)
+  const round = ctx.plain ? 5 : 10
+  const mug = lathe([[0.045, 0], [0.05, 0.1], [0.042, 0.1], [0.038, 0.02]], round)
+  const jar = new THREE.CylinderGeometry(0.06, 0.06, 0.15, round)
+  const lid = new THREE.CylinderGeometry(0.062, 0.062, 0.03, round)
   const heart = new THREE.CylinderGeometry(0.1, 0.1, 0.03, 7)
-  const doll = lathe([[0.07, 0], [0.09, 0.08], [0.05, 0.16], [0.065, 0.22], [0, 0.28]], 10)
+  const doll = lathe([[0.07, 0], [0.09, 0.08], [0.05, 0.16], [0.065, 0.22], [0, 0.28]], round)
   for (let s = -W + 0.25; s < W - 0.15; s += kind === 'bread' ? 0.24 : 0.19) {
     for (const [y, d] of [[1.01, D - 0.35], [1.01, D - 0.6], [1.39, -D + 0.27], [1.84, -D + 0.25]]) {
       if (random() < 0.14) continue
@@ -259,9 +260,9 @@ function garland(ctx, f, W, D, top) {
   }
   ctx.bulbs.line(swag.map(([x, y, z]) => [x + f.n[0] * 0.07, y, z + f.n[1] * 0.07]), 0.13, WARM, 0.024, 0.2)
   // Spruce garland: short sprigs that point in all directions.
-  const sprig = new THREE.ConeGeometry(0.016, 0.15, 3).translate(0, 0.06, 0)
+  const sprig = new THREE.ConeGeometry(ctx.plain ? 0.026 : 0.016, 0.15, 3, 1, ctx.plain).translate(0, 0.06, 0)
   const m = new THREE.Matrix4()
-  for (let k = 0; k < 330; k++) {
+  for (let k = 0; k < (ctx.plain ? 110 : 330); k++) {
     const s = random() * (swag.length - 1.001)
     const [a, b] = [swag[Math.floor(s)], swag[Math.floor(s) + 1]]
     const p = a.map((v, i) => v + (b[i] - v) * (s % 1) + random.range(-0.025, 0.025))

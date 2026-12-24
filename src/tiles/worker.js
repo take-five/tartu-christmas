@@ -8,9 +8,11 @@ import { buildTile } from './buildTile.js'
 
 const WEAR_PX = { near: 768, far: 192 }
 let city
+let plain
 
 self.onmessage = ({ data }) => {
   if (data.map) {
+    plain = data.plain
     city = new City({ ...JSON.parse(data.map), fronts: JSON.parse(data.fronts), streets: JSON.parse(data.streets) }, data.heights)
     if (data.town) city = joinTown(city, data.town)
     city.markings = new Markings(JSON.parse(data.markings), pavingOf(city.streets))
@@ -21,7 +23,7 @@ self.onmessage = ({ data }) => {
   if (data.chunk) return void city.town.add(...data.chunk, JSON.parse(data.text))
   if (data.drop) return city.town.drop(data.drop)
   const { tx, tz, near, job } = data
-  const tile = buildTile(tx, tz, near, city)
+  const tile = buildTile(tx, tz, near, city, plain)
   const wear = wearMap(near ? WEAR_PX.near : WEAR_PX.far, city, tx, tz, near)
   const marks = city.markings.map(tx, tz)
   const buffers = Object.values(tile.parts).flatMap(({ arrays }) => Object.values(arrays).map((a) => a.buffer))

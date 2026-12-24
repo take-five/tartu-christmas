@@ -7,6 +7,7 @@ const GLASS = -0.2
 export function bar(builder, wall, s0, s1, y0, y1, d0, d1, colour) {
   const { r, n, at } = wall
   builder.poly([at(s0, y0, d1), at(s1, y0, d1), at(s1, y1, d1), at(s0, y1, d1)], [n[0], 0, n[1]], colour)
+  if (builder.thin) return
   if (y1 - y0 > s1 - s0) {
     builder.poly([at(s0, y0, d0), at(s0, y0, d1), at(s0, y1, d1), at(s0, y1, d0)], [-r[0], 0, -r[1]], colour)
     builder.poly([at(s1, y0, d0), at(s1, y0, d1), at(s1, y1, d1), at(s1, y1, d0)], [r[0], 0, r[1]], colour)

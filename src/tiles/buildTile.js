@@ -29,11 +29,15 @@ const [SNOW, ROOF_SNOW, SLICK_SNOW] = [[0.78, 0.82, 0.9], 0.72, 0.35]
 const SURFACED = ['plaster', 'roof']
 const MERGED = ['wood', 'metal', 'fabric', 'paint', 'glow']
 
-export function createContext({ merged = false } = {}) {
-  const builders = Object.fromEntries(SOLID.filter((n) => !merged || !MERGED.includes(n)).map((n) => [n, new MeshBuilder({ surfaces: SURFACED.includes(n) })]))
+/** Parts of a wall that stand out by less than this are flat in a plain tile, in metres. */
+const THIN = 0.12
+
+/** `plain` is for devices with a slow graphics chip: small parts have fewer triangles. A plain tile far away has flat windows. */
+export function createContext({ merged = false, plain = false } = {}) {
+  const builders = Object.fromEntries(SOLID.filter((n) => !merged || !MERGED.includes(n)).map((n) => [n, new MeshBuilder({ surfaces: SURFACED.includes(n), thin: plain ? THIN : 0 })]))
   builders.window = new MeshBuilder({ windows: true })
   const stand = merged ? Object.fromEntries(MERGED.map((n) => [n, builders.snow])) : {}
-  return { ...builders, ...stand, builders, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [], figures: [] }
+  return { ...builders, ...stand, builders, plain, flush: plain && merged, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [], figures: [] }
 }
 
 /** Height of the lowest floor. Measured roofs have their own base. */
@@ -77,8 +81,8 @@ function water(ctx, city, tx, tz) {
  * Everything that stands in one tile, without any use of the DOM.
  * `lights` and `colliders` are equal for near and far, so only the look changes.
  */
-export function buildTile(tx, tz, near, city) {
-  const ctx = Object.assign(createContext({ merged: !near }), { modelOf })
+export function buildTile(tx, tz, near, city, plain = false) {
+  const ctx = Object.assign(createContext({ merged: !near, plain }), { modelOf })
   ctx.water = ctx.builders.water = new MeshBuilder()
   const { ground } = city.terrain
   const of = (kind) => city.of(kind, tx, tz)

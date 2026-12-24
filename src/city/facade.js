@@ -4,6 +4,8 @@ import { riseOf } from './facade/arch.js'
 
 const SNOW = rgb('#c9d2e0')
 const REVEAL = 0.2
+/** Distance between a wall and the glass in front of it, for `ctx.flush`, in metres. Less than that flickers from afar. */
+const FLUSH = 0.05
 /** Straight pieces in a round arch. */
 export const ARC = 8
 
@@ -24,6 +26,7 @@ export function wallFace(ctx, wall, [s0, s1, y0, y1], zones, colour, wet) {
  * Cuts one window or door opening into a rectangular piece of wall. Some fields of `o` are for described houses:
  * `depth` of the reveal, `blind` for a niche without glass, `back` for the colour behind a passage, and
  * `zones` as [{ to, colour, surface }] from below, where the wall changes its colour.
+ * With `ctx.flush` the wall has no hole, and the glass or the door lies in front of it.
  */
 export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   const { r, n } = wall
@@ -32,13 +35,16 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   const at = wall.at
   // `wet` is how much water runs down at the top edge of a part of the wall.
   const wet = o.wet ?? 0
-  const deep = o.depth ?? REVEAL
+  const deep = ctx.flush ? -FLUSH : o.depth ?? REVEAL
   const face = (s0, s1, y0, y1, share) => {
     if (s1 - s0 > 0.01 && y1 - y0 > 0.01) wallFace(ctx, wall, [s0, s1, y0, y1], o.zones, colour, [0, 0, wet * share, wet * share])
   }
-  face(cell.s0, left, cell.y0, cell.y1, 0.45)
-  face(right, cell.s1, cell.y0, cell.y1, 0.45)
-  face(left, right, cell.y0, o.y, 1)
+  if (ctx.flush) face(cell.s0, cell.s1, cell.y0, cell.y1, 0.45)
+  else {
+    face(cell.s0, left, cell.y0, cell.y1, 0.45)
+    face(right, cell.s1, cell.y0, cell.y1, 0.45)
+    face(left, right, cell.y0, o.y, 1)
+  }
 
   const rise = riseOf(o)
   const height = o.h + rise
@@ -57,6 +63,13 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
     if (o.light) glass([[left, leaf], [right, leaf], [right, top], [left, top]], leaf, o.light)
   } else if (o.blind || o.back) behind([[left, o.y], [right, o.y], [right, top], [left, top]])
   else glass([[left, o.y], [right, o.y], [right, top], [left, top]])
+  if (ctx.flush) {
+    if (!o.arch) return
+    const fan = Array.from({ length: ARC + 1 }, (_, k) => archPoint(o, rise, k))
+    if (o.blind || o.back) behind(fan)
+    else glass(fan)
+    return
+  }
   inward([left, o.y], [left, top], [r[0], 0, r[1]])
   inward([right, o.y], [right, top], [-r[0], 0, -r[1]])
   inward([left, o.y], [right, o.y], [0, 1, 0])
@@ -65,10 +78,7 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
     inward([left, top], [right, top], [0, -1, 0])
     return
   }
-  const arc = (k) => {
-    const a = Math.PI * (1 - k / ARC)
-    return [o.s + Math.cos(a) * o.w / 2, top + Math.sin(a) * rise]
-  }
+  const arc = (k) => archPoint(o, rise, k)
   const fan = [[left, top]]
   // Above the arch the wall can change its colour.
   const crown = o.zones ? Math.min(cell.y1, top + rise + 0.02) : cell.y1
@@ -95,6 +105,12 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
         [Math.cos(m) * r[0], Math.sin(m), Math.cos(m) * r[1]], o.archTrim)
     }
   }
+}
+
+/** Point `k` of the round top of an opening, from left to right. */
+function archPoint(o, rise, k) {
+  const a = Math.PI * (1 - k / ARC)
+  return [o.s + Math.cos(a) * o.w / 2, o.y + o.h + Math.sin(a) * rise]
 }
 
 /** Wooden frame with one mullion and one transom, set back in the opening. */

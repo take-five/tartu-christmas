@@ -173,7 +173,7 @@ function decorate(ctx, x, z, random) {
     const p = surface(t, a, 0.14)
     ctx.bulbs.add(p[0], p[1] + sag, p[2], random() < 0.75 ? [5.6, 3.7, 1.8] : [4.4, 4.6, 5.2], 0.05, random() < 0.25 ? 0.55 : 0.08)
   }
-  const ball = new THREE.SphereGeometry(1, 14, 10)
+  const ball = new THREE.SphereGeometry(1, ...(ctx.plain ? [7, 5] : [14, 10]))
   const colours = ['#a31621', '#c9922e', '#b9c0c9', '#7d1420'].map(rgb)
   for (let k = 0; k < 210; k++) {
     const p = surface(0.02 + 0.92 * random() ** 1.5, random() * Math.PI * 2, 0.08)

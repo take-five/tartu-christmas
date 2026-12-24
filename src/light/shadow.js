@@ -21,9 +21,11 @@ export class PlayerShadow {
   light = new THREE.DirectionalLight('#9db4ea', 0.24)
   drawnAt = new THREE.Vector3(Infinity, 0, 0)
 
-  /** `reversed` is true when the renderer stores near things with a large depth. `size` is the side of the map in texels. */
+  /** `reversed` is true when the renderer stores near things with a large depth. `size` is the side of the map in texels, and with 0 nothing has a shadow. */
   constructor(reversed = false, size = 4096) {
     const { shadow } = this.light
+    this.light.position.copy(DIRECTION).negate()
+    if (!size) return
     this.light.castShadow = true
     shadow.mapSize.set(size, size)
     Object.assign(shadow.camera, { left: -115, right: 115, top: 70, bottom: -70, near: 10, far: 200 })
@@ -47,7 +49,7 @@ export class PlayerShadow {
   }
 
   follow(position) {
-    if (position.distanceTo(this.drawnAt) < REDRAW_DISTANCE) return
+    if (!this.light.castShadow || position.distanceTo(this.drawnAt) < REDRAW_DISTANCE) return
     this.drawnAt.copy(position)
     // Whole-texel steps keep every shadow edge on the same texels, so edges do not shimmer.
     const [right, up, back] = this.axes

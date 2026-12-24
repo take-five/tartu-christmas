@@ -10,15 +10,19 @@ export const FULL = {
   samples: 4,
   /** Points of the screen for each texel of the largest glow. */
   glowTexel: 2,
-  /** Texels along one side. */
+  /** Texels along one side, or 0 for no shadows. */
   shadowMap: 4096,
   reflections: 512,
   wallTexture: 1024,
   anisotropy: 8,
   /** Layers of the noise in the surfaces. */
   noise: 4,
-  /** Bare trees beyond this many metres have flat branches. */
-  flatTrees: Infinity,
+  /** Rough surfaces do not reflect their surroundings. */
+  matte: false,
+  /** Distances in metres from which bare trees have flat branches, then only the thick ones, and then are not drawn. `kinds` is the number of shapes. */
+  trees: { flat: Infinity, sparse: Infinity, far: 384, kinds: 3 },
+  /** Small parts of houses, stalls and decorations have fewer triangles. */
+  plain: false,
   /** The most people on the streets, and how many of all people have the best model. */
   people: 150,
   detailedPeople: 20,
@@ -33,9 +37,8 @@ export const FULL = {
   scenes: 4,
   /** Tiles within `view` metres of the player, with all details within `detail` metres. Without it they are a square of 7 x 7. */
   tiles: null,
-  /** Vehicles and trees beyond these distances are not drawn, and the fog hides the rest. */
+  /** Vehicles beyond this many metres are not drawn, and the fog hides the rest. */
   sight: 480,
-  trees: 384,
   fog: 0.0052,
 }
 
@@ -56,7 +59,9 @@ export const LIGHT = {
   wallTexture: 512,
   anisotropy: 2,
   noise: 2,
-  flatTrees: 40,
+  matte: true,
+  trees: { flat: 40, sparse: 100, far: 270, kinds: 2 },
+  plain: true,
   people: 40,
   detailedPeople: 2,
   plainPeople: 14,
@@ -66,7 +71,6 @@ export const LIGHT = {
   scenes: 2,
   tiles: { view: 260, detail: 40 },
   sight: 290,
-  trees: 270,
   fog: 0.0068,
 }
 
