@@ -1,6 +1,6 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
 import { withSteps, withoutCovered } from '../geo/overlaps.js'
-import { area } from '../geo/polygon.js'
+import { area, distanceToSegment } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
 import { FOUNTAIN, place } from '../square/layout.js'
 import { iceFloor } from '../iceFishing/sheet.js'
@@ -50,7 +50,11 @@ export class City {
     this.streets = source.streets ?? []
     this.things = [{ kind: 'kissingStudents', at: place(FOUNTAIN.u, FOUNTAIN.v) }, ...this.streets.flatMap((s) => s.things ?? [])]
     this.beds = map.grass.filter((g) => g.kind === 'flowerbed')
-    this.barriers = [...map.barriers, ...this.streets.flatMap((s) => (s.hedges ?? []).map((h) => ({ kind: 'hedge', ...h })))]
+    /** The walls and fences of the map within 1.5 m of a place. */
+    this.barriersAt = ([x, z]) => map.barriers.filter(({ line }) => line.some((p, i) => i && distanceToSegment(x, z, line[i - 1], p) < 1.5))
+    const gone = new Set(this.streets.flatMap((s) => (s.gone ?? []).flatMap(({ at }) => this.barriersAt(at))))
+    const added = (kind, list = []) => list.map((b) => ({ kind, ...b }))
+    this.barriers = [...map.barriers.filter((b) => !gone.has(b)), ...this.streets.flatMap((s) => [...added('hedge', s.hedges), ...added('fence', s.fences)])]
     // The museum women have their own model, so the plain stand-in there goes away. The bench of the map is their block of granite.
     const women = this.things.filter((t) => t.kind === 'museumWomen')
     const apart = ({ x, z }) => !women.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 4)

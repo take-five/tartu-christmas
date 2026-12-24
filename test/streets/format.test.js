@@ -34,6 +34,8 @@ test('impossible data gives one clear message', () => {
     [{ things: [{ kind: 'bicycleStand', at: [-46.9, -7.4], facing: 250 }] }, /faces 85 degrees away from the wall beside it/],
     [{ leafy: [{ at: [-26, -86] }] }, /^leafy\[0\] at -26,-86 is more than 1\.5 m from every spruce of the map$/],
     [{ things: [{ kind: 'roadSign', at: [-26, -86] }] }, /needs the names of its plates in "sign"/],
+    [{ gone: [{ at: [-26, -86] }] }, /^gone\[0\] at -26,-86 is more than 1\.5 m from every wall and fence of the map$/],
+    [{ fences: [{ line: [[-26, -86]], height: 1 }] }, /^fences\[0\]\.line needs at least 2 places$/],
     [{ things: [{ kind: 'cableLamp', at: [-26, -86] }] }, /needs the place of its other end/],
     [{ things: [{ kind: 'cableLamp', at: [-31.5, -84.5], to: [-26, -86] }] }, /ends at -26,-86, away from every wall/],
   ]

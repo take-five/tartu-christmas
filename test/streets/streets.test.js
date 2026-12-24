@@ -118,3 +118,13 @@ test('the player can walk along each street', () => {
     for (const p of line.slice(1)) assert.equal(go(w, ...p, 60), true, `to ${p}, stopped at ${w.x}, ${w.z}`)
   }
 })
+
+test('a wall that photos no longer show is gone, and a described fence stands and is an obstacle', () => {
+  const lot = [48.5, -127.6]
+  const touches = (c, [x, z]) => c.barriers.some(({ line }) => line.some((p) => Math.hypot(p[0] - x, p[1] - z) < 0.1))
+  const changed = loadCity({ streets: [{ name: 'Kompanii', gone: [{ at: lot }], fences: [{ line: [[50, -126], [55, -118]], height: 1.8 }] }] })
+  assert.ok(touches(plain, lot))
+  assert.ok(!touches(changed, lot))
+  assert.equal(changed.barriers.length, plain.barriers.length)
+  assert.deepEqual(changed.barriers.find(({ line }) => line[0][0] === 50 && line[0][1] === -126), { kind: 'fence', line: [[50, -126], [55, -118]], height: 1.8 })
+})

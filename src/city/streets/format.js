@@ -17,6 +17,10 @@ const STREET = {
   // Inside these outlines the page adds no lamp of its own.
   lampsKnown: listOf({ ring: listOf(place), 'ring!': true }),
   hedges: listOf({ line: listOf(place), 'line!': true, height: number(0.3, 3), 'height!': true }),
+  // A `material` with "wood" in it gives boards. Without it, a fence has iron bars.
+  fences: listOf({ line: listOf(place), 'line!': true, height: number(0.5, 3.5), 'height!': true, material: oneOf(['wood', 'bars']) }),
+  // Walls and fences of the map that photos no longer show. `at` is a place on them.
+  gone: listOf({ at: place, 'at!': true }),
   // Trees that the map has as spruces, and that have leaves on photos.
   leafy: listOf({ at: place, 'at!': true }),
   // More trees than the map has. The page moves a trunk off a path, as it does for the trees of the map.
@@ -48,11 +52,12 @@ export function problemsOf(street, city) {
   shape(street, STREET, '', problems)
   if (problems.length) return problems
   sources(street, new Set(Object.keys(street.sources ?? {})), 'the street', problems)
-  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], leafy = [], trees = [], lamps = [], things = [] } = street
+  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], fences = [], gone = [], leafy = [], trees = [], lamps = [], things = [] } = street
   const long = (line, path, least = 2) => line.length < least && problems.push(`${path} needs at least ${least} places`)
   for (const [name, line] of Object.entries(lines)) long(line, `lines.${name}`)
   lampsKnown.forEach(({ ring }, i) => long(ring, `lampsKnown[${i}].ring`, 3))
-  hedges.forEach(({ line }, i) => long(line, `hedges[${i}].line`))
+  for (const [name, list] of Object.entries({ hedges, fences })) list.forEach(({ line }, i) => long(line, `${name}[${i}].line`))
+  gone.forEach(({ at }, i) => city.barriersAt(at).length || problems.push(`gone[${i}] at ${at} is more than 1.5 m from every wall and fence of the map`))
   const strip = ({ line, from, to }, path) => {
     if (!lines[line]) problems.push(`${path} is beside the line "${line}", which is not in lines`)
     if (!(from < to)) problems.push(`${path} goes from ${from} to ${to} m, and the first number must be the smaller one`)

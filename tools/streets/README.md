@@ -46,6 +46,8 @@ A street without a file keeps the paving that `src/city/surfaces.js` takes from 
 - `swept`: strips where people walk and the snow is gone. `bare` is the share without snow. Leave some snow at the feet of the houses.
 - `lampsKnown`: outlines where the file has all lamps. The page adds no lamp post of its own there. Lamps on a wall belong into `data/fronts`.
 - `hedges`: `line` and `height`. A hedge has a gap where a mapped path crosses it.
+- `fences`: `line`, `height` and `material`, which is `bars` or `wood`. A fence has a gap where a mapped way crosses it.
+- `gone`: a place `at` on each wall or fence of the map that newer photos no longer show.
 - `trees`: more trees than the map has, each with `height` and `crown` in metres, and `conifer` for a spruce. The page moves a trunk off a path.
 - `lamps`: lamps on posts in a park.
 - `leafy`: trees that the map has as spruces, and that have leaves on photos.
