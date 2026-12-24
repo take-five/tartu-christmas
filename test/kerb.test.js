@@ -86,6 +86,7 @@ test('away from the lights a person lets a car pass before they step on the stre
 test('cars let a person cross who waits at a crossing without lights', () => {
   const { person, step, road, traffic } = crossing()
   traffic.streets.list[0].busy = 45
+  traffic.fill(300, 60)
   traffic.update(0.1, 300, 60)
   let [waited, closest] = [0, Infinity]
   for (let i = 0; i < 900 && person.z < 6; i++) {

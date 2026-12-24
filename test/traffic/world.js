@@ -39,6 +39,8 @@ export function runCity([x, z], seconds, each, { limit = 150, seed = 3 } = {}) {
     traffic.buses = fleet.buses.filter(({ place }) => Math.hypot(place.x - x, place.z - z) < 560)
     traffic.obstacles = crowd.map((o) => ({ ...o, r: 0.2 }))
     traffic.claims = road.claimsOf(pool.people)
+    // At once, because the number of steps in a frame depends on the speed of the computer.
+    if (!k) traffic.fill(x, z)
     traffic.update(0.1, x, z)
     road.vehicles = [...traffic.buses, ...traffic.cars]
     pool.update(0.1, { x, z }, () => false)

@@ -46,6 +46,11 @@ export class ChunkLoader {
       this.town.drop(key)
       this.post({ drop: key })
     }
+    this.expect(x, z)
+  }
+
+  /** Fetches the chunks of a place where the player will be soon, and keeps all others. */
+  expect(x, z) {
     const [cx, cz] = chunkOf(x, z)
     this.wanted = []
     for (let i = cx - 2; i <= cx + 2; i++) for (let k = cz - 2; k <= cz + 2; k++) {

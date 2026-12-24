@@ -113,6 +113,7 @@ async function start() {
   const goTo = async (view) => {
     const [x, , z] = view.from
     const jump = ++jumps
+    loader.expect(x, z)
     // The present place stays in the picture for these 0.1 to 0.3 seconds, because the work in one step made a pause of 0.1 s.
     await inSteps(field.prepare(x, z), PREPARE_MS)
     if (jump !== jumps) return false

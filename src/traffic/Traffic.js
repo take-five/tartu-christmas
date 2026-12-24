@@ -117,6 +117,7 @@ export class Traffic {
     for (const car of this.cars) this.#remove(car)
     this.cars = []
     this.work = null
+    yield
     yield* this.#surveying(x, z)
     for (const spot of this.spots) if (this.cars.length < MOST && spot.away > 14 && this.random() < spot.share && this.#add(spot)) yield
     for (let t = 0; t < WARM; t += LOOK) {
@@ -167,8 +168,13 @@ export class Traffic {
       this.cars = this.hidden ?? this.cars
       this.hidden = []
       this.arriving = this.filling(...this.at)
-    } else if (!this.arriving) return true
-    else this.cars = this.hidden
+      // The first frame at a new place has enough other work.
+      this.arriving.next()
+      this.cars = []
+      return false
+    }
+    if (!this.arriving) return true
+    this.cars = this.hidden
     const end = performance.now() + FILLING
     while (this.arriving && performance.now() < end) if (this.arriving.next().done) this.arriving = null
     this.hidden = this.arriving ? this.cars : null

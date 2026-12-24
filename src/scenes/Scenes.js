@@ -80,12 +80,14 @@ export class Scenes {
    * `isNew` is true at the moment when the player has come to a place at once and has not seen it yet. */
   update(dt, player, { sees, others = [], road, covered, isNew = false }) {
     const isAway = Math.hypot(player.x, player.z) > CENTRE
-    if (isAway || (this.#last && between(player, this.#last) > JUMP)) for (const scene of this.active) this.#leave(scene)
+    const isJump = this.#last && between(player, this.#last) > JUMP
+    if (isAway || isJump) for (const scene of this.active) this.#leave(scene)
     this.#last = { x: player.x, z: player.z }
     if (isAway) return
     this.#unseen = isNew ? NEW : this.#unseen - dt
     this.#choose(dt)
-    this.#tailorUntil = performance.now() + TAILOR
+    // The first frame at a new place has enough other work.
+    this.#tailorUntil = isJump ? 0 : performance.now() + TAILOR
     const isHidden = (p) => this.#unseen > 0 || between(p, player) > IN_SIGHT || (between(p, player) > UNSEEN && !sees(p.x, p.y, p.z))
     const near = this.active.some(({ walkers }) => walkers) ? neighbours([...others, ...this.bodies]) : undefined
     for (const scene of [...this.active]) {

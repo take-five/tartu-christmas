@@ -33,6 +33,8 @@ function run([x, z], seconds, each) {
     fleet.step(0.1, { guests: traffic.cars })
     signals.clock = fleet.clock
     traffic.buses = fleet.buses.filter(({ place }) => Math.hypot(place.x - x, place.z - z) < 560)
+    // At once, because the number of steps in a frame depends on the speed of the computer.
+    if (!k) traffic.fill(x, z)
     traffic.update(0.1, x, z)
     if (k % 5 === 0) each({ traffic, fleet, signals, streets, seconds: k / 10 })
   }
@@ -76,8 +78,7 @@ test('cars come into being and leave where the fog hides them, and stop at red l
       for (const [id, car] of now) if (!known.has(id)) assert.ok(far(car), `a car appears at ${car.place.x}, ${car.place.z}`)
       for (const [id, car] of known) if (!now.has(id)) assert.ok(far(car) || car.piece.to < 0, `a car vanishes at ${car.place.x}, ${car.place.z}`)
     }
-    // The first cars come some frames after the player.
-    known = traffic.arriving ? null : now
+    known = now
     for (const car of now.values()) for (const gate of car.piece.gates) {
       const [key, gap] = [`${car.id} ${gate.plan} ${gate.stage}`, gate.s - car.s - car.size.front]
       if (ahead.get(key) > 0.5 && gap < -0.5) {
@@ -117,6 +118,7 @@ test('after a jump nobody sees the cars before all of them are on their way', ()
 function shortStreet() {
   const streets = new Streets({ streets: [[[0, 0, 6000, 0], 74, 1, 1, 50, 5, 40, -1, -1]], turns: [] })
   const traffic = new Traffic(streets, new Signals())
+  traffic.fill(300, 60)
   traffic.update(0.1, 300, 60)
   return traffic
 }
