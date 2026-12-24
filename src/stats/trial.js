@@ -54,7 +54,7 @@ async function measure({ frame, renderer }, timer) {
   return { rate: perSecond(gaps), gap: spread(gaps), cpu: spread(cpu).middle, chip: spread(timer.times).middle, forced: spread(forced).middle, triangles, calls }
 }
 
-/** Measures all cases one after the other and returns [{ name, rate, gap, cpu, chip, forced, triangles, calls }]. A part that the device does not have gives { name }. */
+/** Measures all cases one after the other and returns [{ name, rate, gap, cpu, chip, forced, triangles, calls }]. A part that the device does not have gives only { name }. */
 export async function runTrial(world, onProgress = () => {}) {
   const timer = new GpuTimer(world.renderer.getContext())
   const rows = []
@@ -62,7 +62,7 @@ export async function runTrial(world, onProgress = () => {}) {
     onProgress(name, i, CASES.length)
     const restore = await off(world)
     if (!restore) {
-      rows.push({ name })
+      rows.push({ name: `${name} (has none)` })
       continue
     }
     try {

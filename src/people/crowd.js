@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { rng } from '../random.js'
-import { due } from '../render/rare.js'
+import { due, restOf } from '../render/rare.js'
 import { FOUNTAIN, RINK, TREE, heading, place } from '../square/layout.js'
 import { advance, createMotion, play } from './playback.js'
 import { pointOn, walkable } from './network.js'
@@ -49,7 +49,7 @@ function loopPaths(colliders, walk) {
 export class Crowd {
   people = []
 
-  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. Those whom the player does not see move once in `rare` seconds. */
+  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. Those whom the player does not see move once in `rare` seconds, see render/rare.js. */
   constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07, share = 1, rare = 0 }, cast) {
     const random = rng(2026)
     Object.assign(this, { ground, ice, rare })
@@ -82,7 +82,7 @@ export class Crowd {
   update(t, dt, player, others = [], isHidden = false) {
     const near = neighbours([...this.people, ...others])
     for (const p of this.people) {
-      const time = due(p, dt, isHidden || p.level === -1 ? this.rare : 0)
+      const time = due(p, dt, isHidden ? this.rare : restOf(p, this.rare))
       if (time !== null) this[p.kind](p, t, time, player, near)
     }
   }

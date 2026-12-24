@@ -1,6 +1,6 @@
 import { distanceToSegment } from '../geo/polygon.js'
 import { rng } from '../random.js'
-import { due } from '../render/rare.js'
+import { due, restOf } from '../render/rare.js'
 import { pointOn } from './network.js'
 import { Strollers, neighbours } from './strollers.js'
 
@@ -22,7 +22,7 @@ const ROOM = 20
  * People who walk on the streets around the player.
  * `paths` is a list of walkable pieces with `crowd`, their busyness, or `network` is a graph of them that can change.
  * `cast` chooses a character for a place. `isReady(x, z)` tells whether the paths around a place are there.
- * People whom the player does not see move once in `rare` seconds.
+ * People whom the player does not see move once in `rare` seconds, see render/rare.js.
  */
 export class PathPool {
   people = []
@@ -56,7 +56,7 @@ export class PathPool {
     if (!this.#arriving) this.#fill(player, this.filling ? () => false : sees, others, this.filling > 0)
     const near = neighbours([...this.people, ...others])
     for (const p of this.people) {
-      const time = due(p, dt, p.level === -1 ? this.rare : 0)
+      const time = due(p, dt, restOf(p, this.rare))
       if (time !== null) this.strollers.step(p, time, player, near(p))
     }
   }
