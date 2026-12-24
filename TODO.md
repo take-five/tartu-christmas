@@ -41,6 +41,7 @@
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
+- Kompanii and Gildi streets: 14 houses, Munga 9 and 14, paving, fences, spruces and lanterns from photos. The old wall at the car park is gone
 - Walking to a new part of the city no longer stops the picture for 37 to 50 ms on a slow device. The longest picture is now 13 to 19 ms in a simulation. `?stats` shows the late pictures of the last minute
 - Heino Eller music school with its brick block, glass hall, courtyard and front on Lossi street. The wide stairs and terrace of Vanemuise kontserdimaja. The raised gable and carved front of the railway station
 - Ülikooli street: 22 houses, paving, lamps, posts with chains and signs from photos
@@ -86,7 +87,6 @@
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 2: Kompanii and Gildi streets
 - Round 3: dog walker and snowball fight. Street musician and choir. Snowman family and visitors with candles. Repairs of Santa, the wedding couple and the carriage driver
 - Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Surroundings of Raatuse 47. Office houses with one high storey
 
@@ -232,6 +232,9 @@ Details that no source confirms are in `GUESSES.md`.
 - The triangles of a give-way line are missing
 - Rüütli 8: the real corner is cut off and has the door. Here the door is beside a sharp corner. The diamond panes in the top lights are missing, and the text on the hanging sign is small
 - Ülikooli 15: the garlands are simple
+- Kompanii and Gildi streets: the concrete posts of the fence at Gildi 2, the cars parked along both streets, the road signs and the letters "OTTO KABER" are missing. Four buildings in the yards and a shed have no description
+- Small spots flicker at the feet of some walls. A scan of four tiles in the centre found 81 pairs of surfaces in one plane, each up to 0.03 m²
+- The heat check gives wrong values when other programs use the graphics chip, because it reads the power of the whole computer. Compare two builds in turns before you name a cause
 - Ülikooli street: the wall with two arches at the corner of Gildi is low and plain. Ülikooli 6, 18a and 18b, Munga 12, Jaani 4 and Jakobi 2 have no description from photos
 - Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses
 - The orange lamp of the tractor lights the ground, but not the walls, the trees and the people beside it
