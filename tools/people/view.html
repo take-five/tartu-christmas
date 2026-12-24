@@ -1,0 +1,90 @@
+<!doctype html>
+<body style="margin: 0; background: #1b2534; color: #fff; font: 14px sans-serif">
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+// Draws each person from several sides, first the published file and then the built one.
+// The colours come from people.json. The light and the cloth are simpler than in the page.
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { PARTS } from '/parts.js'
+
+const { ids, level } = JSON.parse(decodeURIComponent(location.hash.slice(1)))
+const people = await (await fetch('/tools/people/people.json')).json()
+const manifest = await (await fetch('/public/people/manifest.json')).json()
+const [WIDTH, HEIGHT] = [200, 400]
+const VIEWS = [{ turn: 0 }, { turn: 1.57 }, { turn: 3.14 }, { turn: 0.5, clip: 'walk_a', at: 0.3 }, { turn: 0.4, face: true }]
+const COLUMNS = VIEWS.length * 2
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setSize(WIDTH * COLUMNS, HEIGHT * ids.length)
+renderer.setScissorTest(true)
+document.body.append(renderer.domElement)
+const scene = new THREE.Scene()
+scene.background = new THREE.Color(0x3a475a)
+const sun = new THREE.DirectionalLight(0xfff0dd, 2.4)
+sun.position.set(2, 3, 4)
+scene.add(new THREE.HemisphereLight(0xcfdcf2, 0x6a6058, 2), sun)
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+async function load(path) {
+  const buffer = await (await fetch(path)).arrayBuffer()
+  return loader.parseAsync(await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), '')
+}
+
+function dress(mesh, id, clothes) {
+  const { geometry, material: head } = mesh
+  const { _part: part } = geometry.attributes
+  const { coat, hatcolour, scarf, trousers, boots, gloves } = people[id]
+  const colours = { coat, hat: hatcolour, scarf, trousers, shoes: boots, gloves, hair: '6b4a32' }
+  const groups = PARTS.map(() => [])
+  for (let i = 0; i < geometry.index.count; i += 3) groups[part.getX(geometry.index.getX(i))].push(...[0, 1, 2].map((k) => geometry.index.getX(i + k)))
+  geometry.setIndex(groups.flat())
+  geometry.clearGroups()
+  let start = 0
+  mesh.material = PARTS.map((name, i) => {
+    geometry.addGroup(start, groups[i].length, i)
+    start += groups[i].length
+    if (name === 'skin' || name === 'hair') return new THREE.MeshStandardMaterial({ map: head.map, normalMap: head.normalMap, alphaTest: 0.42, side: THREE.DoubleSide, color: name === 'hair' ? `#${colours.hair}` : '#fff', roughness: 0.9 })
+    // The page repeats the knit of the scarf inside its cell. Here the scarf has no picture.
+    return new THREE.MeshStandardMaterial({ map: name === 'scarf' ? null : clothes, color: `#${colours[name] ?? '555555'}`, roughness: 0.9, side: THREE.DoubleSide })
+  })
+}
+
+for (const [row, id] of ids.entries()) {
+  for (const [version, folder] of ['/public/people/', '/built/'].entries()) {
+    const clothes = await new THREE.TextureLoader().loadAsync(`${folder}clothes.webp`)
+    Object.assign(clothes, { flipY: false, colorSpace: THREE.SRGBColorSpace })
+    const { scene: person } = await load(`${folder}${id}.glb.gz`)
+    const { animations } = await load(`${folder}${manifest.characters.find((entry) => entry.id === id)?.animations ?? `animations-${people[id].group}.glb.gz`}`)
+    person.traverse((node) => {
+      if (/^LOD\d$/.test(node.name)) node.visible = node.name === `LOD${level}`
+      if (node.isMesh) dress(node, id, clothes)
+      node.frustumCulled = false
+    })
+    const tall = new THREE.Box3().setFromObject(person).max.y
+    const holder = new THREE.Group().add(person)
+    scene.add(holder)
+    const mixer = new THREE.AnimationMixer(person)
+    for (const [i, { turn, clip = 'idle_a', at = 0, face }] of VIEWS.entries()) {
+      const action = mixer.stopAllAction().clipAction(animations.find(({ name }) => name === clip))
+      action.play()
+      mixer.setTime(at)
+      holder.rotation.y = turn
+      const camera = new THREE.PerspectiveCamera(face ? 13 : 26, WIDTH / HEIGHT, 0.05, 50)
+      camera.position.set(0, face ? tall * 0.92 : tall * 0.6, face ? 2.4 : tall * 2.5)
+      camera.lookAt(0, face ? tall * 0.88 : tall * 0.5, 0)
+      const x = (version * VIEWS.length + i) * WIDTH
+      renderer.setViewport(x, (ids.length - 1 - row) * HEIGHT, WIDTH, HEIGHT)
+      renderer.setScissor(x, (ids.length - 1 - row) * HEIGHT, WIDTH, HEIGHT)
+      renderer.render(scene, camera)
+    }
+    scene.remove(holder)
+    const label = document.createElement('div')
+    label.textContent = `${id} ${version ? 'built' : 'published'}`
+    label.style = `position: absolute; left: ${version * VIEWS.length * WIDTH + 6}px; top: ${row * HEIGHT + 4}px`
+    document.body.append(label)
+  }
+}
+document.title = 'ready'
+</script>
