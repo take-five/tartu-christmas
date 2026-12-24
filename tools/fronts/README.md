@@ -55,6 +55,7 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 - In front of a wall: `bays` (a bay with slanted sides that hangs on the wall), `canopies` (a slab, or a small gable roof with a `rise`, with or without `posts`), and `columns` under a balcony. A `gable` can have a `lunette` or an `oval` window, and a `curved` one has a round upper edge.
 - `mural` is the painting of the university on Ülikooli 16, from `src/city/fronts/mural.js`. Windows in it stay free.
 - `tower`: one more storey above the eave with a steep roof. `d` is its depth, `h` the height of the storey, `roof` the height of the roof, and `top` the width of its flat top as a share of `w`. On a cut corner, `y` and `back` set the foot of the tower and its distance behind the wall.
+- `turret`: a round turret at a corner under a cone of tin. It hangs from `y` to `y + h`, and `back` is the distance of its middle behind the wall. `floors` gives the rows of windows, and `console` the height of the part below that becomes narrower.
 - `parts`: a wall whose parts differ in height, or stand forward by `out` metres. Each part has `from` and `to` and any field of a wall. The parts fill the wall from left to right, and every `x` still counts from the left end of the whole wall. With `parts`, the wall itself has no other fields.
 - `length` must be the length that `walls.mjs` prints. It shows later that the map has changed.
 
@@ -80,7 +81,7 @@ Name each photo in `sources` with its link, author and licence. Put `"source": "
 
 ## What the format cannot describe
 
-- round corners and round towers
+- round corners of a wall
 - scrolls and other free ornaments
 - curved or vertical text, logos and flags
 

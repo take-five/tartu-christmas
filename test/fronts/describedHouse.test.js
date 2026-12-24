@@ -293,6 +293,22 @@ test('a tower can start below the eave behind the wall', () => {
   assert.ok(body.length > 0 && body.every(([, , z]) => z <= 509.51))
 })
 
+test('a turret is round, hangs between its heights and has a cone on top', () => {
+  both((level) => {
+    const { builders } = build(south({ turret: { x: 6, back: 1, w: 4, y: 3, h: 6, roof: 4, console: 1, floors: 2 } }), { near: level })
+    const from = ([x, , z]) => Math.hypot(x - 506, z - 509)
+    const body = points(builders.plaster).filter((p) => p[1] > 2.99 && p[1] < 9.01 && Math.abs(from(p) - 2) < 0.02)
+    // More than a square has, and the front reaches in front of the wall.
+    assert.ok(new Set(body.map(([x]) => x.toFixed(2))).size > 6)
+    assert.ok(body.some(([, , z]) => z > 510.9))
+    assert.ok(points(builders.roof).some((p) => Math.abs(p[1] - 13) < 0.01 && from(p) < 0.01))
+    // The console is narrower at its foot.
+    assert.ok(points(builders.plaster).some((p) => Math.abs(p[1] - 2) < 0.01 && from(p) < 1.8))
+    const glass = points(builders.window).filter((p) => p[2] > 510.05)
+    assert.ok(glass.some(([, y]) => y < 6) && glass.some(([, y]) => y > 6))
+  })
+})
+
 test('a canopy and the columns of a balcony stand in front of the wall', () => {
   both((level) => {
     const { builders } = build(south({ canopies: [{ x: 3, y: 3, w: 3, d: 2, rise: 0.8, posts: true, colour: '#803020' }], balconies: [{ x: 9, y: 4, w: 4, d: 1.5, columns: [8, 10] }] }), { near: level })

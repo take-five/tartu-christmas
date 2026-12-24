@@ -42,6 +42,8 @@ const FACE = {
   // and then it starts at `y`, `back` metres behind the wall.
   bays: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, d: number(0.3, 3), 'd!': true, floors: number(1, 6), colour }),
   tower: { x: X, 'x!': true, y: Y, back: number(0, 3), w: SIZE, 'w!': true, d: number(0.5, 20), 'd!': true, h: SIZE, 'h!': true, roof: SIZE, 'roof!': true, top: number(0, 1), colour, cover: colour },
+  // A round turret at a corner hangs from `y` to `y + h`, with its middle `back` metres behind the wall. Its roof is a cone of tin.
+  turret: { x: X, 'x!': true, y: Y, 'y!': true, back: number(0, 5), w: SIZE, 'w!': true, h: SIZE, 'h!': true, roof: SIZE, 'roof!': true, floors: number(1, 6), console: number(0.1, 3), colour, cover: colour },
   canopies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 5), 'd!': true, rise: number(0.1, 3), posts: yes, colour, 'colour!': true }),
   pipes: listOf(X),
   signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging']), x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, 'colour!': true }),
@@ -122,6 +124,7 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
   for (const [i, { x, w, y, h, kind }] of (wall.signs ?? []).entries()) within(`signs[${i}]`, [x - (kind === 'hanging' ? 0 : w / 2), x + (kind === 'hanging' ? 0 : w / 2), y, y + h], eave + 1)
   for (const [i, { x, w, y }] of (wall.balconies ?? []).entries()) within(`balconies[${i}]`, [x - w / 2, x + w / 2, y, y])
   for (const [i, { x, w, y, h }] of (wall.bays ?? []).entries()) within(`bays[${i}]`, [x - w / 2, x + w / 2, y, y + h])
+  if (wall.turret) within('turret', [wall.turret.x, wall.turret.x, real.soil, real.soil])
   for (const [i, { x, w, y }] of (wall.canopies ?? []).entries()) within(`canopies[${i}]`, [x - w / 2, x + w / 2, y, y])
   if (wall.tower) within('tower', [wall.tower.x, wall.tower.x, real.soil, real.soil])
   for (const [i, { x, y }] of (wall.lamps ?? []).entries()) within(`lamps[${i}]`, [x, x, y, y])

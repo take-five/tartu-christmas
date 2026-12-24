@@ -50,6 +50,7 @@ test('impossible data gives one clear message', () => {
     [{ windows: [{ ...row, behind: 'bank' }] }, /windows\[0\]\.behind is "bank", and it must be one of office/],
     [{ bays: [{ x: 9, w: 3, d: 1, y: 3, h: 3 }] }, /bays\[0\] goes from 7\.50 to 10\.50 m/],
     [{ tower: { x: 10.5, w: 3, d: 3, h: 2, roof: 2 } }, /tower goes from 10\.50 to 10\.50 m/],
+    [{ turret: { x: 10.5, w: 3, y: 3, h: 2, roof: 2 } }, /turret goes from 10\.50 to 10\.50 m/],
     [{ canopies: [{ x: 5, y: 8.5, w: 2, d: 1, colour: '#112233' }] }, /canopies\[0\] ends at 8\.50 m, above the wall/],
     [{ mural: { x: 5, y: 1, w: 11, h: 5 } }, /mural goes from -0\.50 to 10\.50 m/],
     [{ zones: [{ to: 3, colour: '#ffffff' }, { to: 2, colour: '#ffffff' }] }, /zones\[1\] ends at 2 m, below the zone before it/],

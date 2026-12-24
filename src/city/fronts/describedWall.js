@@ -6,7 +6,7 @@ import { hangingBoard, signBoard } from '../facade/labels.js'
 import { sash, shutters, surround } from '../facade/windows.js'
 import { OFFICE } from '../facade/glass.js'
 import { plainSeed } from '../../landmarks/parts/building.js'
-import { SURFACE, surfaceValue } from '../wallSurfaces.js'
+import { ROOF, SURFACE, surfaceValue } from '../wallSurfaces.js'
 import { balcony, swag, wallLamp } from './parts.js'
 import { crownOf, riseOf } from '../facade/arch.js'
 import { cells } from './cells.js'
@@ -17,6 +17,7 @@ import { canopy, column } from './canopy.js'
 import { mural } from './mural.js'
 import { attic, dormer, mansard } from './roofParts.js'
 import { tower } from './tower.js'
+import { turret } from './turret.js'
 import { wallParts } from './wallParts.js'
 
 const SNOW = rgb('#c9d2e0')
@@ -219,6 +220,10 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
   if (front.tower) {
     const { x, colour: c, cover, ...t } = front.tower
     tower(ctx, wall, { y: eave, ...t, s: sOf(x) }, { face: paintOf(c, colour), trim, frame, cover: paintOf(cover, look.roof), skin: look.roofSkin, near, room })
+  }
+  if (front.turret) {
+    const { x, colour: c, cover, ...t } = front.turret
+    turret(ctx, wall, { ...t, s: sOf(x) }, { face: paintOf(c, colour), trim, frame, cover: paintOf(cover, look.roof), skin: surfaceValue(ROOF.tin, look.seed), near, room })
   }
   for (const { x, y } of front.lamps ?? []) wallLamp(ctx, wall, sOf(x), y, near)
   const edges = { top: eave - (front.cornice?.h ?? 0.42), plinthTop: front.plinth?.to ?? -Infinity }
