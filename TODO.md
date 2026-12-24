@@ -71,6 +71,7 @@
 - Three ice fishers on a strip of ice along the bank of Annelinn, downstream of Rahu sild, with rods, a drill, a lantern, boxes and cups. The player can walk on the ice, except on its thin edge
 - A caretaker in a yellow vest who clears a pavement in the old town with a snow shovel, in one of six places on each visit, with a cleared strip and a heap of snow along the wall
 - A small tractor with a brush and an orange lamp that clears Küüni between the square and the end of the paving. It stops for people, they walk around it, and it stays away for some minutes between two rounds
+- One click takes the cursor back when a touchpad stops turning the view, Q and R turn without a cursor, and `tartu.controls()` records the control events. The help text is hidden while a bus or the carriage is on its way
 
 ## Plan (agreed on 24.12.2026)
 
@@ -92,7 +93,6 @@ At most four tasks at the same time. After each round: merge, all tests, speed a
   - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
   - Suggested, not decided yet: V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 - Later, because the buildings come first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
-- Mouse control with a touchpad: after about 30 seconds the page loses the cursor, and the player has to press Esc and click again. It does not happen with a mouse
 
 ## Street scenes (agreed on 23.12.2026, the walking groups, four standing scenes and the horse carriage are done)
 
@@ -112,6 +112,7 @@ To come across:
 
 Details that no source confirms are in `GUESSES.md`.
 
+- Touchpad in Firefox: the cause of the lost control is not known. The user has to test on their laptop and send `tartu.controls()` if it comes back
 - Horse carriage: the route, the price and the colours are guesses. People step aside late, and once in 48 test rounds a person stood 0.1 m from a wheel
 - Horse carriage: the driver holds the hands low, and the reins end in front of them. The driver covers the right half of the view ahead
 - Horse carriage: it has one horse and iron wheels in every weather, and no sleigh for deep snow. Tartu had both in other years
@@ -158,7 +159,6 @@ Details that no source confirms are in `GUESSES.md`.
 - Night lines 21, 22 and 31R are missing, because parts of them are outside the map
 - Buses touch two trees and two pieces of railing on Sõpruse bridge. The steepest road is 18 % on line 7
 - Some stop signs stand up to 9 m from the front door of the bus
-- The help text at the top stays on the screen during a ride
 - About one start in four has a late frame of 33 ms when the buses load
 - Queues form near the roundabout at Lõunakeskus and at the crossing of Riia and Turu. At Riia and Turu a car waits 46 seconds on average, and a few wait for 3 to 4.5 minutes. Buses there wait for up to 3 minutes
 - The phases of the traffic lights are guesses, and all left turns share the green light with the traffic from the front. There are no turning arrows
