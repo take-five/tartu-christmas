@@ -42,7 +42,8 @@ export function terrace(ctx, { frame, ground, far }) {
   chair(-42.6, 4.4)
 
   function stairs() {
-    for (const { d0, d1, y } of STEPS) ctx.plaster.box(frame, s0, s1, far ? y - 0.3 : y - 0.2, y, d0 - 0.05, d1, CONCRETE, { topColour: TREAD })
+    // The lowest step goes into the ground.
+    for (const { d0, d1, y } of STEPS) ctx.plaster.box(frame, s0, s1, y - (d1 === foot ? 0.8 : 0.2), y, d0 - 0.05, d1, CONCRETE, { topColour: TREAD })
     // The cap of a side wall has three slopes with a small step between them.
     const at = [foot + 0.35, -19.2, -22.9, TOP - 2]
     const tops = [[bottom + 0.75, 11.95], [12.2, 13.45], [13.7, PARAPET]]
@@ -61,7 +62,7 @@ export function terrace(ctx, { frame, ground, far }) {
     paving(ctx.paint, frame, { s0: a + 4.3, s1: b, d0: -p1, d1: -p1 + 4.5, ...level })
     // Pavement of small bricks between the stairs and the street.
     const yard = [[-45.7, foot], [-41.1, foot], [-41.2, -7], [-40.8, -5.4], [-42.4, -3.9], [-45.8, -3.4], [-48.4, -4.2], [-49.8, -6], [-50.2, -8.4], [-50.2, -15.5], [-46.4, -15.5]]
-    brickPaving(ctx, yard.map(([s, d]) => Object.values(spot(s, d))), ground, BRICKS, far ? 6 : 2)
+    brickPaving(ctx, yard.map(([s, d]) => Object.values(spot(s, d))), ground, BRICKS, { steep: true })
   }
 
   /** Low walls that carry the columns, along the stairs side and along the street until the ground reaches the terrace. */

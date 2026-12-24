@@ -1,0 +1,29 @@
+{
+  "id": 30222669,
+  "address": "Lossi 15",
+  "sources": {
+    "2016": "https://commons.wikimedia.org/wiki/File:Heino_Elleri_Muusikakool_003-maja-ees_pano.jpg (Lauri Veerde, CC BY-SA 4.0, 2016-09-15)",
+    "2017": "https://commons.wikimedia.org/wiki/File:Tartu_(33296615474).jpg (Sergei Gussev, CC BY 2.0, 2017-04-08)",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaruum.ee)"
+  },
+  "colour": "#c9cfd2",
+  "surface": "plaster",
+  "trim": "#e8e8e4",
+  "frame": "#eceae4",
+  "roof": {"cover": "tin", "colour": "#8d9499", "eave": 8.0, "slope": 0.65, "rise": 3.4, "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 22.32,
+      "source": "air",
+      "windows": [
+        {"x": {"from": 1.4, "to": 20.9, "count": 10}, "y": 4.6, "w": 1.05, "h": 1.8, "surround": "flat", "panes": "cross"},
+        {"x": {"from": 1.4, "to": 20.9, "count": 10}, "y": 0.95, "w": 1.05, "h": 1.6, "arch": true, "surround": "flat", "panes": "cross", "source": "2017"}
+      ],
+      "plinth": {"to": 0.5, "colour": "#b4b8ba", "surface": "plaster"},
+      "bands": [{"y": 3.75, "h": 0.25, "d": 0.1}],
+      "cornice": {"h": 0.6, "d": 0.4},
+      "dormers": [{"kind": "tri", "x": [12], "w": 3.0, "h": 1.6, "back": 0.2}]
+    }
+  ]
+}
