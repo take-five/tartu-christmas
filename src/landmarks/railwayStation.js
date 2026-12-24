@@ -1,28 +1,24 @@
-import { faceNormal } from '../city/building.js'
 import { SURFACE, ROOF, surfaceValue } from '../city/wallSurfaces.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
-import { SNOW, axisFrame, bars, boxRing, inset, lowest, plain, saddleRoof } from './masonry.js'
-import { columnAt, plainSeed } from './parts/building.js'
+import { SNOW, axisFrame, boxRing, lowest, plain } from './masonry.js'
+import { columnAt } from './parts/building.js'
 import { ahead, sidesOf } from './parts/church.js'
 import { lettering } from './parts/lettering.js'
 import { blockLine, railing } from './parts/railing.js'
 import { disc } from './parts/shapes.js'
 import { lerp, steps } from './parts/span.js'
+import { MIDDLE, middleBlock } from './station/middleBlock.js'
+import { BOARDS, DOOR, LEDGE, PLINTH, SHADE, TIN, TRIM, boards, bracket, carved, chimney, cover, dado, door, lace, light, saddle, scrolls } from './station/woodwork.js'
 
 /** Tartu raudteejaam from 1876: a wooden station with three higher blocks, and platforms with roofs. */
 export const ids = [728145]
 
-const BOARDS = rgb('#bba878')
-const TRIM = rgb('#d8d2bd')
-const SHADE = rgb('#a9a48f')
-const LEDGE = rgb('#6d6f72')
-const PLINTH = rgb('#b9b8b2')
-const TIN = rgb('#8d9298')
-const DOOR = rgb('#a87440')
-const CHIMNEY = rgb('#a4573f')
 const DARK = rgb('#4b3d33')
 const CONCRETE = rgb('#97958f')
+/** The steps to the street are of reddish granite, and people keep them free of snow. */
+const GRANITE = rgb('#6f5a54')
+const WORN = rgb('#8d7b75')
 const TRODDEN = rgb('#aeb4bf')
 const YELLOW = rgb('#b39a45')
 const IRON = rgb('#3a4046')
@@ -35,7 +31,6 @@ const LAMP = '#ffdba6'
 const FLOOR = 24.7
 const STREET = -1.05
 const WING = { d0: -8.45, d1: 6.5, eave: 5.2, ridge: 7.6 }
-const MIDDLE = { s0: -5.2, s1: 5.2, d0: -8.45, d1: 7.2, bay: [-2.75, 2.75], out: [0.3, 0.8], eave: 10, ridge: 12.4, over: 0.75 }
 const ENDS = [[-29.1, -18.55, -26.75, -21.1], [18.55, 29.2, 21.2, 26.65]].map(([s0, s1, ...bay]) => ({ s0, s1, d0: -11.3, d1: 7.2, bay, out: [0.95, 0.8], eave: 8.3, ridge: 10, over: 0.8 }))
 const PORCH = { half: 6.1, front: -12.7, foot: -15, eave: 4.7 }
 const CANOPY = { s0: -34.5, s1: 36.4, d1: 11.1, high: 5, low: 4.3 }
@@ -70,8 +65,8 @@ export function build(ctx, site) {
   const c = { ctx, near, site, random: rng(site.id), low: lowest(site) - FLOOR, frame, ...sidesOf(frame) }
   ctx.roof.surface = surfaceValue(ROOF.tin, 0.4)
   wings(c)
-  for (const block of [MIDDLE, ...ENDS]) tall(c, block)
-  middleFront(c)
+  for (const block of ENDS) tall(c, block)
+  middleBlock(c)
   annex(c)
   porch(c)
   platforms(c)
@@ -83,79 +78,6 @@ export function build(ctx, site) {
 
 /** Turns a place on the street side into a place along that wall. */
 const street = (s) => -s
-
-function boards({ ctx }, wall, s0, s1, y0, y1, d = 0) {
-  ctx.plaster.surface = surfaceValue(SURFACE.boards, 0.3)
-  plain(ctx.plaster, wall, s0, s1, y0, y1, BOARDS, d)
-  ctx.plaster.surface = 0
-}
-
-/** White window in a wide frame with a small roof above it. A `hall` has no curtains and no book shelves. */
-function light(c, wall, s, y, w, h, { columns = 2, rows = 3, share = 0.5, level = [0.4, 0.8], hall = false } = {}) {
-  const { ctx, near, random } = c
-  const seed = hall ? plainSeed(random, false) : random()
-  const on = random() < share ? random.range(...level) : 0.015
-  plain(ctx.paint, wall, s - w / 2 - 0.2, s + w / 2 + 0.2, y - 0.1, y + h + 0.22, TRIM, 0.05)
-  const o = { s, y, w, h }
-  inset(ctx, wall, o, { light: on, lift: 0.07, seed, near })
-  if (!near) return
-  bars(ctx, { ...wall, at: (a, b, e = 0) => wall.at(a, b, e + 0.03) }, o, TRIM, columns, rows, 0.07)
-  ctx.paint.box(wall, s - w / 2 - 0.32, s + w / 2 + 0.32, y + h + 0.2, y + h + 0.34, 0, 0.24, TRIM, { topColour: SNOW })
-  ctx.paint.box(wall, s - w / 2 - 0.26, s + w / 2 + 0.26, y - 0.16, y - 0.06, 0, 0.18, TRIM, { topColour: SNOW })
-}
-
-function door({ ctx, near }, wall, s, w, h, y = 0) {
-  plain(ctx.paint, wall, s - w / 2, s + w / 2, y, y + h, DOOR, 0.05)
-  plain(ctx.glow, wall, s - w / 2 + 0.14, s + w / 2 - 0.14, y + h * 0.42, y + h - 0.14, [0.42, 0.29, 0.15], 0.06)
-  if (!near) return
-  for (const k of [-1, 0, 1]) ctx.paint.box(wall, s + k * (w / 2 - 0.06) - 0.06, s + k * (w / 2 - 0.06) + 0.06, y, y + h, 0, 0.13, DOOR)
-  for (const v of [0.42, 0.6, 0.76, 1]) ctx.paint.box(wall, s - w / 2, s + w / 2, y + h * v - 0.05, y + h * v + 0.05, 0, 0.11, DOOR)
-}
-
-/** Pale panels below the windows, with a grey ledge above them, and the plinth down to the ground. `gap` is the width of a door in the middle. */
-function dado(c, wall, s0, s1, gap = 0) {
-  const { ctx, near, low } = c
-  if (gap) {
-    const middle = (s0 + s1) / 2
-    dado(c, wall, s0, middle - gap / 2)
-    dado(c, wall, middle + gap / 2, s1)
-    return
-  }
-  plain(ctx.paint, wall, s0, s1, low, 0.02, PLINTH, 0.06)
-  ctx.plaster.surface = surfaceValue(SURFACE.uprightBoards, 0.2)
-  plain(ctx.plaster, wall, s0, s1, 0.02, 0.72, TRIM, 0.05)
-  ctx.plaster.surface = 0
-  if (near) ctx.paint.box(wall, s0, s1, 0.72, 0.84, 0, 0.16, LEDGE)
-}
-
-/** Eaves board with a row of teeth, as carpenters made them. */
-function lace({ ctx, near }, wall, s0, s1, y, d) {
-  plain(ctx.paint, wall, s0, s1, y - 0.12, y + 0.1, TRIM, d)
-  if (!near) return
-  const n = Math.round((s1 - s0) / 0.3)
-  const w = (s1 - s0) / n
-  for (let k = 0; k < n; k++) ctx.paint.poly([wall.at(s0 + k * w, y - 0.12, d), wall.at(s0 + (k + 1) * w, y - 0.12, d), wall.at(s0 + (k + 0.5) * w, y - 0.32, d)], [wall.n[0], 0, wall.n[1]], TRIM)
-}
-
-/** Sloping sheet with boards below it, because people look up at it. */
-function cover({ ctx }, points, colour = TIN, below = SHADE) {
-  const n = faceNormal(points)
-  const up = n[1] < 0 ? n.map((v) => -v) : n
-  ctx.roof.poly(points, up, colour)
-  ctx.paint.poly(points.map(([x, y, z]) => [x, y - 0.1, z]), up.map((v) => -v), below)
-}
-
-/** Two sheets with a ridge that runs away from the wall. */
-function saddle(c, wall, s, half, y, rise, d0, d1, colour, below) {
-  for (const k of [-1, 1]) cover(c, [wall.at(s + k * half, y, d1), wall.at(s, y + rise, d1), wall.at(s, y + rise, d0), wall.at(s + k * half, y, d0)], colour, below)
-}
-
-function chimney({ ctx }, frame, s, d, y0, y1, half = 0.4) {
-  ctx.plaster.surface = surfaceValue(SURFACE.brick, 0.4)
-  ctx.plaster.box(frame, s - half, s + half, y0, y1, d - half, d + half, CHIMNEY, { back: true })
-  ctx.plaster.surface = 0
-  ctx.snow.box(frame, s - half - 0.08, s + half + 0.08, y1 - 0.15, y1 + 0.06, d - half - 0.08, d + half + 0.08, CHIMNEY, { back: true, topColour: SNOW })
-}
 
 function wings(c) {
   const { ctx, near, left, right, frame } = c
@@ -189,7 +111,7 @@ function wings(c) {
 /** Block with a gable to the street and to the tracks. A narrower bay stands out below each gable. */
 function tall(c, { s0, s1, d0, d1, bay: [b0, b1], out, eave, ridge, over }) {
   const { ctx, near, frame, left, right, front, back } = c
-  const middle = s0 < -6 || s0 > 6 ? (b0 + b1) / 2 : 0
+  const middle = (b0 + b1) / 2
   const half = (s1 - s0) / 2 + over
   const rise = ridge - eave + 0.1
   const centre = (s0 + s1) / 2
@@ -209,19 +131,18 @@ function tall(c, { s0, s1, d0, d1, bay: [b0, b1], out, eave, ridge, over }) {
     const bay = ahead(side, face + shift)
     const put = (s) => sign * s
     const span = (a, b) => (sign < 0 ? [-b, -a] : [a, b])
-    const street0 = sign < 0 && s0 > -6 && s0 < 6
     boards(c, wall, ...span(s0, s1), 0.7, eave)
     dado(c, wall, ...span(s0, s1))
     boards(c, bay, ...span(b0, b1), 0.7, eave + 0.5)
-    dado(c, bay, ...span(b0, b1), eave > 9 ? 2.1 : 0)
+    dado(c, bay, ...span(b0, b1))
     for (const [e, k] of [[b0, -1], [b1, 1]]) ctx.plaster.poly([frame.at(e, c.low, sign * face), frame.at(e, c.low, sign * (face + shift)), frame.at(e, eave + 0.5, sign * (face + shift)), frame.at(e, eave + 0.5, sign * face)], [frame.r[0] * k, 0, frame.r[1] * k], BOARDS)
-    const floor = eave > 9 ? 6.1 : 5.6
-    if (!street0) for (const s of [(s0 + b0) / 2, (s1 + b1) / 2]) light(c, wall, put(s), 1.2, 1.0, 2.2, { share: 0.5 })
+    const floor = 5.6
+    for (const s of [(s0 + b0) / 2, (s1 + b1) / 2]) light(c, wall, put(s), 1.2, 1.0, 2.2, { share: 0.5 })
     for (const s of [(s0 + b0) / 2, (s1 + b1) / 2]) light(c, wall, put(s), floor, 1.0, 1.9, { share: 0.35 })
     light(c, bay, put(middle), floor, 1.5, 2.1, { columns: 3, share: 0.5 })
-    if (eave < 9) light(c, bay, put(middle), 1.2, 1.6, 2.2, { columns: 3, share: 0.5 })
-    ctx.paint.box(wall, ...span(s0, s1), eave > 9 ? 5.5 : belt, eave > 9 ? 5.7 : belt + 0.45, 0, 0.1, TRIM, { topColour: LEDGE })
-    ctx.paint.box(bay, ...span(b0, b1), eave > 9 ? 5.5 : belt, eave > 9 ? 5.7 : belt + 0.45, 0, 0.1, TRIM, { topColour: LEDGE })
+    light(c, bay, put(middle), 1.2, 1.6, 2.2, { columns: 3, share: 0.5 })
+    ctx.paint.box(wall, ...span(s0, s1), belt, belt + 0.45, 0, 0.1, TRIM, { topColour: LEDGE })
+    ctx.paint.box(bay, ...span(b0, b1), belt, belt + 0.45, 0, 0.1, TRIM, { topColour: LEDGE })
     // Pale panels run below the eaves.
     plain(ctx.paint, wall, ...span(s0, s1), eave - 0.75, eave - 0.1, TRIM, 0.04)
     if (near) for (const s of steps(s0 + 0.25, s1 - 0.25, 7)) if (s < b0 || s > b1) bracket(c, wall, put(s), eave - 0.1, over)
@@ -240,30 +161,7 @@ function tall(c, { s0, s1, d0, d1, bay: [b0, b1], out, eave, ridge, over }) {
     if (near) for (const k of [-1, 1]) bracket(c, bay, put(middle) + k * (g - 0.55), foot, 1.2, 1.1)
   }
   saddle(c, left, centre, half, eave, rise, d0 - 0.1, d1 + 0.1)
-  for (const s of [centre - 2.2, centre + 2.6]) chimney(c, frame, s, s < centre ? 1.8 : -3.4, ridge - 1.2, ridge + (eave > 9 ? 0.6 : 1.6), 0.38)
-}
-
-/** Curved wooden support below the eaves. */
-function bracket({ ctx }, wall, s, y, depth, height = 0.75) {
-  for (const k of [-1, 1]) ctx.paint.poly([wall.at(s + k * 0.05, y, 0.02), wall.at(s + k * 0.05, y, depth * 0.85), wall.at(s + k * 0.05, y - height * 0.35, depth * 0.45), wall.at(s + k * 0.05, y - height, 0.02)], [wall.r[0] * k, 0, wall.r[1] * k], TRIM)
-}
-
-/** Boards along both slopes of a gable, and an arch with a post between them. */
-function carved({ ctx, near }, wall, s, half, y, rise) {
-  const out = [wall.n[0], 0, wall.n[1]]
-  for (const k of [-1, 1]) ctx.paint.poly([wall.at(s + k * half, y - 0.24, 0.06), wall.at(s + k * half, y + 0.05, 0.06), wall.at(s, y + rise + 0.05, 0.06), wall.at(s, y + rise - 0.28, 0.06)], out, TRIM)
-  if (!near) return
-  ctx.paint.box(wall, s - 0.06, s + 0.06, y + rise * 0.35, y + rise, -0.04, 0.05, TRIM, { back: true })
-  ctx.paint.box(wall, s - half * 0.5, s + half * 0.5, y + rise * 0.38, y + rise * 0.5, -0.03, 0.04, TRIM, { back: true })
-  for (const u of [-0.24, 0.24]) disc(ctx.paint, wall, { s: s + u * half, y: y + rise * 0.6, r: rise * 0.13, inner: rise * 0.07, d: 0.03, colour: TRIM, parts: 12 })
-}
-
-/** Round ornament above the porch, on the middle block. */
-function middleFront({ ctx, near, right }) {
-  const wall = ahead(right, -MIDDLE.d0 + MIDDLE.out[0])
-  plain(ctx.paint, wall, -0.8, 0.8, 8.6, 9.2, TRIM, 0.05)
-  if (!near) return
-  for (const [r, inner] of [[0.27, 0.22], [0.15, 0.1]]) disc(ctx.paint, wall, { s: 0, y: 8.9, r, inner, d: 0.07, colour: LEDGE, parts: 20 })
+  for (const s of [centre - 2.2, centre + 2.6]) chimney(c, frame, s, s < centre ? 1.8 : -3.4, ridge - 1.2, ridge + 1.6, 0.38)
 }
 
 /** Low glass room at the south end, with a balcony on top. */
@@ -297,7 +195,7 @@ function porch(c) {
     for (const [a, l] of [[2.6, 0.2], [Math.PI / 2 + Math.PI / 3, 0.29]]) ctx.paint.poly([[-0.03, -0.02], [l, 0], [-0.03, 0.02]].map(([q, w]) => bay.at(Math.cos(a) * q - Math.sin(a) * w, 3.75 + Math.sin(a) * q + Math.cos(a) * w, 0.14)), [bay.n[0], 0, bay.n[1]], IRON)
   }
   // Floor and six steps.
-  for (let k = 0; k < 6; k++) ctx.snow.box(wall, -half, half, low, (STREET * k) / 6, 0, deep + ((front - foot) * k) / 5, CONCRETE, { topColour: k ? TRODDEN : PLINTH })
+  for (let k = 0; k < 6; k++) ctx.snow.box(wall, -half, half, low, (STREET * k) / 6, 0, deep + ((front - foot) * k) / 5, GRANITE, { topColour: k ? WORN : PLINTH })
   for (const side of [-1, 1]) {
     ctx.paint.box(wall, side * (half + 0.4) - 0.4, side * (half + 0.4) + 0.4, low, 0.12, 0, deep + 1, PLINTH, { topColour: SNOW })
     const [x, , z] = wall.at(side * (half + 0.4), 0, deep + 0.6)
@@ -318,9 +216,10 @@ function porch(c) {
   }
   for (const [a, b] of [[-5.8, -1.9], [1.9, 5.8]]) {
     for (const y of [3.65, 4.4]) ctx.paint.box(edge, a, b, y, y + 0.12, -0.07, 0.07, TRIM, { back: true })
-    // Carved boards fill the space between the beams.
-    if (near) for (const s of steps(a + 0.45, b - 0.45, 4)) for (const side of [edge, ahead(edge, 0)]) disc(ctx.paint, side, { s, y: 4.08, r: 0.32, inner: 0.19, colour: TRIM, parts: 12 })
-    if (near) for (const s of steps(a, b, 5)) ctx.paint.box(edge, s - 0.04, s + 0.04, 3.7, 4.4, -0.04, 0.04, TRIM, { back: true })
+    if (!near) continue
+    const at = steps(a, b, 3)
+    for (const s of at) ctx.paint.box(edge, s - 0.04, s + 0.04, 3.7, 4.4, -0.04, 0.04, TRIM, { back: true })
+    for (let k = 0; k < 3; k++) scrolls(c, edge, at[k] + 0.1, at[k + 1] - 0.1, 3.79, 4.38)
   }
   disc(ctx.paint, edge, { s: 0, y: 3.1, r: 1.95, inner: 1.75, from: 15, to: 165, d: 0.02, colour: TRIM, parts: near ? 40 : 12 })
   const rim = [-half - 0.55, half + 0.55]
@@ -446,6 +345,8 @@ function lamps({ ctx, near, frame, right }) {
     ctx.glow.box(wall, s - 0.14, s + 0.14, 4.3, 4.45, 1.9, 2.2, TUBE, { back: true })
     ctx.field.add(...wall.at(s, 3.9, 2.1), LAMP, 12, 10)
   }
+  // The upper part of the front gets the light of the street, as in the photo from December 2021.
+  ctx.field.add(...wall.at(0, 9.6, 5.5), LAMP, 26, 13)
   // Small lamps light the boards of the front from the ground.
   for (const s of [-24, -12, 12, 24]) ctx.field.add(...wall.at(s, 1.6, Math.abs(s) > 20 ? 5.6 : 2.6), LAMP, 7, 10)
 }
