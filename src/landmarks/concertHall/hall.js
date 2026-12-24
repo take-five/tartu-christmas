@@ -150,7 +150,8 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
     banner(ctx, frame, -45, -39.3, under - 1, under - 0.12, -p0 - 0.35)
 
     const lamp = (s, p) => {
-      if (!far) disc(ctx.paint, { at: (u, y, d) => frame.at(s + u, under - 0.005 - (d ?? 0), -p + y), n: [0, 0], r: [1, 0] }, { s: 0, y: 0, r: 0.55, colour: SLATE, parts: 16 })
+      const plate = Array.from({ length: 16 }, (_, k) => frame.at(s + 0.55 * Math.cos((k * Math.PI) / 8), under - 0.015, -p + 0.55 * Math.sin((k * Math.PI) / 8)))
+      if (!far) ctx.paint.poly(plate, [0, -1, 0], SLATE)
       ctx.glow.box(frame, s - 0.18, s + 0.18, under - 0.06, under - 0.02, -p - 0.18, -p + 0.18, [2.6, 2, 1.25], { back: true })
       ctx.field.add(...frame.at(s, under - 0.6, -p), '#ffd6a0', 9, 9)
     }

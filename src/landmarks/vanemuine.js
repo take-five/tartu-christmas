@@ -49,6 +49,8 @@ export const floors = ({ ground }) => hallFloors(front(), ground)
 export const grades = ({ ground }) => hallGrades(front(), ground)
 export const keepOut = () => [rectangle(front(), ...GONGS)]
 export const lawnPosts = () => POSTS.map(([s, d]) => rectangle(front(), s - 0.2, s + 0.2, -d - 0.2, -d + 0.2))
+/** Wide stairs of the concert hall with the walls of the lawn and the pavement before them. */
+export const stairsArea = () => rectangle(front(), -50.3, -9.6, 0.6, 36)
 
 export function build(ctx, site) {
   const { far } = site

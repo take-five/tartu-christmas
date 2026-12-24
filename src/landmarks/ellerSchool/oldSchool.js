@@ -3,7 +3,7 @@ import { addDescribedWall } from '../../city/fronts/describedWall.js'
 import { ROOF, SURFACE, surfaceValue } from '../../city/wallSurfaces.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { face, flatRoof, pane } from '../parts/building.js'
-import { EYE, LINK, at, frame, ringOf, wallFrom } from './plan.js'
+import { EYE, FLOOR, LINK, NICHE, at, frame, ringOf, wallFrom } from './plan.js'
 
 // The old house of the school on Lossi street. The panorama from 2016 shows the wall to the courtyard, and a photo from 2017
 // and aerial photos from 2022 to 2024 show the street. Heights of the roofs come from the laser scan.
@@ -127,6 +127,11 @@ export function oldSchool(ctx, { ground, far, random }) {
     const [a, b] = [LINK.s0 + 0.05, corner]
     flatRoof(ctx, ringOf(a, b, TALL.t, t - 0.1), TALL.front, FELT, { rim: 0.05, over: 0 })
     blind([b, t], [b, TALL.t], base + eave, TALL.front, rgb(YELLOW))
+    // The third house and the brick block hide most of these walls.
+    blind([a, TALL.t], [a, t], base - 1, TALL.front, rgb(YELLOW))
+    blind([a, 0.05], [a, TALL.t], base - 1, LINK.roof, rgb(YELLOW))
+    blind([LINK.s1, 0.05], [a, 0.05], base - 1, LINK.roof, rgb(YELLOW))
+    blind([LINK.s1 - 0.2, NICHE.t0], [LINK.s1 - 0.2, 0.05], FLOOR - 0.5, NICHE.top, rgb(YELLOW))
     for (const [left, right, y0] of [[[a, TALL.t], [b, TALL.t], TALL.front], [[b, TALL.t], [b, LINK.t1 + 0.1], FLAT], [[b, LINK.t1 + 0.1], [a, LINK.t1 + 0.1], LINK.roof], [[a, LINK.t1 + 0.1], [a, TALL.t], LINK.roof]]) {
       const wall = wallFrom(left, right, 0)
       face(ctx.metal, wall, 0, wall.length, y0, TALL.back, METAL)
@@ -143,11 +148,12 @@ export function oldSchool(ctx, { ground, far, random }) {
     const parts = [[[12.3, LINK.t1 + 0.1], [12.3, 3.05]], [[12.3, 3.05], [9.15, 3.05]], [[9.15, 3.05], [9.15, 0]]]
     parts.forEach(([left, right], i) => {
       blind(left, right, LINK.roof, top, NEIGHBOUR.colour)
+      blind(right, left, LINK.roof, top, NEIGHBOUR.colour)
       const wall = wallFrom(left, right, 0)
       ctx.paint.box(wall, 0, wall.length, top - 0.35, top, 0, 0.3, WHITE)
       const high = i ? 28 : 28.3
       ctx.roof.surface = surfaceValue(ROOF.tin, seed)
-      ctx.roof.poly([wall.at(0, top, 0.25), wall.at(wall.length, top, 0.25), wall.at(wall.length, high, -0.1), wall.at(0, high, -0.1)], [wall.n[0], 0.15, wall.n[1]], METAL)
+      for (const side of [1, -1]) ctx.roof.poly([wall.at(0, top, 0.25), wall.at(wall.length, top, 0.25), wall.at(wall.length, high, -0.1), wall.at(0, high, -0.1)], [wall.n[0], 0.15, wall.n[1]].map((v) => v * side), METAL)
       ctx.roof.surface = 0
       if (i) return
       const m = wall.length - 3.9

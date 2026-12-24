@@ -48,6 +48,8 @@ export function newBlock(ctx, { ground, far, random }) {
   face(ctx.plaster, south, 0, south.length - NICHE.s1, south.low, -0.55, CONCRETE, 0.02)
   const [a, b] = [south.length - NICHE.s1, south.length - LINK.s1]
   face(ctx.plaster, south, a, b, NICHE.top - EYE, GLASS[0], BRICK)
+  // The glass hall hides this part.
+  face(ctx.plaster, south, b, south.length, south.low, GLASS[1], BRICK)
   niche()
   ctx.plaster.surface = 0
   for (const wall of [east, north, west, south]) if (!far) ctx.metal.box(wall, -0.1, wall.length + 0.1, top - 0.02, top + 0.1, 0, 0.12, DARK)

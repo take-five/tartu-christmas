@@ -84,14 +84,14 @@ for (const [name, landmark, top, outside = 1.2] of [['Plasku', plasku, 52], ['Ta
 
 test('Vanemuine has its stage tower and a canopy in front', () => {
   // The canopy is longer than the front and covers the stairs on both sides.
-  const { near } = checkLandmark(vanemuine, siteOf(vanemuine.ids[0]), { top: 32.2, outside: 10.5, rings: [...vanemuine.keepOut(), ...vanemuine.lawnPosts()] })
+  const { near } = checkLandmark(vanemuine, siteOf(vanemuine.ids[0]), { top: 32.2, outside: 10.5, rings: [...vanemuine.keepOut(), ...vanemuine.lawnPosts(), vanemuine.stairsArea()] })
   assert.ok(litShare(near) > 0.2 && litShare(near) < 0.75, `lit ${litShare(near)}`)
   checkSlope(vanemuine)
 })
 
 test('people walk below the glass box of the concert hall up to its doors', () => {
   const site = siteOf(vanemuine.ids[0])
-  const { near } = checkLandmark(vanemuine, site, { top: 32.2, outside: 10.5, rings: [...vanemuine.keepOut(), ...vanemuine.lawnPosts()] })
+  const { near } = checkLandmark(vanemuine, site, { top: 32.2, outside: 10.5, rings: [...vanemuine.keepOut(), ...vanemuine.lawnPosts(), vanemuine.stairsArea()] })
   const solid = (x, z) => near.ctx.colliders.some((c) => c.ring && inside(c.ring, x, z))
   // Between the columns, then inside the foyer above the street, the hall and the theatre.
   assert.ok(!solid(78.3, 376))
