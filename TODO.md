@@ -73,6 +73,7 @@
 - A caretaker in a yellow vest who clears a pavement in the old town with a snow shovel, in one of six places on each visit, with a cleared strip and a heap of snow along the wall
 - A small tractor with a brush and an orange lamp that clears Küüni between the square and the end of the paving. It stops for people, they walk around it, and it stays away for some minutes between two rounds
 - One click takes the cursor back when a touchpad stops turning the view, Q and R turn without a cursor, and `tartu.controls()` records the control events. The help text is hidden while a bus or the carriage is on its way
+- Passages through 28 houses are open. The blocked ways at Kroonuaia sild, Vabadussild, Hotel Dorpat and Musumägi are repaired
 
 ## Plan (agreed on 24.12.2026)
 
@@ -173,7 +174,6 @@ Details that no source confirms are in `GUESSES.md`.
 - The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
 - The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h
 - The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
-- Passages through houses, which the map marks as tunnels, end at a closed wall. An example is the one at Raekoja plats
 - The front of Kvartal to Riia street follows a photo of about 2020. The curtains of light there are a guess from Turu street
 - Some small or unclear names on Kvartal are missing. The rooms behind its white windows are flat pictures
 - The outside stairs beside Plasku cannot be climbed
@@ -194,7 +194,7 @@ Details that no source confirms are in `GUESSES.md`.
 - The eight children have only four faces, and their bodies have the proportions of older children
 - Some women wear high heels in the snow
 - The coats of w1, w2, w6, w7 and w11 open or fold at the leg when they walk, and the scarf of m2 has a flat end at the back
-- Some footpaths and service roads are blocked for the player
+- 11 places in the centre and 125 in the town stay blocked for the player, mostly ways that end in houses. `tools/ways/check.mjs` lists them. The passages of 12 houses were tested but not looked at
 - The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
 - The light level was measured only on a Mac with a slower processor setting. The steps of `src/render/quality.js` need a test on a real tablet, also one with 30 pictures per second
 - Light level: districts beyond about 260 m are lost in the fog from the air. The draw calls are above the aim of half, because distant tiles and people need one call for each kind. A long bus ride on this level was not checked
