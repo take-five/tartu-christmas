@@ -65,6 +65,20 @@ test('the loader fetches near chunks first, tells the worker, and drops far ones
   assert.equal(posted.filter((m) => m.drop).length, asked.length)
 })
 
+test('a chunk is read in small steps, and the town has it only when it is complete', () => {
+  const [town, direct] = [new Town(index), new Town(index)]
+  const steps = town.adding(0, 1, read('0_1'))
+  let count = 0
+  while (!steps.next().done) {
+    count++
+    assert.equal(town.chunks.size, 0)
+  }
+  assert.ok(count > 20, `${count}`)
+  const [chunk, same] = [town.chunks.get('0,1'), direct.add(0, 1, read('0_1'))]
+  assert.deepEqual(chunk.houses.map(({ roof, ...house }) => house), same.houses.map(({ roof, ...house }) => house))
+  assert.deepEqual(chunk.byTile.trees, same.byTile.trees)
+})
+
 test('a tile at the border of a chunk waits for the next chunk too, because its last heights are there', () => {
   const town = new Town(index)
   const loader = new ChunkLoader({ town })

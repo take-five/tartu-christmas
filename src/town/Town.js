@@ -1,3 +1,4 @@
+import { lastOf } from '../lastOf.js'
 import { keyOf } from '../tiles/grid.js'
 import { CHUNK, Chunk, chunkOf } from './Chunk.js'
 import { sampler, unpack } from './heights.js'
@@ -15,7 +16,13 @@ export class Town {
   }
 
   add(cx, cz, data) {
-    const chunk = new Chunk(cx, cz, data, this.plots)
+    return lastOf(this.adding(cx, cz, data))
+  }
+
+  /** The same in small steps. The town has the chunk after the last one. */
+  *adding(cx, cz, data) {
+    const chunk = new Chunk(cx, cz)
+    yield* chunk.filling(data, this.plots)
     this.chunks.set(chunk.key, chunk)
     this.last = null
     return chunk

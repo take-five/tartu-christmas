@@ -1,5 +1,6 @@
 import { TILE, keyOf } from '../tiles/grid.js'
 import { SLOPE_REACH } from '../city/groundMesh.js'
+import { inSteps, pause } from '../render/loading.js'
 import { CHUNK, chunkOf } from './Chunk.js'
 
 /** Chunks within this distance of the player load ahead of the tiles. The tiles reach 500 m. */
@@ -8,6 +9,8 @@ const AHEAD = 700
 const KEEP = 1900
 const AT_ONCE = 3
 const RETRY_MS = 4000
+/** Milliseconds of work on a chunk in one frame. */
+const STEP_MS = 2
 
 /** Distance from a point to the square of a chunk. */
 const distance = (cx, cz, x, z) => Math.hypot(Math.max(cx * CHUNK - x, x - (cx + 1) * CHUNK, 0), Math.max(cz * CHUNK - z, z - (cz + 1) * CHUNK, 0))
@@ -73,7 +76,12 @@ export class ChunkLoader {
     this.waiting.add(key)
     try {
       const text = await this.fetchText(`${cx}_${cz}.json`)
-      this.town.add(cx, cz, JSON.parse(text))
+      // The file comes at any moment of a frame, and the steps begin with a frame of their own.
+      await pause()
+      const data = JSON.parse(text)
+      await pause()
+      await inSteps(this.town.adding(cx, cz, data), STEP_MS)
+      await pause()
       this.post({ chunk: [cx, cz], text })
       this.failed.delete(key)
     } catch (error) {

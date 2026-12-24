@@ -1,6 +1,7 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
-import { withSteps, withoutCovered } from '../geo/overlaps.js'
+import { stepped, uncovered } from '../geo/overlaps.js'
 import { inside } from '../geo/polygon.js'
+import { lastOf } from '../lastOf.js'
 import { withPassages } from '../passages/passages.js'
 import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { deckHeight, insideBox, piecesOf } from './decks.js'
@@ -23,9 +24,15 @@ const middle = (points) => [0, 1].map((k) => points.reduce((sum, p) => sum + p[k
  * so everything in one of its tiles can be built without another chunk.
  */
 export class Chunk {
-  constructor(cx, cz, data, plots = { replaced: new Set(), covers: () => false }) {
-    const [x0, z0] = [cx * CHUNK, cz * CHUNK]
+  constructor(cx, cz, data, plots) {
     Object.assign(this, { cx, cz, key: keyOf(cx, cz) })
+    if (data) lastOf(this.filling(data, plots))
+  }
+
+  /** Reads the file in small steps, because all of it takes longer than the page can wait. The chunk is ready after the last one. */
+  *filling(data, plots = { replaced: new Set(), covers: () => false }) {
+    const { cx, cz } = this
+    const [x0, z0] = [cx * CHUNK, cz * CHUNK]
     const place = (list, size = 2) => {
       const out = []
       for (let i = 0; i < list.length; i += size) out.push([x0 + list[i] / 10, ...(size === 3 ? [list[i + 1] / 10] : []), z0 + list[i + size - 1] / 10])
@@ -33,24 +40,32 @@ export class Chunk {
     }
     const { houses = [], outlines = [], roads = [], areas = [], water = [], parks = [], decks = [], trees = [], lamps = [], stops = [] } = data
     this.bed = sampler(unpack(data.heights, NODES, NODES), x0 - STEP, z0 - STEP, STEP, NODES, NODES)
-    this.houses = withSteps(withoutCovered(houses.map(([id, type, base, height, ring, roof]) => ({
+    yield
+    const all = houses.map(([id, type, base, height, ring, roof]) => ({
       id, type, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id),
       // Only the worker needs the roof, and only for tiles in view.
       roof: roof && (() => ({ points: place(roof[0], 3), faces: roof[1], walls: roof[2] })),
-    })))).map(withPassages)
+    }))
+    yield
+    this.houses = (yield* stepped(yield* uncovered(all))).map(withPassages)
+    yield
     const neighbours = outlines.map(([id, base, height, ring]) => ({ id, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id) })).map(withPassages)
     this.buildingLookup = new Lookup([...this.houses, ...neighbours])
+    yield
     this.roads = [...roads.map((r) => ({ ...r, line: place(r.line) })), ...areas.map((r) => ({ ...r, line: place(r.line), holes: r.holes?.map((h) => place(h)) }))]
     this.roadLookup = new Lookup(this.roads, (r) => r.line)
+    yield
     this.water = water.map((w) => ({ ...w, level: w.level / 100, ring: place(w.ring) })).map((w) => ({ ...w, box: boxOf(w.ring) }))
     this.parks = parks.map((p) => ({ ring: place(p.ring) }))
     this.decks = decks.map((d) => ({ ...d, line: place(d.line), heights: d.heights.map((h) => h / 100) })).map((d) => ({ ...d, box: boxOf(d.line, d.left + d.right) }))
     this.trees = []
     for (let i = 0; i < trees.length; i += 5) this.trees.push([x0 + trees[i] / 10, z0 + trees[i + 1] / 10, trees[i + 2] / 2, trees[i + 3] / 2, trees[i + 4]])
     this.trees = this.trees.filter((t) => !plots.covers(...t))
+    yield
     this.lamps = lamps
     this.stops = stops.map(([id, name, x, z, shelter, turn = 0]) => ({ id, name, x: x0 + x / 10, z: z0 + z / 10, shelter: shelter > 0, turn }))
     this.rails = this.roads.filter((r) => r.kind === 'railway').flatMap(({ line }) => insideBox(line, [x0, x0 + CHUNK, z0, z0 + CHUNK])).flatMap((part) => piecesOf(part, 16))
+    yield
     const at = ({ x, z }) => [x, z]
     const split = (items, position) => Map.groupBy(items, (item) => keyOf(...tileOf(...position(item))))
     this.byTile = {
