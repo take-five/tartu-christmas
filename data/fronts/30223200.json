@@ -1,0 +1,31 @@
+{
+  "id": 30223200,
+  "address": "Küütri 1",
+  "sources": {"drive22": "https://www.mapillary.com/app/?pKey=484901346960461 (marekontheroad, CC BY-SA 4.0, 2022-12-01)"},
+  "colour": "#c6b496",
+  "surface": "plaster",
+  "trim": "#e9e4d8",
+  "frame": "#ecebe6",
+  "pipe": "#dcd6c8",
+  "roof": {"cover": "tin", "colour": "#8b9292", "source": "guess"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 24.3,
+      "source": "drive22",
+      "eave": 11,
+      "windows": [
+        {"x": [2.3, 5.2, 8.1, 11, 13.9, 16.8, 19.7, 22.4], "y": 8.7, "w": 1.1, "h": 1.6, "panes": "cross", "surround": "flat"},
+        {"x": [2.3, 5.2, 8.1, 11, 13.9, 16.8, 19.7, 22.4], "y": 5.1, "w": 1.1, "h": 2, "panes": "cross", "surround": "flat"},
+        {"x": [2.3, 5.2, 8.1, 11, 16.8, 19.7, 22.4], "y": 2, "w": 1.1, "h": 1.5, "panes": "cross", "surround": "flat", "source": "guess"}
+      ],
+      "doors": [{"x": 13.9, "y": 1.35, "w": 1.3, "h": 2.6, "light": 0.5, "colour": "#6b5540", "surround": "flat", "source": "guess"}],
+      "bands": [{"y": 7.7, "h": 0.45, "d": 0.08}, {"y": 4.1, "h": 0.3, "d": 0.08}],
+      "plinth": {"to": 1.75, "colour": "#b9b2a6", "surface": "plaster"},
+      "cornice": {"h": 0.6, "d": 0.45},
+      "quoins": ["left"],
+      "pipes": [0.85],
+      "lamps": [{"x": 0.45, "y": 5}]
+    }
+  ]
+}

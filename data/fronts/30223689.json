@@ -17,21 +17,59 @@
       "ringPoint": 10,
       "length": 16.9,
       "source": "photo",
-      "zones": [{"to": 4.15, "colour": "#e2d6c1"}],
-      "windows": [
-        {"x": [1.86, 4.0, 6.38, 8.35, 10.3, 12.6, 14.85], "y": 9.0, "w": 1.25, "h": 1.75, "panes": "low", "surround": "flat", "apron": "swag"},
-        {"x": [1.86, 4.0, 6.38, 10.3, 12.6, 14.85], "y": 5.15, "w": 1.25, "h": 2.0, "panes": "low", "surround": "flat", "apron": "swag"},
-        {"x": [8.35], "y": 5.15, "w": 1.25, "h": 2.0, "kind": "blind", "surround": "flat", "apron": "swag"},
-        {"x": [3.97, 6.37, 10.4, 12.75, 15.0], "y": 1.4, "w": 1.2, "h": 1.6, "panes": "low", "surround": "none"},
-        {"x": [8.4], "y": 1.4, "w": 1.3, "h": 1.6, "kind": "blind", "surround": "none"}
-      ],
-      "doors": [{"x": 1.72, "y": 0.12, "w": 1.4, "h": 3.25, "light": 0.4, "colour": "#a8702c"}],
-      "plinth": {"to": 0.4, "colour": "#d8ccb6", "surface": "plaster", "cellar": {"x": [3.97, 6.75], "y": 0.2, "w": 0.8, "h": 0.2}},
-      "bands": [{"y": 4.15, "h": 0.32, "d": 0.07}, {"y": 7.85, "h": 0.42, "d": 0.05}],
-      "cornice": {"h": 0.6, "d": 0.42},
-      "gable": {"x": 8.25, "w": 7.2, "rise": 1.45, "lunette": 1.45},
-      "pipes": [0.2, 16.6],
-      "signs": [{"text": "ANTONIUS HOTELL", "kind": "board", "x": 1.65, "y": 3.5, "w": 2.85, "h": 0.6, "colour": "#17130f"}]
+      "parts": [
+        {
+          "from": 0,
+          "to": 4.85,
+          "eave": 11.7,
+          "windows": [
+            {"x": [1.86, 4], "y": 9, "w": 1.25, "h": 1.75, "panes": "low", "surround": "flat", "apron": "swag"},
+            {"x": [1.86, 4], "y": 5.15, "w": 1.25, "h": 2, "panes": "low", "surround": "flat", "apron": "swag"},
+            {"x": [3.97], "y": 1.4, "w": 1.2, "h": 1.6, "panes": "low", "surround": "none"}
+          ],
+          "doors": [{"x": 1.72, "y": 0.12, "w": 1.4, "h": 3.25, "light": 0.4, "colour": "#a8702c"}],
+          "plinth": {"to": 0.4, "colour": "#d8ccb6", "surface": "plaster", "cellar": {"x": [3.97], "y": 0.2, "w": 0.8, "h": 0.2}},
+          "zones": [{"to": 4.15, "colour": "#e2d6c1"}],
+          "bands": [{"y": 4.15, "h": 0.32, "d": 0.07}, {"y": 7.85, "h": 0.42, "d": 0.05}],
+          "cornice": {"h": 0.6, "d": 0.42},
+          "pipes": [0.2],
+          "signs": [{"text": "ANTONIUS HOTELL", "kind": "board", "x": 1.65, "y": 3.5, "w": 2.85, "h": 0.6, "colour": "#17130f"}]
+        },
+        {
+          "from": 4.85,
+          "to": 11.65,
+          "out": 0.12,
+          "eave": 11.7,
+          "windows": [
+            {"x": [6.38, 8.35, 10.3], "y": 9, "w": 1.25, "h": 1.75, "panes": "low", "surround": "flat", "apron": "swag"},
+            {"x": [6.38, 10.3], "y": 5.15, "w": 1.25, "h": 2, "panes": "low", "surround": "flat", "apron": "swag"},
+            {"x": [8.35], "y": 5.15, "w": 1.25, "h": 2, "panes": "low", "surround": "flat", "kind": "blind", "apron": "swag"},
+            {"x": [6.37, 10.4], "y": 1.4, "w": 1.2, "h": 1.6, "panes": "low", "surround": "none"},
+            {"x": [8.4], "y": 1.4, "w": 1.3, "h": 1.6, "panes": "low", "surround": "none", "kind": "blind"}
+          ],
+          "plinth": {"to": 0.4, "colour": "#d8ccb6", "surface": "plaster", "cellar": {"x": [6.75], "y": 0.2, "w": 0.8, "h": 0.2}},
+          "courses": [{"from": 0.6, "to": 4, "step": 0.42, "colour": "#c9bda8"}],
+          "zones": [{"to": 4.15, "colour": "#e2d6c1"}],
+          "bands": [{"y": 4.15, "h": 0.32, "d": 0.07}, {"y": 7.85, "h": 0.42, "d": 0.05}],
+          "cornice": {"h": 0.6, "d": 0.42},
+          "gable": {"x": 8.25, "w": 6.8, "rise": 1.45, "lunette": 1.45}
+        },
+        {
+          "from": 11.65,
+          "to": 16.9,
+          "eave": 11.7,
+          "windows": [
+            {"x": [12.6, 14.85], "y": 9, "w": 1.25, "h": 1.75, "panes": "low", "surround": "flat", "apron": "swag"},
+            {"x": [12.6, 14.85], "y": 5.15, "w": 1.25, "h": 2, "panes": "low", "surround": "flat", "apron": "swag"},
+            {"x": [12.75, 15], "y": 1.4, "w": 1.2, "h": 1.6, "panes": "low", "surround": "none"}
+          ],
+          "plinth": {"to": 0.4, "colour": "#d8ccb6", "surface": "plaster"},
+          "zones": [{"to": 4.15, "colour": "#e2d6c1"}],
+          "bands": [{"y": 4.15, "h": 0.32, "d": 0.07}, {"y": 7.85, "h": 0.42, "d": 0.05}],
+          "cornice": {"h": 0.6, "d": 0.42},
+          "pipes": [16.6]
+        }
+      ]
     }
   ]
 }
