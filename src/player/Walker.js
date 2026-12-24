@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { axesOf, within } from '../bus/pose.js'
 import { closestOnSegment, distanceToSegment, inside, pushOut } from '../geo/polygon.js'
+import { Cursor } from './Cursor.js'
 import { Fingers } from './touch/Fingers.js'
 
 const EYE = 1.68
@@ -20,6 +21,10 @@ const [CLIMB, DROP] = [1, 1.2]
 const PROBE = 0.5
 const EDGE = 14
 const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
+
+/** Keys that turn the view without a cursor. The arrows already walk. The speed is in radians per second. */
+const TURNS = { KeyQ: 1, KeyR: -1 }
+const TURN = 1.6
 
 const tilt = new THREE.Quaternion()
 const side = new THREE.Vector3()
@@ -42,6 +47,7 @@ export class Walker {
   runs = false
   speed = { x: 0, z: 0 }
   stride = 0
+  spin = 0
   /** On board: the place of the eyes in a vehicle, and the vehicle { place, pose }. */
   seat = null
   carrier = null
@@ -53,6 +59,8 @@ export class Walker {
     this.floor = 0
     camera.rotation.order = 'YXZ'
     addEventListener('keydown', (e) => {
+      // The browser uses R together with these keys to load the page again.
+      if (TURNS[e.code] && !e.metaKey && !e.ctrlKey && !e.altKey) this.held.add(e.code)
       if (!KEYS[e.code] && e.code !== RISE && !e.code.startsWith('Shift')) return
       this.held.add(e.code)
       // Space would also press the view button that was clicked last.
@@ -62,12 +70,13 @@ export class Walker {
       this.held.delete(e.code)
       if (e.code === RISE) e.preventDefault()
     })
+    // The record of the cursor comes first, so that it has the keys of the moment.
+    this.cursor = new Cursor(element, this.held)
     addEventListener('blur', () => this.held.clear())
     this.listenToPointer(element)
   }
 
   listenToPointer(element) {
-    // Pointer lock can be refused inside an embedded page, so dragging always works too.
     let last = null
     const turn = (dx, dy, k) => {
       this.yaw -= dx * k
@@ -81,7 +90,7 @@ export class Walker {
         return steer()
       }
       last = [e.clientX, e.clientY]
-      if (e.pointerType === 'mouse') Promise.resolve(element.requestPointerLock?.()).catch(() => {})
+      if (e.pointerType === 'mouse') this.cursor.press()
     })
     addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') {
@@ -89,7 +98,10 @@ export class Walker {
         if (moved) turn(...moved, 0.004)
         return steer()
       }
-      if (document.pointerLockElement === element) return turn(e.movementX, e.movementY, 0.0021)
+      if (this.cursor.isLocked) {
+        this.cursor.moved(e.movementX, e.movementY)
+        return turn(e.movementX, e.movementY, 0.0021)
+      }
       if (!last) return
       turn(e.clientX - last[0], e.clientY - last[1], 0.004)
       last = [e.clientX, e.clientY]
@@ -101,6 +113,8 @@ export class Walker {
         steer()
       })
     }
+    // Two fingers on a touchpad that move to the side would leave the page. Together with Ctrl they change its size.
+    element.addEventListener('wheel', (e) => { if (!e.ctrlKey) e.preventDefault() }, { passive: false })
     addEventListener('blur', () => {
       fingers.clear()
       steer()
@@ -146,8 +160,18 @@ export class Walker {
     this.camera.quaternion.premultiply(tilt.setFromAxisAngle(side.set(-place.dz, 0, place.dx), pose.pitch))
   }
 
+  /** The turn starts and ends softly. */
+  turnByKeys(dt) {
+    let goal = 0
+    for (const code of this.held) goal += (TURNS[code] ?? 0) * TURN
+    this.spin += (goal - this.spin) * (1 - Math.exp(-dt * 12))
+    if (goal === 0 && Math.abs(this.spin) < 1e-3) this.spin = 0
+    this.yaw += this.spin * dt
+  }
+
   update(dt) {
     this.atEdge = false
+    this.turnByKeys(dt)
     if (this.seat) return this.ride()
     let [sx, sz] = this.push ?? [0, 0]
     for (const code of this.held) if (KEYS[code]) [sx, sz] = [sx + KEYS[code][0], sz + KEYS[code][1]]

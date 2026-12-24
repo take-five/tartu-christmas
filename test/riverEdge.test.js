@@ -9,7 +9,7 @@ import { TILE, keyOf, tileOf } from '../src/tiles/grid.js'
 import { loadCity } from './centre.js'
 
 globalThis.addEventListener ??= () => {}
-globalThis.document ??= {}
+globalThis.document ??= { addEventListener() {} }
 const { Walker } = await import('../src/player/Walker.js')
 const city = loadCity()
 const { terrain } = city

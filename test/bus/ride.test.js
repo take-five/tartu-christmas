@@ -16,7 +16,7 @@ import { index, loadTown } from '../town/town.js'
 import { rides, tracks } from './rides.js'
 
 globalThis.addEventListener ??= () => {}
-globalThis.document ??= {}
+globalThis.document ??= { addEventListener() {} }
 const { Walker } = await import('../../src/player/Walker.js')
 const city = loadTown(...index.chunks.map(([cx, cz]) => [cx, cz]))
 const { terrain } = city

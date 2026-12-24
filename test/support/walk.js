@@ -3,7 +3,7 @@ import { buildTile } from '../../src/tiles/buildTile.js'
 import { keyOf, tileOf } from '../../src/tiles/grid.js'
 
 globalThis.addEventListener ??= () => {}
-globalThis.document ??= {}
+globalThis.document ??= { addEventListener() {} }
 const { Walker } = await import('../../src/player/Walker.js')
 
 /** Returns walker(x, z), which puts a player on the ground of the city. */

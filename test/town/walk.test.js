@@ -5,7 +5,7 @@ import { inside } from '../../src/geo/polygon.js'
 import { index, loadTown } from './town.js'
 
 globalThis.addEventListener ??= () => {}
-globalThis.document ??= {}
+globalThis.document ??= { addEventListener() {} }
 const { Walker } = await import('../../src/player/Walker.js')
 const city = loadTown([0, 0], [1, 0], [0, 1], [1, 1])
 

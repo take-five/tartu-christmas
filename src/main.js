@@ -26,6 +26,7 @@ import { Tiles } from './tiles/Tiles.js'
 import { ChunkLoader } from './town/ChunkLoader.js'
 import { GroundPatches } from './town/GroundPatches.js'
 import { joinTown } from './town/wholeCity.js'
+import { createControlNotice } from './ui/controlNotice.js'
 import { createCreditsPanel } from './ui/creditsPanel.js'
 import { createGoToMenu } from './ui/goToMenu.js'
 import { isOnTheWay } from './ui/rideHint.js'
@@ -101,6 +102,7 @@ async function start() {
   const showOffer = createOfferLine(interactions)
   const photos = new Photos()
   const showTouch = createTouchControls(walker)
+  const showControl = createControlNotice(walker.cursor)
   const goTo = async (view) => {
     const [x, , z] = view.from
     walker.show(view)
@@ -164,6 +166,7 @@ async function start() {
     for (const step of stepsOf(dt)) move(step)
     showOffer()
     showTouch()
+    showControl()
     document.body.classList.toggle('on-the-way', isOnTheWay(life))
     document.body.classList.toggle('at-edge', walker.atEdge)
     const { position } = camera
@@ -187,7 +190,7 @@ async function start() {
     photos.develop(renderer.domElement)
   }
   // Used by tools/measure.mjs.
-  window.tartu = Object.assign(life, { show, frame, walker, interactions, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture })
+  window.tartu = Object.assign(life, { show, frame, walker, interactions, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture, controls: () => walker.cursor.report() })
   await show(0)
   drawBehindCover(() => frame(0))
   lamps.resolve()

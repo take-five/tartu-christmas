@@ -19,6 +19,8 @@
   header p { margin: 4px 0 0; }
   #hint { transition: opacity .4s, visibility .4s; }
   .on-the-way #hint { opacity: 0; visibility: hidden; transition: opacity 1s 5s, visibility 1s 5s; }
+  #control { font-size: 20px; }
+  .touch #control { display: none; }
   #edge { margin-top: 12px; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; font-size: 20px; }
   .at-edge #edge { opacity: 1; visibility: visible; }
   #status { position: fixed; inset: 0; display: grid; place-items: center; font-size: 20px; pointer-events: none; transition: opacity .6s; }
@@ -107,7 +109,8 @@
 <body>
 <header>
   <h1>Tartu at Christmas</h1>
-  <p id="hint"><span class="keys">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus or to join what the line on the screen offers, B to choose a bus. M for sound. P for the battery saver: fewer pictures per second and a less sharp picture, so the computer stays cooler</span><span class="fingers">Walk or fly through all of Tartu. Slide your left thumb to walk, and further to run. Slide another finger to look around. Hold Up to take off or rise, and Down to land. Touch a line on the screen to join what it offers. The battery saver draws fewer and less sharp pictures, so the tablet stays cooler</span></p>
+  <p id="hint"><span class="keys">Walk or fly through all of Tartu. W A S D to walk, Shift to run, click or drag to look, Q and R to turn. Space to take off or rise, look down to land. G for the places you can go to. E to get on a bus or to join what the line on the screen offers, B to choose a bus. M for sound. P for the battery saver: fewer pictures per second and a less sharp picture, so the computer stays cooler</span><span class="fingers">Walk or fly through all of Tartu. Slide your left thumb to walk, and further to run. Slide another finger to look around. Hold Up to take off or rise, and Down to land. Touch a line on the screen to join what it offers. The battery saver draws fewer and less sharp pictures, so the tablet stays cooler</span></p>
+  <p id="control" role="status"></p>
   <p id="edge" role="status">The map of Tartu ends here.</p>
 </header>
 <section id="bus" aria-label="Bus" aria-live="polite" hidden></section>
