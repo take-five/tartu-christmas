@@ -134,6 +134,9 @@ function inHands(who, time, { lifted, laid, height, radius }) {
   const down = clamp((time - laid - 0.5) / (LAY - 0.5))
   return { at: [at[0] - Math.sin(faces) * ahead, at[1] + Math.cos(faces) * ahead], y: mix(y, height, time > laid ? down : 0), radius, turned: faces }
 }
+/** A ball on the snowman keeps the side that it had in the hands. */
+const laidBy = (who, time) => ({ at: CENTRE, turned: PARTS[who].when(time).faces })
+const [MIDDLE_LAID, HEAD_LAID] = [laidBy('father', middleOn), laidBy('mother', headOn)]
 
 function rolled(ball, { first, rolls, full }, time) {
   if (time < FIRST[ball]) return { ...onTheGround(WAYS[ball].at(0).at, mix(first, rolls, clamp((time - 0.5) / (FIRST[ball] - 0.5)))), s: 0 }
@@ -141,15 +144,15 @@ function rolled(ball, { first, rolls, full }, time) {
   return { ...onTheGround(WAYS[ball].at(s).at, mix(rolls, full, s / WAYS[ball].length)), s }
 }
 
-/** The three balls at a time: { at, y, radius, s }. `s` is the distance that a ball has rolled. */
+/** The three balls at a time: { at, y, radius, s, turned }. `s` is the distance that a ball has rolled, and `turned` how far it was turned in the hands, in radians. */
 export function ballsAt(time) {
   const middle = { lifted: middleLifted, laid: middleLaid, height: HEIGHTS.middle, radius: MIDDLE.full }
   const head = { lifted: headLifted, laid: headLaid, height: HEIGHTS.head, radius: HEAD.full }
   const pressed = clamp(((time - 0.5) * ((middleOn + 1) / (middleOn + 0.5))) / (middleOn - 8))
   return {
     base: rolled('base', BASE, time),
-    middle: time < middleLifted ? rolled('middle', MIDDLE, time) : time >= middleOn ? { at: CENTRE, y: HEIGHTS.middle, radius: MIDDLE.full, s: WAYS.middle.length } : { ...inHands('father', time, middle), s: WAYS.middle.length },
-    head: time < headLifted ? { ...onTheGround(HEAD_AT, mix(HEAD.first, HEAD.full, pressed)), s: 0 } : time >= headOn ? { at: CENTRE, y: HEIGHTS.head, radius: HEAD.full, s: 0 } : { ...inHands('mother', time, head), s: 0 },
+    middle: time < middleLifted ? rolled('middle', MIDDLE, time) : time >= middleOn ? { ...MIDDLE_LAID, y: HEIGHTS.middle, radius: MIDDLE.full, s: WAYS.middle.length } : { ...inHands('father', time, middle), s: WAYS.middle.length },
+    head: time < headLifted ? { ...onTheGround(HEAD_AT, mix(HEAD.first, HEAD.full, pressed)), s: 0 } : time >= headOn ? { ...HEAD_LAID, y: HEIGHTS.head, radius: HEAD.full, s: 0 } : { ...inHands('mother', time, head), s: 0 },
   }
 }
 /** The snow in the two joints of the snowman, from 0 to 1. */

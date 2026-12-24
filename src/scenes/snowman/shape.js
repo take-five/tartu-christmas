@@ -149,7 +149,7 @@ export function snowmanGeometry({ isPlain = false } = {}) {
   const [cx, cy, cz] = onFront(face, 0.003, 0)
   add('carrot', new THREE.ConeGeometry(0.018, 0.12, 9, 4).rotateX(Math.PI / 2 + 0.08).translate(cx, cy - 0.004, cz + 0.045), CARROT)
   for (let k = 0; k < 3; k++) add('buttons', lump(0.0145, onFront(chest, 0.006 * (k - 1), 0.1 - k * 0.085), noise, k + 7), STONE)
-  for (const part of scarf(noise)) add('scarf', part, ([x, y, z]) => (z > 0.166 && y < 1.03 ? (Math.floor(y * 28) % 3 ? WOOL : WOOL2) : Math.floor((Math.atan2(x, z) + 4) * 5) % 4 ? WOOL : WOOL2))
+  for (const part of scarf(noise)) add('scarf', part, ([, y, z]) => (z > 0.166 && y < 1.03 && Math.floor(y * 28) % 3 === 0 ? WOOL2 : WOOL))
   for (const side of [-1, 1]) for (const part of twig(side)) add('twigs', part, BARK)
 
   const g = new THREE.BufferGeometry()

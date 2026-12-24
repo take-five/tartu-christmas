@@ -21,7 +21,7 @@ const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 const { colliders, vendors, ice } = squareColliders(centre.city)
 const onSquare = clearOf(colliders, 0.28)
 
-const stand = (group, spot, options) => new StandingGroup({ ...group, members: createMembers(group, known, rng(3)) }, stay(spot, rng(4)), { walk: centre.walk, random: rng(5), ...options })
+const stand = (group, spot, options) => new (group.Actors ?? StandingGroup)({ ...group, members: createMembers(group, known, rng(3)) }, stay(spot, rng(4)), { walk: centre.walk, random: rng(5), ...options })
 const everywhere = STANDING.flatMap((group) => group.spots.map((spot, i) => ({ group, spot, name: `${group.name} ${i}` })))
 
 test('nobody of a standing scene is in an obstacle, on a street, or in another person', () => {

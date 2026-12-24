@@ -14,8 +14,8 @@ export const snowmanFamily = {
   ],
   /** Flat snow beside a path and a lamp: beside the square of Barclay de Tolly, in the park behind the market hall, and in Ülejõe park. */
   spots: [
-    { at: [72, 122], heading: -1.2 },
-    { at: [160, 62], heading: -1.57 },
-    { at: [236, -256], heading: 0.9 },
+    { at: [74, 124], heading: 0.8 },
+    { at: [160, 62], heading: 0.1 },
+    { at: [238, -254], heading: 1.6 },
   ],
 }

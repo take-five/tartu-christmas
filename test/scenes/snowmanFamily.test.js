@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
+import { distanceToSegment } from '../../src/geo/polygon.js'
+import { KERB } from '../../src/people/network.js'
 import { rng } from '../../src/random.js'
 import { snowmanFamily } from '../../src/scenes/groups/snowmanFamily.js'
 import { createMembers } from '../../src/scenes/members.js'
@@ -11,6 +13,7 @@ import { BASE, HEAD, HEIGHTS, MIDDLE } from '../../src/scenes/snowman/sizes.js'
 import { END, PARTS, READY, STAGES, THINGS, ballsAt } from '../../src/scenes/snowman/plan.js'
 import { Wearer } from '../../src/scenes/wear/Wearer.js'
 import { readCharacters } from './characters.js'
+import { loadCentre } from './world.js'
 
 const characters = await readCharacters(snowmanFamily.members.map(({ id }) => id))
 const NOBODY = { x: 1e4, z: 1e4 }
@@ -133,8 +136,9 @@ test('a snowman stays for the rest of the visit, also when the player leaves too
   assert.equal(snowmen.isUsed(family.spot), false)
   // The player comes back, and the family is where the work was.
   const again = start({ snowmen })
-  assert.equal(again.site.time, family.site.time)
+  assert.equal(again.site, family.site)
   Family.end({ spot: family.spot }, { snowmen })
+  snowmen.update(NOBODY)
   assert.equal(snowmen.isUsed(family.spot), true)
   assert.equal(snowmen.sites.length, 1)
   assert.equal(ballsAt(snowmen.sites[0].time).head.y, HEIGHTS.head)
@@ -145,5 +149,26 @@ test('the player gets no hint and nothing to do', () => {
   for (const time of [1, 30, 60, END + 5]) {
     until(family, time)
     assert.deepEqual(family.offers, [])
+  }
+})
+
+test('at each place the people and the balls have free, flat ground and are not on a street', () => {
+  const { walk, free, network } = loadCentre()
+  const streets = network.edges.filter(({ kind }) => KERB.has(kind))
+  for (const at of snowmanFamily.spots) {
+    const members = createMembers(snowmanFamily, characters, rng(3))
+    const family = new Family({ ...snowmanFamily, members }, stay(at, rng(4)), { walk, random: rng(5) })
+    const [x, z] = at.at
+    const floor = walk(x, z, 1e3)
+    for (let time = 0; time < END; time += 0.5) {
+      const places = [...Object.values(PARTS).map((part) => part.when(time).at), ...Object.values(ballsAt(time)).map((ball) => ball.at)]
+      for (const place of places.map((p) => family.place(p))) {
+        const y = walk(place.x, place.z, floor + 1)
+        const where = `${place.x.toFixed(1)}, ${place.z.toFixed(1)} at ${time} s`
+        assert.ok(free(place.x, place.z, y + 0.3), `${where} is in an obstacle`)
+        assert.ok(Math.abs(y - floor) < 0.35, `${where} is ${(y - floor).toFixed(2)} m above the snowman`)
+        for (const { line } of streets) for (const [k, b] of line.entries()) if (k) assert.ok(distanceToSegment(place.x, place.z, line[k - 1], b) > 4, `${where} is on a street`)
+      }
+    }
   }
 })

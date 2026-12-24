@@ -19,7 +19,7 @@ export class Family {
   offers = []
 
   constructor({ members }, { spot }, { walk, random, world = {} }) {
-    Object.assign(this, { members, spot, walk, random, site: world.snowmen?.at(spot) ?? { spot, time: 0 } })
+    Object.assign(this, { members, spot, walk, random, snowmen: world.snowmen, site: world.snowmen?.find(spot) ?? { spot, time: 0 } })
     for (const p of members) Object.assign(p, { halt: 0, next: 0, group: this })
     // Others walk around the place of the snowman and around the family.
     this.bodies = [...members, { x: spot.x, z: spot.z, heading: 0, scale: 1, width: 1, group: this }]
@@ -28,7 +28,7 @@ export class Family {
 
   /** What stays when the scene ends: the family finishes the snowman while nobody looks. */
   static end({ spot }, { snowmen }) {
-    snowmen?.finish(spot)
+    snowmen?.leave(spot)
   }
 
   get isDone() {
@@ -42,6 +42,9 @@ export class Family {
   }
 
   update(dt, { player }) {
+    // Before this the family was only a plan, and could still go to another place.
+    if (!this.s) this.site = this.snowmen?.at(this.spot) ?? this.site
+    this.s += dt
     this.isWaiting = this.site.time < END && this.#isInTheWay(player)
     if (!this.isWaiting) this.site.time += dt
     this.#pose(dt)

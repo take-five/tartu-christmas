@@ -7,6 +7,8 @@ import { SnowMark } from './SnowMark.js'
 import { Wardrobe } from './Wardrobe.js'
 import { SCENES } from './groups/groups.js'
 import { createMembers } from './members.js'
+import { Snowmen } from './snowman/Snowmen.js'
+import { SnowmenDrawing, prepareSnowman } from './snowman/SnowmenDrawing.js'
 import { clothMaterial } from './wear/cloth.js'
 import { Outfit } from './wear/Outfit.js'
 import { addFeltHat } from './wear/headwear.js'
@@ -27,16 +29,20 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
   /** The places of the snowballs that have broken since the last question. Without sound nobody reads them, so only the last ones stay. */
   let broken = []
   const snow = { mark: (side) => mark.show(side), sound: ({ x, y, z }) => { broken = [...broken, { x, y, z }].slice(-4) } }
+  const snowmen = new Snowmen()
+  const snowmenDrawing = new SnowmenDrawing({ scene, field, snowmen, walk: city.terrain.walk, isPlain: quality.plain })
+  await prepareSnowman(snowmenDrawing, { renderer, scene, camera })
   const paths = { network: strollers.network, walk: city.terrain.walk, crossingsOn: (edge) => strollers.road?.along(edge) ?? [] }
-  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow, quiet }, most: quality.scenes })
+  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow, quiet, snowmen }, most: quality.scenes })
   interactions.add(() => scenes.offers)
   return {
     scenes,
+    snowmen,
     start: (id, at) => scenes.start(id, at),
     clear: () => scenes.clear(),
     /** Standing people and their things, as obstacles for the player. */
     get colliders() {
-      return scenes.colliders
+      return [...scenes.colliders, ...snowmen.colliders]
     },
     /** What the sound plays for the scenes. */
     get concerts() {
@@ -46,6 +52,8 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
       const { road, covered } = strollers
       scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: [...people.others, ...people.residents.flatMap(({ bodies }) => bodies)], road, covered, isNew: people.pool.jumped })
       people.guests = scenes
+      snowmen.update(player)
+      snowmenDrawing.update(player)
     },
     /** Snowballs for the sounds. Each one is given once. */
     heard() {

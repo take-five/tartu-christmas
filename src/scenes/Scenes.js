@@ -38,7 +38,7 @@ const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 
 /**
  * Chooses the street scenes that take place now, and moves them. Far from the player a scene is only a place on its route.
- * `groups` lists the possible scenes. A group with `ways` walks, and one with `spots` stands. `paths` has the network, the floor and the streets, and `characters` the loaded characters by id.
+ * `groups` lists the possible scenes. A group with `ways` walks, and one with `spots` stands. `Actors` of a group is a class of its own for people who do something else. `paths` has the network, the floor and the streets, and `characters` the loaded characters by id.
  * `wardrobe.start(group, members)` makes the clothes, `hour()` is the time of the day, and `world` is for the
  * stories of standing scenes.
  */
@@ -210,7 +210,7 @@ export class Scenes {
 
   #freeSpots({ spots }) {
     const taken = this.active.flatMap(({ route }) => route.spot ?? [])
-    return spots.filter(({ at: [x, z] }) => taken.every((spot) => between(spot, { x, z }) >= APART))
+    return spots.filter(({ at: [x, z] }) => taken.every((spot) => between(spot, { x, z }) >= APART) && !this.world.snowmen?.isUsed({ x, z }))
   }
 
   #plan(group, way) {
@@ -254,7 +254,7 @@ export class Scenes {
   }
 
   #walkers({ group, members, route, s }) {
-    const Group = route.spot ? StandingGroup : WalkingGroup
+    const Group = group.Actors ?? (route.spot ? StandingGroup : WalkingGroup)
     return new Group({ ...group, members }, route, { walk: this.paths.walk, random: this.random, s, world: this.world })
   }
 
@@ -275,6 +275,7 @@ export class Scenes {
 
   #end(scene) {
     this.#leave(scene)
+    scene.group.Actors?.end?.(scene.route, this.world)
     this.#undress(scene)
     this.active = this.active.filter((other) => other !== scene)
     this.#recent = scene.group.id
