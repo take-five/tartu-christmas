@@ -15,8 +15,9 @@ export class Spruces {
   groups = new Map()
   count = 0
 
-  constructor(scene, material) {
-    this.scene = scene
+  /** Trees beyond `far` metres are not drawn. */
+  constructor(scene, material, far = FAR) {
+    Object.assign(this, { scene, far })
     const levels = Object.values(this.shapes).flat().flatMap((s) => [s.near, s.far, s.distant])
     const total = (of) => levels.reduce((sum, g) => sum + of(g), 0)
     this.mesh = new THREE.BatchedMesh(START_CAPACITY, total((g) => g.attributes.position.count), total((g) => g.index.count), material)
@@ -62,7 +63,7 @@ export class Spruces {
     for (const trees of this.groups.values()) {
       for (const tree of trees) {
         const distance = tree.position.distanceTo(cameraPosition)
-        const level = distance > DISTANT && distance < FAR ? 2 : levelAt(distance)
+        const level = distance > DISTANT && distance < this.far ? 2 : levelAt(distance, Infinity, this.far)
         if (level === tree.level) continue
         tree.level = level
         this.mesh.setVisibleAt(tree.id, level >= 0)

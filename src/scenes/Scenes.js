@@ -5,7 +5,7 @@ import { WalkingGroup } from './WalkingGroup.js'
 import { createMembers } from './members.js'
 import { extend, planRoute, reversed, routeFrom } from './planRoute.js'
 
-/** No more scenes than this take turns at a time, and at least one less. */
+/** On a computer no more scenes than this take turns at a time, and at least one less. */
 export const MOST = 4
 /** Seconds between the end of a scene and the choice of the next one. */
 const PAUSE = [20, 60]
@@ -47,8 +47,8 @@ export class Scenes {
   #isFirst = true
   #unseen = 0
 
-  constructor({ groups, paths, characters, wardrobe, random, hour = () => 16.83, world = {} }) {
-    Object.assign(this, { groups, paths, characters, wardrobe, random, hour, world })
+  constructor({ groups, paths, characters, wardrobe, random, hour = () => 16.83, world = {}, most = MOST }) {
+    Object.assign(this, { groups, paths, characters, wardrobe, random, hour, world, most })
     this.#wanted = this.#count()
   }
 
@@ -102,7 +102,7 @@ export class Scenes {
     const group = this.groups.find((g) => g.id === id)
     if (!group) throw new Error(`There is no scene "${id}". The scenes are ${this.groups.map((g) => g.id).join(', ')}.`)
     for (const old of this.active.filter((scene) => scene.group === group)) this.#end(old)
-    if (this.#turns.length >= MOST) this.#end(this.#turns[0])
+    if (this.#turns.length >= this.most) this.#end(this.#turns[0])
     const place = { x: at[0], z: at[1] }
     const planned = (group.spots ?? group.ways).map((way) => this.#plan(group, way)).filter(Boolean)
     const found = planned.flatMap((route) => route.points.map((p, i) => ({ route, s: i * 0.5, away: between(p, place) }))).sort((a, b) => a.away - b.away)[0]
@@ -127,7 +127,7 @@ export class Scenes {
   }
 
   #count() {
-    return MOST - Math.floor(this.random() * 2)
+    return this.most - Math.floor(this.random() * 2)
   }
 
   #choose(dt) {

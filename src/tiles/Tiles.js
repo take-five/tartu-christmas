@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { createGroundMaterial } from '../city/ground.js'
 import { marksTexture } from '../city/markings/marksTexture.js'
 import { toGeometry } from '../geo/MeshBuilder.js'
-import { TILE, centreTile, keyOf, neighbours, tileOf, tilesAround } from './grid.js'
+import { TILE, centreTile, keyOf, neighbours, tileOf, tilesAround, tilesWithin } from './grid.js'
 
 // Paint is mostly window frames. Their shadows are too thin to see and cost 280,000 triangles.
 const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'paint', 'printed'])
@@ -23,15 +23,18 @@ function leaveOut(mesh, figures) {
   }
 }
 
+/** With `reach`, the choice of the tiles changes after this many metres. */
+const STEP = 8
+
 /** Loads the tiles around the player from the worker and removes those that are far behind. */
 export class Tiles {
   tiles = new Map()
   swaps = []
   job = 0
 
-  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. */
-  constructor({ scene, field, materials, trees, shadow, anisotropy, loader, patches }) {
-    Object.assign(this, { scene, field, materials, trees, shadow, anisotropy, loader, patches })
+  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. */
+  constructor({ scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null }) {
+    Object.assign(this, { scene, field, materials, trees, shadow, anisotropy, loader, patches, reach })
     this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
     this.worker.onmessage = ({ data }) => this.receive(data)
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
@@ -74,11 +77,23 @@ export class Tiles {
     this.swapOne()
   }
 
-  follow(x, z, files = [x, z]) {
+  /** Returns false when the same tiles are wanted as before. */
+  choose(x, z) {
+    if (this.reach) {
+      if (this.centre && Math.hypot(x - this.centre[0], z - this.centre[1]) < STEP) return false
+      this.centre = [x, z]
+      this.wanted = tilesWithin(x, z, this.reach, this.wanted)
+      return true
+    }
     const centre = centreTile(x, z, this.centre)
-    if (centre === this.centre) return
+    if (centre === this.centre) return false
     this.centre = centre
     this.wanted = tilesAround(centre)
+    return true
+  }
+
+  follow(x, z, files = [x, z]) {
+    if (!this.choose(x, z)) return
     const keys = new Set(this.wanted.map((w) => w.key))
     for (const key of this.tiles.keys()) if (!keys.has(key)) this.unload(key)
     this.loader?.follow(...files)

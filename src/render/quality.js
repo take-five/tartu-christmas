@@ -22,6 +22,21 @@ export const FULL = {
   /** The most people on the streets, and how many of all people have the best model. */
   people: 150,
   detailedPeople: 20,
+  /** People beyond this many metres have the simplest model. */
+  plainPeople: 40,
+  /** At most this many adults with a model of their own, and a third as many children, because each one is a draw call. */
+  faces: Infinity,
+  /** The share of the visitors of the market that comes, and of the cars. */
+  visitors: 1,
+  traffic: 1,
+  /** The most street scenes at a time, without Santa. */
+  scenes: 4,
+  /** Tiles within `view` metres of the player, with all details within `detail` metres. Without it they are a square of 7 x 7. */
+  tiles: null,
+  /** Vehicles and trees beyond these distances are not drawn, and the fog hides the rest. */
+  sight: 480,
+  trees: 384,
+  fog: 0.0052,
 }
 
 /**
@@ -41,13 +56,23 @@ export const LIGHT = {
   wallTexture: 512,
   anisotropy: 2,
   noise: 2,
-  flatTrees: 60,
-  people: 80,
-  detailedPeople: 6,
+  flatTrees: 40,
+  people: 40,
+  detailedPeople: 2,
+  plainPeople: 14,
+  faces: 8,
+  visitors: 0.5,
+  traffic: 0.5,
+  scenes: 2,
+  tiles: { view: 260, detail: 40 },
+  sight: 290,
+  trees: 270,
+  fog: 0.0068,
 }
 
-/** `isCoarse` tells whether the main pointer of the device is a finger. A laptop with a touch screen has a fine one. */
-export const qualityFor = (isCoarse) => (isCoarse ? LIGHT : FULL)
+/** `isCoarse` tells whether the main pointer of the device is a finger. A laptop with a touch screen has a fine one.
+ * `?light` in the `address` shows the light level on a computer. */
+export const qualityFor = (isCoarse, address = '') => (isCoarse || new URLSearchParams(address).has('light') ? LIGHT : FULL)
 
 /** Drawn pixels for each point of a screen with this size in points. */
 export const pixelRatio = ({ width, height, density }, { sharp, pixels }, share = 1) =>

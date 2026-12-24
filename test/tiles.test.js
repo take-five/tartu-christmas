@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { pavingOf } from '../src/city/streets/paving.js'
 import { Markings } from '../src/city/markings/Markings.js'
 import { buildTile } from '../src/tiles/buildTile.js'
-import { centreTile, tilesAround } from '../src/tiles/grid.js'
+import { centreTile, tilesAround, tilesWithin } from '../src/tiles/grid.js'
 import { groundMesh } from '../src/city/groundMesh.js'
 import { distanceToSegment, inside } from '../src/geo/polygon.js'
 import { loadCity } from './centre.js'
@@ -27,6 +27,18 @@ test('9 near and 40 far tiles surround the player, the own tile first', () => {
   assert.equal(tiles[0].key, '2,-3')
   assert.ok(tiles.slice(0, 9).every((t) => t.near && Math.abs(t.tx - 2) <= 1 && Math.abs(t.tz + 3) <= 1))
   assert.ok(tiles.slice(9).every((t) => !t.near && Math.abs(t.tx - 2) <= 3 && Math.abs(t.tz + 3) <= 3))
+})
+
+test('the light level takes tiles by distance, and a step back changes nothing', () => {
+  const reach = { view: 260, detail: 40 }
+  const tiles = tilesWithin(64, 64, reach)
+  assert.equal(tiles[0].key, '0,0')
+  assert.deepEqual(tiles.filter((t) => t.near).map((t) => t.key), ['0,0'])
+  assert.ok(tiles.length > 20 && tiles.length < 30, `${tiles.length}`)
+  assert.equal(tilesWithin(1, 1, reach).filter((t) => t.near).length, 4)
+  // The next tile gets its detail 40 m before its border, and keeps it up to 56 m.
+  const [far, came, stays, gone] = [87, 89, 73, 71].reduce((all, x) => [...all, tilesWithin(x, 64, reach, all.at(-1))], []).map((list) => list.find((t) => t.key === '1,0').near)
+  assert.deepEqual([far, came, stays, gone], [false, true, true, false])
 })
 
 test('every item is in exactly one tile', () => {

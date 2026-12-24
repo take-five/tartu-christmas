@@ -71,7 +71,7 @@ test('cars come into being and leave where the fog hides them, and stop at red l
   const ahead = new Map()
   run([x, z], 150, ({ traffic, signals }) => {
     const now = new Map(traffic.cars.map((c) => [c.id, c]))
-    const far = (car) => Math.hypot(car.place.x - x, car.place.z - z) > RING[0] - 15
+    const far = (car) => Math.hypot(car.place.x - x, car.place.z - z) > 480 - RING - 15
     if (known) {
       for (const [id, car] of now) if (!known.has(id)) assert.ok(far(car), `a car appears at ${car.place.x}, ${car.place.z}`)
       for (const [id, car] of known) if (!now.has(id)) assert.ok(far(car) || car.piece.to < 0, `a car vanishes at ${car.place.x}, ${car.place.z}`)

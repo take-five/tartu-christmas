@@ -9,8 +9,8 @@ import { axesOf } from './pose.js'
 import { FRONT, REAR } from './size.js'
 import { valueAt } from './Track.js'
 
-/** Buses beyond the first distance are simple, and beyond the second the fog hides them. */
-export const [DETAIL, SIGHT] = [55, 480]
+/** Buses beyond this distance are simple. */
+export const DETAIL = 55
 const [NEAR_COUNT, FAR_COUNT] = [12, 60]
 /** Light inside for others, and for a player on board, who wants to see the city through the windows. */
 const [BRIGHT, CALM, FAR] = [1, 0.42, 0.62]

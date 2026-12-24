@@ -54,11 +54,11 @@ async function fetchFile(path, read) {
 
 async function start() {
   createCreditsPanel()
-  const quality = qualityFor(matchMedia('(pointer: coarse)').matches)
+  const quality = qualityFor(matchMedia('(pointer: coarse)').matches, location.search)
   const renderer = createRenderer()
   document.body.prepend(renderer.domElement)
   const scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(FOG, 0.0052)
+  scene.fog = new THREE.FogExp2(FOG, quality.fog)
   const camera = new THREE.PerspectiveCamera(62, 1, 0.12, 1000)
 
   await step('Loading the map')
@@ -68,7 +68,7 @@ async function start() {
   const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy, city.labels, quality.wallTexture)
   const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer, quality.shadowMap)
-  const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field), quality.flatTrees)
+  const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field), quality.flatTrees, quality.trees)
   const loader = new ChunkLoader({
     town: city.town,
     fetchText: (name) => fetchFile(`./town/${name}`, 'text'),
@@ -81,7 +81,7 @@ async function start() {
   })
   let life = null
   let ambient = null
-  const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground) })
+  const tiles = new Tiles({ scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles })
   tiles.open(map, fronts, streets, heights, town, markings)
 
   // The worker builds the tiles while the page builds the square.

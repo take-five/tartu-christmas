@@ -6,6 +6,8 @@ import { QualitySteps } from '../src/render/QualitySteps.js'
 test('only a device whose main pointer is a finger gets the light level', () => {
   assert.equal(qualityFor(true), LIGHT)
   assert.equal(qualityFor(false), FULL)
+  assert.equal(qualityFor(false, '?stats&light'), LIGHT)
+  assert.equal(qualityFor(false, '?stats'), FULL)
   assert.deepEqual(Object.keys(LIGHT).sort(), Object.keys(FULL).sort())
 })
 

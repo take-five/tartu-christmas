@@ -3,7 +3,7 @@ export const NEAR = 40
 export const FAR = 384
 
 /** 0 near, 1 far, 2 far with flat branches, and -1 for a tree that is not drawn. */
-export const levelAt = (distance, flat = Infinity) => (distance < NEAR ? 0 : distance >= FAR ? -1 : distance < flat ? 1 : 2)
+export const levelAt = (distance, flat = Infinity, far = FAR) => (distance < NEAR ? 0 : distance >= far ? -1 : distance < flat ? 1 : 2)
 
 /** GLSL: 1 when a near tree must have the shape of a far tree, which is just before the switch. */
 export const FAR_SHARE = (matrix) => `smoothstep( ${(NEAR * 0.6).toFixed(1)}, ${NEAR.toFixed(1)}, distance( cameraPosition, ${matrix}[ 3 ].xyz ) )`

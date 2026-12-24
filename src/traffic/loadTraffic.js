@@ -4,8 +4,8 @@ import { Signals } from './Signals.js'
 import { Streets } from './Streets.js'
 import { Traffic } from './Traffic.js'
 
-/** Loads the street network with its signals. The buses need the signals, and the cars come later. */
-export async function loadTraffic() {
+/** Loads the street network with its signals. The buses need the signals, and the cars come later. `quality` is a level of render/quality.js. */
+export async function loadTraffic({ traffic: density, sight }) {
   const response = await fetch('./town/traffic.json')
   if (!response.ok) throw new Error(`traffic.json is missing (${response.status})`)
   const data = await response.json()
@@ -21,5 +21,5 @@ export async function loadTraffic() {
     }
   }
   const finder = new GateFinder(gatePlaces(streets))
-  return { plans: data.plans, signals, traffic: new Traffic(streets, signals), gatesAlong: (track) => finder.along(track) }
+  return { plans: data.plans, signals, traffic: new Traffic(streets, signals, { density, sight }), gatesAlong: (track) => finder.along(track) }
 }

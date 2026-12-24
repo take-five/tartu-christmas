@@ -52,7 +52,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   files.follow(camera.position.x, camera.position.z)
   const { characters, first, arrivals } = await loadCharacters(field, { pause })
   const group = new THREE.Group()
-  const drawing = new PeopleRenderer(group, { capacity: CAPACITY, detailed: quality.detailedPeople })
+  const drawing = new PeopleRenderer(group, { capacity: CAPACITY, detailed: quality.detailedPeople, middle: quality.plainPeople })
   const skates = new Skates(group, field)
   const uploaded = new Set()
   const meshes = []
@@ -73,8 +73,8 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   await warmUp([meshes[0], drawing.contacts, skates.gear.mesh])
 
   const { walk } = city.terrain
-  const cast = new Cast(characters, rng(77))
-  const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground, walk, ice: square.iceLevel }, cast)
+  const cast = new Cast(characters, rng(77), quality.faces)
+  const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors }, cast)
   await pause()
   const hill = new Hill({ scene: group, field, terrain: city.terrain, cast })
   await compile(renderer, group, camera, scene)

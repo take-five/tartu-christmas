@@ -29,3 +29,24 @@ export function tilesAround([cx, cz]) {
   }
   return tiles.sort((a, b) => a.order - b.order)
 }
+
+/** A tile stays, and keeps its detail, until the player is this much farther away than when it came, in metres. */
+const KEEP = 16
+
+/**
+ * The same by distance, for a level that draws fewer tiles: all tiles within `view` metres, with detail within `detail`
+ * metres. `last` is the result before, so that a step back does not load a tile again.
+ */
+export function tilesWithin(x, z, { view, detail }, last = []) {
+  const before = new Map(last.map((tile) => [tile.key, tile]))
+  const tiles = []
+  const [cx, cz] = tileOf(x, z)
+  const rings = Math.ceil((view + KEEP) / TILE)
+  for (let tz = cz - rings; tz <= cz + rings; tz++) for (let tx = cx - rings; tx <= cx + rings; tx++) {
+    const away = Math.hypot(Math.max(tx * TILE - x, x - (tx + 1) * TILE, 0), Math.max(tz * TILE - z, z - (tz + 1) * TILE, 0))
+    const key = keyOf(tx, tz)
+    const old = before.get(key)
+    if (away < view + (old ? KEEP : 0)) tiles.push({ key, tx, tz, near: away < detail + (old?.near ? KEEP : 0), order: away })
+  }
+  return tiles.sort((a, b) => a.order - b.order)
+}

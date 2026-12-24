@@ -8,9 +8,12 @@ import { CHANGE, Car } from './Car.js'
 import { ROUND } from './Streets.js'
 import { foesOf, isFree, signalOf } from './rules.js'
 
-/** Cars come into being in a ring around the player, in metres, where the fog hides them. */
-export const RING = [400, 480]
-const GONE = 510
+/** Cars come into being in a ring of this width in front of the end of the sight, where the fog hides them, in metres. */
+export const RING = 80
+/** They leave this far behind the end of the sight. */
+const GONE = 30
+/** A car that stood too long leaves from this share of the sight on. */
+const DISTANT = 0.69
 const MOST = 140
 /** A change of place that is no walk and no flight. */
 const JUMP = 90
@@ -21,6 +24,8 @@ const EVERY = 12
 const BUDGET = 1
 /** Cars drive this long before the player sees a new place. */
 const WARM = 6
+/** Streets this far beyond the sight are prepared, in metres. */
+const SOON = 80
 const SIDE = 0.25
 const PROBE = 1.5
 /** A lorry needs a street of this width. */
@@ -54,8 +59,9 @@ export class Traffic {
   counted = 0
   spots = []
 
-  constructor(streets, signals, { seed = 24, density = 1 } = {}) {
-    Object.assign(this, { streets, signals, density, random: rng(seed) })
+  /** Nobody sees a car beyond `sight` metres. */
+  constructor(streets, signals, { seed = 24, density = 1, sight = 480 } = {}) {
+    Object.assign(this, { streets, signals, density, sight, random: rng(seed) })
   }
 
   /** Lanes and junctions within reach. The first call at a place builds them. */
@@ -63,7 +69,7 @@ export class Traffic {
     this.surveyed = [x, z]
     this.spots = []
     this.wanted = 0
-    const reach = RING[1]
+    const reach = this.sight
     for (const street of this.streets.list) {
       const [x0, x1, z0, z1] = street.box
       if (x < x0 - reach || x > x1 + reach || z < z0 - reach || z > z1 + reach ) continue
@@ -76,14 +82,15 @@ export class Traffic {
         }
       }
     }
-    this.ring = this.spots.filter((p) => p.away > RING[0])
+    this.ring = this.spots.filter((p) => p.away > this.sight - RING)
   }
 
   /** Steps that build the streets around a place, for a page that must not stop. */
   *prepare(x, z) {
+    const reach = this.sight + SOON
     for (const street of this.streets.list) {
       const [x0, x1, z0, z1] = street.box
-      if (x < x0 - 560 || x > x1 + 560 || z < z0 - 560 || z > z1 + 560) continue
+      if (x < x0 - reach || x > x1 + reach || z < z0 - reach || z > z1 + reach) continue
       for (const id of street.back ? [street.id, -street.id] : [street.id]) this.streets.lanes(id)
       for (const n of [street.a, street.b]) if (n >= 0 && !this.streets.junctions.has(n)) {
         const junction = this.streets.junction(n)
@@ -134,11 +141,11 @@ export class Traffic {
     this.cars = this.cars.filter((car) => {
       const away = Math.hypot(car.place.x - x, car.place.z - z)
       const ends = car.piece.to < 0 && car.piece.line.length - car.s < 8
-      if (away < GONE && !ends && !(car.blocked > STUCK && away > 330)) return true
+      if (away < this.sight + GONE && !ends && !(car.blocked > STUCK && away > this.sight * DISTANT)) return true
       this.#remove(car)
       return false
     })
-    const has = this.cars.filter(({ place }) => Math.hypot(place.x - x, place.z - z) > RING[0]).length
+    const has = this.cars.filter(({ place }) => Math.hypot(place.x - x, place.z - z) > this.sight - RING).length
     const wants = this.ring.reduce((sum, p) => sum + p.share, 0)
     for (let n = has, tries = 0; n < wants && tries < 30 && this.cars.length < MOST; tries++) {
       const spot = this.#pick(wants)

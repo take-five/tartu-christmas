@@ -21,8 +21,11 @@ export class Cast {
   people = []
   #next = 0
 
-  constructor(characters, random) {
+  /** At most `faces` adults and a third as many children are used, because each character is a draw call. Scenes choose theirs by name. */
+  constructor(all, random, faces = Infinity) {
     this.random = random
+    const some = (list, most) => list.filter((_, i) => i % Math.max(1, Math.ceil(list.length / most)) === 0)
+    const characters = [...some(all.filter((c) => c.age !== 'child'), faces), ...some(all.filter((c) => c.age === 'child'), faces / 3)]
     const child = characters.filter((c) => c.age === 'child')
     this.groups = { child, rider: child.filter((c) => !LONG_COATS.includes(c.id)), adult: characters.filter((c) => c.age !== 'child') }
   }

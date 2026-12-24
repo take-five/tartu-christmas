@@ -1,6 +1,7 @@
 import { FOUNTAIN, RINK, place } from '../square/layout.js'
 import { BLADE } from './gear/skates.js'
 import { advance, play } from './playback.js'
+import { isIn } from './share.js'
 import { turn } from './turn.js'
 
 const { sin, cos, PI, hypot, min, max, abs, sign } = Math
@@ -56,7 +57,7 @@ const AGAINST = 11
 
 /** The people on the ice. `spawn(extra, who)` makes a person. */
 export class Skaters {
-  constructor({ spawn, random, ice }) {
+  constructor({ spawn, random, ice, share = 1 }) {
     Object.assign(this, { random, ice })
     const pair = () => Math.floor(random() * 5)
     this.standing = STANDING.map(({ a, lane, act, to, child }) => {
@@ -66,7 +67,8 @@ export class Skaters {
       const [tx, tz] = place(RINK.u + u, RINK.v + v)
       return spawn({ kind: 'rest', skates: pair(), lift: BLADE, act, u: at[0], v: at[1], vu: 0, vv: 0, x, z, y: ice, facing: Math.atan2(tx - x, tz - z) }, { child, adult: !child, carries: false })
     })
-    this.moving = MOVING.map((pace, k) => {
+    this.moving = MOVING.flatMap((pace, k) => {
+      if (!isIn(k, share)) return []
       const [a, lane] = [(k / MOVING.length) * PI * 2, k === AGAINST ? 0.1 : ((k * 5) % 11) / 10]
       const child = CHILDREN.has(k)
       const [x, z] = place(...onIce(a, lane).map((n, i) => n + [RINK.u, RINK.v][i]))

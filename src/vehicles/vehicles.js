@@ -6,8 +6,6 @@ import { outline } from './outline.js'
 import { matrixOf, standOn } from './pose.js'
 import { TYPES } from './types.js'
 
-/** Cars beyond this distance are not drawn, and the fog hides them. */
-const SIGHT = 480
 /** The player is an obstacle for cars also where they will be after this time, in seconds. */
 const SOON = 0.8
 /** The springs smooth steps of the ground over this time, in seconds. */
@@ -42,7 +40,7 @@ const [ahead, behind] = [[0, 0], [0, 0]]
  * Loads the cars and their models in small steps between the frames of the city. `buses()` lists the buses, and `crowd()` people
  * who can stand on the road. `claims()` lists the parts of crossings that people use.
  */
-export async function loadVehicles({ renderer, scene, camera, field, city, walker, lit, traffic, signals, plans, buses = () => null, crowd = () => [], claims = () => [] }) {
+export async function loadVehicles({ renderer, scene, camera, field, city, walker, lit, quality, traffic, signals, plans, buses = () => null, crowd = () => [], claims = () => [] }) {
   const file = await fetchJson('parked')
   const parked = new ParkedCars(file, city.terrain)
   await pause()
@@ -64,6 +62,7 @@ export async function loadVehicles({ renderer, scene, camera, field, city, walke
   await inSteps(traffic.prepare(camera.position.x, camera.position.z))
   traffic.buses = busesNear(camera.position)
   await inSteps(traffic.filling(camera.position.x, camera.position.z))
+  const parkedReach = Math.min(PARKED_REACH, quality.sight * 0.75)
   return {
     parked,
     drawing,
@@ -84,8 +83,8 @@ export async function loadVehicles({ renderer, scene, camera, field, city, walke
       const { x, z } = camera.position
       lights.update(t, camera.position)
       drawing.begin(camera, t)
-      for (const car of traffic.cars) if (Math.hypot(car.x - x, car.z - z) < SIGHT) drawing.add(car)
-      parked.each(x, z, PARKED_REACH, (car) => drawing.add(car))
+      for (const car of traffic.cars) if (Math.hypot(car.x - x, car.z - z) < quality.sight) drawing.add(car)
+      parked.each(x, z, parkedReach, (car) => drawing.add(car))
       drawing.finish()
     },
     /** The ground in a box has changed. */

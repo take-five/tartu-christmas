@@ -22,7 +22,7 @@ export function loadLife({ goTo, square, materials, ...world }) {
   const load = async () => {
     const encounters = world.lit.then(() => { life.encounters = loadEncounters({ ...world, materials, people: () => life.people }) })
     const people = part('people', loadPeople({ ...world, square })).then((loaded) => { life.people = loaded })
-    const roads = await part('traffic', loadTraffic())
+    const roads = await part('traffic', loadTraffic(world.quality))
     life.buses = await part('buses', loadBuses({ ...world, goTo, people: crowd, cars: () => (life.vehicles ? roads.traffic.cars : []), ...roads }))
     life.vehicles = await part('cars', loadVehicles({ ...world, ...roads, buses: () => life.buses, crowd, claims: () => life.people?.claims ?? [] }))
     await Promise.all([people, encounters])

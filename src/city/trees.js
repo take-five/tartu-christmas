@@ -3,7 +3,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
 import { Spruces } from './spruce/Spruces.js'
-import { FAR_SHARE, levelAt } from './treeLevels.js'
+import { FAR, FAR_SHARE, levelAt } from './treeLevels.js'
 
 const BARK = rgb('#2b2420')
 
@@ -134,10 +134,10 @@ export class Trees {
   frustum = new THREE.Frustum()
   projection = new THREE.Matrix4()
 
-  /** Trees beyond `flatFrom` metres have flat branches, with a third of the triangles. */
-  constructor(scene, material, spruceMaterial, flatFrom = Infinity, capacity = 6000) {
-    this.flatFrom = flatFrom
-    this.spruces = new Spruces(scene, spruceMaterial)
+  /** Trees beyond `flatFrom` metres have flat branches, with a third of the triangles. Trees beyond `far` metres are not drawn. */
+  constructor(scene, material, spruceMaterial, flatFrom = Infinity, far = FAR, capacity = 6000) {
+    Object.assign(this, { flatFrom, far })
+    this.spruces = new Spruces(scene, spruceMaterial, far)
     this.meshes = this.variants.map(({ near, far, flat }) => [near, far, ...(flatFrom < Infinity ? [flat] : [])].map((geometry) => {
       const mesh = new THREE.InstancedMesh(geometry, material, capacity)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
@@ -180,7 +180,7 @@ export class Trees {
       group.inView = inView
       if (!inView) continue
       for (const t of group.trees) {
-        const level = levelAt(t.position.distanceTo(eye), this.flatFrom)
+        const level = levelAt(t.position.distanceTo(eye), this.flatFrom, this.far)
         this.changed ||= level !== t.level
         t.level = level
       }

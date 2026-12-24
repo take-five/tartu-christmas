@@ -13,7 +13,7 @@ import { addFeltHat } from './wear/headwear.js'
 const NOW = 16 + 50 / 60
 
 /** Loads the street scenes after the people and the streets. Each visit has its own scenes. */
-export async function loadScenes({ renderer, scene, camera, field, city, people, walker, interactions, photos }) {
+export async function loadScenes({ renderer, scene, camera, field, city, people, walker, interactions, photos, quality }) {
   const characters = new Map(people.characters.map((c) => [c.id, c]))
   // A missing file leaves some characters without a body, and their groups stay at home.
   const groups = SCENES.filter(({ members }) => members.every(({ id }) => characters.get(id)?.levels))
@@ -21,7 +21,7 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
   await prepare({ renderer, scene, camera, material, characters })
   const { strollers } = people.pool
   const paths = { network: strollers.network, walk: city.terrain.walk, crossingsOn: (edge) => strollers.road?.along(edge) ?? [] }
-  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos } })
+  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos }, most: quality.scenes })
   interactions.add(() => scenes.offers)
   return {
     scenes,

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { compile, pause } from '../render/loading.js'
-import { BusRenderer, SIGHT, buildModel } from './BusRenderer.js'
+import { BusRenderer, buildModel } from './BusRenderer.js'
 import { Fleet } from './Fleet.js'
 import { Ride } from './Ride.js'
 import { Timetable } from './Timetable.js'
@@ -38,7 +38,7 @@ function stopsOf(patterns, tracks) {
  * Loads the buses in small steps between the frames of the city. `goTo(view)` moves the player and loads the place.
  * `people()` lists people who can stand on the road, and `cars()` the cars. `gatesAlong(track)` finds the traffic lights of a track.
  */
-export async function loadBuses({ renderer, scene, camera, field, walker, city, goTo, lit, people = () => [], signals = null, gatesAlong = () => [], cars = () => [] }) {
+export async function loadBuses({ renderer, scene, camera, field, walker, city, goTo, lit, quality, people = () => [], signals = null, gatesAlong = () => [], cars = () => [] }) {
   const { terrain, town } = city
   const response = await fetch('./town/rides.json')
   if (!response.ok) throw new Error(`rides.json is missing (${response.status})`)
@@ -114,7 +114,7 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
       fleet.step(dt, { ...player, obstacles: [...(player.obstacles ?? []), ...crowd], guests: cars() })
       for (const bus of fleet.buses) {
         const { place } = bus
-        if (bus !== ride.bus && Math.hypot(place.x - walker.x, place.z - walker.z) > SIGHT) {
+        if (bus !== ride.bus && Math.hypot(place.x - walker.x, place.z - walker.z) > quality.sight) {
           bus.pose = null
           continue
         }

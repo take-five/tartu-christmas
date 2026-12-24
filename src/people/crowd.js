@@ -4,6 +4,7 @@ import { FOUNTAIN, RINK, TREE, heading, place } from '../square/layout.js'
 import { advance, createMotion, play } from './playback.js'
 import { pointOn, walkable } from './network.js'
 import { clearOf } from './obstacles.js'
+import { isIn } from './share.js'
 import { Skaters } from './skaters.js'
 import { Strollers, neighbours } from './strollers.js'
 
@@ -26,7 +27,7 @@ export const STANDERS = [
   // Groups that talk and drink.
   ...[[80, 3.4], [89, 2.4], [42, 1.9], [100, -3.2], [9, 9.2], [10, -9.4]].flatMap(([u, v], g) => [0, 1, 2].slice(0, 2 + (g % 2)).map((k) => {
     const a = (k / (2 + (g % 2))) * Math.PI * 2 + g
-    return { u: u + Math.cos(a) * 0.62, v: v + Math.sin(a) * 0.62, facing: [u, v], mood: [1, 2, 1][k] }
+    return { u: u + Math.cos(a) * 0.62, v: v + Math.sin(a) * 0.62, facing: [u, v], mood: [1, 2, 1][k], group: g }
   })),
   // At the boards of the rink.
   ...[[-22, -11], [-20.8, -11.6], [-17, 12.4], [-24, 10.6]].map(([u, v]) => ({ u, v, facing: [RINK.u, RINK.v], mood: 0 })),
@@ -47,8 +48,8 @@ function loopPaths(colliders, walk) {
 export class Crowd {
   people = []
 
-  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. */
-  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07 }, cast) {
+  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. */
+  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07, share = 1 }, cast) {
     const random = rng(2026)
     Object.assign(this, { ground, ice })
     const spawn = (extra, who) => {
@@ -58,16 +59,16 @@ export class Crowd {
       return person
     }
 
-    for (const { u, v, facing, mood } of STANDERS) {
+    for (const { u, v, facing, mood } of STANDERS.filter(({ group }, i) => isIn(group ?? i, share))) {
       const [x, z] = place(u, v)
       spawn({ kind: 'stand', x, z, facing: heading(facing[0] - u, facing[1] - v), act: ['idle', 'drink', 'talk', 'idle', 'idle'][mood] })
     }
     for (const { position: [x, y, z], angle } of vendors) spawn({ kind: 'stand', x, y, z, facing: angle, turns: 0.3, act: 'serve', raised: y }, { adult: true, carries: false })
-    this.skaters = new Skaters({ spawn, random, ice })
+    this.skaters = new Skaters({ spawn, random, ice, share })
 
     this.strollers = new Strollers({ paths: loopPaths(colliders, walk), walk, random })
     for (const edge of this.strollers.network.edges) {
-      const count = Math.round(edge.length / 13)
+      const count = Math.round((edge.length / 13) * share)
       for (let k = 0; k < count; k++) {
         const s = ((k + random() * 0.5) / count) * edge.length
         this.people.push({ ...this.strollers.create(cast.choose(pointOn(edge, s)), edge, s), kind: 'walk' })

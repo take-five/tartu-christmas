@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { placeOf } from './gear/bone.js'
-import { NEAREST, pickLevels } from './levels.js'
+import { MIDDLE, NEAREST, pickLevels } from './levels.js'
 import { packLook } from './look.js'
 import { contactMaterial } from './material.js'
 import { rows } from './playback.js'
@@ -20,8 +20,8 @@ export class PeopleRenderer {
   ready = new Set()
   waiting = []
 
-  constructor(scene, { capacity = 300, detailed = NEAREST } = {}) {
-    Object.assign(this, { scene, capacity, detailed })
+  constructor(scene, { capacity = 300, detailed = NEAREST, middle = MIDDLE } = {}) {
+    Object.assign(this, { scene, capacity, detailed, middle })
     this.contacts = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), contactMaterial(), capacity)
     this.contacts.frustumCulled = false
     this.contacts.renderOrder = 1
@@ -47,7 +47,7 @@ export class PeopleRenderer {
     if (this.waiting.length) this.ready.add(this.waiting.shift())
     camera.updateMatrixWorld()
     this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-    const drawn = pickLevels(people, camera.position, (p) => this.ready.has(p.character) && this.sees(p.x, p.y, p.z), this.detailed)
+    const drawn = pickLevels(people, camera.position, (p) => this.ready.has(p.character) && this.sees(p.x, p.y, p.z), this.detailed, this.middle)
     const placed = new THREE.Matrix4()
     const flat = new THREE.Matrix4()
     let contacts = 0
