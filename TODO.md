@@ -41,6 +41,7 @@
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
+- Santa's beard lies on the coat, the bride and the groom hold hands, the couple at the tree looks at the phone together, and the reins of the carriage run through the hands of the driver
 - A family that builds a snowman in one of three parks. The snowman stays for the rest of the visit. People with candles and lanterns who walk into Jaani kirik when its bell rings
 - A violinist on Küüni, who nods when the player drops a coin, and a choir of men with a conductor on the steps of the town hall. Their music is a real recording, has a place in the street and loads near it
 - A dog walker whose dog the player can pet. A snowball fight on Toome hill, where a child throws at the player and the player can throw back
@@ -90,7 +91,6 @@
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 3: repairs of Santa, the wedding couple and the carriage driver
 - Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Surroundings of Raatuse 47. Office houses with one high storey
 
 ## Next
@@ -110,10 +110,9 @@ Details that no source confirms are in `GUESSES.md`.
 
 - Touchpad in Firefox: the cause of the lost control is not known. The user has to test on their laptop and send `tartu.controls()` if it comes back
 - Horse carriage: the route, the price and the colours are guesses. People step aside late, and once in 48 test rounds a person stood 0.1 m from a wheel
-- Horse carriage: the driver holds the hands low, and the reins end in front of them. The driver covers the right half of the view ahead
+- Horse carriage: the driver covers about 22 % of the right half of the view, because the driver sits in front of the passengers
 - Horse carriage: it has one horse and iron wheels in every weather, and no sleigh for deep snow. Tartu had both in other years
-- Santa: the lower end of the beard stands away from the chest when somebody looks from the side
-- The bride and the groom stand beside each other without holding hands, and the woman at the tree does not look at the phone when the couple gets it back
+- Santa: the beard stands out over the edge of the collar when somebody looks from the side
 - Walking groups can block each other at a narrow place on Küüni. After 45 seconds such a group leaves, but only while the player does not see it
 - Flicker: about 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
 - Flicker: browsers without the WebGL extension `EXT_clip_control` use the 24-bit depth, where layers with a gap of a few millimetres can still flicker from afar. Firefox and Safari were not checked

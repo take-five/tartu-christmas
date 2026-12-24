@@ -52,3 +52,4 @@ No photo or map confirms these details. They need a source and not repair work.
 - Petting the dog: the coat of the player, the pattern of the mitten and the creases of the sleeve
 - Snowman family: its places, clothes and times
 - Jaani kirik: the times of the bell, the visitors, the open door, its steps and the room behind it
+- Horse carriage: the height and place of the driver's seat, the height of the hands and the loop of the reins come from general photos of carriages
