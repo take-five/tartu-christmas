@@ -41,6 +41,7 @@
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
+- Walking to a new part of the city no longer stops the picture for 37 to 50 ms on a slow device. The longest picture is now 13 to 19 ms in a simulation. `?stats` shows the late pictures of the last minute
 - Heino Eller music school with its brick block, glass hall, courtyard and front on Lossi street. The wide stairs and terrace of Vanemuise kontserdimaja. The raised gable and carved front of the railway station
 - Ülikooli street: 22 houses, paving, lamps, posts with chains and signs from photos
 - Hotel Lydia at Ülikooli 14: the pale new part with its cut corner and folded windows, the pink wing with flags, the names of the hotel and of the restaurant, and the brick wall above the steps
@@ -201,7 +202,8 @@ Details that no source confirms are in `GUESSES.md`.
 - The coats of w1, w2, w6, w7 and w11 open or fold at the leg when they walk, and the scarf of m2 has a flat end at the back
 - 11 places in the centre and 125 in the town stay blocked for the player, mostly ways that end in houses. `tools/ways/check.mjs` lists them. The passages of 12 houses were tested but not looked at
 - The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
-- The light level was measured only on a Mac with a slower processor setting. The steps of `src/render/quality.js` need a test on a real tablet, also one with 30 pictures per second
+- The light level was measured only on a Mac with a slower processor setting. The user tried a real Android tablet before the work on loading: mostly 30 pictures per second, and 18 to 21 between parts of the city. A test after that work is missing
+- Loading a new part of the city still adds up to 8 ms to one picture on a slow device, mostly from reading JSON and from light. The first mitten or caretaker stops one picture for about 32 ms on a very slow device
 - Light level: districts beyond about 260 m are lost in the fog from the air. The draw calls are above the aim of half, because distant tiles and people need one call for each kind. A long bus ride on this level was not checked
 - On the light level the pictures for saving have the low resolution of the screen, about 340 x 450 pixels at the lowest step
 - Trees on the light level change a little at 60 m from the player

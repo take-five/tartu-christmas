@@ -45,3 +45,4 @@ No photo or map confirms these details. They need a source and not repair work.
 - Heino Eller music school: the north and west windows of the brick block, the ground floor of the yellow front and the lower windows of the west house. The photos are from 2016 and 2017
 - Vanemuise kontserdimaja: the place of the orange chair. The name of the restaurant is from 2018
 - Railway station: the side of the middle block towards the tracks
+- Tablet: that a driver copies a whole light texture for each small change. The 0.5 MB sent in one picture and the 8 s of loading without a change of sharpness are chosen, not measured on a tablet
