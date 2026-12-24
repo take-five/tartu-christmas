@@ -21,7 +21,7 @@ test('each street has the surface that photos show', () => {
   }
   assert.deepEqual(found, {
     kompanii: 'asphalt', gildi: 'asphalt', munga: 'asphalt', jaani: 'asphalt', vabaduse: 'asphalt', riia: 'asphalt', baeri: 'asphalt', narva: 'asphalt',
-    ruutli: 'slab', kyyni: 'slab', university: 'slab',
+    ruutli: 'slab', kyyni: 'slab', university: 'asphalt',
     lossi: 'stone', vallikraavi: 'stone', lutsuEast: 'stone',
   })
 })

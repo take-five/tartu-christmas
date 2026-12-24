@@ -26,11 +26,14 @@ const TAGS = new Map([
 // Photos show flat rectangular pavers here. The map has "sett".
 const BY_NAME = { Rüütli: SLAB }
 
+/** Photos of 2022 and the orthophoto show asphalt beside the university. The map has "paving_stones" from there to Küütri. */
+const besideUniversity = ({ name, line }) => name === 'Ülikooli' && line.every(([, z]) => z < -76 && z > -170)
+
 /** The market keeps its cobblestones up to the facades. */
 const SQUARE = [[-45, -26], [124, -26], [124, 26], [-45, 26]].map(([u, v]) => place(u, v))
 
 export function surfaceOf({ name, kind, surface, line }) {
-  const known = BY_NAME[name] ?? TAGS.get(surface)
+  const known = besideUniversity({ name, line }) ? ASPHALT : BY_NAME[name] ?? TAGS.get(surface)
   if (known) return known
   if (kind === 'path') return SOFT
   return !hasVehicles({ kind }) && inOldTown(...line[line.length >> 1]) ? SLAB : ASPHALT

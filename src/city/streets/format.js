@@ -1,7 +1,7 @@
 import { listOf, number, oneOf, place, shape, sources, text, yes } from '../facts.js'
 import { closestOnSegment, distanceToSegment, inside } from '../../geo/polygon.js'
 import { PAVING_NAMES } from './kinds.js'
-import { THINGS, reachOf } from './things.js'
+import { SIGN_NAMES, THINGS, reachOf } from './things.js'
 
 // The format of data/streets/<name>.json. tools/streets/README.md explains it for a person who describes a street.
 // Places are [x, z] on the map in metres, and `from` and `to` are metres to the right of a line. A field with `!` is required.
@@ -24,7 +24,7 @@ const STREET = {
   // Lamps on posts in a park.
   lamps: listOf({ at: place, 'at!': true }),
   // `size` is the height of a plant or a stone. `facing` is a compass direction in degrees, with 90 for east. A lamp on a cable hangs between `at` and `to`.
-  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12), size: number(0.3, 10) }),
+  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12), size: number(0.3, 10), base: number(0, 2), sign: listOf(oneOf(SIGN_NAMES)) }),
 }
 
 const nearWall = (city, [x, z]) => city.buildingLookup.at(x, z, 1.5).some(({ ring }) => ring.some((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length]) < 1.5))
@@ -76,6 +76,7 @@ export function problemsOf(street, city) {
       return
     }
     if (inHouse(thing.at)) problems.push(`${path} at ${thing.at} is inside a house`)
+    if (thing.kind === 'roadSign' && !thing.sign?.length) problems.push(`${path} needs the names of its plates in "sign"`)
     const turn = thing.kind === 'bicycleStand' ? turnFromWall(city, thing) : null
     if (turn > 25) problems.push(`${path} at ${thing.at} faces ${Math.round(turn)} degrees away from the wall beside it, and its row would stand across the way`)
     things.slice(0, i).forEach((other, k) => {

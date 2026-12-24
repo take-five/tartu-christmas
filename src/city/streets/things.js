@@ -30,7 +30,28 @@ const MANHOLE_RING = new THREE.RingGeometry(0.33, 0.39, 12).rotateX(-Math.PI / 2
 const BOWL = lathe([[0.05, 0.16], [0.3, 0.05], [0.33, 0]], 10)
 const POLE = new THREE.CylinderGeometry(0.05, 0.085, 6.2, 8, 1, true).translate(0, 3.1, 0)
 const FAR_POLE = new THREE.CylinderGeometry(0.05, 0.085, 6.2, 4, 1, true).translate(0, 3.1, 0)
+const GLOBE = new THREE.SphereGeometry(0.24, 10, 7)
+const FAR_GLOBE = new THREE.OctahedronGeometry(0.24)
+const GLOBE_POLE = new THREE.CylinderGeometry(0.035, 0.06, 3.9, 6, 1, true).translate(0, 1.95, 0)
+const HOOK_POLE = lathe([[0.3, 0], [0.12, 0.5], [0.06, 1.1], [0.05, 4.3]], 6)
+const HOOK = new THREE.TorusGeometry(0.28, 0.025, 4, 10, Math.PI).translate(0.28, 4.3, 0)
+const HUNG_GLASS = lathe([[0.11, 0], [0.24, 0.5]], 6)
+const HUNG_CAP = lathe([[0.3, 0.5], [0.08, 0.72], [0, 0.76]], 6)
+const CHAIN_POST = lathe([[0.2, 0], [0.17, 0.75], [0.1, 0.9], [0, 0.92]], 6)
 const SIGN_POLE = new THREE.CylinderGeometry(0.04, 0.05, 3.1, 6, 1, true).translate(0, 1.55, 0)
+
+const BLUE = rgb('#1d4f9c')
+const RED = rgb('#b3242a')
+const WHITE = rgb('#dfe2e4')
+const disc = (r, up, colour) => ({ colour, points: Array.from({ length: 14 }, (_, i) => [Math.cos((i / 7) * Math.PI) * r, up + Math.sin((i / 7) * Math.PI) * r]) })
+const bar = (w, h, up, turn, colour) => ({ colour, points: [[-w, -h], [w, -h], [w, h], [-w, h]].map(([a, b]) => [a * Math.cos(turn) - b * Math.sin(turn), up + a * Math.sin(turn) + b * Math.cos(turn)]) })
+/** The plates of the road signs, from the back to the front. */
+const SIGNS = {
+  noEntry: [disc(0.3, 2.6, RED), bar(0.21, 0.05, 2.6, 0, WHITE)],
+  noParking: [disc(0.3, 2.6, RED), disc(0.24, 2.6, BLUE), bar(0.25, 0.03, 2.6, -Math.PI / 4, RED)],
+  crossing: [bar(0.3, 0.3, 2.6, 0, BLUE), { colour: WHITE, points: [[-0.22, 2.42], [0.22, 2.42], [0, 2.8]] }],
+}
+export const SIGN_NAMES = Object.keys(SIGNS)
 
 /** Each builder gets the place on the ground as { x, y, z, frame, near } and the thing. The frame looks to `facing`. */
 export const THINGS = {
@@ -109,6 +130,54 @@ export const THINGS = {
     if (near) ctx.metal.add(BOWL, at(lx, ly, lz), LAMP_GREY)
     ctx.glow.poly([frame.at(-0.25, 5.94, 0.5), frame.at(0.25, 5.94, 0.5), frame.at(0.25, 5.94, 1), frame.at(-0.25, 5.94, 1)], [0, -1, 0], [8, 6.9, 5.4])
     ctx.field.add(lx, ly - 0.3, lz, '#ffe2bd', 74, 24)
+  } },
+  /** A white ball on a thin post, beside the parked cars in the south of Ülikooli. */
+  globeLamp: { r: 0.2, build: (ctx, { x, y, z, near }) => {
+    ctx.metal.add(near ? GLOBE_POLE : FAR_POLE, near ? at(x, y, z) : at(x, y, z).scale(new THREE.Vector3(1, 0.63, 1)), LAMP_GREY)
+    ctx.glow.add(near ? GLOBE : FAR_GLOBE, at(x, y + 4.12, z), [3.4, 2.7, 1.8])
+    ctx.field.add(x, y + 4.1, z, '#ffdcae', 44, 20)
+  } },
+  /** The lantern beside the university hangs from a hook on an iron post. */
+  hookLantern: { r: 0.3, build: (ctx, { x, y, z, frame, near }) => {
+    const turned = at(x, y, z).multiply(new THREE.Matrix4().makeRotationY(-Math.atan2(frame.n[1], frame.n[0])))
+    ctx.metal.add(near ? HOOK_POLE : FAR_POLE, near ? turned : at(x, y, z).scale(new THREE.Vector3(1, 0.7, 1)), IRON)
+    const [lx, ly, lz] = frame.at(0, 3.5, 0.56)
+    ctx.glow.add(HUNG_GLASS, at(lx, ly, lz), [5.2, 2.9, 1.15])
+    ctx.field.add(lx, ly + 0.2, lz, '#ffa64d', 44, 20)
+    if (!near) return
+    ctx.metal.add(HOOK, turned, IRON)
+    ctx.metal.add(HUNG_CAP, at(lx, ly, lz), IRON)
+  } },
+  /** A square steel post with a light in its upper end, before the garden at Gildi. */
+  pylon: { r: 0.25, build: (ctx, { frame, near }) => {
+    ctx.metal.box(frame, -0.12, 0.12, 0, 5.4, -0.12, 0.12, STEEL, { back: true })
+    ctx.glow.box(frame, -0.1, 0.1, 5.4, 5.8, -0.1, 0.1, [4.6, 3.8, 2.7], { back: true })
+    if (near) ctx.metal.box(frame, -0.14, 0.14, 5.8, 5.88, -0.14, 0.14, STEEL, { back: true })
+    const [x, y, z] = frame.at(0, 5.5, 0)
+    ctx.field.add(x, y, z, '#ffdcae', 44, 18)
+  } },
+  /** A granite post with a chain to the next one at `to`. On a wall, `base` is the height of the wall. */
+  chainPost: { r: 0.22, build: (ctx, { x, y: soil, z, ground, near }, { to, base = 0 }) => {
+    if (!near) return
+    const y = soil + base
+    ctx.plaster.add(CHAIN_POST, at(x, y, z), GRANITE)
+    if (!to) return
+    const [length, end] = [Math.hypot(to[0] - x, to[1] - z), ground(...to) + base]
+    const frame = wallFrame([x, z], [(to[0] - x) / length, (to[1] - z) / length], [(to[1] - z) / length, -(to[0] - x) / length], 0)
+    const high = (t) => y + (end - y) * t + 0.68 - 1.2 * t * (1 - t)
+    for (const [a, b] of [[0, 0.25], [0.25, 0.5], [0.5, 0.75], [0.75, 1]]) for (const side of [1, -1]) {
+      ctx.metal.poly([frame.at(a * length, high(a), 0), frame.at(b * length, high(b), 0), frame.at(b * length, high(b) + 0.05, 0), frame.at(a * length, high(a) + 0.05, 0)], [frame.n[0] * side, 0, frame.n[1] * side], IRON)
+    }
+  } },
+  /** A road sign that looks to `facing`. `sign` is one name, or two from the top to the bottom. */
+  roadSign: { r: 0.12, build: (ctx, { x, y, z, frame, near }, { sign }) => {
+    if (!near) return
+    ctx.metal.add(SIGN_POLE, at(x, y, z), STEEL)
+    sign.forEach((name, row) => SIGNS[name].forEach(({ colour, points }, layer) => {
+      const plate = (d) => points.map(([s, up]) => frame.at(s, up - row * 0.64, d))
+      ctx.metal.poly(plate(0.06 + layer * 0.01), [frame.n[0], 0, frame.n[1]], colour)
+      if (!layer) ctx.metal.poly(plate(0.055), [-frame.n[0], 0, -frame.n[1]], STEEL)
+    }))
   } },
   /** A lamp in the middle of a cable from house to house. `y` is its height above the ground there. */
   cableLamp: { r: 0, build: (ctx, { ground, near }, { at: [ax, az], to: [bx, bz], y: high = 6.5 }) => {

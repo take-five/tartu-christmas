@@ -4,6 +4,8 @@ import { inside } from '../../src/geo/polygon.js'
 import { ACROSS, CELLS, Markings } from '../../src/city/markings/Markings.js'
 import { PAVING_NAMES } from '../../src/city/streets/kinds.js'
 import { cornerPiece, pavingOf, stripPieces } from '../../src/city/streets/paving.js'
+import { addThing } from '../../src/city/streets/things.js'
+import { ASPHALT, SLAB, surfaceOf } from '../../src/city/surfaces.js'
 import { buildTile } from '../../src/tiles/buildTile.js'
 import { loadCity } from '../centre.js'
 import { go, walkerIn } from '../support/walk.js'
@@ -11,6 +13,14 @@ import { go, walkerIn } from '../support/walk.js'
 const city = loadCity()
 const plain = loadCity({ streets: [] })
 const NONE = { lines: [], stops: [], crossings: [], arrows: [] }
+
+/** A context that writes down the meshes that get something, and the lights. */
+function recorder() {
+  const [drawn, lights] = [new Set(), []]
+  const mesh = (name) => new Proxy({}, { get: () => () => { drawn.add(name) } })
+  const ctx = { ...Object.fromEntries(['metal', 'glow', 'snow', 'plaster', 'fabric'].map((name) => [name, mesh(name)])), field: { add: (...a) => lights.push(a) }, colliders: [] }
+  return { ctx, lights, drawn }
+}
 
 /** The kind of the described paving at a place, read from the map as the shader does it. */
 function kindAt(x, z) {
@@ -75,6 +85,24 @@ test('the things add no draw call, and little to draw', () => {
   }
 })
 
+test('Ülikooli has the lamps, posts and signs of the photos, and asphalt beside the university', () => {
+  const street = city.streets.find(({ name }) => name === 'Ülikooli')
+  const count = (kind) => street.things.filter((t) => t.kind === kind).length
+  assert.ok(count('globeLamp') > 5 && count('hookLantern') === 1 && count('pylon') === 5 && count('chainPost') > 15 && count('roadSign') > 1)
+  const roads = city.roads.filter((r) => r.name === 'Ülikooli')
+  const kindOf = (z) => surfaceOf(roads.find((r) => r.line.some((p, i) => i && Math.min(p[1], r.line[i - 1][1]) <= z && z <= Math.max(p[1], r.line[i - 1][1]) && Math.abs(p[0] + 115) < 25)))
+  assert.deepEqual([kindOf(-120), kindOf(-50)], [ASPHALT, SLAB])
+})
+
+test('a lamp of each new kind gives light, and far away it is still there', () => {
+  for (const kind of ['globeLamp', 'hookLantern', 'pylon']) for (const near of [true, false]) {
+    const { ctx, lights, drawn } = recorder()
+    addThing(ctx, { kind, at: [0, 0], facing: 90 }, () => 0, near)
+    assert.equal(lights.length, 1, kind)
+    assert.ok(drawn.has('metal') && drawn.has('glow'), `${kind}, near ${near}`)
+  }
+})
+
 test('the museum women stand there once', () => {
   assert.ok(plain.statues.some(({ x, z }) => Math.hypot(x - 112.7, z + 57.7) < 4))
   assert.ok(!city.statues.some(({ x, z }) => Math.hypot(x - 112.7, z + 57.7) < 4))
@@ -82,6 +110,8 @@ test('the museum women stand there once', () => {
 
 test('the player can walk along each street', () => {
   for (const line of [[[-6, -26], [-32, -105], [-53.4, -177], [-69, -227], [-87, -281]], [[20, 16], [57, 83], [100, 130], [108, 138], [158, 197.5], [189, 234.5]], [[-26, -20.5], [0, -25]], [[-15, 23], [2, 18.5]],
+    // Ülikooli in the middle of the road, from Munga to Vanemuise.
+    [[-141, -197], [-126.6, -164.6], [-128, -155.4], [-118, -85.9], [-93.8, -28.8], [-86.7, -9.5], [-44.5, 42], [2.8, 116.5], [42, 182.7], [95.5, 248.4], [138, 297]],
     // Between the town hall and the hill.
     [[-70.5, 12], [-57, -4.5], [-31, -19], [-6, -22]]]) {
     const w = walkerIn(city)(...line[0])
