@@ -12,6 +12,8 @@ const HALF_SPAN = 31.3
 const TOP = 20.2
 const FOOT = -4
 const TURN = Math.atan2(1, 2)
+/** Paths leave the bridge to the side here, so the railing ends before the end of the deck. */
+const SIDE_PATH = { [-1]: 3.8, 1: 5.2 }
 
 const WHITE = rgb('#dcdcd8')
 const CONCRETE = rgb('#a9a8a3')
@@ -66,10 +68,11 @@ export function build(ctx, site) {
 
   for (const side of [-1, 1]) {
     const d = side * (half - 0.12)
-    railing(ctx, span, { s0: 0.3, s1: length - 0.3, d, height: (s) => height(s) + 0.14, posts: 2, top: 1.15, rails: [[0.2, 0.025], [0.42, 0.025], [0.64, 0.025], [0.86, 0.025], [1.2, 0.06]], colour: STEEL, far })
-    blockLine(ctx, span, 0, length, d, 0.45)
+    const [s0, s1] = side < 0 ? [SIDE_PATH[side], length] : [0, length - SIDE_PATH[side]]
+    railing(ctx, span, { s0: s0 + 0.3, s1: s1 - 0.3, d, height: (s) => height(s) + 0.14, posts: 2, top: 1.15, rails: [[0.2, 0.025], [0.42, 0.025], [0.64, 0.025], [0.86, 0.025], [1.2, 0.06]], colour: STEEL, far })
+    blockLine(ctx, span, s0, s1, d, 0.15)
     // Light strips in the handrail light the pavements.
-    ctx.bulbs.line(steps(0.3, length - 0.3, 24).map((s) => span.at(s, height(s) + 1.2, d - side * 0.08)), 1, [2.6, 2.3, 1.8], 0.035)
+    ctx.bulbs.line(steps(s0 + 0.3, s1 - 0.3, 24).map((s) => span.at(s, height(s) + 1.2, d - side * 0.08)), 1, [2.6, 2.3, 1.8], 0.035)
     for (let s = 4; s < length; s += 8) ctx.field.add(...span.at(s, height(s) + 1.5, d - side * 1.2), '#ffe2b8', 5.5, 10)
   }
 }

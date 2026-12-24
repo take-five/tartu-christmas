@@ -22,10 +22,8 @@ export function railing(ctx, frame, { s0, s1, d, height, posts = 2.4, post = 0.0
   }
 }
 
-/** Colliders in a row, because the walker only knows circles. */
+/** A straight obstacle that is `r` thick on each side. */
 export function blockLine(ctx, frame, s0, s1, d, r) {
-  for (const s of steps(s0, s1, Math.ceil((s1 - s0) / r))) {
-    const [x, , z] = frame.at(s, 0, d)
-    ctx.colliders.push({ x, z, r })
-  }
+  const [from, to] = [s0, s1].map((s) => frame.at(s, 0, d)).map(([x, , z]) => [x, z])
+  ctx.colliders.push({ from, to, r })
 }

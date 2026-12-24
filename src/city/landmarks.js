@@ -63,6 +63,6 @@ export function withLandmarks(map, terrain) {
     barriers: map.barriers.filter((b) => !drawn(b.line)),
     trees: map.trees.filter(([x, z]) => open(x, z)),
     benches: map.benches.filter(({ x, z }) => open(x, z)),
-    decks: [...map.decks.map((item) => deckAt(landmarks.find((l) => l.id === item.id), item) ?? item), ...landmarks.filter((l) => !decks.has(l.id) && !l.outside).flatMap((site) => deckAt(site, { id: site.id, kind: 'terrace' }) ?? [])],
+    decks: [...landmarks.reduce((decks, { module }) => module.decks?.(decks) ?? decks, map.decks).map((item) => deckAt(landmarks.find((l) => l.id === item.id), item) ?? item), ...landmarks.filter((l) => !decks.has(l.id) && !l.outside).flatMap((site) => deckAt(site, { id: site.id, kind: 'terrace' }) ?? [])],
   }
 }

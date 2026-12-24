@@ -9,6 +9,9 @@ import { lettering } from './parts/lettering.js'
 // windows, a long glass side and a restaurant on the ground floor.
 export const ids = [30234913]
 const [ROOF, UPPER, GROUND, FLOORS] = [20.4, 22.3, 3.9, 6]
+/** The bridge to Tasku. The height data has only the ground below it, and it is on the second floor. The height is a guess. */
+const [TO_TASKU, UP] = [234992423, 4.6]
+export const decks = (list) => list.map((d) => (d.id === TO_TASKU ? { ...d, heights: d.heights.map((y) => y + UP) } : d))
 const PANEL = rgb('#66798a')
 const BRICK = rgb('#6b4436')
 const RED = [1.5, 0.05, 0.04]

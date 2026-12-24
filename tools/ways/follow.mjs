@@ -155,17 +155,17 @@ export function reasonOf({ city, walker, collidersAround }, { line }, block) {
   const { terrain } = city
   walker.floor = block.floor
   let found = null
+  const endsIn = (ring) => [0.5, 1].every((t) => inside(ring, ...path.at(block.s + 1 + (path.length - block.s - 1) * t)))
   for (let s = Math.max(0, block.s - 0.5); s <= Math.min(path.length, block.s + 2) && !found; s += 0.1) {
     const [x, z] = path.at(s)
     const house = city.buildingLookup.at(x, z, RADIUS).find((b) => !b.landmark && near(b.ring, x, z))
     if (house) {
-      const isDoor = [0.5, 1].every((t) => inside(house.ring, ...path.at(block.s + 1 + (path.length - block.s - 1) * t)))
-      return { reason: isDoor ? 'way ends in a house' : 'house', detail: house.id }
+      return { reason: endsIn(house.ring) ? 'way ends in a house' : 'house', detail: house.id }
     }
     const c = collidersAround(x, z).find((c) => block.floor >= (c.y0 ?? -Infinity) && block.floor < (c.y1 ?? Infinity) && touches(c, x, z))
     if (c) {
       const plot = c.kind === 'landmark' && city.landmarks.map((l) => ({ id: l.id, d: Math.min(...l.ring.map((p) => Math.hypot(p[0] - x, p[1] - z)), near(l.ring, x, z) ? 0 : Infinity) })).sort((a, b) => a.d - b.d)[0]
-      found = { reason: c.kind, detail: plot ? plot.id : undefined }
+      found = { reason: plot && c.ring && endsIn(c.ring) ? 'way ends in a house' : c.kind, detail: plot ? plot.id : undefined }
     }
   }
   if (found) return found

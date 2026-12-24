@@ -41,7 +41,8 @@ export function build(ctx, site) {
   for (const side of [-1, 1]) {
     const d = side * (half - 0.12)
     railing(ctx, span, { s0: 0.3, s1: length - 0.3, d, height: (s) => height(s) + 0.14, posts: 2.4, post: 0.06, top: 1.12, rails: [[0.16, 0.03], [0.5, 0.02], [0.84, 0.03], [1.14, 0.06]], bars: 0.6, colour: RAIL, far })
-    blockLine(ctx, span, 0, length, d, 0.4)
+    // The pavement is only 1.2 m wide between the railing and the guard rail of the road.
+    blockLine(ctx, span, 0, length, d, 0.12)
     for (const t of [0.04, 0.27, 0.5, 0.73, 0.96]) lamp(ctx, span, t * length, d - side * 0.25, side, far)
   }
 }

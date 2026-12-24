@@ -124,13 +124,16 @@ function sacrificialStone(ctx, site) {
   ctx.colliders.push({ x, z, r: 1.15 })
 }
 
+/** The direction from the top to the steps of the map. */
+const FROM_STEPS = 2.94
+
 /** Wooden railing around the top of the hill, with a way in from the steps, and a bench. */
 function summit(ctx, site) {
   const [x, z] = site.ring[0]
   const at = (a, r) => [x + Math.cos(a) * r, z + Math.sin(a) * r]
-  const arc = Array.from({ length: 10 }, (_, k) => at(-0.55 + (k / 9) * 5.1, 3.3))
+  const arc = Array.from({ length: 10 }, (_, k) => at(FROM_STEPS + 0.59 + (k / 9) * 5.1, 3.3))
   fence(ctx, site, arc, { high: 1.05, rails: [0.35, 0.7, 1.05], post: 2.2, thick: 0.045, colour: WOOD, near: true, builder: ctx.wood })
-  bench(ctx, site, at(2.4, 2.1), 2.4 - Math.PI / 2)
+  bench(ctx, site, at(0.2, 2.1), 0.2 - Math.PI / 2)
 }
 
 /** Railing and benches on the edge of the hill, with a view to the north-east. */
