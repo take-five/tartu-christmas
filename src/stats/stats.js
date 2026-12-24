@@ -1,6 +1,6 @@
 import { Vector2 } from 'three'
 import { GpuTimer } from './GpuTimer.js'
-import { perSecond, shown, spread, thousands } from './summary.js'
+import { LastMinute, perSecond, shown, spread, thousands } from './summary.js'
 import { runTrial } from './trial.js'
 
 const REFRESH = 1000
@@ -62,6 +62,7 @@ export function createStats(world, loop) {
   const { renderer, picture, frame } = world
   const timer = new GpuTimer(renderer.getContext())
   let [gaps, cpu, last, next] = [[], [], null, 0]
+  const minute = new LastMinute()
   const text = element('pre')
   const button = element('button', { type: 'button', textContent: 'Start the test (1 minute)' })
   const panel = element('div', { id: 'stats' }, text, button)
@@ -74,6 +75,7 @@ export function createStats(world, loop) {
     text.textContent = [
       `${shown(perSecond(gaps))} pictures per second`,
       `Between pictures: ${shown(gap.middle)} ms, slow ones ${shown(gap.slow)} ms`,
+      `Last minute: ${minute.late} late pictures, the longest ${shown(minute.longest, 0)} ms`,
       `Processor: ${shown(spread(cpu).middle)} ms. Chip: ${timer.extension ? `${shown(spread(timer.times).middle)} ms` : 'not measured by this browser'}`,
       `${thousands(info.render.triangles)} triangles, ${info.render.calls} draw calls`,
       `${info.memory.textures} textures, ${info.memory.geometries} geometries`,
@@ -133,7 +135,10 @@ export function createStats(world, loop) {
   return (dt) => {
     const now = performance.now()
     timer.collect()
-    if (last !== null) gaps.push(now - last)
+    if (last !== null) {
+      gaps.push(now - last)
+      minute.add(now, now - last, picture.wanted)
+    }
     last = now
     timer.measure(() => frame(dt))
     cpu.push(performance.now() - now)

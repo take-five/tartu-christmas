@@ -64,7 +64,7 @@ export class Tiles {
 
   /** True while a new part of the city arrives. The pictures of this time tell little about the speed of the device. */
   get isLoading() {
-    return this.swaps.length > 0
+    return this.swaps.length > 0 || Boolean(this.waiting)
   }
 
   isCurrent({ key, near }) {

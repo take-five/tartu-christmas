@@ -67,6 +67,7 @@ export class Picture {
 
   /** Call before each picture with the time and the wanted rate. Pictures that stay late become smaller. Those while the city `isLoading` do not count. */
   watch(now, rate, isLoading) {
+    this.wanted = rate
     const hasChanged = !this.#held && this.#steps.update(now, rate, isLoading)
     if (hasChanged) this.apply()
   }
