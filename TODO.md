@@ -41,6 +41,7 @@
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
+- Heino Eller music school with its brick block, glass hall, courtyard and front on Lossi street. The wide stairs and terrace of Vanemuise kontserdimaja. The raised gable and carved front of the railway station
 - Ülikooli street: 22 houses, paving, lamps, posts with chains and signs from photos
 - Hotel Lydia at Ülikooli 14: the pale new part with its cut corner and folded windows, the pink wing with flags, the names of the hotel and of the restaurant, and the brick wall above the steps
 - Ülikooli 16 with its three gables, its yellow half and our own drawing of the painting on the wall to Lossi street. Lossi 3 with its white columns, the row of narrow piers under the dark roof, the gate and the blue banner
@@ -84,7 +85,7 @@
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 2: Kompanii and Gildi streets. Heino Eller music school, stairs of Vanemuise kontserdimaja, gable of the railway station
+- Round 2: Kompanii and Gildi streets
 - Round 3: dog walker and snowball fight. Street musician and choir. Snowman family and visitors with candles. Repairs of Santa, the wedding couple and the carriage driver
 - Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Surroundings of Raatuse 47. Office houses with one high storey
 
@@ -96,7 +97,6 @@ At most four tasks at the same time. After each round: merge, all tests, speed a
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
-  - Heino Eller music school (Lossi 15): a dark red-brown block with a flat roof and small irregular windows
   - Suggested, not decided yet: V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 - Later, because the buildings come first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 
@@ -128,10 +128,10 @@ Details that no source confirms are in `GUESSES.md`.
 - Flicker: about 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
 - Flicker: browsers without the WebGL extension `EXT_clip_control` use the 24-bit depth, where layers with a gap of a few millimetres can still flicker from afar. Firefox and Safari were not checked
 - Flicker: thin fence bars and branches far away change when the player walks. The edge of the shadow area and the switch between near and far tiles were not checked
-- Vanemuise kontserdimaja: photos show wide stairs between walls of limestone in front of the hall. The model has a narrow stair on a slope of snow
+- Vanemuise kontserdimaja: the thujas, the ramp at the back and the stone pier at the driveway are missing. The paving in front has a hard straight edge to the snow
+- Heino Eller music school: the paving of the courtyard has one colour, but the real one has two. The bicycles are missing
 - Tasku has no text "moe- ja vabaajakeskus" below its roof sign
 - Leaning House: the windows of the ground floor are empty fields, and photos show framed posters there
-- Railway station: the raised gable of the middle block is lower and flatter than in the photos
 - Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
 - Riia 20 to 22b: the place of each window and balcony, the canopies, the wall lamps and the yard side of Riia 20 are guesses. The terraces of 20a and 22 are read from an aerial photo and are less exact than the others
 - Paju 2 is visible only up to about 400 m, because the fog hides everything behind the third tile

@@ -42,3 +42,6 @@ No photo or map confirms these details. They need a source and not repair work.
 - Passages through houses: the width, height, wall colour, paving and lamps
 - The bridge between Tasku and Hotel Dorpat is 4.6 m above the ground, and the gaps in the railings of Vabadussild are 3.8 m and 7.6 m wide
 - Town hall: the places of the poles and lamps come from photos of 2012 and 2018 and can be wrong by 0.7 m. The aerial photo suggests another place for the north lamp. The order of the flags is from September 2025
+- Heino Eller music school: the north and west windows of the brick block, the ground floor of the yellow front and the lower windows of the west house. The photos are from 2016 and 2017
+- Vanemuise kontserdimaja: the place of the orange chair. The name of the restaurant is from 2018
+- Railway station: the side of the middle block towards the tracks
