@@ -107,9 +107,9 @@ async function start() {
   const showOffer = createOfferLine(interactions)
   const photos = new Photos()
   const showTouch = createTouchControls(walker)
+  const showControl = createControlNotice(walker.cursor)
   let jumps = 0
   /** Resolves to false when the player chose another place in the meantime. */
-  const showControl = createControlNotice(walker.cursor)
   const goTo = async (view) => {
     const [x, , z] = view.from
     const jump = ++jumps

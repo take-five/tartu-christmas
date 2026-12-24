@@ -107,7 +107,7 @@ test('after a jump nobody sees the cars before all of them are on their way', ()
       frames++
     }
     assert.ok(frames > 1 && traffic.cars.length > 10, `${frames} frames, ${traffic.cars.length} cars`)
-    assert.ok(traffic.cars.some((c) => Math.hypot(c.place.x - x, c.place.z - z) < RING[0]))
+    assert.ok(traffic.cars.some((c) => Math.hypot(c.place.x - x, c.place.z - z) < traffic.sight - RING))
   }
   // Cars of the places before do not block a lane.
   const known = new Set(traffic.cars)
