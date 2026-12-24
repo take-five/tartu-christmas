@@ -101,7 +101,11 @@ export class LightField extends LightList {
   follow(x, z) {
     this.uniforms.lfCentre.value.set(x, z)
     if (this.preparing) return
-    if (this.isPrepared) this.#sendAll()
+    if (this.isPrepared) {
+      this.#sendAll()
+      // Changes of single blocks wait for the next frame, because the driver finishes the whole upload before them.
+      return
+    }
     this.followTerrain(x, z)
     const end = performance.now() + FRAME_BUDGET_MS
     for (const { window, pairs } of this.levels) {

@@ -11,6 +11,8 @@ export const MOST = 4
 const PAUSE = [20, 60]
 /** Seconds between two tries to choose a scene, or to let one appear. */
 const TRY = 0.5
+/** Milliseconds of a frame for the clothes of all scenes. After a jump several scenes get them at the same time. */
+const TAILOR = 3
 /** A scene gets its clothes at this distance, and gives them back at the second one, in metres. */
 const [PREPARE, FORGET] = [205, 230]
 /** Nobody appears in sight nearer than this, where people are almost transparent. Behind the player it can be nearer. In metres. */
@@ -35,7 +37,7 @@ const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
  * stories of standing scenes.
  */
 export class Scenes {
-  /** { group, route, length, s, members, clothes, walkers } */
+  /** { group, route, length, s, members, clothes, isDressed, walkers } */
   active = []
   #wanted
   #pause = 0
@@ -46,6 +48,8 @@ export class Scenes {
   #times = new Map()
   #isFirst = true
   #unseen = 0
+  /** The time when the work at the clothes ends in this frame. */
+  #tailorUntil = 0
 
   constructor({ groups, paths, characters, wardrobe, random, hour = () => 16.83, world = {}, most = MOST }) {
     Object.assign(this, { groups, paths, characters, wardrobe, random, hour, world, most })
@@ -81,6 +85,7 @@ export class Scenes {
     if (isAway) return
     this.#unseen = isNew ? NEW : this.#unseen - dt
     this.#choose(dt)
+    this.#tailorUntil = performance.now() + TAILOR
     const isHidden = (p) => this.#unseen > 0 || between(p, player) > IN_SIGHT || (between(p, player) > UNSEEN && !sees(p.x, p.y, p.z))
     const near = this.active.some(({ walkers }) => walkers) ? neighbours([...others, ...this.bodies]) : undefined
     for (const scene of [...this.active]) {
@@ -112,6 +117,7 @@ export class Scenes {
     const scene = this.#add(group, route, s)
     this.#dress(scene)
     while (!scene.clothes.step());
+    scene.isDressed = true
     scene.walkers = this.#walkers(scene)
     return scene
   }
@@ -171,7 +177,7 @@ export class Scenes {
   }
 
   #add(group, route, s) {
-    const scene = { group, route, line: route.forGroup(0), s, members: null, clothes: null, walkers: null, nextTry: 0 }
+    const scene = { group, route, line: route.forGroup(0), s, members: null, clothes: null, isDressed: false, walkers: null, nextTry: 0 }
     this.active.push(scene)
     return scene
   }
@@ -187,7 +193,8 @@ export class Scenes {
     if (away > FORGET) this.#undress(scene)
     if (away > PREPARE) return
     if (!scene.clothes) this.#dress(scene)
-    if (!scene.clothes.step() || away > FAR || (scene.nextTry -= dt) > 0) return
+    while (!scene.isDressed && performance.now() < this.#tailorUntil) scene.isDressed = scene.clothes.step()
+    if (!scene.isDressed || away > FAR || (scene.nextTry -= dt) > 0) return
     scene.nextTry = TRY
     const walkers = this.#walkers(scene)
     const isFree = walkers.members.every((p) => isHidden(p) && !others.some((q) => between(p, q) < 0.8))
@@ -222,7 +229,7 @@ export class Scenes {
 
   #undress(scene) {
     scene.clothes?.remove()
-    Object.assign(scene, { clothes: null, members: null })
+    Object.assign(scene, { clothes: null, members: null, isDressed: false })
   }
 
   #end(scene) {
