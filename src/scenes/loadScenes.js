@@ -3,6 +3,7 @@ import { loadDog } from '../dog/loadDog.js'
 import { rng } from '../random.js'
 import { compile, warmUp } from '../render/loading.js'
 import { Scenes } from './Scenes.js'
+import { SnowMark } from './SnowMark.js'
 import { Wardrobe } from './Wardrobe.js'
 import { SCENES } from './groups/groups.js'
 import { createMembers } from './members.js'
@@ -22,8 +23,12 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
   const material = clothMaterial(field)
   await prepare({ renderer, scene, camera, material, characters })
   const { strollers } = people.pool
+  const mark = new SnowMark()
+  /** The places of the snowballs that have broken since the last question. Without sound nobody reads them, so only the last ones stay. */
+  let broken = []
+  const snow = { mark: (side) => mark.show(side), sound: ({ x, y, z }) => { broken = [...broken, { x, y, z }].slice(-4) } }
   const paths = { network: strollers.network, walk: city.terrain.walk, crossingsOn: (edge) => strollers.road?.along(edge) ?? [] }
-  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos }, most: quality.scenes })
+  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow }, most: quality.scenes })
   interactions.add(() => scenes.offers)
   return {
     scenes,
@@ -37,6 +42,12 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
       const { road, covered } = strollers
       scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: [...people.others, ...people.residents.flatMap(({ bodies }) => bodies)], road, covered, isNew: people.pool.jumped })
       people.guests = scenes
+    },
+    /** Snowballs for the sounds. Each one is given once. */
+    heard() {
+      const now = broken
+      broken = []
+      return now
     },
     draw(dt) {
       dogs?.draw(scenes.animals, camera)

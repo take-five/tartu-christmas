@@ -10,6 +10,8 @@ import { extend, planRoute, reversed, routeFrom } from './planRoute.js'
 export const MOST = 4
 /** Seconds between the end of a scene and the choice of the next one. */
 const PAUSE = [20, 60]
+/** A player who has no scene within the first distance gets one that stands, within the second one, in metres. */
+const [ALONE, NEAR] = [230, 200]
 /** Seconds between two tries to choose a scene, or to let one appear. */
 const TRY = 0.5
 /** Milliseconds of a frame for the clothes of all scenes. After a jump several scenes get them at the same time. */
@@ -91,7 +93,7 @@ export class Scenes {
     this.#last = { x: player.x, z: player.z }
     if (isAway) return
     this.#unseen = isNew ? NEW : this.#unseen - dt
-    this.#choose(dt)
+    this.#choose(dt, player)
     // Clothes that are not ready when the cover goes make the first pictures late. The first frame at a new place has enough other work.
     this.#tailorUntil = isBehindCover() ? Infinity : isJump ? 0 : performance.now() + TAILOR
     const isHidden = (p) => this.#unseen > 0 || between(p, player) > IN_SIGHT || (between(p, player) > UNSEEN && !sees(p.x, p.y, p.z))
@@ -144,15 +146,28 @@ export class Scenes {
     return this.most - Math.floor(this.random() * 2)
   }
 
-  #choose(dt) {
+  #choose(dt, player) {
     const isActive = (group) => this.active.some((scene) => scene.group === group)
     for (const group of this.groups) if (group.isAlways && !isActive(group)) this.#add(group, stay(group.spots[0], this.random, Infinity), 0)
     if ((this.#pause -= dt) > 0) return
+    const isAlone = !this.#isFirst && this.#turns.every(({ line, s }) => between(line.at(s), player) > ALONE)
+    const near = isAlone ? this.#spotsAround(player) : []
     if (this.#turns.length >= this.#wanted) {
       this.#isFirst = false
-      return
+      if (!near.length) {
+        this.#pause = TRY
+        return
+      }
+      // Nobody sees the scene that ends, because all of them are far away.
+      this.#end(this.#turns[0])
     }
     this.#pause = this.#isFirst ? 0 : TRY
+    if (near.length) {
+      const { group, spot } = this.random.pick(near)
+      this.#note(group, spot)
+      this.#add(group, this.#plan(group, spot), 0)
+      return
+    }
     const isPossible = (group) => this.hour() < (group.until ?? 24) && !isActive(group)
     const possible = this.groups.filter((group) => isPossible(group) && (!group.spots || this.#freeSpots(group).length))
     // The scene that has just ended waits for its turn, when there are others.
@@ -169,10 +184,20 @@ export class Scenes {
     const route = this.#plan(group, !group.spots && !group.isOneWay && this.random() < 0.5 ? reversed(way) : way)
     // A part of the paths is not there yet.
     if (!route) return
-    this.#ways.set(group, way)
-    this.#times.set(group, times(group) + 1)
+    this.#note(group, way)
     // At the start of a visit the groups are on their way already.
     this.#add(group, route, this.#isFirst ? this.random.range(0, 0.7) * route.length : 0)
+  }
+
+  #note(group, way) {
+    this.#ways.set(group, way)
+    this.#times.set(group, (this.#times.get(group) ?? 0) + 1)
+  }
+
+  /** The free spots around the player, where a scene can begin now. */
+  #spotsAround(player) {
+    const groups = this.groups.filter((group) => group.spots && !group.isAlways && this.hour() < (group.until ?? 24) && !this.active.some((scene) => scene.group === group))
+    return groups.flatMap((group) => this.#freeSpots(group).filter(({ at: [x, z] }) => between({ x, z }, player) < NEAR).map((spot) => ({ group, spot })))
   }
 
   #freeSpots({ spots }) {

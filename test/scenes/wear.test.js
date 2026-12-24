@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import { advance } from '../../src/people/playback.js'
 import { rng } from '../../src/random.js'
+import { dogWalker } from '../../src/scenes/groups/dogWalker.js'
 import { folkDress } from '../../src/scenes/groups/folkDress.js'
 import { kindergarten } from '../../src/scenes/groups/kindergarten.js'
 import { santa } from '../../src/scenes/groups/santa.js'
@@ -15,15 +16,16 @@ import { Outfit } from '../../src/scenes/wear/Outfit.js'
 import { layer } from '../../src/scenes/wear/cloth.js'
 import { readCharacters } from './characters.js'
 
-const GROUPS = [folkDress, students, kindergarten, shoppers, treeCarriers]
-const characters = await readCharacters([...GROUPS, ...STANDING].flatMap(({ members }) => members.map(({ id }) => id)))
+const GROUPS = [folkDress, students, kindergarten, shoppers, treeCarriers, dogWalker]
+const characters = await readCharacters([...GROUPS, ...STANDING].flatMap(({ members }) => members.flatMap(({ id }) => id ?? [])))
 
 function dressed(group) {
-  const people = createMembers(group, characters, rng(3))
+  const members = createMembers(group, characters, rng(3))
+  const people = members.filter(({ animal }) => !animal)
   const { pace = 0 } = group
   people.forEach((p) => Object.assign(p, { x: p.side ?? -p.at[0], z: p.at?.[1] ?? -p.back, heading: 0, speed: pace }))
   const outfit = new Outfit(people)
-  for (const _ of dressMembers(outfit, group));
+  for (const _ of dressMembers(outfit, group, members));
   const mesh = outfit.mesh(new THREE.MeshBasicMaterial())
   const step = (dt = 1 / 30) => {
     for (const p of people) {

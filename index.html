@@ -61,6 +61,8 @@
   #offer, #carriage { position: fixed; left: 50%; bottom: 96px; max-width: calc(100vw - 24px); transform: translateX(-50%); padding: 0 18px; background: #10172ae0; font-size: 19px; }
   #offer:hover, #carriage:hover { background: #26345a; }
   #offer[hidden], #carriage[hidden] { display: none; }
+  #snow { position: fixed; top: 24vh; width: min(24vw, 300px); height: auto; opacity: 0; pointer-events: none; }
+  #snow[hidden] { display: none; }
   #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   /* The picture has the form 3 to 4, see src/photos/Photos.js. */
   #phone { --high: min(100vh, 100vw * 4 / 3); position: fixed; left: 50%; top: 50%; width: calc(var(--high) * .75 * var(--share)); height: calc(var(--high) * var(--share)); transform: translate(-50%, -50%); border-radius: 6px; outline: 14px solid #14161b; box-shadow: 0 0 0 16px #3a3e47, 0 8px 60px 12px #000b; pointer-events: none; }
@@ -134,6 +136,7 @@
   <small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Buildings and heights: Maa- ja Ruumiamet 2026 <button type="button" id="open-credits">Credits<span class="key"> (C)</span></button></small>
 </footer>
 <div id="flash"></div>
+<canvas id="snow" hidden></canvas>
 <dialog id="photo" aria-label="Your picture">
   <canvas></canvas>
   <p></p>
@@ -150,7 +153,7 @@
     <li>Bus lines and times of 23.12.2026: <a target="_blank" rel="noopener" href="https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed">open data of the public transport register</a>, Ministry of Regional Affairs and Agriculture. Changed.</li>
     <li>Looks of houses: our own measurements in photos. The project names the photos of Wikimedia Commons and Mapillary, and contains none of them.</li>
   </ul>
-  <h3>Surfaces, people and the horse</h3>
+  <h3>Surfaces, people, the horse and the dog</h3>
   <ul>
     <li>Surfaces: Poly Haven, <a target="_blank" rel="noopener" href="https://polyhaven.com/license">CC0</a>.</li>
     <li>Bodies, faces, hats and motion: <a target="_blank" rel="noopener" href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, MIT. Changed.</li>
@@ -170,6 +173,7 @@
       </ul>
     </li>
     <li>Horse: <a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/horse-draft-horse-725065392aad4b04b7a172f8cd965497">HORSE [DRAFT HORSE]</a> by BlueMesh, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Simplified, with a new coat, mane, harness and motion.</li>
+    <li>Dog: <a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/rora-dobermann-9c066ff5286e4daea0d40e5a3f1141ec">Rora - Dobermann</a> by Tessa Cowan 3D, <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed to an Estonian Hound: other legs, ears and coat, fewer triangles, and new motion.</li>
   </ul>
   <h3>Sounds</h3>
   <ul>

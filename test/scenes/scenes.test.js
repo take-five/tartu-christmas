@@ -153,6 +153,21 @@ test('people appear in sight only at the moment when the player has come to a pl
   }
 })
 
+test('a player on Toome hill meets the snowball fight there, and not more scenes than in other places', () => {
+  let shown = 0
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const { scenes } = create(seed)
+    const player = { x: 30, z: -10 }
+    const pass = (seconds, sees) => { for (let t = 0; t < seconds; t += 0.25) scenes.update(0.25, player, { sees }) }
+    pass(60, looks(player))
+    Object.assign(player, { x: -340, z: 30 })
+    pass(150, () => false)
+    if (scenes.active.some(({ group, walkers }) => group.id === 'snowballFight' && walkers)) shown++
+    assert.ok(scenes.active.filter(({ group }) => !group.isAlways).length <= MOST)
+  }
+  assert.ok(shown >= 5, `${shown} of 6 visits`)
+})
+
 test('a scene that stands starts at the nearest of its spots, or at a place without one', () => {
   const { scenes } = create(7)
   const { spots } = SCENES.find(({ id }) => id === 'santa')
