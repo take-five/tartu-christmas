@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { rng } from '../random.js'
+import { due } from '../render/rare.js'
 import { FOUNTAIN, RINK, TREE, heading, place } from '../square/layout.js'
 import { advance, createMotion, play } from './playback.js'
 import { pointOn, walkable } from './network.js'
@@ -48,10 +49,10 @@ function loopPaths(colliders, walk) {
 export class Crowd {
   people = []
 
-  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. */
-  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07, share = 1 }, cast) {
+  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. Those whom the player does not see move once in `rare` seconds. */
+  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07, share = 1, rare = 0 }, cast) {
     const random = rng(2026)
-    Object.assign(this, { ground, ice })
+    Object.assign(this, { ground, ice, rare })
     const spawn = (extra, who) => {
       const p = cast.choose(extra, who)
       const person = { ...p, seed: random(), motion: createMotion(p.acts.idle, random()), x: 0, y: 0, z: 0, heading: 0, ...extra }
@@ -77,10 +78,13 @@ export class Crowd {
     this.update(0, 0, { x: 1e6, z: 1e6 })
   }
 
-  /** `others` are people whom this crowd does not move, but walks around. */
-  update(t, dt, player, others = []) {
+  /** `others` are people whom this crowd does not move, but walks around. `isHidden` tells that houses hide the square. */
+  update(t, dt, player, others = [], isHidden = false) {
     const near = neighbours([...this.people, ...others])
-    for (const p of this.people) this[p.kind](p, t, dt, player, near)
+    for (const p of this.people) {
+      const time = due(p, dt, isHidden || p.level === -1 ? this.rare : 0)
+      if (time !== null) this[p.kind](p, t, time, player, near)
+    }
   }
 
   walk(p, t, dt, player, near) {

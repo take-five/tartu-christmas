@@ -7,6 +7,9 @@ const LATE = 8
 /** This share of the pictures may be late. New parts of the city delay single pictures. */
 const SHARE = 0.2
 const SLOW_RATE = 30
+/** Below this many pictures per second the page is hard to use. This is clear after a short window, and the cheapest step follows at once. */
+const HOPELESS_RATE = 15
+const HOPELESS_WINDOW = 1000
 /** After a longer gap the page was hidden. */
 const PAUSE = 1000
 /** The first try of a higher step comes after this time. A try that fails doubles the time until the next one. */
@@ -22,6 +25,7 @@ export class QualitySteps {
   #count = 0
   #late = 0
   #slow = 0
+  #hopeless = 0
   #goodSince = null
   #patience = PATIENCE
   #raisedAt = -Infinity
@@ -45,28 +49,34 @@ export class QualitySteps {
     this.#count++
     if (gap > 1000 / rate + LATE) this.#late++
     if (gap > 1000 / SLOW_RATE + LATE) this.#slow++
-    if (now - this.#from < WINDOW) return false
-    const next = this.#judge(now, rate)
-    this.#count = this.#late = this.#slow = 0
-    this.#from = now
+    if (gap > 1000 / HOPELESS_RATE + LATE) this.#hopeless++
+    const isHopeless = this.#hopeless > this.#count / 2
+    if (now - this.#from < (isHopeless ? HOPELESS_WINDOW : WINDOW)) return false
+    const next = this.#judge(now, rate, isHopeless)
+    this.#clear(now)
     if (next === this.#at) return false
     this.#at = next
     this.#restart(now)
     return true
   }
 
+  #clear(from) {
+    this.#from = from
+    this.#count = this.#late = this.#slow = this.#hopeless = 0
+  }
+
   #restart(now) {
-    this.#from = now + SETTLE
-    this.#count = this.#late = this.#slow = 0
+    this.#clear(now + SETTLE)
     this.#goodSince = null
   }
 
-  #judge(now, rate) {
+  #judge(now, rate, isHopeless) {
     const { steps } = this
     if (this.#late > this.#count * SHARE) {
       this.#goodSince = null
       if (now - this.#raisedAt < TRIAL) this.#patience *= 2
       this.#raisedAt = -Infinity
+      if (isHopeless) return steps.length - 1
       // A device far below 60 pictures does not try every step on the way.
       const calm = steps.findIndex((step) => step.rate <= SLOW_RATE)
       return this.#slow > this.#count / 2 && calm > this.#at ? calm : Math.min(this.#at + 1, steps.length - 1)

@@ -39,6 +39,9 @@ import { createSnowfall } from './weather/snowfall.js'
 /** The page waits this long for people and vehicles after the city is there. */
 const LONGEST_WAIT_MS = 10_000
 const MOST_FRAMES = 60
+/** The end of the drawn space, just behind the sky, in metres. */
+const FAR = 1000
+const BARE_FLAKES = 2500
 
 const status = document.querySelector('#status')
 const step = (text) => {
@@ -59,7 +62,7 @@ async function start() {
   document.body.prepend(renderer.domElement)
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2(FOG, quality.fog)
-  const camera = new THREE.PerspectiveCamera(62, 1, 0.12, 1000)
+  const camera = new THREE.PerspectiveCamera(62, 1, 0.12, FAR)
 
   await step('Loading the map')
   const [map, fronts, streets, heights, town, markings] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./fronts.json', 'text'), fetchFile('./streets.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json'), fetchFile('./town/markings.json', 'text')])
@@ -163,7 +166,7 @@ async function start() {
   }
   const frame = (dt) => {
     renderer.info.reset()
-    for (const step of stepsOf(dt)) move(step)
+    for (const step of stepsOf(dt, quality.longestStep)) move(step)
     showOffer()
     showTouch()
     showControl()
@@ -179,6 +182,7 @@ async function start() {
     field.follow(position.x, position.z)
     ambient.follow(position, dt)
     sky.position.copy(position)
+    sky.scale.setScalar(camera.far / FAR)
     camera.updateMatrixWorld()
     life.buses?.draw(t)
     life.vehicles?.draw(t)
@@ -214,7 +218,7 @@ async function start() {
     const travels = walker.free || walker.seat !== null
     const rate = pictureRate({ now, lastInput: lastInput(), hasFocus: document.hasFocus(), travels, saver, hertz: displayRate(now), most: picture.rate })
     if (!isDue(now, rate)) return
-    picture.watch(now, rate)
+    if (picture.watch(now, rate)) snowfall.geometry.setDrawRange(0, picture.isBare ? BARE_FLAKES : Infinity)
     clock.update(now)
     frame(clock.getDelta())
   })

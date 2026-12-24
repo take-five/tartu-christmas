@@ -56,7 +56,7 @@ export async function loadBuses({ renderer, scene, camera, field, walker, city, 
     ball.center.set(x, camera.position.y, z)
     return away < BEHIND || view.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(ball)
   }
-  const fleet = new Fleet(timetable, (k) => tracks[k], { unseen: (x, z) => !seen(x, z), signals })
+  const fleet = new Fleet(timetable, (k) => tracks[k], { unseen: (x, z) => !seen(x, z), signals, rare: quality.rare })
   const ride = new Ride(fleet, walker)
   const stops = stopsOf(rides.patterns, tracks)
   await pause()

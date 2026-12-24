@@ -74,12 +74,12 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
 
   const { walk } = city.terrain
   const cast = new Cast(characters, rng(77), quality.faces)
-  const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors }, cast)
+  const visitors = new Crowd({ vendors: square.vendors, colliders: square.colliders, ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors, rare: quality.rare }, cast)
   await pause()
   const hill = new Hill({ scene: group, field, terrain: city.terrain, cast })
   await compile(renderer, group, camera, scene)
   await warmUp([hill.sleds.gear.mesh, hill.tracks])
-  const pool = new PathPool({ network, walk, cast, limit: quality.people, isReady: files.isReady })
+  const pool = new PathPool({ network, walk, cast, limit: quality.people, isReady: files.isReady, rare: quality.rare })
   await pause()
   const passengers = new Passengers({ cast, pool, walk, stops: () => platformsIn(files, city) })
   let vehicles = []
@@ -131,7 +131,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       const sees = (x, y, z) => drawing.sees(x, y, z)
       files.follow(player.x, player.z)
       const guests = [...this.guests.people, ...this.riders]
-      visitors.update(t, dt, player, this.guests.bodies)
+      visitors.update(t, dt, player, this.guests.bodies, !square.sight.people)
       hill.update(dt, player)
       const running = buses?.fleet.buses.filter(({ pose }) => pose) ?? []
       vehicles = [...running, ...traffic]

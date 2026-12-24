@@ -26,7 +26,7 @@ export class Picture {
 
   /** `points` are materials with a size in pixels. They need the height of the view and the pixel ratio. `quality` is a level of quality.js. */
   constructor(renderer, scene, camera, points, quality) {
-    Object.assign(this, { renderer, camera, points, quality })
+    Object.assign(this, { renderer, scene, camera, points, quality })
     this.#steps = new QualitySteps(quality.steps)
     const { samples } = quality
     // No pass reads the depth, and without this setting three.js copies it after each picture.
@@ -36,6 +36,8 @@ export class Picture {
     this.composer = new EffectComposer(renderer, target)
     const glow = new Glow(new THREE.Vector2(1, 1), 0.42, 0.62, 1.0, quality.glowTexel)
     this.last = new LastPass(glow.texture)
+    this.glow = glow
+    this.plain = { sight: camera.far, fog: scene.fog.density }
     for (const pass of [new RenderPass(scene, camera), glow, this.last]) this.composer.addPass(pass)
     addEventListener('resize', () => this.resize())
     this.resize()
@@ -51,9 +53,24 @@ export class Picture {
     return this.#steps.current.rate
   }
 
-  /** Call before each picture with the time and the wanted rate. Pictures that stay late become smaller. */
+  /** Call before each picture with the time and the wanted rate. Pictures that stay late become smaller. Returns true when the step has changed. */
   watch(now, rate) {
-    if (this.#steps.update(now, rate)) this.resize()
+    const hasChanged = this.#steps.update(now, rate)
+    if (hasChanged) this.apply()
+    return hasChanged
+  }
+
+  /** The last step before the device is too slow. */
+  get isBare() {
+    return Boolean(this.#steps.current.bare)
+  }
+
+  apply() {
+    const { sight, fog } = this.#steps.current.bare ?? this.plain
+    this.camera.far = sight
+    this.scene.fog.density = fog
+    this.glow.enabled = !this.isBare
+    this.resize()
   }
 
   resize() {
@@ -71,6 +88,8 @@ export class Picture {
       uniforms.viewHeight.value = innerHeight * renderer.getPixelRatio()
       uniforms.pixelRatio.value = renderer.getPixelRatio()
     }
+    // The last pass would add the glow of an earlier picture.
+    if (this.isBare) this.glow.clear(renderer)
   }
 
   draw(t, dt) {

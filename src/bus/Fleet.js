@@ -1,3 +1,4 @@
+import { due } from '../render/rare.js'
 import { Bus } from './Bus.js'
 import { Queue } from './Queue.js'
 import { BUS } from './size.js'
@@ -17,9 +18,9 @@ export class Fleet {
   gone = new Set()
   waiting = new Map()
 
-  /** `unseen(x, z)` tells whether the player would not notice a bus that appears there. The tracks have the gates of the `signals`. */
-  constructor(timetable, trackOf, { unseen = () => true, signals = null } = {}) {
-    Object.assign(this, { timetable, trackOf, unseen, signals })
+  /** `unseen(x, z)` tells whether the player would not notice a bus that appears there. The tracks have the gates of the `signals`. Buses without a pose are far away, and they move once in `rare` seconds. */
+  constructor(timetable, trackOf, { unseen = () => true, signals = null, rare = 0 } = {}) {
+    Object.assign(this, { timetable, trackOf, unseen, signals, rare })
     this.queue = new Queue()
     this.id = 0
   }
@@ -73,12 +74,13 @@ export class Fleet {
     this.#mark(keep)
     if (Math.floor(this.clock) !== Math.floor(this.clock - dt)) this.#renew(keep)
     // First everybody looks, then everybody moves. The order in the list has no effect.
-    for (const bus of this.buses) if (!bus.standing) {
+    const moving = this.buses.map((bus) => [bus, due(bus, dt, bus.pose || bus === keep || bus === held ? 0 : this.rare)]).filter(([, time]) => time !== null)
+    for (const [bus] of moving) if (!bus.standing) {
       Object.assign(bus, this.queue.ahead(bus))
       bus.pass(this.queue)
       if (this.signals) bus.obey(this.signals, this.clock)
     }
-    for (const bus of this.buses) if (!bus.done) bus.step(dt, this.clock, bus === held || (bus.standing && bus.doors > 0 && this.queue.isPassed(bus)))
+    for (const [bus, time] of moving) if (!bus.done) bus.step(time, this.clock, bus === held || (bus.standing && bus.doors > 0 && this.queue.isPassed(bus)))
     this.queue.sort(this.buses)
   }
 

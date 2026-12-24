@@ -16,11 +16,11 @@ test('a computer draws 1.25 pixels for each point at any size of the window', ()
   assert.equal(pixelRatio({ width: 1440, height: 810, density: 1 }, FULL), 1)
 })
 
-test('the light level has at most a million pixels, and a small phone stays sharp', () => {
+test('the light level has at most 800,000 pixels, and a small phone stays sharp', () => {
   const drawn = (width, height, density, share) => width * height * pixelRatio({ width, height, density }, LIGHT, share) ** 2
-  assert.ok(Math.abs(drawn(1280, 800, 2) - 1e6) < 1)
-  assert.ok(Math.abs(drawn(1280, 800, 2, 0.5) - 5e5) < 1)
-  assert.ok(Math.abs(drawn(1480, 924, 2) - 1e6) < 1)
+  assert.ok(Math.abs(drawn(1280, 800, 2) - 8e5) < 1)
+  assert.ok(Math.abs(drawn(1280, 800, 2, 0.5) - 4e5) < 1)
+  assert.ok(Math.abs(drawn(1480, 924, 2) - 8e5) < 1)
   assert.equal(pixelRatio({ width: 800, height: 360, density: 3 }, LIGHT), 1.5)
   assert.equal(pixelRatio({ width: 800, height: 360, density: 1 }, LIGHT), 1)
 })
@@ -51,7 +51,14 @@ test('a tablet that is a little too slow draws fewer pixels', () => {
 
 test('a much slower tablet goes to an even 30 at once, and lower only while it is late', () => {
   assert.deepEqual(play(light(), { seconds: 30, cost: chip(45) }), [[5, 2], [10, 3]])
-  assert.deepEqual(play(light(), { seconds: 30, cost: chip(500) }).map(([, step]) => step), [2, 3, 4])
+  assert.deepEqual(play(light(), { seconds: 40, cost: ({ share }) => 20 + 60 * share }).map(([, step]) => step), [LIGHT.steps.length - 1])
+})
+
+test('a device with 8 pictures per second gets the cheapest step after 3 seconds', () => {
+  const [[at, step], ...more] = play(light(), { seconds: 25, cost: () => 125 })
+  assert.ok(at <= 4, `${at} s`)
+  assert.ok(LIGHT.steps[step].bare)
+  assert.deepEqual(more, [])
 })
 
 test('tries of a better step become rare when they fail', () => {
@@ -60,6 +67,11 @@ test('tries of a better step become rare when they fail', () => {
   assert.ok(tries.length >= 3 && tries.length <= 6, `${tries}`)
   const gaps = tries.slice(1).map((at, i) => at - tries[i])
   assert.ok(gaps.every((gap, i) => i === 0 || gap > gaps[i - 1] * 1.7), `${tries}`)
+})
+
+test('tries from the cheapest step become rare too', () => {
+  const changes = play(light(), { seconds: 600, cost: ({ bare }) => (bare ? 20 : 125) })
+  assert.ok(changes.length > 3 && changes.length < 12, `${changes.length}`)
 })
 
 test('the sharpness comes back when the chip has less to do', () => {

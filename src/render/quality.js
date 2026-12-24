@@ -5,8 +5,12 @@ export const FULL = {
   saverSharp: 1,
   /** At most this many drawn pixels in the whole picture. */
   pixels: Infinity,
-  /** What to give up when pictures stay late: `share` of the pixels, and pictures per second. */
+  /** What to give up when pictures stay late: `share` of the pixels, and pictures per second. A `bare` step has no glow, less snow, and `sight` and `fog` of its own. */
   steps: [{ share: 1, rate: 60 }],
+  /** Those whom the player does not see move once in this many seconds. */
+  rare: 0,
+  /** The longest step of the simulation, in seconds. A slow device has several steps in one picture. */
+  longestStep: 0.05,
   samples: 4,
   /** Points of the screen for each texel of the largest glow. */
   glowTexel: 2,
@@ -49,12 +53,15 @@ export const FULL = {
 export const LIGHT = {
   sharp: 1.5,
   saverSharp: 0.8,
-  pixels: 1_000_000,
+  pixels: 800_000,
   // An even 30 looks better than an uneven 40, so the sharpness comes back when the rate falls.
-  steps: [{ share: 1, rate: 60 }, { share: 0.7, rate: 60 }, { share: 1, rate: 30 }, { share: 0.7, rate: 30 }, { share: 0.5, rate: 30 }],
+  steps: [{ share: 1, rate: 60 }, { share: 0.7, rate: 60 }, { share: 1, rate: 30 }, { share: 0.7, rate: 30 }, { share: 0.5, rate: 30 }, { share: 0.4, rate: 30, bare: { sight: 170, fog: 0.012 } }],
+  rare: 0.2,
+  longestStep: 0.1,
   samples: 2,
   glowTexel: 4,
-  shadowMap: 2048,
+  // The sky gives only a little light, so its shadows are hard to see.
+  shadowMap: 0,
   reflections: 256,
   wallTexture: 512,
   anisotropy: 2,
@@ -65,7 +72,7 @@ export const LIGHT = {
   people: 40,
   detailedPeople: 2,
   plainPeople: 14,
-  faces: 8,
+  faces: 6,
   visitors: 0.5,
   traffic: 0.5,
   scenes: 2,

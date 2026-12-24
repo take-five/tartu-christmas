@@ -1,5 +1,6 @@
 import { distanceToSegment } from '../geo/polygon.js'
 import { rng } from '../random.js'
+import { due } from '../render/rare.js'
 import { pointOn } from './network.js'
 import { Strollers, neighbours } from './strollers.js'
 
@@ -21,6 +22,7 @@ const ROOM = 20
  * People who walk on the streets around the player.
  * `paths` is a list of walkable pieces with `crowd`, their busyness, or `network` is a graph of them that can change.
  * `cast` chooses a character for a place. `isReady(x, z)` tells whether the paths around a place are there.
+ * People whom the player does not see move once in `rare` seconds.
  */
 export class PathPool {
   people = []
@@ -32,8 +34,8 @@ export class PathPool {
   /** Frames in which people can still appear in sight after a jump. */
   filling = 0
 
-  constructor({ paths, network, walk, cast, limit = 150, isReady = () => true, random = rng(1224) }) {
-    Object.assign(this, { cast, limit, isReady, random, strollers: new Strollers({ paths, network, walk, random }) })
+  constructor({ paths, network, walk, cast, limit = 150, isReady = () => true, random = rng(1224), rare = 0 }) {
+    Object.assign(this, { cast, limit, isReady, random, rare, strollers: new Strollers({ paths, network, walk, random }) })
   }
 
   /** True after a jump, until the paths of the new place are there. */
@@ -53,7 +55,10 @@ export class PathPool {
     this.filling = this.#arriving ? 0 : Math.max(0, this.filling - 1)
     if (!this.#arriving) this.#fill(player, this.filling ? () => false : sees, others, this.filling > 0)
     const near = neighbours([...this.people, ...others])
-    for (const p of this.people) this.strollers.step(p, dt, player, near(p))
+    for (const p of this.people) {
+      const time = due(p, dt, p.level === -1 ? this.rare : 0)
+      if (time !== null) this.strollers.step(p, time, player, near(p))
+    }
   }
 
   #fill(player, sees, others, atOnce) {
