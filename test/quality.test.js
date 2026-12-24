@@ -26,12 +26,12 @@ test('the light level has at most 800,000 pixels, and a small phone stays sharp'
 })
 
 /** Plays the device for some seconds. `cost` gives the milliseconds of a picture at a step. Returns the changes as [second, step]. */
-function play(steps, { seconds, cost, hertz = 60, wanted = (step) => step.rate }) {
+function play(steps, { seconds, cost, hertz = 60, wanted = (step) => step.rate, loads = () => false }) {
   const refresh = 1000 / hertz
   const changes = []
   for (let now = 0; now < seconds * 1000;) {
     const rate = wanted(steps.current)
-    if (steps.update(now, rate)) changes.push([Math.round(now / 1000), LIGHT.steps.indexOf(steps.current)])
+    if (steps.update(now, rate, loads(now))) changes.push([Math.round(now / 1000), LIGHT.steps.indexOf(steps.current)])
     now += Math.max(1, Math.ceil(Math.max(refresh * Math.round(hertz / rate), cost(steps.current, now)) / refresh - 1e-6)) * refresh
   }
   return changes
@@ -100,4 +100,21 @@ test('the full level has one step', () => {
   const steps = new QualitySteps(FULL.steps)
   play(steps, { seconds: 60, cost: () => 100 })
   assert.equal(steps.current, FULL.steps[0])
+})
+
+/** A walk loads a new part of the city for 1.5 of 10 seconds, and the pictures of this time take 50 ms. */
+const loads = (now) => now % 10_000 > 8500
+const walk = (now, usual) => (loads(now) ? 50 : usual)
+
+test('late pictures of a short loading time do not change the sharpness', () => {
+  const at30 = light()
+  // This chip needs 30 pictures per second, and goes there at the start.
+  assert.deepEqual(play(at30, { seconds: 25, cost: ({ share }, now) => walk(now, 45 * share), loads }).at(-1)[1], 3)
+  assert.deepEqual(play(light(), { seconds: 200, cost: (_, now) => walk(now, 12), loads }), [])
+  // Without the news about loading the same pictures change it.
+  assert.ok(play(light(), { seconds: 200, cost: (_, now) => walk(now, 12) }).length > 0)
+})
+
+test('a device that is too slow is still found while the city loads all the time', () => {
+  assert.deepEqual(play(light(), { seconds: 30, cost: chip(20), loads: () => true }), [[13, 1]])
 })

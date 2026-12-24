@@ -10,6 +10,8 @@ const SLOW_RATE = 30
 /** Below this many pictures per second the page is hard to use. This is clear after a short window, and the cheapest step follows at once. */
 const HOPELESS_RATE = 15
 const HOPELESS_WINDOW = 1000
+/** Loading takes 1 or 2 seconds. After this many milliseconds without a break it is a part of the normal work. */
+const LOADING = 8000
 /** After a longer gap the page was hidden. */
 const PAUSE = 1000
 /** The first try of a higher step comes after this time. A try that fails doubles the time until the next one. */
@@ -27,6 +29,7 @@ export class QualitySteps {
   #slow = 0
   #hopeless = 0
   #goodSince = null
+  #loadingSince = null
   #patience = PATIENCE
   #raisedAt = -Infinity
 
@@ -38,14 +41,26 @@ export class QualitySteps {
     return this.steps[this.#at]
   }
 
-  /** Call before each picture. `rate` is how many pictures per second the page wants now. Returns true when the step has changed. */
-  update(now, rate) {
+  /**
+   * Call before each picture. `rate` is how many pictures per second the page wants now. While a new part of the city `isLoading`, late
+   * pictures do not count, because a change of the sharpness would be one more thing to see. Returns true when the step has changed.
+   */
+  update(now, rate, isLoading = false) {
     const gap = now - this.#last
     const isFirst = this.#last === null || gap > PAUSE || rate !== this.rate
     this.#last = now
     this.rate = rate
     if (isFirst) this.#restart(now)
     if (isFirst || now < this.#from) return false
+    if (!isLoading) this.#loadingSince = null
+    else {
+      this.#loadingSince ??= now
+      if (now - this.#loadingSince < LOADING) {
+        // The window is longer by the time of this picture.
+        this.#from += gap
+        return false
+      }
+    }
     this.#count++
     if (gap > 1000 / rate + LATE) this.#late++
     if (gap > 1000 / SLOW_RATE + LATE) this.#slow++
