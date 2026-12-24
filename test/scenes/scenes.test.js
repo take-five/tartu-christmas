@@ -168,6 +168,19 @@ test('a player on Toome hill meets the snowball fight there, and not more scenes
   assert.ok(shown >= 5, `${shown} of 6 visits`)
 })
 
+test('a player who stands on a spot of the fight sees it begin at another spot', () => {
+  for (const seed of [1, 2, 3, 4]) {
+    const { scenes } = create(seed)
+    const player = { x: -340, z: 200 }
+    for (let t = 0; t < 60; t += 0.25) scenes.update(0.25, player, { sees: () => false })
+    scenes.clear()
+    Object.assign(player, { x: -342, z: -11 })
+    for (let t = 0; t < 150; t += 0.25) scenes.update(0.25, player, { sees: () => false })
+    const fight = scenes.active.find(({ group }) => group.id === 'snowballFight')
+    assert.ok(fight?.walkers, `visit ${seed}: ${scenes.active.map(({ group }) => group.id)}`)
+  }
+})
+
 test('a scene that stands starts at the nearest of its spots, or at a place without one', () => {
   const { scenes } = create(7)
   const { spots } = SCENES.find(({ id }) => id === 'santa')

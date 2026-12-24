@@ -10,8 +10,11 @@ import { extend, planRoute, reversed, routeFrom } from './planRoute.js'
 export const MOST = 4
 /** Seconds between the end of a scene and the choice of the next one. */
 const PAUSE = [20, 60]
-/** A player who has no scene within the first distance gets one that stands, within the second one, in metres. */
-const [ALONE, NEAR] = [230, 200]
+/**
+ * A player who has no scene within ALONE metres gets one that stands, between CLOSE and NEAR metres away.
+ * People do not appear before the eyes of the player, so a scene that is closer would stay hidden.
+ */
+const [ALONE, NEAR, CLOSE] = [230, 200, 40]
 /** Seconds between two tries to choose a scene, or to let one appear. */
 const TRY = 0.5
 /** Milliseconds of a frame for the clothes of all scenes. After a jump several scenes get them at the same time. */
@@ -197,7 +200,7 @@ export class Scenes {
   /** The free spots around the player, where a scene can begin now. */
   #spotsAround(player) {
     const groups = this.groups.filter((group) => group.spots && !group.isAlways && this.hour() < (group.until ?? 24) && !this.active.some((scene) => scene.group === group))
-    return groups.flatMap((group) => this.#freeSpots(group).filter(({ at: [x, z] }) => between({ x, z }, player) < NEAR).map((spot) => ({ group, spot })))
+    return groups.flatMap((group) => this.#freeSpots(group).filter(({ at: [x, z] }) => between({ x, z }, player) < NEAR && between({ x, z }, player) > CLOSE).map((spot) => ({ group, spot })))
   }
 
   #freeSpots({ spots }) {
