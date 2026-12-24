@@ -32,7 +32,7 @@ function deckAt(site, item) {
 
 /**
  * Takes the hand-made landmarks out of the map. The result has `landmarks`, the map without
- * the items they replace, the ids of those items as `replaced`, and `footprints`, which are the outlines that they cover. `terrain` has no decks yet.
+ * the items they replace, the ids of those items as `replaced`, `footprints`, which are the outlines that they cover, `floors` to walk on, and `obstacles` for the visitors of the square. `terrain` has no decks yet.
  */
 export function withLandmarks(map, terrain) {
   const [buildings, decks, points] = ['buildings', 'decks', 'statues'].map((kind) => new Map(map[kind].map((item) => [item.id, item])))
@@ -56,6 +56,8 @@ export function withLandmarks(map, terrain) {
     landmarks,
     replaced: gone,
     footprints,
+    obstacles: landmarks.flatMap((site) => site.module.obstacles?.(site) ?? []),
+    floors: landmarks.flatMap((site) => site.module.floors?.(site) ?? []),
     roads: landmarks.reduce((roads, { module }) => module.roads?.(roads) ?? roads, map.roads),
     buildings: left(map.buildings),
     statues: left(map.statues),
