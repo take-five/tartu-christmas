@@ -31,6 +31,9 @@ No photo or map confirms these details. They need a source and not repair work.
 - Loore: the lit sign in winter is a guess. Väike Kuuba: the heights and the place of the outside stairs are guesses. No source gives the name of the middle pavilion, and that it is closed in winter is a guess
 - Statues: no photo was found of Faehlmann and none from near of Tubin, and Schmidt was not compared with one. For this reason the pillar of Faehlmann and the direction of Tubin are guesses. The Latin text for Gustav II Adolf and the colours in lamp light are guesses too
 - Ülikooli 16: its lamps and the light on the painting are guesses
+- Ülikooli street, south part: the photos are from 2017. The paving stones between the town hall and Vallikraavi come from OpenStreetMap, but the photos show asphalt
+- Ülikooli street: the strips without snow, three globe lamps, the ground floor and door of Küütri 1 and the gable of Küütri 2 are guesses
+- Ülikooli 15: the sign "ANTONIUS HOTELL" was there in 2022. We have no later photo of it
 - Kaluri 2: two names on the front cannot be read in the evening photo, and plain blocks stand for their letters. The back towards Hotel Tartu is partly a guess
 - McDonald's: the end away from Turu street and the place of the menu board are guesses
 - The colours of the student caps are invented, because the caps must not show a real organisation
