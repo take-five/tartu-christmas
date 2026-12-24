@@ -65,7 +65,7 @@ export class City {
     this.roadLookup = new Lookup(this.roads, (r) => r.line)
     /** The places of the street names and of the names on shop signs on the text sheet. */
     this.labels = packNames(signTexts(this.roads), textsOf(Object.values(fronts)))
-    this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps, ...this.streets.flatMap((s) => (s.lamps ?? []).map(({ at: [x, z] }) => ({ x, z })))] })
+    this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps, ...this.streets.flatMap((s) => (s.lamps ?? []).map(({ at: [x, z] }) => ({ x, z, described: true })))] })
     this.benches = aimBenches(map.benches.filter(apart), this.roads)
     const spruces = map.trees.filter((t) => t[4])
     /** The spruce of the map within 1.5 m of a place. */

@@ -55,7 +55,8 @@ test('four corners give a piece with a width at each end', () => {
 test('each street has the paving that photos show', () => {
   const found = [[-29, -95], [-33.3, -95], [-24.9, -97], [60, -19], [60, -24.8], [64, -13.3], [166, 205], [160, 208], [76, 103.3], [38, 60]].map(([x, z]) => kindAt(x, z))
   assert.deepEqual(found, ['brown', 'grey', 'red', 'setts', undefined, 'flags', 'rose', 'herringbone', 'rose', 'grey'])
-  // Gildi street and the park have no description.
+  // Gildi has asphalt between its pavements, and the park has no description.
+  assert.deepEqual([[40, -164], [-20, -186.7]].map(([x, z]) => kindAt(x, z)), ['grey', 'red'])
   assert.deepEqual([kindAt(-20, -182.6), kindAt(150, 100)], [undefined, undefined])
 })
 
@@ -65,7 +66,7 @@ test('a tile without paving has no more data than before', () => {
 })
 
 test('Rüütli has no lamp posts, because its lamps hang on walls and cables', () => {
-  const rings = city.streets.flatMap((s) => s.lampsKnown ?? []).map(({ ring }) => ring)
+  const rings = city.streets.filter((s) => !s.lamps).flatMap((s) => s.lampsKnown ?? []).map(({ ring }) => ring)
   const posts = (c) => c.lamps.filter(({ x, z }) => rings.some((ring) => inside(ring, x, z)))
   assert.ok(posts(plain).length > 10)
   assert.equal(posts(city).length, 0)
@@ -112,6 +113,10 @@ test('the player can walk along each street', () => {
   for (const line of [[[-6, -26], [-32, -105], [-53.4, -177], [-69, -227], [-87, -281]], [[20, 16], [57, 83], [100, 130], [108, 138], [158, 197.5], [189, 234.5]], [[-26, -20.5], [0, -25]], [[-15, 23], [2, 18.5]],
     // Ülikooli in the middle of the road, from Munga to Vanemuise.
     [[-141, -197], [-126.6, -164.6], [-128, -155.4], [-118, -85.9], [-93.8, -28.8], [-86.7, -9.5], [-44.5, 42], [2.8, 116.5], [42, 182.7], [95.5, 248.4], [138, 297]],
+    // Both sides of Kompanii.
+    [[13.2, -240], [28.5, -190], [40, -152]], [[62, -108], [80, -80]],
+    // Both sides of Gildi.
+    [[-112, -164], [-60, -172.5]], [[-45, -182.8], [25, -194]],
     // Between the town hall and the hill.
     [[-70.5, 12], [-57, -4.5], [-31, -19], [-6, -22]]]) {
     const w = walkerIn(city)(...line[0])
@@ -127,4 +132,9 @@ test('a wall that photos no longer show is gone, and a described fence stands an
   assert.ok(!touches(changed, lot))
   assert.equal(changed.barriers.length, plain.barriers.length)
   assert.deepEqual(changed.barriers.find(({ line }) => line[0][0] === 50 && line[0][1] === -126), { kind: 'fence', line: [[50, -126], [55, -118]], height: 1.8 })
+})
+
+test('the page has each lamp post of a street file, also inside an outline of known lamps', () => {
+  const described = city.streets.flatMap((s) => s.lamps ?? [])
+  assert.deepEqual(described.filter(({ at: [x, z] }) => !city.lamps.some((l) => l.x === x && l.z === z)), [])
 })

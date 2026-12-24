@@ -51,7 +51,7 @@ export function placeLamps({ roads, parks, decks, lamps: mapped, buildingLookup,
 
   // These have their own place and kind.
   for (const lamp of SLED_HILL) put(lamp)
-  for (const { x, z } of mapped) if (free(x, z)) put({ x, z, kind: 'park', facing: [1, 0] })
+  for (const { x, z, described } of mapped) if (described || free(x, z)) put({ x, z, kind: 'park', facing: [1, 0] })
   for (const deck of decks) if (deck.width > 7 && !deck.landmark) lampsOnDeck(deck, put)
   // Lamps of the big streets go first, because a side street must not take their places.
   const sorted = roads.filter((r) => !r.area && !r.tunnel && !r.bridge && !r.steps).toSorted((a, b) => roadWidth(b) - roadWidth(a))
