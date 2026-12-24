@@ -32,8 +32,8 @@ test('the driver sits inside the cab with both hands on the wheel', async () => 
   }
 })
 
-test('the model is small', () => {
-  const triangles = [bodyGeometry(), glassGeometry()].reduce((sum, g) => sum + g.index.count / 3, 0)
+test('the model is small', async () => {
+  const triangles = [await bodyGeometry(), glassGeometry()].reduce((sum, g) => sum + g.index.count / 3, 0)
   assert.ok(triangles < 12000, `${triangles}`)
 })
 

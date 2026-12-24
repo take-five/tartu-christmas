@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { FAR } from '../people/levels.js'
 import { advance, createMotion } from '../people/playback.js'
-import { compile } from '../render/loading.js'
+import { compile, pause } from '../render/loading.js'
 import { bodiesOf } from './bodies.js'
 import { SHEET, TURNING, bodyMaterial, createState, glassMaterial, groundLight } from './material.js'
 import { BRUSH, RADIUS, bodyGeometry, glassGeometry } from './model.js'
@@ -50,7 +50,10 @@ export class Tractor {
   }
 
   #show(dt, isShown) {
-    if (isShown) this.#build()
+    if (isShown) {
+      this.driver ??= this.#hire()
+      this.making ??= this.#build()
+    }
     if (!this.group) return
     this.group.visible = isShown
     if (!isShown) {
@@ -89,20 +92,24 @@ export class Tractor {
     steer.value = Math.atan2(Math.sin(turn), Math.cos(turn))
   }
 
-  #build() {
-    this.driver ??= this.#hire()
-    if (this.group) return
+  /** Works in small steps, because the whole tractor makes a frame late. */
+  async #build() {
     const { field, state } = this
+    const body = await bodyGeometry(pause)
+    await pause()
     const { aside, behind, ahead } = SHEET
     const sheet = new THREE.PlaneGeometry(aside * 2, behind + ahead, 10, 14).rotateX(-Math.PI / 2).translate(0, 0, (ahead - behind) / 2)
-    this.tractor = new THREE.Group()
-    this.tractor.add(new THREE.Mesh(bodyGeometry(), bodyMaterial(field, state)), new THREE.Mesh(glassGeometry(), glassMaterial(field)), new THREE.Mesh(sheet, groundLight(field, state)))
-    this.trail = new THREE.Mesh(trailGeometry(), trailMaterial(field, this.strip))
+    const tractor = new THREE.Group()
+    tractor.add(new THREE.Mesh(body, bodyMaterial(field, state)), new THREE.Mesh(glassGeometry(), glassMaterial(field)), new THREE.Mesh(sheet, groundLight(field, state)))
+    const trail = new THREE.Mesh(trailGeometry(), trailMaterial(field, this.strip))
     // The shader puts the strip on the ground, so its real bounds are not known here.
-    this.trail.frustumCulled = false
-    const group = this.group = new THREE.Group()
-    group.add(this.tractor, this.trail)
-    compile(this.renderer, group, this.camera, this.scene).then(() => this.scene.add(group))
+    trail.frustumCulled = false
+    const group = new THREE.Group()
+    group.add(tractor, trail)
+    await pause()
+    await compile(this.renderer, group, this.camera, this.scene)
+    this.scene.add(group)
+    Object.assign(this, { tractor, trail, group })
   }
 
   #hire() {

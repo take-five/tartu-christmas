@@ -184,14 +184,21 @@ function merge(groups) {
 
 const mirrored = (parts) => parts.map(([g, ...look]) => [g.rotateY(Math.PI), ...look])
 
-export function bodyGeometry() {
+/** `pause` runs between the parts, because all of them take too long for one frame. */
+export async function bodyGeometry(pause = () => {}) {
   const wheels = both((s) => [
     { turn: TURN.rear, hub: [s * 0.6, RADIUS.rear, -TRACTOR.axle], parts: s > 0 ? wheel(RADIUS.rear, 0.24, 15) : mirrored(wheel(RADIUS.rear, 0.24, 15)) },
     { turn: TURN.front, hub: [s * 0.44, RADIUS.front, TRACTOR.axle], parts: s > 0 ? wheel(RADIUS.front, 0.17, 13) : mirrored(wheel(RADIUS.front, 0.17, 13)) },
   ])
+  await pause()
   const guards = both((s) => [[guard(s), ORANGE, KIND.paint]])
   const axles = [[bar([-0.6, RADIUS.rear, -TRACTOR.axle], [0.6, RADIUS.rear, -TRACTOR.axle], 0.06), DARK], [bar([-0.44, RADIUS.front, TRACTOR.axle], [0.44, RADIUS.front, TRACTOR.axle], 0.045), DARK]]
-  return merge([{ parts: [...hood(), ...cab(), ...inside(), ...guards, ...axles, ...brushFrame(), ...arms()] }, ...wheels, { turn: TURN.brush, hub: BRUSH.at, parts: brush() }])
+  const front = [...hood(), ...cab()]
+  await pause()
+  const rest = [...inside(), ...guards, ...axles, ...brushFrame(), ...arms()]
+  const sweeper = { turn: TURN.brush, hub: BRUSH.at, parts: brush() }
+  await pause()
+  return merge([{ parts: [...front, ...rest] }, ...wheels, sweeper])
 }
 
 /** The windows of the cab. */
