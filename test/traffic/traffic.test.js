@@ -76,7 +76,8 @@ test('cars come into being and leave where the fog hides them, and stop at red l
       for (const [id, car] of now) if (!known.has(id)) assert.ok(far(car), `a car appears at ${car.place.x}, ${car.place.z}`)
       for (const [id, car] of known) if (!now.has(id)) assert.ok(far(car) || car.piece.to < 0, `a car vanishes at ${car.place.x}, ${car.place.z}`)
     }
-    known = now
+    // The first cars come some frames after the player.
+    known = traffic.arriving ? null : now
     for (const car of now.values()) for (const gate of car.piece.gates) {
       const [key, gap] = [`${car.id} ${gate.plan} ${gate.stage}`, gate.s - car.s - car.size.front]
       if (ahead.get(key) > 0.5 && gap < -0.5) {
@@ -88,6 +89,28 @@ test('cars come into being and leave where the fog hides them, and stop at red l
     }
   })
   assert.ok(stops > 20 && reds > 20, `${stops}, ${reds}`)
+})
+
+test('after a jump nobody sees the cars before all of them are on their way', () => {
+  const streets = new Streets(data)
+  const traffic = new Traffic(streets, new Signals(data.plans))
+  const places = [[381, 239], [-100, 0], [381, 239]]
+  for (const [x, z] of places) {
+    let frames = 0
+    traffic.update(0, x, z)
+    // Another jump can come before the cars are there.
+    if (x < 0) continue
+    while (traffic.arriving) {
+      assert.deepEqual(traffic.cars, [])
+      traffic.update(0, x, z)
+      frames++
+    }
+    assert.ok(frames > 1 && traffic.cars.length > 10, `${frames} frames, ${traffic.cars.length} cars`)
+    assert.ok(traffic.cars.some((c) => Math.hypot(c.place.x - x, c.place.z - z) < RING[0]))
+  }
+  // Cars of the places before do not block a lane.
+  const known = new Set(traffic.cars)
+  for (const street of streets.list) for (const lane of [...street.lanes.values()].flat()) assert.ok(lane.cars.every((c) => known.has(c)))
 })
 
 /** One street of 600 m to the east, seen from far away. */

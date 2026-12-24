@@ -20,8 +20,8 @@ const JUMP = 90
 /** Seconds between two looks of a car, and between two counts of the cars. */
 const [LOOK, COUNT] = [0.1, 0.5]
 const EVERY = 12
-/** Milliseconds of a frame for the streets that come into reach. */
-const BUDGET = 1
+/** Milliseconds of a frame for the streets that come into reach, and for the cars of a place that the player has just come to. */
+const [BUDGET, FILLING] = [1, 3]
 /** Cars drive this long before the player sees a new place. */
 const WARM = 6
 /** Streets this far beyond the sight are prepared, in metres. */
@@ -64,8 +64,12 @@ export class Traffic {
     Object.assign(this, { streets, signals, density, sight, random: rng(seed) })
   }
 
-  /** Lanes and junctions within reach. The first call at a place builds them. */
   #survey(x, z) {
+    for (const _ of this.#surveying(x, z));
+  }
+
+  /** Finds the lanes and junctions within reach in small steps. The first call at a place builds them. */
+  *#surveying(x, z) {
     this.surveyed = [x, z]
     this.spots = []
     this.wanted = 0
@@ -80,6 +84,7 @@ export class Traffic {
           const away = Math.hypot(at[0] - x, at[1] - z)
           if (away < reach) this.spots.push({ lane, s, away, x: at[0], z: at[1], share: (street.busy * this.density * EVERY) / 1000 })
         }
+        yield
       }
     }
     this.ring = this.spots.filter((p) => p.away > this.sight - RING)
@@ -112,23 +117,23 @@ export class Traffic {
     for (const car of this.cars) this.#remove(car)
     this.cars = []
     this.work = null
-    this.#survey(x, z)
-    yield
-    for (const spot of this.spots) if (this.cars.length < MOST && spot.away > 14 && this.random() < spot.share) this.#add(spot)
-    // The buses stand still in this time.
-    const buses = this.buses
-    this.buses = buses.map((bus) => ({ ...pick(bus), v: 0 }))
+    yield* this.#surveying(x, z)
+    for (const spot of this.spots) if (this.cars.length < MOST && spot.away > 14 && this.random() < spot.share && this.#add(spot)) yield
     for (let t = 0; t < WARM; t += LOOK) {
+      // The buses stand still in this time.
+      const { buses } = this
+      this.buses = buses.map((bus) => ({ ...pick(bus), v: 0 }))
       this.#tick(LOOK)
+      this.buses = buses
       yield
     }
-    this.buses = buses
   }
 
   /** Call once per frame with the place of the camera. */
   update(dt, x, z) {
-    if (!this.at || Math.hypot(this.at[0] - x, this.at[1] - z) > JUMP) this.fill(x, z)
+    const isJump = !this.at || Math.hypot(this.at[0] - x, this.at[1] - z) > JUMP
     this.at = [x, z]
+    if (!this.#arrive(isJump)) return
     for (let left = dt; left > 1e-6; left -= LOOK) this.#tick(Math.min(LOOK, left))
     const end = performance.now() + BUDGET
     while (this.work && performance.now() < end) if (this.work.next().done) this.work = null
@@ -151,6 +156,24 @@ export class Traffic {
       const spot = this.#pick(wants)
       if (spot && this.#add(spot)) n++
     }
+  }
+
+  /**
+   * Fills a new place over some frames, because all cars at once made a frame late. Nobody sees or meets the cars before the last step.
+   * Returns whether the cars are there.
+   */
+  #arrive(isJump) {
+    if (isJump) {
+      this.cars = this.hidden ?? this.cars
+      this.hidden = []
+      this.arriving = this.filling(...this.at)
+    } else if (!this.arriving) return true
+    else this.cars = this.hidden
+    const end = performance.now() + FILLING
+    while (this.arriving && performance.now() < end) if (this.arriving.next().done) this.arriving = null
+    this.hidden = this.arriving ? this.cars : null
+    if (this.arriving) this.cars = []
+    return !this.arriving
   }
 
   #pick(sum) {
