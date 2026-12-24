@@ -17,9 +17,9 @@ const clips = { walk: { row: 0, frames: 30, duration: 1, speed: 1.2 }, idle: { r
 const cast = { choose: () => ({ character: { clips }, acts: { walk: 'walk', idle: 'idle', talk: 'idle' }, scale: 1 }) }
 
 /** People in the streets around a view after some seconds. */
-function around(name, seconds, check = () => {}) {
+function around(name, seconds, check = () => {}, seed = 3) {
   const [x, , z] = VIEWS.find((v) => v.name === name).from
-  const pool = new PathPool({ paths, walk: city.terrain.walk, cast, random: rng(3) })
+  const pool = new PathPool({ paths, walk: city.terrain.walk, cast, random: rng(seed) })
   for (let i = 0; i < seconds * 30; i++) {
     pool.update(1 / 30, { x, z }, () => true)
     check(pool.people)
@@ -48,7 +48,9 @@ test('people stay out of buildings, trees, fences, landmarks and the river, and 
 test('the centre is busy, and the hill and the river banks are quiet', () => {
   const close = (name) => {
     const [x, , z] = VIEWS.find((v) => v.name === name).from
-    return around(name, 1).filter((p) => Math.hypot(p.x - x, p.z - z) < 80).length
+    // One start of the page can have a third fewer people than the next one. The mean of many starts does not depend on luck.
+    const counts = Array.from({ length: 30 }, (_, seed) => around(name, 1, undefined, seed + 1).filter((p) => Math.hypot(p.x - x, p.z - z) < 80).length)
+    return counts.reduce((sum, n) => sum + n) / counts.length
   }
   const [street, university, hill, park] = ['Rüütli street', 'University', 'Cathedral ruins', 'Ülejõe park'].map(close)
   assert.ok(street > 25 && university > 25, `${street} and ${university}`)
