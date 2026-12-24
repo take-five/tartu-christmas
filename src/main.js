@@ -129,7 +129,7 @@ async function start() {
   // The loaders of people and cars start with the places around the camera.
   camera.position.set(...first.from)
   const lamps = Promise.withResolvers()
-  life = loadLife({ renderer, scene, camera, field, city, tiles, square, walker, goTo, interactions, photos, materials, quality, lit: lamps.promise })
+  life = loadLife({ renderer, scene, camera, field, city, tiles, square, walker, goTo, interactions, photos, quiet: () => sound.quiet, materials, quality, lit: lamps.promise })
   await loading
 
   await step('Lighting the lamps')
@@ -158,6 +158,7 @@ async function start() {
     sleds: () => life.people?.hill.riding ?? [],
     carriage: () => life.carriage?.heard() ?? null,
     snow: () => life.scenes?.heard() ?? [],
+    concerts: () => life.scenes?.concerts ?? [],
     vehicles: () => [...(life.buses ? busesHeard(life.buses) : []), ...(life.vehicles?.heard() ?? []), ...(life.encounters?.heard ?? [])],
   }
 

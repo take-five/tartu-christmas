@@ -15,7 +15,7 @@ import { addFeltHat } from './wear/headwear.js'
 const NOW = 16 + 50 / 60
 
 /** Loads the street scenes after the people and the streets. Each visit has its own scenes. */
-export async function loadScenes({ renderer, scene, camera, field, city, people, walker, interactions, photos, quality }) {
+export async function loadScenes({ renderer, scene, camera, field, city, people, walker, interactions, photos, quiet, quality }) {
   const characters = new Map(people.characters.map((c) => [c.id, c]))
   // A missing file leaves some characters without a body, and their groups stay at home.
   const dogs = await loadDog({ renderer, scene, camera, field, quality }).catch((error) => console.warn('The dog is missing:', error))
@@ -28,7 +28,7 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
   let broken = []
   const snow = { mark: (side) => mark.show(side), sound: ({ x, y, z }) => { broken = [...broken, { x, y, z }].slice(-4) } }
   const paths = { network: strollers.network, walk: city.terrain.walk, crossingsOn: (edge) => strollers.road?.along(edge) ?? [] }
-  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow }, most: quality.scenes })
+  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow, quiet }, most: quality.scenes })
   interactions.add(() => scenes.offers)
   return {
     scenes,
@@ -37,6 +37,10 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
     /** Standing people and their things, as obstacles for the player. */
     get colliders() {
       return scenes.colliders
+    },
+    /** What the sound plays for the scenes. */
+    get concerts() {
+      return scenes.concerts
     },
     update(dt, player) {
       const { road, covered } = strollers

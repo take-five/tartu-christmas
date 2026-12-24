@@ -16,6 +16,7 @@ export function stay({ at: [x, z], heading }, random, lasts = random.range(...LA
  * People who stay at one place. A member stands at `at`, metres to the right and forward as the scene looks, and looks along `faces`, radians
  * to the left of that. `poses` are clips that the person changes. `room` lists more places that others walk around, for example between a camera
  * and the people in front of it. `story` makes an object with update(dt, player) and `offers`, for a scene in which the player takes part.
+ * With `isBusy` it keeps the scene for some time, and `things` are more obstacles for the player.
  */
 export class StandingGroup {
   s = 0
@@ -40,7 +41,7 @@ export class StandingGroup {
   }
 
   get isDone() {
-    return this.s >= this.length
+    return this.s >= this.length && !this.story?.isBusy
   }
 
   get offers() {

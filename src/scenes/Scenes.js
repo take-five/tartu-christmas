@@ -79,12 +79,17 @@ export class Scenes {
 
   /** The player can not walk through people who stand. Groups that walk step aside instead. */
   get colliders() {
-    return this.active.flatMap(({ route, walkers }) => (route.spot && walkers ? walkers.members.map(({ x, y, z }) => ({ x, z, r: 0.2, y0: y - 1, y1: y + 2 })) : []))
+    return this.active.flatMap(({ route, walkers }) => (route.spot && walkers ? [...walkers.members.map(({ x, y, z }) => ({ x, z, r: 0.2, y0: y - 1, y1: y + 2 })), ...(walkers.story?.things ?? [])] : []))
   }
 
   /** What the player can do in the scenes, see Interactions. */
   get offers() {
     return this.active.flatMap(({ walkers }) => walkers?.offers ?? [])
+  }
+
+  /** The music of the scenes, for src/sound/Concerts.js. */
+  get concerts() {
+    return this.active.flatMap(({ walkers }) => walkers?.story?.concert ?? [])
   }
 
   /** `others` are the other people, `sees(x, y, z)` tells whether the player could see a person, and `covered(x, z)` returns the vehicle at a place.

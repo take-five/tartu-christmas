@@ -3,9 +3,11 @@ import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import { advance } from '../../src/people/playback.js'
 import { rng } from '../../src/random.js'
+import { choir } from '../../src/scenes/groups/choir.js'
 import { dogWalker } from '../../src/scenes/groups/dogWalker.js'
 import { folkDress } from '../../src/scenes/groups/folkDress.js'
 import { kindergarten } from '../../src/scenes/groups/kindergarten.js'
+import { musician } from '../../src/scenes/groups/musician.js'
 import { santa } from '../../src/scenes/groups/santa.js'
 import { shoppers } from '../../src/scenes/groups/shoppers.js'
 import { students } from '../../src/scenes/groups/students.js'
@@ -257,5 +259,43 @@ test('a person without a hat has hair, because a model with an own hat is bald b
       const covers = ['hair', 'fur', 'beard'].map(layer)
       assert.ok(Array.from({ length: motif.count }, (_, i) => motif.getZ(i)).some((l) => covers.includes(l)), `${group.name}: ${person.character.id} has no hair`)
     }
+  }
+})
+
+test('a violinist holds the violin and the bow in each pose, and the bow lies on the strings while the violin plays', () => {
+  const { people, outfit, mesh, step, points } = dressed(musician)
+  const [player] = people
+  for (const clip of ['pose-violin', 'pose-violinNod', 'pose-violinRest', 'pose-violinRestNod']) for (const share of [0, 0.2, 0.35, 0.5]) {
+    Object.assign(player.motion, { clip, from: clip, fade: 1, time: share * player.character.clips[clip].duration })
+    step(0)
+    const all = points()
+    for (const side of ['L', 'R']) {
+      const away = nearest(all, mesh.geometry.index, outfit.wearers[0].grip(side))
+      assert.ok(away < 0.03, `${clip} at ${share}: ${side} is ${away.toFixed(3)} m from what it holds`)
+    }
+  }
+})
+
+test('every singer holds an open folder with both hands', () => {
+  const singers = choir.members.slice(1)
+  assertHeld({ ...choir, members: singers.map((m) => ({ ...m, pose: 'pose-sing' })) }, singers.flatMap((_, i) => [[i, 'L'], [i, 'R']]), 0.03)
+})
+
+test('a mouth is closed without a voice, and opens on the face of its singer', () => {
+  const { people, outfit, mesh, step } = dressed({ ...choir, members: choir.members.slice(1).map((m) => ({ ...m, dress: m.dress.slice(1) })) })
+  const box = () => mesh.geometry.attributes.position.count / people.length
+  const size = (i) => {
+    const count = box()
+    const all = Array.from({ length: count }, (_, k) => mesh.getVertexPosition(i * count + k, new THREE.Vector3()))
+    return new THREE.Box3().setFromPoints(all)
+  }
+  for (const [i] of people.entries()) assert.equal(size(i).getSize(new THREE.Vector3()).length(), 0)
+  for (const p of people) p.mouth = 1
+  step(0)
+  for (const [i, p] of people.entries()) {
+    const made = size(i)
+    const { x, y } = made.getSize(new THREE.Vector3())
+    assert.ok(x < 0.04 && y > 0.015 && y < 0.03, `${p.character.id}: ${x}, ${y}`)
+    assert.ok(made.getCenter(new THREE.Vector3()).distanceTo(outfit.wearers[i].joint('LUpperlip').applyMatrix4(outfit.wearers[i].place)) < 0.035, `${p.character.id}: ${made.getCenter(new THREE.Vector3()).sub(outfit.wearers[i].joint('LUpperlip').applyMatrix4(outfit.wearers[i].place)).toArray().map((v) => v.toFixed(3))}`)
   }
 })
