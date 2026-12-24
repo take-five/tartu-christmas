@@ -1,5 +1,6 @@
 import { Mixer } from './Mixer.js'
 import { createChoice } from '../ui/choice.js'
+import { quietFor } from './Bell.js'
 import { decode, unpack } from './pack.js'
 
 const GESTURES = ['pointerdown', 'pointerup', 'keydown']
@@ -48,6 +49,11 @@ export class Sound {
     const sounds = await decode(this.context, unpack(await this.fetchPack()))
     this.mixer = new Mixer(this.context, sounds, this.city)
     if (this.isOn) this.mixer.fade(1, 2)
+  }
+
+  /** Seconds until the bell rings. The time of the bell stands still while the sound is off. */
+  get quiet() {
+    return this.mixer && this.context.state === 'running' ? quietFor(this.mixer.bell.time) : Infinity
   }
 
   toggle() {

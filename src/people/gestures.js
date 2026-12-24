@@ -1,3 +1,5 @@
+import { MUSIC } from './musicGestures.js'
+
 // Poses of the arms that the recordings do not have. A place of a hand is [out from the middle, up, forward]. Upwards 1 is the height of the eyes,
 // and the two other numbers are metres on a grown-up. `out` moves the elbow to the side, and `closed` lists the hands that hold something.
 const wave = (phase) => Math.sin(phase * Math.PI * 2)
@@ -31,6 +33,7 @@ const GESTURES = {
     pairGive: { sex: 'male', hands: (phase) => ({ L: HIS, R: GIVES(phase) }), out: 0.5, closed: 'LR' },
     pairLook: { sex: 'male', hands: () => ({ L: HIS, R: LOOKS }), out: 0.6, closed: 'LR', nod: 0.35 },
     pairWave: { sex: 'male', hands: (phase) => ({ L: HIS, R: RIGHT_WAVES(phase) }), out: 1.2, closed: 'L' },
+    ...MUSIC,
     paired: { sex: 'female', hands: () => ({ R: HERS }), out: 0.5, closed: 'R' },
   },
   child: {
@@ -59,5 +62,6 @@ function pose(rig, phase, eye, { hands, out, closed, nod = 0 }) {
 export function gesturesOf({ age, sex, eye, clips }) {
   if (!clips[STAND]) return []
   const known = Object.entries(GESTURES[age === 'child' ? 'child' : 'adult']).filter(([, gesture]) => (gesture.sex ?? sex) === sex)
-  return known.map(([name, gesture]) => ({ name: `pose-${name}`, base: STAND, shape: (rig, phase) => pose(rig, phase, eye, gesture) }))
+  const shapeOf = (gesture) => (rig, phase) => (gesture.shape ? gesture.shape(rig, phase, eye) : pose(rig, phase, eye, gesture))
+  return known.map(([name, gesture]) => ({ name: `pose-${name}`, base: STAND, isStill: gesture.isStill, shape: shapeOf(gesture) }))
 }

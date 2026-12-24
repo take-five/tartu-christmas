@@ -21,6 +21,13 @@ export function strikesBetween(from, to) {
   return found
 }
 
+/** Seconds from a moment to the next ringing, or 0 while the bell rings. */
+export function quietFor(time) {
+  const since = (((time - FIRST) % EVERY) + EVERY) % EVERY
+  if (time >= FIRST && since < STRIKES * APART) return 0
+  return time < FIRST ? FIRST - time : EVERY - since
+}
+
 export class Bell {
   time = 0
 

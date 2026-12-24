@@ -2,6 +2,7 @@ import { Air } from './Air.js'
 import { Bell } from './Bell.js'
 import { Carriage } from './Carriage.js'
 import { approach } from './Channel.js'
+import { Concerts } from './Concerts.js'
 import { Crowd } from './Crowd.js'
 import { Music } from './Music.js'
 import { Sleds } from './Sleds.js'
@@ -37,7 +38,8 @@ export class Mixer {
     const parts = { context, sounds, world, near: this.output }
     this.steps = new Steps(parts)
     this.vehicles = new Vehicles(parts)
-    this.parts = [new Crowd(parts), new Air(parts), new Music(parts, city.terrain.ground), new Bell(parts), new Sleds(parts), new Carriage(parts), new Snow(parts), this.vehicles]
+    this.bell = new Bell(parts)
+    this.parts = [new Crowd(parts), new Air(parts), new Music(parts, city.terrain.ground), this.bell, new Sleds(parts), new Carriage(parts), new Snow(parts), this.vehicles, new Concerts(parts)]
   }
 
   /** Makes everything louder or silent within `seconds`. */
@@ -45,8 +47,9 @@ export class Mixer {
     approach(this.context, this.output.gain, gain * VOLUME, seconds / 3)
   }
 
-  /** `people` are { x, y, z }, `vehicles` are described in Vehicles.js, `sleds` are { order, x, y, z, v }, `carriage` is described in Carriage.js, and `snow` in Snow.js. */
-  update(dt, { walker, people, vehicles, sleds, carriage, snow }) {
+  /** `people` are { x, y, z }, `vehicles` are described in Vehicles.js, `sleds` are { order, x, y, z, v }, `carriage` is described in Carriage.js,
+   * `snow` in Snow.js, and `concerts` in Concerts.js. */
+  update(dt, { walker, people, vehicles, sleds, carriage, snow, concerts }) {
     const { terrain } = this.city
     this.steps.update(walker, (x, z, floor) => underfoot(this.city, x, z, floor))
     this.waited += dt
@@ -56,7 +59,7 @@ export class Mixer {
     this.t += passed
     const { x, y, z, yaw } = walker
     const list = vehicles()
-    const scene = { t: this.t, dt: passed, ear: { x, y, z, yaw }, walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], isWater: terrain.water, level: terrain.level }
+    const scene = { t: this.t, dt: passed, ear: { x, y, z, yaw }, walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], concerts: concerts?.() ?? [], isWater: terrain.water, level: terrain.level }
     for (const part of this.parts) part.update(scene)
     const own = list.find((v) => v.inside)
     const share = own?.doors ?? 0
