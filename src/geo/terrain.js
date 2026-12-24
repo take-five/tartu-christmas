@@ -5,6 +5,20 @@ import { insideOf } from './polygon.js'
 
 const HEADER = 5 * Int32Array.BYTES_PER_ELEMENT
 const STEP_UP = 0.5
+/** Ground of a landmark that lies lower than in the survey, because the grid is too coarse for a wall between two levels. */
+function level(grid, grades, { x0, z0, step, nx, nz }) {
+  for (const { ring, height } of grades) {
+    const covers = insideOf(ring)
+    const [xs, zs] = [0, 1].map((k) => ring.map((p) => p[k]))
+    const span = (values, from, count) => [Math.max(0, Math.ceil((Math.min(...values) - from) / step)), Math.min(count - 1, Math.floor((Math.max(...values) - from) / step))]
+    const [[c0, c1], [r0, r1]] = [span(xs, x0, nx), span(zs, z0, nz)]
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const [x, z] = [x0 + c * step, z0 + r * step]
+      if (covers(x, z)) grid[r * nx + c] = Math.min(grid[r * nx + c], Math.round(height(x, z) * 100))
+    }
+  }
+}
+
 /** Length of the bank that is filled in front of a bridge. */
 const BANK = 8
 const ABUTMENT = 2
@@ -74,11 +88,13 @@ function withEnds({ ring, from, to }) {
 
 /**
  * The ground of the centre. `city.floors` are more places to walk on: { covers(x, z), height(x, z) }, and `city.ice` is such a place on the river. `heights` is the ArrayBuffer of heights.bin and `city` is the parsed city.json.
+ * `city.grades` are places where a landmark lowers the ground: { ring, height(x, z) }.
  * It has no DOM use, because the city is also built in a Web Worker.
  */
 export function createTerrain(heights, city) {
   const [x0, z0, step, nx, nz] = new Int32Array(heights, 0, 5)
   const grid = new Int16Array(heights, HEADER, nx * nz).slice()
+  level(grid, city.grades ?? [], { x0, z0, step, nx, nz })
   const river = city.water.find((w) => w.kind === 'river')
   const ponds = new Ponds(city.water)
   ponds.level(grid, { x0, z0, step, nx, nz })

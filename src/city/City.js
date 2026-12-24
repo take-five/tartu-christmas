@@ -41,6 +41,8 @@ export class City {
     const map = withEdge(withLandmarks(data, bare))
     Object.assign(this, map)
     this.terrain = createTerrain(heights, { ...map, floors: [...rinkFloors(bare.ground), ...map.floors], ice: iceFloor(bare.level) })
+    // A landmark that lowers the ground also stands on the new ground.
+    for (const site of this.landmarks) if (site.module.grades) site.ground = this.terrain.ground
     // `fronts` has the described houses from public/fronts.json by their id.
     const fronts = source.fronts ?? {}
     this.fronts = fronts
