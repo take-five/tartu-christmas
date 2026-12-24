@@ -39,7 +39,7 @@ export class Bus {
   busy = false
   /** The player sits in this bus. It does not wait for the timetable, because minutes at a stop are dull. */
   mine = false
-  /** The bus of the player stands behind this one. */
+  /** The bus of the player or a car stands behind this one. */
   urged = false
   /** Metres driven, for the wheels. */
   driven = 0

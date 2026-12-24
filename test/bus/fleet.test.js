@@ -108,8 +108,8 @@ test('the board of a stop has the next buses in order, and a bus that left is no
   assert.ok(times.every((t) => t >= city.clock - 1))
 })
 
-test('a bus that waits for the timetable leaves when the bus of the player stands behind it, but not for another bus', () => {
-  const waited = (isMine) => {
+test('a bus that waits for the timetable leaves when the bus of the player or a car stands behind it, but not for another bus', () => {
+  const waited = (behind) => {
     const stops = [[1, 50], [2, 250], [3, 380]]
     const track = buildTrack([[[0, 0, 4000, 0], 74, 2, 0, 50, 0, 0, 0]], { path: [1], stops })
     // No room to pass.
@@ -120,9 +120,11 @@ test('a bus that waits for the timetable leaves when the bus of the player stand
     const [first] = fleet.buses
     while (fleet.buses.length < 2) fleet.step(0.5)
     const second = fleet.buses.find((b) => b !== first)
-    while (first.next < 2 && fleet.clock < 2000) fleet.step(0.5, { keep: isMine ? second : null })
+    const car = { by: second, blocked: 5, place: { x: 0, z: 1e3, dx: 1, dz: 0 }, size: BUS, v: 0 }
+    while (first.next < 2 && fleet.clock < 2000) fleet.step(0.5, { keep: behind === 'player' ? second : null, guests: behind === 'car' ? [car] : [] })
     return fleet.clock - 630
   }
-  assert.ok(waited(true) < 120, `${waited(true)}`)
-  assert.ok(waited(false) >= 599, `${waited(false)}`)
+  assert.ok(waited('player') < 120, `${waited('player')}`)
+  assert.ok(waited('car') < 120, `${waited('car')}`)
+  assert.ok(waited('bus') >= 599, `${waited('bus')}`)
 })

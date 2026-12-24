@@ -9,7 +9,7 @@ const STEP = 0.1
 const ROOM = 16
 /** A bus appears and disappears where the player does not see it. It waits for that this long, in seconds. */
 const PATIENCE = 120
-/** The bus of the player stands behind another one when it has not moved for this many seconds. */
+/** A vehicle waits behind a bus when it has not moved for this many seconds. */
 const QUEUED = 2
 
 /** All buses that are on the way in the city. */
@@ -84,11 +84,15 @@ export class Fleet {
     this.queue.sort(this.buses)
   }
 
-  /** The bus of the player does not wait for the timetable, and neither do the buses that it stands behind. */
+  /**
+   * The bus of the player does not wait for the timetable, and neither do the buses that this bus or a car stands behind.
+   * The timetable has up to 6 minutes to spare before the stops of the centre, and a bus that waits there stands on a lane of the street.
+   */
   #mark(keep) {
     for (const bus of this.buses) Object.assign(bus, { mine: bus === keep, urged: false })
-    if (!(keep?.blocked > QUEUED)) return
-    for (let ahead = keep.by; ahead?.trip && !ahead.urged && ahead !== keep; ahead = ahead.by) ahead.urged = true
+    for (const { by, blocked } of keep ? [keep, ...this.queue.guests] : this.queue.guests) {
+      if (blocked > QUEUED) for (let ahead = by; ahead?.trip && !ahead.urged && ahead !== keep; ahead = ahead.by) ahead.urged = true
+    }
   }
 
   /** Once a second: new trips begin, and finished buses leave. */
