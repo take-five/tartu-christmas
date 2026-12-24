@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
+import { ADULT_EYE, CANDLE, LANTERN } from './candles.js'
 import { FADE, FAR } from './levels.js'
 
 /** Positions are stored as shares of this length, in metres. */
@@ -24,6 +25,8 @@ const VERTEX_PARS = /* glsl */ `
   flat varying vec3 vBand;
   varying vec3 vRest;
   varying float vHeight;
+  varying vec3 vToFlame;
+  uniform float bodySize;
   mat3x4 poseAt( float row ) {
     vec2 size = vec2( textureSize( boneRows, 0 ) );
     mat3x4 m = mat3x4( 0.0 );
@@ -42,6 +45,13 @@ const VERTEX_PARS = /* glsl */ `
     return pow( srgb, vec3( 2.2 ) );
   }
   bool styled( float style, float bit ) { return mod( floor( style / bit ), 2.0 ) > 0.5; }
+  vec4 lfWay( vec4 way ) {
+    #ifdef USE_INSTANCING
+      return instanceMatrix * way;
+    #else
+      return way;
+    #endif
+  }
   void wear() {
     vPart = part;
     vStyle = dressB.w;
@@ -71,6 +81,7 @@ const FRAGMENT_PARS = /* glsl */ `
   uniform sampler2D clothes;
   uniform sampler2D clothesNormals;
   uniform float eyeHeight;
+  varying vec3 vToFlame;
   flat varying float vPart;
   flat varying float vStyle;
   flat varying vec3 vTint;
@@ -153,6 +164,24 @@ const EMISSIVE = /* glsl */ `
   }
 `
 
+const vec3 = (v) => `vec3( ${v.map((n) => n.toFixed(3)).join(', ')} )`
+/** The way from each point to the flame of a carried light, in the space of the camera. The clips hold the light at a fixed place. */
+const TO_FLAME = /* glsl */ `
+  vToFlame = vec3( 0.0 );
+  if ( styled( dressB.w, 8192.0 ) || styled( dressB.w, 16384.0 ) ) {
+    vec3 flame = ( styled( dressB.w, 8192.0 ) ? ${vec3(CANDLE.flame)} : ${vec3(LANTERN.flame)} ) * bodySize;
+    vToFlame = ( modelViewMatrix * lfWay( vec4( flame - transformed, 0.0 ) ) ).xyz;
+  }
+`
+/** One candle is weak. It lights only the person who carries it. */
+const CANDLE_LIGHT = /* glsl */ `
+  if ( styled( 8192.0 ) || styled( 16384.0 ) ) {
+    float away = dot( vToFlame, vToFlame );
+    float facing = clamp( dot( normal, vToFlame / sqrt( away + 0.0001 ) ) * 0.8 + 0.2, 0.0, 1.0 );
+    totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.52, 0.17 ) * facing * 0.085 / ( away + 0.035 );
+  }
+`
+
 /**
  * One material draws a whole person: head, clothes and bags. It takes the pose from the
  * bone texture, the head from its own textures, and all cloth from the shared grey sheet.
@@ -161,11 +190,11 @@ export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6 }, 
   const material = new THREE.MeshStandardMaterial({ map, normalMap, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.35, alphaToCoverage: true })
   lit(material, field, {
     vertexPars: VERTEX_PARS,
-    vertex: 'vRest = position * REACH; vHeight = transformed.y;'.replace('REACH', REACH.toFixed(3)),
+    vertex: 'vRest = position * REACH; vHeight = transformed.y;'.replace('REACH', REACH.toFixed(3)) + TO_FLAME,
     pars: FRAGMENT_PARS,
     surface: SURFACE,
-    emissive: EMISSIVE,
-    uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye } },
+    emissive: EMISSIVE + CANDLE_LIGHT,
+    uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye }, bodySize: { value: eye / ADULT_EYE } },
   })
   material.userData.shared = { clothes: sheet?.colour, clothesNormals: sheet?.normal }
   const withLight = material.onBeforeCompile

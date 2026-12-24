@@ -111,7 +111,7 @@ function patternTexture() {
   return Object.assign(texture, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true })
 }
 
-/** One material for all clothes and things of the scenes. `motif` is a place in a pattern and the number of the pattern. */
+/** One material for all clothes and things of the scenes. `motif` is a place in a pattern and the number of the pattern, and a `shine` above 1 gives light. */
 export function clothMaterial(field) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide, alphaTest: 0.35, alphaToCoverage: true })
   return lit(material, field, {
@@ -121,10 +121,12 @@ export function clothMaterial(field) {
     surface: /* glsl */ `
       vec4 cloth = texture( patterns, vec3( vMotif.xy, floor( vMotif.z + 0.5 ) ) );
       diffuseColor *= cloth;
-      roughnessFactor = mix( roughnessFactor, 0.3, vShine );
-      metalnessFactor = max( metalnessFactor, ( vShine - 0.6 ) * 1.5 );
+      roughnessFactor = mix( roughnessFactor, 0.3, min( vShine, 1.0 ) );
+      metalnessFactor = vShine > 1.0 ? 0.0 : max( metalnessFactor, ( vShine - 0.6 ) * 1.5 );
       diffuseColor.a *= 1.0 - smoothstep( ${FADE}.0, ${FAR - 4}.0, distance( vWPos, cameraPosition ) );
     `,
+    // Flames and warm wax give light. Their colour is multiplied by what is above 1.
+    emissive: 'totalEmissiveRadiance += diffuseColor.rgb * max( vShine - 1.0, 0.0 );',
     uniforms: { patterns: { value: patternTexture() } },
   })
 }
