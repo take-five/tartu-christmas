@@ -16,18 +16,19 @@ const BARS = Array.from({ length: 6 }, (_, k) => new THREE.CylinderGeometry(0.01
 const FAR_POST = new THREE.CylinderGeometry(0.06, 0.1, 3.44, 4, 1, true).translate(0, 1.72, 0)
 const FAR_GLASS = new THREE.CylinderGeometry(0.2, 0.12, 0.42, 4).translate(0, 0.21, 0)
 
+/** The glass of a lantern with its iron bars and its snowy cap. `y` is the lowest point of the glass. */
+export function lanternHead(ctx, x, y, z, near, glow = [5.2, 2.9, 1.15]) {
+  if (!near) return void ctx.glow.add(FAR_GLASS, at(x, y, z), glow)
+  ctx.glow.add(GLASS, at(x, y, z), glow)
+  for (const bar of BARS) ctx.metal.add(bar, at(x, y, z), IRON)
+  ctx.metal.add(CAP, at(x, y + 0.44, z), IRON)
+  ctx.snow.add(SNOW_CAP, at(x, y + 0.44, z), SNOW)
+}
+
 /** Old-town lantern on an iron post. */
-export function lantern(ctx, { x, z, y = 0 }, { colour = '#ffa64d', power = 44, reach = 20, near = true, glow = [5.2, 2.9, 1.15] } = {}) {
-  if (near) {
-    ctx.metal.add(POST, at(x, y, z), IRON)
-    ctx.glow.add(GLASS, at(x, y + 3.44, z), glow)
-    for (const bar of BARS) ctx.metal.add(bar, at(x, y + 3.44, z), IRON)
-    ctx.metal.add(CAP, at(x, y + 3.88, z), IRON)
-    ctx.snow.add(SNOW_CAP, at(x, y + 3.88, z), SNOW)
-  } else {
-    ctx.metal.add(FAR_POST, at(x, y, z), IRON)
-    ctx.glow.add(FAR_GLASS, at(x, y + 3.44, z), glow)
-  }
+export function lantern(ctx, { x, z, y = 0 }, { colour = '#ffa64d', power = 44, reach = 20, near = true, glow } = {}) {
+  ctx.metal.add(near ? POST : FAR_POST, at(x, y, z), IRON)
+  lanternHead(ctx, x, y + 3.44, z, near, glow)
   ctx.field.add(x, y + 3.6, z, colour, power, reach)
   ctx.colliders.push({ x, z, r: 0.25 })
 }
