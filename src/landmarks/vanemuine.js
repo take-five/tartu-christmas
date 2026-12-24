@@ -4,13 +4,14 @@ import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
 import { columnAt, curtain, face, flatRoof, footing, frontFrame, pane, plainSeed, punched, rectangle } from './parts/building.js'
-import { concertHall, openPorch } from './parts/concertHall.js'
+import { concertHall } from './concertHall/hall.js'
+import { closedPart, hallFloors, hallGrades } from './concertHall/plan.js'
 import { lettering } from './parts/lettering.js'
 import { disc } from './parts/shapes.js'
 import { SITES } from './sites.js'
 
 // Vanemuine theatre from 1967. Its front looks north-east over a lawn that goes down to the street. The front follows
-// an evening photo, and the blocks follow the 3D building model. The concert hall is in parts/concertHall.js.
+// an evening photo, and the blocks follow the 3D building model. The concert hall has its own folder.
 export const ids = [30229939]
 /** Edge of the outline below the front of the long canopy. The axis of the theatre is at its middle. */
 const FRONT_EDGE = 20
@@ -42,6 +43,10 @@ const CANOPY = { s0: -9.4, s1: 36.8, y: 4.1, thick: 0.4 }
 const GONGS = [1.6, 25.8, -17.2, -16.8]
 const POSTS = [[24.7, 45], [15.4, 45], [5.4, 45]]
 const front = () => frontFrame(SITES[ids[0]], FRONT_EDGE)
+/** The map has narrow stairs at the place of the wide stairs of the concert hall. */
+export const replaces = [1305534114]
+export const floors = ({ ground }) => hallFloors(front(), ground)
+export const grades = ({ ground }) => hallGrades(front(), ground)
 export const keepOut = () => [rectangle(front(), ...GONGS)]
 export const lawnPosts = () => POSTS.map(([s, d]) => rectangle(front(), s - 0.2, s + 0.2, -d - 0.2, -d + 0.2))
 
@@ -49,7 +54,7 @@ export function build(ctx, site) {
   const { far } = site
   const random = rng(ids[0])
   const f = front()
-  ctx.colliders.push({ ring: openPorch(site.ring, f) })
+  ctx.colliders.push({ ring: closedPart(site.ring, f) })
   const { low } = footing(site)
   const groundAt = (wall, s = wall.length / 2, d = 0.5) => {
     const [x, , z] = wall.at(s, 0, d)

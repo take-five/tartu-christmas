@@ -2,46 +2,33 @@ import { SNOW } from '../../city/building.js'
 import { wallOf } from '../../city/facade.js'
 import { SURFACE, surfaceValue } from '../../city/wallSurfaces.js'
 import { rgb } from '../../geo/MeshBuilder.js'
-import { columnAt, curtain, face, flatRoof, pane, plainSeed, rectangle } from './building.js'
-import { lettering } from './lettering.js'
-import { disc, paving, poster } from './shapes.js'
+import { columnAt, curtain, face, flatRoof, pane, plainSeed, rectangle } from '../parts/building.js'
+import { lettering } from '../parts/lettering.js'
+import { disc, poster } from '../parts/shapes.js'
+import { steps } from '../parts/span.js'
+import { BOX, OPEN, PARAPET, STAIRS, TERRACE } from './plan.js'
+import { banner, terrace } from './terrace.js'
 
-// Vanemuise kontserdimaja from 1970, on the side of Vanemuise street. Two photos show the front to the lawn and the
-// end at the street. The long side along the street and the back are guesses.
-const BRICK = rgb('#dcb877')
-const PANEL = rgb('#8b939b')
-const SEAM = rgb('#5d656c')
+// Vanemuise kontserdimaja from 1970, on the side of Vanemuise street. Photos from 2018 and 2022 show the front, the side
+// to the street and the back. The brick was yellow until about 2011 and is orange now.
+const BRICK = rgb('#bd5636')
+const PANEL = rgb('#62676c')
+const SEAM = rgb('#3c4146')
 const SLATE = rgb('#434a50')
 const ROOF = rgb('#33383a')
 const CONCRETE = rgb('#9a9890')
 const WHITE = rgb('#d5d5cd')
 const STEEL = rgb('#a3aab0')
+const CEILING = rgb('#6f6e69')
 const DIM = [0.42, 0.4, 0.36]
 
 // In the frame of the theatre front: [s0, s1, depth0, depth1], and heights above the lowest ground.
 const HALL = [-41.5, 1.5, 38, 60.2]
 const [EAVES, RIDGE] = [20.2, 22.7]
-const BOX = [-46.3, -26.6, 28.4, 69]
 const WING = [-26.6, -4, 32.6, 38]
 const BACK = [-26.6, -9, 60.2, 65]
-const LEVELS = { top: 13.4, glass: [8.4, 11.7], under: 7 }
+const LEVELS = { top: 12.8, glass: [8.4, 11.7], under: 7.1 }
 const WING_TOP = 12.6
-/** The front of the glass box stands on columns, and people walk below it. */
-const PORCH = 5
-
-/** The outline of the building without the open space below the glass box. */
-export const openPorch = (ring, frame) => {
-  const [sw, se] = [frame.at(BOX[0], 0, -BOX[2] - PORCH), frame.at(BOX[1], 0, -BOX[2] - PORCH)].map(([x, , z]) => [x, z])
-  const [ox, , oz] = frame.at(0, 0, 0)
-  const under = ([x, z]) => {
-    const [s, p] = [(x - ox) * frame.r[0] + (z - oz) * frame.r[1], -(x - ox) * frame.n[0] - (z - oz) * frame.n[1]]
-    return s < BOX[1] + 0.5 && p < BOX[2] + PORCH
-  }
-  const first = ring.findIndex(under)
-  const rest = ring.filter((p) => !under(p))
-  return [...rest.slice(0, first), sw, se, ...rest.slice(first)]
-}
-
 /** `foot` lies below the ground everywhere. */
 export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
   const sides = ([s0, s1, p0, p1]) => {
@@ -51,12 +38,13 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
   }
   const at = (y) => low + y
 
+  terrace(ctx, { frame, ground, far })
   hall()
   box()
   porch()
   wing()
 
-  /** Yellow brick walls below a shallow arched roof. */
+  /** Brick walls below a shallow arched roof. */
   function hall() {
     const { front, right, back, street } = sides(HALL)
     const [s0, s1, p0, p1] = HALL
@@ -109,7 +97,8 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
   }
 
   function panels(wall, s0, s1, y0, y1, d = 0) {
-    ctx.paint.box(wall, s0, s1, y0, y1, d - 0.05, d + 0.12, PANEL, { topColour: SNOW })
+    // The bands of two sides meet at the corner of the box.
+    ctx.paint.box(wall, s0 - d - 0.1, s1 + d + 0.1, y0, y1, -0.05, d + 0.12, PANEL, { topColour: SNOW })
     if (far) return
     for (let s = s0 + 0.9; s < s1 - 0.3; s += 0.9) face(ctx.paint, wall, s - 0.015, s + 0.015, y0, y1, SEAM, d + 0.13)
     for (let y = y0 + 0.55; y < y1 - 0.2; y += 0.55) face(ctx.paint, wall, s0, s1, y - 0.015, y + 0.015, SEAM, d + 0.13)
@@ -121,50 +110,58 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
     const { top, glass: [g0, g1], under } = LEVELS
     for (const [wall, s1] of [[front, front.length], [street, street.length], [back, back.length], [right, 9.6]]) {
       panels(wall, 0, s1, at(g1), at(top))
-      panels(wall, 0, s1, at(under), at(g0))
+      panels(wall, 0, s1, at(under), at(g0), 0.12)
       curtain(ctx, wall, { s1, y0: at(g0), y1: at(g1), floors: 1, spandrel: 0, bay: 1.15, random, lit: 0.85, levels: [0.55, 0.85], run: 9, shelves: false, colour: WHITE, far, d: 0.02 })
     }
     // Its edge stays 2 cm below the top of the panels.
     flatRoof(ctx, ring, at(top) - 0.35, PANEL, { rim: 0.33, over: 0.1 })
-    // Below the glass the walls to the street and to the back stand a little further in.
-    for (const [wall, from, to] of [[street, 0, street.length - PORCH], [back, 0, back.length]]) {
-      face(ctx.plaster, wall, from, to, foot, at(under), SLATE, -0.5)
-      ctx.paint.poly([[from, -0.6], [to, -0.6], [to, -0.05], [from, -0.05]].map(([s, d]) => wall.at(s, at(under) + 0.01, d)), [0, -1, 0], CONCRETE)
-      for (let s = from + 1.5; s < to; s += 3.4) {
-        if (!far) ctx.plaster.box(wall, s - 0.14, s + 0.14, foot, at(under), -0.5, 0, CONCRETE)
-        if (s + 3 < to) pane(ctx, wall, s + 0.7, s + 2.6, at(4.6), at(6.4), plainSeed(random, false), random() < 0.45 ? 0.5 : 0.015, -0.47)
-      }
-    }
     for (const s of [3, 10, 17]) ctx.field.add(...front.at(s, at(10), 2.6), '#ffe2ba', 9, 10)
-    for (const s of [5, 15, 25, 35]) ctx.field.add(...street.at(s, at(6), 2.8), '#ffe2ba', 9, 11)
-    ctx.field.add(...back.at(9, at(6), 2.8), '#ffe2ba', 8, 11)
   }
 
-  /** The way in, behind round columns. */
+  /** The way in, behind round columns, and the open spaces along the street and at the back. */
   function porch() {
-    const { front } = sides(BOX)
-    const L = front.length
-    const wall = { ...front, at: (s, y, d = 0) => front.at(s, y, d - PORCH) }
-    const level = (s, d) => {
-      const [x, , z] = front.at(s, 0, d)
-      return ground(x, z)
+    const { ring, front, street, back } = sides(BOX)
+    const [s0, s1, p0, p1] = BOX
+    const under = at(LEVELS.under)
+    const inner = rectangle(frame, s0 + OPEN.street, s1, p0 + OPEN.front, p1 - OPEN.back)
+    const [doors, , rear, side] = inner.map((_, i) => wallOf(inner, i))
+    for (const wall of [doors, side, rear]) {
+      face(ctx.plaster, wall, 0, wall.length, foot, under, SLATE)
+      if (!far) for (let s = 1.2; s < wall.length; s += 1.2) face(ctx.paint, wall, s - 0.012, s + 0.012, foot, under, SEAM, 0.012)
     }
-    face(ctx.plaster, wall, 0, L, foot, at(LEVELS.under), SLATE)
-    const ceiling = at(LEVELS.under) + 0.01
-    ctx.paint.poly([front.at(0, ceiling, -0.05), front.at(L, ceiling, -0.05), wall.at(L, ceiling), wall.at(0, ceiling)], [0, -1, 0], CONCRETE)
-    paving(ctx.paint, front, { s0: 0, s1: L, d0: -PORCH, d1: 0, ground, lift: 0.14, step: far ? 20 : 1.6, colour: CONCRETE })
-    // The doors are at the side of the restaurant, where the ground is highest.
-    const y = level(L - 6, -PORCH + 0.5) + 0.14
-    curtain(ctx, wall, { s0: L - 11, s1: L - 1, y0: y, y1: y + 2.7, floors: 1, spandrel: 0, bay: 1.25, random, lit: 0.95, levels: [0.6, 0.85], run: 9, shelves: false, colour: WHITE, far, d: 0.03 })
-    for (const s of [0.6, 4.9, 9.2, 13.5, 17.8]) {
-      const [x, , z] = front.at(s, 0, -0.8)
-      columnAt(ctx.plaster, [x, ground(x, z) - 0.3, z], at(LEVELS.under), 0.28, CONCRETE, far ? 5 : 14)
+    ctx.paint.poly(ring.map(([x, z]) => [x, under + 0.01, z]), [0, -1, 0], CEILING)
+    const lights = { floors: 1, spandrel: 0, bay: 1.25, random, run: 9, shelves: false, colour: WHITE, far, d: 0.03 }
+    // The main doors are close to the stairs, and more doors lead to the restaurant, where the ground is higher.
+    const high = PARAPET + 0.1
+    curtain(ctx, side, { s0: side.length - 11, s1: side.length - 0.8, y0: TERRACE + 0.02, y1: TERRACE + 2.9, lit: 1, levels: [0.7, 0.95], ...lights })
+    curtain(ctx, doors, { s0: doors.length - 9, s1: doors.length - 1, y0: high, y1: high + 2.4, lit: 0.95, levels: [0.6, 0.85], ...lights })
+    for (let s = 1.6; s < side.length - 13; s += 3.4) pane(ctx, side, s, s + 1.9, TERRACE + 1, TERRACE + 2.8, plainSeed(random, false), random() < 0.5 ? 0.5 : 0.015, 0.03)
+    for (const s of [2, 6.5]) pane(ctx, rear, s, s + 2, TERRACE + 1.2, TERRACE + 2.7, plainSeed(random, false), 0.4, 0.03)
+
+    const column = (s, p) => {
+      const [x, , z] = frame.at(s, 0, -p)
+      columnAt(ctx.plaster, [x, Math.min(ground(x, z), TERRACE) - 0.3, z], under, 0.28, CONCRETE, far ? 5 : 14)
       ctx.colliders.push({ x, z, r: 0.35 })
     }
-    for (const s of [3, 9.8, 16.6]) {
-      ctx.glow.box(front, s - 0.5, s + 0.5, at(LEVELS.under) - 0.06, at(LEVELS.under), -2.7, -2.5, [2.4, 2, 1.4], { back: true })
-      ctx.field.add(...front.at(s, at(LEVELS.under) - 0.5, -2.6), '#ffdcae', 9, 9)
+    const line = STAIRS.s0 - STAIRS.wall / 2 + 0.05
+    for (const s of [line, -38.7, -33.8, -28.9]) column(s, p0 + 0.4)
+    for (const p of steps(p0 + 0.4, p1 - 0.5, 9).slice(1)) column(line, p)
+    for (const s of [-39.5, -33]) column(s, p1 - 0.5)
+    banner(ctx, frame, -45, -39.3, under - 1, under - 0.12, -p0 - 0.35)
+
+    const lamp = (s, p) => {
+      if (!far) disc(ctx.paint, { at: (u, y, d) => frame.at(s + u, under - 0.005 - (d ?? 0), -p + y), n: [0, 0], r: [1, 0] }, { s: 0, y: 0, r: 0.55, colour: SLATE, parts: 16 })
+      ctx.glow.box(frame, s - 0.18, s + 0.18, under - 0.06, under - 0.02, -p - 0.18, -p + 0.18, [2.6, 2, 1.25], { back: true })
+      ctx.field.add(...frame.at(s, under - 0.6, -p), '#ffd6a0', 9, 9)
     }
+    for (const s of [-43.9, -37.5, -30]) lamp(s, p0 + 2.8)
+    for (const p of [39, 47, 55, 63]) lamp(-44.1, p)
+    lamp(-34, p1 - 2.2)
+    // Light of the porch on the steps and on the lawn.
+    ctx.field.add(...frame.at(-43, TERRACE + 1, -21), '#ffd6a0', 12, 11)
+    ctx.field.add(...front.at(3, TERRACE + 2, 9), '#ffd6a0', 7, 12)
+    for (const p of [36, 52]) ctx.field.add(...street.at(street.length - (p - p0), at(5), 3), '#ffe2ba', 8, 11)
+    ctx.field.add(...back.at(9, at(6), 2.8), '#ffe2ba', 8, 11)
   }
 
   /** Lower glass rooms between the box and the theatre, with the restaurant, and the plain rooms behind the hall. */
@@ -178,6 +175,8 @@ export function concertHall(ctx, { frame, low, foot, ground, far, random }) {
     ctx.wood.box(front, 0, L, at(WING_TOP) - 1, at(WING_TOP) - 0.1, 0, 0.17, rgb('#6b5a4a'))
     flatRoof(ctx, ring, at(WING_TOP) - 0.3, PANEL, { rim: 0.3, over: 0.15 })
     for (const s of [4, 11, 18]) ctx.field.add(...front.at(s, y + 3.4, 3), '#ffe2ba', 9, 10)
+    // The name of the restaurant, as in the photo from 2018.
+    lettering(ctx.glow, front, 'SHAKESPEARE', { s: L - 7, y: at(WING_TOP) - 0.9, height: 0.6, width: 5, weight: 0.09, d: 0.2, depth: 0.05, colour: [0.25, 0.5, 2.2], sides: false })
     const rear = sides(BACK)
     face(ctx.plaster, rear.back, 0, rear.back.length, foot, at(WING_TOP) + 1, SLATE)
     flatRoof(ctx, rear.ring, at(WING_TOP) + 1, PANEL, { rim: 0.3, over: 0.12 })
