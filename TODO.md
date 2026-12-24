@@ -52,6 +52,7 @@
 - Street scenes, first step: three or four at a time in the centre, in other places on each visit. They begin and end out of sight, and have people and clothes only near the player. `tartu.scenes.start('folkDress', [x, z])` starts one at once
 - Standing street scenes: a scene can stay at one of several places on the square, and the crowd walks around it. When the player comes to a place at once, the people of the scenes are there already
 - One line on the screen offers what the player can do, and E or a click accepts it. A bus with open doors comes first
+- The scripts that build the people are in `tools/people/`, with a guide. They make the published files again
 - Santa (Jõuluvana) on Raekoja plats during the whole visit, with a red coat, fur, a woven belt, a beard and a sack. A parent takes pictures of two children with him, and others wait. The player can take a picture too, look at it and save it as a file. The picture stays in the browser
 - A couple in front of the Christmas tree gives the player their phone. The player sees the edge of the phone, takes the picture, and the couple looks at it and waves. When the player walks away, the couple gets the phone back
 - A wedding couple on the steps of the ice rink, with the fountain of the kissing students behind them, and a photographer. The bride has a long white dress, a fur cape, flowers in the hair and a bouquet
@@ -195,6 +196,7 @@ Details that no source confirms are in `GUESSES.md`.
 - Sõpruse bridge has some doubled railings
 - Pedestrian tunnels below embankments cannot be walked
 - The eight children have only four faces, and their bodies have the proportions of older children
+- The picture sheet with the clothes is full. A 33rd person needs a higher sheet and a new build of all 32 people, see `tools/people/README.md`
 - Some women wear high heels in the snow
 - The coats of w1, w2, w6, w7 and w11 open or fold at the leg when they walk, and the scarf of m2 has a flat end at the back
 - 11 places in the centre and 125 in the town stay blocked for the player, mostly ways that end in houses. `tools/ways/check.mjs` lists them. The passages of 12 houses were tested but not looked at
