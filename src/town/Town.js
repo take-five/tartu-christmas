@@ -1,4 +1,4 @@
-import { lastOf } from '../lastOf.js'
+import { lastOf } from '../pieces.js'
 import { keyOf } from '../tiles/grid.js'
 import { CHUNK, Chunk, chunkOf } from './Chunk.js'
 import { sampler, unpack } from './heights.js'

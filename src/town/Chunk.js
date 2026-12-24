@@ -1,11 +1,11 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
 import { stepped, uncovered } from '../geo/overlaps.js'
 import { inside } from '../geo/polygon.js'
-import { lastOf } from '../lastOf.js'
 import { withPassages } from '../passages/passages.js'
+import { each, lastOf, mapped } from '../pieces.js'
 import { TILE, keyOf, tileOf } from '../tiles/grid.js'
 import { deckHeight, insideBox, piecesOf } from './decks.js'
-import { sampler, unpack } from './heights.js'
+import { sampler, unpacking } from './heights.js'
 
 /** Tiles along one side of a chunk, and its length in metres. */
 export const SIDE = 6
@@ -39,9 +39,9 @@ export class Chunk {
       return out
     }
     const { houses = [], outlines = [], roads = [], areas = [], water = [], parks = [], decks = [], trees = [], lamps = [], stops = [] } = data
-    this.bed = sampler(unpack(data.heights, NODES, NODES), x0 - STEP, z0 - STEP, STEP, NODES, NODES)
+    this.bed = sampler(yield* unpacking(data.heights, NODES, NODES), x0 - STEP, z0 - STEP, STEP, NODES, NODES)
     yield
-    const all = houses.map(([id, type, base, height, ring, roof]) => ({
+    const all = yield* mapped(houses, ([id, type, base, height, ring, roof]) => ({
       id, type, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id),
       // Only the worker needs the roof, and only for tiles in view.
       roof: roof && (() => ({ points: place(roof[0], 3), faces: roof[1], walls: roof[2] })),
@@ -49,11 +49,11 @@ export class Chunk {
     yield
     this.houses = (yield* stepped(yield* uncovered(all))).map(withPassages)
     yield
-    const neighbours = outlines.map(([id, base, height, ring]) => ({ id, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id) })).map(withPassages)
-    this.buildingLookup = new Lookup([...this.houses, ...neighbours])
+    const neighbours = (yield* mapped(outlines, ([id, base, height, ring]) => ({ id, base: base / 100, height: height / 10, ring: place(ring), landmark: plots.replaced.has(id) }))).map(withPassages)
+    this.buildingLookup = yield* Lookup.filled([...this.houses, ...neighbours])
     yield
-    this.roads = [...roads.map((r) => ({ ...r, line: place(r.line) })), ...areas.map((r) => ({ ...r, line: place(r.line), holes: r.holes?.map((h) => place(h)) }))]
-    this.roadLookup = new Lookup(this.roads, (r) => r.line)
+    this.roads = [...(yield* mapped(roads, (r) => ({ ...r, line: place(r.line) }))), ...areas.map((r) => ({ ...r, line: place(r.line), holes: r.holes?.map((h) => place(h)) }))]
+    this.roadLookup = yield* Lookup.filled(this.roads, (r) => r.line)
     yield
     this.water = water.map((w) => ({ ...w, level: w.level / 100, ring: place(w.ring) })).map((w) => ({ ...w, box: boxOf(w.ring) }))
     this.parks = parks.map((p) => ({ ring: place(p.ring) }))
@@ -67,15 +67,23 @@ export class Chunk {
     this.rails = this.roads.filter((r) => r.kind === 'railway').flatMap(({ line }) => insideBox(line, [x0, x0 + CHUNK, z0, z0 + CHUNK])).flatMap((part) => piecesOf(part, 16))
     yield
     const at = ({ x, z }) => [x, z]
-    const split = (items, position) => Map.groupBy(items, (item) => keyOf(...tileOf(...position(item))))
+    const split = function* (items, position) {
+      const tiles = new Map()
+      yield* each(items, (item) => {
+        const key = keyOf(...tileOf(...position(item)))
+        if (!tiles.has(key)) tiles.set(key, [])
+        tiles.get(key).push(item)
+      })
+      return tiles
+    }
     this.byTile = {
+      stops: yield* split(this.stops, at),
+      decks: yield* split(this.decks.flatMap((deck) => deck.line.slice(1).map((b, i) => ({ deck, i, line: [deck.line[i], b] }))), (d) => middle(d.line)),
+      rails: yield* split(this.rails, (line) => middle(line)),
       // The tool puts a house into the chunk of its centre of area. The mean of its corners can be beyond the border.
-      houses: split(this.houses.filter((h) => !h.landmark), ({ ring }) => middle(ring).map((v, i) => clampTo(v, [cx, cz][i]))),
-      trees: split(this.trees, (t) => t),
-      lamps: split(this.lamps.map(([x, z, kind, fx, fz, y]) => ({ x: x0 + x / 10, z: z0 + z / 10, kind: ['mast', 'park', 'lantern'][kind], facing: [fx / 100, fz / 100], y: y === undefined ? undefined : y / 100 })).filter(({ x, z }) => !plots.covers(x, z)), at),
-      stops: split(this.stops, at),
-      decks: split(this.decks.flatMap((deck) => deck.line.slice(1).map((b, i) => ({ deck, i, line: [deck.line[i], b] }))), (d) => middle(d.line)),
-      rails: split(this.rails, (line) => middle(line)),
+      houses: yield* split(this.houses.filter((h) => !h.landmark), ({ ring }) => middle(ring).map((v, i) => clampTo(v, [cx, cz][i]))),
+      trees: yield* split(this.trees, (t) => t),
+      lamps: yield* split(this.lamps.map(([x, z, kind, fx, fz, y]) => ({ x: x0 + x / 10, z: z0 + z / 10, kind: ['mast', 'park', 'lantern'][kind], facing: [fx / 100, fz / 100], y: y === undefined ? undefined : y / 100 })).filter(({ x, z }) => !plots.covers(x, z)), at),
     }
   }
 

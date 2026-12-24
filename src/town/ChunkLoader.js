@@ -10,7 +10,7 @@ const KEEP = 1900
 const AT_ONCE = 3
 const RETRY_MS = 4000
 /** Milliseconds of work on a chunk in one frame. */
-const STEP_MS = 2
+const STEP_MS = 1
 
 /** Distance from a point to the square of a chunk. */
 const distance = (cx, cz, x, z) => Math.hypot(Math.max(cx * CHUNK - x, x - (cx + 1) * CHUNK, 0), Math.max(cz * CHUNK - z, z - (cz + 1) * CHUNK, 0))

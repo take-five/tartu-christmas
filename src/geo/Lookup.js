@@ -1,3 +1,5 @@
+import { each } from '../pieces.js'
+
 const CELL = 32
 const cells = ([x0, x1, z0, z1], visit) => {
   for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) {
@@ -25,6 +27,13 @@ export class Lookup {
 
   constructor(items = [], points = (item) => item.ring) {
     items.forEach((item) => this.add(item, boxOf(points(item))))
+  }
+
+  /** The same in pieces. The generator returns the lookup. */
+  static* filled(items, points = (item) => item.ring) {
+    const lookup = new Lookup()
+    yield* each(items, (item) => lookup.add(item, boxOf(points(item))))
+    return lookup
   }
 
   add(item, box) {

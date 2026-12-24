@@ -1,11 +1,9 @@
-import { lastOf } from '../lastOf.js'
+import { each, lastOf, mapped } from '../pieces.js'
 import { area, inside } from './polygon.js'
 import { Lookup, boxOf } from './Lookup.js'
 
 const STEP = 0.008
 const SAMPLES = 6
-/** Houses in one step. */
-const IN_STEP = 60
 
 /**
  * Gives each house a `step`, which is how far it stands in front of its outline, and neighbours get different ones.
@@ -13,19 +11,17 @@ const IN_STEP = 60
  */
 export const withSteps = (houses) => lastOf(stepped(houses))
 
-/** The same in steps of some houses each. The generator returns the list. */
+/** The same in pieces. The generator returns the list. */
 export function* stepped(houses) {
-  const lookup = new Lookup(houses)
-  yield
+  const lookup = yield* Lookup.filled(houses)
   const steps = new Map()
-  for (const [i, house] of houses.entries()) {
+  yield* each(houses, (house) => {
     const taken = new Set(lookup.near(boxOf(house.ring, 0.3)).map((o) => steps.get(o)))
     let k = 0
     while (taken.has(k)) k++
     steps.set(house, k)
-    if (i % IN_STEP === IN_STEP - 1) yield
-  }
-  return houses.map((house) => ({ ...house, step: steps.get(house) * STEP }))
+  })
+  return yield* mapped(houses, (house) => ({ ...house, step: steps.get(house) * STEP }))
 }
 
 function shareInside(ring, [x0, x1, z0, z1], outer) {
@@ -47,9 +43,9 @@ function shareInside(ring, [x0, x1, z0, z1], outer) {
  */
 export const withoutCovered = (houses) => lastOf(uncovered(houses))
 
-/** The same in steps of some houses each. The generator returns the list. */
+/** The same in pieces. The generator returns the list. */
 export function* uncovered(houses) {
-  const all = houses.map((house) => ({ house, box: boxOf(house.ring), size: area(house.ring) }))
+  const all = yield* mapped(houses, (house) => ({ house, box: boxOf(house.ring), size: area(house.ring) }))
   const large = all.filter(({ house }) => house.roof).sort((a, b) => a.box[0] - b.box[0])
   const top = ({ base, height }) => (height === undefined ? 0 : (base ?? 0) + height)
   const isOpen = ({ house, box, size }) => {
@@ -63,9 +59,6 @@ export function* uncovered(houses) {
     return true
   }
   const open = []
-  for (const [i, one] of all.entries()) {
-    if (isOpen(one)) open.push(one.house)
-    if (i % IN_STEP === IN_STEP - 1) yield
-  }
+  yield* each(all, (one) => isOpen(one) && open.push(one.house))
   return open
 }

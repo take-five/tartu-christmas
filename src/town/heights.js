@@ -1,11 +1,17 @@
+import { lastOf } from '../pieces.js'
+
 // The text form of the heights from tools/town/ground.py.
 const LONG = 126
 const BASE = 90
 const UNIT = 0.02
+const ROWS = 6
 const valueOf = (code) => (code > 92 ? code - 36 : code - 35)
 
 /** Heights in metres. Each character is the difference from the plane through three known neighbours. */
-export function unpack(text, nx, nz) {
+export const unpack = (text, nx, nz) => lastOf(unpacking(text, nx, nz))
+
+/** The same in pieces of some rows. The generator returns the heights. */
+export function* unpacking(text, nx, nz) {
   const grid = new Int32Array(nx * nz)
   const out = new Float32Array(nx * nz)
   let at = 0
@@ -22,6 +28,7 @@ export function unpack(text, nx, nz) {
       grid[i] = rest + left + up - corner
       out[i] = grid[i] * UNIT
     }
+    if (k % ROWS === ROWS - 1) yield
   }
   return out
 }
