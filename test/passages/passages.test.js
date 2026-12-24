@@ -70,6 +70,7 @@ test('the walls beside a passage stop the player', () => {
 
 test('nothing is drawn across a passage at the height of a head', () => {
   const ray = new THREE.Raycaster()
+  const closed = []
   for (const passage of all) {
     const { ring } = houseOf(passage)
     // A house is drawn with the tile of its middle.
@@ -84,8 +85,9 @@ test('nothing is drawn across a passage at the height of a head', () => {
         if (!arrays?.index) continue
         const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(arrays.position), 3)).setIndex([...arrays.index])
         const hits = ray.intersectObject(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })))
-        assert.deepEqual(hits.map((h) => h.distance.toFixed(1)), [], `${name} in house ${passage.id}, near: ${near}`)
+        if (hits.length) closed.push(`${name} in house ${passage.id}, near: ${near}, after ${hits.map((h) => h.distance.toFixed(1))} m`)
       }
     }
   }
+  assert.deepEqual(closed, [])
 })

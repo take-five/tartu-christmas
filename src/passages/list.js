@@ -33,7 +33,6 @@ export const PASSAGES = {
   723408: [{ line: [[1241.01, 2374.4], [1240.41, 2361.68]], width: 3.4, height: 3.2 }],
   720797: [{ line: [[-96.99, 2685.95], [-96.58, 2697.61]], width: 3.4, height: 3.2 }],
   8414258: [{ line: [[1204.58, 3817.42], [1227.68, 3816.89]], width: 3.4, height: 3.2 }],
-  708393: [{ line: [[2805.99, -4491.15], [2802.36, -4480.01]], width: 3.4, height: 3.2 }],
 
   // Petrol stations, car washes and shops with a lane under their roof.
   7153226: [
