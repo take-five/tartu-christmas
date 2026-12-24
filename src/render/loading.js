@@ -26,10 +26,10 @@ export function liftCover() {
 /** Runs between two small steps of loading. */
 export const pause = () => (isCovered ? nextTask() : nextFrame())
 
-/** Runs a generator to its end, with some milliseconds of its work in each frame. */
+/** Runs a generator to its end, with some milliseconds of its work in each frame. A step that yields true ends its frame. */
 export async function inSteps(steps, milliseconds = 4) {
   let since = performance.now()
-  for (const _ of steps) if (performance.now() > since + milliseconds) {
+  for (const isLast of steps) if (isLast || performance.now() > since + milliseconds) {
     await pause()
     since = performance.now()
   }

@@ -37,10 +37,11 @@ export class LightField extends LightList {
     }
     this.levels = [['Fine', FINE], ['Coarse', COARSE]].map(([name, options]) => {
       const window = new LightWindow(options, groundAt)
-      const pairs = [window.colour, window.direction].map((data) => [volume(data, window.height), volume(data, window.height)])
-      this.uniforms[`lfColor${name}`] = { value: pairs[0][1] }
-      this.uniforms[`lfDir${name}`] = { value: pairs[1][1] }
-      return { window, pairs }
+      const volumes = [['Color', window.colour], ['Dir', window.direction]].map(([kind, data]) => {
+        const drawn = this.uniforms[`lf${kind}${name}`] = { value: volume(data, window.height) }
+        return { source: volume(data, window.height), drawn, next: null }
+      })
+      return { window, volumes }
     })
     this.renderer = renderer
   }
@@ -73,8 +74,9 @@ export class LightField extends LightList {
   }
 
   /**
-   * Computes the light and the ground of another place in small steps, before a jump to it. The graphics chip keeps those of the
-   * present place until then. The first `follow` after the last step has to be at x, z. A newer preparation ends an older one.
+   * Computes the light and the ground of another place in small steps, before a jump to it, and sends the light to new textures.
+   * The picture has those of the present place until then. All 50 MB in one frame made it late, so a step that yields true
+   * wants the rest of its frame. The first `follow` after the last step has to be at x, z. A newer preparation ends an older one.
    */
   *prepare(x, z) {
     const mine = (this.preparing = {})
@@ -86,14 +88,24 @@ export class LightField extends LightList {
         if (this.preparing !== mine) return
       }
     }
+    for (const { window, volumes } of this.levels) for (const v of volumes) {
+      v.next?.dispose()
+      v.next = volume(v.source.image.data, window.height)
+      this.renderer.initTexture(v.next)
+      yield true
+      if (this.preparing !== mine) return
+    }
     this.preparing = null
     this.isPrepared = true
   }
 
-  /** Sends everything to the graphics chip at the next picture. */
-  #sendAll() {
+  #showPrepared() {
     if (this.terrain) this.terrain.texture.needsUpdate = true
-    for (const { pairs } of this.levels) for (const [, texture] of pairs) texture.needsUpdate = true
+    for (const { volumes } of this.levels) for (const v of volumes) {
+      v.drawn.value.dispose()
+      v.drawn.value = v.next
+      v.next = null
+    }
     this.isPrepared = false
   }
 
@@ -101,21 +113,17 @@ export class LightField extends LightList {
   follow(x, z) {
     this.uniforms.lfCentre.value.set(x, z)
     if (this.preparing) return
-    if (this.isPrepared) {
-      this.#sendAll()
-      // Changes of single blocks wait for the next frame, because the driver finishes the whole upload before them.
-      return
-    }
+    if (this.isPrepared) this.#showPrepared()
     this.followTerrain(x, z)
     const end = performance.now() + FRAME_BUDGET_MS
-    for (const { window, pairs } of this.levels) {
+    for (const { window, volumes } of this.levels) {
       if (window.moveTo(x, z) > 1) {
         window.fill()
-        for (const [, texture] of pairs) texture.needsUpdate = true
+        for (const { drawn } of volumes) drawn.value.needsUpdate = true
       } else if (window.dirty.size && performance.now() < end) {
         window.fill(end - performance.now(), (i, k) => {
           const region = new THREE.Box3(new THREE.Vector3(i, 0, k), new THREE.Vector3(i + BLOCK, window.height, k + BLOCK))
-          for (const [source, texture] of pairs) this.renderer.copyTextureToTexture(source, texture, region, region.min)
+          for (const { source, drawn } of volumes) this.renderer.copyTextureToTexture(source, drawn.value, region, region.min)
         })
       }
     }

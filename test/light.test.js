@@ -88,22 +88,25 @@ test('height is measured from the local ground', () => {
 
 test('the light of another place is made in small steps, and is sent only when the player is there', () => {
   const lights = [...street(60), ...street(40, 900, 1300)]
-  const [field, direct] = [new LightField(), new LightField()]
+  const sent = []
+  const [field, direct] = [new LightField({ initTexture: (texture) => sent.push(texture) }), new LightField()]
   for (const f of [field, direct]) f.addLights('a', lights)
   field.follow(0, 0)
-  const versions = () => field.levels.flatMap(({ pairs }) => pairs.map(([, texture]) => texture.version))
-  const before = versions()
+  const drawn = () => field.levels.flatMap(({ volumes }) => volumes.map((v) => v.drawn.value))
+  const before = drawn()
+  let gone = 0
+  for (const texture of before) texture.addEventListener('dispose', () => gone++)
   let steps = 0
   for (const _ of field.prepare(1100, 0)) {
     steps++
     field.follow(1, 0)
   }
   assert.ok(steps > 1000, `${steps}`)
-  assert.deepEqual(versions(), before)
+  const isSame = (a, b) => a.length === b.length && a.every((texture, i) => texture === b[i])
+  assert.ok(isSame(drawn(), before) && gone === 0)
   field.follow(1100, 0)
-  assert.deepEqual(versions(), before.map((v) => v + 1))
   field.follow(1100, 0)
-  assert.deepEqual(versions(), before.map((v) => v + 1))
+  assert.ok(sent.length === 4 && isSame(drawn(), sent) && gone === 4)
   direct.follow(1100, 0)
   field.levels.forEach(({ window }, i) => {
     assert.ok(window.colour.some((v) => v > 0))
@@ -113,7 +116,7 @@ test('the light of another place is made in small steps, and is sent only when t
 })
 
 test('a second preparation ends the first one', () => {
-  const [field, direct] = [new LightField(), new LightField()]
+  const [field, direct] = [new LightField({ initTexture() {} }), new LightField()]
   const lights = street(80, -200, 1300)
   for (const f of [field, direct]) f.addLights('a', lights)
   const [first, second] = [field.prepare(1100, 0), field.prepare(300, 0)]
