@@ -1,0 +1,22 @@
+{
+  "id": 30238932,
+  "address": "Kompanii 12",
+  "sources": {
+    "2015": "Mapillary 4274499045903271 and 466932427919399, 2015-10-14, by jaakl, CC BY-SA 4.0",
+    "2025": "https://commons.wikimedia.org/wiki/File:Kompanii_tänav_10.jpg (Ypsilon from Finland, CC0, 2025-09-23)",
+    "air": "aerial photos of 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaruum.ee)"
+  },
+  "colour": "#9a9287",
+  "surface": "limestone",
+  "trim": "#7d766c",
+  "frame": "#5a4638",
+  "roof": {"cover": "tile", "colour": "#6b625a", "eave": 3.1, "slope": 0.45, "source": "2025"},
+  "walls": [
+    {"ringPoint": 0, "length": 8.9, "source": "2025"},
+    {
+      "ringPoint": 3, "length": 15.8, "source": "air",
+      "doors": [{"x": 8.2, "y": -0.6, "w": 2.8, "h": 2.7, "colour": "#5a3a33"}, {"x": 12.4, "y": -0.6, "w": 2.4, "h": 2.7, "colour": "#5a3a33"}]
+    },
+    {"ringPoint": 1, "length": 15.7, "source": "guess"}
+  ]
+}

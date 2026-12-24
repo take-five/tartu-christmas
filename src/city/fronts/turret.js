@@ -4,7 +4,7 @@ import { paneFrame } from './paneFrame.js'
 const SIDES = 16
 const EAVES = 0.22
 /** The foot of the console is this share of the turret's width. */
-const FOOT = 0.72
+const FOOT = 0.86
 /** The sides with glass, counted from the front. */
 const GLAZED = [-3, 0, 3]
 

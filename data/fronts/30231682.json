@@ -1,0 +1,30 @@
+{
+  "id": 30231682,
+  "address": "Kompanii 12",
+  "sources": {
+    "2015": "Mapillary 4274499045903271 and 612358526389105, 2015-10-14, by jaakl, CC BY-SA 4.0"
+  },
+  "colour": "#c9a452",
+  "surface": "plaster",
+  "trim": "#dcd8cb",
+  "frame": "#6a3a33",
+  "pipe": "#b9bab4",
+  "roof": {"cover": "tin", "colour": "#9a5a48", "eave": 5.7, "slope": 0.6, "source": "2015"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 7.0,
+      "source": "2015",
+      "windows": [
+        {"x": [2.35, 6.15], "y": 3.05, "w": 1.05, "h": 1.65, "panes": "low", "surround": "none"},
+        {"x": [4.25], "y": 2.95, "w": 1.05, "h": 1.6, "kind": "blind", "surround": "none"},
+        {"x": [2.2, 6.0], "y": 0.0, "w": 1.05, "h": 1.6, "panes": "low", "surround": "none"}
+      ],
+      "bands": [{"y": 2.15, "h": 0.18, "d": 0.1}],
+      "pilasters": {"x": [0.35], "w": 0.55, "d": 0.06},
+      "plinth": {"to": -0.35, "colour": "#8d8574"},
+      "cornice": {"h": 0.35, "d": 0.35},
+      "pipes": [0.75]
+    }
+  ]
+}

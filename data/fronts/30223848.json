@@ -1,0 +1,37 @@
+{
+  "id": 30223848,
+  "address": "Kompanii 4",
+  "sources": {
+    "2025": "https://commons.wikimedia.org/wiki/File:Kompanii_4,_Tartu.jpg (Ivo Kruusamägi, CC BY-SA 4.0, 2025-10-24)",
+    "osm": "OpenStreetMap, Inderlin and Juuksur, checked there on 2026-10-01"
+  },
+  "colour": "#adbf9c",
+  "surface": "plaster",
+  "trim": "#eceae4",
+  "frame": "#3a2620",
+  "pipe": "#b4c2a6",
+  "roof": {"cover": "tile", "colour": "#4b3a34", "source": "2025"},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 22.6,
+      "source": "2025",
+      "eave": 6.6,
+      "windows": [
+        {"x": [2.2, 7.65, 11.95, 15.65, 18.0, 20.35], "y": 4.05, "w": 0.95, "h": 1.6, "panes": "low", "surround": "wide", "hood": "flat"},
+        {"x": [4.95], "y": 3.9, "w": 0.95, "h": 1.6, "kind": "blind", "surround": "wide", "hood": "flat"},
+        {"x": [4.95, 7.7, 12.0, 15.7, 18.05], "y": 1.0, "w": 0.95, "h": 1.45, "panes": "low", "surround": "wide", "hood": "flat"}
+      ],
+      "doors": [{"x": 20.35, "y": 0.3, "w": 1.35, "h": 2.5, "colour": "#4a2a1f", "surround": "wide", "hood": "flat"}],
+      "plinth": {"to": 1.0, "colour": "#77777a"},
+      "attics": [{"x": 5.3, "y": 10.2, "w": 1.7, "h": 1.0, "colour": "#e2e3d6"}],
+      "pipes": [10.4, 22.2],
+      "signs": [
+        {"text": "ANTIIK", "kind": "hanging", "x": 0.3, "y": 3.3, "w": 0.85, "h": 0.35, "colour": "#1f1f1f", "source": "2025"},
+        {"text": "INDERLIN", "kind": "board", "x": 1.35, "y": 1.6, "w": 0.95, "h": 0.55, "colour": "#1f1f1f", "source": "osm"},
+        {"text": "JUUKSUR", "kind": "board", "x": 15.7, "y": 2.98, "w": 0.95, "h": 0.2, "colour": "#3a2620", "source": "osm"}
+      ],
+      "lamps": [{"x": 0.35, "y": 4.4}, {"x": 21.75, "y": 3.9}]
+    }
+  ]
+}

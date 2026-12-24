@@ -1,0 +1,42 @@
+{
+  "id": 30230419,
+  "address": "Gildi 3",
+  "sources": {
+    "2015": "https://commons.wikimedia.org/wiki/File:Gildi_3,_Tartu.jpg (Sille Kink, CC BY-SA 4.0, 2015-09-26)",
+    "2022": "Mapillary 1191754998089995, 2022-12-01, by marekontheroad, CC BY-SA 4.0"
+  },
+  "colour": "#e6d5a6",
+  "surface": "plaster",
+  "trim": "#e9e4da",
+  "frame": "#e4e0d8",
+  "pipe": "#9aa3a8",
+  "roof": {"cover": "tile", "colour": "#5a4a40", "source": "2015"},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 19.2,
+      "source": "2015",
+      "windows": [
+        {"x": [2.0, 5.6, 8.45, 12.15, 16.4], "y": 6.8, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat", "trim": "#8a5f4f"},
+        {"x": [5.6, 8.65, 12.35], "y": 2.85, "w": 1.25, "h": 1.85, "panes": "low", "surround": "flat", "trim": "#8a5f4f"},
+        {"x": [16.65], "y": 3.8, "w": 1.0, "h": 1.15, "panes": "pair", "surround": "flat", "trim": "#8a5f4f"},
+        {"x": [5.7], "y": 0.75, "w": 1.25, "h": 0.85, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [
+        {"x": 2.05, "y": 0.35, "w": 1.5, "h": 3.65, "colour": "#5a3a33", "light": 0.75, "surround": "flat", "trim": "#8a5f4f"},
+        {"x": 16.7, "y": 0.4, "w": 2.6, "h": 2.45, "colour": "#5f4540"}
+      ],
+      "passages": [{"x": 12.4, "y": 0.3, "w": 1.9, "h": 1.85}],
+      "bands": [{"y": 5.5, "h": 0.4, "d": 0.05}],
+      "panels": [
+        {"x": [3.8, 7.05, 10.3, 14.25], "y": 6.65, "w": 0.95, "h": 2.15, "d": 0.02, "colour": "#e3dcd2"},
+        {"x": [3.8, 7.05, 10.3, 14.4], "y": 2.7, "w": 0.95, "h": 2.2, "d": 0.02, "colour": "#e3dcd2"},
+        {"x": [2.0, 5.6, 8.45, 12.15, 16.4], "y": 6.0, "w": 1.6, "h": 0.42, "d": 0.02, "colour": "#e3dcd2"}
+      ],
+      "quoins": ["left", "right"],
+      "cornice": {"h": 0.75, "d": 0.45},
+      "pipes": [0.15, 19.0],
+      "lamps": [{"x": 7.4, "y": 4.75}]
+    }
+  ]
+}

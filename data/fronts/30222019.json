@@ -1,0 +1,26 @@
+{
+  "id": 30222019,
+  "address": "Kompanii 6",
+  "sources": {
+    "2025": "https://commons.wikimedia.org/wiki/File:Kompanii_8,_Tartu.jpg (Hei1972, CC BY-SA 4.0, 2025-03-10)",
+    "2008": "https://commons.wikimedia.org/wiki/File:Kompanii_street,_Tartu_10.jpg (HendrixEesti, public domain, 2008-08-18)"
+  },
+  "colour": "#ecdfb4",
+  "surface": "plaster",
+  "trim": "#e9e9e4",
+  "frame": "#6b2f28",
+  "pipe": "#6b2f28",
+  "roof": {"cover": "tile", "colour": "#8a4636", "source": "2025"},
+  "walls": [
+    {
+      "ringPoint": 8,
+      "length": 12.6,
+      "source": "2008",
+      "windows": [{"x": [1.35, 3.75, 9.2, 11.35], "y": 2.0, "w": 1.05, "h": 1.6, "panes": "six", "surround": "flat"}],
+      "doors": [{"x": 6.6, "y": 0.5, "w": 1.05, "h": 3.05, "colour": "#8b958a", "light": 0.5, "surround": "flat", "steps": 2}],
+      "plinth": {"to": 1.05, "colour": "#b9c0c9"},
+      "cornice": {"h": 0.4, "d": 0.3},
+      "pipes": [0.2, 12.4]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": 30228362,
+  "address": "Gildi 12",
+  "sources": {
+    "2024": "photos of 2024 in the valuation 172-0824M of the city of Tartu, info.raad.tartu.ee, for looking at only",
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaruum.ee)"
+  },
+  "colour": "#c3c1bd",
+  "surface": "plaster",
+  "trim": "#dedbd4",
+  "frame": "#37302d",
+  "pipe": "#b3b8bb",
+  "roof": {"cover": "tile", "colour": "#7f4136", "source": "2024"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 21.2,
+      "source": "air",
+      "parts": [
+        {
+          "from": 0, "to": 8.5, "eave": 7.4,
+          "zones": [{"to": 6.7, "colour": "#c3c1bd"}, {"to": 9, "colour": "#e4e1da"}],
+          "windows": [
+            {"x": [1.6, 3.9, 6.2], "y": 4.9, "w": 1.05, "h": 1.65, "panes": "low", "surround": "sill"},
+            {"x": [1.6, 3.9, 6.2], "y": 1.45, "w": 1.1, "h": 1.75, "arch": 0.15, "panes": "low", "surround": "none"}
+          ],
+          "plinth": {"to": 0.8, "colour": "#a9a39a"},
+          "cornice": {"h": 0.3, "d": 0.25},
+          "pipes": [0.15]
+        },
+        {
+          "from": 8.5, "to": 12.3, "eave": 11.7, "colour": "#d5d2cb",
+          "windows": [
+            {"x": [10.4], "y": 8.6, "w": 1.0, "h": 1.5, "panes": "low", "surround": "none", "source": "2024"},
+            {"x": [9.4, 11.4], "y": 1.45, "w": 1.0, "h": 1.75, "arch": 0.15, "panes": "low", "surround": "none"}
+          ],
+          "plinth": {"to": 0.8, "colour": "#a9a39a"},
+          "bays": [{"x": 10.4, "y": 4.3, "w": 2.5, "h": 2.7, "d": 0.8, "colour": "#d5d2cb"}],
+          "canopies": [{"x": 10.4, "y": 7.02, "w": 2.7, "d": 0.95, "rise": 0.8, "colour": "#5c2c25", "source": "2024"}]
+        },
+        {
+          "from": 12.3, "to": 21.2, "eave": 7.4,
+          "zones": [{"to": 6.7, "colour": "#c3c1bd"}, {"to": 9, "colour": "#e4e1da"}],
+          "windows": [
+            {"x": [14.4, 16.5, 18.7], "y": 4.9, "w": 1.05, "h": 1.65, "panes": "low", "surround": "sill"},
+            {"x": [16.5, 18.7], "y": 1.45, "w": 1.1, "h": 1.75, "arch": 0.15, "panes": "low", "surround": "none"}
+          ],
+          "doors": [{"x": 14.3, "y": 0.45, "w": 1.25, "h": 2.5, "colour": "#4b3429", "light": 0.5}],
+          "plinth": {"to": 0.8, "colour": "#a9a39a"},
+          "cornice": {"h": 0.3, "d": 0.25},
+          "pipes": [12.6, 20.9]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": 109986803,
+  "address": "Gildi 9",
+  "sources": {
+    "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaruum.ee)",
+    "osm": "OpenStreetMap, Thaleia, checked there on 2026-10-01"
+  },
+  "colour": "#d6c19f",
+  "surface": "plaster",
+  "trim": "#e6dfd0",
+  "frame": "#5a3b2f",
+  "roof": {"cover": "tin", "eave": 6.0, "slope": 0.45, "colour": "#8b959b", "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 7.3,
+      "source": "air",
+      "windows": [
+        {"x": [2.7, 4.6, 6.4], "y": 3.75, "w": 1.05, "h": 1.45, "panes": "cross", "surround": "sill"},
+        {"x": [4.6, 6.4], "y": 0.85, "w": 1.1, "h": 1.5, "kind": "shop"}
+      ],
+      "doors": [{"x": 2.6, "y": -0.15, "w": 1.15, "h": 2.45, "kind": "glass", "colour": "#5a3b2f"}],
+      "plinth": {"to": 0.3, "colour": "#8f8a82"},
+      "bands": [{"y": 3.0, "h": 0.14, "d": 0.07, "source": "guess"}],
+      "cornice": {"h": 0.4, "d": 0.3},
+      "signs": [{"text": "THALEIA", "kind": "board", "x": 5.5, "y": 2.45, "w": 1.8, "h": 0.36, "colour": "#4a3530", "source": "osm"}]
+    }
+  ]
+}
