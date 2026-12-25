@@ -1,0 +1,33 @@
+{
+  "about": "Who is on the ground floor of each house on Raekoja plats, read on 2026-12-25. A house without a number of its own street has the street in its name. A date is null when the source has none. People read this file. The page takes the kinds from `behind` in data/fronts.",
+  "tenants": [
+    {"house": "1", "name": "Karlova Kohv", "kind": "cafe", "source": "https://karlovakohv.ee/cafes", "date": null, "note": "The room has a pink wall behind an oak counter and a blue coffee machine: https://tartu.postimees.ee/8008244 (2024-04-26). No source shows which windows belong to it."},
+    {"house": "1", "name": "TACORA", "kind": "restaurant", "source": "https://sevensons.ee/kohad/tacora/", "date": null, "note": "No source shows which windows belong to it."},
+    {"house": "1", "name": "Blood Milk Water", "kind": "bar", "source": "https://sevensons.ee/en/places/blood-milk-water/", "date": null, "note": "Three symbols above the door and no name. No source shows which windows belong to it."},
+    {"house": "1a", "name": "Raekoja apteek", "kind": "pharmacy", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},
+    {"house": "1a", "name": "Tartu infokeskus", "kind": "tourist information", "source": "OpenStreetMap", "date": null},
+    {"house": "2", "name": null, "kind": "empty", "source": "https://tartu.postimees.ee/8525432", "date": "2026-08-11", "note": "Work still went on in this part, and no tenant was found."},
+    {"house": "4", "name": "Kolm Tilli Deli", "kind": "cafe", "source": "https://toiduari.ee", "date": "2026-12-11"},
+    {"house": "4", "name": "Pas Drama", "kind": "restaurant", "source": "https://pasdrama.ee", "date": "2026-12-18", "note": "Planned for December. No source confirms that it is open, and the page shows a dark room."},
+    {"house": "6", "name": "Cruffin", "kind": "cruffin", "source": "https://tartukorraldab.ee/joululinn/uldinfo/", "date": "2026-12-19", "note": "Photos of the inside: https://visittartu.com/objekt/cruffin-on-tartus-town-hall-square/ (uploaded 2026-09)."},
+    {"house": "8", "name": "Willy & Rudy", "kind": "pub", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},
+    {"house": "8", "name": "Saare Hobu", "kind": "gifts", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17", "note": "The sign on the page is from an older photo."},
+    {"house": "9", "name": "Chicote", "kind": "pub", "source": "https://tartu.postimees.ee/8462550", "date": "2026-05-01", "note": "Tapas bar with bare red brick."},
+    {"house": "9", "name": "Pubi RP9", "kind": "pub", "source": "https://commons.wikimedia.org/wiki/File:Tartu_raekoja_plats_detsembris_2025.jpg", "date": "2025-12-03", "note": "Round black sign with orange letters."},
+    {"house": "9", "name": "Swedbank", "kind": "cash machine", "source": "OpenStreetMap", "date": null},
+    {"house": "10", "name": "The Irish Embassy Pub", "kind": "pub", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17", "note": "Photos: https://visittartu.com/objekt/the-irish-embassy-pub-tartu/ (uploaded 2026-09)."},
+    {"house": "11", "name": "Krisostomus", "kind": "books", "source": "https://tartukorraldab.ee/joululinn/uldinfo/", "date": "2026-12-19", "note": "Dark green hanging sign: https://commons.wikimedia.org/wiki/File:Tartu_raekoja_plats_detsembris_2025.jpg (2025-12-03)."},
+    {"house": "11", "name": "Moniik", "kind": "clothes", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},
+    {"house": "12", "name": "Kathmandu", "kind": "restaurant", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},
+    {"house": "12", "name": null, "kind": "empty", "source": "https://toiduari.ee/pierre-endistesse-ruumidesse-tartus-tuleb-uus-restoran/", "date": "2026-12-16", "note": "Pierre closed on 2026-10-04. A new restaurant is planned in its rooms in 12 and 14."},
+    {"house": "14", "name": "Theodor", "kind": "hair", "source": "OpenStreetMap", "date": "2026-10-01"},
+    {"house": "16", "name": "Genatsvale", "kind": "restaurant", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},
+    {"house": "18", "name": "Tartu Art Museum", "kind": "museum", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},
+    {"house": "20", "name": "Taverna", "kind": "restaurant", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17", "note": "The room is in the cellar."},
+    {"house": "20", "name": "Bepe", "kind": "clothes", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17", "note": "No source shows which windows belong to it."},
+    {"house": "Küüni 2", "name": "HOPP Disain", "kind": "gifts", "source": "https://visittartu.com/et/disainigalerii-hopp-disain-avab-uksed-moeetendusega/", "date": "2026-05-19", "note": "White walls, clothes rails and a round green sign inside. The door is on the square."},
+    {"house": "Küüni 2", "name": "Pahad Poisid", "kind": "pub", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},
+    {"house": "Rüütli 2", "name": "Eesti Pubi Ruuni", "kind": "pub", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},
+    {"house": "Rüütli 2", "name": "Lokaal Pirogov", "kind": "bar", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"}
+  ]
+}
