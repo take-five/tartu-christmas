@@ -1,0 +1,29 @@
+{
+  "id": 30231654,
+  "address": "Lutsu 12",
+  "sources": {"2026": "https://commons.wikimedia.org/wiki/File:Lutsu_tänav_(Tartu).jpg (Ivo Kruusamägi, CC BY-SA 4.0, 2026-04-28)"},
+  "colour": "#a8654f",
+  "surface": "plaster",
+  "trim": "#7e3f33",
+  "frame": "#3b2b28",
+  "pipe": "#7e2f28",
+  "roof": {"cover": "sheet", "colour": "#b3614a", "source": "2026"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 31.9,
+      "source": "2026",
+      "parts": [
+        {"from": 0, "to": 5.56, "windows": [{"x": [1.3, 4.5], "y": 3.75, "w": 1.7, "h": 1.65, "panes": "pair", "frame": "#3b2b28", "surround": "none"}], "panels": [{"x": [0.78, 1.82, 3.98, 5.02], "y": 0.95, "w": 0.96, "h": 2.25, "d": 0.1, "colour": "#3b2b28"}], "bands": [{"y": 3.25, "h": 0.08, "d": 0.04, "colour": "#7e3f33"}], "plinth": {"to": 0.85, "colour": "#9c958a", "surface": "plaster"}},
+        {"from": 5.56, "to": 31.88, "windows": [{"x": [8.0, 11.6, 15.1, 18.6, 22.1, 25.6, 29.2], "y": 3.75, "w": 1.7, "h": 2.35, "panes": "pair", "frame": "#3b2b28", "surround": "none"}], "panels": [{"x": [7.48, 8.52, 11.08, 12.12, 14.58, 15.62, 18.08, 19.12, 21.58, 22.62, 25.08, 26.12, 28.68, 29.72], "y": 0.95, "w": 0.96, "h": 2.25, "d": 0.1, "colour": "#3b2b28"}], "bands": [{"y": 3.25, "h": 0.08, "d": 0.04, "colour": "#7e3f33"}], "plinth": {"to": 0.85, "colour": "#9c958a", "surface": "plaster"}, "pipes": [31.7]}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 14.8,
+      "source": "guess",
+      "plinth": {"to": 0.85, "colour": "#9c958a", "surface": "plaster"},
+      "windows": []
+    }
+  ]
+}

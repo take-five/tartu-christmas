@@ -1,0 +1,46 @@
+{
+  "id": 30234062,
+  "address": "Lutsu 5",
+  "sources": {"2021": "https://commons.wikimedia.org/wiki/File:Lutsu_street_Tartu.jpg (5W, CC BY-SA 4.0, 2021-04-19)", "2012": "https://commons.wikimedia.org/wiki/File:Esimene_lumi_Tartus_Lutsu_tänaval,_26._oktoober_2012.jpg (Oop, CC BY-SA 3.0, 2012-10-26)"},
+  "colour": "#d2d0b8",
+  "surface": "uprightBoards",
+  "trim": "#6c7263",
+  "frame": "#e3e2d8",
+  "pipe": "#7d2d28",
+  "roof": {"cover": "tile", "colour": "#b9543a", "source": "2021", "chimneys": [{"at": [-209.5, -247.5], "w": 0.9, "h": 1.2, "colour": "#e2dfd6"}]},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 24.6,
+      "source": "2021",
+      "windows": [
+        {"x": [1.3, 5.3, 9.2], "y": 1.35, "w": 0.95, "h": 1.9, "panes": "low", "surround": "boards"},
+        {"x": [13.8, 18.2, 22.5], "y": 1.35, "w": 0.95, "h": 1.9, "panes": "low", "surround": "boards"}
+      ],
+      "doors": [{"x": 11.5, "y": 0.55, "w": 1.1, "h": 2.5, "light": 0.4, "colour": "#4d5a48", "surround": "wide", "steps": 1}],
+      "plinth": {"to": 0.95, "colour": "#a3a59f", "surface": "plaster"},
+      "panels": [{"x": [16.0], "y": 1.7, "w": 0.6, "h": 0.95, "d": 0.08, "colour": "#5d4a30"}],
+      "pipes": [0.15, 24.4],
+      "lamps": [{"x": 12.6, "y": 3.55}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 15.4,
+      "source": "2021",
+      "parts": [
+        {"from": 0, "to": 5.04, "plinth": {"to": 0.95, "colour": "#a3a59f", "surface": "plaster"}},
+        {"from": 5.04, "to": 10.5, "plinth": {"to": 0.95, "colour": "#a3a59f", "surface": "plaster"}},
+        {"from": 10.5, "to": 15.44, "plinth": {"to": 0.95, "colour": "#a3a59f", "surface": "plaster"}}
+      ]
+    },
+    {
+      "ringPoint": 7,
+      "length": 15.5,
+      "source": "2012",
+      "colour": "#95594a",
+      "surface": "brick",
+      "plinth": {"to": 0.95, "colour": "#77797a", "surface": "plaster"},
+      "windows": []
+    }
+  ]
+}

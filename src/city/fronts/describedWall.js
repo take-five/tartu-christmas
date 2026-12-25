@@ -94,7 +94,7 @@ function above(ctx, face, { front, s0, out, eave, tops }, { look, ground, roofAt
   const n = [face.n[0], 0, face.n[1]]
   if (front.mansard) mansard(ctx, face, back.map((t) => ({ ...t, d: -out })), eave, front.mansard, rgb(front.mansard.colour), look, roofAt)
   else {
-    ctx.plaster.surface = look.skin.gable
+    ctx.plaster.surface = front.surface ? surfaceValue(SURFACE[front.surface], look.seed) : look.skin.gable
     for (const { s0: a, s1: b, y0, y1 } of back) if (Math.max(y0, y1) > eave + 0.01) ctx.plaster.poly([at(a, eave), at(b, eave), at(b, y1), at(a, y0)], n, front.colour ? rgb(front.colour) : look.wall)
   }
   // Where the described eave is above the measured roof, the wall stands free and needs a back, a top and ends.
