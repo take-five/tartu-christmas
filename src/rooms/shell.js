@@ -92,9 +92,9 @@ export function drawShell(builder, room, floor) {
 const pane = (builder, f, [s0, s1, y0, y1]) => builder.poly([f.at(s0, y0), f.at(s1, y0), f.at(s1, y1), f.at(s0, y1)], [f.n[0], 0, f.n[1]], [1, 1, 1])
 
 /** The clear glass of the windows and above the doors, and the inner side of its bars. The tile has the outer side. */
-export function drawPanes(builder, glass, room, floor) {
+export function drawPanes(builder, glass, room, floor, openings = room.openings) {
   const colour = rgb(room.colours.bars ?? room.colours.frame)
-  for (const { door, frame, u, w, y, h, panes, transom = h, colour: own } of room.openings) {
+  for (const { door, frame, u, w, y, h, panes, transom = h, colour: own } of openings) {
     const at = frame.at(u - w / 2, GLASS)
     const f = wallFrame(at, frame.right, frame.into.map((v) => -v), floor + y)
     const bar = (s0, s1, y0, y1, c = colour, front = 0) => builder.box(f, s0, s1, y0, y1, -0.04, front, c, { back: true })

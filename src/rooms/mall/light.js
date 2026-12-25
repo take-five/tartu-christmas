@@ -36,8 +36,10 @@ const PARS = /* glsl */ `
   uniform highp sampler3D hallColour, hallDir;
   /** The left end of the front wall and the direction along it, and the hall in that frame: from, to. */
   uniform vec4 roomFrame, roomBox;
-  /** The lowest point of the grid, its height, the ceiling of the first floor and the time in seconds. */
+  /** A little below the first floor, the ceiling of that floor in the third number, and the time in seconds. */
   uniform vec4 hallHeights;
+  /** The lowest point of the grid and its height. */
+  uniform vec2 hallGrid;
   /** Metres from one floor to the next. */
   uniform float hallStorey;
   /** The large opening in the ceiling: from, to. It is empty for a roof that is turned. */
@@ -50,7 +52,7 @@ const PARS = /* glsl */ `
     vec2 at = hallPlace( p );
     if ( any( lessThan( at, roomBox.xy ) ) || any( greaterThan( at, roomBox.zw ) ) ) return cityAt( p );
     vec2 share = ( at - roomBox.xy ) / ( roomBox.zw - roomBox.xy );
-    vec3 cell = vec3( share.x, ( p.y - hallHeights.x ) / hallHeights.y, share.y );
+    vec3 cell = vec3( share.x, ( p.y - hallGrid.x ) / hallGrid.y, share.y );
     return FieldLight( textureLod( hallColour, cell, 0.0 ).rgb, textureLod( hallDir, cell, 0.0 ).xyz );
   }
 `
@@ -63,8 +65,8 @@ const half = THREE.DataUtils.toHalfFloat
  */
 export async function hallField(field, room, floor) {
   const box = boxInRoom(room)
-  const low = floor - 0.2
-  const extent = [box.z - box.x, room.hall.top + 0.4, box.w - box.y]
+  const low = floor + room.lowest - 0.2
+  const extent = [box.z - box.x, room.hall.top - room.lowest + 0.4, box.w - box.y]
   const [nu, ny, nv] = extent.map((size, i) => Math.ceil(size / (room.hall.cell ?? CELL)[i]))
   const lamps = placedLamps(room, floor).map((lamp) => ({ ...lamp, v: room.frame.local(lamp.x, lamp.z)[1] }))
   const [colour, dir] = [0, 1].map(() => new Uint16Array(nu * ny * nv * 4))
@@ -87,8 +89,9 @@ export async function hallField(field, room, floor) {
     hallColour: { value: texture(colour) }, hallDir: { value: texture(dir) },
     roomFrame: { value: new THREE.Vector4(...room.frame.origin, ...room.frame.right) },
     roomBox: { value: box },
-    hallHeights: { value: new THREE.Vector4(low, extent[1], floor + room.height, 0) },
-    hallStorey: { value: room.hall.storeys[1].y },
+    hallHeights: { value: new THREE.Vector4(floor - 0.2, 0, floor + room.height, 0) },
+    hallGrid: { value: new THREE.Vector2(low, extent[1]) },
+    hallStorey: { value: room.hall.storeys.find(({ y }) => y > 0).y },
     hallOpening: { value: new THREE.Vector4(...(roof && !roof.turn ? roof.at : [0, 0, 0, 0])) },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })

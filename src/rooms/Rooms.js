@@ -12,8 +12,8 @@ import { roomField, roomMaterial } from './material.js'
 import { kindsOf, meshesOf } from './models.js'
 import { hallParts } from './mall/hall.js'
 import { hallField } from './mall/light.js'
-import { sightOf } from './mall/sight.js'
-import { carried, hallColliders } from './mall/storeys.js'
+import { sightOf, storeysSeen } from './mall/sight.js'
+import { carried, hallColliders, storeyAt } from './mall/storeys.js'
 import { hallMaterial } from './mall/surfaces.js'
 import { drawLeaf, drawPanes, drawShell, reveal } from './shell.js'
 import { Visits } from './Visits.js'
@@ -28,11 +28,17 @@ const PAUSE = 20
 const INDOORS = 1
 /** Eyes this many metres above a floor see no opening of its storey to the street. */
 const [BELOW, UPSTAIRS] = [0.5, 4.3]
+/** The feet of a person who sits can be this far below the floor, in metres. */
+const ON_CHAIR = 0.5
 
 /** The meshes of one room and its doors. */
 class RoomModel {
   group = new THREE.Group()
   isReady = false
+  /** The parts of a hall as { group, from, to }, see hallParts(). */
+  floors = []
+  /** The numbers of the storeys in the last picture, or null for all. */
+  seen = null
 
   /** `hall` has the parts of a hall, which take longer to make. `light` is that of baked.js or null. */
   constructor(room, floor, field, { pane, window: goodsMaterial }, hall, light) {
@@ -50,19 +56,28 @@ class RoomModel {
       if (solid.index.length) parent.add(mesh(solid, material, { cast: false }))
       if (glass.index.length) parent.add(Object.assign(mesh(glass, pane, { cast: false, receive: false }), { renderOrder: 2 }))
     }
-    const build = (draw, { solid, glass } = { solid: new MeshBuilder({ surfaces: true }), glass: new MeshBuilder() }) => {
+    const build = (draw) => {
+      const [solid, glass] = [new MeshBuilder({ surfaces: true }), new MeshBuilder()]
       draw(solid, glass)
       return [solid, glass]
     }
-    add(this.group, ...build((solid, glass) => {
+    for (const { from, to, solid, glass, goods } of hall ?? []) {
+      const openings = room.openings.filter(({ y }) => from === to && storeyAt(room.hall, y) === from)
+      for (const opening of openings) reveal(solid, room, opening, floor)
+      drawPanes(solid, glass, room, floor, openings)
+      const group = new THREE.Group()
+      if (goods.index.length) group.add(mesh(goods, goodsMaterial, { cast: false, receive: false }))
+      add(group, solid, glass)
+      this.group.add(group)
+      this.floors.push({ group, from, to })
+    }
+    if (hall) this.storeysSeen = storeysSeen(room, floor)
+    else add(this.group, ...build((solid, glass) => {
       solid.models = light?.models
-      if (room.hall) {
-        for (const opening of room.openings) reveal(solid, room, opening, floor)
-        this.group.add(mesh(hall.goods, goodsMaterial, { cast: false, receive: false }))
-      } else drawShell(solid, room, floor)
+      drawShell(solid, room, floor)
       drawPanes(solid, glass, room, floor)
       if (light) this.kinds = kindsOf(solid)
-    }, hall))
+    }))
     if (light) {
       field.uniforms.roomPieces.value = lightCorners(this.group.children[0].geometry, this.kinds, light)
       for (const piece of meshesOf(this.kinds, material)) this.group.add(indoors(piece))
@@ -70,12 +85,15 @@ class RoomModel {
     this.leaves = this.doors.flatMap((door) => leavesOf(door.opening).map(([s0, s1], k) => {
       const leaf = new THREE.Group()
       add(leaf, ...build((solid, glass) => drawLeaf(solid, glass, door.opening, k)))
-      this.group.add(leaf)
+      const storey = room.hall && storeyAt(room.hall, door.opening.y)
+      const place = this.floors.find(({ from, to }) => from === storey && to === storey)?.group ?? this.group
+      place.add(leaf)
       return { leaf, door, hinge: door.opening.double && k ? s1 : s0, side: k ? 1 : -1 }
     }))
     this.views = room.openings.map((opening) => [opening, room.hall ? sightOf(room, opening) : () => true]).map(([{ sides, y, h }, isSeen]) => ({
       isSeen,
       base: floor + room.baseOf({ y }),
+      storey: room.hall ? storeyAt(room.hall, y) : 0,
       box: new THREE.Box3().setFromPoints(sides.flatMap((s) => [s.out, s.in.at]).flatMap(([x, z]) => [new THREE.Vector3(x, floor + y, z), new THREE.Vector3(x, floor + y + h, z)])),
     }))
     this.hang()
@@ -117,6 +135,17 @@ class RoomModel {
   /** The openings to the street on the storey of somebody whose feet or eyes are at the height `y`. */
   viewsFrom(y) {
     return this.views.filter(({ base }) => y > base - BELOW && y < base + UPSTAIRS)
+  }
+
+  /** Leaves out the storeys of a hall that nobody sees. The arguments are those of storeysSeen(). */
+  showStoreys(place, isInPicture) {
+    this.seen = this.storeysSeen(place, isInPicture)
+    for (const { group, from, to } of this.floors) group.visible = [...this.seen].some((k) => k >= from && k <= to)
+  }
+
+  /** False for somebody whose feet are at the height `y` on a storey that is not in the picture. */
+  hasInPicture(y) {
+    return !this.seen || this.seen.has(storeyAt(this.room.hall, y - this.floor + ON_CHAIR))
   }
 
   /** The steps of the escalators move. The shader repeats itself after 800 seconds. */
@@ -169,12 +198,11 @@ export class Rooms {
     if (crowd) {
       visits?.update(dt, player, crowd, shown.people)
       const people = [...this.shown.people, ...(visits?.people ?? [])]
-      // Nobody on the street sees the floors without a door or a window.
-      crowd.indoors = this.inside ? people : people.filter(({ y }) => shown.viewsFrom(y).length)
+      crowd.indoors = people.filter(({ y }) => shown.hasInPicture(y))
     }
     movePeople(this.shown.people ?? [], dt, room.frame, player)
     this.shown.move(dt)
-    const onFoot = !player.seat && !player.free && player.floor > floor - 3 && player.floor < floor + (room.hall?.top ?? 3)
+    const onFoot = !player.seat && !player.free && player.floor > floor + room.lowest - 3 && player.floor < floor + (room.hall?.top ?? 3)
     for (const door of doors) door.update(dt, onFoot ? player : null, visits?.people)
     this.shown.hang()
     this.inside = onFoot && room.holds(player.x, player.floor, player.z, this.city.terrain.ground) ? this.shown : null
@@ -262,15 +290,18 @@ export class Rooms {
     }
   }
 
-  /** Leaves the city out of a picture that shows no window and no door. Call it when the camera has its place. */
+  /** Leaves out what a picture does not show: the city without a window or a door in it, and storeys of a hall. Call it when the camera has its place. */
   draw() {
-    const { camera, frustum, inside } = this
+    const { camera, frustum, inside, shown } = this
     let isClosed = false
-    // The map of the shadows is drawn with the layers of the camera, and it needs the city.
-    if (inside && !this.shadow.light.shadow.needsUpdate) {
+    if (shown && (inside || shown.room.hall)) {
       frustum.setFromProjectionMatrix(this.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth)
+      const isInPicture = (box) => frustum.intersectsBox(box)
+      const views = shown.viewsFrom(camera.position.y).filter(({ box }) => isInPicture(box))
+      if (shown.room.hall) shown.showStoreys(inside ? { eye: camera.position } : { from: views.map(({ storey }) => storey) }, isInPicture)
       // The floors of a hall hide the openings of the other storeys, and its walls hide those around a corner.
-      isClosed = !inside.viewsFrom(camera.position.y).some(({ box, isSeen }) => frustum.intersectsBox(box) && isSeen(camera.position.x, camera.position.z))
+      // The map of the shadows is drawn with the layers of the camera, and it needs the city.
+      isClosed = Boolean(inside) && !this.shadow.light.shadow.needsUpdate && !views.some(({ isSeen }) => isSeen(camera.position.x, camera.position.z))
     }
     camera.layers.set(isClosed ? INDOORS : 0)
   }

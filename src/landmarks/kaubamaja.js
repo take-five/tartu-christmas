@@ -311,7 +311,7 @@ export function build(ctx, site) {
       s = o.b
     }
     face(ctx.metal, wall, s, s1, low, top, DARK)
-    lettering(ctx.glow, wall, 'tartu kaubamaja', { ...name, height: 0.42, width: 4.4, weight: 0.16, d: 0.12, depth: 0.05, colour: [1.5, 1.4, 1.7], sides: false })
+    if (!far) lettering(ctx.glow, wall, 'tartu kaubamaja', { ...name, height: 0.42, width: 4.4, weight: 0.16, d: 0.12, depth: 0.05, colour: [1.5, 1.4, 1.7], sides: false })
   }
 
   function townSide(wall, [s0, s1]) {
@@ -326,7 +326,9 @@ export function build(ctx, site) {
   function vabaduseSide(wall, [s0, s1]) {
     stone(wall, s0, s0 + 30, [{ from: 10.6, to: 12.4, lit: 0.6 }])
     stone(wall, s0 + 30, s1 - 17)
-    shops(wall, s1 - 17, s1 - 8, -3.2, 0.6)
+    // The doors to the floor with the food shops.
+    shops(wall, s1 - 17, s1 - 13.4, -3.2, 0.6, 'grocery')
+    entrance(1, s1 - 13.4, s1 - 8, 0.6, { s: s1 - 10.7, y: -0.52 })
     stairGlass(wall, s1 - 17, s1 - 8, 0.6)
     stone(wall, s1 - 8, s1)
     poster(ctx, sides[1], { s0: s1 - 34, s1: s1 - 27, y0: 3, y1: 11.5, d: -0.9, picture: 'tree', back: true })

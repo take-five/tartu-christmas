@@ -22,23 +22,33 @@ const RAIL = 1.1
 /** Each side of an outline of [u, v], with the shop behind it. */
 const sidesOf = (sides) => sides.map((side, i) => [side.from, sides[(i + 1) % sides.length].from, side])
 
-/** The meshes of a hall, made in small steps, because all of them at once would stop the picture for a moment. */
+/**
+ * The meshes of a hall, made in small steps, because all of them at once would stop the picture for a moment. Each part is
+ * { from, to, solid, glass, goods } with the things that stand on the storeys `from` to `to`, so that the page can leave out
+ * the storeys that nobody sees.
+ */
 export async function hallParts(room, floor) {
-  const parts = { solid: new MeshBuilder({ surfaces: true }), glass: new MeshBuilder(), goods: new MeshBuilder({ windows: true }) }
-  await inSteps(drawHall(parts, room, floor))
-  return parts
+  const parts = new Map()
+  const partOf = (from, to = from) => {
+    const key = `${from} ${to}`
+    if (!parts.has(key)) parts.set(key, { from, to, solid: new MeshBuilder({ surfaces: true }), glass: new MeshBuilder(), goods: new MeshBuilder({ windows: true }) })
+    return parts.get(key)
+  }
+  await inSteps(drawHall(partOf, room, floor))
+  return [...parts.values()]
 }
 
 /** A hall with shops around it: the floors, the ceilings, the shop fronts, the openings between the floors and the escalators. */
-function* drawHall(parts, room, floor) {
-  const { solid } = parts
+function* drawHall(partOf, room, floor) {
   const { hall } = room
   const { storeys, escalators, shafts = [], top } = hall
   const look = looksOf(hall)
-  for (const [k, { y, sides, flat, slopes = [], islands = [] }] of storeys.entries()) {
+  for (const [k, { y, height, sides, flat, slopes = [], islands = [] }] of storeys.entries()) {
+    const parts = partOf(k)
+    const { solid } = parts
     const base = floor + y
     const ring = ringOf(sides)
-    const ceiling = base + room.height
+    const ceiling = base + height
     const blocks = islands.map(ringOf)
     const inFloor = holesIn(hall, k)
     solid.surface = look.floor.cover
@@ -51,26 +61,28 @@ function* drawHall(parts, room, floor) {
       const up = slopes.length ? lowestAt(hall, k, a, b) : 0
       const f = sideFrame(room, a, b, base + up)
       // The street front of the room is glass, and shell.js draws it.
-      if (side.isStreet) drawStreetSide(solid, room, f, y + up, room.height - up, look)
-      else if (side.isNight) drawNightGlass(solid, f, room.height)
-      else drawShopFront(parts, f, side, room.height - up, side.tone ? { ...look.front, wall: look.tones[side.tone] } : look.front)
+      if (side.isStreet) drawStreetSide(solid, room, f, y + up, height - up, look)
+      else if (side.isNight) drawNightGlass(solid, f, height)
+      else drawShopFront(parts, f, side, height - up, side.tone ? { ...look.front, wall: look.tones[side.tone] } : look.front)
       yield
     }
     for (const hole of inFloor) {
-      drawEdge(parts, room, hole, base, floor + storeys[k - 1].y + room.height, k, look)
+      drawEdge(parts, room, hole, base, floor + storeys[k - 1].y + storeys[k - 1].height, k, look)
       yield
     }
   }
   for (const shaft of shafts) {
-    drawShaft(solid, room, shaft, floor, look)
+    drawShaft(partOf(shaft.storey, shaft.storey + 1).solid, room, shaft, floor, look)
     yield
   }
   const roof = skylightOf(hall)
-  if (roof) drawSkylight(solid, room, roof, floor + storeys.at(-1).y + room.height, floor + top)
-  for (const e of escalators) drawEscalator(parts, room.stand(e.at, 180 + e.turn, floor + e.y), e, e.body ?? look.escalator)
+  const last = storeys.length - 1
+  if (roof) drawSkylight(partOf(last).solid, room, roof, floor + storeys[last].y + storeys[last].height, floor + top)
+  for (const e of escalators) drawEscalator(partOf(e.storey, e.storey + 1), room.stand(e.at, 180 + e.turn, floor + e.y), e, e.body ?? look.escalator)
   for (const piece of room.furniture) {
     yield
-    drawFurniture(solid, room, floor, [piece])
+    const { storey = 0, tall } = piece
+    drawFurniture(partOf(storey, tall ? last : storey).solid, room, floor, [piece])
   }
 }
 
@@ -128,7 +140,7 @@ function drawEdge({ solid, glass }, room, corners, base, ceiling, k, look) {
 
 /** The walls of a hall that is two floors high: panels of painted wood with dark windows on the upper floor, and its own ceiling. */
 function drawShaft(solid, room, { storey, sides, top }, floor, look) {
-  const low = room.hall.storeys[storey].y + room.height
+  const low = room.hall.storeys[storey].y + room.hall.storeys[storey].height
   const [y0, sill, lintel] = [0, room.hall.storeys[storey + 1].y - low + 1, top - low - 0.75]
   solid.surface = look.ceiling.cover
   sheet(solid, room, ringOf(sides), [], floor + top, -1, look.ceiling.colour)

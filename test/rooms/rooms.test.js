@@ -144,7 +144,7 @@ for (const one of CASES) {
     assert.ok(nearest > 0.2, `${nearest} m from a wall`)
     w.held.clear()
     // In a hall no straight way leads from every place to the door.
-    if (room.hall) [w.x, w.z, w.floor] = [...spot(...deep), room.floorAt(ground) + room.levelOf({ at: deep })]
+    if (room.hall) [w.x, w.z, w.floor] = [...spot(...deep), room.floorAt(ground) + room.levelOf({ storey: room.hall.storeys.findIndex(({ y }) => y === 0), at: deep })]
     assert.equal(go(w, ...at(3), 20), true)
     assert.equal(go(w, ...at(-4), 20), true)
   })
@@ -260,7 +260,7 @@ test('people in the hall walk on, and stop for the player', async () => {
   const characters = await loadPeople('w1', 'm1', 'w2', 'w9')
   const people = peopleOf(room, 0, new Cast(characters, rng(3)), wardrobeOf(characters))
   // Each one has a shadow on the floor of their storey.
-  for (const { slope } of people) assert.ok(room.hall.storeys.some(({ y }) => y === slope.y))
+  for (const { x, z, slope } of people) assert.ok(room.heightsAt(x, z).includes(slope.y))
   const [one] = people.filter((p) => p.way)
   const start = [one.x, one.z]
   for (let i = 0; i < 60; i++) movePeople(people, 1 / 30, room.frame, { x: 0, z: 0 })
@@ -271,44 +271,6 @@ test('people in the hall walk on, and stop for the player', async () => {
   for (let i = 0; i < 60; i++) movePeople(people, 1 / 30, room.frame, player)
   assert.ok(Math.hypot(one.x - stop[0], one.z - stop[1]) < 0.3)
   assert.equal(one.motion.clip, one.acts.idle)
-})
-
-test('the escalators carry the player to the upper floors and back, and nobody falls through the openings', () => {
-  const one = CASES.find((c) => c.room.name === 'kaubamaja')
-  const { room, ground, spot } = one
-  const { storeys } = room.hall
-  const floor = room.floorAt(ground)
-  const { w } = visitor(one, -4)
-  const { update } = w
-  let moved = 0
-  w.update = (dt) => {
-    update.call(w, dt)
-    const place = room.frame.local(w.x, w.z)
-    const way = carried(room, place, w.floor - floor, dt)
-    if (way) [w.x, w.z] = spot(place[0] + way[0], place[1] + way[1])
-    moved += way?.[1] ?? 0
-  }
-  const visit = (...places) => {
-    for (const place of places) assert.equal(go(w, ...spot(...place), 40), true, `${place} from ${room.frame.local(w.x, w.z)}`)
-  }
-  const isOn = (k) => assert.ok(Math.abs(w.floor - floor - storeys[k].y) < 0.05, `${w.floor - floor}`)
-  visit([47.3, 3], [47.6, 28], [49, 36.8], [46.1, 38.2])
-  isOn(0)
-  visit([46.05, 40], [46.05, 51.2])
-  isOn(1)
-  assert.ok(moved > 2)
-  visit([48.2, 51.2], [48.4, 38], [46.05, 38], [46.05, 40], [46.05, 51.2])
-  isOn(2)
-  // The railings hold a person who walks against them.
-  visit([48.2, 51.2], [48.4, 38])
-  assert.equal(go(w, ...spot(45.1, 33), 5), false)
-  isOn(2)
-  visit([49.4, 36], [48.3, 37.6], [48.2, 51.2], [44.55, 51.2], [44.55, 49], [44.55, 38.1])
-  isOn(1)
-  visit([42.6, 38.1], [42.6, 51.2], [44.55, 51.2], [44.55, 49], [44.55, 38.1])
-  isOn(0)
-  visit([47.8, 37.6], [47.6, 28], [47.3, 3], [47.3, -4])
-  assert.equal(w.floor, ground(w.x, w.z))
 })
 
 /** A player in Kaubamaja whom the escalators carry. `visit` goes to one place after another, and `isAt` looks at the height above the first floor. */
@@ -327,8 +289,59 @@ function shopper(v = -4) {
   const visit = (...places) => {
     for (const place of places) assert.equal(go(w, ...spot(...place), 40), true, `${place} from ${room.frame.local(w.x, w.z)}`)
   }
-  return { ...one, w, floor, visit, isAt: (y) => assert.ok(Math.abs(w.floor - floor - y) < 0.05, `${w.floor - floor}`) }
+  return { ...one, w, floor, visit, isOn: (k) => assert.ok(Math.abs(w.floor - floor - room.hall.storeys[k].y) < 0.05, `${w.floor - floor}`), isAt: (y) => assert.ok(Math.abs(w.floor - floor - y) < 0.05, `${w.floor - floor}`) }
 }
+
+test('the escalators carry the player to the upper floors and back, and nobody falls through the openings', () => {
+  const { w, ground, spot, visit, isOn } = shopper()
+  visit([47.3, 3], [47.6, 28], [49, 36.8], [46.1, 38.2])
+  isOn(1)
+  visit([46.05, 40], [46.05, 51.2])
+  isOn(2)
+  visit([48.2, 51.2], [48.4, 38], [46.05, 38], [46.05, 40], [46.05, 51.2])
+  isOn(3)
+  // The railings hold a person who walks against them.
+  visit([48.2, 51.2], [48.4, 38])
+  assert.equal(go(w, ...spot(45.1, 33), 5), false)
+  isOn(3)
+  visit([49.4, 36], [48.3, 37.6], [48.2, 51.2], [44.55, 51.2], [44.55, 49], [44.55, 38.1])
+  isOn(2)
+  visit([42.6, 38.1], [42.6, 51.2], [44.55, 51.2], [44.55, 49], [44.55, 38.1])
+  isOn(1)
+  visit([47.8, 37.6], [47.6, 28], [47.3, 3], [47.3, -4])
+  assert.equal(w.floor, ground(w.x, w.z))
+})
+
+test('the player rides down to the food floor of Kaubamaja, goes out to Vabaduse avenue through each door and comes back up', () => {
+  const { room, w, city, ground, spot, visit, isOn, isAt } = shopper()
+  visit([47.3, 3], [47.6, 28], [49, 36.8], [48.3, 40])
+  // The railing around the opening holds a person who walks against it.
+  assert.equal(go(w, ...spot(45.3, 45), 5), false)
+  isOn(1)
+  visit([48.3, 51.4], [44.55, 51.6], [44.55, 49], [44.55, 38.1])
+  isOn(0)
+  const doors = room.doors.filter(({ y }) => y < -2)
+  assert.equal(doors.length, 2)
+  for (const door of doors) {
+    const [u] = room.frame.local(...door.middle)
+    visit([48.2, 38.2], [48.2, 57], [48.4, 61.5], [51, 65.5], [54, 74], [54, 84])
+    isOn(0)
+    visit([u, 91], [u, 93])
+    isAt(door.y)
+    visit([u, 95.5], [u, 99])
+    assert.equal(w.floor, ground(w.x, w.z))
+    let last = w.floor
+    for (let v = 99; v > 94.6; v -= 0.1) {
+      const y = city.terrain.walk(...spot(u, v), last)
+      assert.ok(Math.abs(y - last) < 0.25, `a step of ${y - last} at ${v}`)
+      last = y
+    }
+    visit([u, 95.5], [u, 93], [54, 84], [54, 74], [51, 65.5], [48.4, 61.5], [48.2, 57], [48.2, 38.2])
+    isOn(0)
+  }
+  visit([46.05, 38], [46.05, 40], [46.05, 51.4])
+  isOn(1)
+})
 
 test('the player goes up the steps from Uueturu street, through each door into Kaubamaja and back', () => {
   const { room, w, city, ground, spot, visit, isAt } = shopper()

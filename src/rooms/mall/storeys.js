@@ -46,9 +46,10 @@ export function heightOn({ from, to, rise }, [u, v]) {
   return rise * Math.max(0, Math.min(1, share))
 }
 
-/** Adds to each escalator the direction `along` it, the height `y` of its foot and its `rise`. */
-export const withFeet = (hall) => ({
+/** Adds to each escalator the direction `along` it, the height `y` of its foot and its `rise`. A storey without a `height` has that of the room. */
+export const withFeet = (hall, height) => ({
   ...hall,
+  storeys: hall.storeys.map((storey) => ({ height, ...storey })),
   escalators: hall.escalators.map((e) => {
     const { storey, at, turn = 0 } = e
     const a = (turn * Math.PI) / 180
@@ -66,6 +67,9 @@ const under = ({ hall }, place) => hall.escalators.flatMap((e) => {
   const [right, far] = onSteps(e, place)
   return Math.abs(right) < HALF_WIDTH && far >= 0 && far <= e.run ? [{ e, right, y: e.y + heightAt(e, far) + 0.02 }] : []
 })
+
+/** The number of the storey that a height above the first floor belongs to. */
+export const storeyAt = ({ storeys }, y) => Math.max(0, storeys.findLastIndex((storey) => y >= storey.y))
 
 /** The heights at [u, v] above the first floor on which a person can stand. */
 export function heightsAt(room, place) {
@@ -135,7 +139,7 @@ export function hallColliders(room, floor) {
       return [...sides(0, d, 0), ...sides(d, e.run, heightAt(e, d)), { ...across(d, floor + e.y + 1), y0: floor + e.y - BELOW }]
     }
     // Nobody walks into the space below the upper end.
-    return [...sides(0, e.run, 0), ...(e.storey ? [] : [across(e.run, floor + ABOVE)])]
+    return [...sides(0, e.run, 0), ...(e.storey ? [] : [{ ...across(e.run, floor + e.y + ABOVE), y0: floor + e.y - BELOW }])]
   })
   return [...walls, ...steps]
 }
