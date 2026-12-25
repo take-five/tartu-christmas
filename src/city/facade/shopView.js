@@ -60,6 +60,10 @@ export const SHOP_VIEW = /* glsl */ `
     return item;
   }
 
+  #ifdef GUESTS_ROOM
+    /** How far along the view the thing is that shopView shows, from the glass, in metres. Real tables and people stand before it or behind it. */
+    float seenAt = 0.0;
+  #endif
   /** \`at\` is the place on the glass from its middle, \`d\` the direction of the view ( right, up, in ) and \`far\` the distance of the glass, in metres. */
   vec3 shopView( vec2 at, vec3 d, float far, float foot, vec2 size, float seed, float on, vec3 street ) {
     bool door = seed >= 32.0;
@@ -77,7 +81,16 @@ export const SHOP_VIEW = /* glsl */ `
     vec3 light = LIGHTS[ kind ] * on;
 
     float deep = 4.2 + 1.3 * pick.y;
-    float tx = ( ( d.x < 0.0 ? - wide : wide ) - p.x ) / ( abs( d.x ) < 1e-4 ? ( d.x < 0.0 ? - 1e-4 : 1e-4 ) : d.x );
+    vec2 sides = vec2( - wide, wide );
+    #ifdef GUESTS_ROOM
+      // One room is behind all windows of the place, and its size is that of the house.
+      p.x = at.x + vInner.y;
+      sides = vBox.xy + vInner.y;
+      ground = vBox.z;
+      top = vBox.w;
+      deep = vInner.x;
+    #endif
+    float tx = ( ( d.x < 0.0 ? sides.x : sides.y ) - p.x ) / ( abs( d.x ) < 1e-4 ? ( d.x < 0.0 ? - 1e-4 : 1e-4 ) : d.x );
     float ty = ( ( d.y < 0.0 ? ground : top ) - p.y ) / ( abs( d.y ) < 1e-4 ? ( d.y < 0.0 ? - 1e-4 : 1e-4 ) : d.y );
     float tz = deep / d.z;
     float t = min( tx, min( ty, tz ) );
@@ -96,19 +109,35 @@ export const SHOP_VIEW = /* glsl */ `
       }
     } else if ( empty ) seen = vec3( 0.42, 0.4, 0.36 );
     else {
-      vec2 w = vec2( t == tz ? h.x + wide : h.z + 1.3, h.y - ground );
+      vec2 w = vec2( t == tz ? h.x - sides.x : h.z + 1.3, h.y - ground );
       seen = cellOf( shopRooms, ROOM_ROWS, vec4( ROOMS[ kind ].zw + ( office && pick.w > 0.5 ? vec2( 1.0, 0.0 ) : vec2( 0.0 ) ), 1.0, 1.0 ), vec2( fract( w.x / 5.6 + pick.w ), w.y / ( top - ground ) ), 576.0, grow / 5.6 ).rgb;
       seen *= t == tz ? 1.0 : 0.7;
     }
     seen *= 1.0 - 0.05 * h.z;
+    #ifdef GUESTS_ROOM
+      seenAt = t;
+      if ( at.y < ground ) {
+        // The step up to the floor, behind the lowest part of the glass.
+        seen = FLOORS[ kind ] * 0.35;
+        seenAt = 0.0;
+      }
+    #endif
 
     // Furniture and guests in the middle of the room.
     vec3 q = p + d * ( 2.3 / d.z );
-    if ( ROOMS[ kind ].x >= 0.0 && abs( q.x ) < wide ) {
+    if ( ROOMS[ kind ].x >= 0.0 && q.x > sides.x && q.x < sides.y ) {
       vec4 item = cellOf( shopRooms, ROOM_ROWS, vec4( ROOMS[ kind ].xy, 1.0, 1.0 ), vec2( fract( q.x / 4.8 + pick.y ), ( q.y - ground + 0.12 ) / 2.4 ), 576.0, foot * ( far + 2.3 ) / far / 4.8 );
-      seen = mix( seen, calm( item.rgb ), item.a * step( q.y, ground + 2.27 ) );
+      item.a *= step( q.y, ground + 2.27 );
+      seen = mix( seen, calm( item.rgb ), item.a );
+      #ifdef GUESTS_ROOM
+        if ( item.a > 0.5 ) seenAt = min( seenAt, 2.3 / d.z );
+      #endif
     }
     vec2 seats = SEATS[ kind ];
+    #ifdef GUESTS_ROOM
+      // The guests are real.
+      seats.y = 0.0;
+    #endif
     if ( seats.y > 0.0 ) {
       // The guests behind a table are farther away than the table, so they move against it when the player walks.
       float bent = clamp( d.z / length( d.xz ), 0.86, 1.0 );
@@ -125,7 +154,12 @@ export const SHOP_VIEW = /* glsl */ `
       float shelf = office ? 0.3 : 0.8, stands = office ? 0.14 : 0.42;
       float tb = ( low + 0.02 - at.y ) / min( d.y, - 1e-4 );
       float zb = tb * d.z;
-      if ( d.y < 0.0 && zb < shelf ) seen = BOARDS[ kind ] * spot * ( 0.45 + 0.4 * zb / shelf );
+      if ( d.y < 0.0 && zb < shelf ) {
+        seen = BOARDS[ kind ] * spot * ( 0.45 + 0.4 * zb / shelf );
+        #ifdef GUESTS_ROOM
+          seenAt = tb;
+        #endif
+      }
       q = vec3( at, 0.0 ) + d * ( stands / d.z );
       bool tall = FRONTS[ kind * 3 ].z > 1.5;
       vec2 tile = tall ? vec2( 2.0 ) : vec2( 2.4, 1.2 );
@@ -151,6 +185,9 @@ export const SHOP_VIEW = /* glsl */ `
       item.a *= step( uv.y, 1.0 ) * step( abs( across - 0.5 ), 0.5 );
       if ( dye > 0.0 ) item.rgb = dyed( item.rgb, dye );
       seen = mix( seen, calm( item.rgb * spot * 1.1 ), item.a );
+      #ifdef GUESTS_ROOM
+        if ( item.a > 0.5 ) seenAt = min( seenAt, stands / d.z );
+      #endif
     }
     float deco = fract( r * 211.0 );
     if ( ! door && ! empty && deco < ( office ? 0.15 : 0.62 ) ) {
@@ -158,6 +195,9 @@ export const SHOP_VIEW = /* glsl */ `
       vec2 uv = vec2( fract( q.x / 2.4 + pick.x ), 1.0 - ( high - q.y ) / 1.2 );
       vec4 item = cellOf( shopFronts, FRONT_ROWS, vec4( deco < 0.4 && ! office ? 0.0 : 1.0, 6.0, 1.0, 1.0 ), uv, 1024.0, foot * ( far + 0.12 ) / far / 2.4 );
       seen = mix( seen, item.rgb * ( spot + 0.25 ), item.a * step( 0.0, uv.y ) * step( uv.y, 1.0 ) );
+      #ifdef GUESTS_ROOM
+        if ( item.a > 0.5 && uv.y > 0.0 && uv.y < 1.0 ) seenAt = min( seenAt, 0.12 / d.z );
+      #endif
     }
     if ( office && pick.w < 0.55 ) {
       // A blind that somebody has pulled down by some way. The slats are open.

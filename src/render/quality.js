@@ -39,6 +39,8 @@ export const FULL = {
   traffic: 1,
   /** The most street scenes at a time, without Santa. */
   scenes: 4,
+  /** The most cafes at a time that have real guests behind their windows, see windowGuests. */
+  windowGuests: 4,
   /** Tiles within `view` metres of the player, with all details within `detail` metres. Without it they are a square of 7 x 7. */
   tiles: null,
   /** The most bytes of new meshes in one picture, and texels along the map of worn snow of a near tile. */
@@ -79,6 +81,7 @@ export const LIGHT = {
   visitors: 0.5,
   traffic: 0.5,
   scenes: 2,
+  windowGuests: 1,
   tiles: { view: 260, detail: 40 },
   slice: 5e5,
   wear: 512,

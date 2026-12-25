@@ -17,6 +17,7 @@ import { addBoat } from '../river/boats.js'
 import { addCarPark } from '../parking/addCarPark.js'
 import { addQuay } from '../river/quayWall.js'
 import { modelOf } from '../statues/model.js'
+import { guestPlaces } from '../windowGuests/places.js'
 import { addTown } from '../town/addTown.js'
 import { ROOF } from '../city/wallSurfaces.js'
 import { TILE } from './grid.js'
@@ -79,6 +80,7 @@ function water(ctx, city, tx, tz) {
 
 /**
  * Everything that stands in one tile, without any use of the DOM.
+ * `places` are the cafes whose guests the page can show, see windowGuests/places.js.
  * `lights` and `colliders` are equal for near and far, so only the look changes.
  */
 export function buildTile(tx, tz, near, city, plain = false) {
@@ -109,6 +111,10 @@ export function buildTile(tx, tz, near, city, plain = false) {
   for (const t of trees) if (t.conifer) t.base = crownBase(t, city)
   for (const t of trees) ctx.colliders.push({ x: t.x, z: t.z, r: t.conifer ? spruceCollider(t) : t.height > 12 ? 0.4 : 0.25 })
 
+  const houses = city.town?.at(tx * TILE + 1, tz * TILE + 1)?.of('houses', tx, tz) ?? []
+  const outlines = [...[...of('buildings'), ...houses].map(({ ring }) => ring), ...ctx.colliders.flatMap(({ ring }) => (ring ? [ring] : []))]
+  const places = near && ctx.window.index.length ? guestPlaces(ctx.window.arrays(), { outlines, ground }) : []
+
   figuresLast(ctx)
   if (!near) mergeRoofs(ctx.builders)
 
@@ -118,7 +124,7 @@ export function buildTile(tx, tz, near, city, plain = false) {
   if (ctx.bulbs.position.length) parts.bulbs = withSphere(ctx.bulbs.arrays())
   // The box lets the walker skip distant walls quickly.
   const colliders = ctx.colliders.map((c) => (c.ring ? { ...c, box: boxOf(c.ring, 1) } : c))
-  return { parts, lights: ctx.field.lights, colliders, trees, figures: ctx.figures }
+  return { parts, lights: ctx.field.lights, colliders, trees, figures: ctx.figures, places }
 }
 
 /** A mesh without the triangles at its end is still one draw call, and Tiles.js leaves out statues that have their details. */

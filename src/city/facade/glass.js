@@ -51,21 +51,74 @@ const ROOM = /* glsl */ `
   }
 `
 
+/** The most rows of windows that are open at one time, see src/windowGuests. */
+export const MOST_OPEN = 4
+const [VARYINGS, PLACE] = ['varying vec4 vWin;\nvarying vec2 vPane;\nvarying vec3 vWN;', 'vWin = win; vPane = uv; vWN = normalize( mat3( modelMatrix ) * normal );']
+const GLASS = { color: '#05070b', roughness: 0.05, envMapIntensity: 1.8 }
+
 /**
  * `opened` is the box { low, high } around one window whose glass is not drawn, because a real room is behind it.
- * The corners of that glass fall on one point.
+ * `rows` are the same for rows of windows: the middle of a row and the direction along it, both as x and z, and half of its
+ * length, its lower and its upper end. A row of length 0 is closed. The corners of such glass fall on one point.
  */
 export function windowMaterial(field, { shop_fronts, shop_rooms }) {
   const opened = { low: { value: new THREE.Vector3(1, 1, 1) }, high: { value: new THREE.Vector3(-1, -1, -1) } }
-  const material = lit(new THREE.MeshStandardMaterial({ color: '#05070b', roughness: 0.05, envMapIntensity: 1.8 }), field, {
-    vertexPars: 'attribute vec4 win;\nuniform vec3 openedLow, openedHigh;\nvarying vec4 vWin;\nvarying vec2 vPane;\nvarying vec3 vWN;',
-    vertex: `vWin = win; vPane = uv; vWN = normalize( mat3( modelMatrix ) * normal );
-      if ( all( greaterThan( vWPos, openedLow ) ) && all( lessThan( vWPos, openedHigh ) ) ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );`,
+  const rows = { places: { value: Array.from({ length: MOST_OPEN }, () => new THREE.Vector4()) }, sizes: { value: Array.from({ length: MOST_OPEN }, () => new THREE.Vector3()) } }
+  const material = lit(new THREE.MeshStandardMaterial(GLASS), field, {
+    vertexPars: `attribute vec4 win;\nuniform vec3 openedLow, openedHigh;\nuniform vec4 rowPlaces[ ${MOST_OPEN} ];\nuniform vec3 rowSizes[ ${MOST_OPEN} ];\n${VARYINGS}`,
+    vertex: `${PLACE}
+      if ( all( greaterThan( vWPos, openedLow ) ) && all( lessThan( vWPos, openedHigh ) ) ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+      for ( int i = 0; i < ${MOST_OPEN}; i ++ ) {
+        vec2 off = vWPos.xz - rowPlaces[ i ].xy, along = rowPlaces[ i ].zw;
+        vec3 size = rowSizes[ i ];
+        if ( abs( dot( off, along ) ) < size.x && abs( off.x * along.y - off.y * along.x ) < 0.15 && vWPos.y > size.y && vWPos.y < size.z ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+      }`,
     pars: PARS,
     surface: TILT,
     emissive: ROOM,
-    uniforms: { openedLow: opened.low, openedHigh: opened.high, shopFronts: shop_fronts, shopRooms: shop_rooms },
+    uniforms: { openedLow: opened.low, openedHigh: opened.high, rowPlaces: rows.places, rowSizes: rows.sizes, shopFronts: shop_fronts, shopRooms: shop_rooms },
   })
-  material.userData.opened = opened
+  Object.assign(material.userData, { opened, rows })
   return material
+}
+
+/** The depth of what shopView shows. Without it, people in the room would be behind the picture of its far wall. */
+const DEPTH = /* glsl */ `
+  float grows = 1.0 + seenAt / distance( vWPos, cameraPosition );
+  #ifdef USE_REVERSED_DEPTH_BUFFER
+    gl_FragDepth = ( gl_FragCoord.z + projectionMatrix[ 2 ][ 2 ] ) / grows - projectionMatrix[ 2 ][ 2 ];
+  #else
+    gl_FragDepth = 0.5 + 0.5 * ( ( 2.0 * gl_FragCoord.z - 1.0 + projectionMatrix[ 2 ][ 2 ] ) / grows - projectionMatrix[ 2 ][ 2 ] );
+  #endif
+`
+
+/**
+ * The same windows in three layers, for a place with real people behind the glass: the `room` without its pictures of guests, with
+ * the depth of each thing in it, the `glass` in front of the people with its reflections, and the `cover`, which is the usual window
+ * and disappears slowly. All three together look like the usual window. `vBox` and `vInner` are described in windowGuests/places.js.
+ */
+export function openWindowMaterials(field, { shop_fronts, shop_rooms }) {
+  const layer = (options, { pars = PARS, emissive = ROOM, box = false }) => {
+    const more = box ? '\nvarying vec4 vBox;\nvarying vec2 vInner;' : ''
+    return lit(new THREE.MeshStandardMaterial({ ...GLASS, ...options }), field, {
+      vertexPars: `attribute vec4 win;\n${VARYINGS}${box ? `\nattribute vec4 box;\nattribute vec2 inner;${more}` : ''}`,
+      vertex: PLACE + (box ? ' vBox = box; vInner = inner;' : ''),
+      pars: (box ? `#define GUESTS_ROOM\nuniform mat4 projectionMatrix;${more}` : '') + pars,
+      surface: TILT,
+      emissive,
+      uniforms: { shopFronts: shop_fronts, shopRooms: shop_rooms },
+    })
+  }
+  const room = layer({}, { box: true, emissive: ROOM + DEPTH })
+  const { onBeforeCompile, customProgramCacheKey } = room
+  room.onBeforeCompile = (shader) => {
+    onBeforeCompile(shader)
+    // The glass in front has all reflections and the light that is lost in it.
+    shader.fragmentShader = shader.fragmentShader.replace('* fresnel;', ';').replace('#include <opaque_fragment>', 'outgoingLight = totalEmissiveRadiance;\n#include <opaque_fragment>')
+  }
+  room.customProgramCacheKey = () => `room|${customProgramCacheKey()}`
+  const glass = layer({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, { emissive: `{ vec3 V = normalize( vWPos - cameraPosition ); diffuseColor.a = 0.75 * pow( 1.0 - clamp( - dot( V, wallN ), 0.0, 1.0 ), 3.0 ); }` })
+  /** Each row disappears at its own time. */
+  const cover = () => layer({ transparent: true, depthWrite: false }, {})
+  return { room, glass, cover }
 }

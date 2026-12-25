@@ -35,6 +35,7 @@ import { isOnTheWay } from './ui/rideHint.js'
 import { createSaverButton } from './ui/saverButton.js'
 import { createSoundButton } from './ui/soundButton.js'
 import { VIEWS } from './views.js'
+import { WindowGuests } from './windowGuests/WindowGuests.js'
 import { FOG, createSky } from './weather/sky.js'
 import { createSnowfall } from './weather/snowfall.js'
 
@@ -94,6 +95,7 @@ async function start() {
   const tiles = new Tiles({ gl: renderer.getContext(), scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain, slice: quality.slice, wear: quality.wear })
   tiles.open(map, fronts, streets, heights, town, markings, hasTestRoom)
   const rooms = new Rooms({ scene, camera, renderer, field, tiles, city, materials, shadow })
+  const windowGuests = new WindowGuests({ scene, camera, renderer, field, tiles, materials, most: quality.windowGuests })
   // Without this light in the picture three.js would use other shaders.
   shadow.light.layers.enable(1)
 
@@ -181,6 +183,7 @@ async function start() {
     life.buses?.update(dt, t)
     life.carriage?.update(dt)
     rooms.update(dt, walker, life.people)
+    windowGuests.update(dt, walker, life.people)
     walker.update(dt)
     life.vehicles?.update(dt)
     life.scenes?.update(dt, walker, t)
@@ -219,7 +222,7 @@ async function start() {
     photos.develop(renderer.domElement)
   }
   // Used by tools/measure.mjs.
-  window.tartu = Object.assign(life, { show, frame, walker, interactions, rooms, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture, controls: () => walker.cursor.report() })
+  window.tartu = Object.assign(life, { show, frame, walker, interactions, rooms, windowGuests, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture, controls: () => walker.cursor.report() })
   await show(0)
   drawBehindCover(() => frame(0))
   lamps.resolve()

@@ -130,7 +130,7 @@ export class Tiles {
     this.worker.postMessage(this.waiting)
   }
 
-  receive({ job, parts, wear, marks, lights, colliders, trees, figures = [] }) {
+  receive({ job, parts, wear, marks, lights, colliders, trees, figures = [], places = [] }) {
     const { key, near, tx, tz } = this.waiting
     if (job !== this.waiting.job) return
     this.waiting = null
@@ -142,7 +142,7 @@ export class Tiles {
         this.tiles.set(key, tile)
         this.swaps.push({ tile, key, lights, trees })
       }
-      tile.near = near
+      Object.assign(tile, { near, places })
       // An older swap would bring back the detail of before.
       this.cancel(tile, (swap) => !swap.lights)
       const names = new Set(['ground', ...Object.keys(parts), ...tile.meshes.keys()])
@@ -262,6 +262,11 @@ export class Tiles {
   /** The closed fronts of rooms, for rooms/Rooms.js. */
   roomFronts() {
     return [...this.tiles.values()].flatMap(({ figures }) => figures.filter((f) => f.room))
+  }
+
+  /** The cafes of the near tiles, for windowGuests/WindowGuests.js. */
+  guestPlaces() {
+    return [...this.tiles.values()].flatMap(({ places }) => places ?? [])
   }
 
   /** Obstacles of the tile at a place and of its neighbours. */

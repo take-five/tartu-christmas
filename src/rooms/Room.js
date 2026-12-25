@@ -40,6 +40,13 @@ export function firstHit(ring, from, dir) {
   return best
 }
 
+/** A frame for MeshBuilder.box at a place in the frame of a wall. Its front looks back to that wall, and `turn` is in degrees, clockwise from above. */
+export function standIn({ right, into, at }, [u, v], turn, y) {
+  const [s, c] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)]
+  const mix = (a, b) => [right[0] * a + into[0] * b, right[1] * a + into[1] * b]
+  return wallFrame(at(u, v), mix(c, -s), mix(-s, -c), y)
+}
+
 /** A room in a house that the player can enter. README.md in this folder tells how to describe one. */
 export class Room {
   constructor(plan) {
@@ -113,11 +120,8 @@ export class Room {
     return { y0, y1: y0 + this.height }
   }
 
-  /** A frame for MeshBuilder.box at a place in the room. Its front looks back to the front wall, and `turn` is in degrees, clockwise from above. */
-  stand([u, v], turn, y) {
-    const [s, c] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)]
-    const { right, into } = this.frame
-    const mix = (a, b) => [right[0] * a + into[0] * b, right[1] * a + into[1] * b]
-    return wallFrame(this.frame.at(u, v), mix(c, -s), mix(-s, -c), y)
+  /** A frame at a place in the room, see standIn(). */
+  stand(at, turn, y) {
+    return standIn(this.frame, at, turn, y)
   }
 }

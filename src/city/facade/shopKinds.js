@@ -10,7 +10,8 @@ const KINDS = {
   restaurant: { fronts: ['restaurant', 'cafe_b'], seats: 'restaurant', back: 'bar', light: '#ffc486', floor: '#54351f', board: '#4a3020', words: ['RESTORAN'] },
   pub: { fronts: ['restaurant', 'wine_b'], seats: 'cafe', back: 'pub', light: '#ffbd78', floor: '#4a2f1c', board: '#3d281b', words: ['PUBI'] },
   bar: { fronts: ['wine_b', 'restaurant'], middle: 'wine', back: 'bar', light: '#ffb873', floor: '#3f2a1c', board: '#33231a', words: ['BAAR'] },
-  cruffin: { fronts: ['cruffin', 'bakery_a'], seats: 'cafe', back: 'cruffin', light: '#ffd3a0', floor: '#9a7048', board: '#a9794c', words: ['PAGAR'] },
+  /** The real room of Cruffin has the guests. One closed door at the corner of the house always shows this picture. */
+  cruffin: { fronts: ['cruffin', 'bakery_a'], back: 'cruffin', light: '#ffd3a0', floor: '#9a7048', board: '#a9794c', words: ['PAGAR'] },
   karlova: { fronts: ['cafe_b', 'cafe_a'], seats: 'cafe', back: 'karlova', light: '#ffdcb8', floor: '#8a6a4a', board: '#b98c5a', words: ['KOHVIK'] },
   bakery: { fronts: ['bakery_a', 'bakery_b'], middle: 'bakery', back: 'bakery', light: '#ffd49a', floor: '#8c7358', board: '#a9794c', words: ['PAGAR'] },
   clothes: { fronts: ['clothes_a', 'clothes_b'], middle: 'clothes', back: 'clothes', light: '#ffeeda', floor: '#a08866', board: '#8f8678', words: ['RIIDED'] },
