@@ -19,7 +19,7 @@ import { addFeltHat } from './wear/headwear.js'
 const NOW = 16 + 50 / 60
 
 /** Loads the street scenes after the people and the streets. Each visit has its own scenes. */
-export async function loadScenes({ renderer, scene, camera, field, city, people, walker, interactions, photos, quiet, quality }) {
+export async function loadScenes({ renderer, scene, camera, field, city, people, traffic, walker, interactions, photos, quiet, quality }) {
   const characters = new Map(people.characters.map((c) => [c.id, c]))
   // A missing file leaves some characters without a body, and their groups stay at home.
   const dogs = await loadDog({ renderer, scene, camera, field, quality }).catch((error) => console.warn('The dog is missing:', error))
@@ -54,7 +54,7 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
     /** `time` is the seconds since the start of the visit. The bell of the church rings by it. */
     update(dt, player, time) {
       const { road, covered } = strollers
-      scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: [...people.others, ...people.residents.flatMap(({ bodies }) => bodies)], road, covered, isNew: people.pool.jumped })
+      scenes.update(dt, player, { sees: (x, y, z) => people.drawing.sees(x, y, z), others: [...people.others, ...people.residents.flatMap(({ bodies }) => bodies)], road, covered, isNew: people.pool.jumped, isBusy: !people.isSettled || Boolean(traffic?.arriving) })
       service.update(time)
       people.guests = scenes
       snowmen.update(player)

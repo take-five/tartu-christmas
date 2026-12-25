@@ -141,8 +141,9 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       cast.people = [...visitors.people, ...hill.people, ...pool.people, ...passengers.people, ...guests]
       passengers.update(dt, t, player, sees, { buses: running, mine: buses?.ride.bus, seat: buses?.ride.seat, jumped: pool.jumped })
       cast.people = [...visitors.people, ...hill.people, ...pool.people, ...passengers.people, ...guests]
-      if (pool.filling) cast.settle()
-      else cast.update(player, sees)
+      // The check takes as long as the choice of the people, so it comes once, after the last ones.
+      if (pool.filling === 1) cast.settle()
+      else if (!pool.filling) cast.update(player, sees)
       drawing.update([...(square.sight.people ? visitors.people : []), ...hill.people, ...pool.people, ...passengers.visible, ...guests], camera, this.guests.spots)
       skates.update(square.sight.people ? visitors.skaters.people : [])
       hill.draw(player)
