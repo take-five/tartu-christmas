@@ -22,13 +22,10 @@ export const post = (f, r) => {
   return { x, z, r }
 }
 
-/** Puts a three.js geometry at a place in the frame. Its x goes along the piece, and its z to the front. */
-export const put = (builder, f, geometry, [s, y, d], colour) => {
-  const [x, , z] = f.at(0, 0, 0)
-  const turned = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.n[1], 0, -f.n[0]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.n[0], 0, f.n[1])).setPosition(x, 0, z)
-  const [px, py, pz] = f.at(s, y, d)
-  builder.add(geometry, turned.setPosition(px, py, pz), colour)
-}
+/** The turn of a frame: x goes along the piece, and z to the front. */
+export const turnOf = (f) => new THREE.Matrix4().makeBasis(new THREE.Vector3(f.n[1], 0, -f.n[0]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.n[0], 0, f.n[1]))
+/** Puts a three.js geometry at a place in the frame. */
+export const put = (builder, f, geometry, at, colour) => builder.add(geometry, turnOf(f).setPosition(...f.at(...at)), colour)
 export const disc = (builder, f, r, y0, y1, colour, s = 0, d = 0) => put(builder, f, new THREE.CylinderGeometry(r, r, y1 - y0, r < 0.1 ? 8 : ROUND), [s, (y0 + y1) / 2, d], colour)
 export const lump = (builder, f, [w, h, long = w], at, colour) => put(builder, f, new THREE.SphereGeometry(1, ...(w < 0.06 ? [7, 4] : [9, 6])).scale(w, h, long), at, colour)
 /** A round thing from its outline `points`, [radius, height] from the foot up. */

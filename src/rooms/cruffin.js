@@ -17,6 +17,7 @@ export const CRUFFIN = {
   name: 'cruffin',
   house: 30238641,
   isDescribed: true,
+  isBaked: true,
   wall: [[-35.64, -20.03], [-13.55, -22.47]],
   plan: [[10.1, 0.5], [21.87, 0.5], [21.87, 7.5], [10.1, 7.5]],
   rise: 0.27,

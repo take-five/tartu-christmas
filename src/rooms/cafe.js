@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
+import { placed } from './models.js'
 import { box, disc, lathe, leg, lump, plot, post, put, write } from './shapes.js'
 
 const WOOD = '#7a5233'
@@ -53,9 +54,11 @@ function coat(builder, f, s, y, d, colour, h = 0.85) {
 export const CAFE = {
   table: {
     draw(builder, f, { r = 0.36, colour = WOOD, cups = 0, vase }) {
-      disc(builder, f, r, 0.725, 0.76, rgb(colour))
-      disc(builder, f, 0.035, 0.03, 0.725, IRON)
-      lathe(builder, f, [[r * 0.6, 0], [r * 0.6, 0.012], [0.05, 0.05], [0.035, 0.14]], [0, 0, 0], IRON, 20)
+      if (!placed(builder, f, r > 0.45 ? 'bigTable' : 'table')) {
+        disc(builder, f, r, 0.725, 0.76, rgb(colour))
+        disc(builder, f, 0.035, 0.03, 0.725, IRON)
+        lathe(builder, f, [[r * 0.6, 0], [r * 0.6, 0.012], [0.05, 0.05], [0.035, 0.14]], [0, 0, 0], IRON, 20)
+      }
       for (let k = 0; k < cups; k++) {
         const turn = 0.5 + (k * Math.PI * 2) / Math.max(2, cups)
         const [s, d] = [Math.sin(turn) * r * 0.62, Math.cos(turn) * r * 0.62]
@@ -70,15 +73,17 @@ export const CAFE = {
   /** A chair of bent wood with a cloth seat. `coat` is the colour of a coat over its back. */
   chair: {
     draw(builder, f, { colour = '#5f351d', seat = '#a8a196', coat: over }) {
-      const c = rgb(colour)
-      box(builder, f, 0, 0.4, 0.41, 0.445, -0.19, 0.2, c)
-      box(builder, f, 0, 0.37, 0.445, 0.47, -0.17, 0.185, rgb(seat))
-      bent(builder, f, 0.42, 0.21, 1.02, [0, 0.77, -0.27], c)
-      for (const s of [-0.17, 0.17]) {
-        leg(builder, f, [s * 1.05, 0, -0.24], [s, 0.45, -0.18], 0.019, c)
-        leg(builder, f, [s, 0.45, -0.18], [s * 0.97, 0.86, -0.235], 0.019, c)
-        leg(builder, f, [s * 1.05, 0, 0.19], [s, 0.42, 0.175], 0.021, c)
-        box(builder, f, s, 0.016, 0.2, 0.225, -0.2, 0.18, c)
+      if (!placed(builder, f, 'chair')) {
+        const c = rgb(colour)
+        box(builder, f, 0, 0.4, 0.41, 0.445, -0.19, 0.2, c)
+        box(builder, f, 0, 0.37, 0.445, 0.47, -0.17, 0.185, rgb(seat))
+        bent(builder, f, 0.42, 0.21, 1.02, [0, 0.77, -0.27], c)
+        for (const s of [-0.17, 0.17]) {
+          leg(builder, f, [s * 1.05, 0, -0.24], [s, 0.45, -0.18], 0.019, c)
+          leg(builder, f, [s, 0.45, -0.18], [s * 0.97, 0.86, -0.235], 0.019, c)
+          leg(builder, f, [s * 1.05, 0, 0.19], [s, 0.42, 0.175], 0.021, c)
+          box(builder, f, s, 0.016, 0.2, 0.225, -0.2, 0.18, c)
+        }
       }
       if (!over) return
       const cloth = rgb(over)
@@ -91,6 +96,7 @@ export const CAFE = {
   },
   stool: {
     draw(builder, f, { colour = DARK }) {
+      if (placed(builder, f, 'stool')) return
       const c = rgb(colour)
       put(builder, f, new THREE.CylinderGeometry(0.18, 0.16, 0.035, 16).scale(1.05, 1, 0.8), [0, 0.632, 0], c)
       for (const s of [-1, 1]) for (const d of [-1, 1]) leg(builder, f, [s * 0.18, 0, d * 0.16], [s * 0.11, 0.62, d * 0.09], 0.017, c)

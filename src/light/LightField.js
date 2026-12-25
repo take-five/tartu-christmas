@@ -217,6 +217,21 @@ export const FIELD_PARS = /* glsl */ `
   }
 `
 
+/** The light of the lamps as one lamp, `lfLight`. `colour` is its light. */
+const oneLamp = (colour) => /* glsl */ `
+    vec3 lfD = lfHere.dir;
+    float lfFocus = clamp( length( lfD ), 0.0, 1.0 );
+    IncidentLight lfLight;
+    lfLight.direction = normalize( ( viewMatrix * vec4( lfD + 1e-5, 0.0 ) ).xyz );
+    lfLight.color = ${colour} * lfFocus;
+    lfLight.visible = true;
+    // One direction stands for many lamps, so a sharp highlight would be wrong on ice and glass.
+    float lfSharp = material.roughness;
+    material.roughness = max( lfSharp, 0.38 );
+    RE_Direct( lfLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    material.roughness = lfSharp;
+`
+
 /** `neutral` is the share of white in the light of the lamps, with the same brightness. */
 const fieldShade = (neutral) => /* glsl */ `
   {
@@ -225,21 +240,33 @@ const fieldShade = (neutral) => /* glsl */ `
     FieldLight lfHere = fieldAt( vWPos + lfWorldNormal * 0.55 );
     vec3 lfC = lfHere.color * occlusion;
     ${neutral ? `lfC = mix( lfC, vec3( dot( lfC, vec3( 0.2126, 0.7152, 0.0722 ) ) ), ${neutral.toFixed(2)} );` : ''}
-    vec3 lfD = lfHere.dir;
-    float lfFocus = clamp( length( lfD ), 0.0, 1.0 );
-    IncidentLight lfLight;
-    lfLight.direction = normalize( ( viewMatrix * vec4( lfD + 1e-5, 0.0 ) ).xyz );
-    lfLight.color = lfC * lfFocus;
-    lfLight.visible = true;
-    // One direction stands for many lamps, so a sharp highlight would be wrong on ice and glass.
-    float lfSharp = material.roughness;
-    material.roughness = max( lfSharp, 0.38 );
-    RE_Direct( lfLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
-    material.roughness = lfSharp;
+    ${oneLamp('lfC')}
     irradiance += lfC * ( ( 1.0 - lfFocus ) * ${DIFFUSE_SHARE} + 0.17 );
     irradiance *= occlusion;
   }
 `
+/** Surfaces smoother than the first number, or darker than the second one, show the lamps although their light was computed before. */
+const [POLISHED, BLACK] = ['0.6', '0.08']
+/** Highlights are this much stronger than those of one lamp, because `dir` is a mean and has no small bright spot. Chosen by eye. */
+const HIGHLIGHT = '3.0'
+/** `baked` gives the light that was computed before, as rgb, and 1 for a place that has it. 
+ * That place needs no light from the sky, and the lamps only for highlights on polished and on black things. */
+const shadeWith = (neutral, baked) => (baked ? /* glsl */ `
+  vec4 lfBaked = ${baked};
+  if ( lfBaked.a > 0.5 ) {
+    irradiance = lfBaked.rgb * PI;
+    // The reflections are pictures of the street, and a dark corner has none.
+    float lfSeen = min( 1.0, dot( lfBaked.rgb, vec3( 0.3, 0.6, 0.1 ) ) * 2.0 );
+    radiance *= lfSeen;
+    vec3 lfTint = material.diffuseColor;
+    if ( material.roughness < ${POLISHED} || max( lfTint.r, max( lfTint.g, lfTint.b ) ) < ${BLACK} ) {
+      FieldLight lfHere = fieldAt( vWPos );
+      // The computed light has the diffuse part already.
+      vec3 lfDiffuse = reflectedLight.directDiffuse;
+      ${oneLamp(`lfHere.color * lfSeen * ${HIGHLIGHT}`)}
+      reflectedLight.directDiffuse = lfDiffuse;
+    }
+  } else ${fieldShade(neutral)}` : fieldShade(neutral))
 
 /** Replaces the light model of a rough surface. Its reflections are weak, and they cost about as much as the rest of the light. */
 const MATTE = /* glsl */ `
@@ -257,8 +284,9 @@ const isMatte = ({ roughness, metalness }, field) => Boolean(field.matte) && rou
  * Makes a standard material read the light field, with optional GLSL inserts.
  * `surface` runs before lighting and may change diffuseColor, roughnessFactor,
  * the view-space `normal` and `occlusion`. `field.pars` replaces FIELD_PARS, as in rooms/material.js. `neutral` makes the light of the lamps less orange, from 0 to 1.
+ * `baked` is an expression for light that was computed before, see rooms/baked.js.
  */
-export function lit(material, field, { vertexPars = '', vertex = '', pars = '', surface = '', emissive = '', uniforms = {}, neutral = 0 } = {}) {
+export function lit(material, field, { vertexPars = '', vertex = '', pars = '', surface = '', emissive = '', uniforms = {}, neutral = 0, baked = '' } = {}) {
   const matte = isMatte(material, field)
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, field.uniforms, uniforms)
@@ -278,9 +306,9 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         float occlusion = 1.0;
         ${surface}
         ${emissive}`)
-      .replace('#include <lights_fragment_end>', `${field.isDark ? '' : fieldShade(neutral)}\n#include <lights_fragment_end>`)
+      .replace('#include <lights_fragment_end>', `${field.isDark ? '' : shadeWith(neutral, baked)}\n#include <lights_fragment_end>`)
   }
-  const key = [field.pars, vertexPars, vertex, pars, surface, emissive, matte, neutral].join('|')
+  const key = [field.pars, vertexPars, vertex, pars, surface, emissive, matte, neutral, baked].join('|')
   // src/stats measures the picture without the lamps.
   material.customProgramCacheKey = () => (field.isDark ? `dark|${key}` : key)
   return material

@@ -6,6 +6,7 @@ import { ceilingAt } from './vault.js'
 /**
  * The room has no map of shadows, so this makes its corners darker once, when the page builds the room: where walls meet,
  * under and beside the furniture, and where a counter or a table stands between a place and the lamps.
+ * A room whose light Blender computed does not use it, see baked.js.
  */
 
 /** How dark a corner of two walls gets, and how far from it, in metres. */
@@ -40,13 +41,13 @@ function reached(lamps, blocks, p, n) {
   return free / sum
 }
 
-/** Multiplies the colours of the points from `start` on. A colour above 1 is light, and it stays. */
+/** Notes how dark the points from `start` on are, as the second number of their surface. A colour above 1 is light, and it stays. */
 function shade(builder, start, shareOf) {
-  const { position, normal, color } = builder
+  const { position, normal, color, surf } = builder
   for (let i = start * 3; i < position.length; i += 3) {
     if (Math.max(color[i], color[i + 1], color[i + 2]) > 1) continue
     const share = shareOf([position[i], position[i + 1], position[i + 2]], [normal[i], normal[i + 1], normal[i + 2]])
-    for (let k = 0; k < 3; k++) color[i + k] *= share
+    surf[(i / 3) * 2 + 1] = 1 - share
   }
 }
 

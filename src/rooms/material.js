@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { FIELD_PARS, lit } from '../light/LightField.js'
+import { BAKED, PIECES } from './baked.js'
 import { COVER } from './covers.js'
 import { DOWNWARD, LAMP, lampHeight } from './lamps.js'
 
@@ -42,7 +43,7 @@ const PARS = /* glsl */ `
  * The light of the lamps of one room in place of the field of the city. The field has no walls, so lamps in it would also
  * light the street. A material made with this field works in the room, and beyond its walls it has the light of the city.
  */
-export function roomField(field, room, floor) {
+export function roomField(field, room, floor, light = null) {
   const placed = placedLamps(room, floor)
   if (placed.length > MOST_LAMPS) throw new Error(`The room ${room.name} has more than ${MOST_LAMPS} lamps`)
   const all = Array.from({ length: MOST_LAMPS }, (_, i) => placed[i] ?? { x: 0, y: 0, z: 0, reach: LAMP.reach, colour: [0, 0, 0] })
@@ -52,6 +53,8 @@ export function roomField(field, room, floor) {
     roomColours: { value: all.map(({ colour }) => new THREE.Vector3(...colour)) },
     roomFrame: { value: new THREE.Vector4(...room.frame.origin, ...room.frame.right) },
     roomBox: { value: boxInRoom(room) },
+    roomLight: { value: light?.texture ?? null },
+    roomPieces: { value: null },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }
@@ -71,11 +74,14 @@ export function boxInRoom({ plan }) {
 
 /** The surface of everything in a room but the glass. All rooms share its shader. */
 export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), field, {
-  vertexPars: 'attribute vec2 surf;\nvarying vec2 vM;\nvarying float vCover;',
-  vertex: 'vM = uv; vCover = surf.x;',
-  pars: 'varying vec2 vM;\nvarying float vCover;',
+  vertexPars: `attribute vec2 surf;\nattribute vec4 light;\n${PIECES}\nvarying vec2 vM;\nvarying vec2 vSurf;\nvarying vec4 vLight;`,
+  vertex: 'vM = uv; vSurf = surf; vLight = lightOfCorner();',
+  pars: `varying vec2 vM;\nvarying vec2 vSurf;\nvarying vec4 vLight;\n${BAKED}`,
+  baked: 'bakedAt( vLight )',
   surface: /* glsl */ `
-    int cover = int( vCover + 0.5 );
+    int cover = int( vSurf.x + 0.5 );
+    // The computed light has these shadows already.
+    if ( vLight.w > 0.75 ) diffuseColor.rgb *= 1.0 - vSurf.y;
     if ( cover == ${COVER.boards} ) {
       vec2 board = vec2( vM.x / 0.14, vM.y / 2.1 );
       board.y += hash21( vec2( floor( board.x ), 3.0 ) );
@@ -99,8 +105,24 @@ export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vert
       float mortar = max( smoothstep( 0.4, 0.46, edge.x ), smoothstep( 0.47, 0.485, edge.y ) ) * ( 1.0 - smoothstep( 0.2, 0.7, fwidth( brick.x ) ) );
       diffuseColor.rgb *= ( 0.7 + 0.6 * hash21( floor( brick ) + 5.0 ) ) * ( 0.8 + 0.4 * vnoise( vM * 60.0 ) );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.33, 0.27, 0.21 ), 0.7 * mortar );
+    } else if ( cover == ${COVER.wood} ) {
+      // The grain goes along the second direction.
+      diffuseColor.rgb *= 0.7 + 0.6 * fbm( vM * vec2( 85.0, 5.0 ) );
+      roughnessFactor = 0.5;
+    } else if ( cover == ${COVER.crust} ) {
+      diffuseColor.rgb *= 0.78 + 0.44 * fbm( vM * 240.0 );
+      roughnessFactor = 0.6;
+    } else if ( cover == ${COVER.paper} ) {
+      // A lamp shines through the cloth.
+      totalEmissiveRadiance += vColor.rgb * ( 0.7 + 0.1 * vnoise( vM * 900.0 ) );
+      diffuseColor.rgb *= 0.2;
     }
   `,
   // As in the snow of distant tiles, a colour above 1 is light.
-  emissive: 'totalEmissiveRadiance += max( vColor.rgb - 1.0, 0.0 );\ndiffuseColor.rgb = min( diffuseColor.rgb, 1.0 );',
+  emissive: /* glsl */ `
+    totalEmissiveRadiance += max( vColor.rgb - 1.0, 0.0 );
+    diffuseColor.rgb = min( diffuseColor.rgb, 1.0 );
+    // Black paint and cloth throw back about 3 % of the light. With less, their form is not visible in the soft light.
+    if ( vLight.w < 0.75 ) diffuseColor.rgb *= max( 1.0, 0.03 / max( 0.001, max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) ) );
+  `,
 })
