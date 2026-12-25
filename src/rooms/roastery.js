@@ -3,7 +3,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { IRON, MILK } from './cafe.js'
 import { COVER } from './covers.js'
 import { placed } from './models.js'
-import { box, disc, lathe, leg, lump, plot, post, put, write } from './shapes.js'
+import { box, disc, lathe, leg, lump, oak, plot, post, put, write } from './shapes.js'
 import { sheet } from './sheet.js'
 
 const [OAK, TOP, PALE] = ['#a8713f', '#cf9c62', '#d9ae78'].map(rgb)
@@ -15,18 +15,6 @@ const FLASKS = ['#1f5f6b', '#c9a03a', '#d8d2c4', '#6e4a35', '#2a2b2d', '#b98a86'
 const DRINKS = ['#d99a3a', '#6b1f2a', '#c9b45a', '#a8323a', '#d8823a'].map(rgb)
 const [FIR, BERRY] = [['#234a2e', '#1b3a25', '#2f5a38'].map(rgb), rgb('#a8302a')]
 const SPARK = [3.4, 2.4, 1.2]
-
-/** A box of oak. The grain goes along `way`: 's' along the piece, 'y' up or 'd' to the front. */
-function oak(builder, f, [s0, s1], [y0, y1], [d0, d1], colour, way = 's') {
-  const before = builder.surface
-  builder.surface = COVER.wood
-  const [r, n] = [[f.r[0], 0, f.r[1]], [f.n[0], 0, f.n[1]]]
-  const side = (corners, normal) => builder.poly(corners.map((p) => f.at(...p)), normal, colour, corners.map(([s, y, d]) => (way === 's' ? [y + d, s] : way === 'y' ? [s + d, y] : [s + y, d])))
-  for (const [d, k] of [[d1, 1], [d0, -1]]) side([[s0, y0, d], [s1, y0, d], [s1, y1, d], [s0, y1, d]], n.map((v) => v * k))
-  for (const [s, k] of [[s1, 1], [s0, -1]]) side([[s, y0, d0], [s, y0, d1], [s, y1, d1], [s, y1, d0]], r.map((v) => v * k))
-  for (const [y, k] of [[y1, 1], [y0, -1]]) side([[s0, y, d0], [s1, y, d0], [s1, y, d1], [s0, y, d1]], [0, k, 0])
-  builder.surface = before
-}
 
 const plaster = (builder, draw) => {
   const before = builder.surface

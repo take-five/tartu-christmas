@@ -55,7 +55,7 @@ export const WERNER = {
     { kind: 'payDesk', at: [16.6, COUNTER], w: 1.3, word: 'WERNER' },
     { kind: 'till', at: [TILL, COUNTER], y: 1 },
     { kind: 'cupboard', at: [15, WALL], w: 3.6 },
-    { kind: 'coffee', at: [15.9, WALL - 0.28], turn: 180, y: 0.9 },
+    { kind: 'coffee', isSimple: true, at: [15.9, WALL - 0.28], turn: 180, y: 0.9 },
     { kind: 'saucers', at: [14.6, WALL - 0.26], y: 0.9 },
     { kind: 'bottles', at: [14.7, WALL], w: 2.6, y: 1.6 },
     { kind: 'wainscot', at: [13.5, STREET], turn: 180, w: 0.8 }, { kind: 'wainscot', at: [15.75, STREET], turn: 180, w: 0.95 }, { kind: 'wainscot', at: [18, STREET], turn: 180, w: 0.85 }, { kind: 'wainscot', at: [20.14, STREET], turn: 180, w: 0.72 },

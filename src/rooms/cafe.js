@@ -25,12 +25,14 @@ function bent(builder, f, r, h, wide, at, colour) {
   }
 }
 
-const cup = (builder, f, s, y, d, k) => {
+/** A cup on a plate. With `isRibbed` it is a glass with ribs. */
+const cup = (builder, f, s, y, d, k, isRibbed) => {
   disc(builder, f, 0.085, y, y + 0.012, PLATE, s, d)
-  lathe(builder, f, [[0.026, 0], [0.034, 0.03], [0.036, 0.085], [0.031, 0.085], [0.03, 0.07], [0, 0.07]], [s, y + 0.012, d], k % 3 ? MILK : GLASSES[0])
+  if (!isRibbed || !placed(builder, f, k % 3 ? 'clearTumbler' : 'tumbler', [s, y + 0.012, d], k)) lathe(builder, f, [[0.026, 0], [0.034, 0.03], [0.036, 0.085], [0.031, 0.085], [0.03, 0.07], [0, 0.07]], [s, y + 0.012, d], k % 3 ? MILK : GLASSES[0])
 }
 
 function flowers(builder, f, y) {
+  if (placed(builder, f, 'bouquet', [0, y, 0])) return
   lathe(builder, f, [[0.045, 0], [0.085, 0.07], [0.09, 0.12], [0.045, 0.2], [0.042, 0.23], [0.062, 0.265]], [0, y, 0], MILK, 16)
   for (let k = 0; k < 24; k++) {
     const [turn, out, up] = [k * 2.4, 0.03 + ((k * 7) % 10) * 0.013, 0.34 + ((k * 3) % 8) * 0.03]
@@ -41,9 +43,13 @@ function flowers(builder, f, y) {
   }
 }
 
-/** A coat that hangs from the height `y`. */
-function coat(builder, f, s, y, d, colour, h = 0.85) {
-  const c = rgb(colour)
+/** The coats on hooks by the name of their model, with the colour of their simple form. */
+const COATS = { coatBlue: '#343c4c', coatCamel: '#8a7555', coatWine: '#5e303c', coatGreen: '#3d4a3c' }
+
+/** A coat that hangs from the height `y`. It has the name of a model or a colour. */
+function coat(builder, f, s, y, d, name, h = 0.85) {
+  if (COATS[name] && placed(builder, f, name, [s, y + 0.02, d - 0.09])) return
+  const c = rgb(COATS[name] ?? name)
   const body = new THREE.CylinderGeometry(0.09, 0.2, h, 10, 1).scale(1, 1, 0.42)
   put(builder, f, body, [s, y - h / 2, d], c)
   lump(builder, f, [0.13, 0.05, 0.07], [s, y - 0.01, d], c.map((v) => v * 0.8))
@@ -53,7 +59,7 @@ function coat(builder, f, s, y, d, colour, h = 0.85) {
 /** Seats, tables and the things on walls. */
 export const CAFE = {
   table: {
-    draw(builder, f, { r = 0.36, colour = WOOD, cups = 0, vase }) {
+    draw(builder, f, { r = 0.36, colour = WOOD, cups = 0, isRibbed, vase }) {
       if (!placed(builder, f, r > 0.45 ? 'bigTable' : 'table')) {
         disc(builder, f, r, 0.725, 0.76, rgb(colour))
         disc(builder, f, 0.035, 0.03, 0.725, IRON)
@@ -62,7 +68,7 @@ export const CAFE = {
       for (let k = 0; k < cups; k++) {
         const turn = 0.5 + (k * Math.PI * 2) / Math.max(2, cups)
         const [s, d] = [Math.sin(turn) * r * 0.62, Math.cos(turn) * r * 0.62]
-        cup(builder, f, s, 0.76, d, k)
+        cup(builder, f, s, 0.76, d, k, isRibbed)
         box(builder, f, s * 0.5 + 0.1, 0.11, 0.76, 0.763, d * 0.5 - 0.06, d * 0.5 + 0.05, MILK)
       }
       if (vase) flowers(builder, f, 0.76)
@@ -70,26 +76,20 @@ export const CAFE = {
     collider: (f, { r = 0.36 }) => post(f, r),
     block: [0.72, 0.76],
   },
-  /** A chair of bent wood with a cloth seat. `coat` is the colour of a coat over its back. */
+  /** A chair of bent wood with a cloth seat. */
   chair: {
-    draw(builder, f, { colour = '#5f351d', seat = '#a8a196', coat: over }) {
-      if (!placed(builder, f, 'chair')) {
-        const c = rgb(colour)
-        box(builder, f, 0, 0.4, 0.41, 0.445, -0.19, 0.2, c)
-        box(builder, f, 0, 0.37, 0.445, 0.47, -0.17, 0.185, rgb(seat))
-        bent(builder, f, 0.42, 0.21, 1.02, [0, 0.77, -0.27], c)
-        for (const s of [-0.17, 0.17]) {
-          leg(builder, f, [s * 1.05, 0, -0.24], [s, 0.45, -0.18], 0.019, c)
-          leg(builder, f, [s, 0.45, -0.18], [s * 0.97, 0.86, -0.235], 0.019, c)
-          leg(builder, f, [s * 1.05, 0, 0.19], [s, 0.42, 0.175], 0.021, c)
-          box(builder, f, s, 0.016, 0.2, 0.225, -0.2, 0.18, c)
-        }
+    draw(builder, f, { colour = '#5f351d', seat = '#a8a196' }) {
+      if (placed(builder, f, 'chair')) return
+      const c = rgb(colour)
+      box(builder, f, 0, 0.4, 0.41, 0.445, -0.19, 0.2, c)
+      box(builder, f, 0, 0.37, 0.445, 0.47, -0.17, 0.185, rgb(seat))
+      bent(builder, f, 0.42, 0.21, 1.02, [0, 0.77, -0.27], c)
+      for (const s of [-0.17, 0.17]) {
+        leg(builder, f, [s * 1.05, 0, -0.24], [s, 0.45, -0.18], 0.019, c)
+        leg(builder, f, [s, 0.45, -0.18], [s * 0.97, 0.86, -0.235], 0.019, c)
+        leg(builder, f, [s * 1.05, 0, 0.19], [s, 0.42, 0.175], 0.021, c)
+        box(builder, f, s, 0.016, 0.2, 0.225, -0.2, 0.18, c)
       }
-      if (!over) return
-      const cloth = rgb(over)
-      put(builder, f, new THREE.SphereGeometry(1, 12, 8).scale(0.22, 0.31, 0.06), [0, 0.62, -0.31], cloth)
-      put(builder, f, new THREE.SphereGeometry(1, 10, 6).scale(0.21, 0.09, 0.075), [0, 0.87, -0.25], cloth.map((v) => v * 0.9))
-      for (const s of [-1, 1]) leg(builder, f, [s * 0.23, 0.38, -0.27], [s * 0.18, 0.84, -0.25], 0.045, cloth.map((v) => v * 0.8))
     },
     collider: (f) => post(f, 0.2),
     block: [0.41, 0.47],
@@ -108,10 +108,10 @@ export const CAFE = {
   },
   /** A high board at a window. */
   bar: {
-    draw(builder, f, { w, colour = '#8a5a36', cups = 0 }) {
+    draw(builder, f, { w, colour = '#8a5a36', cups = 0, isRibbed }) {
       box(builder, f, 0, w, 0.97, 1.01, -0.25, 0.14, rgb(colour))
       for (const s of [-w / 2 + 0.1, w / 2 - 0.1]) box(builder, f, s, 0.04, 0, 0.97, -0.1, -0.06, IRON)
-      for (let k = 0; k < cups; k++) cup(builder, f, -w * 0.32 + (k * w * 0.64) / Math.max(1, cups - 1), 1.01, -0.03, k * 2)
+      for (let k = 0; k < cups; k++) cup(builder, f, -w * 0.32 + (k * w * 0.64) / Math.max(1, cups - 1), 1.01, -0.03, k * 2, isRibbed)
     },
     collider: (f, { w }) => plot(f, w, -0.25, 0.14),
     block: [0.96, 1.01],
@@ -150,14 +150,14 @@ export const CAFE = {
       flat(w * 0.2, 0.53, w * 0.05, h * 0.075, '#b5431c', 0.0292)
     },
   },
-  /** A board with hooks. `coats` has the colours of the coats on them, and null is a free hook. */
+  /** A board with hooks. `coats` has the names or the colours of the coats on them, and null is a free hook. */
   hooks: {
     draw(builder, f, { w, y = 1.7, coats }) {
       box(builder, f, 0, w, y - 0.04, y + 0.05, 0, 0.025, rgb('#8a5a36'))
-      coats.forEach((colour, k) => {
+      coats.forEach((name, k) => {
         const s = -w / 2 + ((k + 0.5) * w) / coats.length
         box(builder, f, s, 0.02, y - 0.02, y, 0.025, 0.09, IRON)
-        if (colour) coat(builder, f, s, y - 0.03, 0.12, colour, k % 2 ? 0.95 : 0.8)
+        if (name) coat(builder, f, s, y - 0.03, 0.12, name, k % 2 ? 0.95 : 0.8)
       })
     },
   },

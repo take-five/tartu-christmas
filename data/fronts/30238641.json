@@ -4,6 +4,7 @@
   "sources": {
     "names": "https://visittartu.com (page of Cruffin, undated, read 2026-12-22, place of the sign is a guess)",
     "west": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoda_2012.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)",
+    "door": "https://tartu.postimees.ee/8001757 (photo of the empty shop, 2024-04-16: colour of the door, stickers of another user in the two right windows)",
     "square": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoja_plats_6,_8_ja_10.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)",
     "east": "https://commons.wikimedia.org/wiki/File:Tartu_Town_Hall_Square_north.jpg (Cayambe, CC BY-SA 4.0, 2015-07-22)"
   },
@@ -41,16 +42,16 @@
         {"x": [8.0, 11.0, 14.2], "y": 6.4, "w": 1.1, "h": 2.4, "hood": "tri", "surround": "sill", "panes": "low"},
         {"x": [2.1], "y": 2.5, "w": 1.1, "h": 1.8, "surround": "none", "panes": "low"},
         {"x": [4.5], "y": 1.5, "w": 1.9, "h": 3.2, "kind": "blind", "surround": "none"},
-        {"x": [11.3], "y": 1.75, "behind": "cruffin", "w": 1.6, "h": 2.6, "kind": "shop"},
-        {"x": [17.6], "y": 1.7, "behind": "cruffin", "w": 1.3, "h": 2.6, "kind": "shop"},
-        {"x": [20.6], "y": 1.5, "behind": "cruffin", "w": 1.9, "h": 2.8, "kind": "shop"}
+        {"x": [11.3], "y": 1.75, "behind": "cruffin", "w": 1.6, "h": 2.6, "kind": "shop", "panes": "light", "source": "door"},
+        {"x": [17.6], "y": 1.7, "behind": "office", "w": 1.3, "h": 2.6, "kind": "shop"},
+        {"x": [20.6], "y": 1.5, "behind": "office", "w": 1.9, "h": 2.8, "kind": "shop"}
       ],
-      "doors": [{"x": 14.3, "y": 1.2, "behind": "cruffin", "w": 1.1, "h": 3.1, "kind": "glass", "colour": "#8f9493"}],
+      "doors": [{"x": 14.3, "y": 1.27, "behind": "cruffin", "w": 1.1, "h": 3.03, "kind": "glass", "colour": "#3a2a24"}],
       "panels": [{"x": [2.0, 4.9, 17.5, 20.8], "y": 9.6, "w": 1.25, "h": 0.55}, {"x": [4.5], "y": 4.8, "w": 4.6, "h": 0.3, "d": 0.25}],
       "courses": [{"from": 1.8, "to": 5.2, "step": 0.55}],
       "dormers": [{"kind": "eye", "x": [7.1, 12.8, 19.0], "w": 1.4, "h": 0.5, "back": 1.0}],
       "pipes": [0.3, 22.0],
-      "signs": [{"text": "Cruffin", "x": 18.2, "y": 4.45, "w": 1.5, "h": 0.35, "colour": "#2b3f9e", "source": "names"}]
+      "signs": [{"text": "Cruffin", "x": 12.85, "y": 4.45, "w": 1.5, "h": 0.35, "colour": "#2b3f9e", "source": "names"}]
     },
     {
       "ringPoint": 9,
@@ -112,7 +113,7 @@
       "bands": [{"y": 5.3, "h": 0.35, "d": 0.12}, {"y": 10.95, "h": 0.1, "d": 0.06}],
       "cornice": {"h": 0.7, "d": 0.45},
       "windows": [{"x": [0.58], "y": 11.15, "w": 1.0, "h": 2.0, "surround": "none", "panes": "low"}, {"x": [0.58], "y": 6.0, "w": 1.0, "h": 2.6, "surround": "none", "panes": "low"}],
-      "doors": [{"x": 0.58, "y": 0.6, "behind": "cruffin", "w": 1.1, "h": 3.0, "arch": true, "kind": "glass", "colour": "#e4e2da"}],
+      "doors": [{"x": 0.58, "y": 0.6, "behind": "office", "w": 1.1, "h": 3.0, "arch": true, "kind": "glass", "colour": "#e4e2da"}],
       "balconies": [{"x": 0.58, "y": 5.75, "w": 1.1, "d": 0.9, "colour": "#6a3328"}]
     },
     {

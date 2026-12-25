@@ -38,7 +38,7 @@ import { loadTown } from '../town/town.js'
 
 addTestRoom()
 /** Each room with a free place in front of its door and one deeper inside. */
-const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, karlova: { door: 4.95, deep: [9.5, 4.2] }, werner: { door: 21.1, deep: [19.35, 9] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] }, eeden: { door: 3.4, deep: [3.9, 14] } }
+const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [14.6, 3.6] }, karlova: { door: 4.95, deep: [9.5, 4.2] }, werner: { door: 21.1, deep: [19.35, 9] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] }, eeden: { door: 3.4, deep: [3.9, 14] } }
 const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   const house = city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house)
@@ -145,6 +145,8 @@ for (const one of CASES) {
     w.held.clear()
     // In a hall no straight way leads from every place to the door.
     if (room.hall) [w.x, w.z, w.floor] = [...spot(...deep), room.floorAt(ground) + room.levelOf({ storey: room.hall.storeys.findIndex(({ y }) => y === 0), at: deep })]
+    // In a cafe a way leads around the counter.
+    else for (const place of waysIn(room, furnitureColliders(room))(room.frame.local(w.x, w.z), [entrance.u, 2])) assert.equal(go(w, ...spot(...place), 20), true, `${place}`)
     assert.equal(go(w, ...at(3), 20), true)
     assert.equal(go(w, ...at(-4), 20), true)
   })
@@ -685,10 +687,10 @@ test('the corners of a room and the floor below its furniture are darker', () =>
     }
     return best.light
   }
-  const open = floorAt(16, 3)
-  assert.ok(floorAt(12.5, 3) < open * 0.8)
-  assert.ok(floorAt(10.1, 0.5) < open * 0.8)
-  assert.ok(floorAt(18, 4.8) < open * 0.8)
+  const open = floorAt(14.6, 2.8)
+  assert.ok(floorAt(12.75, 2.75) < open * 0.8)
+  assert.ok(floorAt(8.7, 0.5) < open * 0.8)
+  assert.ok(floorAt(13, 4.45) < open * 0.8)
 })
 
 test('a visitor finds a way from the door to the counter and to each free seat', () => {
@@ -722,7 +724,7 @@ async function comingIn(name, isSeen = () => false) {
 
 test('a passer-by comes in, orders, sits down without coat and hat and goes back to the street, and does not walk through the furniture', async () => {
   const { room, furniture, pool, crowd, visits, passer, character } = await comingIn('cruffin')
-  const player = { x: room.frame.at(15, 1.8)[0], z: room.frame.at(15, 1.8)[1] }
+  const player = { x: room.frame.at(14.2, 2.4)[0], z: room.frame.at(14.2, 2.4)[1] }
   const seen = { sat: 0, cup: 0, inside: 0, warm: 0 }
   for (let i = 0; i < 30 * 400 && (i < 60 || visits.person); i++) {
     // The player stands on the way from the door to the counter.

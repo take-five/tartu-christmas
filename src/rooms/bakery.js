@@ -2,13 +2,13 @@ import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { GLASSES, IRON, MILK } from './cafe.js'
 import { placed } from './models.js'
-import { box, disc, lathe, leg, lump, plot, put, write } from './shapes.js'
+import { box, disc, lathe, leg, lump, oak, plot, put, write } from './shapes.js'
 
 const OAK = '#b98a50'
 const [LOAF, CRUST, GOLD, SUGAR, CREAM, GREEN, BERRY, CHOCOLATE] = ['#b87a3e', '#8a5429', '#cc9148', '#ece4d8', '#e3cfa6', '#4f6b2c', '#a32c34', '#3a1f14'].map(rgb)
 const SALMON = rgb('#d0693a')
 const [STEEL, BRIGHT_STEEL, BLACK_GLASS, KRAFT, CARD] = ['#7f8385', '#a9adaf', '#0c0c0d', '#a88a62', '#e6e0d4'].map(rgb)
-const TERRACOTTA = ['#ad7350', '#a46a48', '#b67d5a'].map(rgb)
+const TERRACOTTA = ['#ad7350', '#a96e4c', '#b17856'].map(rgb)
 const LONG_LAMP = [2.4, 2.1, 1.7]
 const CASE_LAMP = [1.5, 1.35, 1.12]
 
@@ -78,11 +78,14 @@ export const BAKERY = {
     draw(builder, f, { w, h = 1, colour = '#a97c4a', wood = OAK }) {
       const [face, strip] = [colour, wood].map(rgb)
       box(builder, f, 0, w, 0, 0.09, -0.3, 0.25, IRON)
-      box(builder, f, 0, w, 0.09, h - 0.045, -0.3, 0.28, face)
-      box(builder, f, 0, w, h - 0.045, h, -0.34, 0.33, strip, rgb('#c2935a'))
-      box(builder, f, 0, w, 0.09, 0.15, 0.28, 0.295, strip)
+      oak(builder, f, [-w / 2, w / 2], [0.09, h - 0.045], [-0.3, 0.28], face, 'y')
+      oak(builder, f, [-w / 2, w / 2], [h - 0.045, h], [-0.34, 0.33], rgb('#c2935a'))
+      oak(builder, f, [-w / 2, w / 2], [0.09, 0.15], [0.28, 0.295], strip)
       const count = Math.round(w / 0.62)
-      for (let k = 0; k <= count; k++) box(builder, f, -w / 2 + 0.022 + (k * (w - 0.044)) / count, 0.044, 0.15, h - 0.045, 0.28, 0.295, strip)
+      for (let k = 0; k <= count; k++) {
+        const s = -w / 2 + 0.022 + (k * (w - 0.044)) / count
+        oak(builder, f, [s - 0.022, s + 0.022], [0.15, h - 0.045], [0.28, 0.295], strip, 'y')
+      }
     },
     collider: (f, { w }) => plot(f, w, -0.34, 0.33),
   },
@@ -91,9 +94,9 @@ export const BAKERY = {
     draw(builder, f, { w, y, colour = OAK, goods }) {
       const c = rgb(colour)
       const top = y + 0.62
-      for (const s of [-w / 2, w / 2]) for (const d of [-0.28, 0.22]) box(builder, f, s, 0.035, y, top, d, d + 0.035, c)
-      for (const [d, up] of [[-0.28, 0.31], [0.22, 0.31], [-0.28, 0], [0.22, 0]]) box(builder, f, 0, w, y + up, y + up + 0.03, d, d + 0.03, c)
-      box(builder, f, 0, w + 0.035, top, top + 0.03, -0.28, 0.255, c)
+      for (const s of [-w / 2, w / 2]) for (const d of [-0.28, 0.22]) oak(builder, f, [s - 0.0175, s + 0.0175], [y, top], [d, d + 0.035], c, 'y')
+      for (const [d, up] of [[-0.28, 0.31], [0.22, 0.31], [-0.28, 0], [0.22, 0]]) oak(builder, f, [-w / 2 + 0.0175, w / 2 - 0.0175], [y + up, y + up + 0.03], [d, d + 0.03], c)
+      oak(builder, f, [-w / 2 - 0.0175, w / 2 + 0.0175], [top, top + 0.03], [-0.28, 0.255], c)
       // The lamps of the case are below its shelves.
       for (const up of [0.305, 0.615]) box(builder, f, 0, w - 0.1, y + up - 0.008, y + up, 0.17, 0.2, CASE_LAMP)
       box(builder, f, 0, w - 0.04, y, y + 0.006, -0.25, 0.22, rgb('#a89f90'))
@@ -129,9 +132,11 @@ export const BAKERY = {
     draw(builder, f, { w, y, colour = OAK }) {
       for (const level of [0, 0.42]) {
         const up = y + level + 0.035
-        box(builder, f, 0, w, y + level, up, 0, 0.28, rgb(colour))
+        oak(builder, f, [-w / 2, w / 2], [y + level, up], [0, 0.28], rgb(colour))
         for (const s of [-w * 0.38, w * 0.38]) box(builder, f, s, 0.03, up, up + 0.22, 0.005, 0.02, IRON)
-        for (let s = -w / 2 + 0.12, n = 0; s < w / 2 - 0.3; s += 0.125, n++) lump(builder, f, [0.075, 0.09, 0.115], [s, up + 0.075, 0.14], n % 3 ? LOAF : CRUST)
+        for (let s = -w / 2 + 0.12, n = 0; s < w / 2 - 0.3; s += level ? 0.2 : 0.17, n++) {
+          if (!placed(builder, f, n % 3 ? 'loaf' : 'crossLoaf', [s, up, 0.15], (level ? 0.3 : Math.PI / 2) + ((n * 5) % 7) * 0.09)) lump(builder, f, [0.1, 0.062, 0.115], [s, up + 0.06, 0.15], n % 3 ? LOAF : CRUST)
+        }
         // A paper bag with a rolled edge.
         put(builder, f, new THREE.CylinderGeometry(0.075, 0.09, 0.24, 6).scale(1, 1, 0.7), [w / 2 - 0.16, up + 0.12, 0.13], KRAFT)
         put(builder, f, new THREE.CylinderGeometry(0.08, 0.08, 0.04, 6).scale(1, 1, 0.75), [w / 2 - 0.16, up + 0.25, 0.13], KRAFT.map((v) => v * 0.8))
@@ -167,7 +172,7 @@ export const BAKERY = {
       for (let k = 0; k < 9; k++) {
         const y = 0.3 + k * 0.17
         box(builder, f, 0, 0.55, y, y + 0.012, -0.3, 0.3, STEEL)
-        if (k % 4 !== 2) for (let n = 0; n < 4; n++) lump(builder, f, [0.055, 0.032, 0.045], [-0.2 + n * 0.135, y + 0.035, 0.2], (n + k) % 2 ? LOAF : GOLD)
+        if (k % 4 !== 2) for (let n = 0; n < 4; n++) good(builder, f, 'Croissant', [-0.2 + n * 0.135, y + 0.012, 0.2], n + k)
       }
     },
     collider: (f) => plot(f, 0.6, -0.3, 0.3),
@@ -201,12 +206,13 @@ export const BAKERY = {
   /** A small oven on the counter. */
   toaster: {
     draw(builder, f, { y }) {
+      for (let k = 0; k < 3; k++) good(builder, f, 'slices', [-0.14 + k * 0.14, y + 0.375, 0.02], 8)
+      if (placed(builder, f, 'toaster', [0, y, 0])) return
       box(builder, f, 0, 0.55, y + 0.03, y + 0.36, -0.24, 0.24, BRIGHT_STEEL)
       for (const s of [-0.24, 0.24]) box(builder, f, s, 0.03, y, y + 0.03, -0.2, 0.2, IRON)
       for (let k = 0; k < 6; k++) box(builder, f, 0, 0.3, y + 0.12 + k * 0.026, y + 0.13 + k * 0.026, 0.24, 0.242, IRON)
       box(builder, f, 0, 0.5, y + 0.08, y + 0.32, -0.245, -0.24, BLACK_GLASS)
       box(builder, f, 0, 0.5, y + 0.36, y + 0.375, -0.18, 0.18, STEEL)
-      for (let k = 0; k < 3; k++) good(builder, f, 'slices', [-0.14 + k * 0.14, y + 0.375, 0.02], 8)
     },
   },
   /** The till: a drawer, a screen that looks at the staff, and a reader for cards. */
@@ -221,9 +227,11 @@ export const BAKERY = {
       put(builder, f, new THREE.CylinderGeometry(0.05, 0.05, 0.09, 12, 1), [-0.27, y + 0.045, 0.12], GLASSES[1])
     },
   },
-  /** A black coffee machine, seen from behind, with a grinder on its left and piles of cups on top. */
+  /** A black coffee machine, seen from behind, with a grinder on its left and piles of cups on top. `isSimple` keeps the simple form. */
   coffee: {
-    draw(builder, f, { y, w = 0.95 }) {
+    draw(builder, f, { y, w = 0.95, isSimple }) {
+      const mill = -w / 2 - 0.2
+      if (!isSimple && placed(builder, f, 'espresso', [0, y, 0]) && placed(builder, f, 'grinder', [mill, y, 0.02])) return
       for (const s of [-w / 2 + 0.05, w / 2 - 0.05]) {
         leg(builder, f, [s, y, 0.22], [s, y + 0.17, 0.08], 0.022, IRON)
         leg(builder, f, [s, y, -0.2], [s, y + 0.17, -0.1], 0.022, IRON)
@@ -244,7 +252,6 @@ export const BAKERY = {
         const s = -w * 0.42 + (k * w * 0.84) / (piles.length - 1)
         for (let n = 0; n < (k < 4 ? 5 : 2); n++) put(builder, f, new THREE.CylinderGeometry(0.04, 0.031, k < 4 ? 0.04 : 0.075, 10), [s, y + 0.53 + n * (k < 4 ? 0.035 : 0.065), -0.03 + (k % 2) * 0.03], c)
       })
-      const mill = -w / 2 - 0.2
       lathe(builder, f, [[0.1, 0], [0.1, 0.03], [0.075, 0.06], [0.075, 0.33], [0.05, 0.36], [0.05, 0.4]], [mill, y, 0.02], IRON, 16)
       lathe(builder, f, [[0.077, 0.24], [0.077, 0.33]], [mill, y, 0.02], BRIGHT_STEEL, 16)
       lathe(builder, f, [[0.05, 0.4], [0.105, 0.52], [0.105, 0.56]], [mill, y, 0.02], rgb('#2c1810'), 16)
@@ -255,7 +262,7 @@ export const BAKERY = {
   baskets: {
     draw(builder, f, { y }) {
       for (const s of [-0.13, 0.13]) {
-        box(builder, f, s, 0.22, y, y + 0.09, -0.08, 0.08, rgb('#b98f58'))
+        oak(builder, f, [s - 0.11, s + 0.11], [y, y + 0.09], [-0.08, 0.08], rgb('#c79c63'))
         for (let k = 0; k < 6; k++) box(builder, f, s - 0.085 + k * 0.034, 0.012, y + 0.05, y + 0.12, -0.05, 0.05, k % 2 ? MILK : KRAFT)
       }
       lathe(builder, f, [[0.032, 0], [0.037, 0.1], [0.033, 0.1], [0.03, 0.02], [0, 0.02]], [0.33, y, 0], GLASSES[0])
