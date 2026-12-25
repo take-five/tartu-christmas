@@ -28,6 +28,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - `colours.back` is the colour of the wall opposite the front wall, if it is not that of the others.
 - `colours.dado` is the colour of the lowest metre of the walls. With `null` the walls are one piece, because the computed light of two pieces shows a faint line between them.
 - With `turn: 0` a piece or a person looks at the street. Degrees go clockwise from above.
+- `porch` is how far the snow stays away behind the plan, for a closed gallery that a landmark draws there.
 - The floor must be above the ground of the whole plan. It can be 0.5 m above the street, or higher with steps.
 - A room with `isSunk` lies lower than the street, or lower than the ground that the survey has below its house. The ground gets a hole there.
 - `y` of a door is the height of its sill above the floor of the room. The door can lead to an upper floor of a hall or to a slope.
@@ -61,6 +62,8 @@ A room with a `hall` has shops around it and can have several floors. `kaubamaja
 - All floors must lie within the `plan`.
 - An opening can also be `{ storeys: [1], ring }`, a polygon in the floors with these numbers. The `ring` goes clockwise. `skylight: { at: [u0, v0, u1, v1], eaves }` then gives the place of the glass roof. `skylight: null` is a hall without one. With `turn` the box is in axes that are turned like an escalator with this `turn`, and `bars` is the number of its beams less one.
 - `turn` of an escalator turns its way up. With 0 it goes up along `v`. `isOpenBelow` lets people walk below its high part, and `body` is the colour of its lower side.
+- `isStairs: true` makes fixed stairs in place of an escalator. They carry nobody.
+- `annexes` of a storey are the outlines of parts that no passage connects with the rest of it, for example a landing. Each one is a list like `sides`.
 - `islands` of a storey are shops that stand free in the hall. Their sides go the other way round.
 - The first door is on the storey with `y: 0`. Storeys below it come first in the list and have a negative `y`, and such a room is `isSunk`. `height` of a storey is for one with another ceiling than the room.
 - The page draws only the storeys that the player can see. `hallParts` makes a mesh for each storey, and `storeysSeen` in `mall/sight.js` looks through the holes in the floors.

@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import { MeshBuilder, rgb } from '../../geo/MeshBuilder.js'
+import { inside } from '../../geo/polygon.js'
 import { inSteps } from '../../render/loading.js'
 import { drawFurniture } from '../furniture.js'
-import { drawEscalator } from './escalator.js'
+import { drawEscalator, drawStairs } from './escalator.js'
 import { bar, sheet, sideFrame } from './frames.js'
 import { looksOf } from './looks.js'
 import './kvartalPieces.js'
@@ -10,7 +11,7 @@ import './taskuPieces.js'
 import './eedenPieces.js'
 import { spark, tuft } from './pieces.js'
 import { drawShopFront } from './shopFront.js'
-import { heightOn, holesIn, railParts, ringOf, riseAt, skylightOf, waysIn } from './storeys.js'
+import { heightOn, holesIn, outlinesOf, railParts, ringOf, riseAt, skylightOf, waysIn } from './storeys.js'
 import { COVER } from './surfaces.js'
 import { drawConcreteEdge, drawNightGlass, drawWireRail } from './taskuEdges.js'
 
@@ -43,21 +44,23 @@ function* drawHall(partOf, room, floor) {
   const { hall } = room
   const { storeys, escalators, shafts = [], top } = hall
   const look = looksOf(hall)
-  for (const [k, { y, height, sides, flat, slopes = [], islands = [] }] of storeys.entries()) {
+  for (const [k, storey] of storeys.entries()) {
+    const { y, height, flat, slopes = [], islands = [] } = storey
     const parts = partOf(k)
     const { solid } = parts
     const base = floor + y
-    const ring = ringOf(sides)
+    const outlines = outlinesOf(storey)
     const ceiling = base + height
     const blocks = islands.map(ringOf)
     const inFloor = holesIn(hall, k)
     solid.surface = look.floor.cover
-    sheet(solid, room, flat ?? ring, [...inFloor, ...blocks], base, 1, look.floor.colour)
+    outlines.map(ringOf).forEach((ring, i) => sheet(solid, room, i ? ring : flat ?? ring, within(ring, [...inFloor, ...blocks]), base, 1, look.floor.colour))
     for (const slope of slopes) sheet(solid, room, slope.ring, [], (place) => base + heightOn(slope, place), 1, look.floor.colour)
     solid.surface = look.ceiling.cover
-    sheet(solid, room, ring, [...holesIn(hall, k + 1), ...shafts.filter(({ storey }) => storey === k).map(ringOfShaft), ...blocks], ceiling, -1, look.ceiling.colour)
+    const inCeiling = [...holesIn(hall, k + 1), ...shafts.filter((shaft) => shaft.storey === k).map(ringOfShaft), ...blocks]
+    for (const ring of outlines.map(ringOf)) sheet(solid, room, ring, within(ring, inCeiling), ceiling, -1, look.ceiling.colour)
     solid.surface = COVER.plain
-    for (const [a, b, side] of [sides, ...islands].flatMap(sidesOf)) {
+    for (const [a, b, side] of [...outlines, ...islands].flatMap(sidesOf)) {
       const up = slopes.length ? lowestAt(hall, k, a, b) : 0
       const f = sideFrame(room, a, b, base + up)
       // The street front of the room is glass, and shell.js draws it.
@@ -78,7 +81,7 @@ function* drawHall(partOf, room, floor) {
   const roof = skylightOf(hall)
   const last = storeys.length - 1
   if (roof) drawSkylight(partOf(last).solid, room, roof, floor + storeys[last].y + storeys[last].height, floor + top)
-  for (const e of escalators) drawEscalator(partOf(e.storey, e.storey + 1), room.stand(e.at, 180 + e.turn, floor + e.y), e, e.body ?? look.escalator)
+  for (const e of escalators) (e.isStairs ? drawStairs : drawEscalator)(partOf(e.storey, e.storey + 1), room.stand(e.at, 180 + e.turn, floor + e.y), e, e.body ?? look.escalator)
   for (const piece of room.furniture) {
     yield
     const { storey = 0, tall } = piece
@@ -86,6 +89,9 @@ function* drawHall(partOf, room, floor) {
   }
 }
 
+/** The holes that lie in a ring. */
+const within = (ring, holes) => holes.filter((hole) => inside(ring, ...middleOf(hole)))
+const middleOf = (ring) => [0, 1].map((i) => ring.reduce((sum, p) => sum + p[i], 0) / ring.length)
 const ringOfShaft = ({ sides }) => ringOf(sides)
 
 /** The lowest floor beside a wall. A shop front starts there, so that it has no gap below it. */

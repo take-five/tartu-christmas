@@ -9,14 +9,16 @@ const seen = (room, place) => room.openings.flatMap((opening, i) => (sightOf(roo
 
 test('the walls of Tasku hide the doors at the other ends of the mall', () => {
   const room = roomOf('tasku')
-  const doors = Object.fromEntries(['turu', 'turu 2', 'station', 'plasku', 'hotel', 'soola'].map((name, i) => [i, name]))
-  const from = (...place) => seen(room, place).filter((i) => room.openings[i].door).map((i) => doors[i])
+  const doors = Object.fromEntries(['turu', 'turu 2', 'station', 'plasku', 'hotel', 'soola', 'gallery'].map((name, i) => [i, name]))
+  const on = (y) => (...place) => seen(room, place).filter((i) => room.openings[i].door && room.openings[i].y === y).map((i) => doors[i])
+  const from = on(0)
   assert.deepEqual(from(-10, 2), ['turu', 'turu 2'])
   assert.deepEqual(from(9, 20), [])
   // Through the front of the shop on the way to Soola street.
   assert.deepEqual(from(20, 24), ['soola'])
   assert.deepEqual(from(-28.7, 84), ['plasku'])
   assert.deepEqual(from(-14, 149), ['hotel'])
+  assert.deepEqual(on(room.hall.storeys[1].y)(7, 148), ['gallery'])
   assert.deepEqual(from(60, 14.3), ['soola'])
   assert.deepEqual(from(-4, 80), [])
 })

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { rgb } from '../../geo/MeshBuilder.js'
-import { lettering } from '../../landmarks/parts/lettering.js'
+import { lettering, widthOf } from '../../landmarks/parts/lettering.js'
 import { addKinds } from '../furniture.js'
 import { box, disc, leg, lump, plot, post, put } from '../shapes.js'
 import { spark } from './pieces.js'
@@ -9,6 +9,10 @@ import { COVER } from './surfaces.js'
 const [CONCRETE, STEEL, SLAT, BLACK, ASH, RED, GREEN, OAK, WHITE, LEAF, LEAF_DARK, FIR, FIR_DARK, STRAW, CREAM, GREY, BARK, POT, BROWN, COPPER, COPPER_LINE] =
   ['#a8a49c', '#b4b2ad', '#4a2c20', '#1b1c1d', '#77716a', '#a81e26', '#8fa03c', '#b9844c', '#e8e6e0', '#66763f', '#47582f', '#2b5836', '#1d4028', '#d9b65c', '#eadfc8', '#8b8d92', '#6a5038', '#d8d5ce', '#8a4f2a', '#c4661a', '#5a2a0c'].map(rgb)
 const LIGHT = [2, 1.92, 1.75]
+const [SUN, LETTERS] = [[2.1, 1.35, 0.55], [0.75, 0.5, 0.27]]
+const [LOG, ...TIMBER] = ['#8a5a30', '#4a3524', '#5a4330', '#6b523b'].map(rgb)
+const BOXES = ['#2f5f8f', '#3a7f8a', '#c9c4b8', '#8a8d92', '#e8e6e0'].map(rgb)
+const BOTTLES = ['#2f4a2a', '#5a2f16', '#c9b06a', '#1b1c1d', '#9fb4b8'].map(rgb)
 const CLOTHES = ['#2b3a5a', '#7d2430', '#c9b79a', '#3f5b46', '#20232a', '#8a8d92', '#b98a94'].map(rgb)
 
 /** Things that look the same at each visit. */
@@ -29,6 +33,18 @@ function heart(builder, f, [s, y, d], size, colour, turn = 0) {
 /** A star of straw with eight points. */
 function strawStar(builder, f, at, r, turn = 0) {
   for (let k = 0; k < 8; k++) put(builder, f, new THREE.ConeGeometry(r * 0.13, r, 4, 1, true).translate(0, r / 2, 0).rotateZ((k * Math.PI) / 4).rotateY(turn), at, STRAW)
+}
+
+/** A box without the faces that nobody sees on a shelf. */
+const front = (builder, f, s, w, y0, y1, d0, d1, colour) => builder.box(f, s - w / 2, s + w / 2, y0, y1, d0, d1, colour, { bottom: false })
+
+/** A pair of shoes with the toes to the front. */
+function shoes(builder, f, s, y, d, n) {
+  const colour = CLOTHES[Math.floor(spread(n) * CLOTHES.length)]
+  for (const side of [-0.055, 0.055]) {
+    front(builder, f, s + side, 0.085, y, y + 0.05, d - 0.13, d + 0.13, colour)
+    front(builder, f, s + side, 0.075, y + 0.05, y + 0.11, d - 0.13, d + 0.02, colour)
+  }
 }
 
 addKinds({
@@ -76,10 +92,10 @@ addKinds({
     draw(builder, f, { h = 2.7, r = 0.95 }) {
       put(builder, f, new THREE.CylinderGeometry(0.48, 0.38, 0.6, 20), [0, 0.3, 0], POT)
       for (let k = 0; k < 9; k++) leg(builder, f, [Math.cos(k * TURN) * 0.2, 0.55, Math.sin(k * TURN) * 0.2], [Math.cos(k * TURN) * r * 0.55, h * (0.7 + 0.25 * spread(k)), Math.sin(k * TURN) * r * 0.55], 0.009, BARK)
-      for (let n = 0; n < 620; n++) {
-        const up = 0.1 + 0.9 * ((n + 0.5) / 620)
+      for (let n = 0; n < 500; n++) {
+        const up = 0.1 + 0.9 * ((n + 0.5) / 500)
         const out = r * Math.sin(Math.PI * Math.min(1, 0.22 + up * 0.72)) * (0.3 + 0.7 * spread(n))
-        const leaf = new THREE.ConeGeometry(0.056, 0.36, 3, 1, true).scale(1, 1, 0.3).rotateX(1.3 + spread(n + 7) * 1.3).rotateY(n * TURN)
+        const leaf = new THREE.ConeGeometry(0.062, 0.39, 3, 1, true).scale(1, 1, 0.3).rotateX(1.3 + spread(n + 7) * 1.3).rotateY(n * TURN)
         put(builder, f, leaf, [Math.cos(n * TURN) * out, 0.6 + up * (h - 0.6), Math.sin(n * TURN) * out], n % 3 ? LEAF : LEAF_DARK)
       }
       for (let n = 0; n < 40; n++) spark(builder, f, 0.013, [Math.cos(n * TURN) * r * 0.85, 0.9 + (n / 40) * (h - 1.2), Math.sin(n * TURN) * r * 0.85])
@@ -263,5 +279,82 @@ addKinds({
       lump(builder, f, [0.02, 0.02], [w / 2 - 0.1, 1.15, 0.04], [3.5, 1.6, 0.5])
       lettering(builder, f, 'LIFT', { s: 0, y: 2.55, height: 0.17, width: 0.55, weight: 0.17, d: 0.01, depth: 0.004, colour: BLACK, sides: false })
     },
+  },
+  /** A high shelf with shoes above and boxes below, at a wall. */
+  shoeRack: {
+    draw(builder, f, { w, n: first }) {
+      box(builder, f, 0, w, 0, 2.2, 0, 0.03, WHITE)
+      for (const y of [0.9, 1.3, 1.7, 2.1]) box(builder, f, 0, w, y, y + 0.03, 0.03, 0.34, WHITE)
+      for (let k = 0; k * 0.36 < w - 0.3; k++) {
+        const s = -w / 2 + 0.2 + k * 0.36
+        for (const y of [0.05, 0.26, 0.47, 0.68]) front(builder, f, s, 0.33, y, y + 0.19, 0.03, 0.3, BOXES[Math.floor(spread(k + y * 9 + first) * BOXES.length)])
+        for (const y of [0.93, 1.33, 1.73]) shoes(builder, f, s, y, 0.18, k + y * 3 + first)
+      }
+    },
+    collider: (f, { w }) => plot(f, w, 0, 0.36),
+  },
+  /** A low table with shoes. */
+  shoeTable: {
+    draw(builder, f, { w, n: first }) {
+      box(builder, f, 0, w, 0.62, 0.68, -0.4, 0.4, OAK)
+      box(builder, f, 0, w - 0.3, 0.05, 0.62, -0.28, 0.28, WHITE)
+      for (let k = 0; k * 0.4 < w - 0.3; k++) for (const d of [-0.2, 0.2]) shoes(builder, f, -w / 2 + 0.22 + k * 0.4, 0.68, d, k * 2 + d * 5 + first)
+    },
+    collider: (f, { w }) => plot(f, w, -0.4, 0.4),
+  },
+  /** The bar of the pub in the wall behind it: old boards, a light top, bottles, and the lit half circle with the head of a wanderer. */
+  pubBar: {
+    draw(builder, f, { w, words }) {
+      const boards = (y0, y1, d) => {
+        const count = Math.round(w / 0.2)
+        for (let k = 0; k < count; k++) box(builder, f, (k + 0.5) * (w / count) - w / 2, w / count - 0.012, y0, y1, d - 0.05, d, TIMBER[Math.floor(spread(k * 3 + y0) * TIMBER.length)])
+      }
+      const [front, top] = [1.9, 1.1]
+      box(builder, f, 0, w - 0.02, 0, top - 0.02, front - 0.5, front - 0.05, TIMBER[1])
+      boards(0.1, top - 0.02, front)
+      box(builder, f, 0, w + 0.1, top - 0.02, top + 0.04, front - 0.55, front + 0.14, OAK)
+      box(builder, f, 0, w - 0.02, 2.3, 3.4, front - 0.45, front - 0.05, TIMBER[1])
+      boards(2.3, 3.4, front)
+      box(builder, f, 0, w + 0.06, 2.24, 2.32, front - 0.45, front + 0.04, OAK)
+      for (const s of [-w / 2 + 0.12, -w / 6, w / 6, w / 2 - 0.12]) box(builder, f, s, 0.18, top, 2.3, front - 0.35, front - 0.17, TIMBER[2])
+      for (const s of [-0.35, -0.12, 0.12, 0.35]) disc(builder, f, 0.04, 2.22, 2.24, LIGHT, s * w, front - 0.25)
+      // Shelves with bottles on the wall.
+      for (const y of [1.25, 1.65, 2.05]) {
+        box(builder, f, 0, w - 0.4, y, y + 0.04, 0, 0.26, OAK)
+        for (let k = 0; k * 0.17 < w - 0.7; k++) if (spread(k + y) > 0.15) {
+          const [s, colour] = [-w / 2 + 0.35 + k * 0.17, BOTTLES[Math.floor(spread(k * 5 + y) * BOTTLES.length)]]
+          for (const [r0, r1, low, high] of [[0.036, 0.036, 0.04, 0.2], [0.036, 0.012, 0.2, 0.3]]) put(builder, f, new THREE.CylinderGeometry(r1, r0, high - low, 6, 1, true), [s, y + (low + high) / 2, 0.13], colour)
+        }
+      }
+      // The sign: a man with a hat before the sun, and his bundle on a stick.
+      const at = (s, y, d) => f.at(s - w * 0.22, y, front + d)
+      const shape = (points, d, colour) => builder.concave(points.map(([s, y]) => at(s, y, d)), [f.n[0], 0, f.n[1]], colour)
+      shape(Array.from({ length: 15 }, (_, k) => [Math.cos((k * Math.PI) / 14) * 0.42, 0.62 + Math.sin((k * Math.PI) / 14) * 0.38]), 0.006, SUN)
+      shape([[-0.02, 0.62], [0.2, 0.62], [0.2, 0.72], [0.24, 0.76], [0.2, 0.84], [-0.02, 0.84]], 0.012, TIMBER[0])
+      shape([[-0.12, 0.83], [0.3, 0.83], [0.3, 0.855], [0.19, 0.87], [0.17, 0.95], [0, 0.95], [-0.02, 0.87], [-0.12, 0.855]], 0.013, TIMBER[0])
+      shape([[-0.44, 0.8], [-0.4, 0.82], [0, 0.66], [0, 0.62]], 0.011, TIMBER[0])
+      words.forEach((word, k) => lettering(builder, f, word, { s: -w * 0.22 + k * 0.18, y: 0.4 - k * 0.2, height: 0.15, width: widthOf(word) * 0.15, weight: 0.17, d: front + 0.004, depth: 0.004, colour: LETTERS, sides: false }))
+      // Three small lit panes in the boards.
+      for (const y of [0.25, 0.53, 0.81]) box(builder, f, w * 0.3, 0.16, y, y + 0.2, front, front + 0.006, SUN)
+    },
+    collider: (f, { w }) => plot(f, w + 0.1, 0, 2.04),
+  },
+  /** A table between two benches below a roof of thin boards on four logs. */
+  pergola: {
+    draw(builder, f, { w, d }) {
+      for (const s of [-w / 2, w / 2]) {
+        for (const e of [-d / 2, d / 2]) disc(builder, f, 0.12, 0, 2.5, LOG, s, e)
+        leg(builder, f, [s, 2.58, -d / 2 - 0.2], [s, 2.58, d / 2 + 0.2], 0.1, LOG)
+      }
+      for (let e = -d / 2 - 0.1; e < d / 2 + 0.15; e += 0.24) box(builder, f, 0, w + 0.5, 2.68, 2.72, e - 0.06, e + 0.06, LOG)
+      for (const e of [-d / 4, d / 4]) lump(builder, f, [0.09, 0.12], [0, 2.3, e], SUN)
+      box(builder, f, 0, 0.8, 0.68, 0.74, -d / 2 + 0.4, d / 2 - 0.4, OAK)
+      box(builder, f, 0, 0.3, 0, 0.68, -0.3, 0.3, LOG)
+      for (const s of [-w / 2 + 0.3, w / 2 - 0.3]) {
+        box(builder, f, s, 0.44, 0, 0.46, -d / 2 + 0.3, d / 2 - 0.3, TIMBER[0])
+        box(builder, f, s * 1.25, 0.12, 0.46, 1.05, -d / 2 + 0.3, d / 2 - 0.3, TIMBER[0])
+      }
+    },
+    collider: (f, { w, d }) => plot(f, w + 0.2, -d / 2 - 0.1, d / 2 + 0.1),
   },
 })

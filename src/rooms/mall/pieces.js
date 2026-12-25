@@ -124,6 +124,18 @@ addKinds({
     },
     collider: (f) => plot(f, 0.95, -0.09, 0.09),
   },
+  /** Closed steel doors in a wall, with a lit word above them. */
+  closedDoor: {
+    draw(builder, f, { w = 1.9, text }) {
+      box(builder, f, 0, w + 0.14, 0, 2.22, 0, 0.03, DARK)
+      for (const side of [-1, 1]) {
+        box(builder, f, (side * w) / 4, w / 2 - 0.02, 0.02, 2.15, 0.03, 0.05, STEEL)
+        box(builder, f, side * 0.12, 0.14, 1, 1.03, 0.05, 0.1, DARK)
+      }
+      box(builder, f, 0, Math.max(w, 1.4), 2.34, 2.7, 0, 0.08, DARK)
+      lettering(builder, f, text, { s: 0, y: 2.44, height: 0.16, width: widthOf(text) * 0.16, weight: 0.17, d: 0.082, depth: 0.004, colour: [2, 2, 1.9], sides: false })
+    },
+  },
   /** A counter in the hall with its name in front. */
   desk: {
     draw(builder, f, { w = 2.4, text, gifts }) {

@@ -9,6 +9,8 @@ const SPEED = 0.5
 const RAIL = 0.08
 
 export const ringOf = (sides) => sides.map(({ from }) => from)
+/** The outlines of a storey: the main one, and those of parts that only stairs or lifts connect with it. */
+export const outlinesOf = ({ sides, annexes = [] }) => [sides, ...annexes]
 const edgesOf = (ring) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]])
 
 /** The glass roof: `at` is its place [u0, v0, u1, v1], `turn` turns it as in `turned`, and `eaves` is its lower edge in metres above the last ceiling. A hall with `skylight: null` has none. */
@@ -76,8 +78,9 @@ export function heightsAt(room, place) {
   const { hall } = room
   const spot = room.frame.at(...place)
   const doors = room.doors.filter((_, i) => inside(room.ways[i], ...spot)).map(({ y }) => y)
-  const floors = hall.storeys.flatMap(({ y, sides, islands = [] }, k) => {
-    const isFloor = inside(ringOf(sides), ...place) && ![...holesIn(hall, k), ...islands.map(ringOf)].some((hole) => inside(hole, ...place))
+  const floors = hall.storeys.flatMap((storey, k) => {
+    const { y, islands = [] } = storey
+    const isFloor = outlinesOf(storey).some((sides) => inside(ringOf(sides), ...place)) && ![...holesIn(hall, k), ...islands.map(ringOf)].some((hole) => inside(hole, ...place))
     return isFloor ? [y + riseAt(hall, k, place)] : []
   })
   const all = [...doors, ...floors, ...under(room, place).map(({ y }) => y)]
@@ -87,7 +90,7 @@ export function heightsAt(room, place) {
 /** How far an escalator carries a person with the feet at `y` above the first floor in `dt` seconds, as metres [u, v]. */
 export function carried(room, place, y, dt) {
   const step = under(room, place).find((s) => Math.abs(s.y - y) < 0.3)
-  if (!step) return null
+  if (!step || step.e.isStairs) return null
   // People stand on the right, so the right lane goes up.
   return step.e.along.map((k) => k * (step.right > 0 ? 1 : -1) * SPEED * dt)
 }
@@ -119,11 +122,12 @@ export function hallColliders(room, floor) {
   const { hall } = room
   const { storeys, escalators } = hall
   const line = (a, b, limits) => ({ from: room.frame.at(...a), to: room.frame.at(...b), r: RAIL, ...limits })
-  const walls = storeys.flatMap(({ y, sides, islands = [] }, k) => {
+  const walls = storeys.flatMap((storey, k) => {
+    const { y, islands = [] } = storey
     if (!k && isWhole(room)) return []
     const limits = { y0: floor + y - BELOW, y1: floor + y + ABOVE }
     // The outline of the house is the obstacle beside the doors.
-    const solid = [sides, ...islands].flatMap((list) => edgesOf(ringOf(list)).filter((_, i) => !list[i].isStreet))
+    const solid = [...outlinesOf(storey), ...islands].flatMap((list) => edgesOf(ringOf(list)).filter((_, i) => !list[i].isStreet))
     const rails = holesIn(hall, k).flatMap(edgesOf).flatMap(([a, b]) => {
       const length = Math.hypot(b[0] - a[0], b[1] - a[1])
       const at = (s) => a.map((p, i) => p + ((b[i] - p) * s) / length)
@@ -132,7 +136,7 @@ export function hallColliders(room, floor) {
     return [...solid, ...rails].map(([a, b]) => line(a, b, limits))
   })
   const steps = escalators.flatMap((e) => {
-    const sides = (d0, d1, low) => [-HALF_WIDTH, 0, HALF_WIDTH].map((s) => line(beside(e, s, d0), beside(e, s, d1), { y0: floor + e.y + low - BELOW, y1: floor + e.y + e.rise + ABOVE }))
+    const sides = (d0, d1, low) => [-HALF_WIDTH, ...(e.isStairs ? [] : [0]), HALF_WIDTH].map((s) => line(beside(e, s, d0), beside(e, s, d1), { y0: floor + e.y + low - BELOW, y1: floor + e.y + e.rise + ABOVE }))
     const across = (d, y1) => line(beside(e, -HALF_WIDTH, d), beside(e, HALF_WIDTH, d), { y1 })
     if (e.isOpenBelow) {
       const d = clearFrom(e)

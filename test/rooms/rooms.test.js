@@ -273,9 +273,9 @@ test('people in the hall walk on, and stop for the player', async () => {
   assert.equal(one.motion.clip, one.acts.idle)
 })
 
-/** A player in Kaubamaja whom the escalators carry. `visit` goes to one place after another, and `isAt` looks at the height above the first floor. */
-function shopper(v = -4) {
-  const one = CASES.find((c) => c.room.name === 'kaubamaja')
+/** A player in a mall whom the escalators carry. `visit` goes to one place after another, and `isAt` looks at the height above the first floor. */
+function shopper(name = 'kaubamaja', v = -4) {
+  const one = CASES.find((c) => c.room.name === name)
   const { room, ground, spot } = one
   const floor = room.floorAt(ground)
   const { w } = visitor(one, v)
@@ -475,6 +475,65 @@ test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and ba
   assert.equal(w.floor, ground(w.x, w.z))
   visit([-13.9, 151.2], [-20.6, 122], [-22.3, 110], [-22, 92], [-13, 89.8], [-12.5, 64], [-12.4, 26.5], [-5, 28], [8, 28.6], [21.5, 28.4], [34, 25.5], [42.6, 24.4], [43.2, 17], [47, 14.4], [60, 14.8], [66, 14.3])
   assert.equal(w.floor, ground(w.x, w.z))
+})
+
+/** Places on stairs or on an escalator, `far` metres from the foot and `side` metres to the right of the middle. */
+const placesOn = (stairs, side) => (far) => [stairs.at[0] + stairs.along[0] * far + stairs.along[1] * side, stairs.at[1] + stairs.along[1] * far - stairs.along[0] * side]
+
+test('in Tasku the player goes up the stairs from the main hall, through CCC to the pub and back', () => {
+  const { room, w, spot, visit, isOn } = shopper('tasku')
+  const [stairs] = room.hall.escalators.filter(({ isStairs }) => isStairs)
+  const on = placesOn(stairs, 0.5)
+  visit([-12.5, 2], [-9, 3], [-9, 14], [-9, 24], [-5, 28], [8, 28.6], [21.5, 28.4], [24, 21], [26.6, 17.4], on(5))
+  // Nobody who stands on the stairs is carried, and the railings hold.
+  const wait = () => {
+    for (let i = 0; i < 60; i++) w.update(1 / 60)
+    return [w.x, w.z, w.floor]
+  }
+  w.held.clear()
+  assert.deepEqual(wait(), wait())
+  assert.equal(go(w, ...spot(33, 24), 4), false)
+  assert.equal(go(w, ...spot(24, 25), 4), false)
+  visit(on(9), on(11.4))
+  isOn(1)
+  visit([33.8, 34.6], [33.8, 39], [35.5, 44.8], [49.6, 44.8], [57.5, 44.8])
+  isOn(1)
+  // The bar is as far as the player gets.
+  assert.equal(go(w, ...spot(58.2, 51), 5), false)
+  visit([57.5, 39.6], [36, 39.6], [33.8, 37], [32.6, 33.6], on(11.4), on(-1))
+  isOn(0)
+  // Below the high end of the stairs.
+  visit([24, 20], [22, 27], [27, 31], [31, 31], [33.5, 27])
+  isOn(0)
+})
+
+test('in Tasku the player goes up to the gallery, to the closed doors of the hotel and back', () => {
+  const { w, city, floor, spot, visit, isOn } = shopper('tasku')
+  visit([-12.5, 2], [-9, 3], [-9, 14], [-9, 24], [-12.4, 26.5], [-12.5, 64], [-13, 89.8], [-22, 92], [-22.3, 110], [-20.6, 122], [-14, 148.6], [-8, 147.4], [-6, 146.9], [6.6, 146.9])
+  isOn(1)
+  assert.equal(go(w, ...spot(11, 151.6), 5), false)
+  visit([5.6, 150], [5.2, 158.2])
+  isOn(1)
+  for (let far = 0, last = w.floor; far <= 1; far += 0.01) {
+    const y = city.terrain.walk(...spot(5.02 + 1.3 * far, 158 + 9.3 * far), last)
+    assert.ok(Math.abs(y - last) < 0.05, `a step of ${y - last}`)
+    last = y
+  }
+  visit([5.1, 160.6], [6.3, 166.7])
+  isOn(1)
+  // Neither the glass nor the closed doors let anybody through.
+  for (const place of [[9.5, 164], [2.5, 165], [6.8, 171]]) {
+    assert.equal(go(w, ...spot(...place), 4), false, `${place}`)
+    isOn(1)
+  }
+  visit([6.2, 166], [5.1, 160.6], [5.2, 158], [5.6, 150], [6.6, 146.9], [-6, 146.9])
+  isOn(0)
+  visit([-8, 147.4], [-14, 150], [-13, 156])
+  // Below the gallery the wall is closed, and the street between the houses is free.
+  const under = walkerIn(city)(...spot(3.6, 164))
+  assert.equal(go(under, ...spot(5.1, 157), 6), false)
+  assert.ok(under.floor < floor)
+  assert.equal(go(walkerIn(city)(...spot(0, 162)), ...spot(12, 165.5), 20), true)
 })
 
 test('in Eeden the player goes up one escalator and down the other, and out through each entrance', () => {
