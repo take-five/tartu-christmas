@@ -104,8 +104,8 @@ test('a band stops at a door, and the roof has an edge below it', () => {
 })
 
 test('no text of a sign is mirrored', () => {
-  for (const kind of ['board', 'hanging']) {
-    const { position, normal, uv, index } = build(south({ signs: [{ text: 'KOHVIK', kind, x: 5, y: 3, w: 2, h: 0.5, colour: '#111111' }] })).builders.paint
+  for (const [kind, turned] of [['board'], ['hanging'], ['board', true], ['hanging', true]]) {
+    const { position, normal, uv, index } = build(south({ signs: [{ text: 'KOHVIK', kind, ...(turned ? { turned, w: 0.5, h: 2 } : { w: 2, h: 0.5 }), x: 5, y: 3, colour: '#111111' }] })).builders.paint
     const at = (list, i, n) => list.slice(i * n, i * n + n)
     const minus = (a, b) => a.map((v, k) => v - b[k])
     let letters = 0

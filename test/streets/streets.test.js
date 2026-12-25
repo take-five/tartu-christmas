@@ -7,7 +7,8 @@ import { PAVING_NAMES } from '../../src/city/streets/kinds.js'
 import { cornerPiece, pavingOf, stripPieces } from '../../src/city/streets/paving.js'
 import { addThing } from '../../src/city/streets/things.js'
 import { ASPHALT, SLAB, surfaceOf } from '../../src/city/surfaces.js'
-import { buildTile } from '../../src/tiles/buildTile.js'
+import { addBarrier } from '../../src/city/barriers.js'
+import { buildTile, createContext } from '../../src/tiles/buildTile.js'
 import { loadCity } from '../centre.js'
 import { go, walkerIn } from '../support/walk.js'
 
@@ -150,4 +151,30 @@ test('a closed fence is one wall near and far, and takes its colour from the fil
 test('the page has each lamp post of a street file, also inside an outline of known lamps', () => {
   const described = city.streets.flatMap((s) => s.lamps ?? [])
   assert.deepEqual(described.filter(({ at: [x, z] }) => !city.lamps.some((l) => l.x === x && l.z === z)), [])
+})
+
+test('a garden wall has open arches with bars near the player, and is an obstacle everywhere', () => {
+  // The face looks to the west, and the arch is in the middle.
+  const wall = { kind: 'gardenWall', line: [[0, 0], [0, -10]], height: 3, colour: '#ffffff', arches: [{ x: 5, y: 1, w: 1.2, h: 0.4 }], piers: [{ x: 0.5, w: 1, h: 3.2 }], gate: { x: 8.5, w: 2, h: 2 } }
+  const flat = { terrain: { ground: () => 0 } }
+  /** The plaster triangles that a line of sight along x meets at a place of the wall. */
+  const met = ({ builders: { plaster: { position, index } } }, y, z) => {
+    let hits = 0
+    for (let t = 0; t < index.length; t += 3) {
+      const [a, b, c] = index.slice(t, t + 3).map((i) => [position[i * 3 + 1], position[i * 3 + 2]])
+      const side = ([py, pz], [qy, qz]) => (qy - py) * (z - pz) - (qz - pz) * (y - py)
+      const s = [side(a, b), side(b, c), side(c, a)]
+      if (s.every((v) => v > 1e-9) || s.every((v) => v < -1e-9)) hits++
+    }
+    return hits
+  }
+  for (const near of [true, false]) {
+    const ctx = createContext()
+    addBarrier(ctx, wall, flat, near)
+    assert.deepEqual(ctx.colliders, [{ from: [0, 0], to: [0, -10], r: 0.2 }])
+    assert.equal(met(ctx, 1.51, -5.03), near ? 0 : 2)
+    assert.equal(met(ctx, 0.51, -5.03), 2)
+    assert.equal(met(ctx, 1.51, -8.53), 0)
+    assert.equal(ctx.builders.metal.index.length > 0, near)
+  }
 })

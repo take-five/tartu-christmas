@@ -2,6 +2,7 @@
   "id": 30230557,
   "address": "Rüütli 9",
   "sources": {
+    "web": "photo of Hotel Soho on visittartu.com, taken in summer, seen there in 2026-12, for looking at only",
     "2015": "https://commons.wikimedia.org/wiki/File:6934Rüütli11fassaad.jpg (Sille Kink, CC BY-SA 4.0, 2015-09-26)",
     "photo": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_(54269133167).jpg (Ninara, CC BY 2.0, 2025)",
     "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
@@ -36,6 +37,7 @@
       "ringPoint": 9,
       "length": 39.6,
       "source": "air",
+      "signs": [{"text": "SOHO", "kind": "board", "turned": true, "x": 1.7, "y": 4.7, "w": 0.95, "h": 3.2, "colour": "#1d1b1a", "source": "web"}],
       "zones": [{"to": 3.8, "colour": "#aeb0b0"}],
       "windows": [
         {"x": [4.3, 6.1, 9.4, 11.1, 14.5, 16.3, 19.8, 21.5, 24.9, 26.6, 29.8, 31.5, 35, 36.8], "y": 4.3, "w": 1.0, "h": 1.7, "panes": "cross", "surround": "none"},

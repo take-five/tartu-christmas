@@ -54,7 +54,7 @@ export class City {
     this.barriersAt = ([x, z]) => map.barriers.filter(({ line }) => line.some((p, i) => i && distanceToSegment(x, z, line[i - 1], p) < 1.5))
     const gone = new Set(this.streets.flatMap((s) => (s.gone ?? []).flatMap(({ at }) => this.barriersAt(at))))
     const added = (kind, list = []) => list.map((b) => ({ kind, ...b }))
-    this.barriers = [...map.barriers.filter((b) => !gone.has(b)), ...this.streets.flatMap((s) => [...added('hedge', s.hedges), ...added('fence', s.fences)])]
+    this.barriers = [...map.barriers.filter((b) => !gone.has(b)), ...this.streets.flatMap((s) => [...added('hedge', s.hedges), ...added('fence', s.fences), ...added('gardenWall', s.walls)])]
     // The museum women have their own model, so the plain stand-in there goes away. The bench of the map is their block of granite.
     const women = this.things.filter((t) => t.kind === 'museumWomen')
     const apart = ({ x, z }) => !women.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 4)

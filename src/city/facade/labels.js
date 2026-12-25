@@ -50,13 +50,13 @@ export function packNames(names, signs = []) {
   return { streets: new Map(names.map((text) => place(text, false))), signs: new Map(signs.map((text) => place(text, true))) }
 }
 
-function cell(builder, wall, { x, y, w }, s, y0, width, height, d, colour) {
+function cell(builder, wall, { x, y, w }, s, y0, width, height, d, colour, turned) {
   const { at, n } = wall
   // `s` grows to the left for a person who looks at the wall.
   const [u0, u1] = [x / SHEET.width, (x + w) / SHEET.width]
   const [v0, v1] = [TEXT_V + 1 - (y + SHEET.row) / SHEET.height, TEXT_V + 1 - y / SHEET.height]
   builder.poly([at(s, y0, d), at(s + width, y0, d), at(s + width, y0 + height, d), at(s, y0 + height, d)], [n[0], 0, n[1]], colour,
-    [[u1, v0], [u0, v0], [u0, v1], [u1, v1]])
+    turned ? [[u1, v1], [u1, v0], [u0, v0], [u0, v1]] : [[u1, v0], [u0, v0], [u0, v1], [u1, v1]])
 }
 
 /** A word on a board of the same colour. `s` is its middle. */
@@ -87,25 +87,31 @@ export function streetSign(builder, wall, name, { s, y, height }, d, { board }) 
 }
 
 /** A board flat on the wall with a real name. The letters fill its width or its height. */
-export function signBoard({ paint }, wall, name, { s, y, w, h }, colour) {
+export function signBoard({ paint }, wall, name, { s, y, w, h, turned }, colour) {
   paint.box(wall, s - w / 2, s + w / 2, y, y + h, 0, 0.06, colour)
-  letters(paint, wall, name, s, y, w, h, 0.07, colour)
+  letters(paint, wall, name, s, y, w, h, 0.07, colour, turned)
 }
 
 /** A board that stands out from the wall and is read along the street. `s` is its place on the wall and `w` its reach. */
-export function hangingBoard({ paint, metal }, wall, name, { s, y, w, h }, colour) {
+export function hangingBoard({ paint, metal }, wall, name, { s, y, w, h, turned }, colour) {
   // Each side has its own frame, in which the place grows to the left for a viewer.
   const side = { r: wall.n.map((v) => -v), n: wall.r, at: (a, up, d) => wall.at(s + d, up, w + 0.3 - a) }
   const other = { r: wall.n, n: wall.r.map((v) => -v), at: (a, up, d) => wall.at(s - d, up, a) }
   for (const face of [side, other]) {
     paint.box(face, 0.15, 0.15 + w, y, y + h, 0, 0.03, colour)
-    letters(paint, face, name, 0.15 + w / 2, y, w, h, 0.04, colour)
+    letters(paint, face, name, 0.15 + w / 2, y, w, h, 0.04, colour, turned)
   }
   metal.box(wall, s - 0.015, s + 0.015, y + h, y + h + 0.03, 0, w + 0.15, IRON)
 }
 
-function letters(paint, wall, name, s, y, w, h, d, colour) {
+/** `turned` letters are read from above to below. */
+function letters(paint, wall, name, s, y, w, h, d, colour, turned) {
   if (!name) return
+  if (turned) {
+    const across = Math.min(w * 0.9, (h * 0.96 * SHEET.row) / name.w)
+    const along = signWidth(name, across)
+    return cell(paint, wall, name, s - across / 2, y + (h - along) / 2, across, along, d, colour, true)
+  }
   const height = Math.min(h * 0.9, (w * 0.96 * SHEET.row) / name.w)
   const width = signWidth(name, height)
   cell(paint, wall, name, s - width / 2, y + (h - height) / 2, width, height, d, colour)

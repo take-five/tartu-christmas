@@ -6,6 +6,7 @@ import { SIGN_NAMES, THINGS, reachOf } from './things.js'
 // The format of data/streets/<name>.json. tools/streets/README.md explains it for a person who describes a street.
 // Places are [x, z] on the map in metres, and `from` and `to` are metres to the right of a line. A field with `!` is required.
 const SIDE = number(-40, 40)
+const ALONG = number(0, 100)
 const STREET = {
   name: text, 'name!': true,
   sources: { any: text },
@@ -19,6 +20,14 @@ const STREET = {
   hedges: listOf({ line: listOf(place), 'line!': true, height: number(0.3, 3), 'height!': true, colour }),
   // A `material` with "wood" in it gives boards, and "panel" a closed wall of sheets. Without it, a fence has iron bars.
   fences: listOf({ line: listOf(place), 'line!': true, height: number(0.5, 3.5), 'height!': true, material: oneOf(['wood', 'bars', 'panel']), colour }),
+  // A plastered wall with barred arches and a gate of boards. `x` is in metres from the first place, and `y` above the lowest ground beside it.
+  // The line is its face, on the right of the way from the first place to the second one.
+  walls: listOf({
+    line: listOf(place), 'line!': true, height: number(1, 5), 'height!': true, colour, 'colour!': true,
+    arches: listOf({ x: ALONG, 'x!': true, y: number(0, 4), 'y!': true, w: number(0.4, 4), 'w!': true, h: number(0.1, 3), 'h!': true }),
+    piers: listOf({ x: ALONG, 'x!': true, w: number(0.2, 4), 'w!': true, h: number(1, 5), 'h!': true }),
+    gate: { x: ALONG, 'x!': true, w: number(0.8, 6), 'w!': true, h: number(1, 4), 'h!': true },
+  }),
   // Walls and fences of the map that photos no longer show. `at` is a place on them.
   gone: listOf({ at: place, 'at!': true }),
   // Trees that the map has as spruces, and that have leaves on photos.
@@ -52,11 +61,20 @@ export function problemsOf(street, city) {
   shape(street, STREET, '', problems)
   if (problems.length) return problems
   sources(street, new Set(Object.keys(street.sources ?? {})), 'the street', problems)
-  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], fences = [], gone = [], leafy = [], trees = [], lamps = [], things = [] } = street
+  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], fences = [], walls = [], gone = [], leafy = [], trees = [], lamps = [], things = [] } = street
   const long = (line, path, least = 2) => line.length < least && problems.push(`${path} needs at least ${least} places`)
   for (const [name, line] of Object.entries(lines)) long(line, `lines.${name}`)
   lampsKnown.forEach(({ ring }, i) => long(ring, `lampsKnown[${i}].ring`, 3))
   for (const [name, list] of Object.entries({ hedges, fences })) list.forEach(({ line }, i) => long(line, `${name}[${i}].line`))
+  walls.forEach(({ line, height, arches = [], piers = [], gate }, i) => {
+    const path = `walls[${i}]`
+    if (line.length !== 2) return problems.push(`${path}.line has ${line.length} places, and it must have 2`)
+    const length = Math.hypot(line[1][0] - line[0][0], line[1][1] - line[0][1])
+    const parts = [...arches.map((a, k) => ({ ...a, name: `arches[${k}]` })), ...(gate ? [{ ...gate, name: 'gate' }] : [])].sort((a, b) => a.x - b.x)
+    for (const { name, x, w } of [...parts, ...piers.map((p, k) => ({ ...p, name: `piers[${k}]` }))]) if (x - w / 2 < -0.01 || x + w / 2 > length + 0.01) problems.push(`${path}.${name} ends beyond the wall, which is ${length.toFixed(1)} m long`)
+    parts.slice(1).forEach((b, k) => b.x - parts[k].x < (b.w + parts[k].w) / 2 + 0.2 && problems.push(`${path}: ${parts[k].name} and ${b.name} are less than 0.2 m apart`))
+    arches.forEach(({ y, h, w }, k) => y + h + w / 2 > height - 0.1 && problems.push(`${path}.arches[${k}] reaches the top of the wall`))
+  })
   gone.forEach(({ at }, i) => city.barriersAt(at).length || problems.push(`gone[${i}] at ${at} is more than 1.5 m from every wall and fence of the map`))
   const strip = ({ line, from, to }, path) => {
     if (!lines[line]) problems.push(`${path} is beside the line "${line}", which is not in lines`)

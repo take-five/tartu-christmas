@@ -1,0 +1,61 @@
+{
+  "id": 30231738,
+  "address": "Ülikooli 18a",
+  "sources": {
+    "walk18": "Mapillary 912802289624955, 2962476424027109, 484412556034327, 1253586611724782 and 3747718472023627, 2018-04-30, by richlv, CC BY-SA 4.0",
+    "drive20": "Mapillary 2852326211694130 and 1136242860195127, 2020-10-09, by jorrarro, CC BY-SA 4.0"
+  },
+  "colour": "#dccda4",
+  "surface": "plaster",
+  "trim": "#e8e6de",
+  "frame": "#8a5a34",
+  "pipe": "#b9bcbc",
+  "roof": {"cover": "sheet", "colour": "#5c6163", "source": "drive20"},
+  "walls": [
+    {
+      "ringPoint": 10,
+      "length": 32.9,
+      "source": "walk18",
+      "windows": [
+        {"x": [3.0, 6.5, 10.0, 13.4, 16.8], "y": 4.3, "w": 0.95, "h": 1.75, "panes": "cross", "surround": "none"},
+        {"x": [3.0, 6.5, 10.0, 13.4, 16.8], "y": 7.5, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "flat", "hood": "flat"},
+        {"x": [3.0, 6.5, 10.0, 13.4, 16.8], "y": 11.75, "w": 1.05, "h": 1.45, "panes": "cross", "surround": "flat"},
+        {"x": [21.6, 24.0, 27.9, 29.9], "y": 4.0, "w": 0.95, "h": 1.75, "panes": "cross", "surround": "sill"},
+        {"x": [25.9], "y": 4.0, "w": 0.95, "h": 1.75, "kind": "blind", "surround": "none"},
+        {"x": [21.7, 29.9], "y": 7.4, "w": 0.95, "h": 1.75, "panes": "cross", "surround": "sill"},
+        {"x": [25.9], "y": 7.4, "w": 1.4, "h": 1.75, "panes": "cross", "surround": "sill"},
+        {"x": [21.7, 25.9, 29.9], "y": 11.7, "w": 0.95, "h": 1.5, "panes": "cross", "surround": "sill"}
+      ],
+      "plinth": {"to": 2.9, "colour": "#a9a294", "cellar": {"x": [3.0, 6.5, 10.0, 13.4, 16.8, 27.9, 29.9], "y": 2.0, "w": 0.85, "h": 0.6}},
+      "bands": [
+        {"y": 6.6, "h": 0.22, "d": 0.12},
+        {"y": 11.2, "h": 0.2, "d": 0.12}
+      ],
+      "cornice": {"h": 0.5, "d": 0.4},
+      "pipes": [0.2, 18.4, 32.6],
+      "lamps": [
+        {"x": 18.9, "y": 5.0},
+        {"x": 0.5, "y": 5.0}
+      ]
+    },
+    {
+      "ringPoint": 7,
+      "length": 22.9,
+      "source": "walk18",
+      "windows": [
+        {"x": {"from": 4.2, "to": 22, "count": 7}, "y": 11.9, "w": 1.15, "h": 1.7, "panes": "cross", "surround": "sill"},
+        {"x": [4.2, 10.1, 13.1, 16.1, 19, 22], "y": 7.6, "w": 1.15, "h": 1.95, "panes": "cross", "surround": "sill"},
+        {"x": [7.1], "y": 7.6, "w": 1.15, "h": 1.95, "kind": "blind", "surround": "none"},
+        {"x": [4.2, 7.1], "y": 3.7, "w": 1.0, "h": 1.75, "kind": "blind", "surround": "none"},
+        {"x": [10.1, 13.1, 16.1, 19, 22], "y": 3.7, "w": 0.95, "h": 1.75, "panes": "cross", "surround": "sill"}
+      ],
+      "plinth": {"to": 2.7, "colour": "#a9a294"},
+      "bands": [
+        {"y": 6.3, "h": 0.22, "d": 0.12},
+        {"y": 11.2, "h": 0.2, "d": 0.12}
+      ],
+      "cornice": {"h": 0.5, "d": 0.4},
+      "pipes": [0.3, 12.5]
+    }
+  ]
+}

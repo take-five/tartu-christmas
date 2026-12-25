@@ -1,0 +1,130 @@
+{
+  "id": 30229030,
+  "address": "Jakobi 1",
+  "sources": {
+    "2022": "https://commons.wikimedia.org/wiki/File:Tartu_asv2022-04_img14_University_Church.jpg (A.Savin, Free Art License, 2022-04-17)",
+    "drive22": "Mapillary 1299092880887300, 1572146263232458 and 527110096007942, 2022-12-01, by marekontheroad, CC BY-SA 4.0",
+    "osm": "OpenStreetMap, Tartu Elektriteater, checked there in 2026-12"
+  },
+  "colour": "#dcb9a4",
+  "surface": "plaster",
+  "trim": "#dcdad6",
+  "frame": "#dedcd4",
+  "pipe": "#7d7f7e",
+  "roof": {"cover": "sheet", "colour": "#4e5654", "source": "2022"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 22.4,
+      "source": "2022",
+      "parts": [
+        {
+          "from": 0,
+          "to": 5.8,
+          "windows": [
+            {"x": [2.95], "w": 1.5, "y": 9.0, "h": 2.35, "arch": true, "panes": "six", "surround": "wide"},
+            {"x": [2.95], "w": 1.4, "y": 3.9, "h": 1.6, "arch": true, "panes": "six", "surround": "wide"}
+          ],
+          "plinth": {"to": 2.0, "colour": "#d6d3cb"},
+          "bands": [{"y": 7.3, "h": 0.7, "d": 0.1}],
+          "cornice": {"h": 1.0, "d": 0.6},
+          "pilasters": {"x": [0.65, 5.15], "w": 1.25, "d": 0.14},
+          "panels": [{"x": {"from": 1.77, "to": 4.03, "count": 4}, "y": 14.0, "w": 0.42, "h": 0.7, "d": 0.1}]
+        },
+        {
+          "from": 5.8,
+          "to": 16.1,
+          "windows": [
+            {"x": [10.95], "y": 9.0, "w": 1.9, "h": 2.35, "arch": true, "panes": "six", "surround": "wide"},
+            {"x": [10.15, 11.75], "y": 15.3, "w": 0.85, "h": 1.75, "arch": true, "panes": "six", "surround": "flat"}
+          ],
+          "doors": [{"x": 10.95, "y": 1.5, "w": 1.9, "h": 3.3, "arch": true, "colour": "#cf9f86", "surround": "wide"}],
+          "bands": [{"y": 7.3, "h": 0.7, "d": 0.1}],
+          "plinth": {"to": 2.0, "colour": "#d6d3cb"},
+          "pilasters": [
+            {"x": [8.6, 13.3], "w": 0.7, "d": 0.12, "to": 7.3},
+            {"x": [6.4, 15.5], "w": 1.1, "d": 0.14, "from": 15.9}
+          ],
+          "signs": [
+            {"text": "ELEKTRITEATER", "kind": "board", "x": 7.1, "y": 4.6, "w": 1.9, "h": 0.4, "colour": "#8c1c2c", "source": "osm"},
+            {"text": "KINO", "kind": "hanging", "x": 8.0, "y": 3.6, "w": 0.9, "h": 0.8, "colour": "#8c1c2c"},
+            {"text": "KINO", "kind": "hanging", "x": 14.0, "y": 3.6, "w": 0.9, "h": 0.8, "colour": "#8c1c2c"}
+          ]
+        },
+        {
+          "from": 16.1,
+          "to": 22.4,
+          "windows": [
+            {"x": [19.2], "w": 1.5, "y": 9.0, "h": 2.35, "arch": true, "panes": "six", "surround": "wide"},
+            {"x": [19.2], "w": 1.4, "y": 3.9, "h": 1.6, "arch": true, "panes": "six", "surround": "wide"}
+          ],
+          "plinth": {"to": 2.0, "colour": "#d6d3cb"},
+          "bands": [{"y": 7.3, "h": 0.7, "d": 0.1}],
+          "cornice": {"h": 1.0, "d": 0.6},
+          "pilasters": {"x": [16.75, 21.75], "w": 1.25, "d": 0.14},
+          "panels": [{"x": {"from": 18.12, "to": 20.38, "count": 4}, "y": 14.0, "w": 0.42, "h": 0.7, "d": 0.1}]
+        }
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 31.4,
+      "source": "2022",
+      "eave": 15.9,
+      "windows": [
+        {"x": [2.95, 10, 15.7, 21.4, 28.4], "w": 1.5, "y": 9.0, "h": 2.35, "arch": true, "panes": "six", "surround": "wide"},
+        {"x": [2.95, 10, 15.7, 21.4, 28.4], "w": 1.4, "y": 3.9, "h": 1.6, "arch": true, "panes": "six", "surround": "wide"}
+      ],
+      "plinth": {"to": 2.0, "colour": "#d6d3cb"},
+      "bands": [
+        {"y": 7.3, "h": 0.7, "d": 0.1},
+        {"y": 14.0, "h": 0.35, "d": 0.1}
+      ],
+      "pilasters": {"x": [0.7, 5.6, 25.7, 30.6], "w": 1.2, "d": 0.14},
+      "cornice": {"h": 1.0, "d": 0.6, "dentils": true},
+      "pipes": [6.5, 24.8]
+    },
+    {
+      "ringPoint": 2,
+      "length": 31.3,
+      "source": "guess",
+      "eave": 15.9,
+      "windows": [
+        {"x": [2.95, 10, 15.7, 21.4, 28.4], "w": 1.5, "y": 9.0, "h": 2.35, "arch": true, "panes": "six", "surround": "wide"},
+        {"x": [2.95, 10, 15.7, 21.4, 28.4], "w": 1.4, "y": 3.9, "h": 1.6, "arch": true, "panes": "six", "surround": "wide"}
+      ],
+      "plinth": {"to": 2.0, "colour": "#d6d3cb"},
+      "bands": [
+        {"y": 7.3, "h": 0.7, "d": 0.1},
+        {"y": 14.0, "h": 0.35, "d": 0.1}
+      ],
+      "pilasters": {"x": [0.7, 5.6, 25.7, 30.6], "w": 1.2, "d": 0.14},
+      "cornice": {"h": 1.0, "d": 0.6, "dentils": true},
+      "pipes": [6.5, 24.8]
+    },
+    {
+      "ringPoint": 20,
+      "length": 7.9,
+      "source": "guess",
+      "windows": [
+        {"x": [4.0], "w": 1.5, "y": 9.0, "h": 2.35, "arch": true, "panes": "six", "surround": "wide"},
+        {"x": [4.0], "w": 1.4, "y": 3.9, "h": 1.6, "arch": true, "panes": "six", "surround": "wide"}
+      ],
+      "plinth": {"to": 2.0, "colour": "#d6d3cb"},
+      "bands": [{"y": 7.3, "h": 0.7, "d": 0.1}],
+      "cornice": {"h": 1.0, "d": 0.6}
+    },
+    {
+      "ringPoint": 3,
+      "length": 6.8,
+      "source": "guess",
+      "windows": [
+        {"x": [3.4], "w": 1.5, "y": 9.0, "h": 2.35, "arch": true, "panes": "six", "surround": "wide"},
+        {"x": [3.4], "w": 1.4, "y": 3.9, "h": 1.6, "arch": true, "panes": "six", "surround": "wide"}
+      ],
+      "plinth": {"to": 2.0, "colour": "#d6d3cb"},
+      "bands": [{"y": 7.3, "h": 0.7, "d": 0.1}],
+      "cornice": {"h": 1.0, "d": 0.6}
+    }
+  ]
+}

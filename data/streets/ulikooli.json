@@ -1,12 +1,22 @@
 {
   "name": "Ülikooli",
   "sources": {
+    "wall": "Mapillary 1986445724856073, 2017-04-07, by black, and 105975895640086 and 684857983097067, 2022-12-01, by marekontheroad, CC BY-SA 4.0",
     "drive22": "Mapillary 484901346960461, 682397593342377, 530311702351160 and 3475372772696084, 2022-12-01, by marekontheroad, CC BY-SA 4.0",
     "front11": "https://commons.wikimedia.org/wiki/File:Tartu_Ülikooli_15.jpg, 2011, by RobertRSMN, CC BY 3.0",
     "drive17": "KartaView photos 18271527 to 18271545, 2017, CC BY-SA 4.0",
     "ortho": "Maa- ja Ruumiamet, orthophoto, newest layer on 2026-12-24, https://kaart.maaamet.ee/wms/fotokaart",
     "osm": "OpenStreetMap, extract of 2026-12, ODbL"
   },
+  "gone": [{"at": [-126.4, -180], "source": "wall"}],
+  "walls": [
+    {
+      "line": [[-122.4, -170.6], [-130.4, -189.3]], "height": 3.1, "colour": "#b9b4a6", "source": "wall",
+      "arches": [{"x": 3.4, "y": 1.55, "w": 1.5, "h": 0.35}, {"x": 7.2, "y": 1.45, "w": 1.5, "h": 0.35}],
+      "piers": [{"x": 0.6, "w": 1.2, "h": 3.35}],
+      "gate": {"x": 13, "w": 2.8, "h": 2.4}
+    }
+  ],
   "lines": {
     "street": [[-141.8,-198.7], [-126.6,-164.6], [-128,-155.4], [-118,-85.9], [-116.6,-76.4], [-93.8,-28.8], [-86.7,-9.5], [-44.5,42], [2.8,116.5], [42,182.7], [95.5,248.4], [144.1,303.9]],
     "university": [[-127.6,-158], [-128,-155.4], [-118.1,-86.7]],

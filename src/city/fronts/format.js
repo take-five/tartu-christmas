@@ -14,6 +14,7 @@ const arch = { test: (v) => v === true || (Number.isFinite(v) && v >= 0.05 && v 
 const Y = number(-12, 60)
 const X = number(0, 200)
 const SIZE = number(0.05, 60)
+/** The longest side of a shopping centre has 88 m. */
 /** The middles of a row, as a list or as { from, to, count } at equal distances. */
 const row = listOr(X, { from: X, 'from!': true, to: X, 'to!': true, count: number(2, 60), 'count!': true })
 const DORMERS = ['box', 'arch', 'eye', 'tri']
@@ -46,7 +47,7 @@ const FACE = {
   turret: { x: X, 'x!': true, y: Y, 'y!': true, back: number(0, 5), w: SIZE, 'w!': true, h: SIZE, 'h!': true, roof: SIZE, 'roof!': true, floors: number(1, 6), console: number(0.1, 3), colour, cover: colour },
   canopies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 5), 'd!': true, rise: number(0.1, 3), posts: yes, colour, 'colour!': true }),
   pipes: listOf(X),
-  signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging']), x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, 'colour!': true }),
+  signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging']), turned: yes, x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, 'colour!': true }),
   lamps: listOf({ x: X, 'x!': true, y: Y, 'y!': true }),
   courses: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, step: number(0.2, 3), 'step!': true, colour }),
   panels: listOf({ x: row, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, d: number(0.02, 0.5), colour }),

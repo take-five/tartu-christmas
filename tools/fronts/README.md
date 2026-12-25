@@ -55,6 +55,7 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 - In front of a wall: `bays` (a bay with slanted sides that hangs on the wall), `canopies` (a slab, or a small gable roof with a `rise`, with or without `posts`), and `columns` under a balcony. A `gable` can have a `lunette` or an `oval` window, and a `curved` one has a round upper edge.
 - `balconies` have an iron railing. A `parapet` colour gives them a closed front instead, for concrete or frosted glass.
 - `"empty": true` on the house keeps all its windows dark.
+- A sign with `"turned": true` has letters that are read from above to below.
 - `mural` is the painting of the university on Ülikooli 16, from `src/city/fronts/mural.js`. Windows in it stay free.
 - `tower`: one more storey above the eave with a steep roof. `d` is its depth, `h` the height of the storey, `roof` the height of the roof, and `top` the width of its flat top as a share of `w`. On a cut corner, `y` and `back` set the foot of the tower and its distance behind the wall.
 - `turret`: a round turret at a corner under a cone of tin. It hangs from `y` to `y + h`, and `back` is the distance of its middle behind the wall. `floors` gives the rows of windows, and `console` the height of the part below that becomes narrower.
@@ -85,6 +86,6 @@ Name each photo in `sources` with its link, author and licence. Put `"source": "
 
 - round corners of a wall
 - scrolls and other free ornaments
-- curved or vertical text, logos and flags
+- curved text, logos and flags
 
 Add a field only when a house needs it. Add it to `format.js`, draw it in `describedWall.js`, and test both.

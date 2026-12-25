@@ -1,6 +1,7 @@
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { boxOf } from '../geo/Lookup.js'
 import { edge } from '../geo/polygon.js'
+import { addGardenWall } from './gardenWall.js'
 import { roadWidth } from './roads.js'
 
 const SNOW = rgb('#c9d2e0')
@@ -68,6 +69,7 @@ export function* panelsOf({ line }, city) {
 }
 
 export function addBarrier(ctx, barrier, city, near) {
+  if (barrier.kind === 'gardenWall') return addGardenWall(ctx, barrier, city, near)
   const { kind, material, colour: own } = barrier
   const sheet = material === 'panel'
   const { thick } = SHAPES[kind] ?? SHAPES.fence

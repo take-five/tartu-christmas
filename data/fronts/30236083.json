@@ -1,0 +1,65 @@
+{
+  "id": 30236083,
+  "address": "Jaani 4",
+  "sources": {
+    "house": "photo of the house on visittartu.com, year not stated, for looking at only",
+    "drive20": "Mapillary 757050298311958 and 299593301716421, 2020-10-09, by jorrarro, CC BY-SA 4.0",
+    "osm": "OpenStreetMap, Tampere Maja, checked there in 2026-12"
+  },
+  "colour": "#8a5546",
+  "surface": "boards",
+  "trim": "#d9cdb4",
+  "frame": "#e8e8e4",
+  "pipe": "#252a35",
+  "roof": {"cover": "slick", "colour": "#59646a", "source": "house"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 24.1,
+      "source": "house",
+      "parts": [
+        {
+          "from": 0,
+          "to": 3.6,
+          "windows": [{"x": [2.4], "w": 1.0, "h": 1.75, "y": 2.75, "panes": "low", "surround": "boards", "hood": "flat", "shutters": "#cdb9ae"}],
+          "doors": [{"x": 2.4, "y": 0.3, "w": 1.1, "h": 1.7, "colour": "#b98d80", "surround": "boards", "source": "drive20"}],
+          "plinth": {"to": 0.7, "colour": "#84847f"},
+          "pipes": [0.2]
+        },
+        {
+          "from": 3.6,
+          "to": 8.2,
+          "windows": [
+            {"x": [6.4], "w": 1.0, "h": 1.75, "y": 2.75, "panes": "low", "surround": "boards", "hood": "flat", "shutters": "#cdb9ae"},
+            {"x": [5.9], "y": 5.6, "w": 1.0, "h": 1.5, "panes": "low", "surround": "boards", "hood": "flat"}
+          ],
+          "plinth": {"to": 0.7, "colour": "#84847f"},
+          "bands": [{"y": 5.1, "h": 0.12, "d": 0.08, "colour": "#59646a"}]
+        },
+        {
+          "from": 8.2,
+          "to": 14.4,
+          "doors": [{"x": 11.2, "y": 0.45, "w": 1.05, "h": 3.0, "light": 0.6, "colour": "#a06a5a", "surround": "boards", "hood": "flat"}],
+          "dormers": [{"kind": "tri", "x": [9.5, 12.3], "w": 1.3, "h": 1.1, "back": 0.5, "colour": "#8a5546"}],
+          "plinth": {"to": 0.7, "colour": "#84847f"},
+          "pipes": [8.5],
+          "lamps": [{"x": 12.3, "y": 2.75}],
+          "signs": [{"text": "TAMPERE MAJA", "kind": "board", "x": 9.8, "y": 1.8, "w": 1.3, "h": 0.3, "colour": "#3a2420", "source": "osm"}]
+        },
+        {
+          "from": 14.4,
+          "to": 19.6,
+          "windows": [
+            {"x": [15.3, 18.0], "w": 1.0, "h": 1.75, "y": 2.75, "panes": "low", "surround": "boards", "hood": "flat", "shutters": "#cdb9ae"},
+            {"x": [17.0], "y": 5.6, "w": 1.0, "h": 1.5, "panes": "low", "surround": "boards", "hood": "flat"}
+          ],
+          "doors": [{"x": 18.0, "y": 0.2, "w": 1.1, "h": 1.7, "colour": "#b98d80", "surround": "boards"}],
+          "plinth": {"to": 0.7, "colour": "#84847f"},
+          "bands": [{"y": 5.1, "h": 0.12, "d": 0.08, "colour": "#59646a"}]
+        },
+        {"from": 19.6, "to": 24.1, "windows": [{"x": [21.2], "w": 1.0, "h": 1.75, "y": 2.75, "panes": "low", "surround": "boards", "hood": "flat", "shutters": "#cdb9ae"}], "plinth": {"to": 0.7, "colour": "#84847f"}, "pipes": [23.9]}
+      ]
+    },
+    {"ringPoint": 4, "length": 13.9, "source": "guess", "windows": [{"x": [4.2, 7.0, 9.8], "y": 2.75, "w": 1.0, "h": 1.75, "panes": "low", "surround": "boards"}], "plinth": {"to": 0.9, "colour": "#84847f"}}
+  ]
+}

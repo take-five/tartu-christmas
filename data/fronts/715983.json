@@ -1,0 +1,66 @@
+{
+  "id": 715983,
+  "address": "Turu 14",
+  "sources": {
+    "drive24": "Mapillary 418037543941284, 375738228592561, 1457067961686096, 934527304597937, 1808569222949617 and 419888647231529, 2024-03-02 and 2024-03-03, by ESTmapper1001, CC BY-SA 4.0",
+    "drive21": "Mapillary 281177887181339, 2021-11-26, and 1049104839127442, 2022-09-04, by jorrarro, CC BY-SA 4.0",
+    "web": "zeppelin.ee, seen in 2026-12, with the shops of the centre",
+    "osm": "OpenStreetMap, Maxima XX, Benu, Popsport and Home4You, edited there in 2026-03"
+  },
+  "colour": "#a3a9ad",
+  "surface": "uprightBoards",
+  "trim": "#8b9196",
+  "frame": "#4b5156",
+  "pipe": "#8b9196",
+  "roof": {"cover": "sheet", "colour": "#7f8488"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 88.0,
+      "source": "drive24",
+      "zones": [{"to": 2.2, "colour": "#3d4245", "surface": "plaster"}],
+      "windows": [
+        {"x": {"from": 46, "to": 74, "count": 8}, "y": 3.3, "w": 3.0, "h": 2.7, "kind": "shop"},
+        {"x": {"from": 46, "to": 74, "count": 8}, "y": 7.4, "w": 3.0, "h": 2.0, "panes": "triple", "behind": "office"}
+      ],
+      "doors": [{"x": 78.4, "y": 2.4, "w": 3.4, "h": 2.9, "kind": "glass", "colour": "#33383c"}],
+      "canopies": [{"x": 61, "y": 6.4, "w": 32, "d": 2.2, "colour": "#5a6166"}],
+      "cornice": {"h": 0.3, "d": 0.12},
+      "signs": [
+        {"text": "ZEPPELIN", "kind": "board", "x": 13.5, "y": 3.0, "w": 21, "h": 4.6, "colour": "#a3a9ad"},
+        {"text": "MAXIMA XX", "kind": "board", "x": 36, "y": 8.6, "w": 9, "h": 1.7, "colour": "#1f4596", "source": "osm"},
+        {"text": "HOME4YOU", "kind": "board", "x": 50, "y": 10.2, "w": 6, "h": 1.2, "colour": "#5a2019", "source": "web"},
+        {"text": "POPSPORT", "kind": "board", "x": 60, "y": 10.2, "w": 6, "h": 1.2, "colour": "#3b4146", "source": "osm"},
+        {"text": "BENU", "kind": "board", "x": 69, "y": 10.2, "w": 4, "h": 1.2, "colour": "#2c6b45", "source": "osm"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 50.1,
+      "source": "drive21",
+      "zones": [{"to": 3.2, "colour": "#3d4245", "surface": "plaster"}],
+      "windows": [{"x": {"from": 6, "to": 24, "count": 6}, "y": 4.6, "w": 3.0, "h": 5.4, "panes": "wideShop", "behind": "office"}],
+      "cornice": {"h": 0.3, "d": 0.12},
+      "signs": [{"text": "ZEPPELIN", "kind": "board", "x": 38, "y": 5.2, "w": 18, "h": 4.0, "colour": "#a3a9ad", "source": "guess"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 29.7,
+      "source": "drive24",
+      "zones": [{"to": 1.9, "colour": "#3d4245", "surface": "plaster"}],
+      "doors": [{"x": 17, "y": 5.6, "w": 1.2, "h": 2.2, "colour": "#5a6166"}],
+      "balconies": [{"x": 17, "y": 5.55, "w": 4.5, "d": 1.4, "colour": "#5a6166"}],
+      "cornice": {"h": 0.3, "d": 0.12}
+    },
+    {
+      "ringPoint": 8,
+      "length": 58.9,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 33.2, "zones": [{"to": 2.0, "colour": "#3d4245", "surface": "plaster"}]},
+        {"from": 33.2, "to": 54.8, "zones": [{"to": 2.0, "colour": "#3d4245", "surface": "plaster"}]},
+        {"from": 54.8, "to": 58.9, "zones": [{"to": 2.0, "colour": "#3d4245", "surface": "plaster"}]}
+      ]
+    }
+  ]
+}
