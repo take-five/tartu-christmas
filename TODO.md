@@ -15,7 +15,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 ## 2. High value: visible in the main places
 1. Shop windows, malls and offices: the guests in cafes are flat and do not move. All halls behind glass show the same two people on a bench. Doors have no printed opening hours
 2. Raekoja plats: find sources for the terraces in winter, for the signs of 12 and 14, and for which windows belong to whom in 1 and 11. `data/tenants/raekoja-plats.json` has the sources
-3. More cafes that the player can enter, with the parts in `src/rooms`. The first one is Cruffin at Raekoja plats 6. Its visitors keep their hats and coats on, because only seven of our people have hair without a hat, and the player can walk through a visitor in the doorway. The second one is Karlova Kohv, Raekoja plats 1. The shirts of the staff show through their aprons in ragged patches
+3. More cafes that the player can enter, with the parts in `src/rooms`. The first one is Cruffin at Raekoja plats 6. The second one is Karlova Kohv, Raekoja plats 1
 4. Vehicles touch about once in three hours of simulated traffic in the centre, for example at (473, 327)
 5. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
 
@@ -26,7 +26,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 4. Pauses while the page loads
    - The first key press builds all sounds in one step, which stops the page for about 97 ms on a device 4 times slower than the Mac
    - Loading a new part of the city adds up to 6 ms to one picture on a slow device, mostly from light. Smaller steps were not worth the extra code
-   - The page uses 745 MB of graphics memory, and our limit is 900 MB. Each new mall and cafe uses a part of the rest
+   - The page uses 843 MB in Cruffin of graphics memory, and our limit is 900 MB. Each new mall and cafe uses a part of the rest
    - Late pictures after a jump were repaired, but this was proven only with a slowed processor and not on a real tablet
 5. Flicker: some surfaces share a plane
    - About 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
