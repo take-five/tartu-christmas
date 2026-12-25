@@ -1,0 +1,71 @@
+{
+  "id": 30226880,
+  "address": "Narva mnt 69",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=849487448995476 (richlv, CC BY-SA 4.0, 2019-04-22)", "near": "https://www.mapillary.com/app/?pKey=849661979091287 (richlv, CC BY-SA 4.0, 2019-04-22)"},
+  "colour": "#dca283",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#5a4238",
+  "frame": "#eceae4",
+  "pipe": "#4b3a34",
+  "roof": {"cover": "tin", "colour": "#3b3634"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 24.3,
+      "source": "front",
+      "plinth": {"to": 0.95, "colour": "#6d655e", "surface": "plaster"},
+      "cornice": {"h": 0.35, "d": 0.6, "colour": "#4b3a34"},
+      "bands": [{"y": 7.55, "h": 0.12, "d": 0.08, "colour": "#e9dcc2"}, {"y": 10.75, "h": 0.4, "d": 0.25, "colour": "#e9dcc2"}],
+      "pipes": [6.95, 15.4],
+      "windows": [
+        {"x": [1.45, 3.45, 5.5, 8.6, 13.5, 16.7, 19.0, 21.3], "y": 1.4, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [1.45, 3.45, 5.5, 8.6, 13.5, 16.7, 19.0, 21.3], "y": 4.8, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [1.45, 3.45, 5.5, 8.6, 13.5, 16.7, 19.0, 21.3, 11.1], "y": 8.25, "w": 1.2, "h": 1.4, "panes": "pair", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [11.1], "y": 3.3, "w": 1.2, "h": 0.8, "panes": "pair", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [11.1], "y": 4.55, "w": 1.2, "h": 0.8, "panes": "pair", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [11.1], "y": 5.85, "w": 1.2, "h": 0.9, "panes": "pair", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"}
+      ],
+      "doors": [{"x": 11.05, "y": 0.6, "w": 1.05, "h": 2.0, "colour": "#7a2f28", "hood": "flat", "light": 0.4}]
+    },
+    {
+      "ringPoint": 3,
+      "length": 14.0,
+      "source": "front",
+      "plinth": {"to": 0.95, "colour": "#6d655e", "surface": "plaster"},
+      "cornice": {"h": 0.35, "d": 0.6, "colour": "#4b3a34"},
+      "bands": [{"y": 7.55, "h": 0.12, "d": 0.08, "colour": "#e9dcc2"}, {"y": 10.75, "h": 0.4, "d": 0.25, "colour": "#e9dcc2"}],
+      "windows": [
+        {"x": [7.6], "y": 2.0, "w": 1.2, "h": 1.6, "panes": "cross", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [7.6], "y": 5.3, "w": 1.2, "h": 1.8, "panes": "cross", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [7.6], "y": 8.7, "w": 1.2, "h": 1.4, "panes": "pair", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 14.0,
+      "source": "guess",
+      "plinth": {"to": 0.95, "colour": "#6d655e", "surface": "plaster"},
+      "cornice": {"h": 0.35, "d": 0.6, "colour": "#4b3a34"},
+      "bands": [{"y": 7.55, "h": 0.12, "d": 0.08, "colour": "#e9dcc2"}, {"y": 10.75, "h": 0.4, "d": 0.25, "colour": "#e9dcc2"}],
+      "windows": [
+        {"x": [3.5, 10.5], "y": 1.4, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [3.5, 10.5], "y": 4.8, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [3.5, 10.5], "y": 8.25, "w": 1.2, "h": 1.4, "panes": "pair", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 24.3,
+      "source": "guess",
+      "plinth": {"to": 0.95, "colour": "#6d655e", "surface": "plaster"},
+      "cornice": {"h": 0.35, "d": 0.6, "colour": "#4b3a34"},
+      "bands": [{"y": 7.55, "h": 0.12, "d": 0.08, "colour": "#e9dcc2"}, {"y": 10.75, "h": 0.4, "d": 0.25, "colour": "#e9dcc2"}],
+      "windows": [
+        {"x": [2.5, 6.2, 10, 14.3, 18.1, 21.8], "y": 1.4, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [2.5, 6.2, 10, 14.3, 18.1, 21.8], "y": 4.8, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"},
+        {"x": [2.5, 6.2, 10, 14.3, 18.1, 21.8], "y": 8.25, "w": 1.2, "h": 1.4, "panes": "pair", "surround": "flat", "frame": "#eceae4", "trim": "#e9dcc2"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": 30238918,
+  "address": "Narva mnt 9",
+  "sources": {"west": "https://www.mapillary.com/app/?pKey=944278493040507 (richlv, CC BY-SA 4.0, 2019-04-21)", "east": "https://www.mapillary.com/app/?pKey=1208538767089479 (jorrarro, CC BY-SA 4.0, 2024-08-17)"},
+  "colour": "#c2beaf",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#a9a698",
+  "frame": "#7a3640",
+  "pipe": "#8b8a78",
+  "roof": {"cover": "sheet", "colour": "#7d8184"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 32.5,
+      "source": "east",
+      "zones": [{"to": 3.6, "colour": "#8b8a78", "surface": "plaster"}],
+      "windows": [
+        {"x": [1.4, 10.55, 12.9, 22.2, 27.9], "y": 1.2, "w": 1.0, "h": 2.3, "panes": "one", "surround": "none", "behind": "office", "frame": "#33302e"},
+        {"x": [4.35, 7.7, 15.8, 19.2, 25.1], "y": 1.2, "w": 2.1, "h": 2.3, "panes": "pair", "surround": "none", "behind": "office", "frame": "#33302e"},
+        {"x": [1.4, 10.55, 12.9, 22.2, 27.9], "y": 5.65, "w": 1.0, "h": 1.35, "panes": "one", "surround": "none"},
+        {"x": [1.4, 10.55, 12.9, 22.2, 27.9], "y": 8.6, "w": 1.0, "h": 1.35, "panes": "one", "surround": "none"},
+        {"x": [4.35, 7.7, 15.8, 19.2, 25.1], "y": 5.65, "w": 2.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [4.35, 7.7, 15.8, 19.2, 25.1], "y": 8.6, "w": 2.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [3.3, 8.9, 14.7, 20.4, 26.2], "y": 11.6, "w": 4.3, "h": 1.3, "panes": "triple", "surround": "none"}
+      ],
+      "cornice": {"h": 0.12, "d": 0.12, "colour": "#5b5d5c"}
+    },
+    {
+      "ringPoint": 0,
+      "length": 6.7,
+      "source": "guess",
+      "zones": [{"to": 3.6, "colour": "#8b8a78", "surface": "plaster"}],
+      "windows": [
+        {"x": [1.4], "y": 1.2, "w": 1.0, "h": 2.3, "panes": "one", "surround": "none", "behind": "office", "frame": "#33302e"},
+        {"x": [4.4], "y": 1.2, "w": 2.1, "h": 2.3, "panes": "pair", "surround": "none", "behind": "office", "frame": "#33302e"},
+        {"x": [1.4], "y": 5.65, "w": 1.0, "h": 1.35, "panes": "one", "surround": "none"},
+        {"x": [1.4], "y": 8.6, "w": 1.0, "h": 1.35, "panes": "one", "surround": "none"},
+        {"x": [4.4], "y": 5.65, "w": 2.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [4.4], "y": 8.6, "w": 2.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [3.6], "y": 11.6, "w": 4.3, "h": 1.3, "panes": "triple", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 4.7,
+      "source": "guess",
+      "zones": [{"to": 3.6, "colour": "#8b8a78", "surface": "plaster"}],
+      "windows": [
+        {"x": [2.3], "y": 1.2, "w": 2.1, "h": 2.3, "panes": "pair", "surround": "none", "behind": "office", "frame": "#33302e"},
+        {"x": [2.3], "y": 5.65, "w": 2.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [2.3], "y": 8.6, "w": 2.1, "h": 1.35, "panes": "pair", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 3.3,
+      "source": "guess",
+      "zones": [{"to": 3.6, "colour": "#8b8a78", "surface": "plaster"}],
+      "windows": []
+    },
+    {
+      "ringPoint": 4,
+      "length": 3.3,
+      "source": "guess",
+      "zones": [{"to": 3.6, "colour": "#8b8a78", "surface": "plaster"}],
+      "windows": []
+    },
+    {
+      "ringPoint": 7,
+      "length": 1.5,
+      "source": "guess",
+      "zones": [{"to": 3.6, "colour": "#8b8a78", "surface": "plaster"}],
+      "windows": []
+    },
+    {
+      "ringPoint": 1,
+      "length": 38.6,
+      "source": "guess",
+      "windows": [
+        {"x": [3, 11, 20, 29, 36], "y": 1.2, "w": 1.0, "h": 2.3, "panes": "one", "surround": "none", "behind": "office", "frame": "#33302e"},
+        {"x": [7, 15.5, 24.5, 32.5], "y": 1.2, "w": 2.1, "h": 2.3, "panes": "pair", "surround": "none", "behind": "office", "frame": "#33302e"},
+        {"x": [3, 11, 20, 29, 36], "y": 5.65, "w": 1.0, "h": 1.35, "panes": "one", "surround": "none"},
+        {"x": [3, 11, 20, 29, 36], "y": 8.6, "w": 1.0, "h": 1.35, "panes": "one", "surround": "none"},
+        {"x": [7, 15.5, 24.5, 32.5], "y": 5.65, "w": 2.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [7, 15.5, 24.5, 32.5], "y": 8.6, "w": 2.1, "h": 1.35, "panes": "pair", "surround": "none"}
+      ]
+    }
+  ]
+}

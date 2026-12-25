@@ -1,0 +1,30 @@
+{
+  "id": 8756982,
+  "address": "Fortuuna 21",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=380504966540118 (richlv, CC BY-SA 4.0, 2019-04-21)", "west": "https://www.mapillary.com/app/?pKey=1841021742745211 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#8a6a35",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#7a5c30",
+  "frame": "#ecebe4",
+  "pipe": "#8f8f8c",
+  "roof": {"cover": "tin", "colour": "#4b443c", "eave": 3.85, "slope": 0.77, "rise": 4.0, "chimneys": [{"at": [701.2, -77.5], "w": 0.35, "h": 1.0, "colour": "#9a9c9d"}]},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 10.4,
+      "source": "front",
+      "gable": {"x": 5.2, "w": 10.3, "rise": 4.0, "lunette": 1.5},
+      "windows": [
+        {"x": [3.2], "y": 1.05, "w": 1.35, "h": 1.5, "panes": "pair", "surround": "boards", "trim": "#6a332b"},
+        {"x": [6.85], "y": 1.0, "w": 1.35, "h": 1.5, "panes": "one", "surround": "boards", "trim": "#6a332b"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 13.9,
+      "source": "guess",
+      "windows": [{"x": [3, 7, 11], "y": 1.05, "w": 1.3, "h": 1.5, "panes": "pair", "surround": "boards", "trim": "#6a332b"}]
+    }
+  ]
+}

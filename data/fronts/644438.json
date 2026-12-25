@@ -1,0 +1,31 @@
+{
+  "id": 644438,
+  "address": "Narva mnt 91",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1417452848624813 (m2rtp, CC BY-SA 4.0, 2021-03-12)", "side": "https://www.mapillary.com/app/?pKey=268105525017790 (richlv, CC BY-SA 4.0, 2019-04-22)"},
+  "colour": "#a59e8b",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#7f7a70",
+  "frame": "#eef0ee",
+  "pipe": "#6e7072",
+  "roof": {"cover": "tin", "colour": "#4a4e52"},
+  "walls": [
+    {
+      "ringPoint": 8,
+      "length": 16.7,
+      "source": "front",
+      "plinth": {"to": 0.7, "colour": "#8a8780", "surface": "limestone"},
+      "windows": [{"x": [4.6, 7.0, 9.45, 11.9, 14.5], "y": 1.15, "w": 1.3, "h": 2.05, "panes": "cross", "surround": "boards", "frame": "#eef0ee", "trim": "#e6e6e0"}],
+      "doors": [{"x": 2.05, "y": 0.75, "w": 1.1, "h": 2.15, "colour": "#dcdeda", "surround": "boards", "light": 0.3}],
+      "canopies": [{"x": 2.05, "y": 3.1, "w": 2.0, "d": 0.9, "rise": 0.5, "colour": "#5c6468"}],
+      "dormers": [{"kind": "tri", "x": [8.5], "w": 1.5, "h": 1.0, "back": 0.9, "colour": "#a59e8b"}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 11.4,
+      "source": "side",
+      "plinth": {"to": 0.7, "colour": "#8a8780", "surface": "limestone"},
+      "windows": [{"x": [2.6, 6.6, 9.2], "y": 1.2, "w": 1.0, "h": 1.7, "panes": "cross", "surround": "boards", "frame": "#eef0ee", "trim": "#e6e6e0"}]
+    }
+  ]
+}
