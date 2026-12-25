@@ -1,0 +1,32 @@
+{
+  "id": 7806834,
+  "address": "Kalevi, roughcast house",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=660841761575163 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#8d7c69",
+  "surface": "roughcast",
+  "sideSurface": "brick",
+  "trim": "#5f5346",
+  "frame": "#8f8c82",
+  "pipe": "#6d7274",
+  "roof": {"cover": "sheet", "colour": "#4d4a48"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 10.3,
+      "source": "front",
+      "windows": [
+        {"x": [1.6, 3.6, 5.5, 7.4, 9.25], "y": 4.4, "w": 0.9, "h": 1.35, "panes": "cross", "surround": "sill"},
+        {"x": [1.0, 3.05, 7.1, 9.15], "y": 1.45, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "sill"}
+      ],
+      "doors": [{"x": 5.15, "y": 0.95, "w": 1.15, "h": 2.1, "colour": "#4a3b30"}]
+    },
+    {
+      "ringPoint": 5,
+      "length": 9.7,
+      "source": "front",
+      "colour": "#65574b",
+      "surface": "brick",
+      "windows": []
+    }
+  ]
+}

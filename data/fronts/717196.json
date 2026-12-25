@@ -1,0 +1,37 @@
+{
+  "id": 717196,
+  "address": "Kalevi, brick villa opposite the school",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=459889095507352 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "south": "https://www.mapillary.com/app/?pKey=338014011046725 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "spring": "https://www.mapillary.com/app/?pKey=371912404987335 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#86705f",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#b9b7ad",
+  "frame": "#eef0ec",
+  "pipe": "#4a4d4f",
+  "roof": {"cover": "tile", "colour": "#3f4346"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 20.9,
+      "source": "front",
+      "windows": [{"x": [3.8, 14.0, 17.0], "y": 3.2, "w": 1.5, "h": 1.9, "panes": "low", "surround": "flat"}],
+      "doors": [{"x": 9.6, "y": 1.7, "w": 2.2, "h": 2.6, "colour": "#5b4233", "kind": "glass", "light": 0.7, "steps": 3}],
+      "canopies": [{"x": 9.6, "y": 4.9, "w": 4.2, "d": 1.3, "rise": 0.3, "colour": "#3f4346"}],
+      "quoins": ["left", "right"],
+      "panels": [
+        {"x": [8.1], "y": 1.5, "w": 0.5, "h": 4.6, "d": 0.08, "colour": "#97513c", "surface": "brick"},
+        {"x": [11.1], "y": 1.5, "w": 0.5, "h": 4.6, "d": 0.08, "colour": "#97513c", "surface": "brick"}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 12.1,
+      "source": "south",
+      "parts": [
+        {"from": 0, "to": 4.0},
+        {"from": 4.0, "to": 8.0, "windows": [{"x": [6.0], "y": 6.6, "w": 2.0, "h": 1.6, "panes": "triple", "surround": "flat"}, {"x": [5.0, 7.2], "y": 3.2, "w": 1.2, "h": 1.6, "panes": "low", "surround": "flat"}]},
+        {"from": 8.0, "to": 12.1}
+      ]
+    }
+  ]
+}
