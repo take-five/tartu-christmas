@@ -34,7 +34,7 @@ The user named the first four on 25.12.2026 as the things that break the immersi
    - The page uses up to about 769 MB of graphics memory (measured in Werner, with 783 MB for a moment after a jump from Cruffin), and our limit is 900 MB. A tighter sheet of shop windows could save about 25 MB more. Each new mall and cafe uses a part of the rest
    - Late pictures after a jump were repaired, but this was proven only with a slowed processor and not on a real tablet
 5. Flicker: some surfaces share a plane
-   - The wires, rods and hedge twigs of the town were not checked while the player walks
+   - The wires, rods and hedges of the town were checked for flicker only from 3 to 10 m, not farther away and not on a tablet
    - About 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
    - Small spots flicker at the feet of some walls. A scan of four tiles in the centre found 81 pairs of surfaces in one plane, each up to 0.03 m²
 
