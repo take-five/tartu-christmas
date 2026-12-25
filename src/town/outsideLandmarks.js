@@ -15,7 +15,8 @@ export function outsideLandmarks({ landmarks, replaced, streets }) {
   const sites = landmarks.filter((l) => l.outside)
   // Decks and the landmarks themselves read the ground from the site, which `standOn` sets.
   const decks = sites.flatMap((site) => site.module.deck?.(site) ?? []).map(({ ring, height }) => ({ covers: within(ring), height }))
-  const plots = sites.flatMap((site) => site.module.keepOut?.(site) ?? []).map(within)
+  // The ground of the centre goes further than its trees, and the trees between the two limits are from the town.
+  const plots = landmarks.flatMap((site) => site.module.keepOut?.(site) ?? []).map((plot) => within(plot.ring ?? plot))
   const known = streets.flatMap((s) => (s.lampsKnown ?? []).map(({ ring }) => within(ring)))
   return {
     replaced,
