@@ -20,10 +20,10 @@ function portal(c, { s0, s1, edge, wall, pillars }) {
   const glass = north(wall)
   const [low] = groundBelow(c, north(edge), s0, s1)
   ctx.plaster.box(FRAME, s0, s1, 42.05, 42.9, wall - 0.2, edge, PALE, { topColour: SNOW })
-  for (const s of [s0, s1 - 0.85, ...pillars]) ctx.plaster.box(FRAME, s, s + 0.85, low - 0.4, 42.05, edge - 0.85, edge, PALE)
+  for (const s of [s0, s1 - 0.85, ...pillars]) ctx.plaster.box(FRAME, s, s + 0.85, low - 0.4, pillars.includes(s) ? 40.7 : 42.05, edge - 0.85, edge, PALE, { back: true })
   for (const s of [s0, s1 - 0.85]) ctx.plaster.box(FRAME, s, s + 0.85, low - 0.4, 42.05, wall - 0.2, edge - 0.85, PALE)
-  ctx.plaster.box(FRAME, s0 + 0.85, s1 - 0.85, 40.7, 42.05, wall, edge - 0.25, DARK)
-  name(c, north(edge - 0.25), 'TERE TULEMAST!', { s: (s0 + s1) / 2, y: 40.95, height: 0.85, width: 9.4, colour: LIGHT.red, far: true })
+  ctx.plaster.box(FRAME, s0 + 0.85, s1 - 0.85, 40.7, 42.05, wall, edge + 0.05, DARK)
+  name(c, north(edge + 0.05), 'TERE TULEMAST!', { s: (s0 + s1) / 2, y: 40.95, height: 0.85, width: 9.4, colour: LIGHT.red, far: true })
   shopWindows(c, glass, s0 + 0.85, s1 - 0.85, 40.7, { step: 20, lit: 1, levels: [0.85, 1], floors: 2, bay: 1.6, colour: PALE })
   for (const s of pillars) {
     const [x, , z] = FRAME.at(s + 0.42, 0, edge - 0.42)
@@ -86,7 +86,7 @@ function roofLetters(c) {
     for (let s = s0; near && s <= s1 + 0.01; s += step) ctx.metal.box(FRAME, s - 0.06, s + 0.06, y0 - 0.4, y1, d - 0.32, d - 0.2, STEEL, { back: true })
   }
   frame(150.7, 182.3, -11, 41.9, 46.8, 3.16)
-  name(c, north(-11), 'Lõunakeskus', { s: 166.5, y: 42.7, height: 3.2, width: 30, weight: 0.2, colour: LIGHT.yellow, sides: near, back: true, far: true, depth: 0.2 })
+  name(c, north(-11), 'Lõunakeskus', { s: 166.5, y: 42.7, height: 3.2, width: 30, weight: 0.17, colour: LIGHT.yellow, sides: near, back: true, far: true, depth: 0.2 })
   frame(125.7, 137.7, -18, 42.9, 45.6, 3)
   name(c, north(-18), 'APOLLO', { s: 131.7, y: 43.9, height: 1.5, width: 11, weight: 0.2, colour: LIGHT.red, sides: near, back: true, far: true })
   name(c, north(-18), 'KINO-CINEMA', { s: 131.7, y: 43, height: 0.55, colour: LIGHT.white })
@@ -109,8 +109,8 @@ function eastCorner(c) {
 
 /** Row of light on the ground in front of the shops. */
 function shine(c) {
-  for (let s = 25; s < 94; s += 11) c.light(s, -1.6, 3, 24, 12)
-  c.light(9, 2.4, 3.4, 24, 12)
+  for (let s = 25; s < 94; s += 11) c.light(s, -0.2, 4.6, 42, 14)
+  for (const s of [4, 13]) c.light(s, 3.6, 4.6, 42, 14)
   c.light(99, 0.5, 4.5, 26, 13, '#c8d4ff')
   for (let s = 138; s < 246; s += 10) c.light(s, -6.8, 3, 24, 12)
   for (const s of [270, 284]) c.light(s, -16, 3.4, 26, 13)

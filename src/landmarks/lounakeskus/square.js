@@ -31,7 +31,7 @@ function stalls(c) {
     const [s0, s1] = side < 0 ? [front - STALL.deep, front] : [front, front + STALL.deep - 1.5]
     const low = box(c, s0, s1, d0, d1, STALL.high, DARK)
     const wall = side < 0 ? east(front) : west(front)
-    face(ctx.glow, wall, d0 + 0.3, d1 - 0.3, low + 1, low + 2.2, [1.5, 0.95, 0.42], 0.02)
+    face(ctx.glow, wall, d0 + 0.3, d1 - 0.3, low + 1, low + 2.2, [0.8, 0.46, 0.17], 0.02)
     if (near) ctx.wood.box(wall, d0 + 0.2, d1 - 0.2, low + 0.8, low + 0.95, 0, 0.45, WOOD)
     const [y0, y1] = [low + STALL.high, low + 2.35]
     const strips = near ? Math.round(d1 - d0) : 1

@@ -37,7 +37,7 @@ export function createContext({ merged = false, plain = false } = {}) {
   const builders = Object.fromEntries(SOLID.filter((n) => !merged || !MERGED.includes(n)).map((n) => [n, new MeshBuilder({ surfaces: SURFACED.includes(n), thin: plain ? THIN : 0 })]))
   builders.window = new MeshBuilder({ windows: true })
   const stand = merged ? Object.fromEntries(MERGED.map((n) => [n, builders.snow])) : {}
-  return { ...builders, ...stand, builders, plain, flush: plain && merged, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [], figures: [] }
+  return { ...builders, ...stand, builders, plain, flush: plain && merged, field: new LightList(), bulbs: new Bulbs(), colliders: [], vendors: [], steam: [], figures: [], trees: [] }
 }
 
 /** Height of the lowest floor. Measured roofs have their own base. */
@@ -105,7 +105,7 @@ export function buildTile(tx, tz, near, city, plain = false) {
   water(ctx, city, tx, tz)
   const more = addTown(ctx, city, tx, tz, near, lifted)
 
-  const trees = [...of('trees'), ...more].map(([x, z, height, crown, conifer]) => ({ x, y: ground(x, z), z, height, crown, conifer: Boolean(conifer) }))
+  const trees = [...of('trees'), ...more, ...ctx.trees].map(([x, z, height, crown, conifer]) => ({ x, y: ground(x, z), z, height, crown, conifer: Boolean(conifer) }))
   for (const t of trees) if (t.conifer) t.base = crownBase(t, city)
   for (const t of trees) ctx.colliders.push({ x: t.x, z: t.z, r: t.conifer ? spruceCollider(t) : t.height > 12 ? 0.4 : 0.25 })
 

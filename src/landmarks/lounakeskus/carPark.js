@@ -10,14 +10,14 @@ import { FRAME, POST, at, east, north, west } from './plan.js'
 // Lamps with two arms stand on the green strips between the rows. Photos show the kind, and the places between them are a guess.
 const LAMPS = {
   west: [[-89, 6], [-89, -24], [-89, -58], [-89, -88], [-69, 12], [-69, -20], [-69, -56], [-69, -86], [-45.5, -8], [-45.5, -52], [-45.5, -88], [-18, 24], [19, 22], [35, 9], [64, 9], [93.5, 8], [47.5, 28], [81, 33]],
-  east: [[152, 24], [152, 2], [173, 23], [191, 40], [191, 10], [208.5, 8], [208.5, 34], [228, 26], [246, 8], [246, 32], [265, 8], [265, 30], [164.5, 60], [208.5, 62], [145, 78]],
+  east: [[152, 24], [152, 2], [173, 23], [191, 40], [191, 10], [208.5, 8], [208.5, 34], [228, 26], [246, 8], [246, 32], [265, 8], [265, 30], [164.5, 60], [208.5, 62], [145, 78], [143, 38.4], [100.4, 38.4]],
 }
 // The dark strips of tall narrow shrubs are on the aerial photo.
 const THUJAS = [...Array.from({ length: 12 }, (_, k) => [-45, 2 - k * 3.1]), ...Array.from({ length: 14 }, (_, k) => [-46, -49 - k * 3.4]), ...Array.from({ length: 7 }, (_, k) => [-36.5, -9 - k * 3.4]), ...Array.from({ length: 7 }, (_, k) => [-36.5, -52 - k * 3.2])]
 const SPRUCES = [[-31, 26, 7], [-27, 21, 8.5], [-24, 27, 7.5], [-29.5, 15.5, 8], [-23.5, 13, 6.5], [-33, 11, 6]]
 const SHELTERS = { west: [[-21, 53.5], [-39, 48], [-56.5, -46.3]], east: [[254, 32.5]] }
-const GREEN = rgb('#1d3a2a')
-const NUMBERS = { west: [['5', 5, 6.5], ['6', -50, -42]], east: [['3', 157, 1.5], ['2', 246.5, 1]] }
+const GREEN = rgb('#274a34')
+const NUMBERS = { west: [['4', -18.6, 4.4]], east: [['3', 134.6, -4.6], ['2', 267.5, -4]] }
 const PANELS = [
   [49.4, 53.3, 'white', [['H&M', 50.2, 2.3, 'red', 0.2]]],
   [47.9, 49.4, 'black', [['APOLLO', 48.45, 0.6, 'red', 0]]],
@@ -27,10 +27,10 @@ const PANELS = [
   [36.9, 38.7, 'blue', [['EURONICS', 37.4, 0.75, 'yellow', 0]]],
 ]
 
-function lamp(c, s, d) {
+export function lamp(c, s, d, floor) {
   const { ctx, near } = c
   const [x, z] = at(s, d)
-  const y = c.ground(x, z)
+  const y = floor ?? c.ground(x, z)
   ctx.metal.add(new THREE.CylinderGeometry(0.07, 0.13, 9, near ? 8 : 3, 1, true), new THREE.Matrix4().makeTranslation(x, y + 4.5, z), STEEL)
   ctx.metal.box(FRAME, s - 1.7, s + 1.7, y + 8.9, y + 9, d - 0.05, d + 0.05, STEEL, { back: true })
   for (const side of [-1, 1]) {
@@ -38,21 +38,14 @@ function lamp(c, s, d) {
     ctx.glow.poly([[m - 0.35, d - 0.14], [m + 0.35, d - 0.14], [m + 0.35, d + 0.14], [m - 0.35, d + 0.14]].map(([a, b]) => FRAME.at(a, y + 8.88, b)), [0, -1, 0], [9, 7.4, 5.2])
   }
   ctx.field.add(x, y + 8.4, z, LAMP, 100, 29)
-  c.solid({ x, z, r: 0.25 })
+  c.solid({ x, z, r: 0.25, ...(floor && { y0: floor - 1 }) })
 }
 
-/** A conifer from cones. Tall narrow shrubs have one cone. */
-function conifer(c, s, d, high, wide, layers) {
+/** A tall narrow shrub. */
+function thuja(c, s, d, high) {
   const [x, z] = at(s, d)
-  const y = c.ground(x, z)
-  const parts = c.near ? layers : 1
-  for (let k = 0; k < parts; k++) {
-    const [low, r] = [(high * k * 0.27), wide * (1 - k * 0.27)]
-    const h = high * (parts > 1 ? 0.46 : 1)
-    c.ctx.plaster.add(new THREE.ConeGeometry(r, h, c.near ? 7 : 4, 1, true), new THREE.Matrix4().makeTranslation(x, y + low + h / 2, z), GREEN)
-    if (c.near) c.ctx.snow.add(new THREE.ConeGeometry(r * 0.52, h * 0.5, 7, 1, true), new THREE.Matrix4().makeTranslation(x, y + low + h * 0.77, z), SNOW)
-  }
-  c.solid({ x, z, r: Math.min(0.7, wide * 0.7) })
+  c.ctx.plaster.add(new THREE.ConeGeometry(0.6, high, c.near ? 7 : 4, 1, true), new THREE.Matrix4().makeTranslation(x, c.ground(x, z) + high / 2, z), GREEN)
+  c.solid({ x, z, r: 0.42 })
 }
 
 /** Glass roof on thin posts for the trolleys, which stand in one row. */
@@ -137,14 +130,14 @@ const parts = (c, side) => {
 }
 export function carParkWest(c) {
   parts(c, 'west')
-  THUJAS.forEach(([s, d], k) => conifer(c, s, d, 2.6 + (k % 3) * 0.4, 0.6, 1))
-  SPRUCES.forEach(([s, d, high]) => conifer(c, s, d, high, high * 0.27, 3))
+  THUJAS.forEach(([s, d], k) => thuja(c, s, d, 2.6 + (k % 3) * 0.4))
+  SPRUCES.forEach(([s, d, high]) => c.ctx.trees.push([...at(s, d), high, high * 0.45, 1]))
   entry(c)
 }
 export function carParkEast(c) {
   parts(c, 'east')
   signPost(c)
-  for (let s = 151; s < 240; s += 7.4) conifer(c, s, -4.6, 1.5 + ((s * 7) % 5) * 0.12, 0.6, 1)
+  for (let s = 151; s < 240; s += 7.4) thuja(c, s, -4.6, 1.5 + ((s * 7) % 5) * 0.12)
 }
 
 /** White lamps along the edges of the roofs. The photos of 2024 show such lines. */

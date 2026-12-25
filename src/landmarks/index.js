@@ -5,7 +5,7 @@
  * outlines outside the footprint, and `replaces` for map items that the module draws itself.
  * In the centre a `keepOut` item can also be `{ ring, height }`, for a roof that a flight must not enter, and
  * `roads(list)` corrects the road map. An `area` with `cleared` is bare asphalt.
- * A module adds its own colliders. One new line here is enough to add a landmark. A site
+ * A module adds its own colliders, and trees as [x, z, height, crown, 1 for a conifer] in `ctx.trees`. One new line here is enough to add a landmark. A site
  * that the map lacks also needs its outline in sites.js. Outside the centre `replaces` has the
  * numbers of the houses in public/town, and `keepOut` clears trees and lamps.
  */

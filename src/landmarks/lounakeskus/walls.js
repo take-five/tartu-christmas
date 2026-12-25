@@ -45,7 +45,7 @@ export function shopWindows(c, wall, from, to, head, { step = 9, bay = 1.8, lit 
     const [a, b] = [from + ((to - from) * k) / count, from + ((to - from) * (k + 1)) / count]
     const [low, high] = groundBelow(c, wall, a, b)
     face(c.ctx.plaster, wall, a, b, low - 0.4, high + 0.15, plinth, d)
-    curtain(c.ctx, wall, { s0: a, s1: b, y0: high + 0.15, y1: head, bay, floors, spandrel: 0, random: c.random, lit, levels, run: 5, colour, far: !c.near, d })
+    curtain(c.ctx, wall, { s0: a, s1: b, y0: high + 0.15, y1: head, bay, floors, spandrel: 0, random: c.random, lit, levels, run: 5, shelves: false, colour, far: !c.near, d })
   }
 }
 
@@ -77,7 +77,8 @@ export function panels(c, wall, from, to, y0, y1, share = 0.24) {
 export function roofs({ ctx, near }, blocks, colour = DARK) {
   for (const { s0, s1, d0, d1, top } of blocks) {
     const p = (s, d, y) => { const [x, z] = at(s, d); return [x, y, z] }
-    ctx.snow.poly([p(s0, d0, top - 0.3), p(s0, d1, top - 0.3), p(s1, d1, top - 0.3), p(s1, d0, top - 0.3)], [0, 1, 0], SNOW)
+    const flat = near ? top - 0.3 : top
+    ctx.snow.poly([p(s0, d0, flat), p(s0, d1, flat), p(s1, d1, flat), p(s1, d0, flat)], [0, 1, 0], SNOW)
     if (!near) continue
     for (const [a, b, e, f] of [[s0, s1, d1 - 0.3, d1], [s0, s1, d0, d0 + 0.3], [s0, s0 + 0.3, d0 + 0.3, d1 - 0.3], [s1 - 0.3, s1, d0 + 0.3, d1 - 0.3]]) {
       ctx.snow.poly([p(a, e, top), p(b, e, top), p(b, f, top), p(a, f, top)], [0, 1, 0], SNOW)

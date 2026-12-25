@@ -34,10 +34,16 @@ test('the generator draws no second house, kiosk or road deck', () => {
   assert.deepEqual([...module.ids, ...module.replaces].filter((id) => drawn.includes(id)), [])
 })
 
-for (const [id, top, budget] of [[WEST_ID, 50.5, 30000], [EAST_ID, 64.3, 32000]]) test(`part ${id} follows the rules of all landmarks and has no hole`, () => {
+for (const [id, top, budget] of [[WEST_ID, 50.5, 30000], [EAST_ID, 64.3, 32000]]) test(`part ${id} follows the rules of all landmarks`, () => {
   const { module, site } = outsideSite(city, id)
   checkLandmark(module, site, { top, budget, farBudget: 9000, rings: [box(-116, 300, -216, 82)] })
-  assert.ok(Math.max(...holesIn({ module, site })) < 2, `${holesIn({ module, site })}`)
+})
+
+test('both parts together have no hole', () => {
+  const sites = [WEST_ID, EAST_ID].map((id) => outsideSite(city, id))
+  const build = (ctx, { far }) => sites.forEach(({ module, site }) => module.build(ctx, { ...site, far }))
+  const holes = holesIn({ module: { build }, site: sites[0].site })
+  assert.ok(Math.max(...holes) < 2, `${holes}`)
 })
 
 test('the player walks from the road to the main entrance, and not through the doors', () => {

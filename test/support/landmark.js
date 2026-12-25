@@ -14,7 +14,7 @@ export function buildLandmark(landmark, site) {
   const names = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick', 'printed']
   const builders = Object.fromEntries(names.map((n) => [n, new MeshBuilder()]))
   builders.window = new MeshBuilder({ windows: true })
-  const ctx = { ...builders, builders, field: new LightField(), bulbs: new Bulbs(), colliders: [] }
+  const ctx = { ...builders, builders, field: new LightField(), bulbs: new Bulbs(), colliders: [], trees: [] }
   landmark.build(ctx, site)
   const all = Object.values(builders)
   const position = all.flatMap((b) => b.position)

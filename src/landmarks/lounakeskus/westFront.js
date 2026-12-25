@@ -2,7 +2,7 @@ import { SNOW } from '../../city/building.js'
 import { face } from '../parts/building.js'
 import { poster } from '../parts/shapes.js'
 import { railing } from '../parts/railing.js'
-import { BOARD, BROWN, CONCRETE, DARK, LIGHT, STEEL } from './looks.js'
+import { BOARD, BROWN, CONCRETE, DARK, LAMP, LIGHT, STEEL } from './looks.js'
 import { name } from './letters.js'
 import { FRAME, WEST_DECK, at, north, west } from './plan.js'
 import { groundBelow, panels, shopWindows, toGround } from './walls.js'
@@ -43,6 +43,10 @@ function deck(c) {
   const rails = { height: () => top, rails: [[0.35, 0.05], [0.7, 0.05], [1.1, 0.07]], colour: STEEL, far: !near }
   railing(ctx, west(0), { ...rails, s0: RAMP.d1, s1: d1, d: -s0 - 0.1 })
   railing(ctx, FRAME, { ...rails, s0, s1, d: d1 - 0.1 })
+  for (let d = -7; d > d0; d -= 14) {
+    const [a, b] = at(-3.4, d)
+    ctx.field.add(a, top + 2.2, b, LAMP, 34, 12)
+  }
   for (let d = -10; d > d0; d -= 16) {
     const [x, z] = at(-8.5, d)
     if (near) ctx.glow.box(FRAME, -9.2, -7.8, top - thick - 0.1, top - thick - 0.02, d - 0.1, d + 0.1, [2.6, 2.5, 2.2])
@@ -70,8 +74,8 @@ function rimi(c) {
   }
   face(ctx.plaster, side, -121, -118, 41, 45.9, DARK)
   face(ctx.plaster, front, 0, 111, 42.4, 45.9, DARK)
-  ctx.glow.box(FRAME, -27.6, -15, 45.4, 45.9, -96, -95.2, [0.9, 0.05, 0.07])
-  ctx.glow.box(FRAME, -27.6, -26, 45.4, 45.9, -109.5, -96, [0.9, 0.05, 0.07])
+  ctx.glow.box(FRAME, -27.6, -15, 45.4, 45.9, -96, -95.2, [0.5, 0.02, 0.035])
+  ctx.glow.box(FRAME, -27.6, -26, 45.4, 45.9, -109.5, -96, [0.5, 0.02, 0.035])
   for (const [wall, s] of [[west(-25), -103], [north(-97), -20]]) {
     ctx.glow.box(wall, s - 3.6, s + 3.6, 46.1, 48.4, -0.4, 0, BOARD.red, { back: true })
     name(c, wall, 'Rimi', { s, y: 46.95, height: 1.1, weight: 0.24, colour: LIGHT.white, far: true })
