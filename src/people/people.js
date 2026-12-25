@@ -5,6 +5,7 @@ import { rng } from '../random.js'
 import { compile, pause, warmUp } from '../render/loading.js'
 import { stopFrame } from '../town/furniture.js'
 import { PeopleRenderer } from './PeopleRenderer.js'
+import { Tableware } from './tableware/Tableware.js'
 import { Skates } from './gear/skates.js'
 import { TREE, place } from '../square/layout.js'
 import { Attention } from './attention.js'
@@ -57,6 +58,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   const group = new THREE.Group()
   const drawing = new PeopleRenderer(group, { capacity: CAPACITY, detailed: quality.detailedPeople, middle: quality.plainPeople })
   const skates = new Skates(group, field)
+  const tableware = new Tableware(group, field)
   const uploaded = new Set()
   const meshes = []
   const receive = async (count = Infinity) => {
@@ -73,7 +75,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   await lit
   await compile(renderer, group, camera, scene)
   scene.add(group)
-  await warmUp([meshes[0], drawing.contacts, skates.gear.mesh])
+  await warmUp([meshes[0], drawing.contacts, skates.gear.mesh, tableware.gear.mesh])
 
   const { walk } = city.terrain
   const wardrobe = new Wardrobe({
@@ -171,6 +173,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       const shown = [...(square.sight.people ? visitors.people : []), ...hill.people, ...pool.people, ...passengers.visible, ...guests]
       attention.update(shown, player, dt)
       drawing.update(shown, camera, this.guests.spots)
+      tableware.update(guests)
       skates.update(square.sight.people ? visitors.skaters.people : [])
       hill.draw(player)
     },

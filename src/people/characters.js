@@ -11,7 +11,7 @@ import { short } from './moves/Rig.js'
 import { movesFrom, withMoves } from './moves/index.js'
 import { talkingWalk } from './moves/walkTalk.js'
 
-export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'listen', 'fidget', 'sit', 'dine', 'rideHigh', 'rideLow', 'pull', 'drive', 'reins', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck', 'packSmall', 'packLarge', 'rollSmall', 'rollLarge', 'heave', 'hold', 'putOn', 'armsOn', 'carryBall', 'pat', 'reach']
+export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'listen', 'fidget', 'sit', 'dine', 'dine-explain', 'sip', 'bite', 'rideHigh', 'rideLow', 'pull', 'drive', 'reins', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck', 'packSmall', 'packLarge', 'rollSmall', 'rollLarge', 'heave', 'hold', 'putOn', 'armsOn', 'carryBall', 'pat', 'reach']
 const actOf = (name) => name.split('_')[0]
 
 /**
@@ -107,7 +107,7 @@ export async function complete(character, scene, animations, field, { rigs = new
       return { ...move, base, duration: base.duration * (move.cycles ?? 1) }
     })
     const moves = [...movesFrom(animations, character), ...held]
-    const played = [...animations.filter(({ name }) => character.clips[name]), ...moves]
+    const played = [...animations.filter(({ name }) => character.clips[name] && !moves.some((move) => move.name === name)), ...moves]
     const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, { pause, tallest })
     rigs.set(key, { bake, texture: boneTexture(bake) })
   }
