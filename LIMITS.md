@@ -24,6 +24,11 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Houses make sounds quieter by their ground plan and height. Market stalls, fences and vehicles do not. The doors of a bus behind a house are quieter but not duller
 - The ice of the rink sounds like wood. Other people and skaters have no steps
 
+## Rooms
+- Cruffin: the menu has strokes in place of words, because a room has no letters. The guests keep their hats, because the models have no hair below them, and the hands of those who sit do not hold their cups
+- People and the dog do not go into a room or out of it. The guests are at their places when the player comes
+- From a room the whole city in front of the camera is drawn while a window or a door is in the picture
+
 ## Traffic and buses
 - At 14 of the 409 bus stops nobody waits or gets on and off, because there is no free way to the doors. The same is true for a bus that stops far behind another one
 - The far model of a bus shows no passengers. They appear with the near model at 55 m
