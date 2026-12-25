@@ -43,13 +43,13 @@ class RoomModel {
     }
     add(this.group, ...build((solid, glass) => {
       drawShell(solid, room, floor)
-      drawPanes(glass, room, floor)
+      drawPanes(solid, glass, room, floor)
     }))
-    this.leaves = this.doors.flatMap((door) => leavesOf(door.opening).map(([s0], k) => {
+    this.leaves = this.doors.flatMap((door) => leavesOf(door.opening).map(([s0, s1], k) => {
       const leaf = new THREE.Group()
       add(leaf, ...build((solid, glass) => drawLeaf(solid, glass, door.opening, k)))
       this.group.add(leaf)
-      return { leaf, door, s0, side: k ? 1 : -1 }
+      return { leaf, door, hinge: door.opening.double && k ? s1 : s0, side: k ? 1 : -1 }
     }))
     this.views = room.openings.map(({ sides, y, h }) => new THREE.Box3().setFromPoints(sides.flatMap((s) => [s.out, s.in.at]).flatMap(([x, z]) => [new THREE.Vector3(x, floor + y, z), new THREE.Vector3(x, floor + y + h, z)])))
     this.hang()
@@ -63,11 +63,11 @@ class RoomModel {
 
   /** Puts the leaves where their doors are. */
   hang() {
-    for (const { leaf, door, s0, side } of this.leaves) {
+    for (const { leaf, door, hinge, side } of this.leaves) {
       const { frame: { at, right }, u, w } = door.opening
-      const [x, z] = at(u - w / 2 + s0 + side * door.shift, GLASS)
+      const [x, z] = at(u - w / 2 + hinge + side * door.shift, GLASS)
       leaf.position.set(x, this.floor, z)
-      leaf.rotation.y = Math.atan2(-right[1], right[0]) + door.angle
+      leaf.rotation.y = Math.atan2(-right[1], right[0]) - side * door.angle
     }
   }
 

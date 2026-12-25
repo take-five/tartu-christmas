@@ -37,12 +37,15 @@ export class Door {
     return this.opening.slides ? (this.opening.w / 2 - 0.04) * this.#share : 0
   }
 
-  /** The leaf that stands open, as an obstacle of Walker.js, or nothing. `depth` is the place of the leaf behind the wall. */
+  /** The leaves that stand open, as obstacles of Walker.js. `depth` is the place of the closed door behind the wall. */
   colliders(depth) {
-    const { opening: { slides, frame, u, w } } = this
+    const { opening: { slides, double, frame, u, w } } = this
     if (slides || this.open < 0.5) return []
-    const hinge = u - w / 2
     const [s, c] = [Math.sin(this.angle), Math.cos(this.angle)]
-    return [{ from: frame.at(hinge, depth), to: frame.at(hinge + w * c, depth + w * s), r: 0.03 }]
+    const long = double ? w / 2 : w
+    return (double ? [1, -1] : [1]).map((side) => {
+      const hinge = u - (side * w) / 2
+      return { from: frame.at(hinge, depth), to: frame.at(hinge + side * long * c, depth + long * s), r: 0.03 }
+    })
   }
 }
