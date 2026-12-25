@@ -1,0 +1,30 @@
+{
+  "id": 726366,
+  "address": "Võru 28",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=337882361093884 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "south": "https://www.mapillary.com/app/?pKey=625898931779715 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "spring": "https://www.mapillary.com/app/?pKey=393845776082289 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#417159",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#8a6638",
+  "frame": "#eeeee6",
+  "pipe": "#7d95a0",
+  "roof": {"cover": "slick", "colour": "#743a3c"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 18.9,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 3.1, "plinth": {"to": 1.1, "colour": "#6f6b64", "surface": "granite"}, "doors": [{"x": 1.6, "y": 1.1, "w": 1.4, "h": 2.2, "colour": "#7f8a55", "light": 0.6}], "bands": []},
+        {"from": 3.1, "to": 18.9, "plinth": {"to": 1.1, "colour": "#6f6b64", "surface": "granite"}, "windows": [{"x": [5.8], "y": 4.85, "w": 0.95, "h": 0.85, "panes": "pair", "surround": "boards", "arch": true}, {"x": [9.8, 12.3, 14.8, 17.3], "y": 4.85, "w": 1.0, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [4.7], "y": 1.85, "w": 1.9, "h": 1.45, "panes": "triple", "surround": "boards", "trim": "#8f8a62"}, {"x": [7.6], "y": 1.85, "w": 0.9, "h": 1.45, "panes": "cross", "surround": "boards", "trim": "#8f8a62"}, {"x": [10.0], "y": 1.85, "w": 1.0, "h": 1.45, "panes": "cross", "surround": "boards", "trim": "#8f8a62"}, {"x": [15.0, 17.3], "y": 1.6, "w": 1.15, "h": 2.1, "panes": "cross", "surround": "boards", "trim": "#8f8a62"}], "doors": [{"x": 12.4, "y": 1.1, "w": 1.2, "h": 2.3, "colour": "#a5a878", "light": 0.7, "steps": 2}], "canopies": [{"x": 12.4, "y": 3.6, "w": 2.4, "d": 1.0, "rise": 0.45, "colour": "#24513f"}], "bands": []}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 9.2,
+      "source": "south",
+      "colour": "#33493d",
+      "windows": [{"x": [7.1], "y": 4.75, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}]
+    }
+  ]
+}

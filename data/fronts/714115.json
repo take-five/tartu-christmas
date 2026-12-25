@@ -1,0 +1,47 @@
+{
+  "id": 714115,
+  "address": "Võru 10",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1624499744586616 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "north": "https://www.mapillary.com/app/?pKey=7505985412775954 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "south": "https://www.mapillary.com/app/?pKey=1043547556378672 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#e2e5e4",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#c2c6c6",
+  "frame": "#eceeec",
+  "pipe": "#a8adaf",
+  "roof": {"cover": "sheet", "colour": "#7f8486"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 35.9,
+      "source": "front",
+      "zones": [{"to": 0.55, "colour": "#8d8a85", "surface": "plaster"}],
+      "windows": [
+        {"x": [1.75, 8.2, 10.3, 12.5, 18.8, 25.2, 28.2, 31.1, 34.0], "y": 4.6, "w": 1.0, "h": 1.55, "panes": "side", "surround": "none"},
+        {"x": [5.2, 15.0, 22.2], "y": 4.6, "w": 1.6, "h": 1.6, "panes": "side", "surround": "none"},
+        {"x": [4.6, 7.9, 12.0, 14.8, 18.9, 22.2, 34.0], "y": 1.2, "w": 1.6, "h": 1.65, "panes": "side", "surround": "none"},
+        {"x": [28.2], "y": 0.95, "w": 1.6, "h": 1.85, "panes": "pair", "surround": "none", "kind": "shop"}
+      ],
+      "doors": [
+        {"x": 2.0, "y": 0.35, "w": 1.1, "h": 2.4, "colour": "#dfe1df", "light": 0.4},
+        {"x": 17.0, "y": 0.45, "w": 1.1, "h": 2.35, "colour": "#4b4f50", "light": 0.4},
+        {"x": 25.0, "y": 0.5, "w": 1.1, "h": 2.35, "colour": "#dfe1df", "light": 0.4},
+        {"x": 30.7, "y": 0.5, "w": 1.1, "h": 2.35, "colour": "#8d9294", "light": 0.4}
+      ],
+      "canopies": [
+        {"x": 2.6, "y": 2.95, "w": 3.0, "d": 0.8, "rise": 0.1, "colour": "#6b7072"},
+        {"x": 17.0, "y": 2.95, "w": 2.4, "d": 0.8, "rise": 0.1, "colour": "#6b7072"},
+        {"x": 30.3, "y": 2.95, "w": 2.4, "d": 0.8, "rise": 0.1, "colour": "#6b7072"}
+      ],
+      "pipes": [13.4, 24.1, 35.6]
+    },
+    {
+      "ringPoint": 2,
+      "length": 22.6,
+      "source": "south",
+      "parts": [
+        {"from": 0, "to": 14.8, "zones": [{"to": 0.55, "colour": "#8d8a85", "surface": "plaster"}]},
+        {"from": 14.8, "to": 22.6, "zones": [{"to": 0.55, "colour": "#8d8a85", "surface": "plaster"}]}
+      ]
+    }
+  ]
+}

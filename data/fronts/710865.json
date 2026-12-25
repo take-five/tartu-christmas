@@ -1,0 +1,33 @@
+{
+  "id": 710865,
+  "address": "Võru 86",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=147081361435253 (black, CC BY-SA 4.0, 2022-02-26)", "spring": "https://www.mapillary.com/app/?pKey=1005988953379195 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "south": "https://www.mapillary.com/app/?pKey=2389941374505236 (black, CC BY-SA 4.0, 2022-02-26)"},
+  "colour": "#8b8374",
+  "surface": "boards",
+  "sideSurface": "plaster",
+  "trim": "#5b4b41",
+  "frame": "#eeeee9",
+  "pipe": "#5a4f47",
+  "roof": {"cover": "sheet", "colour": "#5d6a72"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 27.1,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 6.2, "plinth": {"to": 0.95, "colour": "#6d675e", "surface": "granite"}, "windows": [{"x": [1.7, 4.5], "y": 4.6, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [2.0, 4.9], "y": 1.45, "w": 1.1, "h": 1.65, "panes": "cross", "surround": "boards"}], "bands": [{"y": 3.95, "h": 0.18, "d": 0.08, "colour": "#5b4b41"}]},
+        {"from": 6.2, "to": 12.8, "plinth": {"to": 0.95, "colour": "#6d675e", "surface": "granite"}, "windows": [{"x": [7.9, 10.9], "y": 4.6, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [8.2], "y": 1.45, "w": 1.1, "h": 1.65, "panes": "cross", "surround": "boards"}], "doors": [{"x": 11.2, "y": 0.75, "w": 1.35, "h": 2.35, "colour": "#81887c", "light": 0.6}], "bands": [{"y": 3.95, "h": 0.18, "d": 0.08, "colour": "#5b4b41"}], "canopies": [{"x": 11.2, "y": 3.2, "w": 2.4, "d": 1.1, "rise": 0.5, "colour": "#4c4e52"}], "pipes": [6.4], "painting": [{"colour": "#dddcd4", "points": [[8.78, 7.28], [9.82, 7.28], [9.82, 8.52], [8.78, 8.52]]}, {"colour": "#5f6a72", "points": [[8.9, 7.4], [9.26, 7.4], [9.26, 8.4], [8.9, 8.4]]}, {"colour": "#5f6a72", "points": [[9.34, 7.4], [9.7, 7.4], [9.7, 8.4], [9.34, 8.4]]}]},
+        {"from": 12.8, "to": 19.2, "plinth": {"to": 0.95, "colour": "#6d675e", "surface": "granite"}, "windows": [{"x": [14.2, 17.9], "y": 4.6, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [14.3, 18.1], "y": 1.45, "w": 1.1, "h": 1.65, "panes": "cross", "surround": "boards"}], "bands": [{"y": 3.95, "h": 0.18, "d": 0.08, "colour": "#5b4b41"}], "pipes": [13.0]},
+        {"from": 19.2, "to": 27.1, "plinth": {"to": 0.95, "colour": "#6d675e", "surface": "granite"}, "windows": [{"x": [21.3, 24.5], "y": 4.6, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [24.8], "y": 1.45, "w": 1.1, "h": 1.65, "panes": "cross", "surround": "boards"}], "doors": [{"x": 21.6, "y": 0.75, "w": 1.35, "h": 2.35, "colour": "#81887c", "light": 0.6}], "bands": [{"y": 3.95, "h": 0.18, "d": 0.08, "colour": "#5b4b41"}], "canopies": [{"x": 21.6, "y": 3.2, "w": 2.4, "d": 1.1, "rise": 0.5, "colour": "#4c4e52"}], "painting": [{"colour": "#dddcd4", "points": [[22.38, 7.28], [23.42, 7.28], [23.42, 8.52], [22.38, 8.52]]}, {"colour": "#5f6a72", "points": [[22.5, 7.4], [22.86, 7.4], [22.86, 8.4], [22.5, 8.4]]}, {"colour": "#5f6a72", "points": [[22.94, 7.4], [23.3, 7.4], [23.3, 8.4], [22.94, 8.4]]}]}
+      ]
+    },
+    {
+      "ringPoint": 7,
+      "length": 7.2,
+      "source": "spring",
+      "colour": "#4b4a44",
+      "surface": "plaster",
+      "windows": []
+    }
+  ]
+}

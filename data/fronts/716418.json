@@ -1,0 +1,48 @@
+{
+  "id": 716418,
+  "address": "Võru 2",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=212208727653472 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "north": "https://www.mapillary.com/app/?pKey=479299113752929 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "middle": "https://www.mapillary.com/app/?pKey=107871795083881 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#93343a",
+  "surface": "boards",
+  "sideSurface": "brick",
+  "trim": "#cdb78f",
+  "frame": "#efece2",
+  "pipe": "#a8adaf",
+  "roof": {"cover": "sheet", "colour": "#4d4f52"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 16.8,
+      "source": "front",
+      "zones": [{"to": 4.35, "colour": "#d3d3cf", "surface": "plaster"}],
+      "windows": [
+        {"x": [1.2, 4.2, 6.3, 8.8, 11.2, 13.4, 15.4], "y": 5.1, "w": 1.0, "h": 1.75, "panes": "cross", "surround": "ears"},
+        {"x": [2.35], "y": 1.4, "w": 2.3, "h": 1.85, "panes": "one", "surround": "none", "kind": "shop"},
+        {"x": [14.0], "y": 1.5, "w": 2.5, "h": 1.75, "panes": "one", "surround": "none", "kind": "shop"}
+      ],
+      "doors": [
+        {"x": 7.0, "y": 0.75, "w": 1.15, "h": 2.5, "colour": "#3b2f2b", "light": 0.4},
+        {"x": 10.4, "y": 0.75, "w": 1.1, "h": 2.5, "colour": "#3b2f2b", "light": 0.5}
+      ],
+      "bands": [{"y": 4.35, "h": 0.18, "d": 0.2, "colour": "#cfc9ba"}],
+      "panels": [
+        {"x": [2.7], "y": 5.1, "w": 1.4, "h": 2.0, "d": 0.05, "colour": "#d9b9b4"},
+        {"x": [4.75], "y": 0.8, "w": 0.85, "h": 2.6, "d": 0.03, "colour": "#c6c6c2"}
+      ],
+      "signs": [{"text": "RESTORAN ASIAN CHEF", "kind": "board", "x": 13.9, "y": 3.55, "w": 3.4, "h": 0.6, "colour": "#e9e4e2"}],
+      "dormers": [{"kind": "box", "x": [8.4], "w": 2.4, "h": 1.3, "back": 0.4, "colour": "#93343a"}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 11.5,
+      "source": "guess",
+      "zones": [{"to": 4.35, "colour": "#d3d3cf", "surface": "plaster"}],
+      "windows": [
+        {"x": [1.6, 4.4, 7.2, 9.9], "y": 5.1, "w": 1.0, "h": 1.75, "panes": "cross", "surround": "ears"},
+        {"x": [9.0], "y": 1.4, "w": 2.4, "h": 1.85, "panes": "one", "surround": "none", "kind": "shop"}
+      ],
+      "doors": [{"x": 5.6, "y": 0.65, "w": 1.15, "h": 2.5, "colour": "#3b2f2b", "light": 0.4}],
+      "bands": [{"y": 4.35, "h": 0.18, "d": 0.2, "colour": "#cfc9ba"}]
+    }
+  ]
+}

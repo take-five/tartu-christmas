@@ -1,0 +1,39 @@
+{
+  "id": 715759,
+  "address": "Võru 4",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=242901321212370 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "north": "https://www.mapillary.com/app/?pKey=212208727653472 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "south": "https://www.mapillary.com/app/?pKey=7505985412775954 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#d2d5d6",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#aaa8a2",
+  "frame": "#e9e9e4",
+  "pipe": "#b9bdbf",
+  "roof": {"cover": "sheet", "colour": "#8d8a82"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 36.6,
+      "source": "front",
+      "plinth": {"to": 0.6, "colour": "#a3a09a", "surface": "plaster"},
+      "windows": [
+        {"x": [2.9], "y": 1.05, "w": 1.6, "h": 1.7, "panes": "one", "surround": "flat", "kind": "shop"},
+        {"x": [7.0, 11.9, 17.7], "y": 1.0, "w": 1.5, "h": 1.75, "panes": "side", "surround": "flat", "kind": "shop"},
+        {"x": [25.0, 30.8], "y": 1.0, "w": 1.7, "h": 1.75, "panes": "pair", "surround": "flat", "kind": "shop"},
+        {"x": [34.8], "y": 1.25, "w": 0.9, "h": 1.5, "panes": "one", "surround": "flat"}
+      ],
+      "doors": [
+        {"x": 4.8, "y": 0.3, "w": 1.1, "h": 2.45, "colour": "#33383a", "light": 0.4},
+        {"x": 15.6, "y": 0.3, "w": 1.1, "h": 2.45, "colour": "#33383a", "light": 0.4}
+      ],
+      "bands": [{"y": 3.05, "h": 0.18, "d": 0.12, "colour": "#dfe1e1"}],
+      "pipes": [19.0],
+      "dormers": [{"kind": "arch", "x": [17.0, 20.6], "w": 1.3, "h": 1.0, "back": 1.3, "colour": "#b9bcbc"}]
+    },
+    {
+      "ringPoint": 4,
+      "length": 8.1,
+      "source": "south",
+      "windows": []
+    }
+  ]
+}

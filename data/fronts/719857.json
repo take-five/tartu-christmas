@@ -1,0 +1,29 @@
+{
+  "id": 719857,
+  "address": "Võru 3a",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=947541119251931 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "south": "https://www.mapillary.com/app/?pKey=1189904548459502 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#dad7cc",
+  "surface": "paintedBrick",
+  "sideSurface": "brick",
+  "trim": "#c8c5ba",
+  "frame": "#3a3d3f",
+  "pipe": "#3a3d3f",
+  "roof": {"cover": "slick", "colour": "#9a4a44"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 8.3,
+      "source": "front",
+      "windows": [{"x": [2.6], "y": 1.05, "w": 1.75, "h": 1.6, "panes": "pair", "surround": "none", "kind": "shop"}],
+      "doors": [{"x": 5.2, "y": 0.35, "w": 1.0, "h": 2.35, "colour": "#2f3234", "kind": "glass", "light": 0.4}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 23.7,
+      "source": "front",
+      "colour": "#a9a698",
+      "surface": "uprightBoards",
+      "windows": []
+    }
+  ]
+}

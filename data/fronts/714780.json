@@ -1,0 +1,31 @@
+{
+  "id": 714780,
+  "address": "Võru, low house with a red roof",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1863525480651793 (black, CC BY-SA 4.0, 2022-02-26)", "south": "https://www.mapillary.com/app/?pKey=548499036708671 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#c9c0ae",
+  "surface": "roughcast",
+  "sideSurface": "plaster",
+  "trim": "#e3e1da",
+  "frame": "#eff0ee",
+  "pipe": "#a03038",
+  "roof": {"cover": "slick", "colour": "#a5303a"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 18.8,
+      "source": "front",
+      "plinth": {"to": 0.55, "colour": "#aca595", "surface": "plaster"},
+      "windows": [{"x": [2.1, 4.5, 6.9, 9.3, 11.8, 14.3, 16.75], "y": 1.35, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "wide"}],
+      "bands": [{"y": 3.75, "h": 0.35, "d": 0.15, "colour": "#dedbd3"}],
+      "pipes": [18.6]
+    },
+    {
+      "ringPoint": 3,
+      "length": 9.6,
+      "source": "south",
+      "colour": "#d8d9d6",
+      "surface": "plaster",
+      "windows": []
+    }
+  ]
+}
