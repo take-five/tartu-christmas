@@ -2,6 +2,8 @@ export const TILE = 128
 /** Fog hides everything beyond this many tiles. */
 export const [NEAR_RING, FAR_RING] = [1, 3]
 const MARGIN = 16
+/** The farthest that a tile around the player reaches along x or z, in metres. */
+export const FARTHEST = (FAR_RING + 1) * TILE + MARGIN
 
 export const tileOf = (x, z) => [Math.floor(x / TILE), Math.floor(z / TILE)]
 export const keyOf = (tx, tz) => `${tx},${tz}`

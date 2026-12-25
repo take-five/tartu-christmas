@@ -7,6 +7,8 @@ import { GroundPatches } from '../../src/town/GroundPatches.js'
 import { Town } from '../../src/town/Town.js'
 import { TerrainWindow } from '../../src/light/TerrainWindow.js'
 import { buildTile, createContext } from '../../src/tiles/buildTile.js'
+import { TILE, tileOf, tilesAround } from '../../src/tiles/grid.js'
+import { CHUNK } from '../../src/town/Chunk.js'
 import { addHouse } from '../../src/town/house.js'
 import { holesOf, worst } from '../support/holes.js'
 import { index, loadTown, read } from './town.js'
@@ -63,6 +65,27 @@ test('the loader fetches near chunks first, tells the worker, and drops far ones
   loader.follow(-3000, 1000)
   assert.equal(town.chunks.size, 0)
   assert.equal(posted.filter((m) => m.drop).length, asked.length)
+})
+
+test('the loader asks for each chunk that a tile around the player touches, also at a corner', () => {
+  const town = Object.assign(new Town(index), { exists: { has: () => true } })
+  const loader = new ChunkLoader({ town, fetchText: () => new Promise(() => {}), post: () => {} })
+  const missing = new Set()
+  // The crossing of Kroonuaia and Herne, where the page stopped, and all places in one chunk with a step of 8 m.
+  const places = [[-262, -487]]
+  for (let x = 0; x < CHUNK; x += 8) for (let z = 0; z < CHUNK; z += 8) places.push([x, z])
+  for (const [x, z] of places) {
+    loader.expect(x, z)
+    const asked = new Set(loader.wanted.map((w) => w.key))
+    // The centre tile stays until the player is 16 m behind its border.
+    const centres = new Set([-15.9, 0, 15.9].flatMap((i) => [-15.9, 0, 15.9].map((k) => tileOf(x + i, z + k).join())))
+    for (const centre of centres) for (const { tx, tz } of tilesAround(centre.split(',').map(Number))) {
+      for (const i of [-2, TILE + 2]) for (const k of [-2, TILE + 2]) {
+        if (!asked.has(loader.keyAt(tx * TILE + i, tz * TILE + k))) missing.add(`${x}, ${z}`)
+      }
+    }
+  }
+  assert.deepEqual([...missing], [])
 })
 
 test('the worker has a chunk before the page may ask for its tiles', async () => {

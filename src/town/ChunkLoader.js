@@ -1,10 +1,10 @@
-import { TILE, keyOf } from '../tiles/grid.js'
+import { FARTHEST, TILE, keyOf } from '../tiles/grid.js'
 import { SLOPE_REACH } from '../city/groundMesh.js'
 import { inSteps, pause } from '../render/loading.js'
 import { CHUNK, chunkOf } from './Chunk.js'
 
-/** Chunks within this distance of the player load ahead of the tiles. The tiles reach 500 m. */
-const AHEAD = 700
+/** Chunks within this distance of the player load. It is the corner of the farthest tile, because a tile waits for all its chunks. */
+const AHEAD = Math.ceil(Math.hypot(FARTHEST, FARTHEST))
 /** Chunks beyond this distance are given up, so a trip through the city does not fill the memory. */
 const KEEP = 1900
 const AT_ONCE = 3
