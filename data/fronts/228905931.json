@@ -1,0 +1,33 @@
+{
+  "id": 228905931,
+  "address": "Lossi 34",
+  "sources": {"bridge": "https://commons.wikimedia.org/wiki/File:Lossi_32_Tartu.jpg (PillePrix, CC BY 4.0, 2026-05-25)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8492837 (2024-05-12), for looking at only"},
+  "colour": "#cfc6ae",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#8c979c",
+  "frame": "#8c979c",
+  "pipe": "#8c979c",
+  "roof": {"cover": "sheet", "colour": "#5e594c", "eave": 2.0, "slope": 0.02, "rise": 0.1, "source": "bridge", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 9.3,
+      "source": "bridge",
+      "windows": []
+    },
+    {
+      "ringPoint": 3,
+      "length": 9.3,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 4,
+      "length": 10.6,
+      "source": "guess",
+      "windows": [],
+      "doors": [{"x": 2.8, "y": -2.0, "w": 2.6, "h": 2.3, "colour": "#7e8688"}, {"x": 7.8, "y": -2.0, "w": 2.6, "h": 2.3, "colour": "#7e8688"}]
+    }
+  ]
+}
