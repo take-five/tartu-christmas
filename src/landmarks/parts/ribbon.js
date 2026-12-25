@@ -23,12 +23,13 @@ export function ribbon(ctx, wall, { s0, s1, y0, top, bay = 1.4, d = 0, random, l
   const bays = Math.max(1, Math.round((s1 - s0) / bay))
   const w = (s1 - s0) / bays
   const n = [wall.n[0], 0, wall.n[1]]
+  // Each bay of an office shows another part of the room.
   roomLights(bays, { random, lit, levels, run, drapes: false, shelves }).forEach(({ seed, level }, k) => {
     const [a, b] = [s0 + k * w, s0 + (k + 1) * w]
     const [ya, yb] = [high(a), high(b)]
     const most = Math.max(ya, yb)
     const v = (y) => (y - y0) / (most - y0)
-    ctx.window.poly([wall.at(a, y0, d), wall.at(b, y0, d), wall.at(b, yb, d), wall.at(a, ya, d)], n, [1, 1, 1], [[0, 0], [1, 0], [1, v(yb)], [0, v(ya)]], [w, most - y0, seed + (office ? OFFICE : 0), goods && level > 0.1 ? -level : level])
+    ctx.window.poly([wall.at(a, y0, d), wall.at(b, y0, d), wall.at(b, yb, d), wall.at(a, ya, d)], n, [1, 1, 1], [[0, 0], [1, 0], [1, v(yb)], [0, v(ya)]], [w, most - y0, office ? OFFICE + ((seed + k * 0.37) % 1) : seed, goods && level > 0.1 ? -level : level])
     const place = random()
     if (level < 0.1) return
     const quad = (u0, u1, v0, v1) => {

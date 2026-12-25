@@ -1,3 +1,5 @@
+import { OFFICE } from '../../city/facade/glass.js'
+import { shopSeed } from '../../city/facade/shopKinds.js'
 import * as THREE from 'three'
 import { rgb, wallFrame } from '../../geo/MeshBuilder.js'
 import { edge, offset } from '../../geo/polygon.js'
@@ -63,29 +65,34 @@ export function plainSeed(random, shelves) {
   }
 }
 
+/** The seed of an office or of one of several kinds of shops. `behind` is "office" or a list from city/facade/shopKinds.js. */
+const knownSeed = (behind, random) => (behind === 'office' ? OFFICE + random() : shopSeed(random.pick(behind), random()))
+
 /** Rooms are several panes wide, so neighbouring panes are lit together. */
-export function roomLights(count, { random, lit, levels = [0.35, 0.95], run = 4, drapes = true, shelves = true }) {
+export function roomLights(count, { random, lit, levels = [0.35, 0.95], run = 4, drapes = true, shelves = true, behind }) {
   const out = []
   while (out.length < count) {
     const size = 1 + Math.floor(random() * run)
-    const seed = drapes ? random() : plainSeed(random, shelves)
+    const seed = behind ? knownSeed(behind, random) : drapes ? random() : plainSeed(random, shelves)
     const room = { seed, level: random() < lit ? random.range(...levels) : 0.012 }
     for (let k = 0; k < size && out.length < count; k++) out.push(room)
   }
   return out
 }
 
-/** Glass curtain wall. `spandrel` is the part of each floor height that has opaque glass, which mirrors the sky. `sky` gives it a light of its own. */
-export function curtain(ctx, wall, { s0 = 0, s1 = wall.length, y0, y1, bay = 1.5, floors, spandrel = 0.3, random, lit = 0.35, levels, run, colour = FRAME, far, d = 0, drapes = false, shelves = true, sky }) {
+/** Glass curtain wall. `spandrel` is the part of each floor height that has opaque glass, which mirrors the sky. `sky` gives it a light of its own. `behind` is "office" or a list of kinds of shops. */
+export function curtain(ctx, wall, { s0 = 0, s1 = wall.length, y0, y1, bay = 1.5, floors, spandrel = 0.3, random, lit = 0.35, levels, run, colour = FRAME, far, d = 0, drapes = false, shelves = true, sky, behind }) {
   const bays = Math.max(1, Math.round((s1 - s0) / bay))
   const [w, h] = [(s1 - s0) / bays, (y1 - y0) / floors]
   for (let f = 0; f < floors; f++) {
     const y = y0 + f * h
-    const rooms = roomLights(bays, { random, lit, levels, run, drapes, shelves })
+    const rooms = roomLights(bays, { random, lit, levels, run, drapes, shelves, behind })
     if (spandrel) face(sky ? ctx.glow : ctx.metal, wall, s0, s1, y, y + h * spandrel, sky ?? SKY_GLASS, d)
-    rooms.forEach(({ seed, level }, k) => {
-      const [a, b] = [s0 + k * w, s0 + (k + 1) * w]
-      pane(ctx, wall, a, b, y + h * spandrel, y + h, seed, level, d)
+    rooms.forEach((room, k) => {
+      // The pictures of a shop or an office go on behind the bars, so its panes are one piece.
+      if (behind && k && rooms[k - 1] === room) return
+      const end = behind ? k + rooms.slice(k).findIndex((r, i, rest) => rest[i + 1] !== room) + 1 : k + 1
+      pane(ctx, wall, s0 + k * w, s0 + end * w, y + h * spandrel, y + h, room.seed, room.level, d)
     })
     if (far) continue
     ctx.metal.box(wall, s0, s1, y - 0.05, y + 0.05, d, d + 0.07, colour)

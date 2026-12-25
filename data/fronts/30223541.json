@@ -21,7 +21,7 @@
       "windows": [
         {"x": [2.4, 4.6, 9, 11.6, 16.4, 21.5], "y": 14.8, "w": 1.1, "h": 1.7, "panes": "pair", "surround": "flat", "behind": "office"},
         {"x": [2.4, 4.6, 9, 11.6, 16.4, 21.5], "y": 11.2, "w": 1.1, "h": 2.2, "panes": "pair", "surround": "flat", "behind": "office"},
-        {"x": [3.4, 10.2, 16.4, 21.5], "y": 4.9, "w": 2.6, "h": 2.7, "panes": "wideShop", "surround": "flat", "kind": "shop"}
+        {"x": [3.4, 10.2, 16.4, 21.5], "y": 4.9, "w": 2.6, "h": 2.7, "panes": "wideShop", "surround": "flat", "kind": "shop", "behind": "office"}
       ],
       "courses": [{"from": 4.4, "to": 17.6, "step": 0.9, "colour": "#3c3f44"}],
       "cornice": {"h": 0.3, "d": 0.12, "colour": "#45484d"},

@@ -1,3 +1,4 @@
+import { MALL } from '../../city/facade/shopKinds.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { SNOW } from '../../city/building.js'
 import { SURFACE, surfaceValue } from '../../city/wallSurfaces.js'
@@ -25,7 +26,7 @@ const STAIRS = [0.62, 0.44, 0.17]
 const SPOT = [2.6, 2.6, 2.4]
 
 /** Dark glass with few lit rooms, for every wall above the panels. */
-export const darkGlass = (ctx, wall, options) => curtain(ctx, wall, { spandrel: 0.42, bay: 1.96, lit: 0.16, levels: [0.35, 0.75], run: 4, colour: DARK_FRAME, sky: NIGHT_GLASS, shelves: false, ...options })
+export const darkGlass = (ctx, wall, options) => curtain(ctx, wall, { spandrel: 0.42, bay: 1.96, lit: 0.16, levels: [0.35, 0.75], run: 4, colour: DARK_FRAME, sky: NIGHT_GLASS, behind: 'office', ...options })
 
 /** Stone panels with thin joints. Each one has a slightly different tone. */
 export function panels(ctx, wall, { s0, s1, base, from = CANOPY.top - 0.2, top = TERRACE, field = Infinity, far }) {
@@ -84,7 +85,7 @@ export function turuFront(ctx, wall, { base, low, far, random }) {
   for (const s of [17, 26, 35]) ctx.field.add(...wall.at(s, base + 8.6, 3), '#f3e4e4', 7, 10)
 
   // Dark glass that comes down to the canopy, and shop windows with little light below it.
-  curtain(ctx, wall, { s0: PANELS_END, s1: L, y0: base + 0.34, y1: base + HEAD, floors: 1, spandrel: 0, bay: 1.96, random, lit: 0.45, levels: [0.4, 0.9], run: 2, colour: DARK_FRAME, far, shelves: false })
+  curtain(ctx, wall, { s0: PANELS_END, s1: L, y0: base + 0.34, y1: base + HEAD, floors: 1, spandrel: 0, bay: 1.96, random, lit: 0.45, levels: [0.4, 0.9], run: 4, colour: DARK_FRAME, far, behind: MALL })
   darkGlass(ctx, wall, { s0: PANELS_END, s1: L, y0: base + CANOPY.top, y1: base + ROOF - 0.5, floors: 5, random, far })
   stairwell()
 

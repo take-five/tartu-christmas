@@ -1,3 +1,4 @@
+import { MALL } from '../../city/facade/shopKinds.js'
 import { SNOW } from '../../city/building.js'
 import { curtain, face } from '../parts/building.js'
 import { BROWN, DARK, ORANGE, STEEL } from './looks.js'
@@ -39,13 +40,13 @@ export function groundBelow({ ground }, wall, from, to) {
 }
 
 /** Shop windows from the ground up to `head`. The floor goes up in steps, because the ground is not level. */
-export function shopWindows(c, wall, from, to, head, { step = 9, bay = 1.8, lit = 0.8, levels = [0.55, 1], floors = 1, plinth = DARK, colour = STEEL, d = 0 } = {}) {
+export function shopWindows(c, wall, from, to, head, { step = 9, bay = 1.8, lit = 0.8, levels = [0.55, 1], floors = 1, plinth = DARK, colour = STEEL, d = 0, behind = MALL } = {}) {
   const count = Math.max(1, Math.round((to - from) / step))
   for (let k = 0; k < count; k++) {
     const [a, b] = [from + ((to - from) * k) / count, from + ((to - from) * (k + 1)) / count]
     const [low, high] = groundBelow(c, wall, a, b)
     face(c.ctx.plaster, wall, a, b, low - 0.4, high + 0.15, plinth, d)
-    curtain(c.ctx, wall, { s0: a, s1: b, y0: high + 0.15, y1: head, bay, floors, spandrel: 0, random: c.random, lit, levels, run: 5, shelves: false, colour, far: !c.near, d })
+    curtain(c.ctx, wall, { s0: a, s1: b, y0: high + 0.15, y1: head, bay, floors, spandrel: 0, random: c.random, lit, levels, run: 5, behind, colour, far: !c.near, d })
   }
 }
 

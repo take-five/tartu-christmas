@@ -1,3 +1,4 @@
+import { OFFICE } from '../../city/facade/glass.js'
 import { SNOW } from '../../city/building.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { face, frontFrame, pane, plainSeed } from '../parts/building.js'
@@ -55,7 +56,7 @@ export function windows(ctx, wall, [y0, y1], { far, random, stairs }) {
     const count = Math.max(1, Math.round((b - a) / 1.65))
     for (let j = 0; j < count; j++) {
       const [s0, s1] = [a + ((b - a) * j) / count, a + ((b - a) * (j + 1)) / count]
-      const seed = plainSeed(random, false)
+      const seed = OFFICE + random()
       if (stairs && s1 > stairs[0] && s0 < stairs[1]) continue
       pane(ctx, wall, s0, s1, y0, y1, seed, light, 0.03)
       if (!far) ctx.paint.box(wall, s0 - 0.04, s0 + 0.04, y0, y1, 0.03, 0.1, DARK)

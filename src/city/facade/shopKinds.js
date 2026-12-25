@@ -34,6 +34,8 @@ const DOOR = 32
 
 const order = ['office', ...Object.keys(KINDS)]
 export const SHOP_KINDS = Object.keys(KINDS)
+/** The usual shops of a shopping centre, for windows without a name. */
+export const MALL = ['clothes', 'clothes', 'bags', 'beauty', 'gifts', 'books']
 
 /** The seed of a window in front of a shop. `fraction` is from 0 to 1. */
 export function shopSeed(kind, fraction, door = false) {

@@ -101,7 +101,7 @@
             {"x": [28.8], "y": 13.4, "w": 1.6, "h": 1.6, "panes": "pair", "surround": "sill"},
             {"x": [21], "y": 16.4, "w": 0.7, "h": 1.6, "panes": "side", "surround": "sill"},
             {"x": [28.8], "y": 16.4, "w": 1.6, "h": 1.6, "panes": "pair", "surround": "sill"},
-            {"x": [19.4, 25.6, 29.2], "y": 0.6, "w": 2.6, "h": 2.4, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#2d3034"}
+            {"x": [19.4, 25.6, 29.2], "y": 0.6, "w": 2.6, "h": 2.4, "panes": "wideShop", "surround": "none", "kind": "shop", "behind": "office", "frame": "#2d3034"}
           ],
           "doors": [
             {"x": 24.8, "y": 4.3, "w": 1.6, "h": 2.2, "kind": "glass", "colour": "#ecebe6"},
@@ -109,7 +109,7 @@
             {"x": 24.8, "y": 10, "w": 1.6, "h": 2.2, "kind": "glass", "colour": "#ecebe6"},
             {"x": 24.8, "y": 12.9, "w": 1.6, "h": 2.2, "kind": "glass", "colour": "#ecebe6"},
             {"x": 24.8, "y": 15.899999999999999, "w": 1.6, "h": 2.2, "kind": "glass", "colour": "#ecebe6"},
-            {"x": 22.4, "y": 0.2, "w": 1.3, "h": 2.7, "kind": "glass", "colour": "#2d3034"}
+            {"x": 22.4, "y": 0.2, "w": 1.3, "h": 2.7, "kind": "glass", "behind": "office", "colour": "#2d3034"}
           ],
           "panels": [
             {"x": [24.8], "y": 4.35, "w": 1, "h": 0.85, "d": 0.12, "colour": "#4f8f7c", "source": "drive17"},
