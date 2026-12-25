@@ -2,6 +2,7 @@
   "id": 30231245,
   "address": "Raekoja plats 1",
   "sources": {
+    "tenants": "data/tenants/raekoja-plats.json",
     "square": "https://commons.wikimedia.org/wiki/File:Tartu_Landmarks_28.jpg (Scotch Mist, CC BY-SA 4.0, 2019-06-04)",
     "drive17": "KartaView photo 18271545, 2017-02-24, CC BY-SA 4.0",
     "air": "aerial photo 5591898, 8090165, 7202489 and 8091786 of 2022 to 2024, fotoladu.maaamet.ee (Maa- ja Ruumiamet)"
@@ -30,13 +31,13 @@
           "cornice": {"h": 0.5, "d": 0.35},
           "windows": [
             {"x": [0.85, 2.5, 4.85, 7.6, 9.8], "y": 5.9, "w": 0.95, "h": 1.7, "surround": "none", "panes": "six"},
-            {"x": [1.7, 7.65, 9.8], "y": 1.75, "w": 0.9, "h": 2.5, "surround": "none", "panes": "low", "frame": "#7a221c"}
+            {"x": [1.7, 7.65, 9.8], "y": 1.75, "behind": "karlova", "w": 0.9, "h": 2.5, "surround": "none", "panes": "low", "frame": "#7a221c"}
           ],
           "doors": [{"x": 4.95, "y": 1.0, "w": 1.1, "h": 3.1, "light": 0.5, "colour": "#5e1f1a", "steps": 3}],
           "panels": [{"x": [1.8], "y": 4.75, "w": 2.9, "h": 0.16, "d": 0.25}],
           "plinth": {"to": 1.5, "colour": "#6f7074", "surface": "plaster"},
           "pipes": [0.15, 12.7],
-          "signs": [{"text": "Raeoptika", "x": 5.2, "y": 4.65, "w": 2.4, "h": 0.85, "colour": "#2c3a86", "source": "square"}]
+          "signs": [{"text": "Karlova Kohv", "x": 5.2, "y": 4.65, "w": 2.0, "h": 0.4, "colour": "#26282b", "source": "guess"}]
         },
         {
           "from": 12.9,
@@ -47,10 +48,11 @@
           "mansard": {"colour": "#3c5470", "out": 0.3},
           "windows": [
             {"x": [13.75, 16.7, 20.7, 23.2], "y": 5.9, "w": 1.0, "h": 1.8, "surround": "none", "panes": "cross", "frame": "#8a8d90"},
-            {"x": [14.1], "y": 1.7, "w": 2.1, "h": 2.2, "surround": "none", "panes": "triple", "frame": "#8a8d90"},
-            {"x": [20.7], "y": 1.9, "w": 1.8, "h": 2.1, "surround": "none", "panes": "triple", "frame": "#8a8d90", "source": "air"}
+            {"x": [14.1], "y": 1.7, "behind": "restaurant", "w": 2.1, "h": 2.2, "surround": "none", "panes": "triple", "frame": "#8a8d90"},
+            {"x": [20.7], "y": 1.9, "behind": "restaurant", "w": 1.8, "h": 2.1, "surround": "none", "panes": "triple", "frame": "#8a8d90", "source": "air"}
           ],
-          "doors": [{"x": 16.8, "y": 1.0, "w": 1.1, "h": 2.9, "kind": "glass", "colour": "#5f7480"}],
+          "doors": [{"x": 16.8, "y": 1.0, "behind": "restaurant", "w": 1.1, "h": 2.9, "kind": "glass", "colour": "#5f7480"}],
+          "signs": [{"text": "TACORA", "x": 16.8, "y": 4.3, "w": 1.4, "h": 0.4, "colour": "#26282b", "source": "guess"}],
           "dormers": [{"kind": "arch", "x": [13.9, 16.7, 20.4, 23.2], "y": 9.6, "w": 1.35, "h": 2.3, "back": -0.28}],
           "plinth": {"to": 1.4, "colour": "#a99a99", "surface": "plaster"}
         },
@@ -61,7 +63,7 @@
           "cornice": {"h": 0.5, "d": 0.35},
           "windows": [
             {"x": [25.8], "y": 5.9, "w": 1.0, "h": 1.8, "surround": "none", "panes": "cross", "frame": "#8a8d90", "source": "air"},
-            {"x": [25.6], "y": 1.9, "w": 1.4, "h": 2.1, "surround": "none", "panes": "pair", "frame": "#8a8d90", "source": "air"}
+            {"x": [25.6], "y": 1.9, "behind": "bar", "w": 1.4, "h": 2.1, "surround": "none", "panes": "pair", "frame": "#8a8d90", "source": "air"}
           ],
           "plinth": {"to": 1.6, "colour": "#a99a99", "surface": "plaster"}
         }

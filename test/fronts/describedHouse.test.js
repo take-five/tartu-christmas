@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { addBuilding } from '../../src/city/building.js'
 import { TEXT_V, packNames } from '../../src/city/facade/labels.js'
+import { shopSeed } from '../../src/city/facade/shopKinds.js'
 import { createContext } from '../../src/tiles/buildTile.js'
 
 // The south wall looks along +z at a street. Its left end for a viewer is the point 3 of the ring, at x = 500.
@@ -263,6 +264,14 @@ test('an office gives no light to the street, and the other windows keep theirs'
   const [shop, office] = [front({}), front({ behind: 'office' })]
   assert.ok(office.field.lights.length < shop.field.lights.length)
   assert.deepEqual(rooms(office.builders.window).slice(-4), rooms(shop.builders.window).slice(-4))
+})
+
+test('a named kind gives all windows of a shop one room and light, and an empty room stays dark', () => {
+  const row = (behind) => rooms(build(south({ windows: [{ x: { from: 1.5, to: 10.5, count: 8 }, y: 0.5, w: 0.8, h: 2, behind }] })).builders.window)
+  // The other walls of the house have windows of homes, with seeds below 1.
+  const kinds = (list) => new Set(list.filter(([seed]) => seed >= 1).map(([seed, light]) => `${Math.floor(seed)} ${light > 1.1 ? 'open' : 'dark'}`))
+  assert.deepEqual([...kinds(row('books'))], [`${Math.floor(shopSeed('books', 0))} open`])
+  assert.deepEqual([...kinds(row('empty'))], [`${Math.floor(shopSeed('empty', 0))} dark`])
 })
 
 test('a gable has an oval window in front of its face', () => {

@@ -113,8 +113,10 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Raekoja plats 4: the wide entrance is plain glass, without the arched wooden doors in the middle
 - Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
 - Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
-- Raekoja plats 12 and 14: no signs, because Pierre closed in October 2026 and a new restaurant is planned there
-- Raekoja plats 14: the name on the shop is from 2012
+- Raekoja plats 12: Kathmandu has no sign, because no source shows it
+- Raekoja plats 14: the hairdresser has no sign, because no source shows one
+- Raekoja plats: no terraces with tables. The only winter photo (3 December 2025) shows the terrace of Pierre, which has closed
+- Shop windows: the goods and the guests are flat pictures at three depths, and guests do not move. The same three people sit in all cafés
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows
 - Lõunakeskus: no stairs to the west deck and no cars on either deck. The rear and east walls were not compared with photos. The long zebra crossings before its car park are missing, because the map does not have them

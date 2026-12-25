@@ -3,7 +3,7 @@ import { edge, offset } from '../geo/polygon.js'
 import { riseOf } from './facade/arch.js'
 
 const SNOW = rgb('#c9d2e0')
-const REVEAL = 0.2
+export const REVEAL = 0.2
 /** Distance between a wall and the glass in front of it, for `ctx.flush`, in metres. Less than that flickers from afar. */
 const FLUSH = 0.05
 /** Straight pieces in a round arch. */

@@ -17,7 +17,7 @@
       "windows": [
         {"x": [2.8, 12.15], "y": 11.2, "w": 1.0, "h": 1.8, "surround": "wide", "hood": "flat", "panes": "cross"},
         {"x": [2.8, 6.1, 8.95, 12.15], "y": 7.2, "w": 0.95, "h": 1.95, "surround": "wide", "hood": "flat", "panes": "cross"},
-        {"x": [6.15, 9.15], "y": 2.0, "w": 1.25, "h": 2.2, "arch": true, "surround": "wide", "panes": "pair"}
+        {"x": [6.15, 9.15], "y": 2.0, "behind": "clothes", "w": 1.25, "h": 2.2, "arch": true, "surround": "wide", "panes": "pair"}
       ],
       "doors": [
         {"x": 2.8, "y": 0.95, "w": 1.45, "h": 3.25, "arch": true, "colour": "#c98a35", "surround": "wide", "steps": 2},
