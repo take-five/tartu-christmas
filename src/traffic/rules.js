@@ -3,7 +3,7 @@ const MEET = 2.15
 /** The same for a lorry, and where it turns, because its back cuts the corner. */
 const [LORRY, LORRY_TURNS] = [3, 3.7]
 /** A way that turns by more than this is a turn, in radians. */
-const TURNS = 0.6
+export const TURNS = 0.6
 const EVERY = 1.5
 /** Seconds between one car that leaves the crossing point and the next one that gets there. */
 const MARGIN = 1.2
@@ -65,11 +65,16 @@ export function yields(way, other) {
   return -a[1] * b[0] + a[0] * b[1] < 0
 }
 
+/** Whether another vehicle is beside a car on a way that has room for two cars, but not for `lorries` of them. Call foesOf() first. */
+export function isTight(car, way, lorries = 1) {
+  return way.beside.some(({ way: other, until }) => [...(other.granted ?? [])].some((c) => (car.type === 'lorry') + (c.type === 'lorry') >= lorries && c.on(other) - c.back < until))
+}
+
 /** True when a car may drive onto a way now. `distance` is the way to the stop line. */
 export function isFree(car, way, junction, distance, isStopped) {
   const pace = Math.max(car.v, 4.5)
   const foes = foesOf(way, junction)
-  for (const { way: other, until } of way.beside) for (const c of other.granted ?? []) if ((car.type === 'lorry' || c.type === 'lorry') && c.on(other) - c.back < until) return false
+  if (isTight(car, way)) return false
   for (const { way: other, until, last, sibling } of foes) {
     if (sibling) continue
     for (const c of other.granted ?? []) if (c !== car && c.on(other) - c.back < until) return false

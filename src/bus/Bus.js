@@ -154,7 +154,7 @@ export class Bus {
     this.detour = queue.around(this, this.by, this.target(this.next))
   }
 
-  /** Stops at the next red light. `gateRoom` is 0 while the bus waits there. */
+  /** Stops at the next red light. `gateRoom` is 0 while the bus waits there, and `gate` is the light. */
   obey(signals, clock) {
     this.gateRoom = Infinity
     const front = this.s + BUS.front
@@ -164,6 +164,7 @@ export class Bus {
     // A bus that can not stop any more drives on.
     if (gap < (this.v * this.v) / (2 * HARD) - 0.5 && signals.light(gate, clock) !== 'red') return
     this.gateRoom = gap < 1.5 ? 0 : gap
+    this.gate = gate
     if (gap >= this.room) return
     this.room = gap
     this.by = null
