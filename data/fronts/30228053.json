@@ -1,0 +1,80 @@
+{
+  "id": 30228053,
+  "address": "Kitsas 8",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 7202489 (2023-05-10), 8091786 (2024-04-27), 5591982 (2022-04-13), 5591971 (2022-04-13), 8492837 (2024-05-12), for looking at only"},
+  "colour": "#c9c6b6",
+  "surface": "roughcast",
+  "sideSurface": "roughcast",
+  "trim": "#dbd8ca",
+  "frame": "#ecebe6",
+  "pipe": "#9aa0a3",
+  "roof": {"cover": "tile", "colour": "#a9553f", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 13.35,
+      "source": "air",
+      "eave": 10.8,
+      "windows": [
+        {"x": [3.3, 5.7, 7.9, 11.0], "y": 8.05, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [3.3, 5.7, 7.9, 11.0], "y": 5.1, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [3.3, 5.7, 7.9], "y": 1.95, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [{"x": 11.1, "y": 0.2, "w": 1.2, "h": 2.3, "colour": "#4a3c34"}],
+      "plinth": {"to": 1.0, "colour": "#a5a196", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 2,
+      "length": 10.3,
+      "source": "air",
+      "windows": [
+        {"x": [2.9, 7.4], "y": 8.05, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [2.9, 7.4], "y": 5.1, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [2.9, 7.4], "y": 1.95, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"}
+      ],
+      "plinth": {"to": 1.0, "colour": "#a5a196", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 4.0,
+      "source": "air",
+      "windows": [
+        {"x": [1.2], "y": 8.6, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [1.2], "y": 5.6, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.3,
+      "source": "air",
+      "windows": [
+        {"x": [4.9, 8.1], "y": 8.05, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [4.9, 8.1], "y": 5.1, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"},
+        {"x": [2.4, 5.2, 8.1], "y": 1.95, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "none"}
+      ],
+      "plinth": {"to": 1.0, "colour": "#a5a196", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 5,
+      "length": 5.25,
+      "source": "air",
+      "eave": 3.5,
+      "colour": "#cdc3ae",
+      "windows": [{"x": [3.3], "y": 1.5, "w": 1.0, "h": 1.1, "panes": "pair", "surround": "none"}]
+    },
+    {
+      "ringPoint": 4,
+      "length": 4.0,
+      "source": "guess",
+      "colour": "#cdc3ae",
+      "windows": []
+    },
+    {
+      "ringPoint": 6,
+      "length": 4.0,
+      "source": "guess",
+      "colour": "#cdc3ae",
+      "windows": []
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": 485141478,
+  "address": "Kitsas 5",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 6838825 (2023-04-19), 8095275 (2024-04-27), 8095286 (2024-04-27), 5591898 (2022-04-13), 7205564 (2023-05-10), 8492837 (2024-05-12), for looking at only"},
+  "colour": "#d9d6ce",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#cfccc4",
+  "frame": "#34332f",
+  "roof": {"cover": "sheet", "colour": "#6b6b6e", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 17.3,
+      "source": "air",
+      "windows": [
+        {"x": [2.8, 6.1, 9.4], "y": 13.3, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [14.0], "y": 13.3, "w": 3.6, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [1.7], "y": 10.0, "w": 2.6, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [6.1, 9.3], "y": 10.0, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [14.9], "y": 10.0, "w": 2.8, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [2.6], "y": 6.6, "w": 2.6, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [6.1, 9.4], "y": 6.6, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [14.5], "y": 6.6, "w": 3.4, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"}
+      ],
+      "doors": [
+        {"x": 12.7, "y": 1.2, "w": 1.9, "h": 3.0, "kind": "panel", "colour": "#5c4a38"},
+        {"x": 15.2, "y": 1.2, "w": 1.9, "h": 3.0, "kind": "panel", "colour": "#5c4a38"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 19.6,
+      "source": "air",
+      "eave": 16.4,
+      "windows": [
+        {"x": [3.3], "y": 13.4, "w": 3.4, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [6.7], "y": 13.4, "w": 2.4, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [12.9, 16.4], "y": 13.4, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [2.9], "y": 10.0, "w": 2.2, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [6.9, 10.0, 12.9, 16.8], "y": 10.0, "w": 1.3, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [3.0], "y": 6.6, "w": 2.2, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [8.0], "y": 6.6, "w": 3.2, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [12.9], "y": 6.6, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 9.5,
+      "source": "air",
+      "windows": [
+        {"x": [2.9, 7.0], "y": 13.0, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [2.9, 7.0], "y": 9.6, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [7.0], "y": 6.2, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 9.7,
+      "source": "air",
+      "windows": [
+        {"x": [1.3, 4.2], "y": 13.0, "w": 1.2, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [1.3, 4.2], "y": 9.6, "w": 1.2, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [1.3, 4.2], "y": 6.2, "w": 1.2, "h": 2.05, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 12.3,
+      "source": "air",
+      "windows": [
+        {"x": [2.2], "y": 13.0, "w": 3.8, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [6.7, 9.8], "y": 13.0, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [1.9], "y": 9.6, "w": 3.2, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [6.6, 9.8], "y": 9.6, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [1.6, 5.1, 10.2], "y": 6.1, "w": 1.3, "h": 2.05, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 18.3,
+      "source": "air",
+      "windows": [
+        {"x": [2.5], "y": 13.0, "w": 3.8, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [7.3, 10.4], "y": 13.0, "w": 1.5, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [15.7], "y": 13.0, "w": 3.0, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [2.2], "y": 9.6, "w": 3.0, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [7.3, 10.4], "y": 9.6, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [15.3], "y": 9.6, "w": 3.0, "h": 2.05, "panes": "wideShop", "surround": "none", "kind": "sash"},
+        {"x": [2.2, 7.3], "y": 6.1, "w": 1.5, "h": 2.05, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 12.3,
+      "source": "guess",
+      "windows": [
+        {"x": [2.3, 5.3, 7.6, 10.2], "y": 13.0, "w": 1.3, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [2.3, 5.3, 7.6, 10.2], "y": 9.6, "w": 1.3, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [5.3, 7.6], "y": 6.2, "w": 1.3, "h": 2.05, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 7,
+      "length": 17.3,
+      "source": "air",
+      "windows": [
+        {"x": [2.7, 5.0, 8.4, 11.9, 15.5], "y": 13.2, "w": 1.4, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [2.4, 4.4, 7.9, 11.7, 15.4], "y": 9.8, "w": 1.3, "h": 2.05, "panes": "one", "surround": "none"},
+        {"x": [4.6, 11.8], "y": 6.4, "w": 1.6, "h": 2.05, "panes": "one", "surround": "none"}
+      ]
+    }
+  ]
+}
