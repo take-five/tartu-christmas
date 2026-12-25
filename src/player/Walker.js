@@ -10,6 +10,11 @@ const [WALK, RUN] = [1.9, 5.2]
 const [FLY, FLY_FAST] = [11, 24]
 /** Free height below the camera in a flight, and the height at which a flight ends. */
 const CLEARANCE = 1.5
+/**
+ * A flight does not come nearer to the walls of a house than this. The camera does not draw what is nearer than 0.12 m, and 0.22 m at
+ * the corners of a wide picture, so the player would see through the wall. Many fronts stand up to 0.35 m in front of the outline.
+ */
+const BESIDE_WALL = 0.6
 const CEILING = 120
 /** A short press of the key rises to this height above the ground. */
 const TAKE_OFF = 8
@@ -28,6 +33,9 @@ const TURN = 1.6
 
 const tilt = new THREE.Quaternion()
 const side = new THREE.Vector3()
+
+/** Metres from a place to the nearest wall of an outline. */
+const awayFrom = (ring, x, z) => Math.min(...ring.map((a, i) => distanceToSegment(x, z, a, ring[(i + 1) % ring.length])))
 
 /** First-person walking with mouse, touch and keyboard. */
 export class Walker {
@@ -216,7 +224,7 @@ export class Walker {
     const [x, z] = [this.x + this.speed.x * dt * slow, this.z + this.speed.z * dt * slow]
     const rise = ahead * Math.sin(this.pitch) * dt - (this.held.has(SINK) ? FLY * dt : 0)
     // In front of a house the camera first climbs above the roof.
-    if (this.lowest(x, z) - 1 > this.y) {
+    if (this.lowest(x, z) - 1 > this.y || this.comesTooNear(x, z)) {
       this.y += Math.hypot(this.speed.x, this.speed.z) * dt
       return
     }
@@ -226,11 +234,21 @@ export class Walker {
     if (rise < 0 && this.goal === null && this.y < this.floor + EYE + CLEARANCE) this.land()
   }
 
-  /** The lowest height of a flight at a place: above the ground, the water and the roofs. */
+  /** The lowest height of a flight at a place: above the ground, the water and the roofs. From above, a roof goes on to BESIDE_WALL. */
   lowest(x, z) {
     const { city } = this.world
-    const roofs = city.buildingLookup.at(x, z, 0).filter((b) => inside(b.ring, x, z)).map((b) => city.roofTop(b))
+    const roofs = city.buildingLookup.at(x, z, BESIDE_WALL).map((b) => ({ ring: b.ring, top: city.roofTop(b) }))
+      .filter(({ ring, top }) => inside(ring, x, z) || (top <= this.y && awayFrom(ring, x, z) < BESIDE_WALL)).map(({ top }) => top)
     return Math.max(city.terrain.walk(x, z, this.y) + EYE, ...roofs) + 1
+  }
+
+  /** True for a step of a flight towards a wall beside the player. A step away from it is free, because a player beside a wall can take off. */
+  comesTooNear(x, z) {
+    const { city } = this.world
+    return city.buildingLookup.at(x, z, BESIDE_WALL).some((b) => {
+      const d = awayFrom(b.ring, x, z)
+      return d < BESIDE_WALL && d < awayFrom(b.ring, this.x, this.z) - 1e-6 && city.roofTop(b) > this.y
+    })
   }
 
   land() {
@@ -258,7 +276,7 @@ export class Walker {
   /** Below 1 when the player walks towards the edge of the area, and 0 at the edge. */
   nearEdge(dx, dz) {
     const { area } = this.world.city
-    const distance = (x, z) => (inside(area, x, z) ? 1 : -1) * Math.min(...area.map((p, i) => distanceToSegment(x, z, p, area[(i + 1) % area.length])))
+    const distance = (x, z) => (inside(area, x, z) ? 1 : -1) * awayFrom(area, x, z)
     const now = distance(this.x, this.z)
     if (now > EDGE || distance(this.x + dx, this.z + dz) >= now) return 1
     this.atEdge = true
