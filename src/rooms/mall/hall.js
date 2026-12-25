@@ -7,6 +7,7 @@ import { bar, sheet, sideFrame } from './frames.js'
 import { looksOf } from './looks.js'
 import './kvartalPieces.js'
 import './taskuPieces.js'
+import './eedenPieces.js'
 import { spark, tuft } from './pieces.js'
 import { drawShopFront } from './shopFront.js'
 import { heightOn, holesIn, railParts, ringOf, riseAt, skylightOf, waysIn } from './storeys.js'
@@ -52,7 +53,7 @@ function* drawHall(parts, room, floor) {
       // The street front of the room is glass, and shell.js draws it.
       if (side.isStreet) drawStreetSide(solid, room, f, y + up, room.height - up, look)
       else if (side.isNight) drawNightGlass(solid, f, room.height)
-      else drawShopFront(parts, f, side, room.height - up, look.front)
+      else drawShopFront(parts, f, side, room.height - up, side.tone ? { ...look.front, wall: look.tones[side.tone] } : look.front)
       yield
     }
     for (const hole of inFloor) {
@@ -65,7 +66,7 @@ function* drawHall(parts, room, floor) {
     yield
   }
   const roof = skylightOf(hall)
-  if (roof) drawSkylight(solid, room, roof.at, floor + storeys.at(-1).y + room.height, roof.eaves, floor + top)
+  if (roof) drawSkylight(solid, room, roof, floor + storeys.at(-1).y + room.height, floor + top)
   for (const e of escalators) drawEscalator(parts, room.stand(e.at, 180 + e.turn, floor + e.y), e, e.body ?? look.escalator)
   for (const piece of room.furniture) {
     yield
@@ -181,21 +182,23 @@ function drawStrings(builder, f, s0, s1) {
 }
 
 /** A roof of glass with two slopes over the opening, and the night behind it. */
-function drawSkylight(solid, room, [u0, v0, u1, v1], y, high, ridge) {
+function drawSkylight(solid, room, { at: [u0, v0, u1, v1], turn = 0, eaves: high, bars = 5 }, y, ridge) {
+  const [s, c] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)]
   const at = (u, v, h) => {
-    const [x, z] = room.frame.at(u, v)
+    const [x, z] = room.frame.at(u * c + v * s, v * c - u * s)
     return [x, h, z]
   }
   const middle = (u0 + u1) / 2
-  const { right, into } = room.frame
+  const { frame } = room
+  const [right, into] = [[c, -s], [s, c]].map(([a, b]) => [0, 1].map((k) => frame.right[k] * a + frame.into[k] * b))
   const eaves = y + high
   for (const [u, side] of [[u0, 1], [u1, -1]]) {
     const n = [right[0] * side * 0.4, -0.9, right[1] * side * 0.4]
     solid.poly([at(u, v0, eaves), at(u, v1, eaves), at(middle, v1, ridge), at(middle, v0, ridge)], n, NIGHT)
     solid.poly([at(u, v0, y), at(u, v1, y), at(u, v1, eaves), at(u, v0, eaves)], [right[0] * side, 0, right[1] * side], WHITE)
     const f = { r: into, n: right, at: (s, h, d) => at(d, s, h) }
-    for (let k = 0; k <= 5; k++) {
-      const v = v0 + 0.04 + ((v1 - v0 - 0.08) * k) / 5
+    for (let k = 0; k <= bars; k++) {
+      const v = v0 + 0.04 + ((v1 - v0 - 0.08) * k) / bars
       bar(solid, f, v - 0.04, v + 0.04, [[u, eaves], [middle, ridge]], -0.1, -0.01, WHITE)
     }
   }

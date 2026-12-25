@@ -12,6 +12,8 @@ const LONG = 14
 const [DOOR, SIGN, BAND] = [2.42, 2.94, 3.02]
 const [EDGE, DEPTH, LETTERS, MARGIN] = [0.22, 0.14, 0.25, 0.45]
 const LIGHT = 1.2
+/** How far a lit box with a name stands out from the wall. */
+const BOX = 0.16
 
 /** The door in the middle of a front of the length `L`. */
 const doorOf = (L) => {
@@ -22,8 +24,9 @@ const doorOf = (L) => {
 /**
  * The front of one shop: stone, a line of light, panes with the pictures of shopView.js, a closed glass door and the lit name.
  * `look` has the colours, see looks.js. `goods` gets the panes for the window material. A side with no `name` is a stone wall, and one with only a `kind` is a window.
+ * The name stands on a board above the door, on the band above the glass, or on a lit box of the colour `box` there.
  */
-export function drawShopFront({ solid, goods }, f, { name, kind, sign = '#ffffff', board = '#24211f', height: letters = LETTERS, lean = 0, isExit }, height, look) {
+export function drawShopFront({ solid, goods }, f, { name, kind, sign = '#ffffff', board = '#24211f', box: lamp, height: letters = LETTERS, lean = 0, isExit }, height, look) {
   const L = f.length
   const box = (s0, s1, y0, y1, d0, d1, colour, cover = COVER.plain) => {
     solid.surface = cover
@@ -69,7 +72,14 @@ export function drawShopFront({ solid, goods }, f, { name, kind, sign = '#ffffff
     box(a, b, DOOR - 0.03, DOOR + 0.03, -DEPTH, -0.05, look.post)
     const size = Math.min(letters * 1.7, (height - BAND) * 0.5)
     const long = Math.min(widthOf(name) * size, L - 2 * MARGIN)
-    for (const s of L > LONG ? [L * 0.22, L * 0.78] : [L / 2]) lettering(solid, f, name, { s, y: BAND + (height - BAND - size) / 2, height: size, width: long, weight: 0.17, lean, d: 0.02, depth: 0.05, colour: rgb(sign).map((v) => v * 1.4), sides: true })
+    const front = lamp ? BOX : 0
+    for (const s of L > LONG ? [L * 0.22, L * 0.78] : [L / 2]) {
+      const half = Math.min(long / 2 + MARGIN, L / 2 - 0.1)
+      if (lamp) box(s - half, s + half, BAND + 0.06, height - 0.06, 0, BOX, rgb(lamp), COVER.screen)
+      if (lamp) solid.surface = COVER.screen
+      lettering(solid, f, name, { s, y: BAND + (height - BAND - size) / 2, height: size, width: long, weight: 0.17, lean, d: front + 0.02, depth: lamp ? 0.02 : 0.05, colour: rgb(sign).map((v) => v * (lamp ? 1 : 1.4)), sides: !lamp })
+      solid.surface = COVER.plain
+    }
     return
   }
   const wide = Math.min(widthOf(name) * letters, L - 2 * MARGIN - 0.3)
