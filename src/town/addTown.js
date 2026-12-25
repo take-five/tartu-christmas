@@ -1,3 +1,4 @@
+import { addBarrier } from '../city/barriers.js'
 import { addBuilding } from '../city/building.js'
 import { addLamp } from '../city/lampPosts.js'
 import { boxOf } from '../geo/Lookup.js'
@@ -14,7 +15,8 @@ const WHITE = [1, 1, 1]
  * Adds everything of the town that stands in one tile. `lifted(ctx, y, build)` raises what `build` makes.
  * Returns the trees of the tile, in the form of the map.
  */
-export function addTown(ctx, { town, terrain, fronts = {}, labels }, tx, tz, near, lifted) {
+export function addTown(ctx, city, tx, tz, near, lifted) {
+  const { town, terrain, fronts = {}, labels } = city
   const [x0, z0] = [tx * TILE, tz * TILE]
   const chunk = town?.at(x0 + 1, z0 + 1)
   if (!chunk) return []
@@ -29,6 +31,7 @@ export function addTown(ctx, { town, terrain, fronts = {}, labels }, tx, tz, nea
   }
   for (const part of of('decks')) addDeckPart(ctx, part, terrain, near)
   for (const piece of of('rails')) addRails(ctx, piece, terrain, near)
+  for (const barrier of of('barriers')) addBarrier(ctx, barrier, city, near)
   for (const stop of of('stops')) addStop(ctx, stop, terrain.ground, near)
   for (const lamp of of('lamps')) addLamp(ctx, lamp, terrain.ground, near)
   for (const { river, ring, level } of chunk.water) {

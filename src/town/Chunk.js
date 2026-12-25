@@ -4,6 +4,7 @@ import { inside } from '../geo/polygon.js'
 import { withPassages } from '../passages/passages.js'
 import { each, lastOf, mapped } from '../pieces.js'
 import { TILE, keyOf, tileOf } from '../tiles/grid.js'
+import { barriersIn } from './barrierKinds.js'
 import { deckHeight, insideBox, piecesOf } from './decks.js'
 import { sampler, unpacking } from './heights.js'
 
@@ -38,7 +39,7 @@ export class Chunk {
       for (let i = 0; i < list.length; i += size) out.push([x0 + list[i] / 10, ...(size === 3 ? [list[i + 1] / 10] : []), z0 + list[i + size - 1] / 10])
       return out
     }
-    const { houses = [], outlines = [], roads = [], areas = [], water = [], parks = [], decks = [], trees = [], lamps = [], stops = [] } = data
+    const { houses = [], outlines = [], roads = [], areas = [], water = [], parks = [], decks = [], trees = [], lamps = [], stops = [], barriers = [] } = data
     this.bed = sampler(yield* unpacking(data.heights, NODES, NODES), x0 - STEP, z0 - STEP, STEP, NODES, NODES)
     yield
     const all = yield* mapped(houses, ([id, type, base, height, ring, roof]) => ({
@@ -62,6 +63,8 @@ export class Chunk {
     for (let i = 0; i < trees.length; i += 5) this.trees.push([x0 + trees[i] / 10, z0 + trees[i + 1] / 10, trees[i + 2] / 2, trees[i + 3] / 2, trees[i + 4]])
     this.trees = this.trees.filter((t) => !plots.covers(...t))
     yield
+    this.barriers = barriersIn(barriers, x0, z0)
+    yield
     this.lamps = lamps
     this.stops = stops.map(([id, name, x, z, shelter, turn = 0]) => ({ id, name, x: x0 + x / 10, z: z0 + z / 10, shelter: shelter > 0, turn }))
     this.rails = this.roads.filter((r) => r.kind === 'railway').flatMap(({ line }) => insideBox(line, [x0, x0 + CHUNK, z0, z0 + CHUNK])).flatMap((part) => piecesOf(part, 16))
@@ -82,6 +85,7 @@ export class Chunk {
       rails: yield* split(this.rails, (line) => middle(line)),
       // The tool puts a house into the chunk of its centre of area. The mean of its corners can be beyond the border.
       houses: yield* split(this.houses.filter((h) => !h.landmark), ({ ring }) => middle(ring).map((v, i) => clampTo(v, [cx, cz][i]))),
+      barriers: yield* split(this.barriers, (b) => middle(b.line)),
       trees: yield* split(this.trees, (t) => t),
       lamps: yield* split(this.lamps.map(([x, z, kind, fx, fz, y]) => ({ x: x0 + x / 10, z: z0 + z / 10, kind: ['mast', 'park', 'lantern'][kind], facing: [fx / 100, fz / 100], y: y === undefined ? undefined : y / 100 })).filter(({ x, z }) => !plots.covers(x, z) && !plots.lampsKnown(x, z)), at),
     }

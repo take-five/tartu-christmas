@@ -2,7 +2,7 @@ import { POST_TOP, heightOf, panelsOf } from '../city/barriers.js'
 import { Lookup, boxOf } from '../geo/Lookup.js'
 
 /** Only thin fences of iron have posts for a mitten. The others are nets, boards and concrete. */
-const isIron = ({ kind, material }) => kind === 'fence' && !/wood|concrete|chain|panel/.test(material ?? '')
+const isIron = ({ kind, material }) => kind === 'fence' && !/wood|concrete|chain|panel|boards|planks|mesh/.test(material ?? '')
 
 /** The posts of the fences of the centre. A fence is read when the player is near it for the first time. */
 export class Posts {

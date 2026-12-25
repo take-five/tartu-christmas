@@ -18,8 +18,9 @@ const STREET = {
   // Inside these outlines the page adds no lamp of its own.
   lampsKnown: listOf({ ring: listOf(place), 'ring!': true }),
   hedges: listOf({ line: listOf(place), 'line!': true, height: number(0.3, 3), 'height!': true, colour }),
-  // A `material` with "wood" in it gives boards, and "panel" a closed wall of sheets. Without it, a fence has iron bars.
-  fences: listOf({ line: listOf(place), 'line!': true, height: number(0.5, 3.5), 'height!': true, material: oneOf(['wood', 'bars', 'panel']), colour }),
+  // "wood" gives single boards with gaps, "boards" and "planks" a closed fence of upright or flat boards, "mesh" wire on posts,
+  // and "panel" a closed wall of sheets. Without a material, a fence has iron bars. A `gate` is one panel between two higher posts.
+  fences: listOf({ line: listOf(place), 'line!': true, height: number(0.5, 3.5), 'height!': true, material: oneOf(['wood', 'bars', 'panel', 'boards', 'planks', 'mesh', 'rods']), colour, gate: yes }),
   // A plastered wall with barred arches and a gate of boards. `x` is in metres from the first place, and `y` above the lowest ground beside it.
   // With `arch`, the gate has a round top above `h`, and the wall goes on above it.
   // The line is its face, on the right of the way from the first place to the second one.
