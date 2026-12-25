@@ -119,5 +119,10 @@ export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vert
     }
   `,
   // As in the snow of distant tiles, a colour above 1 is light.
-  emissive: 'totalEmissiveRadiance += max( vColor.rgb - 1.0, 0.0 );\ndiffuseColor.rgb = min( diffuseColor.rgb, 1.0 );',
+  emissive: /* glsl */ `
+    totalEmissiveRadiance += max( vColor.rgb - 1.0, 0.0 );
+    diffuseColor.rgb = min( diffuseColor.rgb, 1.0 );
+    // Black paint and cloth throw back about 3 % of the light. With less, their form is not visible in the soft light.
+    if ( vLight.w < 0.75 ) diffuseColor.rgb *= max( 1.0, 0.03 / max( 0.001, max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) ) );
+  `,
 })

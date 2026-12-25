@@ -217,6 +217,21 @@ export const FIELD_PARS = /* glsl */ `
   }
 `
 
+/** The light of the lamps as one lamp, `lfLight`. `colour` is its light. */
+const oneLamp = (colour) => /* glsl */ `
+    vec3 lfD = lfHere.dir;
+    float lfFocus = clamp( length( lfD ), 0.0, 1.0 );
+    IncidentLight lfLight;
+    lfLight.direction = normalize( ( viewMatrix * vec4( lfD + 1e-5, 0.0 ) ).xyz );
+    lfLight.color = ${colour} * lfFocus;
+    lfLight.visible = true;
+    // One direction stands for many lamps, so a sharp highlight would be wrong on ice and glass.
+    float lfSharp = material.roughness;
+    material.roughness = max( lfSharp, 0.38 );
+    RE_Direct( lfLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    material.roughness = lfSharp;
+`
+
 /** `neutral` is the share of white in the light of the lamps, with the same brightness. */
 const fieldShade = (neutral) => /* glsl */ `
   {
@@ -225,28 +240,32 @@ const fieldShade = (neutral) => /* glsl */ `
     FieldLight lfHere = fieldAt( vWPos + lfWorldNormal * 0.55 );
     vec3 lfC = lfHere.color * occlusion;
     ${neutral ? `lfC = mix( lfC, vec3( dot( lfC, vec3( 0.2126, 0.7152, 0.0722 ) ) ), ${neutral.toFixed(2)} );` : ''}
-    vec3 lfD = lfHere.dir;
-    float lfFocus = clamp( length( lfD ), 0.0, 1.0 );
-    IncidentLight lfLight;
-    lfLight.direction = normalize( ( viewMatrix * vec4( lfD + 1e-5, 0.0 ) ).xyz );
-    lfLight.color = lfC * lfFocus;
-    lfLight.visible = true;
-    // One direction stands for many lamps, so a sharp highlight would be wrong on ice and glass.
-    float lfSharp = material.roughness;
-    material.roughness = max( lfSharp, 0.38 );
-    RE_Direct( lfLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
-    material.roughness = lfSharp;
+    ${oneLamp('lfC')}
     irradiance += lfC * ( ( 1.0 - lfFocus ) * ${DIFFUSE_SHARE} + 0.17 );
     irradiance *= occlusion;
   }
 `
-/** `baked` gives the light that was computed before, as rgb, and 1 for a place that has it. That place needs no lamps and no light from the sky. */
+/** Surfaces smoother than the first number, or darker than the second one, show the lamps although their light was computed before. */
+const [POLISHED, BLACK] = ['0.6', '0.08']
+/** Highlights are this much stronger than those of one lamp, because `dir` is a mean and has no small bright spot. Chosen by eye. */
+const HIGHLIGHT = '3.0'
+/** `baked` gives the light that was computed before, as rgb, and 1 for a place that has it. 
+ * That place needs no light from the sky, and the lamps only for highlights on polished and on black things. */
 const shadeWith = (neutral, baked) => (baked ? /* glsl */ `
   vec4 lfBaked = ${baked};
   if ( lfBaked.a > 0.5 ) {
     irradiance = lfBaked.rgb * PI;
     // The reflections are pictures of the street, and a dark corner has none.
-    radiance *= min( 1.0, dot( lfBaked.rgb, vec3( 0.3, 0.6, 0.1 ) ) * 2.0 );
+    float lfSeen = min( 1.0, dot( lfBaked.rgb, vec3( 0.3, 0.6, 0.1 ) ) * 2.0 );
+    radiance *= lfSeen;
+    vec3 lfTint = material.diffuseColor;
+    if ( material.roughness < ${POLISHED} || max( lfTint.r, max( lfTint.g, lfTint.b ) ) < ${BLACK} ) {
+      FieldLight lfHere = fieldAt( vWPos );
+      // The computed light has the diffuse part already.
+      vec3 lfDiffuse = reflectedLight.directDiffuse;
+      ${oneLamp(`lfHere.color * lfSeen * ${HIGHLIGHT}`)}
+      reflectedLight.directDiffuse = lfDiffuse;
+    }
   } else ${fieldShade(neutral)}` : fieldShade(neutral))
 
 /** Replaces the light model of a rough surface. Its reflections are weak, and they cost about as much as the rest of the light. */
