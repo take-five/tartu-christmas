@@ -212,11 +212,12 @@ test('Santa holds the neck of the sack in each pose, and the beard does not hide
   assert.ok(Math.max(...beard.map((i) => position.getY(i))) < eye - 0.085)
 })
 
-test('the coat of Santa is made in seven steps, because the whole coat makes a picture late', () => {
+test('the coat and the beard of Santa are made in many small steps, because a large one makes a picture late', () => {
   const people = createMembers(santa, characters, rng(3))
   const steps = (group) => [...dressMembers(new Outfit(people), group)].length
   const [{ dress }, ...others] = santa.members
-  assert.equal(steps({ members: [{ dress: [dress[1]] }, ...others.map(() => ({}))] }), 7)
+  const [coat, beard] = [1, 3].map((i) => steps({ members: [{ dress: [dress[i]] }, ...others.map(() => ({}))] }))
+  assert.ok(coat >= 20 && beard >= 18, `${coat} steps for the coat, ${beard} for the beard`)
 })
 
 test('a person without a hat has hair, because a model with an own hat is bald below it', () => {

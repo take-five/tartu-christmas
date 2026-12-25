@@ -13,8 +13,9 @@ const [THICK, HALF, SLOPE] = [0.034, 0.044, 0.014]
  * The surface on which a long beard lies: the scarf, the coat, and the fur along the front of the coat. The result is a function (angle, y, edge) that gives the
  * distance from an upright axis `z` metres before that of the person. The middle of the beard hangs over the hollow below the collar, and where `edge` is 1
  * it lies in the hollow, so nobody looks between the beard and the coat from the side. `first` is the height of the chin, and the fur begins at `fur`.
+ * It takes too long for one frame, so it is made in parts.
  */
-export function underBeard(wearer, { first, z, fur }) {
+export function* underBeard(wearer, { first, z, fur }) {
   const outer = coatOutline(wearer, { isClose: true, low: first - RINGS * SHELF - 0.05, high: first + 0.05, count: COUNT })
   /** `strip` is the thickness of the fur at this height. */
   const cloth = (angle, y, strip) => {
@@ -30,6 +31,7 @@ export function underBeard(wearer, { first, z, fur }) {
   }
   const [rings, under] = [[], []]
   for (let i = 0; i < RINGS; i++) {
+    yield
     const y = first - i * SHELF
     // Above the edge of the collar the beard has the width of the collar, because the head moves and the collar does not.
     const heights = i < 4 ? [y, y - SHELF] : [y]
