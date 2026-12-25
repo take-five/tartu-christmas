@@ -71,9 +71,9 @@ function bag(builder, f, [s, y, d], colour) {
 export const ROASTERY = {
   /** A part of a thick inner wall. */
   pier: {
-    draw(builder, f, { w, thick, h }) {
+    draw(builder, f, { w, thick, h, colour }) {
       const [s, d] = [w / 2, thick / 2]
-      plaster(builder, () => builder.box(f, -s, s, 0, h, -d, d, MILK, { back: true, bottom: false }))
+      plaster(builder, () => builder.box(f, -s, s, 0, h, -d, d, colour ? rgb(colour) : MILK, { back: true, bottom: false }))
     },
     collider: (f, { w, thick }) => plot(f, w, -thick / 2, thick / 2),
     block: [0, 3],
