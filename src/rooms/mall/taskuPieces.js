@@ -9,6 +9,7 @@ import { COVER } from './surfaces.js'
 const [CONCRETE, STEEL, SLAT, BLACK, ASH, RED, GREEN, OAK, WHITE, LEAF, LEAF_DARK, FIR, FIR_DARK, STRAW, CREAM, GREY, BARK, POT, BROWN, COPPER, COPPER_LINE] =
   ['#a8a49c', '#b4b2ad', '#4a2c20', '#1b1c1d', '#77716a', '#a81e26', '#8fa03c', '#b9844c', '#e8e6e0', '#66763f', '#47582f', '#2b5836', '#1d4028', '#d9b65c', '#eadfc8', '#8b8d92', '#6a5038', '#d8d5ce', '#8a4f2a', '#c4661a', '#5a2a0c'].map(rgb)
 const LIGHT = [2, 1.92, 1.75]
+const CLOTHES = ['#2b3a5a', '#7d2430', '#c9b79a', '#3f5b46', '#20232a', '#8a8d92', '#b98a94'].map(rgb)
 
 /** Things that look the same at each visit. */
 const spread = (n) => Math.abs((Math.sin(n * 78.233) * 43758.5453) % 1)
@@ -22,7 +23,7 @@ function heart(builder, f, [s, y, d], size, colour, turn = 0) {
   shape.bezierCurveTo(-0.48, 0.55, -0.12, 0.55, 0, 0.27)
   shape.bezierCurveTo(0.12, 0.55, 0.48, 0.55, 0.55, 0.28)
   shape.bezierCurveTo(0.62, -0.05, 0.25, -0.35, 0, -0.62)
-  put(builder, f, new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false, curveSegments: 5 }).scale(size, size, size).rotateY(turn), [s, y, d], colour)
+  put(builder, f, new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false, curveSegments: 3 }).scale(size, size, size).rotateY(turn), [s, y, d], colour)
 }
 
 /** A star of straw with eight points. */
@@ -194,6 +195,34 @@ addKinds({
       for (let k = 1; k < sides.length; k++) builder.poly([at(sides[k - 1][0]), at(sides[k - 1][1]), at(sides[k][1]), at(sides[k][0])], [0, 1, 0], rgb(colour))
       builder.surface = COVER.plain
     },
+  },
+  /** Clothes on hangers in a shop that the player can walk through: a rail on two feet, or with `isWall` two rails and a shelf on a panel. */
+  clothesRail: {
+    draw(builder, f, { w = 1.8, isWall, n: first = 0 }) {
+      const clothes = (y, long, d) => {
+        builder.box(f, -w / 2, w / 2, y, y + 0.03, d - 0.015, d + 0.015, BLACK, { back: true })
+        const count = Math.floor(w / 0.09)
+        for (let n = 0; n < count; n++) {
+          const part = Math.floor(n / 5) + first + (y > 1.6 ? 2 : 0)
+          const low = y - long * (0.72 + 0.28 * spread(part + 1))
+          box(builder, f, -w / 2 + 0.08 + (n * (w - 0.16)) / (count - 1), 0.05, low, y - 0.03, d - 0.21, d + 0.21, CLOTHES[part % CLOTHES.length].map((v) => v * (0.85 + 0.3 * spread(n))))
+        }
+      }
+      if (!isWall) {
+        clothes(1.5, 1, 0)
+        for (const s of [-w / 2, w / 2]) {
+          box(builder, f, s, 0.03, 0, 1.53, -0.015, 0.015, BLACK)
+          box(builder, f, s, 0.04, 0, 0.03, -0.26, 0.26, BLACK)
+        }
+        return
+      }
+      box(builder, f, 0, w + 0.1, 0, 2.6, 0, 0.04, ASH)
+      clothes(1.05, 0.85, 0.27)
+      clothes(2.05, 0.8, 0.27)
+      box(builder, f, 0, w, 2.2, 2.24, 0.04, 0.45, OAK)
+      for (let n = 0; n < w / 0.4 - 1; n++) box(builder, f, -w / 2 + 0.3 + n * 0.4, 0.3, 2.24, 2.32 + 0.16 * spread(n + first), 0.08, 0.4, CLOTHES[(n * 2 + first) % CLOTHES.length])
+    },
+    collider: (f, { w = 1.8, isWall }) => (isWall ? plot(f, w + 0.1, 0, 0.5) : plot(f, w + 0.06, -0.26, 0.26)),
   },
   /** A wall of copper glass with thin lines and a red screen, beside the door of a shop. */
   copperWall: {

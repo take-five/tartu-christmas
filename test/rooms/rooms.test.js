@@ -387,6 +387,11 @@ test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and ba
   assert.equal(w.floor, ground(w.x, w.z))
   visit([-28.6, 84.4], [-22, 92], [-22.3, 110], [-20.6, 122], [-14, 150])
   isOn(0)
+  // Out to the hotel and back, and through the shop House to Soola street.
+  visit([-13.9, 151.2], [-13, 156])
+  assert.equal(w.floor, ground(w.x, w.z))
+  visit([-13.9, 151.2], [-20.6, 122], [-22.3, 110], [-22, 92], [-13, 89.8], [-12.5, 64], [-12.4, 26.5], [-5, 28], [8, 28.6], [21.5, 28.4], [34, 25.5], [42.6, 24.4], [43.2, 17], [47, 14.4], [60, 14.8], [66, 14.3])
+  assert.equal(w.floor, ground(w.x, w.z))
 })
 
 test('without rooms near, the floors are those of the city', () => {

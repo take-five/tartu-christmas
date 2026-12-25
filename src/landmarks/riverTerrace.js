@@ -137,29 +137,34 @@ function terrace(ctx, { ring, far, ground }, base, low, random) {
     if (!far) for (let s = s0; s <= s1; s += 1.6) ctx.metal.box(wall, s - 0.025, s + 0.025, y, y + 1, -0.2, -0.15, PALE, { back: true })
   }
 
+  /** The glass corner with the doors of the mall to the hotel. */
   function lobby() {
+    const corner = [ring[1], ring[2], ...CORNER.slice(2)]
     const y1 = base + LOBBY - 0.5
     const middle = (base + 0.2 + y1) / 2
-    CORNER.forEach((_, i) => {
-      const wall = wallOf(CORNER, i)
+    corner.forEach((_, i) => {
+      const wall = wallOf(corner, i)
       const L = wall.length
-      const glass = (from, to) => curtain(ctx, wall, { y0: from, y1: to, floors: 1, spandrel: 0.06, bay: 1.7, random, lit: 1, levels: [0.75, 1], run: 6, shelves: false, colour: STEEL, far })
-      const lower = () => {
+      const glass = (from, to, s0 = 0, s1 = L) => curtain(ctx, wall, { s0, s1, y0: from, y1: to, floors: 1, spandrel: 0.06, bay: 1.7, random, lit: 1, levels: [0.75, 1], run: 6, shelves: false, colour: STEEL, far })
+      const lower = (s0, s1, y0) => {
         // The taller part stands behind this side.
-        if (i === 2) return face(ctx.plaster, wall, 0, L, low - 0.4, middle, STEEL)
-        face(ctx.plaster, wall, 0, L, low - 0.4, base + 0.2, STEEL)
-        glass(base + 0.2, middle)
+        if (i === 2) return face(ctx.plaster, wall, s0, s1, y0, middle, STEEL)
+        if (y0 < base) face(ctx.plaster, wall, s0, s1, y0, base + 0.2, STEEL)
+        glass(Math.max(y0, base + 0.2), middle, s0, s1)
       }
       // The hall of the mall goes through the walls that are not at the street.
-      if (i < 2) lower()
-      else asFigure(ctx, rooms[0], wall.at(L / 2, base), lower)
+      if (i < 2) openFront(ctx, wall, [0, L, low - 0.4, middle], lower, { rooms, ring, ground, far, colour: STEEL })
+      else asFigure(ctx, rooms[0], wall.at(L / 2, base), () => lower(0, L, low - 0.4))
       if (i === 2) return face(ctx.plaster, wall, 0, L, middle, y1, STEEL)
       glass(middle, y1)
       // Lamps shine down from the roof edge.
       for (let s = 1; s < L; s += 2.4) ctx.glow.poly([[s - 0.15, 0.5], [s + 0.15, 0.5], [s + 0.15, 0.8], [s - 0.15, 0.8]].map(([u, d]) => wall.at(u, y1 - 0.17, d)), [0, -1, 0], LAMP)
       if (i < 2) ctx.field.add(...wall.at(L / 2, base + 5, 2.6), '#fff0cf', 26, 14)
     })
-    ctx.metal.box(wallOf(CORNER, 0), 3, 7, base + 2.7, base + 3, 0, 1.4, DARK)
-    flatRoof(ctx, CORNER, y1, PALE, { rim: 0.5, over: 1 })
+    // The low roof is above the doors.
+    const front = wallOf(corner, 0)
+    ctx.metal.box(front, 6.4, front.length, base + 2.7, base + 3, 0, 1.4, DARK)
+    if (!far) lettering(ctx.glow, front, 'TASKU', { s: front.length - 1.8, y: base + 3.1, height: 0.55, width: 2.3, weight: 0.17, font: ROUNDED, d: 1.3, depth: 0.08, colour: SIGN, sides: true })
+    flatRoof(ctx, corner, y1, PALE, { rim: 0.5, over: 1 })
   }
 }

@@ -13,10 +13,13 @@ const DOOR_LIGHT = 1.9
 /** Glass with this light shows a shop from the street, as the other windows of the city do. */
 const SHOP = 1.15
 
+/** An opening this far from the outline of a house is in another house of the same room. */
+const ELSEWHERE = 1
+
 /** The openings of a room in the drawn outline of its house, in the form of passages: each one is a hole from the foot of the wall to `top`. */
 export function measuredOpenings(room, ring, ground) {
   const floor = room.floorAt(ground)
-  return room.openings.map((opening) => {
+  return room.openings.filter(({ middle }) => nearestOn(ring, middle).d < ELSEWHERE).map((opening) => {
     const { i } = nearestOn(ring, opening.middle)
     const [a, b] = [ring[i], ring[(i + 1) % ring.length]]
     const corners = opening.sides.map(({ out }) => nearestOn([a, b], out).at)
