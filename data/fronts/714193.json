@@ -1,0 +1,35 @@
+{
+  "id": 714193,
+  "address": "Puiestee 86",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=644381476570220 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "side": "https://www.mapillary.com/app/?pKey=428594105596332 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#a97f38",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6f5230",
+  "frame": "#efeeea",
+  "pipe": "#6e3a30",
+  "roof": {"cover": "sheet", "colour": "#5d5a58"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 11.5,
+      "source": "front",
+      "plinth": {"to": 0.6, "colour": "#7b7670", "surface": "plaster"},
+      "windows": [
+        {"x": [1.65, 3.7, 5.8, 8.1, 10.25], "y": 3.95, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [3.6, 8.1, 10.2], "y": 0.95, "w": 0.9, "h": 1.5, "panes": "cross", "surround": "boards", "shutters": "#c2a57c"}
+      ],
+      "doors": [
+        {"x": 1.65, "y": 0.45, "w": 1.05, "h": 2.1, "colour": "#2f2e2f", "light": 0.35},
+        {"x": 5.95, "y": 0.45, "w": 1.2, "h": 2.0, "colour": "#7b5a30", "light": 0.35}
+      ],
+      "pipes": [0.1]
+    },
+    {
+      "ringPoint": 1,
+      "length": 10.0,
+      "source": "side",
+      "windows": []
+    }
+  ]
+}

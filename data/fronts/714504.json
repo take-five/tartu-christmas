@@ -1,0 +1,32 @@
+{
+  "id": 714504,
+  "address": "Puiestee 59",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=490501752292817 (richlv, CC BY-SA 4.0, 2019-04-21)", "side": "https://www.mapillary.com/app/?pKey=967630893973938 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#b8923f",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#c0a08c",
+  "frame": "#efeeea",
+  "pipe": "#6b5a40",
+  "roof": {"cover": "sheet", "colour": "#6d675f"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 14.3,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 11.65, "plinth": {"to": 0.6, "colour": "#75665a", "surface": "plaster"}, "windows": [{"x": [1.8, 4.4], "y": 1.45, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}, {"x": [9.5], "y": 1.35, "w": 1.15, "h": 1.85, "panes": "cross", "surround": "boards", "trim": "#4b4640"}], "doors": [{"x": 6.8, "y": 0.25, "w": 1.15, "h": 2.95, "colour": "#8a6f35", "light": 0.6}]},
+        {"from": 11.65, "to": 14.3, "colour": "#7d6a3c", "panels": [{"x": [12.98], "y": 0.2, "w": 2.3, "h": 2.0, "d": 0.04, "colour": "#6e5c38", "surface": "uprightBoards"}]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 9.75,
+      "source": "side",
+      "parts": [
+        {"from": 0, "to": 4.15, "plinth": {"to": 0.6, "colour": "#75665a", "surface": "plaster"}, "windows": [{"x": [1.85], "y": 1.55, "w": 1.0, "h": 1.75, "panes": "cross", "surround": "boards"}], "bands": [{"y": 4.1, "h": 0.15, "d": 0.2, "colour": "#a07c34"}]},
+        {"from": 4.15, "to": 9.75, "plinth": {"to": 0.6, "colour": "#75665a", "surface": "plaster"}, "windows": [{"x": [4.85], "y": 1.55, "w": 1.0, "h": 1.75, "panes": "cross", "surround": "boards"}], "bands": [{"y": 4.1, "h": 0.15, "d": 0.2, "colour": "#a07c34"}], "painting": [{"colour": "#efeeea", "points": [[5.08, 4.95], [6.02, 4.95], [6.02, 6.0], [5.08, 6.0]]}, {"colour": "#4a545c", "points": [[5.16, 5.03], [5.51, 5.03], [5.51, 5.92], [5.16, 5.92]]}, {"colour": "#4a545c", "points": [[5.59, 5.03], [5.94, 5.03], [5.94, 5.92], [5.59, 5.92]]}, {"colour": "#e2dccd", "points": [[7.8, 5.05], [8.1, 4.75], [8.4, 5.05], [8.1, 5.35]]}, {"colour": "#2c2826", "points": [[7.92, 5.05], [8.1, 4.87], [8.28, 5.05], [8.1, 5.23]]}]}
+      ]
+    }
+  ]
+}

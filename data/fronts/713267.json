@@ -1,0 +1,33 @@
+{
+  "id": 713267,
+  "address": "Puiestee 63",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=2314985315303696 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#f0e5b4",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#f0ece0",
+  "frame": "#efeeea",
+  "pipe": "#9c4a3b",
+  "roof": {"cover": "tin", "colour": "#a0503f"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 12.55,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 2.05, "plinth": {"to": 0.95, "colour": "#85807a", "surface": "plaster"}, "windows": [{"x": [1.45], "y": 1.85, "w": 0.95, "h": 1.6, "panes": "cross", "surround": "boards"}], "pipes": [0.1]},
+        {"from": 2.05, "to": 10.45, "plinth": {"to": 0.95, "colour": "#85807a", "surface": "plaster", "cellar": {"x": [3.9], "y": 0.2, "w": 0.85, "h": 0.45}}, "windows": [{"x": [3.9, 8.4], "y": 1.85, "w": 1.0, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [3.7, 5.9, 8.1], "y": 4.95, "w": 0.95, "h": 1.4, "panes": "cross", "surround": "boards"}], "doors": [{"x": 6.3, "y": 0.2, "w": 1.2, "h": 3.1, "colour": "#ddd4b4", "light": 0.65}], "bands": [{"y": 4.05, "h": 0.18, "d": 0.35, "colour": "#a0503f"}], "painting": [{"colour": "#4b4640", "points": [[6.09, 8.05], [6.06, 8.17], [5.97, 8.26], [5.85, 8.29], [5.73, 8.26], [5.64, 8.17], [5.61, 8.05], [5.64, 7.93], [5.73, 7.84], [5.85, 7.81], [5.97, 7.84], [6.06, 7.93]]}]},
+        {"from": 10.45, "to": 12.55, "plinth": {"to": 0.95, "colour": "#85807a", "surface": "plaster"}, "windows": [{"x": [11.2], "y": 1.85, "w": 0.95, "h": 1.6, "panes": "cross", "surround": "boards"}], "pipes": [12.45]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 11.6,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 6.2, "plinth": {"to": 0.95, "colour": "#85807a", "surface": "plaster"}, "windows": [{"x": [2.4], "y": 1.35, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [4.55], "y": 4.75, "w": 1.0, "h": 1.35, "panes": "cross", "surround": "boards"}], "bands": [{"y": 6.5, "h": 0.12, "d": 0.12, "colour": "#cfc28a"}], "painting": [{"colour": "#f0ece0", "points": [[5.6, 8.0], [6.1, 8.0], [6.1, 8.5], [5.6, 8.5]]}, {"colour": "#4a545c", "points": [[5.68, 8.08], [5.81, 8.08], [5.81, 8.42], [5.68, 8.42]]}, {"colour": "#4a545c", "points": [[5.89, 8.08], [6.02, 8.08], [6.02, 8.42], [5.89, 8.42]]}]},
+        {"from": 6.2, "to": 11.6, "plinth": {"to": 0.95, "colour": "#85807a", "surface": "plaster"}}
+      ]
+    }
+  ]
+}
