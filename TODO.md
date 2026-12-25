@@ -15,7 +15,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 ## 2. High value: visible in the main places
 1. Shop windows, malls and offices: the guests in cafes are flat and do not move. All halls behind glass show the same two people on a bench. Doors have no printed opening hours
 2. Raekoja plats: find sources for the terraces in winter, for the signs of 12 and 14, and for which windows belong to whom in 1 and 11. `data/tenants/raekoja-plats.json` has the sources
-3. More cafes that the player can enter, with the parts in `src/rooms`. The first one is Cruffin at Raekoja plats 6. Its visitors keep their hats and coats on, because only seven of our people have hair without a hat, and the player can walk through a visitor in the doorway. The second one is Karlova Kohv, Raekoja plats 1. Its wall lamp in the second room makes a white patch, and its GPU time is not proven, because the measured values varied from 3.9 to 11.5 ms
+3. More cafes that the player can enter, with the parts in `src/rooms`. The first one is Cruffin at Raekoja plats 6. Its visitors keep their hats and coats on, because only seven of our people have hair without a hat, and the player can walk through a visitor in the doorway. The second one is Karlova Kohv, Raekoja plats 1. The shirts of the staff show through their aprons in ragged patches
 4. Vehicles touch about once in three hours of simulated traffic in the centre, for example at (473, 327)
 5. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
 
