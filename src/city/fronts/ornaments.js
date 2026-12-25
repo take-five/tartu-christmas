@@ -26,6 +26,15 @@ export function courses(ctx, wall, { from, to, step }, colour, gapsAt) {
   }
 }
 
+/** Painted stripes of the width `w` from the height `from` to `to`, one at each `step` between the places `s0` and `s1`. The openings stay free. */
+export function stripes(ctx, wall, { s0, s1, from, to, step, w }, colour, openings) {
+  const out = [wall.n[0], 0, wall.n[1]]
+  for (let s = s0; s + w < s1 + 0.01; s += step) {
+    const gaps = openings.filter((o) => o.s0 < s + w && o.s1 > s).map((o) => [o.y0, o.y1])
+    for (const [y0, y1] of between(gaps, from, to)) ctx.plaster.poly([wall.at(s, y0, 0.012), wall.at(s + w, y0, 0.012), wall.at(s + w, y1, 0.012), wall.at(s, y1, 0.012)], out, colour)
+  }
+}
+
 /** A raised field without an opening. From afar only its front shows. */
 export function panel(ctx, wall, { s, y, w, h, d = 0.04 }, colour, near) {
   if (near) return ctx.plaster.box(wall, s - w / 2, s + w / 2, y, y + h, 0, d, colour)

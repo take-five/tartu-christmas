@@ -55,6 +55,8 @@ const FACE = {
   // Lamps with a wide light for car parks, on shops and halls.
   floodlights: listOf({ x: X, 'x!': true, y: Y, 'y!': true }),
   courses: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, step: number(0.2, 3), 'step!': true, colour }),
+  // Painted stripes from `x0` to `x1`, one at each `step`. The first one starts at `x1`, and nobody sees them from afar.
+  stripes: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, x0: X, 'x0!': true, x1: X, 'x1!': true, step: number(0.2, 5), 'step!': true, w: number(0.05, 2), 'w!': true, colour, 'colour!': true }),
   panels: listOf({ x: row, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, d: number(0.02, 0.5), colour }),
   statues: listOf({ x: X, 'x!': true, y: Y, 'y!': true, h: number(0.5, 5), 'h!': true, colour }),
   // The height of the masonry, where it ends below the roof edge.
@@ -139,6 +141,7 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
   for (const [i, { x, y, h }] of (wall.statues ?? []).entries()) within(`statues[${i}]`, [x, x, y, y + h])
   for (const [i, { y, h }] of (wall.bands ?? []).entries()) within(`bands[${i}]`, [from, from, y, y + h])
   for (const [i, { from: low, to: high }] of (wall.courses ?? []).entries()) within(`courses[${i}]`, [from, from, low, high])
+  for (const [i, { x0, x1, from: low, to: high }] of (wall.stripes ?? []).entries()) within(`stripes[${i}]`, [x0, x1, low, high])
   for (const [i, { x, w, y, h }] of (wall.panels ?? []).entries()) for (const m of middles(x)) within(`panels[${i}] at ${m} m`, [m - w / 2, m + w / 2, y, y + h])
   for (const [i, { x, w }] of (wall.attics ?? []).entries()) within(`attics[${i}]`, [x - w / 2, x + w / 2, real.soil, real.soil])
   for (const [i, { x, w }] of (wall.dormers ?? []).entries()) for (const m of middles(x)) within(`dormers[${i}] at ${m} m`, [m - w / 2, m + w / 2, real.soil, real.soil])

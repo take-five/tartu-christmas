@@ -14,7 +14,7 @@ import { balcony, floodlight, swag, wallLamp } from './parts.js'
 import { crownOf, riseOf } from '../facade/arch.js'
 import { cells } from './cells.js'
 import { middles, openingsOf } from './format.js'
-import { between, courses, panel, pilaster, statue } from './ornaments.js'
+import { between, courses, panel, pilaster, statue, stripes } from './ornaments.js'
 import { bay } from './bay.js'
 import { canopy, column } from './canopy.js'
 import { mural } from './mural.js'
@@ -175,6 +175,12 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
   const beside = (y0, y1) => openings.filter((o) => o.y < y1 && crownOf(o) > y0).map((o) => [o.s - o.w / 2, o.s + o.w / 2])
   // The joints are thin, and nobody sees them from afar.
   if (near) for (const row of front.courses ?? []) courses(ctx, wall, row, row.colour ? rgb(row.colour) : zoneAt(row.from).map((c) => c * JOINT), beside)
+
+  if (near) for (const { x0, x1, colour: c, ...row } of front.stripes ?? []) {
+    ctx.plaster.surface = surface
+    const [a, b] = [sOf(x0), sOf(x1)].sort((p, q) => p - q)
+    stripes(ctx, wall, { ...row, s0: a, s1: b }, rgb(c), openings.map((o) => ({ s0: o.s - o.w / 2, s1: o.s + o.w / 2, y0: o.y, y1: crownOf(o) })))
+  }
 
   const gaps = openings.filter((o) => (o.door && !o.upstairs) || o.kind === 'passage' || o.y < (front.plinth?.to ?? -Infinity)).map((o) => [o.s - o.w / 2 - 0.1, o.s + o.w / 2 + 0.1])
   if (front.plinth) plinth(ctx, wall, front.plinth, { low: low - FOOT, gaps, sOf, colour: paintOf(front.plinth.colour, look.plinth), surface: skinOf(front.plinth.surface, skin.plinth), near })
