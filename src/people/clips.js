@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import { Rig } from './moves/Rig.js'
 
-/** Steps need every recorded frame. People who stand move slowly, and their recordings have 15 frames per second. */
-const RATES = { walk: 30, others: 15 }
+/** Steps need every recorded frame. People who stand move slowly, and their recordings have 15 frames per second. The long ones have 10. */
+const RATES = { walk: 30, others: 15, long: 10 }
+/** Seconds. */
+const LONG = 8
 /** Seconds. */
 const SEAM = 0.4
 const NEARLY = 0.1
@@ -12,14 +14,14 @@ const FLOATS = 12
  * Samples clips into one texture, so that the vertex shader can pose hundreds of
  * people without a skeleton on the CPU. A row is a frame. Three texels are the
  * top rows of one bone matrix. Each clip has one more row that repeats its start.
- * `pause()` runs between clips and lets the page draw a frame. A clip with `shape` is a move from moves/index.js.
+ * `pause()` runs between clips and lets the page draw a frame. A clip with `shape` is a move from moves/index.js, and one with `cycles` repeats its base that often.
  */
 export async function bakeClips(root, bones, inverses, clips, { pause = () => {}, rates = RATES } = {}) {
   const width = bones.length * 3
   const index = {}
   const rows = []
   for (const clip of clips) {
-    const fps = clip.fps ?? (clip.name.startsWith('walk') ? rates.walk : rates.others)
+    const fps = clip.fps ?? (clip.name.startsWith('walk') ? rates.walk : clip.duration > LONG ? rates.long ?? rates.others : rates.others)
     const frames = closeLoop(sample(root, bones, inverses, clip, fps), Math.round(SEAM * fps))
     index[clip.name] = { row: rows.length, frames: frames.length - 1, duration: (frames.length - 1) / fps }
     rows.push(...frames)
@@ -50,7 +52,7 @@ function sample(root, bones, inverses, clip, fps) {
   const frames = Array.from({ length: count + 1 }, (_, f) => {
     // The mixer sets only the bones that changed since its last pose, so the changes of a move go away first.
     if (rig) rig.load(recorded)
-    mixer.setTime(clip.isStill ? 0 : Math.min(f / fps, clip.duration))
+    mixer.setTime(clip.isStill ? 0 : clip.cycles ? (f / count) * clip.duration % clip.base.duration : Math.min(f / fps, clip.duration))
     root.updateMatrixWorld(true)
     if (rig) {
       recorded = rig.save()

@@ -1,8 +1,9 @@
 import { wayOver } from './Road.js'
 import { gapTo } from './crossings.js'
 import { connect, pointOn, roomAt, sideFor } from './network.js'
+import { linger } from './linger.js'
 import { advance, createMotion, play } from './playback.js'
-import { turn } from './turn.js'
+import { stepsOf, turn } from './turn.js'
 
 // People walk towards a point this far ahead on their path. This rounds the corners.
 const AHEAD = 0.9
@@ -37,6 +38,8 @@ const SQUEEZE = 2
 
 /** Who comes off the street walks on, and those who wait make room. In a crowd on the street everybody goes on. */
 const isPassed = (p, q) => p.street && (q.waits || p.jam > SQUEEZE)
+/** People reach their pace and stop within some steps. In shares of the pace per second. */
+const [STARTS, BRAKES] = [3, 6]
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 
 /**
@@ -80,7 +83,7 @@ export class Strollers {
     const { random } = this
     return Object.assign(person, {
       edge, s, dir, from: null, lane: random(), dodge: 0, pace: person.character.clips[person.acts.walk].speed * person.scale * random.range(0.88, 1.1),
-      speed: 0, blocked: 0, street: null, crossingWay: null, around: 0, isAside: false, jam: 0, waits: false, waited: 0, asks: null, nextGlance: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
+      speed: 0, going: 1, blocked: 0, street: null, crossingWay: null, around: 0, isAside: false, jam: 0, waits: false, waited: 0, asks: null, nextGlance: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
     })
   }
 
@@ -105,8 +108,12 @@ export class Strollers {
     const moved = Math.hypot(p.x - from.x, p.z - from.z)
     p.speed = dt > 0 ? moved / dt : 0
     p.jam = !p.street ? 0 : p.speed < p.pace * 0.6 ? p.jam + dt : p.jam
-    play(p.motion, p.acts[p.speed > 0.15 ? 'walk' : p.partner ? 'talk' : 'idle'])
-    advance(p.motion, p.character.clips, dt, moved / p.scale)
+    // Two limits, so that somebody in a slow crowd does not change between a step and a stand again and again.
+    p.walks = p.speed > (p.walks ? 0.1 : 0.25)
+    const stepped = p.walks ? 0 : stepsOf(p, dt)
+    if (p.walks || stepped) play(p.motion, p.acts.walk)
+    else linger(p, p.partner ? 'talk' : 'idle', dt)
+    advance(p.motion, p.character.clips, dt, moved / p.scale + stepped)
   }
 
   /** The point on the path that a person walks towards. */
@@ -120,6 +127,7 @@ export class Strollers {
 
   #wait(p, dt) {
     p.pause -= dt
+    this.#go(p, 0, dt)
     if (p.partner) turn(p, Math.atan2(p.partner.x - p.x, p.partner.z - p.z), dt)
     if (p.pause > 0) return
     p.partner = null
@@ -145,24 +153,32 @@ export class Strollers {
     const error = turn(p, p.around ? aim.heading : Math.atan2(aim.x - p.x, aim.z - p.z), dt)
     p.waits = this.#waitsAtKerb(p, aim, dt)
     if (p.waits) {
-      p.blocked = 0
+      p.blocked = p.going = 0
       return
     }
     const { free: open, aside } = this.#lookAhead(p, dt, player, near)
     if (p.pause > 0) return
-    const free = this.#isStopped(p, dt) ? 0 : open
+    const isStopped = this.#isStopped(p, dt)
+    const free = isStopped ? 0 : open
+    if (isStopped) p.going = 0
     // Who stands behind people at a red light waits with them, and nobody turns round on the street.
     p.waits = free < 0.2 && !p.street && near.some((q) => q !== p && q.waits && this.#isBefore(p, q))
     p.blocked = free < 0.2 && !p.street && !p.waits ? p.blocked + dt : 0
     // The aim moves to the other side of the person.
     if (p.blocked > PATIENCE) Object.assign(p, { dir: -p.dir, s: clamp(p.s - p.dir * 2 * AHEAD, 0, p.edge.length), blocked: 0, dodge: 0 })
-    const step = p.pace * free * Math.max(0, Math.cos(error)) * dt
-    p.x += Math.sin(p.heading) * step
-    p.z += Math.cos(p.heading) * step
+    this.#go(p, free * Math.max(0, Math.cos(error)), dt)
     // Two people who stand face to face would wait for each other without this step to the side.
     const sidestep = aside * SIDESTEP * (1 - free) * dt
     p.x -= Math.cos(p.heading) * sidestep
     p.z += Math.sin(p.heading) * sidestep
+  }
+
+  /** A step ahead. The speed comes softly to a `share` of the pace. */
+  #go(p, share, dt) {
+    p.going += clamp(share - p.going, -BRAKES * dt, STARTS * dt)
+    const step = p.pace * p.going * dt
+    p.x += Math.sin(p.heading) * step
+    p.z += Math.cos(p.heading) * step
   }
 
   /** True in front of a vehicle, and on a street also in front of one that can not stop any more. */

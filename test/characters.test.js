@@ -61,3 +61,10 @@ test('characters with one skeleton share their baked clips, but keep their own s
   assert.ok(other.bones === character.bones)
   assert.deepEqual([other.clips.walk_b.speed, character.clips.walk_b.speed], [0.9, 1.3])
 })
+
+test('two files of one skeleton that differ in the last digit share their baked clips', async () => {
+  const [scene, animations] = file()
+  scene.children[0].position.x = 5e-6
+  const other = await complete(describe(entry('c', 1)), scene, animations, new LightField(), { rigs })
+  assert.ok(other.bake === character.bake)
+})

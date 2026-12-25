@@ -3,13 +3,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { lightMoves } from './candles.js'
 import { bakeClips, boneTexture } from './clips.js'
+import { lidOf, pivotOf } from './gaze.js'
 import { gesturesOf } from './gestures.js'
 import { heldMoves } from './holds.js'
 import { REACH, personMaterial } from './material.js'
 import { short } from './moves/Rig.js'
 import { movesFrom, withMoves } from './moves/index.js'
+import { talkingWalk } from './moves/walkTalk.js'
 
-export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'sit', 'rideHigh', 'rideLow', 'pull', 'drive', 'reins', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck', 'packSmall', 'packLarge', 'rollSmall', 'rollLarge', 'heave', 'hold', 'putOn', 'armsOn', 'carryBall', 'pat', 'reach']
+export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'listen', 'fidget', 'sit', 'dine', 'rideHigh', 'rideLow', 'pull', 'drive', 'reins', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck', 'packSmall', 'packLarge', 'rollSmall', 'rollLarge', 'heave', 'hold', 'putOn', 'armsOn', 'carryBall', 'pat', 'reach']
 const actOf = (name) => name.split('_')[0]
 
 /**
@@ -21,8 +23,8 @@ export function describe(entry) {
   const all = withMoves(entry)
   const names = Object.keys(all).filter((name) => ACTS.includes(actOf(name)))
   const clips = Object.fromEntries(names.map((name) => [name, { ...all[name] }]))
-  const held = [...heldMoves(entry), ...gesturesOf(entry), ...lightMoves(entry)]
-  for (const { name, base } of held) clips[name] = { ...entry.clips[base] }
+  const held = [...heldMoves(entry), ...gesturesOf(entry), ...lightMoves(entry), ...talkingWalk(entry)]
+  for (const { name, base, cycles = 1 } of held) clips[name] = { ...entry.clips[base], duration: entry.clips[base].duration * cycles }
   return { ...entry, clips, acts: Object.groupBy(names, actOf), held }
 }
 
@@ -97,11 +99,11 @@ export async function complete(character, scene, animations, field, { rigs = new
   if (meshes.some(({ skeleton }) => skeleton.bones.some((b, i) => b !== bones[i]))) throw new Error(`${character.id}: the meshes use different bone lists`)
   // The files hold the skeleton in the pose in which the clothes were fitted.
   const rest = bones.map((b) => b.matrixWorld.clone())
-  const key = `${character.animations} ${rest.flatMap((m) => m.elements.map((v) => v.toFixed(3)))}`
+  const key = [...rigs.keys()].find((known) => known.animations === character.animations && isSame(known.rest, rest)) ?? { animations: character.animations, rest }
   if (!rigs.has(key)) {
     const held = character.held.map((move) => {
       const base = animations.find(({ name }) => name === move.base)
-      return { ...move, base, duration: base.duration }
+      return { ...move, base, duration: base.duration * (move.cycles ?? 1) }
     })
     const moves = [...movesFrom(animations, character), ...held]
     const played = [...animations.filter(({ name }) => character.clips[name]), ...moves]
@@ -111,18 +113,23 @@ export async function complete(character, scene, animations, field, { rigs = new
   const { bake, texture } = rigs.get(key)
   // For things that people wear or hold. The names are those of moves/Rig.js.
   const skeleton = { names: bones.map((b) => short(b.name)), rest }
+  skeleton.pivot = pivotOf(skeleton)
   for (const [name, clip] of Object.entries(character.clips)) Object.assign(clip, bake.clips[name])
 
   const { map, normalMap } = meshes[0].material
   if (map) map.anisotropy = 4
   // The third part of a normal follows from the other two.
   if (normalMap) Object.assign(normalMap, { format: THREE.RGFormat, needsUpdate: true })
-  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye }, field)
+  const placing = (mesh) => new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])
+  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye, pivot: skeleton.pivot, lid: lidOf(meshes[0].geometry.attributes, placing(meshes[0]), character.eye) }, field)
   const levels = meshes
     .toSorted((a, b) => levelOf(a) - levelOf(b))
-    .map((mesh) => personGeometry(mesh, new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])))
+    .map((mesh) => personGeometry(mesh, placing(mesh)))
   return Object.assign(character, { skeleton, bake, bones: texture, material, levels })
 }
+
+/** The files round the same skeleton in different ways, by less than a hundredth of a millimetre. */
+const isSame = (a, b) => a.length === b.length && a.every((m, i) => m.elements.every((v, k) => Math.abs(v - b[i].elements[k]) < 1e-4))
 
 function levelOf(object) {
   for (let o = object; o; o = o.parent) {

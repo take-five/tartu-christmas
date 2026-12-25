@@ -1,9 +1,11 @@
 import * as THREE from 'three'
+import { BONES } from '../gaze.js'
 import { rows } from '../playback.js'
 
 const { fromHalfFloat } = THREE.DataUtils
 const TEXELS = 3
 const NUMBERS = 12
+const head = new THREE.Matrix4()
 
 /** Adds one frame of a bone to twelve sums, as the linear filter of the bone texture does between two rows. */
 function addRow(sums, { data, width }, bone, row, share) {
@@ -23,6 +25,9 @@ export function boneMatrix({ motion, character }, bone, target = new THREE.Matri
   addRow(sums, character.bake, bone, to, fade)
   return target.set(...sums, 0, 0, 0, 1)
 }
+
+/** The turn of the head in the recording, as angles of the order YXZ: `y` to the left, `x` down and `z` to a shoulder. */
+export const facingOf = (person, angles) => angles.setFromRotationMatrix(boneMatrix(person, BONES.head, head), 'YXZ')
 
 const upright = new THREE.Euler(0, 0, 0, 'YXZ')
 const turned = new THREE.Quaternion()

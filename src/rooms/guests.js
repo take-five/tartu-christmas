@@ -1,8 +1,10 @@
+import { linger } from '../people/linger.js'
 import { advance, createMotion } from '../people/playback.js'
 import { placeOn, walk } from './mall/walkers.js'
 
 /** The recordings of people who sit are from chairs of this height, in metres. */
 const USUAL_SEAT = 0.5
+const BAR = 0.6
 
 /** How high somebody is who sits on a seat of the height `seat`. */
 export const sittingAt = ({ character: { clips }, acts, scale }, floor, seat) => floor + seat - (clips[acts.sit].seat_height ?? USUAL_SEAT) * scale
@@ -33,7 +35,7 @@ export function peopleOf(room, floor, cast, wardrobe) {
   const those = (isWanted) => cast.all.filter((c) => c.indoors && isWanted(c) && !taken.has(c.id)).map(({ id }) => id)
   const light = room.hall || room.isBright ? 'bright' : 'room'
   const standing = [...room.staff, ...room.guests].map((guest, i) => {
-    const { at, turn = 0, seat, act = 'idle', look, who, isWarm } = guest
+    const { at, turn = 0, seat, look, who, isWarm } = guest
     const isStaff = i < room.staff.length
     const { n } = room.stand(at, turn, 0)
     const [x, z] = room.frame.at(...at)
@@ -41,6 +43,8 @@ export function peopleOf(room, floor, cast, wardrobe) {
     const person = cast.choose({ x, z }, { adult: true, carries: false, ids })
     if (ids) taken.add(person.character.id)
     const { character, acts } = person
+    // Hands on the table and not in the lap. The stool at a bar is higher, and the table too.
+    const act = guest.act === 'sit' && isWarm && seat < BAR && character.acts?.dine ? 'dine' : guest.act ?? 'idle'
     const twin = ids && wardrobe.take(character)
     if (twin) undress(person, twin)
     const clip = acts[act]
@@ -72,6 +76,7 @@ export function movePeople(people, dt, frame, player) {
       continue
     }
     const { motion, character, acts, act } = person
+    linger(person, act, dt)
     advance(motion, character.clips, dt, 0)
     if (act === 'serve') Object.assign(motion, { from: acts.idle, fade: 0.5 })
   }

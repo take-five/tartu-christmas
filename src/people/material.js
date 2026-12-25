@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
 import { ADULT_EYE, CANDLE, LANTERN } from './candles.js'
+import { BLINK, BLINK_PARS, GAZE_PARS } from './gaze.js'
 import { FADE, FAR } from './levels.js'
 
 /** Positions are stored as shares of this length, in metres. */
@@ -110,6 +111,7 @@ const COLOUR = /* glsl */ `
       // On the head, a lower alpha marks painted hair.
       diffuseColor.rgb = texel.rgb * mix( vec3( 1.0 ), vBand, clamp( 2.0 - 2.0 * texel.a, 0.0, 1.0 ) );
       diffuseColor.a = 1.0;
+      ${BLINK}
     } else diffuseColor = vec4( texel.rgb * vTint, texel.a );
   } else {
     vec3 tint = vTint;
@@ -197,28 +199,29 @@ const CANDLE_LIGHT = /* glsl */ `
  * One material draws a whole person: head, clothes and bags. It takes the pose from the
  * bone texture, the head from its own textures, and all cloth from the shared grey sheet.
  */
-export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6 }, field) {
+export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6, pivot, lid }, field) {
   const material = new THREE.MeshStandardMaterial({ map, normalMap, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.35, alphaToCoverage: true })
   lit(material, field, {
-    vertexPars: VERTEX_PARS,
+    vertexPars: VERTEX_PARS + GAZE_PARS,
     vertex: 'vRest = position * REACH; vHeight = transformed.y;'.replace('REACH', REACH.toFixed(3)) + TO_FLAME,
-    pars: FRAGMENT_PARS,
+    pars: FRAGMENT_PARS + BLINK_PARS,
     surface: SURFACE,
     emissive: EMISSIVE + CANDLE_LIGHT,
-    uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye }, bodySize: { value: eye / ADULT_EYE } },
+    uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye }, bodySize: { value: eye / ADULT_EYE }, neckPivot: { value: pivot }, lidAt: { value: lid } },
   })
   material.userData.shared = { clothes: sheet?.colour, clothesNormals: sheet?.normal }
   const withLight = material.onBeforeCompile
   material.onBeforeCompile = (shader) => {
     withLight(shader)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};\nwear();\n${UNDER_WRAP}`)
+      .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};\nwear();\n${UNDER_WRAP}\ntransformed = neckPivot + turnedHead * ( transformed - neckPivot );\nvBlink = floor( live.w + 0.5 ) * 0.1;`)
       .replace('#include <skinbase_vertex>', `
+        mat3 turnedHead = headTurn();
         mat3x4 posedBy = poseAt( pose.y );
         if ( pose.z < 1.0 ) posedBy = poseAt( pose.x ) * ( 1.0 - pose.z ) + posedBy * pose.z;`)
-      .replace('#include <skinnormal_vertex>', 'objectNormal = normalize( vec4( objectNormal, 0.0 ) * posedBy );')
+      .replace('#include <skinnormal_vertex>', 'objectNormal = normalize( vec4( turnedHead * objectNormal, 0.0 ) * posedBy );')
       // All corners of an absent bag fall on one point, and nothing is drawn.
-      .replace('#include <skinning_vertex>', 'transformed = absent() ? vec3( 0.0 ) : vec4( transformed, 1.0 ) * posedBy;')
+      .replace('#include <skinning_vertex>', 'transformed = absent() ? vec3( 0.0 ) : stooped( vec4( transformed, 1.0 ) * posedBy );')
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <map_fragment>', COLOUR)
       .replace('#include <normal_fragment_maps>', BUMP)
