@@ -69,6 +69,27 @@ function ground(builder, room, floor) {
   sheet(builder, columns, rows, { at: (i, j) => lift(room.frame.at(...place(i, j)), floor), uv: (i, j) => place(i, j).reverse(), n: UP }, colour)
 }
 
+/** How high the opening above stairs is, in metres. */
+const WELL = 2.4
+/** A ceiling with an opening at the right wall above stairs, `well` of the room: from `u0` to the wall and from `v0` to `v1`. The way above goes on towards the street up to `front`, out of sight. */
+function ceilingWithWell(builder, room, top) {
+  const { u0, v0, v1, front } = room.well
+  const [us, vs] = [0, 1].map((k) => room.plan.map((p) => p[k]))
+  const [left, right, street, back] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)]
+  const at = ([u, v], y) => lift(room.frame.at(u, v), y)
+  builder.concave([[left, street], [right, street], [right, v0], [u0, v0], [u0, v1], [right, v1], [right, back], [left, back]].map((p) => at(p, top)), DOWN, rgb(room.colours.ceiling))
+  const { right: r, into } = room.frame
+  const side = (a, b, [x, z]) => {
+    const wide = Math.hypot(b[0] - a[0], b[1] - a[1])
+    builder.poly([at(a, top), at(b, top), at(b, top + WELL), at(a, top + WELL)], [x, 0, z], rgb(room.colours.wall), [[0, 0], [wide, 0], [wide, WELL], [0, WELL]])
+  }
+  side([u0, front], [u0, v1], r)
+  side([right, front], [right, v1], r.map((v) => -v))
+  side([u0, front], [right, front], into)
+  side([u0, v1], [right, v1], into.map((v) => -v))
+  builder.poly([[u0, front], [right, front], [right, v1], [u0, v1]].map((p) => at(p, top + WELL)), DOWN, rgb(room.colours.ceiling))
+}
+
 /** The room as one mesh: floor, walls, ceiling, furniture and lamps. `floor` is the height of the floor. */
 export function drawShell(builder, room, floor) {
   const top = floor + room.height
@@ -79,6 +100,7 @@ export function drawShell(builder, room, floor) {
   builder.surface = COVER[room.walls ?? 'plain']
   walls(builder, room, floor, top)
   if (room.vault) drawVault(builder, room, floor)
+  else if (room.well) ceilingWithWell(builder, room, top)
   else builder.concave(room.ring.map((p) => lift(p, top)), DOWN, rgb(room.colours.ceiling))
   if (isShaded) shadeWalls(builder, room, floor)
   builder.surface = COVER.plain

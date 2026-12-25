@@ -95,6 +95,15 @@ export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vert
       float seam = smoothstep( 0.475, 0.49, max( edge.x, edge.y ) ) * ( 1.0 - smoothstep( 0.1, 0.5, fwidth( tile.x ) ) );
       diffuseColor.rgb *= ( 0.9 + 0.2 * hash21( floor( tile ) ) ) * ( 1.0 - 0.45 * seam );
       roughnessFactor = 0.4;
+    } else if ( cover == ${COVER.stone} ) {
+      // Dark slabs of 40 by 60 cm, each row half a slab further, with pale joints.
+      vec2 slab = vM / vec2( 0.4, 0.6 );
+      slab.y += 0.5 * mod( floor( slab.x ), 2.0 );
+      vec2 edge = ( 0.5 - abs( fract( slab ) - 0.5 ) ) * vec2( 0.4, 0.6 );
+      float seam = ( 1.0 - smoothstep( 0.002, 0.005, min( edge.x, edge.y ) ) ) * ( 1.0 - smoothstep( 0.004, 0.02, fwidth( vM.x ) + fwidth( vM.y ) ) );
+      diffuseColor.rgb *= ( 0.85 + 0.3 * hash21( floor( slab ) ) ) * ( 0.7 + 0.6 * fbm( vM * 5.0 + 7.0 * floor( slab ) ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.2, 0.19, 0.18 ), 0.75 * seam );
+      roughnessFactor = 0.38;
     } else if ( cover == ${COVER.herringbone} ) {
       // Blocks of 7 by 42 cm. Each one lies across the end of the next.
       vec2 place = mat2( 0.7071, 0.7071, -0.7071, 0.7071 ) * vM / 0.07;

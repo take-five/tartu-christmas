@@ -59,8 +59,8 @@ function coat(builder, f, s, y, d, name, h = 0.85) {
 /** Seats, tables and the things on walls. */
 export const CAFE = {
   table: {
-    draw(builder, f, { r = 0.36, colour = WOOD, cups = 0, isRibbed, vase }) {
-      if (!placed(builder, f, r > 0.45 ? 'bigTable' : 'table')) {
+    draw(builder, f, { r = 0.36, top = r > 0.45 ? 'bigTable' : 'table', colour = WOOD, cups = 0, isRibbed, vase }) {
+      if (!placed(builder, f, top)) {
         disc(builder, f, r, 0.725, 0.76, rgb(colour))
         disc(builder, f, 0.035, 0.03, 0.725, IRON)
         lathe(builder, f, [[r * 0.6, 0], [r * 0.6, 0.012], [0.05, 0.05], [0.035, 0.14]], [0, 0, 0], IRON, 20)
@@ -150,14 +150,15 @@ export const CAFE = {
       flat(w * 0.2, 0.53, w * 0.05, h * 0.075, '#b5431c', 0.0292)
     },
   },
-  /** A board with hooks. `coats` has the names or the colours of the coats on them, and null is a free hook. */
+  /** A board with hooks. `coats` has the names or the colours of the coats on them, 'newspapers' or null for a free hook. */
   hooks: {
-    draw(builder, f, { w, y = 1.7, coats }) {
-      box(builder, f, 0, w, y - 0.04, y + 0.05, 0, 0.025, rgb('#8a5a36'))
+    draw(builder, f, { w, y = 1.7, coats, colour = '#8a5a36' }) {
+      box(builder, f, 0, w, y - 0.04, y + 0.05, 0, 0.025, rgb(colour))
       coats.forEach((name, k) => {
         const s = -w / 2 + ((k + 0.5) * w) / coats.length
         box(builder, f, s, 0.02, y - 0.02, y, 0.025, 0.09, IRON)
-        if (name) coat(builder, f, s, y - 0.03, 0.12, name, k % 2 ? 0.95 : 0.8)
+        if (name === 'newspapers') placed(builder, f, name, [s, y, 0.05])
+        else if (name) coat(builder, f, s, y - 0.03, 0.12, name, k % 2 ? 0.95 : 0.8)
       })
     },
   },

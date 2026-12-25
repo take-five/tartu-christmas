@@ -1,6 +1,6 @@
 """Makes public/rooms/models.glb.gz: chairs, stools, tables, lamps and the goods of the cafes.
 Usage: blender -b --factory-startup -P models.py -- <file.glb.gz>
-The forms are from the photos of Cruffin, Karlova Kohv and Werner that GUESSES.md names. The sizes are those of src/rooms/cafe.js, bakery.js, roastery.js and confectionery.js, because people sit on the chairs."""
+The forms are from the photos of Cruffin, Karlova Kohv and Werner that GUESSES.md names. The sizes are those of src/rooms/cafe.js, bakery.js, roastery.js, confectionery.js and interior.js, because people sit on the chairs."""
 import gzip
 import math
 import pathlib
@@ -316,7 +316,7 @@ def sandwich():
     return out + band.move(y=0.0006)
 
 
-SHELL, VELVET, BLACK_WOOD, WHITE = "#8b8880", "#857b70", "#3a2318", "#ece8de"
+SHELL, LEATHER, BLACK_WOOD, WHITE = "#8b8880", "#6e4a33", "#3a2318", "#ece8de"
 CARAMEL, PINK, RED = [linear(c) for c in ("#b9824a", "#d9a7a4", "#8f1f26")]
 
 
@@ -336,20 +336,19 @@ def shell_chair():
     return out
 
 
-def velvet_chair(arms=False):
-    """A chair with a dark frame around velvet, on straight legs."""
-    seat = board(0.43, 0.42, 0.04, edge(0.4, 0.468, 0.022), VELVET, PLAIN, (5, 5))
+def leather_chair():
+    """A chair with a dark frame around brown leather, on straight legs, and with arms."""
+    seat = board(0.43, 0.42, 0.04, edge(0.4, 0.468, 0.022), LEATHER, PLAIN, (5, 5))
     seat.bend(lambda s, y, d: (s, y + 0.008 * np.where(y > 0.45, np.clip(1 - (s / 0.2) ** 2, 0, 1) * np.clip(1 - (d / 0.2) ** 2, 0, 1), 0), d))
     out = seat.move(d=0.015)
     lean = lambda s, y, d: (s, y + 0.7, d - 0.215 - 0.09 * (y + 0.2))
-    out += board(0.37, 0.37, 0.03, edge(-0.022, 0.022, 0.014), VELVET, PLAIN, (5, 5)).turn(-90, "s").bend(lean)
+    out += board(0.37, 0.37, 0.03, edge(-0.022, 0.022, 0.014), LEATHER, PLAIN, (5, 5)).turn(-90, "s").bend(lean)
     for s in (-1, 1):
         out += sweep([(s * 0.2, 0, -0.245), (s * 0.2, 0.2, -0.215), (s * 0.2, 0.45, -0.205), (s * 0.2, 0.7, -0.225), (s * 0.198, 0.905, -0.25)], [0.014, 0.018, 0.02, 0.018, 0.015], BLACK_WOOD, 8, WOOD)
         out += leg((s * 0.198, 0.41, 0.2), (s * 0.2, 0, 0.21), 0.02, 0.014, BLACK_WOOD)
         out += slab(rounded(0.024, 0.39, 0.006, 2), [(0, 0.35), (0, 0.405)], BLACK_WOOD, WOOD, ()).move(s * 0.2, 0, 0)
-        if arms:
-            out += sweep([(s * 0.2, 0.67, -0.225), (s * 0.235, 0.668, -0.12), (s * 0.252, 0.655, 0.05), (s * 0.252, 0.645, 0.2)], [0.013, 0.017, 0.02, 0.018], BLACK_WOOD, 8, WOOD)
-            out += leg((s * 0.252, 0.65, 0.18), (s * 0.25, 0, 0.18), 0.015, 0.014, BLACK_WOOD)
+        out += sweep([(s * 0.2, 0.67, -0.225), (s * 0.235, 0.668, -0.12), (s * 0.252, 0.655, 0.05), (s * 0.252, 0.645, 0.2)], [0.013, 0.017, 0.02, 0.018], BLACK_WOOD, 8, WOOD)
+        out += leg((s * 0.252, 0.65, 0.18), (s * 0.25, 0, 0.18), 0.015, 0.014, BLACK_WOOD)
     for d in (-0.2, 0.2):
         out += slab(rounded(0.39, 0.024, 0.006, 2), [(0, 0.35), (0, 0.405)], BLACK_WOOD, WOOD, ()).move(0, 0, d)
     top = np.linspace(-0.205, 0.205, 7)
@@ -413,49 +412,6 @@ def cup_lamp():
     turns = np.linspace(-math.pi / 2, math.pi / 2, 9)
     handle = [(0.1 + 0.042 * math.cos(t), 0.066 + 0.036 * math.sin(t), 0) for t in turns]
     return lathe(outside, IRON, 36) + lathe(inside, "#d8ccb4", 36) + sweep(handle, 0.007, IRON, 8)
-
-
-def wall_arm(y):
-    """A thin arm of brass from the lower end of a shade to a round plate on the wall."""
-    line = [(0, y + 0.02, 0), (0, y - 0.02, 0), (0, y - 0.045, -0.025), (0, y - 0.05, -0.07), (0, y - 0.04, -0.15)]
-    return sweep(line, 0.007, BRASS, 8) + lathe([(0.035, 0), (0.035, 0.008), (0.02, 0.016), (0.001, 0.017)], BRASS, 20).turn(90, "s").move(0, y - 0.04, -0.158)
-
-
-def drum():
-    """A black round shade with gold inside. Light leaves it above and below."""
-    outside = [(0.11, -0.085), (0.112, -0.083), (0.112, 0.083), (0.11, 0.085)]
-    inside = [(0.11, 0.085), (0.107, 0.083), (0.107, -0.083), (0.11, -0.085)]
-    ring = lathe([(0.114, -0.088), (0.116, -0.084), (0.114, -0.08), (0.11, -0.084)], BRASS, 32)
-    cross = sweep([(-0.108, -0.075, 0), (0, -0.075, 0), (0.108, -0.075, 0)], 0.004, BRASS, 6)
-    return lathe(outside, IRON, 32) + lathe(inside, "#b98f43", 32) + ring + cross + wall_arm(-0.085)
-
-
-def cream_shade():
-    """A pale shade of folded cloth. Light shines through it."""
-    folds, rows = 24, 7
-    sides = folds * 2
-    t = np.linspace(0, 1, rows)
-    a = np.arange(sides) * TAU / sides
-    tt, aa = np.meshgrid(t, a, indexing="ij")
-    r = (0.112 - 0.042 * tt) * (1 - 0.035 * (np.arange(sides) % 2))
-    out = Form(np.column_stack([(r * np.cos(aa)).ravel(), (0.17 * tt - 0.085).ravel(), (r * np.sin(aa)).ravel()]), lathe(np.zeros((rows, 2)), IRON, sides).faces, IRON, PAPER)
-    glow = (0.5 + 0.5 * np.exp(-(((tt - 0.45) / 0.3) ** 2))) * (1 - 0.18 * (np.arange(sides) % 2))
-    out.colour = np.clip(mix(linear("#c98a45"), linear("#ffd9a0"), glow.ravel()) * glow.ravel()[:, None], 0, 1)
-    inner = Form(out.places * (0.99, 1, 0.99), [f[::-1] for f in out.faces], IRON, PAPER)
-    inner.colour = out.colour
-    return out + inner + wall_arm(-0.085)
-
-
-def chandelier(count=8):
-    """A chandelier of brass with candles. The flames are part of the room."""
-    stem = [(0.002, -0.24), (0.016, -0.228), (0.02, -0.212), (0.01, -0.196), (0.022, -0.18), (0.056, -0.15), (0.064, -0.12), (0.045, -0.085), (0.018, -0.06), (0.014, -0.03), (0.03, -0.01), (0.034, 0.01), (0.016, 0.035), (0.012, 0.075), (0.026, 0.1), (0.022, 0.122), (0.008, 0.14), (0.004, 0.17), (0.001, 0.172)]
-    out = lathe(stem, BRASS, 20)
-    for k in range(count):
-        arm = sweep([(0.03, -0.105, 0), (0.075, -0.14, 0), (0.135, -0.15, 0), (0.2, -0.12, 0), (0.25, -0.06, 0), (0.27, 0.0, 0)], [0.009, 0.008, 0.007, 0.007, 0.007, 0.007], BRASS, 7)
-        dish = lathe([(0.008, -0.005), (0.03, 0.006), (0.036, 0.013), (0.033, 0.014), (0.013, 0.008), (0.013, 0.03), (0.0095, 0.032), (0.0095, 0.098), (0.001, 0.1)], BRASS, 12)
-        dish.colour = mix(dish.colour, linear("#ded3bb"), dish.places[:, 1] > 0.031)
-        out += (arm + dish.move(0.27)).turn(360 * k / count)
-    return out
 
 
 def cut(s, d, marks):
@@ -654,21 +610,279 @@ def coat(colour, long=0.92):
     return out
 
 
+BENT_WOOD = "#1d1714"
+
+
+def hoop(points, thick, colour, sides=9):
+    """A bent stick through these points, with round bends between them."""
+    points = np.asarray(points, float)
+    far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))])
+    t = np.linspace(0, far[-1], len(points) * 4 - 3)
+    line = np.column_stack([np.interp(t, far, points[:, k]) for k in range(3)])
+    for _ in range(3):
+        line[1:-1] = (line[:-2] + 2 * line[1:-1] + line[2:]) / 4
+    return sweep(line, thick, colour, sides, WOOD)
+
+
+def bent_chair():
+    """A black chair of bent wood: a round seat, and two hoops one in the other as its back."""
+    a = np.arange(40) * TAU / 40
+    ring = np.column_stack([np.cos(a) * 0.2, np.sin(a) * 0.198])
+    out = slab(ring, edge(0.435, 0.468, 0.012), BENT_WOOD, WOOD, (0.86, 0.55, 0.25)).move(d=0.01)
+    # The seat is a little lower than its ring.
+    r = np.hypot(out.places[:, 0], out.places[:, 2] - 0.01)
+    out.places[:, 1] -= 0.008 * np.clip(1 - (r / 0.17) ** 6, 0, 1) * (out.places[:, 1] > 0.46)
+    out.colour = mix(out.colour, linear("#33241a"), (r < 0.172) * 0.9)
+    lean = lambda y: -0.17 - 0.075 * max(0, (y - 0.44) / 0.45) - 0.05 * max(0, (0.44 - y) / 0.44)
+    outer = [(-0.2, 0), (-0.185, 0.22), (-0.172, 0.44), (-0.188, 0.6), (-0.198, 0.74), (-0.165, 0.855), (-0.08, 0.905), (0, 0.912), (0.08, 0.905), (0.165, 0.855), (0.198, 0.74), (0.188, 0.6), (0.172, 0.44), (0.185, 0.22), (0.2, 0)]
+    # The hoop goes around the back of the guest.
+    out += hoop([(s, y, lean(y) + 0.9 * s * s * (y > 0.5)) for s, y in outer], 0.0145, BENT_WOOD)
+    inner = [(-0.1, 0.45), (-0.112, 0.58), (-0.115, 0.7), (-0.075, 0.795), (0, 0.825), (0.075, 0.795), (0.115, 0.7), (0.112, 0.58), (0.1, 0.45)]
+    out += hoop([(s, y, lean(y) + 0.012 + 0.9 * s * s) for s, y in inner], 0.0105, BENT_WOOD)
+    for s in (-1, 1):
+        out += hoop([(s * 0.13, 0.44, 0.14), (s * 0.14, 0.3, 0.158), (s * 0.152, 0.15, 0.175), (s * 0.168, 0, 0.2)], 0.0145, BENT_WOOD)
+    b = np.arange(33) * TAU / 32
+    return out + sweep([(0.153 * math.cos(t), 0.225, 0.156 * math.sin(t) + 0.0) for t in b], 0.0085, BENT_WOOD, 8, WOOD, ends=False)
+
+
+def pot(line, colour, sides=20):
+    return lathe(line, colour, sides)
+
+
+DOUGH, GLAZE, LILAC, ORANGE, BERRY_RED, JAM = [linear(c) for c in ("#c99350", "#e8d7c0", "#8d76a8", "#d9832f", "#a81c28", "#5d1220")]
+
+
+def berry(size, colour):
+    return dome(size, size * 0.8, size, lambda q, t: np.sqrt(np.clip(1 - q**2, 0, 1)), colour, 3, 8)[0]
+
+
+def swirl_of(r, h, colour):
+    """A heap of cream from a bag."""
+    return dome(r * 2, h, r * 2, lambda q, t: (1 - q**1.3) * (1 + 0.12 * np.sin(t * 6 + q * 9)), colour, 6, 18)[0]
+
+
+def tart():
+    """A small round tart with red berries on cream."""
+    out = pot([(0.032, 0), (0.042, 0.024), (0.043, 0.028), (0.039, 0.028), (0.036, 0.022), (0.001, 0.022)], DOUGH, 24)
+    out.cover[:] = CRUST
+    out += swirl_of(0.036, 0.016, SUGAR).move(y=0.02)
+    for k in range(6):
+        out += berry(0.019, BERRY_RED * (0.8 + 0.1 * (k % 3))).move(math.cos(k * TAU / 6) * 0.023, 0.026, math.sin(k * TAU / 6) * 0.023)
+    return out + berry(0.02, BERRY_RED).move(y=0.034)
+
+
+def mousse(body, top, berries):
+    """A small round cake in layers, with cream and a berry."""
+    y = [0, 0.012, 0.012, 0.03, 0.03, 0.036]
+    out = pot([(0.036, 0.0), (0.036, 0.012), (0.0355, 0.013), (0.0355, 0.034), (0.034, 0.039), (0.028, 0.041), (0.001, 0.041)], body, 24)
+    out.colour = mix(out.colour, CARAMEL * 0.7, (out.places[:, 1] < 0.0125) * 1.0)
+    out.colour = mix(out.colour, np.broadcast_to(top, out.colour.shape), (out.places[:, 1] > 0.036) * 1.0)
+    out += lathe([(0.044, -0.001), (0.045, 0.0015), (0.001, 0.0015)], "#c9b071", 20)
+    return out + swirl_of(0.019, 0.02, SUGAR).move(y=0.04) + berry(0.016, berries).move(0.004, 0.055, 0.002)
+
+
+def tray_cake(body, top):
+    """A low cake of 28 by 20 cm that is cut into pieces, on a silver tray."""
+    out = slab(rounded(0.3, 0.22, 0.015, 3), edge(0, 0.006, 0.002, 2), "#a9acad", PLAIN, ())
+    for i in range(4):
+        for k in range(2):
+            one = slab(rounded(0.066, 0.094, 0.004, 2), [(0.001, 0.006), (0, 0.008), (0, 0.021), (0, 0.022), (0, 0.034), (0.001, 0.04), (0.004, 0.042)], body, CRUST, (0.6,))
+            y = one.places[:, 1]
+            one.colour = mix(one.colour, np.broadcast_to(SUGAR, one.colour.shape), ((y > 0.0215) & (y < 0.03)) * 0.8)
+            one.colour = mix(one.colour, np.broadcast_to(top, one.colour.shape), (y > 0.038) * 1.0)
+            out += (one + swirl_of(0.011, 0.01, SUGAR).move(y=0.041) + berry(0.012, BERRY_RED).move(0, 0.047)).move((i - 1.5) * 0.0695, 0, (k - 0.5) * 0.098)
+    return out
+
+
+def gift(colour, ribbon, w=0.2, h=0.07, d=0.13):
+    """A box of sweets with a ribbon and a bow."""
+    c, r = linear(colour), linear(ribbon)
+    out = slab(rounded(w, d, 0.004, 2), edge(0, h * 0.62, 0.002, 2), c * 0.92, PLAIN, ()) + slab(rounded(w + 0.006, d + 0.006, 0.004, 2), edge(h * 0.6, h, 0.002, 2), c, PLAIN, ())
+    out += slab(rounded(0.016, d + 0.0085, 0.001, 2), [(0, 0.001), (0, h + 0.0012)], r, PLAIN, ()) + slab(rounded(w + 0.0085, 0.016, 0.001, 2), [(0, 0.001), (0, h + 0.0014)], r, PLAIN, ())
+    for s in (-1, 1):
+        t = np.linspace(0, TAU, 13)
+        out += sweep([(s * 0.021 * (1 - math.cos(x)), h + 0.006 + 0.016 * math.sin(x / 2), 0.012 * math.sin(x)) for x in t], 0.0052, r, 6, flat=0.4)
+        out += sweep([(0, h + 0.006, 0), (s * 0.018, h + 0.006, 0.02), (s * 0.03, h + 0.002, 0.04)], [0.004, 0.006, 0.005], r * 0.9, 6, flat=0.3)
+    return out + berry(0.013, r).move(y=h + 0.003)
+
+
+def basket():
+    """A tall open basket of thin canes around a jar."""
+    cane = linear("#b98f58")
+    profile = [(0.07, 0), (0.1, 0.06), (0.112, 0.13), (0.1, 0.2), (0.07, 0.26), (0.05, 0.31), (0.055, 0.36)]
+    out = None
+    for k in range(22):
+        a = k * TAU / 22
+        one = sweep([(r * math.cos(a + y * 0.8), y + 0.004, r * math.sin(a + y * 0.8)) for r, y in profile], 0.0026, cane * (0.85 + 0.1 * (k % 3)), 5)
+        out = one if out is None else out + one
+    for r, y in profile:
+        t = np.arange(29) * TAU / 28
+        out += sweep([(r * math.cos(x), y + 0.004, r * math.sin(x)) for x in t], 0.0038, cane, 6, ends=False)
+    return out + lathe([(0.05, 0.004), (0.06, 0.03), (0.06, 0.17), (0.035, 0.21), (0.035, 0.23), (0.001, 0.232)], "#7d5a32", 20)
+
+
+def cake_stand():
+    """A glass stand with bags of biscuits that are tied at the top."""
+    glass = linear("#a9b1b0")
+    out = lathe([(0.075, 0), (0.078, 0.004), (0.03, 0.016), (0.012, 0.04), (0.018, 0.07), (0.012, 0.1), (0.03, 0.116), (0.15, 0.124), (0.153, 0.134), (0.15, 0.135), (0.146, 0.128), (0.001, 0.126)], glass, 36)
+    for k in range(6):
+        a = k * TAU / 5
+        far = 0.09 if k < 5 else 0
+        bag = lathe([(0.03, 0), (0.042, 0.02), (0.04, 0.06), (0.026, 0.092), (0.007, 0.104), (0.009, 0.11), (0.026, 0.14), (0.024, 0.141), (0.006, 0.112)], mix(DOUGH, SUGAR, 0.15 + 0.12 * (k % 3)), 18, CRUST)
+        bag.colour = mix(bag.colour, SUGAR, (bag.places[:, 1] > 0.09) * 0.75)
+        fold = 1 + 0.08 * np.sin(np.arctan2(bag.places[:, 2], bag.places[:, 0]) * 9) * (bag.places[:, 1] > 0.05)
+        bag.places[:, 0] *= fold
+        bag.places[:, 2] *= fold
+        bag += lathe([(0.0095, 0.101), (0.011, 0.105), (0.0095, 0.109)], BERRY_RED, 12)
+        out += bag.move(math.cos(a) * far, 0.128 + (0.0 if k < 5 else 0.045), math.sin(a) * far)
+    return out
+
+
+def sconce():
+    """Two black cups on bent arms beside each other, which light the wall above them. The bulbs are part of the room."""
+    out = lathe([(0.05, 0), (0.05, 0.01), (0.035, 0.018), (0.001, 0.02)], IRON, 24).turn(90, "s").move(0, -0.1, -0.16)
+    for s in (-1, 1):
+        cup = lathe([(0.02, -0.075), (0.045, -0.07), (0.066, -0.035), (0.078, 0.02), (0.082, 0.05), (0.078, 0.05), (0.072, 0.02), (0.058, -0.034), (0.001, -0.055)], IRON, 28)
+        cup.colour = mix(cup.colour, linear("#d8ccb4"), np.repeat(np.arange(9) >= 5, 28) * 1.0)
+        cup += lathe([(0.025, -0.088), (0.075, -0.08), (0.088, -0.072), (0.086, -0.07), (0.03, -0.078)], IRON, 28)
+        out += cup.move(s * 0.15)
+        out += hoop([(0, -0.1, -0.15), (s * 0.02, -0.12, -0.08), (s * 0.08, -0.16, -0.02), (s * 0.15, -0.14, 0), (s * 0.15, -0.08, 0)], 0.007, IRON)
+    return out
+
+
+def clip_lamp():
+    """A black work lamp on an arm that is fixed to the edge of a shelf. It looks forward and down."""
+    out = slab(rounded(0.03, 0.05, 0.005, 2), edge(0, 0.05, 0.004, 2), IRON, PLAIN, ())
+    out += hoop([(0, 0.05, 0), (0, 0.16, 0.02), (0, 0.26, 0.1), (0, 0.24, 0.17)], 0.006, IRON)
+    head = lathe([(0.068, 0), (0.03, 0.06), (0.022, 0.095), (0.018, 0.1), (0.001, 0.101)], IRON, 24)
+    head += lathe([(0.001, 0.07), (0.028, 0.056), (0.067, 0)], "#d8ccb4", 24)
+    return out + head.turn(-35, "s").move(0, 0.17, 0.215)
+
+
+def mirror_cabinet(w=0.72, h=2.15):
+    """A tall mirror in a frame of dark carved wood, with turned posts, a drawer and a crown."""
+    dark = "#2a1a12"
+    out = slab(rounded(w, 0.28, 0.012, 2), edge(0, 0.1, 0.01, 2), dark, WOOD, ()).move(d=0.15)
+    out += slab(rounded(w - 0.05, 0.24, 0.006, 2), [(0, 0.1), (0, 0.42)], dark, WOOD, ()).move(d=0.13)
+    out += slab(rounded(w, 0.29, 0.012, 2), edge(0.42, 0.455, 0.01), dark, WOOD, (0.6,)).move(d=0.15)
+    out += board(w - 0.16, 0.2, 0.012, edge(0, 0.016, 0.006, 2), dark, WOOD, (3, 1)).turn(90, "s").move(0, 0.26, 0.25)
+    for s in (-0.13, 0.13):
+        out += lathe([(0.012, 0), (0.014, 0.01), (0.001, 0.02)], BRASS, 14).turn(-90, "s").move(s, 0.26, 0.262)
+    # The back, the sides and the glass.
+    out += slab(rounded(w - 0.06, 0.03, 0.004, 2), [(0, 0.455), (0, h - 0.25)], dark, WOOD, ()).move(d=0.03)
+    # The glass has a net, because its edge lies in the dark behind the frame.
+    out += board(w - 0.26, h - 0.87, 0.004, [(0, 0), (0, 0.006)], "#a39d8d", PLAIN, (6, 12)).turn(-90, "s").move(0, (h + 0.21) / 2, 0.048)
+    for s in (-1, 1):
+        post = [(0.03, 0.455), (0.036, 0.47), (0.02, 0.5), (0.03, 0.54), (0.018, 0.58)]
+        for k in range(9):
+            y = 0.62 + k * (h - 1.0) / 9
+            post += [(0.02, y), (0.029, y + 0.045), (0.021, y + 0.09)]
+        post += [(0.018, h - 0.34), (0.034, h - 0.3), (0.024, h - 0.27), (0.036, h - 0.25)]
+        out += lathe(post, dark, 16, WOOD).move(s * (w / 2 - 0.055), 0, 0.1)
+        frame = slab(rounded(0.05, 0.03, 0.01, 3), [(0, 0.5), (0, h - 0.29)], dark, WOOD, ())
+        out += frame.move(s * (w / 2 - 0.13), 0, 0.055)
+    for y in (0.5, h - 0.34):
+        out += slab(rounded(w - 0.22, 0.034, 0.01, 3), edge(y, y + 0.05, 0.008, 2), dark, WOOD, ()).move(d=0.057)
+    out += slab(rounded(w + 0.03, 0.2, 0.012, 2), [(0.03, h - 0.25), (0.012, h - 0.215), (0.012, h - 0.2), (0, h - 0.18), (0, h - 0.165), (0.006, h - 0.16)], dark, WOOD, (0.6,)).move(d=0.105)
+    # The crown is a flat board with a round upper side, two scrolls and a shell.
+    t = np.linspace(0, math.pi, 25)
+    crown = np.array([(math.cos(x) * (w / 2 - 0.03), 0.16 * math.sin(x) ** 0.7 * (0.72 + 0.28 * abs(math.cos(x * 2)))) for x in t])
+    out += slab(crown, edge(0, 0.03, 0.006, 2), dark, WOOD, (0.6,)).turn(-90, "s").move(0, h - 0.16, 0.07)
+    for s in (-1, 1):
+        x = np.linspace(0, 4.4 * math.pi, 34)
+        r = 0.045 * (1 - x / x[-1] * 0.8)
+        out += sweep([(s * (0.17 + v * math.cos(q)), h - 0.1 + v * math.sin(q), 0.115) for v, q in zip(r, x)], 0.007, "#3b261a", 7, WOOD)
+    for k in range(7):
+        a = math.radians(18 + 24 * k)
+        out += sweep([(0, h - 0.12, 0.11), (math.cos(a) * 0.035, h - 0.12 + math.sin(a) * 0.045, 0.122), (math.cos(a) * 0.07, h - 0.12 + math.sin(a) * 0.09, 0.112)], [0.004, 0.01, 0.007], "#3b261a", 7, WOOD)
+    return out
+
+
+def carved_shelf(w=0.72):
+    """A small shelf of carved oak with jars on it and black cups below it."""
+    tone = "#8a5a33"
+    t = np.linspace(-1, 1, 41)
+    low = np.column_stack([t * w / 2, -0.24 - 0.035 * np.cos(t * math.pi * 3) - 0.03 * (1 - t**2)])
+    line = np.vstack([low, [(w / 2, 0.02), (-w / 2, 0.02)]])
+    line[:, 1] += 0.13
+    out = slab(line, edge(0, 0.02, 0.005, 2), tone, WOOD, (0.8, 0.4)).turn(-90, "s").move(0, -0.13, 0.002)
+    out += slab(rounded(w + 0.04, 0.19, 0.01, 2), edge(0.0, 0.025, 0.007, 2), tone, WOOD, (0.6,)).move(d=0.095)
+    for s in (-1, 1):
+        out += hoop([(s * (w / 2 - 0.05), 0, 0.16), (s * (w / 2 - 0.05), -0.05, 0.12), (s * (w / 2 - 0.05), -0.07, 0.07), (s * (w / 2 - 0.05), -0.17, 0.03)], 0.012, tone)
+        x = np.linspace(0, 3.6 * math.pi, 26)
+        out += sweep([(s * (0.13 + 0.045 * (1 - v / 14) * math.cos(v)), -0.11 + 0.045 * (1 - v / 14) * math.sin(v), 0.026) for v in x], 0.006, "#6f4526", 6, WOOD)
+    for k in range(5):
+        a = (k + 0.5) * TAU / 5
+        out += berry(0.026, linear("#9a673c")).turn(90, "s").move(math.cos(a) * 0.022, -0.11 + math.sin(a) * 0.022, 0.022)
+    for k, s in enumerate((-0.25, -0.13, 0.12, 0.24)):
+        jar = lathe([(0.04, 0), (0.046, 0.006), (0.046, 0.09), (0.04, 0.1), (0.04, 0.106), (0.047, 0.108), (0.047, 0.12), (0.01, 0.126), (0.01, 0.138), (0.001, 0.14)], ["#8f8b82", "#6f6b64"][k % 2], 22)
+        out += jar.move(s, 0.025, 0.095)
+    for k in range(4):
+        out += sweep([(-0.24 + k * 0.16, 0, 0.12), (-0.24 + k * 0.16, -0.03, 0.12), (-0.24 + k * 0.16, -0.04, 0.128)], 0.003, IRON, 6)
+        mug = lathe([(0.024, -0.07), (0.036, -0.055), (0.04, 0), (0.037, 0), (0.033, -0.05), (0.001, -0.062)], IRON, 18)
+        a = np.linspace(-math.pi / 2, math.pi / 2, 7)
+        mug += sweep([(0.036 + 0.022 * math.cos(x), -0.03 + 0.02 * math.sin(x), 0) for x in a], 0.0045, IRON, 6)
+        out += mug.turn(90, "d").move(-0.24 + k * 0.16 + 0.03, -0.075, 0.125)
+    return out
+
+
+def newspapers():
+    """Three newspapers on wooden sticks that hang from a hook at the height 0."""
+    out = None
+    for k in range(3):
+        stick = sweep([(0, 0.02, 0), (0, -0.3, 0), (0, -0.62, 0)], [0.009, 0.009, 0.008], "#6e4526", 8, WOOD)
+        rows, columns = 9, 11
+        q, t = np.meshgrid(np.linspace(0, 1, rows), np.linspace(0, 1, columns), indexing="ij")
+        sheets = None
+        for n in range(3):
+            wave = 0.018 * np.sin(q * 5 + n + k) * t + 0.012 * n * t
+            places = np.column_stack([(0.006 + t * (0.27 - 0.02 * n)).ravel(), (-0.05 - q * 0.42 - 0.13 * t**1.5).ravel(), (wave + 0.004 * n).ravel()])
+            front = Form(places, grid(rows, columns), "#b9b4a8")
+            print_ = (np.sin(q * 70) > -0.2) & (np.abs(t - 0.5) < 0.42) & (np.abs(q - 0.55) < 0.4) & (np.abs(t - 0.5) > 0.03)
+            front.colour = mix(front.colour, linear("#77736b"), print_.ravel() * 0.55)
+            front.colour = mix(front.colour, linear("#3a3937"), ((np.abs(q - 0.1) < 0.05) & (np.abs(t - 0.45) < 0.32)).ravel() * 0.8)
+            back = Form(places - (0, 0, 0.0015), [f[::-1] for f in front.faces], front.colour)
+            sheets = front + back if sheets is None else sheets + front + back
+        out = (stick + sheets).turn(-28 + 17 * k).move(-0.03 + k * 0.025, 0, 0.05 + 0.045 * k) + out if out is not None else (stick + sheets).turn(-28).move(-0.03, 0, 0.05)
+    return out
+
+
+def cord(w=0.86):
+    """A red cord between two posts of brass, with hooks. The sign on it is part of the room."""
+    red = linear("#6d1a20")
+    out = None
+    for s in (-1, 1):
+        post = lathe([(0.13, 0), (0.132, 0.008), (0.12, 0.018), (0.03, 0.03), (0.019, 0.05), (0.019, 0.88), (0.03, 0.89), (0.03, 0.905), (0.018, 0.915), (0.034, 0.95), (0.026, 0.98), (0.001, 0.99)], BRASS, 28).move(s * w / 2)
+        out = post if out is None else out + post
+    t = np.linspace(-1, 1, 29)
+    line = np.column_stack([t * (w / 2 - 0.04), 0.7 + 0.18 * t**2, np.zeros(29)])
+    rope = sweep(line, 0.016, red, 12)
+    turn = np.sin(np.arctan2(rope.places[:, 2], 0.02) * 2 + rope.places[:, 0] * 130)
+    rope.colour = rope.colour * (0.85 + 0.25 * turn[:, None])
+    for s in (-1, 1):
+        rope += sweep([(s * (w / 2 - 0.075), 0.835, 0), (s * (w / 2 - 0.045), 0.872, 0), (s * (w / 2 - 0.018), 0.898, 0)], [0.02, 0.018, 0.008], BRASS, 12)
+    return out + rope
+
+
 MODELS = {
     "chair": chair, "stool": stool, "table": lambda: table(0.36, "#74492b"), "bigTable": lambda: table(0.55, "#5e432e"), "cone": cone, "paper": paper,
     "Croissant": croissant, "Mandli-šokolaadi croissant": lambda: croissant(True), "Itaalia ahvileib": monkey, "Kardemonisai": knot,
     "Moonirull": lambda: swirl(CHOCOLATE * 0.7), "Kaneelirull": lambda: swirl(linear("#7a3d16"), 2.1), "Šokolaadisai": glazed, "Cruffin": cruffin,
     "green": lambda: slice_of("green"), "salmon": lambda: slice_of("salmon"),
     "oakStool": lambda: square_stool(0.645), "lowStool": lambda: square_stool(0.465), "oakTable": oak_table, "disc": disc, "bag": bag, "muffin": muffin, "sandwich": sandwich,
-    "shellChair": shell_chair, "velvetChair": velvet_chair, "velvetChairArms": lambda: velvet_chair(True), "cafeTable": cafe_table,
+    "shellChair": shell_chair, "leatherChair": leather_chair, "cafeTable": cafe_table,
     "cakeCream": lambda: cake(CREAM, SUGAR, SUGAR, 10, sprinkle=[CARAMEL, CHOCOLATE]), "cakeBerry": lambda: cake(mix(CREAM, PINK, 0.5), PINK, SUGAR, 8, berries=BERRY),
     "cakeChocolate": lambda: cake(CHOCOLATE, CHOCOLATE * 1.3, CHOCOLATE * 2.2, 12, sprinkle=[SUGAR, CARAMEL]), "cakeNut": lambda: cake(CARAMEL, CREAM, SUGAR, 9, sprinkle=[BROWN, CARAMEL, CHOCOLATE]),
     "cakeRed": lambda: cake(RED, SUGAR, SUGAR, 8, sprinkle=[RED, RED * 1.4]), "cakeSlice": cake_slice, "puff": puff,
-    "cupLamp": cup_lamp, "drum": drum, "cream": cream_shade, "chandelier": chandelier,
+    "cupLamp": cup_lamp,
     "loaf": lambda: loaf([((-0.075, 0.03), (0.075, -0.03))], 1.0), "crossLoaf": lambda: loaf([((-0.06, 0), (0.06, 0)), ((0, -0.055), (0, 0.055))], 0.8),
     "espresso": espresso, "grinder": grinder, "toaster": toaster, "bouquet": bouquet,
     "tumbler": lambda: tumbler(linear("#b5431c")), "clearTumbler": lambda: tumbler(linear("#9aa19f")),
     "coatBlue": lambda: coat("#343c4c"), "coatCamel": lambda: coat("#8a7555", 1.02), "coatWine": lambda: coat("#5e303c", 0.85), "coatGreen": lambda: coat("#3d4a3c", 0.8),
+    "bentChair": bent_chair, "oakRound": lambda: table(0.4, "#b98a55"), "oakSmall": lambda: table(0.36, "#a9794a"), "tart": tart, "mousse": lambda: mousse(SUGAR, PINK, BERRY_RED), "darkMousse": lambda: mousse(CHOCOLATE, CHOCOLATE * 1.6, ORANGE), "lilacMousse": lambda: mousse(LILAC, LILAC * 1.2, JAM), "orangeMousse": lambda: mousse(ORANGE, GLAZE, ORANGE),
+    "trayCake": lambda: tray_cake(CARAMEL, CHOCOLATE * 1.5), "trayPink": lambda: tray_cake(CREAM, PINK), "trayPlum": lambda: tray_cake(DOUGH, JAM * 1.6),
+    "giftWhite": lambda: gift("#d9d6cf", "#b5281f"), "giftGrey": lambda: gift("#55565c", "#c2b53a", 0.24, 0.06, 0.16), "giftBlue": lambda: gift("#8ea3b5", "#e8e4da", 0.16, 0.09, 0.12),
+    "basket": basket, "cakeStand": cake_stand, "sconce": sconce, "clipLamp": clip_lamp, "mirrorCabinet": mirror_cabinet, "carvedShelf": carved_shelf, "newspapers": newspapers, "cord": cord,
 }
 
 if __name__ == "__main__":

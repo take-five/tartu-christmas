@@ -227,11 +227,11 @@ export const BAKERY = {
       put(builder, f, new THREE.CylinderGeometry(0.05, 0.05, 0.09, 12, 1), [-0.27, y + 0.045, 0.12], GLASSES[1])
     },
   },
-  /** A black coffee machine, seen from behind, with a grinder on its left and piles of cups on top. `isSimple` keeps the simple form. */
+  /** A black coffee machine, seen from behind, with a grinder on its left and piles of cups on top. */
   coffee: {
-    draw(builder, f, { y, w = 0.95, isSimple }) {
+    draw(builder, f, { y, w = 0.95 }) {
       const mill = -w / 2 - 0.2
-      if (!isSimple && placed(builder, f, 'espresso', [0, y, 0]) && placed(builder, f, 'grinder', [mill, y, 0.02])) return
+      if (placed(builder, f, 'espresso', [0, y, 0]) && placed(builder, f, 'grinder', [mill, y, 0.02])) return
       for (const s of [-w / 2 + 0.05, w / 2 - 0.05]) {
         leg(builder, f, [s, y, 0.22], [s, y + 0.17, 0.08], 0.022, IRON)
         leg(builder, f, [s, y, -0.2], [s, y + 0.17, -0.1], 0.022, IRON)

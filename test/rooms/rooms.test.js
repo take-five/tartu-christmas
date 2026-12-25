@@ -812,7 +812,8 @@ for (const name of ['cruffin', 'karlova', 'werner']) {
     assert.ok(room.frame.local(w.x, w.z)[1] >= 2, `${room.frame.local(w.x, w.z)}`)
     assert.ok(at.nearest > 0.45, `${at.nearest}`)
     for (let i = 0; i < 30 * 90 && visits.person; i++) step(room.frame.at(...room.visits.order.at.map((v, k) => v - (k ? 1.2 : 0))))
-    assert.equal(visits.person, null, 'the visitor leaves after that')
+    // A comparison would print the person with the whole crowd, and that needs more memory than the computer has.
+    assert.ok(!visits.person, `the visitor stays at ${visits.person && room.frame.local(visits.person.x, visits.person.z)} with the player at ${room.frame.local(w.x, w.z)}`)
   })
 }
 

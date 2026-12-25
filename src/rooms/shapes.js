@@ -60,7 +60,7 @@ export function leaf(r, h) {
 }
 
 /** A printed word on a line of the height `h`. `s` is the left end of the line for the reader, and a word longer than `long` is narrower. */
-export function write(builder, f, word, [s, y, d], h, long) {
+export function write(builder, f, word, [s, y, d], h, long, colour = INK) {
   const width = Math.min(widthOf(word) * h * 0.5, long)
-  lettering(builder, f, word, { s: s + width / 2, y: y + h * 0.28, height: h * 0.5, width, weight: 0.17, d, depth: 0, colour: INK, sides: false })
+  lettering(builder, f, word, { s: s + width / 2, y: y + h * 0.28, height: h * 0.5, width, weight: 0.17, d, depth: 0, colour, sides: false })
 }
