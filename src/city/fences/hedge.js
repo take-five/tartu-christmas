@@ -5,8 +5,8 @@ const SNOW = rgb('#c9d2e0')
 const PIECE = 0.6
 const SNOW_DEPTH = 0.09
 /** Twigs on one metre of a hedge: many thin bare ones, or fewer wide ones with needles. */
-const BARE = { count: 26, width: 0.018, long: [0.14, 0.34] }
-const GREEN = { count: 22, width: 0.07, long: [0.1, 0.22] }
+const BARE = { count: 56, width: 0.026, long: [0.3, 0.65] }
+const GREEN = { count: 56, width: 0.11, long: [0.14, 0.3] }
 
 const mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t)
 
@@ -18,7 +18,7 @@ export function hedgePanel(ctx, { frame, a, b, drop }, { tall, colour, half }) {
   const paint = rgb(colour)
   const green = paint[1] > paint[0]
   const { count, width, long } = green ? GREEN : BARE
-  const inner = paint.map((c) => c * (green ? 0.6 : 0.5))
+  const inner = paint.map((c) => c * 0.42)
   const { n } = frame
   const steps = Math.max(1, Math.round((b - a) / PIECE))
   // The shape comes from the place, so two panels have the same outline where they meet.
@@ -54,14 +54,14 @@ function twig(ctx, { p, q, i, d, seed }, { frame, paint, width, long, green }) {
   const roll = (salt) => chance(x + seed, z, salt)
   const [t, up] = [roll(1), roll(2)]
   const [low, middle, top] = p.sides[i].map((v, k) => mix(v, q.sides[i][k], t))
-  const from = up < 0.45 ? mix(low, middle, 0.25 + up / 0.6) : mix(middle, top, (up - 0.45) / 0.55)
+  const from = up < 0.45 ? mix(low, middle, up / 0.45) : mix(middle, top, (up - 0.45) / 0.55)
   const length = long[0] + (long[1] - long[0]) * roll(3)
   // Clipped twigs end near one plane at the sides, and the ones at the top come through the snow.
-  const [out, along, rise] = [length * (0.2 + 0.25 * roll(4)), length * (roll(5) - 0.5) * 1.2, length * (0.5 + 0.5 * up)]
+  const [out, along, rise] = [0.05 + 0.1 * roll(4), length * (roll(5) - 0.5) * 1.1, length * (0.55 + 0.35 * up)]
   const { r, n } = frame
   const tip = [from[0] + n[0] * d * out + r[0] * along, from[1] + rise, from[2] + n[1] * d * out + r[1] * along]
   const half = (width / 2) * (0.7 + roll(6) * 0.6)
-  const snowy = roll(7) < (green ? 0.22 : 0.08)
-  const colour = snowy ? SNOW : paint.map((c) => c * (0.75 + roll(8) * 0.7))
+  const snowy = roll(7) < 0.12 + up * 0.25
+  const colour = snowy ? mix(paint, SNOW, 0.35) : paint.map((c) => c * (0.7 + roll(8) * 1.1))
   ctx.fabric.poly([[from[0] - r[0] * half, from[1], from[2] - r[1] * half], [from[0] + r[0] * half, from[1], from[2] + r[1] * half], tip], [n[0] * d * 0.8, 0.6, n[1] * d * 0.8], colour)
 }

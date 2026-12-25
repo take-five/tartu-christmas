@@ -11,7 +11,7 @@ const SNOW = rgb('#c9d2e0')
 const IRON = rgb('#22272a')
 const STONE = '#8c867b'
 const BRICK = '#7f4a3b'
-const HEDGE = '#4b3d31'
+const HEDGE = '#8d7660'
 const WOOD = '#6b6156'
 const WIRE = '#858b8f'
 

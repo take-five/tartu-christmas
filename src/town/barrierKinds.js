@@ -5,8 +5,8 @@ export const KINDS = [
 ]
 
 export const COLOURS = {
-  greyWood: '#7d776d', darkWood: '#584d42', brownWood: '#5f4433', redWood: '#7a3a2e', greenWood: '#4f6652', yellowWood: '#ab9660',
-  zinc: '#858b8f', greenWire: '#3f5748', iron: '#2b3033', stone: '#8c867b', concrete: '#a09e98', brick: '#7f4a3b', twigs: '#54453a', needles: '#2f4a35',
+  greyWood: '#98938b', darkWood: '#584d42', brownWood: '#5f4433', redWood: '#7a3a2e', greenWood: '#4f6652', yellowWood: '#ab9660',
+  zinc: '#858b8f', greenWire: '#3f5748', iron: '#2b3033', stone: '#8c867b', concrete: '#a09e98', brick: '#7f4a3b', twigs: '#8d7660', needles: '#5b7d5a',
 }
 const PALETTE = Object.values(COLOURS)
 
