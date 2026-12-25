@@ -25,16 +25,17 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 
 ## 3. Medium: larger work
 1. Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. This is the main direction, and it goes on beside groups 1 and 2. Raekoja plats, Rüütli, Küüni, Ülikooli, Kompanii, Gildi and a part of Raatuse are described
-2. 11 places in the centre and 125 in the town stay blocked for the player, mostly ways that end in houses. `tools/ways/check.mjs` lists them. The passages of 12 houses were tested but not looked at
-3. Pauses while the page loads
+2. The player can walk around inside the biggest malls. The user asked for it on 25.12.2026, in this order: Kaubamaja, Kvartal, Tasku, later Eeden, and much later Lõunakeskus. Do it after the first cafe, and use the same doors, rooms and loading. Start with the ground floor and the main hall of Kaubamaja, with shop fronts along the way, people and Christmas decoration. Then add the other floors with escalators. The inside must cost no work while the player is outside, and the city must cost little while the player is inside. Eeden also needs its real look outside first
+3. 11 places in the centre and 125 in the town stay blocked for the player, mostly ways that end in houses. `tools/ways/check.mjs` lists them. The passages of 12 houses were tested but not looked at
+4. Pauses while the page loads
    - About 1 jump in 30 has one picture of 33 ms, at changing places (Kassitoome, bus station, Christmas tree, Leaning House). The cause is not known
    - Loading a new part of the city still adds up to 8 ms to one picture on a slow device, mostly from reading JSON and from light. The first mitten or caretaker stops one picture for about 32 ms on a very slow device
    - A jump to a new place takes about 0.1 s longer than before, and the cars appear some frames after it
-4. Flicker: some surfaces share a plane
+5. Flicker: some surfaces share a plane
    - About 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
    - Small spots flicker at the feet of some walls. A scan of four tiles in the centre found 81 pairs of surfaces in one plane, each up to 0.03 m²
-5. Sounds go through houses, because walls don't make them quieter
-6. More landmarks outside the old town with their real look, each with a shortcut: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik. Every building in the "Go to" menu must look close to reality
+6. Sounds go through houses, because walls don't make them quieter
+7. More landmarks outside the old town with their real look, each with a shortcut: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik. Every building in the "Go to" menu must look close to reality
 
 ## 4. Later
 - Driving a car, because the buildings come first. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
