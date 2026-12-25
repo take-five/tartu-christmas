@@ -42,6 +42,8 @@ export class Walker {
   goal = null
   held = new Set()
   fingers = new Fingers()
+  /** Returns the middle of the wheel on a touch screen, or null while it is hidden. */
+  wheel = () => null
   /** The steps of a finger on the stick, or null, and whether they are fast. */
   push = null
   runs = false
@@ -88,7 +90,7 @@ export class Walker {
     const steer = () => Object.assign(this, { push: fingers.push, runs: fingers.runs })
     element.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') {
-        fingers.down(e.pointerId, e.clientX, e.clientY, innerWidth, !this.seat)
+        fingers.down(e.pointerId, e.clientX, e.clientY, this.seat ? null : this.wheel())
         return steer()
       }
       last = [e.clientX, e.clientY]

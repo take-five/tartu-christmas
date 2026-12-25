@@ -1,17 +1,18 @@
 /** The finger is this far from the start of its touch, in points of the screen, for the full walking speed. */
 export const REACH = 56
 const [DEAD, RUN] = [0.12, 1.4]
-/** The part of the screen, from the left, where a finger walks. */
-const LEFT = 0.4
+/** A thumb can miss the ring of the wheel by this part of its size and still walk. */
+const MISS = 1.5
 
-/** Follows each finger on the picture. The first one on the left side walks, and all others look around. */
+/** Follows each finger on the picture. The first one on the wheel walks, and all others look around. */
 export class Fingers {
   /** The finger that walks: { id, from, at }, or null. */
   stick = null
   #looks = new Map()
 
-  down(id, x, y, width, canWalk = true) {
-    if (canWalk && !this.stick && x < width * LEFT) this.stick = { id, from: [x, y], at: [x, y] }
+  /** `wheel` is the middle of the wheel on the screen, or null while the player cannot walk. */
+  down(id, x, y, wheel) {
+    if (wheel && !this.stick && Math.hypot(x - wheel[0], y - wheel[1]) < REACH * MISS) this.stick = { id, from: [x, y], at: [x, y] }
     else this.#looks.set(id, [x, y])
   }
 

@@ -14,6 +14,10 @@ export function createTouchControls(walker) {
     // A long touch would open the menu of the browser.
     button.addEventListener('contextmenu', (e) => e.preventDefault())
   }
+  walker.wheel = () => {
+    const { left, top, width, height } = stick.getBoundingClientRect()
+    return width ? [left + width / 2, top + height / 2] : null
+  }
   return () => {
     const { fingers, free, seat } = walker
     const { classList } = document.body
@@ -22,8 +26,7 @@ export function createTouchControls(walker) {
     const held = fingers.stick
     stick.classList.toggle('held', Boolean(held))
     stick.classList.toggle('runs', fingers.runs)
-    if (!held) return void (stick.style.cssText = knob.style.transform = '')
-    Object.assign(stick.style, { left: `${held.from[0]}px`, top: `${held.from[1]}px`, bottom: 'auto' })
+    if (!held) return void (knob.style.transform = '')
     const [x, y] = [held.at[0] - held.from[0], held.at[1] - held.from[1]]
     const k = Math.min(1, (REACH * 1.4) / (Math.hypot(x, y) || 1))
     knob.style.transform = `translate(${x * k}px, ${y * k}px)`
