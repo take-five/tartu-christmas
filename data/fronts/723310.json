@@ -12,57 +12,96 @@
   "roof": {"cover": "sheet", "colour": "#83888b"},
   "walls": [
     {
-      "ringPoint": 5,
-      "length": 83,
+      "ringPoint": 14,
+      "length": 12.7,
+      "source": "w2022",
+      "windows": [
+        {"x": [3.8,8.9], "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.8,8.9], "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.8,8.9], "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.8,8.9], "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.8,8.9], "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.8,8.9], "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+      ]
+    },
+    {
+      "ringPoint": 13,
+      "length": 45,
       "source": "w2022",
       "parts": [
         {
           "from": 0,
-          "to": 21.2,
+          "to": 4.6,
           "windows": [
-            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 3, "to": 18.2, "count": 4}, "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+            {"x": [2.3], "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": [2.3], "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": [2.3], "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": [2.3], "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": [2.3], "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": [2.3], "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
           ]
         },
         {
-          "from": 21.2,
-          "to": 42.8,
+          "from": 4.6,
+          "to": 26.2,
           "windows": [
-            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+            {"x": {"from": 7.8, "to": 23, "count": 4}, "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 7.8, "to": 23, "count": 4}, "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 7.8, "to": 23, "count": 4}, "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 7.8, "to": 23, "count": 4}, "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 7.8, "to": 23, "count": 4}, "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
           ]
         },
         {
-          "from": 42.8,
-          "to": 83,
+          "from": 26.2,
+          "to": 45,
           "windows": [
-            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
-            {"x": {"from": 46, "to": 79.6, "count": 7}, "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+            {"x": {"from": 29.4, "to": 40.6, "count": 3}, "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 29.4, "to": 40.6, "count": 3}, "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 29.4, "to": 40.6, "count": 3}, "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 29.4, "to": 40.6, "count": 3}, "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 29.4, "to": 40.6, "count": 3}, "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 29.4, "to": 40.6, "count": 3}, "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
           ]
         }
       ]
     },
     {
-      "ringPoint": 4,
-      "length": 18,
+      "ringPoint": 12,
+      "length": 7.1,
       "source": "w2022",
       "windows": [
-        {"x": [9.6], "y": 4.7, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
-        {"x": [9.6], "y": 7.8, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
-        {"x": [9.6], "y": 10.9, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
-        {"x": [9.6], "y": 14, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
-        {"x": [9.6], "y": 17, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"}
+        {"x": [3.5], "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.5], "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.5], "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.5], "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.5], "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.5], "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+      ]
+    },
+    {
+      "ringPoint": 11,
+      "length": 10.2,
+      "source": "w2022",
+      "windows": [
+        {"x": [2.6,7.6], "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [2.6,7.6], "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [2.6,7.6], "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [2.6,7.6], "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [2.6,7.6], "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [2.6,7.6], "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+      ]
+    },
+    {
+      "ringPoint": 10,
+      "length": 17.6,
+      "source": "w2022",
+      "windows": [
+        {"x": [9.4], "y": 4.7, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [9.4], "y": 7.8, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [9.4], "y": 10.9, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [9.4], "y": 14, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [9.4], "y": 17, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"}
       ]
     }
   ]
