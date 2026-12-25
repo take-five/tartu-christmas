@@ -88,7 +88,7 @@ export async function hallField(field, room, floor) {
     roomBox: { value: box },
     hallHeights: { value: new THREE.Vector4(low, extent[1], floor + room.height, 0) },
     hallStorey: { value: room.hall.storeys[1].y },
-    hallOpening: { value: new THREE.Vector4(...skylightOf(room.hall).at) },
+    hallOpening: { value: new THREE.Vector4(...(skylightOf(room.hall)?.at ?? [0, 0, 0, 0])) },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }

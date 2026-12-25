@@ -178,15 +178,15 @@ addKinds({
     },
     collider: (f, { w, d }) => plot(f, w + 0.06, -d / 2 - 0.03, d / 2 + 0.03),
   },
-  /** Yellow lockers for parcels. */
+  /** Lockers for parcels. */
   lockers: {
-    draw(builder, f, { w, text }) {
-      box(builder, f, 0, w, 0, 2.1, 0, 0.55, rgb('#e8a21c'))
+    draw(builder, f, { w, text, colour = '#e8a21c', ink = '#1b1c1d' }) {
+      box(builder, f, 0, w, 0, 2.1, 0, 0.55, rgb(colour))
       const count = Math.round(w / 0.5)
       for (let k = 0; k <= count; k++) box(builder, f, -w / 2 + (w * k) / count, 0.015, 0.05, 1.8, 0.55, 0.556, BLACK)
       for (let k = 0; k < 8; k++) box(builder, f, 0, w, 0.05 + k * 0.25, 0.065 + k * 0.25, 0.55, 0.556, BLACK)
       box(builder, f, 0, 0.5, 0.85, 1.65, 0.55, 0.57, BLACK)
-      lettering(builder, f, text, { s: -w * 0.28, y: 1.87, height: 0.17, width: widthOf(text) * 0.17, weight: 0.18, d: 0.552, depth: 0.004, colour: BLACK, sides: false })
+      lettering(builder, f, text, { s: -w * 0.28, y: 1.87, height: 0.17, width: widthOf(text) * 0.17, weight: 0.18, d: 0.552, depth: 0.004, colour: rgb(ink), sides: false })
     },
     collider: (f, { w }) => plot(f, w, 0, 0.55),
   },

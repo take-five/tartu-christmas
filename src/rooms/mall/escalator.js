@@ -8,12 +8,17 @@ const BODY = '#b9bbbb'
 /** Half of the steps, the distance between the middles of both lanes, and the flat part at each end, in metres. */
 const [HALF, FLAT] = [0.5, 1.2]
 const LANES = 1.5
+/** The space that a person needs below an escalator, and from its steps to its lower side. */
+const [HEAD, THICK] = [2.3, 0.75]
 
 /** The line of the steps as [metres from the foot, height]. */
 export const lineOf = ({ run, rise }) => [[0, 0], [FLAT, 0], [run - FLAT, rise], [run, rise]]
 
 /** The height of the steps at `d` metres from the foot. */
 export const heightAt = ({ run, rise }, d) => rise * Math.max(0, Math.min(1, (d - FLAT) / (run - 2 * FLAT)))
+
+/** The metres from the foot where a person can walk below the escalator. */
+export const clearFrom = ({ run, rise }) => FLAT + ((HEAD + THICK) / rise) * (run - 2 * FLAT)
 
 export const HALF_WIDTH = LANES / 2 + HALF + 0.2
 
@@ -34,6 +39,6 @@ export function drawEscalator({ solid, glass }, f, escalator, body = BODY) {
       bar(solid, f, t - 0.012, t + 0.012, line, 0.84, 0.9, STEEL)
     }
   }
-  bar(solid, f, -HALF_WIDTH, HALF_WIDTH, line, -0.75, -0.25, rgb(body))
+  bar(solid, f, -HALF_WIDTH, HALF_WIDTH, line, -THICK, -0.25, rgb(body))
   for (const [d0, d1, y] of [[-0.5, 0, 0], [escalator.run, escalator.run + 0.5, escalator.rise]]) solid.box(f, -HALF_WIDTH, HALF_WIDTH, y - 0.02, y + 0.012, d0, d1, SKIRT, { back: true })
 }

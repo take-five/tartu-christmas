@@ -3,7 +3,7 @@ import { lit } from '../../light/LightField.js'
 import { LATTICE } from './lamps.js'
 
 /** Kinds of surface in a hall. `screen` is a picture with its own light. The steps of an escalator move up or down. */
-export const COVER = { plain: 0, marble: 1, ceiling: 2, brass: 3, stucco: 4, screen: 5, stepsUp: 6, stepsDown: 7, planks: 8, folds: 9, mesh: 10, fluted: 11 }
+export const COVER = { plain: 0, marble: 1, ceiling: 2, brass: 3, stucco: 4, screen: 5, stepsUp: 6, stepsDown: 7, planks: 8, folds: 9, mesh: 10, fluted: 11, slabs: 12, bands: 13, concrete: 14 }
 
 const vec2 = (v) => `vec2( ${v.map((n) => n.toFixed(2)).join(', ')} )`
 
@@ -24,6 +24,19 @@ const PARS = /* glsl */ `
     float gap = 0.32 * open - 0.03, far = f.y * 2.7;
     float light = 1.0 - smoothstep( gap - blur, gap + blur + 0.001, far );
     return vec3( light, open * exp( - max( far - gap, 0.0 ) / 0.5 ), hash21( cell + 7.0 ) );
+  }
+  /** A white ceiling with curved grooves: the depth in a groove, and the distance to the nearest small round lamp. */
+  vec2 bandedCeiling( vec2 at, float blur ) {
+    float f = fract( length( at - vec2( 14.0, -34.0 ) ) / 3.4 ) * 3.4;
+    float groove = smoothstep( - blur, blur, f - 0.1 ) * ( 1.0 - smoothstep( - blur, blur, f - 1.0 ) );
+    vec2 c = ( fract( at / ${vec2(LATTICE.step)} ) - 0.5 ) * ${vec2(LATTICE.step)};
+    return vec2( groove, length( c ) );
+  }
+  /** 1 on a dark line of the floor from a to b. */
+  float inlay( vec2 at, vec2 a, vec2 b, float px ) {
+    vec2 way = normalize( b - a );
+    float far = abs( dot( at - a, vec2( way.y, - way.x ) ) );
+    return ( 1.0 - smoothstep( 0.05 - px * 0.5, 0.05 + px * 0.5, far ) ) * min( 1.0, 0.1 / px );
   }
 `
 
@@ -65,6 +78,36 @@ const SURFACE = /* glsl */ `
     float dots = ( 1.0 - smoothstep( 0.22, 0.3, length( hole ) ) ) * ( 1.0 - smoothstep( 0.01, 0.03, px ) );
     diffuseColor.rgb *= 1.0 - 0.25 * dots;
     totalEmissiveRadiance += diffuseColor.rgb * 0.1;
+  } else if ( cover == ${COVER.slabs} ) {
+    // Large white tiles with thin grey veins, and long dark lines across them.
+    float px = fwidth( hallAt.x ) + fwidth( hallAt.y ) + 0.001;
+    vec2 tile = hallAt / vec2( 1.2, 0.6 );
+    vec2 edge = ( 0.5 - abs( fract( tile ) - 0.5 ) ) * vec2( 1.2, 0.6 );
+    float seam = ( 1.0 - smoothstep( 0.002, 0.004 + px, min( edge.x, edge.y ) ) ) * ( 1.0 - smoothstep( 0.02, 0.12, px ) );
+    float tone = hash21( floor( tile ) + 5.0 );
+    float vein = abs( fbm( hallAt * 1.7 + tone * 30.0 ) - 0.5 );
+    float dark = max( inlay( hallAt, vec2( -14.0, 13.0 ), vec2( 39.0, 31.0 ), px ), inlay( hallAt, vec2( -8.0, 33.0 ), vec2( 30.0, 16.0 ), px ) );
+    dark = max( dark, max( inlay( hallAt, vec2( 14.0, 15.0 ), vec2( 39.0, 27.5 ), px ), inlay( hallAt, vec2( -14.0, 32.0 ), vec2( -8.0, 62.0 ), px ) ) );
+    diffuseColor.rgb *= ( 0.95 + 0.07 * tone ) * ( 1.0 - 0.1 * ( 1.0 - smoothstep( 0.0, 0.035, vein ) ) ) * ( 1.0 - 0.13 * seam ) * ( 1.0 - 0.88 * dark );
+    roughnessFactor = 0.5;
+    vec3 back = vec3( hallWay.x, abs( hallWay.y ), hallWay.z );
+    // The floors have different distances, and each one has a ceiling at the same height above it.
+    float far = ( hallHeights.z - hallHeights.x - 0.2 ) / max( back.y, 0.03 );
+    vec2 hit = bandedCeiling( hallPlace( vWPos + back * far ), 0.1 + 0.08 * far );
+    float spread = 0.03 + 0.0015 * far * far;
+    float lamp = exp( - hit.y * hit.y / spread ) * min( 1.0, 0.08 / spread ) * ( 1.0 - smoothstep( 14.0, 40.0, far ) );
+    float mirror = 0.03 + 0.4 * pow( 1.0 - back.y, 4.0 );
+    totalEmissiveRadiance += vec3( 1.0, 0.97, 0.92 ) * mirror * ( 2.4 * lamp + 0.36 - 0.12 * hit.x ) * ( 1.0 - 0.5 * seam );
+  } else if ( cover == ${COVER.bands} ) {
+    float px = fwidth( hallAt.x ) + fwidth( hallAt.y );
+    vec2 band = bandedCeiling( hallAt, 0.01 + 0.5 * px );
+    float lamp = 1.0 - smoothstep( 0.1 - px * 0.5, 0.1 + px * 0.5, band.y );
+    diffuseColor.rgb *= 1.0 - ( 0.34 + 0.1 * vnoise( hallAt * 22.0 ) * ( 1.0 - smoothstep( 0.02, 0.08, px ) ) ) * band.x;
+    totalEmissiveRadiance += lamp * vec3( 2.2, 2.1, 1.9 ) + diffuseColor.rgb * ( 0.16 + 0.25 * exp( - band.y * 3.0 ) );
+  } else if ( cover == ${COVER.concrete} ) {
+    vec2 at = vec2( vWPos.x + vWPos.z, vWPos.y );
+    float joint = abs( fract( vWPos.y / 2.45 ) - 0.5 ) * 2.45;
+    diffuseColor.rgb *= ( 0.6 + 0.72 * fbm( at * vec2( 3.4, 1.3 ) ) ) * ( 0.9 + 0.2 * vnoise( at * 19.0 ) ) * ( 1.0 - 0.3 * ( 1.0 - smoothstep( 0.004, 0.02, joint ) ) );
   } else if ( cover == ${COVER.fluted} ) {
     float px = fwidth( vM.x );
     float groove = 0.5 + 0.5 * cos( vM.x * 78.5 );

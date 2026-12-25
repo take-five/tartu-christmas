@@ -2,9 +2,12 @@ import { MALL } from '../city/facade/shopKinds.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
+import { wallAcross } from '../rooms/front.js'
+import { hollowed } from '../rooms/hollow.js'
+import { roomsOf } from '../rooms/list.js'
 import { curtain, face, flatRoof, footing, punched } from './parts/building.js'
 import { frame, isFrame } from './tasku/frame.js'
-import { BLOCK, CANOPY, LINK, ROOF, SOOLA, TERRACE, TURU, innerWalls, isEast, masses } from './tasku/plan.js'
+import { BEYOND, BLOCK, CANOPY, ENTRANCE, LINK, ROOF, SOOLA, TERRACE, TURU, innerWalls, isBetween, isEast, masses } from './tasku/plan.js'
 import { riiaFront } from './tasku/riiaFront.js'
 import { HEAD, foot } from './tasku/shopWindows.js'
 import { DARK_FRAME, canopy, darkGlass, panels, truss, turuFront } from './tasku/turuFront.js'
@@ -19,19 +22,24 @@ const STEEL = rgb('#5d6972')
 const SOOLA_PANELS = 25.4
 
 export function build(ctx, site) {
-  ctx.colliders.push({ ring: site.ring })
+  const rooms = roomsOf(ids[0])
+  // The obstacle for the player goes around both houses, and the other house adds none.
+  ctx.colliders.push({ ring: site.ring, hollow: hollowed([[...site.ring.slice(2), ...BEYOND]], rooms) })
   const { far, ring } = site
   const random = rng(ids[0])
   const { base, low } = footing(site)
-  const place = { base, low, far, random }
+  const place = { base, low, far, random, rooms, ground: site.ground }
   const mass = masses(ring)
   const windows = (wall, top, options) => punched(ctx, wall, { y0: base + 0.2, y1: base + top - 0.5, floors: Math.round(top / 4.6), bay: 5, width: 2.2, height: 1.5, sill: 1.5, random, lit: 0.25, colour: STONE, far, ...options })
 
   ring.forEach((_, i) => {
     const wall = wallOf(ring, i)
-    // The walls of the frame reach down to the ground.
-    if (!isFrame(i)) face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
-    if (isEast(i)) windows(wall, ROOF)
+    // The walls of the frame reach down to the ground, and the front draws the wall below its doors.
+    if (!isFrame(i) && i !== ENTRANCE && !isBetween(i)) face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
+    if (isBetween(i)) {
+      wallAcross(ctx, wall, rooms, (s0, s1) => face(ctx.plaster, wall, s0, s1, low - 0.4, base + 4.8, STONE))
+      windows(wall, ROOF, { y0: base + 4.8, floors: 4 })
+    } else if (isEast(i)) windows(wall, ROOF)
     else if (i < SOOLA) windows(wall, BLOCK)
   })
   riiaFront(ctx, ring, place)

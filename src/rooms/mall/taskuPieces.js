@@ -1,0 +1,214 @@
+import * as THREE from 'three'
+import { rgb } from '../../geo/MeshBuilder.js'
+import { lettering } from '../../landmarks/parts/lettering.js'
+import { addKinds } from '../furniture.js'
+import { box, disc, leg, lump, plot, post, put } from '../shapes.js'
+import { spark } from './pieces.js'
+import { COVER } from './surfaces.js'
+
+const [CONCRETE, STEEL, SLAT, BLACK, ASH, RED, GREEN, OAK, WHITE, LEAF, LEAF_DARK, FIR, FIR_DARK, STRAW, CREAM, GREY, BARK, POT, BROWN] =
+  ['#a8a49c', '#b4b2ad', '#4a2c20', '#1b1c1d', '#77716a', '#a81e26', '#8fa03c', '#b9844c', '#e8e6e0', '#66763f', '#47582f', '#2b5836', '#1d4028', '#d9b65c', '#eadfc8', '#8b8d92', '#6a5038', '#d8d5ce', '#8a4f2a'].map(rgb)
+const LIGHT = [2, 1.92, 1.75]
+
+/** Things that look the same at each visit. */
+const spread = (n) => Math.abs((Math.sin(n * 78.233) * 43758.5453) % 1)
+const TURN = 2.39996
+
+/** A flat heart with its middle at `at`. It is seen from both sides. */
+function heart(builder, f, [s, y, d], size, colour, turn = 0) {
+  const shape = new THREE.Shape()
+  shape.moveTo(0, -0.62)
+  shape.bezierCurveTo(-0.25, -0.35, -0.62, -0.05, -0.55, 0.28)
+  shape.bezierCurveTo(-0.48, 0.55, -0.12, 0.55, 0, 0.27)
+  shape.bezierCurveTo(0.12, 0.55, 0.48, 0.55, 0.55, 0.28)
+  shape.bezierCurveTo(0.62, -0.05, 0.25, -0.35, 0, -0.62)
+  put(builder, f, new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false, curveSegments: 5 }).scale(size, size, size).rotateY(turn), [s, y, d], colour)
+}
+
+/** A star of straw with eight points. */
+function strawStar(builder, f, at, r, turn = 0) {
+  for (let k = 0; k < 8; k++) put(builder, f, new THREE.ConeGeometry(r * 0.13, r, 4, 1, true).translate(0, r / 2, 0).rotateZ((k * Math.PI) / 4).rotateY(turn), at, STRAW)
+}
+
+addKinds({
+  /** A round column of raw concrete. `rings` are the heights of its steel rings with lamps. */
+  roundColumn: {
+    draw(builder, f, { h = 3.9, r = 0.42, rings = [] }) {
+      builder.surface = COVER.concrete
+      put(builder, f, new THREE.CylinderGeometry(r, r, h, 24, 1, true), [0, h / 2, 0], CONCRETE)
+      builder.surface = COVER.plain
+      for (const y of rings) {
+        disc(builder, f, r + 0.05, y, y + 0.22, STEEL)
+        for (let k = 0; k < 6; k++) {
+          const [c, s] = [Math.cos((k * Math.PI) / 3), Math.sin((k * Math.PI) / 3)]
+          leg(builder, f, [c * r, y + 0.1, s * r], [c * (r + 0.55), y + 0.02, s * (r + 0.55)], 0.035, STEEL)
+          disc(builder, f, 0.24, y - 0.02, y + 0.05, STEEL, c * (r + 0.62), s * (r + 0.62))
+          disc(builder, f, 0.19, y - 0.03, y - 0.02, LIGHT, c * (r + 0.62), s * (r + 0.62))
+        }
+      }
+    },
+    collider: (f, { r = 0.42 }) => post(f, r + 0.03),
+  },
+  /** A round bench of dark slats around a column. */
+  roundBench: {
+    draw(builder, f, { r0 = 0.72, r1 = 1.32 }) {
+      const slats = 44
+      for (let k = 0; k < slats; k++) {
+        const a = (k * Math.PI * 2) / slats
+        const wide = (Math.PI * 2 * r1) / slats - 0.025
+        const slat = new THREE.BufferGeometry().copy(new THREE.BoxGeometry(wide, 0.05, r1 - r0))
+        const p = slat.attributes.position
+        // The slats are narrower at the inner side.
+        for (let i = 0; i < p.count; i++) if (p.getZ(i) < 0) p.setX(i, (p.getX(i) * r0) / r1)
+        put(builder, f, slat.translate(0, 0.43, (r0 + r1) / 2).rotateY(a), [0, 0, 0], SLAT)
+      }
+      for (let k = 0; k < 8; k++) {
+        const [c, s] = [Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4)]
+        for (const r of [r0 + 0.05, r1 - 0.06]) leg(builder, f, [c * r, 0, s * r], [c * r, 0.41, s * r], 0.022, BLACK)
+        leg(builder, f, [c * r0, 0.38, s * r0], [c * r1, 0.38, s * r1], 0.018, BLACK)
+      }
+    },
+    collider: (f, { r1 = 1.32 }) => post(f, r1),
+  },
+  /** A wide bush with thin leaves, as high as a person and a half. */
+  bamboo: {
+    draw(builder, f, { h = 2.7, r = 0.95 }) {
+      put(builder, f, new THREE.CylinderGeometry(0.48, 0.38, 0.6, 20), [0, 0.3, 0], POT)
+      for (let k = 0; k < 9; k++) leg(builder, f, [Math.cos(k * TURN) * 0.2, 0.55, Math.sin(k * TURN) * 0.2], [Math.cos(k * TURN) * r * 0.55, h * (0.7 + 0.25 * spread(k)), Math.sin(k * TURN) * r * 0.55], 0.009, BARK)
+      for (let n = 0; n < 1150; n++) {
+        const up = 0.1 + 0.9 * ((n + 0.5) / 1150)
+        const out = r * Math.sin(Math.PI * Math.min(1, 0.22 + up * 0.72)) * (0.3 + 0.7 * spread(n))
+        const leaf = new THREE.ConeGeometry(0.042, 0.27, 3, 1, true).scale(1, 1, 0.3).rotateX(1.3 + spread(n + 7) * 1.3).rotateY(n * TURN)
+        put(builder, f, leaf, [Math.cos(n * TURN) * out, 0.6 + up * (h - 0.6), Math.sin(n * TURN) * out], n % 3 ? LEAF : LEAF_DARK)
+      }
+      for (let n = 0; n < 40; n++) spark(builder, f, 0.013, [Math.cos(n * TURN) * r * 0.85, 0.9 + (n / 40) * (h - 1.2), Math.sin(n * TURN) * r * 0.85])
+    },
+    collider: (f) => post(f, 0.6),
+  },
+  /** The seats of the chicken restaurant in the hall: red benches in pairs on one side, a long green bench on the other, and a high table at the end. */
+  foodSeats: {
+    draw(builder, f, { w = 10.8, d = 4.2 }) {
+      const [left, right] = [-w / 2, w / 2]
+      const plank = (s0, s1, d0, d1, h) => box(builder, f, (s0 + s1) / 2, s1 - s0, 0, h, d0, d1, ASH, BLACK)
+      plank(left, right, -d / 2, -d / 2 + 0.12, 1.05)
+      plank(left, right, d / 2 - 0.12, d / 2, 1.05)
+      plank(right - 0.12, right, -d / 2 + 0.12, -d / 2 + 1.5, 1.05)
+      plank(right - 0.12, right, d / 2 - 1.5, d / 2 - 0.12, 1.05)
+      plank(left, left + 0.12, -d / 2, d / 2, 1.25)
+      box(builder, f, left + 0.4, 0.5, 1.02, 1.07, -d / 2 + 0.3, d / 2 - 0.3, RED)
+      for (let k = 0; k < 4; k++) {
+        const e = (k / 3 - 0.5) * (d - 1.2)
+        disc(builder, f, 0.17, 0.7, 0.74, RED, left + 0.95, e)
+        disc(builder, f, 0.03, 0, 0.7, BROWN, left + 0.95, e)
+      }
+      const pairs = 5
+      const step = (w - 2.2) / pairs
+      for (let k = 0; k < pairs; k++) {
+        const s = left + 1.7 + step * (k + 0.5)
+        const e = -d / 2 + 0.8
+        for (const side of [-1, 1]) {
+          box(builder, f, s + side * 0.68, 0.36, 0, 0.45, e - 0.6, e + 0.55, RED)
+          box(builder, f, s + side * 0.88, 0.09, 0, 1, e - 0.65, e + 0.58, RED)
+        }
+        box(builder, f, s, 0.7, 0.72, 0.75, e - 0.6, e + 0.5, OAK)
+        disc(builder, f, 0.04, 0, 0.72, BLACK, s, e)
+        // A tray with a red cup and a box.
+        box(builder, f, s, 0.3, 0.75, 0.765, e - 0.1, e + 0.15, BLACK)
+        put(builder, f, new THREE.CylinderGeometry(0.042, 0.032, 0.14, 10), [s - 0.08, 0.83, e], RED)
+        box(builder, f, s + 0.06, 0.12, 0.765, 0.84, e - 0.04, e + 0.08, WHITE)
+      }
+      box(builder, f, 0.75, w - 1.8, 0, 0.45, d / 2 - 0.62, d / 2 - 0.12, GREEN)
+      box(builder, f, 0.75, w - 1.8, 0.45, 0.98, d / 2 - 0.24, d / 2 - 0.12, GREEN)
+      for (let k = 0; k < 6; k++) {
+        const s = left + 2.1 + k * ((w - 3) / 5.4)
+        const e = d / 2 - 0.95
+        box(builder, f, s, 0.65, 0.72, 0.75, e - 0.33, e + 0.33, OAK)
+        disc(builder, f, 0.035, 0, 0.72, BLACK, s, e)
+        box(builder, f, s, 0.4, 0.42, 0.46, e - 0.82, e - 0.44, BROWN)
+        box(builder, f, s, 0.4, 0.46, 0.86, e - 0.84, e - 0.8, BROWN)
+        for (const [p, q] of [[-0.17, -0.8], [0.17, -0.8], [-0.17, -0.47], [0.17, -0.47]]) leg(builder, f, [s + p, 0, e + q], [s + p, 0.42, e + q], 0.018, BLACK)
+      }
+      // Fir branches with lamps on the two long walls.
+      for (const e of [-d / 2 + 0.06, d / 2 - 0.06]) for (let n = 0; n < w * 9; n++) {
+        const s = left + 0.15 + ((w - 0.3) * n) / (w * 9)
+        put(builder, f, new THREE.ConeGeometry(0.045, 0.2, 4, 1, true).rotateX(0.7 + 1.8 * spread(n)).rotateY(n * TURN), [s, 1.09, e], n % 3 ? FIR : FIR_DARK)
+        if (n % 3 === 0) spark(builder, f, 0.013, [s, 1.15, e + 0.04])
+      }
+    },
+    collider: (f, { w = 10.8, d = 4.2 }) => plot(f, w, -d / 2, d / 2),
+  },
+  /** The information desk of light wood, with a white sign. */
+  infoDesk: {
+    draw(builder, f, { w = 3 }) {
+      box(builder, f, 0, w, 0, 0.12, -0.32, 0.36, STEEL)
+      box(builder, f, 0, w, 0.12, 1.04, -0.36, 0.4, OAK)
+      box(builder, f, 0, w + 0.06, 1.04, 1.08, -0.4, 0.46, OAK)
+      box(builder, f, -w * 0.28, w * 0.32, 0.45, 0.9, 0.36, 0.401, BROWN)
+      box(builder, f, w * 0.1, 0.55, 1.2, 1.55, -0.2, -0.17, BLACK)
+      for (let k = 0; k < 5; k++) box(builder, f, w * 0.26 + k * 0.13, 0.1, 1.08, 1.26 + (k % 2) * 0.05, 0.1, 0.13, [RED, WHITE, STRAW, GREEN, CREAM][k])
+      for (const s of [-w / 2 + 0.1, w / 2 - 0.1]) disc(builder, f, 0.025, 1.08, 2.35, STEEL, s, 0)
+      box(builder, f, 0, w, 2.35, 2.85, -0.05, 0.05, BLACK)
+      lettering(builder, f, 'INFO', { s: 0, y: 2.48, height: 0.24, width: 0.9, weight: 0.17, d: 0.052, depth: 0.012, colour: LIGHT, sides: false })
+    },
+    collider: (f, { w = 3 }) => plot(f, w + 0.06, -0.4, 0.46),
+  },
+  /** The fir of the main hall with knitted hearts, red and cream balls and stars of straw. */
+  heartTree: {
+    draw(builder, f, { h = 5.6, r = 1.6 }) {
+      disc(builder, f, 0.55, 0, 0.5, BROWN)
+      disc(builder, f, 0.09, 0.4, h * 0.9, BARK)
+      disc(builder, f, r * 0.3, 0.75, h * 0.45, FIR_DARK)
+      const count = 1300
+      const place = (n, up, out) => [Math.cos(n * TURN) * (r * (1 - up) + out), 0.6 + up * (h - 0.8), Math.sin(n * TURN) * (r * (1 - up) + out)]
+      for (let n = 0; n < count; n++) {
+        const up = (n / count) ** 1.3
+        const reach = r * (1 - up) * (0.8 + 0.28 * spread(n)) + 0.05
+        const branch = new THREE.ConeGeometry(0.085 * (1 - up * 0.4), 0.6 * (1 - up * 0.5), 5, 1, true).scale(1, 1, 0.5).rotateX(1.62 + 0.4 * spread(n + 9)).translate(0, 0, reach - 0.25).rotateY(n * TURN)
+        put(builder, f, branch, [0, 0.65 + up * (h - 0.8), 0], n % 3 ? FIR : FIR_DARK)
+      }
+      for (let n = 0; n < 260; n++) spark(builder, f, 0.018, place(n + 0.5, (n / 260) ** 1.25, 0.06))
+      for (let n = 0; n < 54; n++) put(builder, f, new THREE.SphereGeometry(0.07 + (n % 3) * 0.02, 10, 7), place(n * 1.7, (n / 54) ** 1.2, 0.05), n % 2 ? RED : CREAM)
+      for (let n = 0; n < 30; n++) {
+        const [s, y, e] = place(n * 2.3 + 4, (n / 30) ** 1.2 * 0.92, 0.12)
+        const turn = Math.PI / 2 - (n * 2.3 + 4) * TURN
+        if (n % 3) heart(builder, f, [s, y, e], 0.24, RED, turn)
+        else strawStar(builder, f, [s, y, e], 0.15, turn)
+      }
+      strawStar(builder, f, [0, h - 0.02, 0], 0.3)
+      strawStar(builder, f, [0, h - 0.02, 0], 0.3, Math.PI / 2)
+    },
+    collider: (f, { r = 1.6 }) => post(f, r * 0.9),
+  },
+  greyChair: {
+    draw(builder, f) {
+      box(builder, f, 0, 0.66, 0.16, 0.46, -0.3, 0.36, GREY)
+      box(builder, f, 0, 0.72, 0.4, 1.08, -0.4, -0.24, GREY)
+      for (const s of [-0.39, 0.39]) box(builder, f, s, 0.14, 0.16, 0.64, -0.38, 0.36, GREY)
+      for (const s of [-0.36, 0.36]) for (const d of [-0.32, 0.3]) leg(builder, f, [s, 0, d], [s, 0.18, d], 0.025, OAK)
+    },
+    collider: (f) => plot(f, 0.92, -0.4, 0.36),
+  },
+  /** Red hearts and stars of straw on threads, two on each. `w` by `d` metres, below the height `y`. */
+  heartDrop: {
+    draw(builder, f, { w, d, y, count = 12, drop = 1.2 }) {
+      for (let n = 0; n < count; n++) {
+        const [s, e] = [(((n * 0.618034 + 0.31) % 1) - 0.5) * w, (((n * 0.414214 + 0.17) % 1) - 0.5) * d]
+        const low = y - 0.8 - (drop - 0.5) * spread(n)
+        box(builder, f, s, 0.004, low + 0.1, y, e - 0.002, e + 0.002, STEEL)
+        const turn = spread(n + 3) * 3
+        heart(builder, f, [s, low, e], 0.38, RED, turn)
+        if (n % 2) strawStar(builder, f, [s, low + 0.52, e], 0.21, turn)
+        else heart(builder, f, [s, low + 0.5, e], 0.28, RED, turn + 0.4)
+      }
+    },
+  },
+  /** Doors of a lift in a white wall. */
+  steelLift: {
+    draw(builder, f, { w = 1.5 }) {
+      box(builder, f, 0, w, 0, 2.4, 0, 0.03, BLACK)
+      for (const side of [-0.29, 0.29]) box(builder, f, side, 0.56, 0.02, 2.2, 0.03, 0.04, STEEL)
+      lump(builder, f, [0.02, 0.02], [w / 2 - 0.1, 1.15, 0.04], [3.5, 1.6, 0.5])
+      lettering(builder, f, 'LIFT', { s: 0, y: 2.55, height: 0.17, width: 0.55, weight: 0.17, d: 0.01, depth: 0.004, colour: BLACK, sides: false })
+    },
+  },
+})

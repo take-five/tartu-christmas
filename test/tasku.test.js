@@ -7,7 +7,7 @@ import { widthOf } from '../src/landmarks/parts/lettering.js'
 import * as tasku from '../src/landmarks/tasku.js'
 import { NAMES } from '../src/landmarks/tasku/letters.js'
 import { SIGNS, WINDOW_SIGNS, shopNames, windowNames } from '../src/landmarks/tasku/names.js'
-import { CANOPY, PANELS_END, SOOLA, TERRACE, TURU, masses } from '../src/landmarks/tasku/plan.js'
+import { BEYOND, CANOPY, PANELS_END, SOOLA, TERRACE, TURU, masses } from '../src/landmarks/tasku/plan.js'
 import { loadCity } from './centre.js'
 import { checkLandmark } from './support/landmark.js'
 
@@ -40,7 +40,13 @@ test('the panel wall faces Turu street and the other front faces Soola street', 
 test('Tasku stays inside its triangle share and below the measured roof', () => {
   const { near } = checkLandmark(tasku, site, { top: base + 29.6, outside: 3.75, budget: 45000 })
   assert.ok(near.ctx.bulbs.position.length / 3 < 6500, `${near.ctx.bulbs.position.length / 3} lamps`)
-  assert.deepEqual(near.ctx.colliders, [{ ring: site.ring }], 'people walk below the canopy')
+  assert.deepEqual(near.ctx.colliders.map(({ ring }) => ring), [site.ring], 'people walk below the canopy')
+})
+
+test('the obstacle of both houses follows their outlines', () => {
+  const middle = city.landmarks.find((l) => l.id === 30237695).ring
+  for (const [x, z] of BEYOND) assert.ok(middle.some((p) => Math.hypot(p[0] - x, p[1] - z) < 0.02), `${x}, ${z}`)
+  assert.equal(BEYOND.length + 4, middle.length)
 })
 
 test('the roofs of different heights cover the outline', () => {

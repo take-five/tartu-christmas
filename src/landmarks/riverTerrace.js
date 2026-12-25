@@ -3,12 +3,19 @@ import { SNOW } from '../city/building.js'
 import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
+import { wallAcross } from '../rooms/front.js'
+import { roomsOf } from '../rooms/list.js'
+import { openFront } from './kvartal/entrances.js'
+import { ROUNDED } from './parts/glyphs.js'
+import { lettering } from './parts/lettering.js'
 import { curtain, EVENING, face, flat, flatRoof, footing } from './parts/building.js'
 
 // Glass building between Hotel Dorpat and the Plasku tower. It has a low brick part with a terrace to the
 // river, and a taller part behind it. The river side follows an evening photo. The other sides are a guess.
 const [LOW, TALL] = [1526348504, 30237695]
 export const ids = [LOW, TALL]
+/** The wall with the doors from the bus station to the mall Tasku, and the walls between the two houses. */
+const [STATION, BETWEEN] = [8, [9, 10, 11]]
 const [TERRACE, LOBBY, ROOF] = [5, 9.5, 19]
 /** Lit glass lobby on the corner of the low part. The brick walls start next to it. */
 const CORNER = [[539.6, 141.6], [543.5, 151], [545.8, 156.3], [531, 166.2], [527, 158]]
@@ -22,22 +29,33 @@ const PALE = rgb('#b9bfc0')
 const DARK = rgb('#262d33')
 const LAMP = [2.2, 2.1, 1.7]
 const RED = [1.5, 0.06, 0.05]
+const SIGN = [0.38, 1.05, 1.15]
 
 export function build(ctx, site) {
-  ctx.colliders.push({ ring: site.ring })
+  // Tasku has the obstacle of both houses for the player.
+  ctx.colliders.push({ ring: site.ring, ...(site.id === TALL && { hollow: [] }) })
   const random = rng(site.id)
   const { base, low } = footing(site)
   if (site.id === TALL) tall(ctx, site, base, low, random)
   else terrace(ctx, site, base, low, random)
 }
 
-function tall(ctx, { ring, far }, base, low, random) {
+function tall(ctx, { ring, far, ground }, base, low, random) {
   ring.forEach((_, i) => {
     const wall = wallOf(ring, i)
     const L = wall.length
-    face(ctx.plaster, wall, 0, L, low - 0.4, base + 0.2, STEEL)
     const glass = (s0, s1, options) => curtain(ctx, wall, { s0, s1, bay: 1.8, random, colour: STEEL, far, ...options })
-    glass(0, L, { y0: base + 0.2, y1: base + TERRACE, floors: 1, spandrel: 0.1, lit: 0.75, levels: [0.5, 0.9], run: 5 })
+    const street = (s0, s1, y0) => {
+      if (y0 < base) face(ctx.plaster, wall, s0, s1, y0, base + 0.2, STEEL)
+      glass(s0, s1, { y0: Math.max(y0, base + 0.2), y1: base + TERRACE, floors: 1, spandrel: 0.1, lit: 0.75, levels: [0.5, 0.9], run: 5 })
+    }
+    if (i === STATION) {
+      openFront(ctx, wall, [0, L, low - 0.4, base + TERRACE], street, { rooms: roomsOf(TALL), ring, ground, far, colour: STEEL })
+      ctx.metal.box(wall, 0, L, base + 2.75, base + 2.95, 0, 1.6, DARK)
+      ctx.field.add(...wall.at(L / 2, base + 2.4, 2), '#ffe6c4', 10, 9)
+      if (!far) lettering(ctx.glow, wall, 'TASKU', { s: L / 2, y: base + 3.1, height: 0.55, width: 2.3, weight: 0.17, font: ROUNDED, d: 1.5, depth: 0.08, colour: SIGN, sides: true })
+    } else if (BETWEEN.includes(i)) wallAcross(ctx, wall, roomsOf(TALL), (s0, s1) => face(ctx.plaster, wall, s0, s1, low - 0.4, base + TERRACE, STEEL))
+    else street(0, L, low - 0.4)
     // Over the lobby the glass is pale and shows the sky. Further on it is dark.
     const river = i === ring.length - 2
     const split = river ? Math.max(0, L - 26) : L
