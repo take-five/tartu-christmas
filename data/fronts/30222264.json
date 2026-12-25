@@ -1,0 +1,27 @@
+{
+  "id": 30222264,
+  "address": "Vallikraavi 13",
+  "sources": {"hill": "https://commons.wikimedia.org/wiki/File:Tartu_(32345287583).jpg (Sergei Gussev, CC BY 2.0, 2017-02-26)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095220 (2024-04-27), 8090206 (2024-04-27), for looking at only"},
+  "colour": "#c99a4a",
+  "surface": "plaster",
+  "trim": "#8a6a40",
+  "frame": "#e4e3de",
+  "roof": {"cover": "tin", "colour": "#8f9ba3", "source": "hill", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 10.8,
+      "source": "hill",
+      "windows": [{"x": {"from": 1.3, "to": 9.5, "count": 5}, "y": 3.7, "w": 0.9, "h": 1.3, "panes": "low", "surround": "flat"}]
+    },
+    {
+      "ringPoint": 10,
+      "length": 10.7,
+      "source": "hill",
+      "parts": [
+        {"from": 0, "to": 1.85, "windows": [{"x": [0.9], "y": 1.7, "w": 1.0, "h": 1.4, "panes": "low", "surround": "flat"}]},
+        {"from": 1.85, "to": 10.7, "windows": [{"x": [5.2], "y": 4.0, "w": 0.9, "h": 1.0, "panes": "six", "surround": "flat"}], "panels": [{"x": [6.6], "y": 5.2, "w": 2.8, "h": 0.9, "d": 0.03, "colour": "#a87c50"}]}
+      ]
+    }
+  ]
+}

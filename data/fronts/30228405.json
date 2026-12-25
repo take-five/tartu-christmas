@@ -1,0 +1,33 @@
+{
+  "id": 30228405,
+  "address": "Vallikraavi 13",
+  "sources": {"street": "https://commons.wikimedia.org/wiki/File:Vallikraavi_tänav_Tartus.jpg (Ireen Trummer, CC BY-SA 4.0, 2014-05-02)", "winter": "https://commons.wikimedia.org/wiki/File:Tartu_-_-i---i-_(32625697125).jpg (Sergei Gussev, CC BY 2.0, 2017-01-28)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8090206 (2024-04-27), for looking at only"},
+  "empty": true,
+  "colour": "#dcb866",
+  "surface": "plaster",
+  "trim": "#c9c3b5",
+  "roof": {"cover": "sheet", "colour": "#6b625c", "eave": 2.9, "slope": 0.12, "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 6.5,
+      "source": "winter",
+      "windows": [],
+      "plinth": {"to": 0.35, "colour": "#7a4034", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 1,
+      "length": 10.0,
+      "source": "winter",
+      "windows": [],
+      "plinth": {"to": 0.35, "colour": "#7a4034", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 10.0,
+      "source": "winter",
+      "windows": [],
+      "plinth": {"to": 0.35, "colour": "#7a4034", "surface": "plaster"}
+    }
+  ]
+}

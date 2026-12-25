@@ -1,0 +1,28 @@
+{
+  "id": 30235088,
+  "address": "Vallikraavi 16",
+  "sources": {"street": "https://commons.wikimedia.org/wiki/File:Vallikraavi_16.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-23)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095220 (2024-04-27), for looking at only"},
+  "colour": "#b99a70",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#9aa07a",
+  "frame": "#e6e6e2",
+  "pipe": "#a9b0b2",
+  "roof": {"cover": "sheet", "colour": "#7f8078", "source": "street", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 15.3,
+      "source": "street",
+      "zones": [{"to": 3.1, "colour": "#d8cdb4", "surface": "plaster"}],
+      "windows": [
+        {"x": [1.7, 5.2, 9.8, 13.4], "y": 4.1, "w": 1.15, "h": 2.2, "panes": "cross", "surround": "flat", "trim": "#9aa07a", "hood": "flat"},
+        {"x": [3.85, 6.6, 8.4, 11.2], "y": 4.1, "w": 0.55, "h": 2.2, "panes": "one", "surround": "flat", "trim": "#9aa07a", "hood": "flat"},
+        {"x": [5.2, 9.8, 13.6], "y": 1.05, "w": 1.2, "h": 1.6, "panes": "six", "surround": "none"}
+      ],
+      "bands": [{"y": 3.05, "h": 0.12, "d": 0.08, "colour": "#8f7752"}],
+      "plinth": {"to": 0.7, "colour": "#a29d90", "surface": "plaster"},
+      "dormers": [{"kind": "tri", "x": [7.9], "w": 7.6, "h": 2.9, "back": 1.2, "colour": "#c9b08c"}]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": 30227801,
+  "address": "Vallikraavi 15",
+  "sources": {"door": "https://commons.wikimedia.org/wiki/File:Facade_Near_Cathedral_Hill_-_Tartu_-_Estonia_(35347996333).jpg (Adam Jones, CC BY-SA 2.0, 2017-07-25)", "street": "https://commons.wikimedia.org/wiki/File:Vallikraavi_tänav_Tartus.jpg (Ireen Trummer, CC BY-SA 4.0, 2014-05-02)", "spring": "https://commons.wikimedia.org/wiki/File:Vallikraavi_tänav_kevadel.jpg (Ireen Trummer, CC BY-SA 4.0, 2014-05-02)", "yard": "https://commons.wikimedia.org/wiki/File:Wooden_buildings_at_Vallikraavi_Street.jpg (Андрей Романенко, CC BY-SA 4.0, 2017-03-04)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 7206316 (2023-05-10), 8095220 (2024-04-27), for looking at only"},
+  "empty": true,
+  "colour": "#a9b8ac",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#8a6a3c",
+  "frame": "#dcdad2",
+  "roof": {"cover": "sheet", "colour": "#4d443b", "source": "street", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 13.9,
+      "source": "door",
+      "parts": [
+        {"from": 0, "to": 1.15, "windows": []},
+        {"from": 1.15, "to": 13.9, "windows": [], "panels": [{"x": [2.4, 4.4, 8.9, 11.4], "y": 0.85, "w": 1.25, "h": 1.5, "d": 0.03, "colour": "#8a6a3c"}, {"x": [2.4, 4.4, 8.9, 11.4], "y": 0.95, "w": 1.05, "h": 1.3, "d": 0.05, "colour": "#dcc257"}], "doors": [{"x": 6.4, "y": 0.35, "w": 1.3, "h": 2.1, "colour": "#9c8a45", "surround": "flat", "trim": "#8a6a3c"}], "pilasters": {"x": [1.3, 5.4, 7.55, 10.15, 13.75], "w": 0.24, "d": 0.05, "colour": "#8a6a3c"}, "plinth": {"to": 0.35, "colour": "#8d7f74", "surface": "plaster"}}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 8.5,
+      "source": "air",
+      "colour": "#a3a19b",
+      "windows": [{"x": [6.2], "y": 1.2, "w": 0.7, "h": 0.8, "panes": "pair", "surround": "flat"}]
+    }
+  ]
+}

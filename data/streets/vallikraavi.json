@@ -3,6 +3,7 @@
   "sources": {
     "2019": "Mapillary 585584569075015, 1170743646775205, 290785019384694 and 1448371375697125, 2019-08-21 and 2019-08-23, by pealik, CC BY-SA 4.0",
     "2022": "https://gigainvesteeringud.ee/elamukinnisvara/vallikraavi-5/, photos of about 2022, for looking at only",
+    "wall": "https://commons.wikimedia.org/wiki/File:Tartu_-_-i---i-_(32625697125).jpg (Sergei Gussev, CC BY 2.0, 2017-01-28), and aerial photo 8090206 of Maa- ja Ruumiamet, 2024-04-27, for looking at only",
     "2023": "https://vana.ajakirimaja.ee/en/the-living-souls-of-vallikraavi/, a picture of the house after the repair of 2021 to 2023, perhaps drawn by the architects, for looking at only"
   },
   "lines": {
@@ -32,7 +33,8 @@
     {
       "line": [[-80.57, 229.4], [-75.42, 230.88]], "height": 4.8, "colour": "#8c6153", "source": "2019",
       "gate": {"x": 2.9, "w": 2.5, "h": 2.7, "arch": true, "colour": "#8394a8"}
-    }
+    },
+    {"line": [[-139.3, 221.6], [-130.5, 221.2]], "height": 2.7, "colour": "#d9c48a", "source": "wall"}
   ],
   "fences": [
     {"line": [[-31.6, 239.6], [-25.9, 241]], "height": 2.1, "material": "panel", "colour": "#90915a", "source": "2022"},

@@ -1,0 +1,55 @@
+{
+  "id": 30235016,
+  "address": "Vallikraavi 17",
+  "sources": {"yard": "https://commons.wikimedia.org/wiki/File:Wooden_buildings_at_Vallikraavi_Street.jpg (Андрей Романенко, CC BY-SA 4.0, 2017-03-04)", "street": "https://commons.wikimedia.org/wiki/File:Vallikraavi_tänav_kevadel.jpg (Ireen Trummer, CC BY-SA 4.0, 2014-05-02)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095220 (2024-04-27), 7206316 (2023-05-10), for looking at only"},
+  "colour": "#b4ab7c",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#8f5a35",
+  "frame": "#e8e7e2",
+  "pipe": "#a7b0b5",
+  "roof": {"cover": "tin", "colour": "#9fb0bb", "eave": 7.6, "slope": 0.53, "rise": 3.7, "source": "yard", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 22.0,
+      "source": "yard",
+      "windows": [
+        {"x": [1.7, 4.7, 8.0, 10.1, 12.2, 15.9, 19.3], "y": 4.0, "w": 1.05, "h": 1.9, "panes": "low", "surround": "flat", "trim": "#8f5a35"},
+        {"x": [1.7, 4.7, 8.0, 12.2, 15.9, 19.3], "y": 0.75, "w": 1.05, "h": 1.9, "panes": "low", "surround": "flat", "trim": "#8f5a35"}
+      ],
+      "doors": [{"x": 10.1, "y": -0.4, "w": 1.2, "h": 2.5, "colour": "#7a4a2c", "surround": "flat", "trim": "#d9d6c9"}],
+      "canopies": [{"x": 10.1, "y": 2.6, "w": 2.2, "d": 0.9, "colour": "#7f8d86"}],
+      "tower": {"x": 10.1, "y": 7.6, "back": 0, "w": 8.2, "d": 7.0, "h": 3.0, "roof": 1.4, "top": 0.25, "colour": "#b4ab7c", "cover": "#9fb0bb"},
+      "pilasters": {"x": [0.12, 21.88], "w": 0.24, "d": 0.04, "colour": "#8f5a35"},
+      "plinth": {"to": -0.05, "colour": "#8b8378", "surface": "granite"},
+      "pipes": [5.8, 14.399999999999999]
+    },
+    {
+      "ringPoint": 4,
+      "length": 22.0,
+      "source": "street",
+      "windows": [
+        {"x": [2.7, 6.1, 9.8, 11.9, 14.0, 17.3, 20.3], "y": 4.0, "w": 1.05, "h": 1.9, "panes": "low", "surround": "flat", "trim": "#8f5a35"},
+        {"x": [2.7, 6.1, 9.8, 14.0, 17.3, 20.3], "y": 0.75, "w": 1.05, "h": 1.9, "panes": "low", "surround": "flat", "trim": "#8f5a35"}
+      ],
+      "doors": [{"x": 11.9, "y": -0.4, "w": 1.2, "h": 2.5, "colour": "#7a4a2c", "surround": "flat", "trim": "#d9d6c9"}],
+      "canopies": [{"x": 11.9, "y": 2.6, "w": 2.2, "d": 0.9, "colour": "#7f8d86"}],
+      "tower": {"x": 11.9, "y": 7.6, "back": 0, "w": 8.2, "d": 7.0, "h": 3.0, "roof": 1.4, "top": 0.25, "colour": "#b4ab7c", "cover": "#9fb0bb"},
+      "pilasters": {"x": [0.12, 21.88], "w": 0.24, "d": 0.04, "colour": "#8f5a35"},
+      "plinth": {"to": -0.05, "colour": "#8b8378", "surface": "granite"},
+      "pipes": [7.6000000000000005, 16.2]
+    },
+    {
+      "ringPoint": 3,
+      "length": 14.1,
+      "source": "street",
+      "windows": [
+        {"x": [5.7, 8.5], "y": 4.5, "w": 1.05, "h": 1.7, "panes": "low", "surround": "flat", "trim": "#8f5a35"},
+        {"x": [5.7, 8.5], "y": 1.0, "w": 1.05, "h": 1.7, "panes": "low", "surround": "flat", "trim": "#8f5a35"}
+      ],
+      "pilasters": {"x": [0.14, 13.92], "w": 0.24, "d": 0.04, "colour": "#8f5a35"},
+      "plinth": {"to": -0.05, "colour": "#8b8378", "surface": "granite"}
+    }
+  ]
+}

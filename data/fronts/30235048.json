@@ -1,0 +1,101 @@
+{
+  "id": 30235048,
+  "address": "Vallikraavi 14",
+  "sources": {"photo": "https://commons.wikimedia.org/wiki/File:Vallikraavi_14,_Tartu_(2025).jpg (Ivo Kruusamägi, CC BY-SA 4.0, 2025-04-02)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095220 (2024-04-27), 7205616 (2023-05-10), for looking at only"},
+  "colour": "#a4583a",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#b4694a",
+  "frame": "#33383b",
+  "pipe": "#33383b",
+  "roof": {"cover": "tin", "colour": "#3b4a55", "source": "photo", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 16.1,
+      "source": "photo",
+      "eave": 11.9,
+      "mansard": {"colour": "#3b4a55", "cover": "tin"},
+      "windows": [
+        {"x": [2.5, 13.2], "y": 7.1, "w": 1.9, "h": 2.3, "panes": "wideShop", "surround": "flat", "hood": "tri"},
+        {"x": [6.9, 8.8], "y": 7.1, "w": 1.0, "h": 2.3, "panes": "cross", "surround": "none", "hood": "flat"},
+        {"x": [1.85, 3.2, 6.9, 8.8, 12.5, 13.9], "y": 2.8, "w": 0.85, "h": 2.2, "panes": "cross", "surround": "none", "hood": "flat"}
+      ],
+      "balconies": [{"x": 7.9, "y": 6.5, "w": 4.8, "d": 1.1}],
+      "pilasters": {"x": [0.35, 5.0, 10.8, 15.75], "w": 0.6, "d": 0.12, "colour": "#b4694a", "from": 2.0, "to": 11.4},
+      "pipes": [5.45, 10.4],
+      "dormers": [{"kind": "box", "x": [2.5, 7.8, 13.2], "y": 11.9, "w": 2.9, "h": 1.8, "back": 0.15, "colour": "#3b4a55"}],
+      "cornice": {"h": 0.45, "d": 0.3, "colour": "#b4694a"},
+      "bands": [{"y": 6.35, "h": 0.3, "d": 0.12, "colour": "#b4694a"}],
+      "plinth": {"to": 2.0, "colour": "#8d8378", "surface": "granite"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 5.0,
+      "source": "photo",
+      "eave": 11.9,
+      "mansard": {"colour": "#3b4a55", "cover": "tin"},
+      "windows": [{"x": [2.6], "y": 7.1, "w": 1.0, "h": 2.3, "panes": "cross", "surround": "none", "hood": "flat"}],
+      "pipes": [4.8],
+      "cornice": {"h": 0.45, "d": 0.3, "colour": "#b4694a"},
+      "bands": [{"y": 6.35, "h": 0.3, "d": 0.12, "colour": "#b4694a"}],
+      "plinth": {"to": 2.0, "colour": "#8d8378", "surface": "granite"}
+    },
+    {
+      "ringPoint": 4,
+      "length": 3.2,
+      "source": "photo",
+      "eave": 14.1,
+      "mansard": {"colour": "#3b4a55", "cover": "tin"},
+      "windows": [
+        {"x": [1.7], "y": 7.1, "w": 1.0, "h": 2.3, "panes": "cross", "surround": "none", "hood": "flat"},
+        {"x": [1.7], "y": 11.2, "w": 1.0, "h": 2.0, "panes": "cross", "surround": "none", "hood": "flat"}
+      ],
+      "doors": [{"x": 1.6, "y": 2.0, "w": 1.4, "h": 2.7, "colour": "#3d2c26", "steps": 4}],
+      "canopies": [{"x": 1.6, "y": 5.0, "w": 2.6, "d": 1.4, "colour": "#33383b"}],
+      "cornice": {"h": 0.45, "d": 0.3, "colour": "#b4694a"},
+      "bands": [{"y": 6.35, "h": 0.3, "d": 0.12, "colour": "#b4694a"}, {"y": 10.6, "h": 0.25, "d": 0.1, "colour": "#b4694a"}],
+      "plinth": {"to": 2.0, "colour": "#8d8378", "surface": "granite"}
+    },
+    {
+      "ringPoint": 5,
+      "length": 6.7,
+      "source": "photo",
+      "eave": 14.1,
+      "mansard": {"colour": "#3b4a55", "cover": "tin"},
+      "windows": [
+        {"x": [3.3], "y": 7.1, "w": 1.0, "h": 2.3, "panes": "cross", "surround": "none", "hood": "flat"},
+        {"x": [3.3], "y": 11.2, "w": 1.0, "h": 2.0, "panes": "cross", "surround": "none", "hood": "flat"},
+        {"x": [3.3], "y": 2.8, "w": 1.0, "h": 2.2, "panes": "cross", "surround": "none", "hood": "flat"},
+        {"x": [3.3], "y": 0.4, "w": 1.0, "h": 1.2, "panes": "cross", "surround": "none"}
+      ],
+      "cornice": {"h": 0.45, "d": 0.3, "colour": "#b4694a"},
+      "bands": [{"y": 6.35, "h": 0.3, "d": 0.12, "colour": "#b4694a"}, {"y": 10.6, "h": 0.25, "d": 0.1, "colour": "#b4694a"}],
+      "plinth": {"to": 2.0, "colour": "#8d8378", "surface": "granite"}
+    },
+    {
+      "ringPoint": 8,
+      "length": 2.8,
+      "source": "photo",
+      "colour": "#403c3d",
+      "eave": 13.3,
+      "mansard": {"colour": "#3b4a55", "cover": "tin"},
+      "windows": [],
+      "doors": [{"x": 1.4, "y": 0.15, "w": 1.2, "h": 2.2, "colour": "#2c2a2b"}]
+    },
+    {
+      "ringPoint": 9,
+      "length": 5.9,
+      "source": "photo",
+      "colour": "#403c3d",
+      "eave": 13.3,
+      "mansard": {"colour": "#3b4a55", "cover": "tin"},
+      "windows": [
+        {"x": [4.2], "y": 2.7, "w": 1.1, "h": 1.5, "panes": "pair", "surround": "none"},
+        {"x": [4.2], "y": 5.5, "w": 1.1, "h": 1.5, "panes": "pair", "surround": "none"},
+        {"x": [4.2], "y": 8.3, "w": 1.1, "h": 1.5, "panes": "pair", "surround": "none"},
+        {"x": [4.2], "y": 11.1, "w": 1.1, "h": 1.5, "panes": "pair", "surround": "none"}
+      ]
+    }
+  ]
+}

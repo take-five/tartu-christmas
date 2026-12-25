@@ -1,0 +1,49 @@
+{
+  "id": 30228677,
+  "address": "Vallikraavi 12",
+  "sources": {"hill": "https://commons.wikimedia.org/wiki/File:Wooden_buildings_at_Vallikraavi_Street.jpg (Андрей Романенко, CC BY-SA 4.0, 2017-03-04)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8492837 (2024-05-12), 5593298 (2022-04-13), 8095220 (2024-04-27), for looking at only"},
+  "colour": "#8c4a30",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#a9a8a4",
+  "frame": "#7c2f28",
+  "pipe": "#7c7c7c",
+  "roof": {"cover": "slick", "colour": "#6d6a66", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 9.0,
+      "source": "hill",
+      "parts": [
+        {"from": 0, "to": 8.0, "windows": [{"x": [2.3], "y": 1.45, "w": 1.9, "h": 2.45, "panes": "low", "surround": "none"}, {"x": [2.3], "y": 4.6, "w": 1.9, "h": 2.45, "panes": "low", "surround": "none"}, {"x": [2.3], "y": 7.75, "w": 1.9, "h": 2.45, "panes": "low", "surround": "none"}, {"x": [6.6], "y": 1.45, "w": 0.95, "h": 2.45, "panes": "low", "surround": "none"}, {"x": [6.6], "y": 4.6, "w": 0.95, "h": 2.45, "panes": "low", "surround": "none"}, {"x": [6.6], "y": 7.75, "w": 0.95, "h": 2.45, "panes": "low", "surround": "none"}], "bands": [{"y": 0.8, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 3.95, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 7.1, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 10.25, "h": 1.0, "d": 0.25, "colour": "#a9a8a4"}]},
+        {"from": 8.0, "to": 9.0, "windows": [], "bands": [{"y": 0.8, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 3.95, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 7.1, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}]}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 24.6,
+      "source": "guess",
+      "windows": [
+        {"x": {"from": 2.0, "to": 22.6, "count": 7}, "y": 1.45, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"},
+        {"x": {"from": 2.0, "to": 22.6, "count": 7}, "y": 4.6, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"},
+        {"x": {"from": 2.0, "to": 22.6, "count": 7}, "y": 7.75, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"},
+        {"x": {"from": 2.0, "to": 22.6, "count": 7}, "y": 11.3, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"}
+      ],
+      "bands": [
+        {"y": 0.8, "h": 0.6, "d": 0.25, "colour": "#d9704e"},
+        {"y": 3.95, "h": 0.6, "d": 0.25, "colour": "#d9704e"},
+        {"y": 7.1, "h": 0.6, "d": 0.25, "colour": "#d9704e"},
+        {"y": 10.3, "h": 0.6, "d": 0.25, "colour": "#d9704e"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 14.7,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 3.5, "windows": [{"x": [1.8], "y": 1.45, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"}, {"x": [1.8], "y": 4.6, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"}, {"x": [1.8], "y": 7.75, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"}], "bands": [{"y": 0.8, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 3.95, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 7.1, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}]},
+        {"from": 3.5, "to": 14.7, "windows": [{"x": [5.5, 9.0, 12.5], "y": 1.45, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"}, {"x": [5.5, 9.0, 12.5], "y": 4.6, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"}, {"x": [5.5, 9.0, 12.5], "y": 7.75, "w": 1.9, "h": 2.4, "panes": "low", "surround": "none"}], "bands": [{"y": 0.8, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 3.95, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}, {"y": 7.1, "h": 0.6, "d": 0.25, "colour": "#a9a8a4"}]}
+      ]
+    }
+  ]
+}
