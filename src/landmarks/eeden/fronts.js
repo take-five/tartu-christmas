@@ -45,20 +45,16 @@ export function north(c) {
   const w = WALLS.north
   const L = w.length
   ribbed(c, w, 0, 18.7, Y.foot, Y.main, BLACK)
-  red(c, w, 'H&M', { s: 1.55, y: 5.1, height: 1.8, width: 2.3, lean: 0.2, far: true, lift: 0.1 })
   names(c, w, [[1.5, 4.1, 'JYSK', 0.55], [1.5, 3.1, "O'LEARYS", 0.42], [1.5, 2.15, 'HOLIKA HOLIKA', 0.26], [1.5, 1.15, 'SPORTLAND', 0.36], [1.5, 0.15, 'rademar', 0.5], [1.5, -0.95, 'pet city', 0.5], [1.5, -2.05, 'KARUPOEG PUHH', 0.25], [1.5, -3, 'APOLLO', 0.42], [1.5, -3.4, 'KINO-CINEMA', 0.18]])
   // White blinds hang behind the upper glass, with lamps behind them.
   c.ctx.glow.box(w, 3.1, 18.6, 0.75, 4.7, 0, 0.03, [0.72, 0.64, 0.46])
   glazing(c, w, [3.1, 18.6], [4.7, 6.55], { bay: 1.25, lit: 0 })
   for (let k = 0; c.near && k <= 12; k++) board(c, w, 3.07 + k * 1.29, 3.13 + k * 1.29, 0.7, 4.7, STEEL, 0.1)
   for (const y of c.near ? [0.7, 2.9] : []) board(c, w, 3.1, 18.6, y - 0.04, y + 0.04, STEEL, 0.09)
-  red(c, w, 'H&M', { s: 10, y: 1.2, height: 1.1, lean: 0.2, far: true, lift: 0.14 })
-  red(c, w, 'H&M', { s: 5.2, y: -4.2, height: 1.1, lean: 0.2, lift: 0.06 })
   glazing(c, w, [7.8, 12.8], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.9, 1], run: 8, behind: ['phones'], street: true })
   glazing(c, w, [13.5, 18.5], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.8, 1], run: 8, behind: ['clothes'], street: true })
   glassDoor(c, w, { x: 10.3, w: 2.2, y: -2.5, kind: 'phones' })
   glassDoor(c, w, { x: 16, w: 2, y: -2.5, kind: 'clothes' })
-  red(c, w, 'H&M', { s: 16, y: -2.2, height: 0.55, lean: 0.2, lift: 0.14 })
   const door = { x: 35.6, w: 3.6, y: -2.3, leaves: 3, kind: 'grocery' }
   golden(c, w, [18.7, L], Y.main, [
     [roundTree(9.1, 2), 20.8], [giraffe, 25.1], [tree(11.1, 2.2), 28.8], [conifer(8.2, 1.3), 31.5], [conifer(9.1, 1.6), 39.2], [palm(10.9), 41.8], [bush(1.7, 2), 45.5],
@@ -117,7 +113,6 @@ export function west(c) {
   doors.forEach((door) => metalDoor(c, w, door))
   shops.forEach((door) => glassDoor(c, w, door))
   ribbed(c, w, 0, 49.07, Y.main, Y.cinema, DARK)
-  red(c, w, 'H&M', { s: 3.7, y: 7.6, height: 2.6, width: 5, lean: 0.2, far: true, lift: 0.15 })
   const [upper, lower] = [9.4, 7.7]
   names(c, w, [[9.2, upper, 'PEPCO', 0.7], [9.2, lower, "O'LEARYS", 0.8], [15, upper, 'SPORTLAND', 0.65], [15, lower, 'rademar', 0.9], [20.5, upper, 'expert', 0.85], [21, lower, 'pet city', 0.85], [27.3, lower, 'PESUPARADIIS', 0.45], [33, upper, 'chi', 1], [33, lower, 'CHOPSTICKS', 0.5], [39.5, 8.1, 'JYSK', 1.3]])
   red(c, w, 'APOTHEKA', { s: 27, y: upper, height: 0.65 })
@@ -170,7 +165,6 @@ export function low(c) {
   glassDoor(c, w, kraba)
   name(c, w, 'KRABA', { s: 39, y: -2.2, height: 0.42 })
   ribbed(c, w, 0, w.length, 0, Y.low, BLACK)
-  red(c, w, 'H&M', { s: 1.7, y: 0.22, height: 0.8, lean: 0.2 })
   names(c, w, [
     [5, 0.35, 'JYSK', 0.5], [8, 0.4, 'KODUEKSTRA', 0.3], [11.1, 0.42, 'instrumentarium', 0.28], [14.2, 0.42, 'OPTIUM GRUPP', 0.27], [17, 0.4, 'TOP SHOP', 0.34], [20, 0.42, 'SALMAN SÄIS', 0.3], [22.9, 0.38, 'OHOO', 0.42],
     [25.9, 0.42, 'EVELATUS', 0.32], [30.6, 0.4, 'CHOPSTICKS', 0.36], [34, 0.42, 'CHARLOT', 0.36], [37.2, 0.4, 'KRABA', 0.4], [40.2, 0.4, 'pet city', 0.45], [43.4, 0.42, 'DENIM DREAM', 0.32], [46.4, 0.38, 'expert', 0.48], [49.3, 0.42, 'FITLIFE', 0.36],
