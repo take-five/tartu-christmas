@@ -7,7 +7,7 @@ import { SANS, arc } from '../parts/glyphs.js'
 import { lettering } from '../parts/lettering.js'
 import { disc, poster } from '../parts/shapes.js'
 import { bar, lerp, steps } from '../parts/span.js'
-import { COOL, DARK, DOORS, DOT, FOOT, FRONT, GREY, HOUSE, BULB, LAMP, LONG, RED, ROOF, STEEL, WHITE, plainWalls } from './plan.js'
+import { COOL, DARK, DOORS, DOT, FOOT, FRONT, GREY, HOUSE, BULB, LAMP, LONG, RED, ROOF, SHORT, STEEL, WHITE, plainWalls } from './plan.js'
 
 const BRICK = rgb('#9a5a45')
 const GREEN = [0.012, 0.032, 0.034]
@@ -100,16 +100,14 @@ export function entrance(ctx, random, far) {
   }
 }
 
-function canopy(ctx, ring, y0, y1) {
+function canopy(ctx, ring, y0, y1, edge = DARK) {
   ctx.snow.concave(ring.map(([x, z]) => [x, y1, z]), [0, 1, 0], SNOW)
   ctx.metal.concave(ring.map(([x, z]) => [x, y0, z]), [0, -1, 0], STEEL)
-  const c = [0, 1].map((i) => ring.reduce((sum, p) => sum + p[i], 0) / ring.length)
+  const turn = Math.sign(ring.reduce((sum, [x, z], i) => sum + x * ring[(i + 1) % ring.length][1] - z * ring[(i + 1) % ring.length][0], 0))
   ring.forEach((p, i) => {
     const q = ring[(i + 1) % ring.length]
     const k = Math.hypot(q[0] - p[0], q[1] - p[1])
-    let n = [(q[1] - p[1]) / k, (p[0] - q[0]) / k]
-    if ((p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1] < 0) n = n.map((v) => -v)
-    ctx.metal.poly([[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], [n[0], 0, n[1]], DARK)
+    ctx.metal.poly([[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], [(turn * (q[1] - p[1])) / k, 0, (turn * (p[0] - q[0])) / k], edge)
   })
 }
 
@@ -123,8 +121,10 @@ const TERRACE_Y = -0.9
 export function promenade(ctx, random, far) {
   const L = LONG.length
   glass(ctx, LONG, 0, 52, { random, far })
-  dotted(ctx, LONG, 52, L, FOOT, ROOF, random, { far })
-  curtain(ctx, LONG, { s0: 52, s1: L, y0: TERRACE_Y, y1: ROOF, floors: 1, bay: 1.9, spandrel: 0, random, lit: 0.8, levels: [0.35, 0.6], run: 5, shelves: false, colour: MULLION, far, d: 0.04 })
+  for (const [wall, s0, s1] of [[LONG, 52, L], [SHORT, 0, SHORT.length]]) {
+    dotted(ctx, wall, s0, s1, FOOT, ROOF, random, { far })
+    curtain(ctx, wall, { s0, s1, y0: TERRACE_Y, y1: ROOF, floors: 1, bay: 1.9, spandrel: 0, random, lit: 0.8, levels: [0.35, 0.6], run: 5, shelves: false, colour: MULLION, far, d: 0.04 })
+  }
   tower(ctx, random, far)
   bay(ctx, random, far)
   terrace(ctx, far)
@@ -192,27 +192,26 @@ function bay(ctx, random, far) {
   ctx.field.add(...front.at((a + b) / 2, -1.5, 2.5), COOL, 14, 11)
 }
 
-/** Terrace of the café on slanting columns, below a thin roof. */
+/** Terrace of the café on slanting columns, below a thin roof. Both go around the end of the house. */
 function terrace(ctx, far) {
   const [a, b] = TERRACE
-  const D = 4.2
-  const box = (builder, s0, s1, y0, y1, d0, d1, colour, top) => builder.box(LONG, s0, s1, y0, y1, d0, d1, colour, { back: true, topColour: top ?? colour })
-  box(ctx.metal, a, b, TERRACE_Y - 0.35, TERRACE_Y, 0, D, STEEL, SNOW)
-  box(ctx.metal, a - 1.4, b + 1, 4.35, 4.85, -0.5, D + 0.6, DARK, SNOW)
-  box(ctx.pane, a, b, TERRACE_Y + 0.1, TERRACE_Y + 1.05, D - 0.06, D - 0.02, [0.16, 0.22, 0.24])
-  box(ctx.metal, a, b, TERRACE_Y + 1.05, TERRACE_Y + 1.1, D - 0.08, D, STEEL)
-  const post = (s0, s1) => bar(ctx.metal, LONG.at(s0, FOOT, D - 0.5), LONG.at(s1, 4.4, D - 0.5), 0.13, STEEL)
-  post(a + 1.8, a + 5)
-  post(a + 8.6, a + 5.6)
-  ctx.colliders.push(...[a + 2, a + 8.4].map((s) => ({ x: LONG.at(s, 0, D - 0.5)[0], z: LONG.at(s, 0, D - 0.5)[2], r: 0.35 })))
-  for (const s of steps(a + 11, b - 1, 4)) {
-    post(s, s)
-    const [x, , z] = LONG.at(s, 0, D - 0.5)
-    ctx.colliders.push({ x, z, r: 0.3 })
+  const [D, BACK] = [4.2, -6.4]
+  const ring = (points) => points.map(([s, d]) => place(LONG.at(s, 0, d)))
+  canopy(ctx, ring([[a, 0], [a, D], [b, D], [b, BACK], [62, BACK], [LONG.length, 0]]), TERRACE_Y - 0.35, TERRACE_Y, STEEL)
+  canopy(ctx, ring([[a - 1.4, -0.5], [a - 1.4, D + 0.6], [b + 1, D + 0.6], [b + 1, BACK - 1.2], [62.6, BACK - 1.2], [58, -0.5]]), 4.35, 4.85)
+  for (const [s0, s1, d0, d1] of [[a, b, D - 0.08, D], [b - 0.08, b, BACK, D - 0.08], [62.2, b - 0.08, BACK, BACK + 0.08]]) {
+    ctx.pane.box(LONG, s0 + 0.02, s1 - 0.02, TERRACE_Y + 0.1, TERRACE_Y + 1.05, d0 + 0.02, d1 - 0.02, [0.16, 0.22, 0.24], { back: true })
+    ctx.metal.box(LONG, s0, s1, TERRACE_Y + 1.05, TERRACE_Y + 1.1, d0, d1, STEEL, { back: true })
   }
-  for (const s of steps(a + 3, b - 3, 4)) {
-    ctx.bulbs.add(...LONG.at(s, 4.3, D / 2), BULB, 0.14)
-    ctx.field.add(...LONG.at(s, 2.6, D / 2 + 0.6), LAMP, 11, 9)
+  // The foot and the head of each column. The footpath passes between those at 60 and at 67 m.
+  for (const [s0, s1, d] of [[a + 1.8, a + 5, D - 0.5], [a + 8.6, a + 5.6, D - 0.5], [50, 50, D - 0.5], [55, 55, D - 0.5], [60, 60, D - 0.5], [67.4, 70, D - 0.5], [67.4, 70, BACK + 0.5]]) {
+    bar(ctx.metal, LONG.at(s0, FOOT, d), LONG.at(s1, 4.4, d), 0.13, STEEL)
+    const [x, , z] = LONG.at(s0, 0, d)
+    ctx.colliders.push({ x, z, r: 0.35 })
+  }
+  for (const [s, d] of [...steps(a + 3, b - 3, 4).map((s) => [s, D / 2]), [67, -3.5]]) {
+    ctx.bulbs.add(...LONG.at(s, 4.3, d), BULB, 0.14)
+    ctx.field.add(...LONG.at(s, 2.6, d + 0.6), LAMP, 11, 9)
   }
   for (const s of steps(a + 6, b - 4, 3)) ctx.field.add(...LONG.at(s, -2.2, D / 2), LAMP, 8, 8)
 }

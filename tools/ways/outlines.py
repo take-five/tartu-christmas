@@ -26,14 +26,16 @@ from relief import ZERO
 CHUNK = 768
 # Houses in the centre that get the outline of the survey. Lai 17 was too wide for the path to Lai 19.
 SURVEYED = [30228176]
-# Houses of the town that get the outlines of the map: rows of garages, yards between houses, and parts that are gone.
-MAPPED = [720861, 725820, 720471, 724290, 5689885, 706310, 713939, 721481, 722516, 726680, 723310, 8568872]
+# Houses of the town that get the outlines of the map: rows of garages, yards between houses, the yard of the factory at Tehase 19c, and parts that are gone.
+MAPPED = [720861, 725820, 720471, 724290, 5689885, 706310, 713939, 721481, 722516, 726680, 723310, 8568872, 713326]
 # The aerial photo shows a new crossing here.
 GONE = [726987]
 # Smaller parts and thinner strips come from differences between the two outlines.
 SMALLEST, THIN = 14, 0.4
 # An outline that agrees with the map by this share was corrected before.
 DONE = 0.97
+# The survey has no roof over a house that was built later in a yard. Its height in metres is a guess.
+NEWER = 7
 
 
 def ring_of(plan, digits):
@@ -106,6 +108,8 @@ def correct_town(source):
                     ring = ring_of(part, 1)
                     item = [number_of(number, k), kind, base, height, packed(ring, x0, z0)]
                     found = roof and cut(ring, [measured(opened(flat), base, roof[0], x0, z0)])
+                    if roof and not found:
+                        item[3] = NEWER * 10
                     if found:
                         shape, low, top = found
                         item[3] = round(float(top) * 10)

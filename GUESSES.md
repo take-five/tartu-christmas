@@ -122,7 +122,9 @@ No photo or map confirms these details. They need a source and not repair work.
 - Küüni 5B: that a gateway leads into the yard comes from the map only. No photo of it was found
 - Arcades of Ujula 2, the school at Kaunase puiestee 70, Lidl at Kalda tee and the nursing home at Nõlvaku 10: the depth, the height and the number of columns. Only Ujula 2 was compared with a street photo
 - Delta: the place where the ground floor ends at the south tip comes from street photos and was not measured
-- 12 houses of the town have outlines from OpenStreetMap, because the older outlines closed a way. One more house (726987) is left out, because the aerial photo shows a crossing in its place
+- 13 houses of the town have outlines from OpenStreetMap, because the older outlines closed a way. The height of the house in the yard of Tehase 19c (7 m) is a guess, because it is newer than the survey. One more house (726987) is left out, because the aerial photo shows a crossing in its place
+- The ground below the two bridges of Idaringtee over a cycleway is a straight line between the ground on both sides, because the survey has no heights there. The walls beside the cycleway are snow slopes
+- The two piers at (-507, -1188) and (1505, 1297) have the outlines of the map. Their height above the water is a guess. The river path at (1520, 2595) lies up to 15 m farther from the river than in reality, because the river of the page is wider there than on the aerial photo
 - The gallery between Tasku and Hotel Dorpat is as high as floor 2 of the mall. Its glass sides, its lamps, its roof and the doors at the hotel are guesses, and its end at Tasku stands about 2.5 m from the one on the city map. The gaps in the railings of Vabadussild are 3.8 m and 7.6 m wide
 - Town hall: the places of the poles and lamps come from photos of 2012 and 2018 and can be wrong by 0.7 m. The aerial photo suggests another place for the north lamp. The order of the flags is from September 2025
 - Heino Eller music school: the north and west windows of the brick block, the ground floor of the yellow front and the lower windows of the west house. The photos are from 2016 and 2017
@@ -160,7 +162,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - The front of Kvartal to Riia street follows a photo of about 2020. The curtains of light there are a guess from Turu street
 - The yard side of Tasku and its side to Soola street are guesses. Only the heights and the canopy there are from the survey data
 - Song festival stage: all lamps are guesses, the photos show the place by day. The control house and the lower rooms are simple, and the banners of sponsors are left out
-- AHHAA: the strength and colour of the lamps, the lamp posts, the picture on the screen and the positions of the flags are guesses. The way down to the car park ends after 5 m, because the ground of the town has no slope there
+- AHHAA: the strength and colour of the lamps, the lamp posts, the picture on the screen and the positions of the flags are guesses. The way down to the car park ends after 5 m, because the ground of the town has no slope there. The columns below the roof at the south end and the glass on the terrace are read from photos of 2022, and their exact places are guesses. The map shows a construction site beside the footpath there since 2026, and the page does not have it
 - Aparaaditehas: the painting is a free drawing in the manner of the real one. The positions of names, tables, trees of light and wall lamps, the lit name over the gate, and the names RAAMATUD and KOHVIK are guesses. The outer walls to the neighbours are plain
 - The paving of data/streets has colours by eye. Most photos of Rüütli and Küüni are from 2018 and 2019, so later repairs can be missing
 - The widths of the strips in Rüütli are right within about 0.5 m. North of Munga street they are guesses

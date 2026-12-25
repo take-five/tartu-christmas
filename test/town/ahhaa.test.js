@@ -29,3 +29,9 @@ test('the player walks over the square to the main door and past the long front,
   assert.ok(!go(walkerIn(city)(650, 370.5), 657.5, 370.5, 8))
   assert.ok(go(walkerIn(city)(664, 413), 698, 453, 60))
 })
+
+test('the player walks below the terrace of the café, and does not go into the house from there', () => {
+  assert.ok(go(walkerIn(city)(698, 453), 714, 440, 40))
+  assert.ok(go(walkerIn(city)(714, 440), 698, 453, 40))
+  assert.ok(!go(walkerIn(city)(704, 446), 700, 436, 8))
+})

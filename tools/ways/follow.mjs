@@ -43,6 +43,13 @@ function track(line) {
   }
 }
 
+/** A block at the start of a way, as a player sees it who comes from the other end: [block, way]. A way can begin at the door of a house. */
+export function seenFromOutside(block, way) {
+  if (block.s > 0) return [block, way]
+  const { length } = track(way.line)
+  return [{ ...block, s: length - block.to, to: length }, { ...way, line: way.line.toReversed() }]
+}
+
 const stateOf = ({ x, z, floor }) => ({ x, z, floor })
 
 /** Moves the player to a point in steps. Returns true when they reach it. */

@@ -33,16 +33,19 @@ const EAST = [760, 410]
 /** The front to the square, from the car park entrance to the main door. */
 export const FRONT = wallBetween(NORTH, [667.3, 389.5], SQUARE)
 export const DOORS = wallBetween([667.3, 389.5], WEST, SQUARE)
-/** The long glass front to the promenade. The terrace and its roof stand before its end. */
-export const LONG = wallBetween(WEST, [709.6, 452.6], PROMENADE)
+const [END, CORNER] = [[700.8, 442.2], [708.8, 440.6]]
+/** The long glass front to the promenade. The terrace and its roof go on past its end, and a footpath passes below them. */
+export const LONG = wallBetween(WEST, END, PROMENADE)
+/** The short wall below the roof of the terrace. */
+export const SHORT = wallBetween(END, CORNER, [710, 455])
 
 export const PLAIN = [
-  [[709.6, 452.6], [714.2, 447.1]],   [[714.2, 447.1], [708.8, 440.6]], [[708.8, 440.6], [745.5, 428.5]], [[745.5, 428.5], [738.9, 408.4]], [[738.9, 408.4], [725.2, 412.9]],
+  [CORNER, [745.5, 428.5]], [[745.5, 428.5], [738.9, 408.4]], [[738.9, 408.4], [725.2, 412.9]],
   [[725.2, 412.9], [724.3, 407]], [[724.3, 407], [730.4, 405.2]], [[730.4, 405.2], [728.5, 398.9]], [[728.5, 398.9], [738, 390.6]],
   [[738, 390.6], [717.4, 367.9]], [[717.4, 367.9], [712.9, 372.6]], [[712.9, 372.6], NORTH],
 ]
-const outside = [[720, 460], [722, 442], [740, 460], EAST, [735, 395], [735, 409], [728, 409], [740, 402], [745, 402], [745, 365], [700, 360], [705, 355]]
+const outside = [[740, 460], EAST, [735, 395], [735, 409], [728, 409], [740, 402], [745, 402], [745, 365], [700, 360], [705, 355]]
 export const plainWalls = () => PLAIN.map(([a, b], i) => wallBetween(a, b, outside[i]))
 
 /** Outline of the whole house without the roofs that hang over the square and the terrace. */
-export const HOUSE = [NORTH, [667.3, 389.5], WEST, [709.6, 452.6], ...PLAIN.slice(0, 11).map(([, b]) => b)]
+export const HOUSE = [NORTH, [667.3, 389.5], WEST, END, CORNER, ...PLAIN.slice(0, 9).map(([, b]) => b)]

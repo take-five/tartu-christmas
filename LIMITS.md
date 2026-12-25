@@ -82,7 +82,8 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Landmarks other than Kaluri 2 and Riia 4, and houses outside the centre, have no street signs
 - No fences or playgrounds outside the centre
 - Sõpruse bridge has some doubled railings
-- Pedestrian tunnels below embankments cannot be walked
+- Pedestrian tunnels below embankments cannot be walked, for example the one below Riia street at Lõunakeskus. Its stairs are closed at (-2607, 1477) and (-2570, 1470)
+- The garden gate of Magasini 12, the gate of the A. Le Coq brewery at Laulupeo pst and the car port of Akvarelli 11 stay closed, because they are closed or private in reality
 
 ## Houses and places
 - Vanemuise kontserdimaja: the thujas, the ramp at the back and the stone pier at the driveway are missing. The paving in front has a hard straight edge to the snow

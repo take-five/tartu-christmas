@@ -33,6 +33,11 @@ const PLACES = [
   [219.3, -4159.2, 'a path for the staff of a factory'],
   [663.8, -386.1, 'a gateway that the page has 2 m beside the way of the map'],
   [-481, -2061.9, 'a gateway that the page has beside the way of the map'],
+  [210.2, 273.2, 'the steps of Uueturu, which the page has 3 m beside the way of the map'],
+  [204.7, 262.4, 'the wall beside the steps of Uueturu. The player goes round its end'],
+  [-85.1, -400.8, 'the garden gate of Magasini 12'],
+  [-875.4, -583.8, 'the gate with a barrier of the A. Le Coq brewery'],
+  [4269.9, 2302.2, 'the private car port of Akvarelli 11'],
 ]
 const NEAR = 2
 

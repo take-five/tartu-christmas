@@ -1,6 +1,7 @@
 // Lists the places where the player gets stuck on a footpath, a pavement, steps or a service road, with the reason.
 // Usage: node tools/ways/check.mjs [centre|town] [--json file] [--map <map file from Overpass>] [--threads 2]
-// It only counts the places that are closed in reality too, see closed.mjs. With the map file it also leaves out private ways.
+// It only counts the places that are closed in reality too, see closed.mjs. With the map file it also leaves out private ways,
+// for example the lanes of the bus station.
 import { writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
@@ -10,7 +11,7 @@ import { distanceToSegment } from '../../src/geo/polygon.js'
 import { index, loadTown } from '../../test/town/town.js'
 import { readMap } from '../town/traffic/osm.mjs'
 import { closedBecause } from './closed.mjs'
-import { blocksOn, reasonOf } from './follow.mjs'
+import { blocksOn, reasonOf, seenFromOutside } from './follow.mjs'
 import { centreWays, halfWidth, townWays } from './ways.mjs'
 import { createWorld } from './world.mjs'
 
@@ -53,7 +54,7 @@ if (isMainThread) {
     const there = blocksOn(world.walker, way, half)
     const line = way.line.toReversed()
     const back = blocksOn(world.walker, { ...way, line }, half).filter((b) => !there.some((o) => Math.hypot(o.x - b.x, o.z - b.z) < 4 + b.to - b.s))
-    return [...there.map((b) => [b, way]), ...back.map((b) => [b, { ...way, line }])].map(([b, w]) => {
+    return [...there.map((b) => seenFromOutside(b, way)), ...back.map((b) => seenFromOutside(b, { ...way, line }))].map(([b, w]) => {
       const block = { kind: way.kind, name: way.name, x: +b.x.toFixed(1), z: +b.z.toFixed(1), long: +(b.to - b.s).toFixed(1), toEnd: b.to >= lengthOf(w.line) - 0.5, ...reasonOf(world, w, b) }
       const [x, z] = w.line.at(-1)
       return { ...block, closed: closedBecause(block, w, lines.at(x, z, 1)) ?? undefined }
