@@ -1,0 +1,23 @@
+{
+  "id": 714191,
+  "address": "Narva mnt 127",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1905466142943550 (richlv, CC BY-SA 4.0, 2019-04-22)"},
+  "colour": "#7f4336",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#cdc4b4",
+  "frame": "#efece4",
+  "pipe": "#8f8a84",
+  "roof": {"cover": "tin", "colour": "#6c6664"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 18.8,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 6.4, "source": "guess", "plinth": {"to": 3.1, "colour": "#8b7b6d", "surface": "plaster"}, "windows": [{"x": [1.6, 4.5], "y": 4.2, "w": 1.15, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [1.6, 4.5], "y": 6.95, "w": 1.15, "h": 1.6, "panes": "cross", "surround": "boards"}]},
+        {"from": 6.4, "to": 18.8, "plinth": {"to": 2.9, "colour": "#8b7b6d", "surface": "plaster"}, "windows": [{"x": [7.3, 14.1, 16.9], "y": 6.95, "w": 1.2, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [10.7], "y": 6.95, "w": 1.8, "h": 1.65, "panes": "triple", "surround": "boards"}, {"x": [8.9, 12.35], "y": 6.95, "w": 0.6, "h": 1.65, "panes": "one", "surround": "boards"}, {"x": [7.0, 13.9, 16.7], "y": 4.15, "w": 1.15, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [8.6, 12.15], "y": 4.15, "w": 0.6, "h": 1.55, "panes": "one", "surround": "boards"}], "doors": [{"x": 10.3, "y": 2.7, "w": 1.25, "h": 2.7, "colour": "#5a4a41", "steps": 2}]}
+      ]
+    }
+  ]
+}

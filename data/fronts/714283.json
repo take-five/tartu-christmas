@@ -1,0 +1,36 @@
+{
+  "id": 714283,
+  "address": "Narva mnt 94",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=569851800648395 (richlv, CC BY-SA 4.0, 2019-04-22)", "front2": "https://www.mapillary.com/app/?pKey=733037017759834 (jorrarro, CC BY-SA 4.0, 2022-08-13)"},
+  "colour": "#7f8895",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#7f8895",
+  "frame": "#8c3344",
+  "pipe": "#6f7780",
+  "roof": {"cover": "tin", "colour": "#6a7076"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 9.6,
+      "source": "front",
+      "zones": [{"to": 3.6, "colour": "#50555c"}],
+      "windows": [
+        {"x": [3.0, 6.1], "y": 4.9, "w": 1.7, "h": 1.7, "panes": "cross", "surround": "none"},
+        {"x": [3.0, 6.1], "y": 8.0, "w": 1.7, "h": 1.7, "panes": "cross", "surround": "none"},
+        {"x": [3.0, 6.1], "y": 11.1, "w": 1.7, "h": 1.7, "panes": "cross", "surround": "none"},
+        {"x": [0.95, 8.4], "y": 4.9, "w": 0.65, "h": 1.7, "panes": "one", "surround": "none"},
+        {"x": [0.95, 8.4], "y": 8.0, "w": 0.65, "h": 1.7, "panes": "one", "surround": "none"},
+        {"x": [0.95, 8.4], "y": 11.1, "w": 0.65, "h": 1.7, "panes": "one", "surround": "none"},
+        {"x": [3.6, 5.6, 7.6], "y": 1.6, "w": 0.55, "h": 1.7, "panes": "one", "surround": "none"}
+      ],
+      "doors": [{"x": 1.2, "y": 0.6, "w": 1.2, "h": 2.3, "colour": "#33373c"}]
+    },
+    {
+      "ringPoint": 0,
+      "length": 4.2,
+      "source": "front2",
+      "windows": []
+    }
+  ]
+}

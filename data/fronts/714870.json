@@ -1,0 +1,30 @@
+{
+  "id": 714870,
+  "address": "Narva mnt 96",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=489275899704239 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "front2": "https://www.mapillary.com/app/?pKey=1207866566582223 (jorrarro, CC BY-SA 4.0, 2023-05-07)"},
+  "colour": "#e2cf9f",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#cdb98a",
+  "frame": "#e9e4d8",
+  "pipe": "#c5b594",
+  "roof": {"cover": "tin", "colour": "#665b58"},
+  "walls": [
+    {
+      "ringPoint": 11,
+      "length": 31.0,
+      "source": "front",
+      "zones": [{"to": 3.7, "colour": "#6d6763"}],
+      "windows": [
+        {"x": [4.4, 5.5, 6.6, 9.4, 10.5, 11.6, 14.5, 15.6, 16.7, 19.5, 20.6, 21.7, 25.1, 26.2, 27.3], "y": 7.5, "w": 0.65, "h": 1.2, "panes": "one", "surround": "none"},
+        {"x": [4.4, 6.6, 9.4, 11.6, 14.5, 16.7, 19.5, 21.7, 25.1, 27.3], "y": 4.3, "w": 1.05, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [4.6, 9.5], "y": 1.35, "w": 1.6, "h": 1.75, "panes": "one", "surround": "none", "kind": "shop"},
+        {"x": [14.6, 19.6, 25.2], "y": 1.95, "w": 1.6, "h": 1.4, "panes": "one", "surround": "none", "kind": "shop"},
+        {"x": [6.7, 16.8, 21.8, 27.4], "y": 1.95, "w": 0.8, "h": 1.4, "panes": "one", "surround": "none"}
+      ],
+      "doors": [{"x": 11.6, "y": 0.7, "w": 1.05, "h": 2.4, "colour": "#37322f"}],
+      "bands": [{"y": 3.65, "h": 0.12, "d": 0.08}, {"y": 6.85, "h": 0.2, "d": 0.12}],
+      "pipes": [0.3, 30.7]
+    }
+  ]
+}
