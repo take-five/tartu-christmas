@@ -1,0 +1,53 @@
+{
+  "id": 30234444,
+  "address": "Munga 1a",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=3850122845035214 (richlv, CC BY-SA 4.0, 2018-04-30)", "far": "https://www.mapillary.com/app/?pKey=820362565525549 (richlv, CC BY-SA 4.0, 2018-04-30)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 5593298 (2022-04-13), 8090206 (2024-04-27), for looking at only"},
+  "colour": "#dfcf9f",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#e4e2da",
+  "frame": "#c9c4b6",
+  "pipe": "#7d3a32",
+  "roof": {"cover": "tin", "colour": "#83423a", "source": "street", "chimneys": [{"at": [-200.3, -162.7], "w": 1.1, "h": 0.3, "colour": "#7a3b34"}]},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 8.4,
+      "source": "street",
+      "quoins": ["left", "right"],
+      "cornice": {"h": 0.5, "d": 0.6, "colour": "#e4e2da"},
+      "windows": [],
+      "pilasters": {"x": [2.75, 5.45], "w": 0.4, "d": 0.15, "colour": "#e4e2da", "from": 0.6, "to": 4.7},
+      "doors": [
+        {"x": 1.5, "y": 0.6, "w": 1.0, "h": 2.8, "colour": "#d3d1c8"},
+        {"x": 6.7, "y": 0.6, "w": 1.0, "h": 2.8, "colour": "#d3d1c8"},
+        {"x": 4.1, "y": 0.6, "w": 1.2, "h": 2.8, "arch": true, "colour": "#b9b6aa", "surround": "flat", "trim": "#e4e2da"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 5.9,
+      "source": "street",
+      "quoins": ["left", "right"],
+      "cornice": {"h": 0.5, "d": 0.6, "colour": "#e4e2da"},
+      "windows": [],
+      "pipes": [3.4]
+    },
+    {
+      "ringPoint": 3,
+      "length": 5.9,
+      "source": "guess",
+      "quoins": ["left", "right"],
+      "cornice": {"h": 0.5, "d": 0.6, "colour": "#e4e2da"},
+      "windows": []
+    },
+    {
+      "ringPoint": 4,
+      "length": 8.4,
+      "source": "guess",
+      "quoins": ["left", "right"],
+      "cornice": {"h": 0.5, "d": 0.6, "colour": "#e4e2da"},
+      "windows": []
+    }
+  ]
+}
