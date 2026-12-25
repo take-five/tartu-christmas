@@ -20,6 +20,12 @@ test('every house of a chunk stands in one of its tiles', () => {
   assert.deepEqual(lost, [])
 })
 
+test('every house has a whole number of its own, because its colours and its chimney come from it', () => {
+  const ids = [...loadTown(...index.chunks).town.chunks.values()].flatMap((chunk) => chunk.houses.map((h) => h.id))
+  assert.deepEqual(ids.filter((id) => !Number.isInteger(id)), [])
+  assert.equal(new Set(ids).size, ids.length)
+})
+
 test('a house of the town with a description shows the described windows', () => {
   const city = loadTown([0, 1])
   // Four corners with three numbers for each pane of glass, in the tile of the green timber house in Karlova.

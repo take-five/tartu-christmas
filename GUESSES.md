@@ -43,6 +43,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Küüni 5B: that a gateway leads into the yard comes from the map only. No photo of it was found
 - Arcades of Ujula 2, the school at Kaunase puiestee 70, Lidl at Kalda tee and the nursing home at Nõlvaku 10: the depth, the height and the number of columns. Only Ujula 2 was compared with a street photo
 - Delta: the place where the ground floor ends at the south tip comes from street photos and was not measured
+- 12 houses of the town have outlines from OpenStreetMap, because the older outlines closed a way. One more house (726987) is left out, because the aerial photo shows a crossing in its place
 - The bridge between Tasku and Hotel Dorpat is 4.6 m above the ground, and the gaps in the railings of Vabadussild are 3.8 m and 7.6 m wide
 - Town hall: the places of the poles and lamps come from photos of 2012 and 2018 and can be wrong by 0.7 m. The aerial photo suggests another place for the north lamp. The order of the flags is from September 2025
 - Heino Eller music school: the north and west windows of the brick block, the ground floor of the yellow front and the lower windows of the west house. The photos are from 2016 and 2017
