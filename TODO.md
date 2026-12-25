@@ -10,12 +10,12 @@ The order is by effect on a visitor, then by the number of visitors who notice i
    - The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
    - The light level was measured only on a Mac with a slower processor setting. The user tried a real Android tablet before the work on loading: mostly 30 pictures per second, and 18 to 21 between parts of the city. A test after that work is missing
 2. Cars wait about a minute on average at Narva mnt and Puiestee, and up to 6 minutes, because cars that turn left share a lane with cars that go straight on. Near the museum at (727, -1882) one car waited 4 minutes. Around Kalda tee about 28 % fewer cars were counted after the last change, and the reason is not known
-3. The user has to listen to the new hooves (in or beside the carriage on Raekoja plats, on stone and on snow) and to the new carols near the market cabins. Also walk from the square into Küüni, from (25, 8) to (25, 30), where the houses must make the market music quieter. Nobody has heard them in the page yet
+3. The user has to listen to the new hooves (in or beside the carriage on Raekoja plats, on stone and on snow) and to the new carols near the market cabins. Also walk from the square into Küüni, from (25, 8) to (25, 30), where the houses must make the market music quieter. In Cruffin the talk of the guests must sound natural, and the square must be quiet. Nobody has heard them in the page yet
 
 ## 2. High value: visible in the main places
 1. Shop windows, malls and offices: the guests in cafes are flat, do not move, and are the same three people everywhere. Heads of shop dummies are too bright, and long clothes windows repeat the same dummies. Doors have no printed opening hours. Kaubamaja, Delta and the bus station were not checked from 1 to 3 m
 2. Raekoja plats: find sources for the terraces in winter, for the signs of 12 and 14, and for which windows belong to whom in 1 and 11. `data/tenants/raekoja-plats.json` has the sources
-3. The player can walk into cafes. The user asked for it on 25.12.2026. Start with Cruffin at Raekoja plats 6, because its room has good photos: a door that opens, a room with a counter, tables and guests, warm light and quieter sounds from the square. The room must cost no work while the player is far from it. Then add more cafes with the same parts
+3. More cafes that the player can enter, with the parts in `src/rooms`. The first one is Cruffin at Raekoja plats 6. Its menu has no words, its vaulted ceiling is missing, and guests do not come and go
 4. Vehicles touch about once in three hours of simulated traffic in the centre, for example at (473, 327)
 5. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
 
