@@ -79,7 +79,7 @@ export function build(ctx, site) {
   function wall(frame, eave, openings) {
     const { length } = frame
     face(ctx.plaster, frame, 0, length, low, 0.02, GREY)
-    windowWall(ctx, frame, [0, length, 0, eave - CORNICE], openings, YELLOW, look)
+    windowWall(ctx, frame, [0, length, 0, eave - CORNICE], openings.map((o) => ({ ...o, behind: ['fast'] })), YELLOW, look)
     face(ctx.plaster, frame, 0, length, eave - CORNICE, eave, WHITE)
     ctx.plaster.box(frame, 0, length, low, 0.42, 0, 0.07, GREY)
     ctx.plaster.box(frame, 0, length, eave - 0.14, eave, 0, 0.16, WHITE)

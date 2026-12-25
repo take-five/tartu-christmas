@@ -58,8 +58,8 @@ function shops(c) {
 
   face(ctx.plaster, wall, 18, 111, 40.6, 42.7, DARK)
   panels(c, wall, 18, 94, 37.3, 40.6, 0.3)
-  // The names above give the kinds: second-hand clothes, sports and jeans, a restaurant, books, and toys.
-  for (const [from, to, kind] of [[18, 61, 'clothes'], [61, 70.5, 'books'], [70.5, 79, 'restaurant'], [79, 86, 'clothes'], [86, 94, 'gifts']]) shopWindows(c, wall, from, to, 37.3, { behind: [kind] })
+  // The names above give the kinds: second-hand clothes, sports and jeans, sushi, books, and toys.
+  for (const [from, to, kind] of [[18, 61, 'clothes'], [61, 70.5, 'books'], [70.5, 79, 'sushi'], [79, 86, 'clothes'], [86, 94, 'gifts']]) shopWindows(c, wall, from, to, 37.3, { behind: [kind] })
   for (const [s, text, colour, height] of BAND) name(c, wall, text, { s, y: 41.2, height, colour: LIGHT[colour], far: height > 0.8 })
   // The second-hand shop has a white roof of its own above its door.
   ctx.plaster.box(FRAME, 22, 40, 37, 37.8, -3.9, -1.9, PALE, { topColour: SNOW })

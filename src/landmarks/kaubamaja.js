@@ -260,8 +260,8 @@ export function build(ctx, site) {
 
   function kyyniSide(wall, [s0, s1], side) {
     // From the right: Wok Stop, the hall, Springfield, Telia and Gustav.
-    shops(wall, s0, 21, -0.3, 2, 'restaurant')
-    shops(wall, 21, 22.4, -0.3, 2.4, 'restaurant')
+    shops(wall, s0, 21, -0.3, 2, 'fast')
+    shops(wall, 21, 22.4, -0.3, 2.4, 'fast')
     panels(wall, s0, 21, 2, SOFFIT, WOOD, GROOVE)
     if (!far) {
       // Narrow grey windows between the boards.
