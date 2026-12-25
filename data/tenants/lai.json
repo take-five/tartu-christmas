@@ -1,6 +1,10 @@
 {
   "about": "Who is in the houses of Lai street that data/fronts describes, read on 2026-12-25. People read this file. The page takes the kinds from `behind` in data/fronts.",
   "tenants": [
+    {"house": "6", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."},
+    {"house": "8", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."},
+    {"house": "11", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source. The rooms behind the glass are drawn as offices."},
+    {"house": "15", "name": null, "kind": null, "source": "https://ariregister.rik.ee/eng/company/80279476", "date": "read on 2026-12-25", "note": "Flats."},
     {"house": "19", "name": null, "kind": null, "source": "https://ariregister.rik.ee/eng/company/80364802", "date": "read on 2026-12-25", "note": "Flats."},
     {"house": "23", "name": null, "kind": null, "source": "https://www.mapillary.com/app/?pKey=728561799344816", "date": "2024-03-02", "note": "A round sign hangs over the door. We can't read it with certainty, and the page has none."},
     {"house": "24", "name": "Filateeliakauplus", "kind": null, "source": "https://www.mapillary.com/app/?pKey=332646065911866", "date": "2024-03-02", "note": "A shop for stamps. Its board is on photos of 2012 and 2024. The other boards are without words on the page, because we can't read them."},

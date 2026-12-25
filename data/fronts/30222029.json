@@ -1,0 +1,24 @@
+{
+  "id": 30222029,
+  "address": "Lai 8",
+  "sources": {"2026": "https://commons.wikimedia.org/wiki/File:Lai_tänav_8_Tartus.jpg (NOSSER, CC0, 2026-07-07)"},
+  "colour": "#e6d8cd",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#efece6",
+  "frame": "#efeeea",
+  "pipe": "#c9c6c0",
+  "roof": {"cover": "sheet", "colour": "#8b8984", "source": "2026"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 28.6,
+      "source": "2026",
+      "parts": [
+        {"from": 0, "to": 7.6, "windows": [{"x": [1.6, 3.8], "y": 0.75, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "flat"}], "doors": [{"x": 5.8, "y": 0.35, "w": 1.05, "h": 2.2, "kind": "panel", "colour": "#7f322e", "light": 0.8, "surround": "none", "steps": 1}], "canopies": [{"x": 5.8, "y": 2.65, "w": 1.4, "d": 0.6, "rise": 0.2, "colour": "#8c4a42"}], "plinth": {"to": 0.5, "colour": "#c9b8ae", "surface": "plaster"}},
+        {"from": 7.6, "to": 20.85, "zones": [{"to": 3.5, "colour": "#e6d8cd", "surface": "plaster"}, {"to": 12, "colour": "#ddd5c6", "surface": "boards"}], "windows": [{"x": [8.7, 11.4, 14.15, 17.0, 19.8], "y": 0.75, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "flat"}, {"x": [8.7, 11.4, 14.15, 17.0, 19.8], "y": 4.4, "w": 1.0, "h": 1.7, "panes": "cross", "surround": "flat"}], "bands": [{"y": 3.5, "h": 0.22, "d": 0.18, "colour": "#cfc8ba"}], "plinth": {"to": 0.5, "colour": "#c9b8ae", "surface": "plaster"}, "cornice": {"h": 0.25, "d": 0.3, "colour": "#cfc8ba"}, "gable": {"x": 14.2, "w": 13.0, "rise": 2.2, "lunette": 0.9}},
+        {"from": 20.85, "to": 28.6, "windows": [{"x": [26.4], "y": 0.75, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "flat"}], "doors": [{"x": 22.4, "y": 0.35, "w": 1.05, "h": 2.2, "kind": "panel", "colour": "#7f322e", "light": 0.8, "surround": "none", "steps": 1}], "canopies": [{"x": 22.4, "y": 2.65, "w": 1.4, "d": 0.6, "rise": 0.2, "colour": "#8c4a42"}], "plinth": {"to": 0.5, "colour": "#c9b8ae", "surface": "plaster"}}
+      ]
+    }
+  ]
+}

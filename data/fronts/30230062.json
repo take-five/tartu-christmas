@@ -1,0 +1,29 @@
+{
+  "id": 30230062,
+  "address": "Lai 15",
+  "sources": {"2024": "https://www.mapillary.com/app/?pKey=939048087801760 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)", "summer": "https://www.mapillary.com/app/?pKey=1627731121190713 (jorrarro, CC BY-SA 4.0, 2024-08-17)"},
+  "colour": "#e8d3a4",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#efebe0",
+  "frame": "#43302a",
+  "pipe": "#a9a595",
+  "roof": {"cover": "tile", "colour": "#6b4a40", "source": "summer", "chimneys": [{"at": [-281, -290], "w": 0.9, "h": 2.0, "colour": "#c9b49a"}, {"at": [-285, -285], "w": 0.9, "h": 2.0, "colour": "#c9b49a"}]},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 22.9,
+      "source": "2024",
+      "windows": [
+        {"x": [4.1, 7.95, 15.3, 18.9], "y": 1.9, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "wide"},
+        {"x": [10.4, 12.4], "y": 1.6, "w": 0.9, "h": 2.1, "panes": "cross", "surround": "flat"},
+        {"x": [4.1, 7.95, 11.6, 15.3, 18.9], "y": 5.5, "w": 1.15, "h": 1.85, "panes": "cross", "surround": "flat"}
+      ],
+      "canopies": [{"x": 11.4, "y": 4.15, "w": 4.2, "d": 0.9, "rise": 0.35, "colour": "#cfc0a0"}],
+      "bands": [{"y": 7.75, "h": 0.12, "d": 0.08}],
+      "cornice": {"h": 0.45, "d": 0.6},
+      "gable": {"x": 11.6, "w": 4.6, "rise": 2.4, "oval": 0.8},
+      "pipes": [0.3, 22.6]
+    }
+  ]
+}
