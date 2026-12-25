@@ -9,13 +9,12 @@ The order is by effect on a visitor, then by the number of visitors who notice i
    - The sounds were not tried in Safari or on a phone
    - The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
    - The light level was measured only on a Mac with a slower processor setting. The user tried a real Android tablet before the work on loading: mostly 30 pictures per second, and 18 to 21 between parts of the city. A test after that work is missing
-2. Cars wait about a minute on average at Narva mnt and Puiestee, and up to 6 minutes, because cars that turn left share a lane with cars that go straight on. Near the museum at (727, -1882) one car waited 4 minutes. Around Kalda tee about 28 % fewer cars were counted after the last change, and the reason is not known
-3. The user has to listen to the new hooves (in or beside the carriage on Raekoja plats, on stone and on snow) and to the new carols near the glass houses of the market. Also walk from the square into Küüni, from (25, 8) to (25, 30), where the houses must make the market music quieter. In Cruffin, Karlova Kohv and Werner the talk of the guests must sound natural, and the square must be quiet. Nobody has heard them in the page yet
+2. The user has to listen to the new hooves (in or beside the carriage on Raekoja plats, on stone and on snow) and to the new carols near the glass houses of the market. Also walk from the square into Küüni, from (25, 8) to (25, 30), where the houses must make the market music quieter. In Cruffin, Karlova Kohv and Werner the talk of the guests must sound natural, and the square must be quiet. Nobody has heard them in the page yet
 
 ## 2. High value: visible in the main places
 1. Shop windows, malls and offices: the guests in cafes sit at two depths, but each one is flat and does not move. Kebab and wok places show boards with burgers. All halls behind glass show the same two people on a bench. Only 17 doors have printed opening hours, because OpenStreetMap has no others that we could match
 2. Raekoja plats: find sources for the terraces in winter, for the signs of 12 and 14, and for which windows belong to whom in 1 and 11. `data/tenants/raekoja-plats.json` has the sources
-3. Vehicles touch about once in three hours of simulated traffic in the centre, for example at (473, 327)
+3. Vehicles still touch at times: about once in 8 hours of simulated traffic in the centre, at (473, 327), and 3 times in 2 hours at Narva mnt and Puiestee. Near Kalda tee at (1784, 746) one car waited 3 minutes, and the reason is not known
 4. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
 
 ## 3. Medium: larger work
