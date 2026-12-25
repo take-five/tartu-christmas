@@ -157,7 +157,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - The front of Kvartal to Riia street follows a photo of about 2020. The curtains of light there are a guess from Turu street
 - The yard side of Tasku and its side to Soola street are guesses. Only the heights and the canopy there are from the survey data
 - Song festival stage: all lamps are guesses, the photos show the place by day. The control house and the lower rooms are simple, and the banners of sponsors are left out
-- AHHAA: the strength and colour of the lamps, the lamp posts, the picture on the screen and the positions of the flags are guesses. The way down to the car park ends after 5 m, because the ground of the town has no slope there
+- AHHAA: the strength and colour of the lamps, the lamp posts, the picture on the screen and the positions of the flags are guesses. The way down to the car park ends after 5 m, because the ground of the town has no slope there. The columns below the roof at the south end and the glass on the terrace are read from photos of 2022, and their exact places are guesses. The map shows a construction site beside the footpath there since 2026, and the page does not have it
 - Aparaaditehas: the painting is a free drawing in the manner of the real one. The positions of names, tables, trees of light and wall lamps, the lit name over the gate, and the names RAAMATUD and KOHVIK are guesses. The outer walls to the neighbours are plain
 - The paving of data/streets has colours by eye. Most photos of Rüütli and Küüni are from 2018 and 2019, so later repairs can be missing
 - The widths of the strips in Rüütli are right within about 0.5 m. North of Munga street they are guesses

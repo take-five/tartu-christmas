@@ -21,6 +21,7 @@ const CENTRE = {
   'the gap between Lai 17 and Lai 19': [-251.4, -287.3],
 }
 const TOWN = {
+  'the footpath below the terrace of AHHAA': [707, 444],
   'the paths where two boardwalks meet': [1191.1, -1415.6],
   'the cycleway beside a road bridge': [3470.9, 755.5],
   'the driveway at Nõlvakaare': [1868.2, -3074.7],
@@ -32,7 +33,8 @@ const TOWN = {
   'the yard of the factory at Tehase 19c': [638.1, 2189.3],
   'a crossing in the place of a house': [95, 4166.9],
 }
-const wanted = new Set([...Object.values(CENTRE), ...Object.values(TOWN)].map((p) => String(chunkOf(...p))))
+// A way at the border of a chunk needs the ground of both.
+const wanted = new Set([...Object.values(CENTRE), ...Object.values(TOWN)].flatMap(([x, z]) => [-5, 5].flatMap((d) => [chunkOf(x + d, z), chunkOf(x, z + d)]).map(String)))
 const city = loadTown(...index.chunks.filter((chunk) => wanted.has(String(chunk))))
 const { walker } = createWorld(city)
 
