@@ -4,7 +4,7 @@ import { City } from '../../src/city/City.js'
 import { sharedWith, streetInFront } from '../../src/city/street.js'
 import { soilAt } from '../../src/city/fronts/describedWall.js'
 import { wallOf } from '../../src/city/facade.js'
-import { measuredRoof, wallTop } from '../../src/geo/measuredRoof.js'
+import { measuredRoof, wallTop, withCorners } from '../../src/geo/measuredRoof.js'
 import { edge, simplify } from '../../src/geo/polygon.js'
 import { baseOf } from '../../src/tiles/buildTile.js'
 import { spansOf } from '../../src/city/building.js'
@@ -45,7 +45,7 @@ export function measureHouse(city, id, front) {
   const ring = simplify(building.ring)
   const { buildings, roads } = city.around(building.ring)
   const others = buildings.filter((b) => b.id !== id)
-  const roof = building.roof && measuredRoof(building.roof)
+  const roof = building.roof && measuredRoof(withCorners(building.roof, front?.roof?.corners))
   const walls = ring.map((_, i) => {
     const wall = wallOf(ring, i)
     const tops = roof ? wallTop(roof, wall) : []

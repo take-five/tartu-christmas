@@ -2,11 +2,11 @@
   "id": 5691577,
   "address": "Raatuse 83",
   "sources": {"front": "https://www.mapillary.com/app/?pKey=1347387082406833 (roadexplorer001, CC BY-SA 4.0, 2022-05-04)", "near": "https://www.mapillary.com/app/?pKey=3031677620397654 (richlv, CC BY-SA 4.0, 2019-04-21)"},
-  "colour": "#50565c",
+  "colour": "#6a7076",
   "surface": "plaster",
   "sideSurface": "plaster",
   "trim": "#a9adb0",
-  "frame": "#30353a",
+  "frame": "#262b30",
   "pipe": "#6b7074",
   "roof": {"cover": "tin", "colour": "#5a5f63"},
   "walls": [
@@ -15,8 +15,8 @@
       "length": 15.3,
       "source": "front",
       "parts": [
-        {"from": 0, "to": 6.95, "source": "near", "windows": [{"x": [1.6, 3.65, 5.75], "y": 3.75, "w": 1.55, "h": 2.6, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [1.6, 3.65, 5.75], "y": 6.6, "w": 1.55, "h": 2.6, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [1.6, 5.75], "y": 0.55, "w": 1.55, "h": 2.55, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [3.45], "y": 10.15, "w": 5.8, "h": 2.0, "panes": "triple", "surround": "none", "kind": "shop", "behind": "office"}], "doors": [{"x": 3.65, "y": 0.25, "w": 1.6, "h": 2.7, "colour": "#30353a", "kind": "glass", "behind": "office"}], "bands": [{"y": 3.25, "h": 0.3, "d": 0.5, "colour": "#b4b8ba"}, {"y": 9.45, "h": 0.35, "d": 0.6, "colour": "#b4b8ba"}]},
-        {"from": 6.95, "to": 15.3, "windows": [{"x": [7.9, 10.1, 12.3], "y": 3.75, "w": 1.55, "h": 2.6, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [7.9, 10.1, 12.3], "y": 6.6, "w": 1.55, "h": 2.6, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [7.9, 10.1, 12.3], "y": 0.55, "w": 1.55, "h": 2.55, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}], "bands": [{"y": 3.25, "h": 0.3, "d": 0.3, "colour": "#b4b8ba"}]}
+        {"from": 0, "to": 6.95, "source": "near", "windows": [{"x": [1.35, 3.5, 5.7], "y": 3.6, "w": 1.95, "h": 2.85, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [1.35, 3.5, 5.7], "y": 6.5, "w": 1.95, "h": 2.85, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [1.35, 5.7], "y": 0.45, "w": 1.95, "h": 2.75, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [3.45], "y": 9.95, "w": 6.4, "h": 2.35, "panes": "triple", "surround": "none", "kind": "shop", "behind": "office"}], "doors": [{"x": 3.52, "y": 0.25, "w": 1.9, "h": 2.75, "colour": "#30353a", "kind": "glass", "behind": "office"}], "bands": [{"y": 3.25, "h": 0.3, "d": 0.5, "colour": "#b4b8ba"}, {"y": 9.45, "h": 0.35, "d": 0.6, "colour": "#b4b8ba"}]},
+        {"from": 6.95, "to": 15.3, "windows": [{"x": [8.15, 10.45, 12.75], "y": 3.6, "w": 2.0, "h": 2.85, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [8.15, 10.45, 12.75], "y": 6.5, "w": 2.0, "h": 2.85, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [8.2, 10.5, 12.8], "y": 0.45, "w": 2.2, "h": 2.75, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}], "bands": [{"y": 3.25, "h": 0.3, "d": 0.3, "colour": "#b4b8ba"}]}
       ]
     },
     {
@@ -24,8 +24,8 @@
       "length": 18.9,
       "source": "guess",
       "parts": [
-        {"from": 0, "to": 5.2, "windows": [{"x": [1.6, 3.7], "y": 0.75, "w": 1.55, "h": 2.5, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [1.6, 3.7], "y": 3.75, "w": 1.55, "h": 2.5, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [1.6, 3.7], "y": 6.6, "w": 1.55, "h": 2.5, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}]},
-        {"from": 5.2, "to": 18.9, "windows": [{"x": [7.0, 9.4, 11.8, 14.2, 16.6], "y": 0.75, "w": 1.55, "h": 2.5, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [7.0, 9.4, 11.8, 14.2, 16.6], "y": 3.75, "w": 1.55, "h": 2.5, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [7.0, 9.4, 11.8, 14.2, 16.6], "y": 6.6, "w": 1.55, "h": 2.5, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [14.0], "y": 10.15, "w": 5.8, "h": 2.0, "panes": "triple", "surround": "none", "kind": "shop", "behind": "office"}]}
+        {"from": 0, "to": 5.2, "windows": [{"x": [1.4, 3.75], "y": 0.55, "w": 2.1, "h": 2.65, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [1.4, 3.75], "y": 3.6, "w": 2.1, "h": 2.85, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [1.4, 3.75], "y": 6.5, "w": 2.1, "h": 2.85, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}]},
+        {"from": 5.2, "to": 18.9, "windows": [{"x": [6.7, 9.05, 11.4, 13.75, 16.1], "y": 0.55, "w": 2.1, "h": 2.65, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [6.7, 9.05, 11.4, 13.75, 16.1], "y": 3.6, "w": 2.1, "h": 2.85, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [6.7, 9.05, 11.4, 13.75, 16.1], "y": 6.5, "w": 2.1, "h": 2.85, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [12.4], "y": 9.95, "w": 9.0, "h": 2.35, "panes": "triple", "surround": "none", "kind": "shop", "behind": "office"}]}
       ]
     }
   ]

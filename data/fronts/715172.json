@@ -1,0 +1,24 @@
+{
+  "id": 715172,
+  "address": "Tähe",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1156509728104948 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#85786a",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#a39685",
+  "frame": "#e9e8e2",
+  "pipe": "#8a4a3d",
+  "roof": {"cover": "sheet", "colour": "#6b6460"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 54.1,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 13.6, "source": "front", "plinth": {"to": 3.9, "colour": "#8b6a58", "surface": "plaster"}, "windows": [{"x": [0.9, 3.9, 7.5], "y": 5.15, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [0.9, 3.9, 7.5], "y": 8.35, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [0.9, 3.9, 7.5], "y": 11.5, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [0.9, 3.9, 7.5], "y": 14.5, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [0.9, 3.9, 7.5], "y": 17.5, "w": 1.35, "h": 1.45, "panes": "pair", "surround": "sill"}], "pipes": [11.2]},
+        {"from": 13.6, "to": 34.6, "source": "front", "plinth": {"to": 3.9, "colour": "#8b6a58", "surface": "plaster"}, "windows": [{"x": [18.5, 21.6, 24.7, 30.6, 33.4], "y": 5.15, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [18.5, 21.6, 24.7, 30.6, 33.4], "y": 8.35, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [18.5, 21.6, 24.7, 30.6, 33.4], "y": 11.5, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [18.5, 21.6, 24.7, 30.6, 33.4], "y": 14.5, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [18.5, 21.6, 24.7, 30.6, 33.4], "y": 17.5, "w": 1.35, "h": 1.45, "panes": "pair", "surround": "sill"}, {"x": [15.6, 27.6], "y": 5.15, "w": 2.1, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [15.6, 27.6], "y": 8.35, "w": 2.1, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [15.6, 27.6], "y": 11.5, "w": 2.1, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [15.6, 27.6], "y": 14.5, "w": 2.1, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [15.6, 27.6], "y": 17.5, "w": 2.1, "h": 1.45, "panes": "pair", "surround": "sill"}], "pipes": [31.9]},
+        {"from": 34.6, "to": 54.1, "source": "guess", "plinth": {"to": 3.9, "colour": "#8b6a58", "surface": "plaster"}, "windows": [{"x": [36.6, 39.7, 45.8, 48.8, 52], "y": 5.15, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [36.6, 39.7, 45.8, 48.8, 52], "y": 8.35, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [36.6, 39.7, 45.8, 48.8, 52], "y": 11.5, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [36.6, 39.7, 45.8, 48.8, 52], "y": 14.5, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [36.6, 39.7, 45.8, 48.8, 52], "y": 17.5, "w": 1.35, "h": 1.45, "panes": "pair", "surround": "sill"}, {"x": [42.7], "y": 5.15, "w": 2.1, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [42.7], "y": 8.35, "w": 2.1, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [42.7], "y": 11.5, "w": 2.1, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [42.7], "y": 14.5, "w": 2.1, "h": 1.55, "panes": "pair", "surround": "sill"}, {"x": [42.7], "y": 17.5, "w": 2.1, "h": 1.45, "panes": "pair", "surround": "sill"}]}
+      ]
+    }
+  ]
+}

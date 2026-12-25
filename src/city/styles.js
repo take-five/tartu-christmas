@@ -32,7 +32,7 @@ const BRICK = { wall: '#8a4b3a', ground: '#7d4536', trim: '#8a4b3a', frame: '#3a
 function lookOfFront(front) {
   if (!front) return {}
   const { colour, surface, sideSurface, trim, frame, pipe, roof = {} } = front
-  const said = { wall: colour, ground: colour, trim, frame, surface: SURFACE[surface], gable: SURFACE[surface], side: SURFACE[sideSurface], roof: roof.colour, roofKind: ROOF[roof.cover], slope: roof.slope, rise: roof.rise, chimneys: roof.chimneys, pipe, seed: 0 }
+  const said = { wall: colour, ground: colour, trim, frame, surface: SURFACE[surface], gable: SURFACE[surface], side: SURFACE[sideSurface], roof: roof.colour, roofKind: ROOF[roof.cover], slope: roof.slope, rise: roof.rise, chimneys: roof.chimneys, steps: roof.steps, pipe, seed: 0 }
   return Object.fromEntries(Object.entries(said).filter(([, value]) => value !== undefined))
 }
 

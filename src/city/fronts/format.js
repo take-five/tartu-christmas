@@ -91,7 +91,9 @@ const HOUSE = {
   sources: { any: text },
   empty: yes,
   colour, surface, sideSurface: surface, trim: colour, frame: colour, pipe: colour,
-  roof: { cover: oneOf(Object.keys(ROOF)), colour, eave: number(2, 40), slope: number(0.02, 4), rise: number(0.1, 15), chimneys: listOf({ at: place, 'at!': true, w: SIZE, h: SIZE, 'h!': true, colour }) },
+  // `steps` are the walls that stand on a measured roof, where a part of it is higher than the part beside it.
+  // `corners` corrects the height of corners of a measured roof, where the survey is wrong.
+  roof: { cover: oneOf(Object.keys(ROOF)), colour, corners: listOf({ at: place, 'at!': true, y: Y, 'y!': true }), steps: { colour, 'colour!': true, surface }, eave: number(2, 40), slope: number(0.02, 4), rise: number(0.1, 15), chimneys: listOf({ at: place, 'at!': true, w: SIZE, h: SIZE, 'h!': true, colour }) },
   walls: listOf(WALL),
 }
 

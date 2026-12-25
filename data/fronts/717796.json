@@ -1,0 +1,88 @@
+{
+  "id": 717796,
+  "address": "Puiestee 77",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=136135055206680 (richlv, CC BY-SA 4.0, 2019-04-21)", "yard": "https://www.mapillary.com/app/?pKey=496156171817725 (richlv, CC BY-SA 4.0, 2019-04-21)", "balcony": "https://www.mapillary.com/app/?pKey=406456677736171 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#c4703a",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#d8c9a8",
+  "frame": "#eceae3",
+  "pipe": "#8e3d33",
+  "roof": {"cover": "tin", "colour": "#a23a3c"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 14.7,
+      "source": "front",
+      "colour": "#d3904f",
+      "plinth": {"to": 3.7, "colour": "#8f8576", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#d8cdb4"},
+      "bands": [{"y": 6.35, "h": 0.1, "d": 0.06, "colour": "#a87a48"}],
+      "pilasters": {"x": [0.55, 14.15], "w": 1.05, "d": 0.06, "colour": "#e0dbcf", "to": 13.4, "from": 3.7},
+      "windows": [
+        {"x": [3.2, 7.3, 11.4], "y": 4.1, "w": 1.2, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [3.2, 7.3, 11.4], "y": 7.55, "w": 1.2, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [3.2, 11.4], "y": 11.2, "w": 1.2, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [7.3], "y": 10.5, "w": 1.2, "h": 2.3, "panes": "door", "surround": "sill"}
+      ],
+      "balconies": [{"x": 7.3, "y": 10.2, "w": 3.6, "d": 1.0, "colour": "#8d9298", "parapet": "#4c3d36"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 9.9,
+      "source": "yard",
+      "colour": "#d3904f",
+      "plinth": {"to": 3.7, "colour": "#8f8576", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#d8cdb4"},
+      "bands": [{"y": 6.35, "h": 0.1, "d": 0.06, "colour": "#a87a48"}],
+      "pilasters": {"x": [0.6, 9.35], "w": 1.05, "d": 0.06, "colour": "#e0dbcf", "to": 13.4, "from": 3.7},
+      "windows": [
+        {"x": [3.1, 6.7], "y": 4.1, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [3.1, 6.7], "y": 7.55, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [3.1, 6.7], "y": 11.2, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"}
+      ],
+      "pipes": [8.3]
+    },
+    {
+      "ringPoint": 4,
+      "length": 14.6,
+      "source": "front",
+      "colour": "#d3904f",
+      "plinth": {"to": 3.7, "colour": "#8f8576", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#d8cdb4"},
+      "bands": [{"y": 6.35, "h": 0.1, "d": 0.06, "colour": "#a87a48"}],
+      "windows": [
+        {"x": [3.4, 7.2, 11.0], "y": 4.1, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [3.4, 7.2, 11.0], "y": 7.55, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [3.4, 7.2, 11.0], "y": 11.2, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 14.8,
+      "source": "yard",
+      "plinth": {"to": 3.7, "colour": "#8f8576", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#d8cdb4"},
+      "bands": [{"y": 6.35, "h": 0.1, "d": 0.06, "colour": "#a87a48"}],
+      "windows": [
+        {"x": [2.2, 5.6, 9.1, 12.6], "y": 4.1, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [2.2, 5.6, 9.1, 12.6], "y": 7.55, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [2.2, 5.6, 9.1, 12.6], "y": 11.2, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"}
+      ],
+      "pipes": [10.9]
+    },
+    {
+      "ringPoint": 7,
+      "length": 9.8,
+      "source": "guess",
+      "plinth": {"to": 3.7, "colour": "#8f8576", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#d8cdb4"},
+      "bands": [{"y": 6.35, "h": 0.1, "d": 0.06, "colour": "#a87a48"}],
+      "windows": [
+        {"x": [2.6, 7.0], "y": 4.1, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [2.6, 7.0], "y": 7.55, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [2.6, 7.0], "y": 11.2, "w": 1.25, "h": 1.65, "panes": "cross", "surround": "sill"}
+      ]
+    }
+  ]
+}

@@ -114,6 +114,16 @@ No photo or map confirms these details. They need a source and not repair work.
 - Herne 50 to 52 and Marja 22 to 26: the walls to the street are from photos of September 2021 and October 2020. Guesses are the side wall of Herne 50, the exact places of the windows of Marja 26 on Herne street, the walls to the gardens, and which rooms are lit
 - Herne 1 to 15 and Kroonuaia 50: the walls to the street are from photos of April 2018, and no later photo shows them well. Guesses are the lower left window of Kroonuaia 50 behind bushes, the walls to the gardens, and which rooms are lit. The signs HERNE and Kalastuspaun on Herne 6 are on the photos of 2018, and OpenStreetMap has both shops at this address
 - Võru 1a, 23, 25 and 47 to 53: the walls to the street are from photos of July 2020 to August 2022, and the places of the windows can be about half a metre off. Guesses are the two right windows of Võru 51, the right ground floor window of Võru 47 behind a fence, the wall of Võru 25 between its two windows, the walls to the gardens, and which rooms are lit. The signs and the advertising on Võru 1a and 53 are left out
+- Puiestee 73a: the furniture shop there in 2019 had a large sign. The sign is left out because no newer source was found. The shop windows at the near end are guesses.
+- Puiestee 77 and 79: the wall of 77 beside the inner yard and the west end of 79 repeat the walls that the photos show.
+- Puiestee 75 and 90: the yard side of 75 and the ground floor of the side wall of 90 are guesses.
+- Tähe 1, 2, 5 and 54: the walls away from the street repeat the street walls. The windows at the near end of Tähe 1 are guesses too.
+- Tähe 3: the low annex and its windows are guesses, because a spruce hides them.
+- The five-floor block between Tähe 2 and Riia (715172): the windows at the right end of the street wall are guesses, because the photo ends there.
+- Pikk 12, 16 and 18: the look is from photos of October 2020. The names on the signs are left out because no source shows that the shops are still there. The ground floor windows behind cars and the far windows of the side wall on Pikk 12 are guesses.
+- Pikk 57: the windows at the back part of the side wall are guesses, because a pine hides them.
+- Pikk 76, 82 and 84: the far sections and the yard sides repeat the sections that the photos show. On Pikk 82 and 84 the colours of the last three sections are guesses.
+- Narva mnt 151: the house got new plaster and a new roof after 2020. The colour is from a photo of August 2022 against the sun. The balconies are from photos of 2019 and 2020, and nobody checked if they are still there.
 - Munga 1a: the photos are from 2018 and show the street front at a sharp angle. The left door and the two walls towards Munga 6 and the yard are guesses.
 - Vallikraavi 4 (yard) and 14a: only aerial photos show the green house in the yard of Vallikraavi 4. Its doors, its lower windows to the west and its walls towards the hill are guesses. The photo of Vallikraavi 14a shows about a third of its front, and the other two thirds repeat that part.
 - Ülikooli 15: the sign "ANTONIUS HOTELL" was there in 2022. We have no later photo of it
