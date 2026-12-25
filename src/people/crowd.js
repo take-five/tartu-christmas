@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { rng } from '../random.js'
 import { due, restOf } from '../render/rare.js'
-import { FOUNTAIN, RINK, TREE, heading, place } from '../square/layout.js'
+import { GARLANDS, RINK, TREE, heading, place } from '../square/layout.js'
 import { advance, createMotion, play } from './playback.js'
 import { pointOn, walkable } from './network.js'
 import { clearOf } from './obstacles.js'
@@ -9,24 +9,25 @@ import { isIn } from './share.js'
 import { Skaters } from './skaters.js'
 import { Strollers, neighbours } from './strollers.js'
 
-// Closed walking loops in (u, v). They go around the rink, the tree and between the stalls.
+// Closed walking loops in (u, v). They go around the rink and the tree and past the glass houses.
 const LOOPS = [
-  [[42, -1.6], [82, -1.4], [84, 0.8], [42, 0.8]],
-  [[34, -8.5], [96, -10.2], [118, -4], [96, 0], [84, -0.6], [46, -0.6], [34, -4.5]],
-  [[-29.2, -12.4], [20, -12.6], [36, -9], [36, 9], [20, 12], [-29, 13.6], [-29.2, 0]],
-  [[112, 4], [92, 7.4], [36, 10.4], [32, 0], [44, -0.2], [84, 0], [112, -3]],
-  [[4, -9], [19, -6.5], [33, -6], [33, 6], [19, 6.5], [4, 8]],
-  [[128, -6], [100, -9.4], [40, -11.4], [-26, -15], [-10, -13], [40, -9.8], [100, -7]],
+  [[42, -2.4], [62, -2.6], [62, 1.6], [42, 2.2]],
+  [[34, -5.5], [62, -6.8], [80, -7.6], [84, -1], [82, 5], [70, 5.9], [54, 3.2], [34, 2.4]],
+  [[-29.2, -12.4], [10, -12.6], [19, -9], [19, 4], [10, 12], [-29, 13.6], [-29.2, 0]],
+  [[112, 4], [92, 7.4], [81, 6.6], [82, 2], [94, 0], [112, -3]],
+  [[4, -9], [19, -6.5], [36, -5], [36, 2], [20, 3], [4, 8]],
+  [[128, -6], [100, -9.4], [80, -11], [50, -14.6], [-26, -15], [-10, -13], [40, -9.4], [62, -6.6], [100, -8]],
 ]
 
 export const STANDERS = [
-  // Around the tree, most of them look up at it.
-  ...[[32, -2.2], [32.6, 0.8], [31.4, 2.3], [17.4, -2], [17, 0.6], [24, -7.4], [27, 7.2], [31, -4.4]].map(([u, v], i) => ({ u, v, facing: [TREE.u, TREE.v], mood: i % 3 === 1 ? 4 : 3 })),
-  // Queues at the counters.
-  ...[[51.3, -4.2], [52.2, -3.8], [57, -4.1], [63.5, -3.9], [69.2, -3.8], [74.6, -3.7], [75.7, -3.5]].map(([u, v], i) => ({ u, v, facing: [u, -8], mood: i % 2 ? 4 : 2 })),
-  ...[[51, 3.2], [57.4, 3.0], [58.3, 2.8], [63, 2.9], [69.6, 2.7], [74.9, 2.6]].map(([u, v], i) => ({ u, v, facing: [u, 8], mood: i % 2 ? 0 : 2 })),
+  // Around the tree, most of them look up at it or read the letters.
+  ...[[77.6, -4.4], [78.1, -0.4], [77.4, 1.6], [63.6, -3], [62.5, -0.4], [69.5, -7.2], [72.5, 5.2], [64.4, 3.4]].map(([u, v], i) => ({ u, v, facing: [TREE.u, TREE.v], mood: i % 3 === 1 ? 4 : 3 })),
+  // At the fronts of the glass houses.
+  ...[[45, 4.6], [46.2, 4.2], [18.6, 7.6], [20.4, 7.4], [58.3, -7.9], [59.4, -7.7], [59.7, 5.9], [61, 6], [87.6, -2.6], [88.9, -2.5]].map(([u, v], i) => ({ u, v, facing: [u, i > 3 && i < 6 || i > 7 ? v - 8 : v + 8], mood: i % 2 ? 4 : 2 })),
+  // They look at the garlands.
+  ...[[29.4, 3.2], [22.4, 4.3]].map(([u, v]) => ({ u, v, facing: [GARLANDS.u, GARLANDS.v], mood: 3 })),
   // Groups that talk and drink.
-  ...[[80, 3.4], [89, 2.4], [42, 1.9], [100, -3.2], [9, 9.2], [10, -9.4]].flatMap(([u, v], g) => [0, 1, 2].slice(0, 2 + (g % 2)).map((k) => {
+  ...[[80, 3.4], [89, 2.4], [39, 4.6], [100, -3.2], [9, 9.2], [10, -9.4]].flatMap(([u, v], g) => [0, 1, 2].slice(0, 2 + (g % 2)).map((k) => {
     const a = (k / (2 + (g % 2))) * Math.PI * 2 + g
     return { u: u + Math.cos(a) * 0.62, v: v + Math.sin(a) * 0.62, facing: [u, v], mood: [1, 2, 1][k], group: g }
   })),

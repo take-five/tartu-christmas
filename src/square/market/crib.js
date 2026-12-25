@@ -1,0 +1,72 @@
+import * as THREE from 'three'
+import { rgb } from '../../geo/MeshBuilder.js'
+import { rng } from '../../random.js'
+import { lifted } from '../../tiles/lifted.js'
+import { CRIB, CRIB_BOX } from '../layout.js'
+import { beam, floorUnder, outline, propFrame } from '../propFrame.js'
+
+const WHITE = rgb('#dcdfdf')
+const WOOD = rgb('#8d5c33')
+const [L, W] = [0.48, 0.38]
+const [DESK, EAVE, TOP] = [0.82, 1.42, 1.88]
+
+export function addCrib(ctx, ground) {
+  const f = propFrame(CRIB.u, CRIB.v, ...CRIB.front)
+  lifted(ctx, floorUnder(f, L, W, ground), () => {
+    stand(ctx, f)
+    box(ctx, f, DESK + 0.05, EAVE, TOP)
+    stable(ctx, f)
+    ctx.field.add(...f.at(0.3, 1.5, 0.9), '#ffcf96', 3, 7)
+    ctx.glow.add(new THREE.SphereGeometry(0.02, 6, 5), new THREE.Matrix4().makeTranslation(...f.at(0, EAVE - 0.12, -0.12)), [7, 4.1, 1.7])
+  })
+  const spare = propFrame(CRIB_BOX.u, CRIB_BOX.v, ...CRIB_BOX.front)
+  lifted(ctx, floorUnder(spare, L, W, ground), () => box(ctx, spare, 0.02, 0.55, 1.02))
+  ctx.colliders.push(outline(f, L, W), outline(spare, L, W))
+}
+
+function stand(ctx, f) {
+  const bar = (a, b, k = 0.03) => beam(ctx.paint, f.at(...a), f.at(...b), k, WHITE)
+  for (const s of [-L, L]) {
+    for (const d of [-W, W]) bar([s, 0, d], [s, DESK, d])
+    bar([s, 0.03, -W], [s, 0.03, W])
+    bar([s, 0.05, -W], [s, DESK, W], 0.022)
+  }
+  for (const d of [-W, W]) {
+    bar([-L, 0.03, d], [L, 0.03, d])
+    bar([-L, 0.05, d], [0, DESK, d], 0.022)
+    bar([L, 0.05, d], [0, DESK, d], 0.022)
+  }
+  ctx.wood.box(f, -L - 0.07, L + 0.07, DESK, DESK + 0.05, -W - 0.07, W + 0.07, WOOD, { back: true })
+}
+
+/** A case with a white roof that falls to its glass front. */
+function box(ctx, f, y, eave, top) {
+  const { r, n } = f
+  for (const s of [-L, L]) {
+    ctx.paint.poly([f.at(s, y, -W), f.at(s, y, W), f.at(s, eave, W), f.at(s, top, -0.05), f.at(s, top, -W)], [r[0] * Math.sign(s), 0, r[1] * Math.sign(s)], WHITE)
+    beam(ctx.paint, f.at(s, y, W), f.at(s, eave, W), 0.022, WHITE)
+  }
+  ctx.paint.box(f, -L, L, y, top, -W, -W + 0.02, WHITE, { back: true })
+  const fall = Math.hypot(top - eave, W + 0.05)
+  const up = [(n[0] * (top - eave)) / fall, (W + 0.05) / fall, (n[1] * (top - eave)) / fall]
+  ctx.paint.poly([f.at(-L - 0.03, eave, W + 0.03), f.at(L + 0.03, eave, W + 0.03), f.at(L + 0.03, top, -0.05), f.at(-L - 0.03, top, -0.05)], up, WHITE)
+  ctx.paint.poly([f.at(-L, top, -W), f.at(L, top, -W), f.at(L, top, -0.05), f.at(-L, top, -0.05)], [0, 1, 0], WHITE)
+  ctx.snow.poly([f.at(-L, top + 0.03, -W), f.at(L, top + 0.03, -W), f.at(L, top + 0.03, -0.05), f.at(-L, top + 0.03, -0.05)], [0, 1, 0], rgb('#c9d2e0'))
+  ctx.pane.poly([f.at(-L, y, W), f.at(L, y, W), f.at(L, eave, W), f.at(-L, eave, W)], [n[0], 0, n[1]], [1, 1, 1])
+}
+
+/** Straw, a small stable and figures of a few centimetres. */
+function stable(ctx, f) {
+  const y = DESK + 0.05
+  const random = rng(61)
+  ctx.fabric.box(f, -L + 0.03, L - 0.03, y, y + 0.05, -W + 0.03, W - 0.04, rgb('#8f7440'), { back: true })
+  for (const s of [-0.24, 0.12]) for (const d of [-0.24, 0]) ctx.wood.box(f, s - 0.012, s + 0.012, y, y + 0.26, d - 0.012, d + 0.012, WOOD, { back: true })
+  for (const [s0, s1] of [[-0.3, -0.06], [0.18, -0.06]]) ctx.wood.poly([f.at(s0, y + 0.24, -0.28), f.at(s1, y + 0.38, -0.28), f.at(s1, y + 0.38, 0.04), f.at(s0, y + 0.24, 0.04)], [0, 1, 0], WOOD)
+  const doll = new THREE.ConeGeometry(0.028, 0.12, 7).translate(0, 0.06, 0)
+  const head = new THREE.SphereGeometry(0.016, 7, 5)
+  ;['#2f4f8c', '#8a3a2a', '#b08a3a', '#3f6a48', '#7a5a3a', '#a3262a'].forEach((hex, i) => {
+    const [x, h, z] = f.at(-0.2 + i * 0.1, y + 0.05, 0.08 + random.range(-0.06, 0.1))
+    ctx.paint.add(doll, new THREE.Matrix4().makeTranslation(x, h, z), rgb(hex))
+    ctx.paint.add(head, new THREE.Matrix4().makeTranslation(x, h + 0.13, z), rgb('#c99a78'))
+  })
+}

@@ -130,12 +130,10 @@ export function createTree(ctx, scene, ground) {
   scene.add(mesh)
 }
 
-/** The trunk, the lights, the ornaments and the fence. It needs no DOM. */
+/** The trunk, the lights and the ornaments. It needs no DOM. */
 export function trimTree(ctx, ground) {
   const [x, z] = place(TREE.u, TREE.v)
   lifted(ctx, ground(x, z), () => trim(ctx, x, z))
-  // The fence follows the slope.
-  lifted(ctx, ground, () => fence(ctx, x, z))
   ctx.colliders.push({ x, z, r: TREE.radius + 0.4 })
 }
 
@@ -163,11 +161,11 @@ function decorate(ctx, x, z, random) {
     const r = radiusAt(t) + extra
     return [x + Math.sin(a) * r, t * (height - 1.2) + 0.9 - r * 0.3, z + Math.cos(a) * r]
   }
-  // Garland in loops around the tree, as in the reference photos.
+  // Garland in loops around the tree. The boughs that a person can reach have letters and no garland.
   const turns = 15
-  const count = 1250
+  const count = 1000
   for (let k = 0; k < count; k++) {
-    const t = 0.03 + 0.95 * (1 - (1 - k / count) ** 0.62)
+    const t = 0.18 + 0.8 * (1 - (1 - k / count) ** 0.62)
     const a = t * turns * Math.PI * 2
     const sag = 0.16 * Math.sin(a * 6)
     const p = surface(t, a, 0.14)
@@ -180,13 +178,58 @@ function decorate(ctx, x, z, random) {
     const r = random.range(0.07, 0.13)
     ctx.metal.add(ball, new THREE.Matrix4().makeScale(r, r, r).setPosition(p[0], p[1] - 0.12, p[2]), random.pick(colours))
   }
-  // Children's drawings and wish cards hang from the lowest boughs every year.
-  const paper = ['#f3efe4', '#f1d9b8', '#d9e6ee', '#e9b9a4', '#f2e3a0', '#c5dcc0'].map(rgb)
-  for (let k = 0; k < 150; k++) {
+  letters(ctx, surface, random)
+  lamps(ctx, surface, random)
+}
+
+const PAPER = ['#eef0ef', '#eef0ef', '#e6edf2', '#f3efe4', '#d9e6ee', '#f1dfd0'].map(rgb)
+const CRAYON = ['#b3242a', '#2f7a4a', '#2f62a8', '#d79a26', '#c56a94', '#5fa9c9'].map(rgb)
+const RIBBON = ['#e9e4da', '#b3242a', '#c9922e'].map(rgb)
+
+/** Children's letters to Santa and drawings hang from the low boughs, many of them in plastic sleeves. */
+function letters(ctx, surface, random) {
+  const m = new THREE.Matrix4()
+  const sheet = (points, colour) => {
+    // Both sides are visible, because the paper turns in the wind.
+    for (const side of [1, -1]) {
+      const n = new THREE.Vector3(0, 0, side).transformDirection(m).toArray()
+      ctx.fabric.poly(points.map(([a, b, d = 0]) => new THREE.Vector3(a, b, (0.002 + d) * side).applyMatrix4(m).toArray()), n, colour)
+    }
+  }
+  const box = (a, b, w, h, d) => [[a - w, b - h, d], [a + w, b - h, d], [a + w, b + h, d], [a - w, b + h, d]]
+  for (let k = 0; k < 340; k++) {
     const a = random() * Math.PI * 2
-    const p = surface(random.range(0, 0.1), a, random.range(0, 0.25))
-    const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(random.range(-0.2, 0.2), a + random.range(-0.5, 0.5), random.range(-0.5, 0.5))).setPosition(...p)
-    ctx.fabric.add(new THREE.PlaneGeometry(random.range(0.12, 0.2), random.range(0.16, 0.26)), m, random.pick(paper))
+    const p = surface(random.range(0, 0.13), a, random.range(-0.1, 0.35))
+    // The boughs hang down, so letters are at each height from the knee to above the head.
+    p[1] = random.range(0.35, 0.6 + p[1])
+    m.makeRotationFromEuler(new THREE.Euler(random.range(-0.25, 0.25), a + random.range(-0.6, 0.6), random.range(-0.6, 0.6), 'YXZ')).setPosition(...p)
+    const isDisc = random() < 0.12
+    const [w, h] = random() < 0.3 ? [0.15, 0.105] : [0.095, 0.14]
+    const colour = random.pick(PAPER)
+    sheet([[-0.004, h], [0.004, h], [0.004, h + 0.16], [-0.004, h + 0.16]], random.pick(RIBBON))
+    if (isDisc) sheet(Array.from({ length: 10 }, (_, i) => [Math.cos(i * 0.628) * 0.07, h - 0.07 + Math.sin(i * 0.628) * 0.07]), random.pick([...CRAYON, ...PAPER]))
+    else {
+      sheet(box(0, 0, w, h), colour)
+      // A few patches of colour are the drawing, and thin grey lines are the writing.
+      if (random() < 0.45) for (let i = 0; i < 4; i++) sheet(box(random.range(-w, w) * 0.6, random.range(-h, h) * 0.6, random.range(0.015, 0.045), random.range(0.015, 0.05), 0.002), random.pick(CRAYON))
+      else for (let y = h * 0.6; y > -h * 0.6; y -= 0.035) sheet(box(random.range(-0.02, 0), y, w * random.range(0.5, 0.75), 0.003, 0.002), rgb('#7d8794'))
+    }
+  }
+}
+
+/** Large lamps of bent wire in the form of two pyramids, wound with amber lights. */
+function lamps(ctx, surface, random) {
+  const AMBER = [7, 3.1, 0.6]
+  for (let k = 0; k < 22; k++) {
+    const t = 0.13 + 0.62 * (k / 22)
+    const [x, y, z] = surface(t, k * 2.4 + random.range(-0.2, 0.2), 0.05)
+    const [r, h] = [0.2, 0.42]
+    const turn = random() * 1.5
+    const corner = (i) => [x + Math.sin(turn + (i * Math.PI) / 2) * r, y - 0.2, z + Math.cos(turn + (i * Math.PI) / 2) * r]
+    for (let i = 0; i < 4; i++) {
+      for (const tip of [[x, y - 0.2 + h, z], [x, y - 0.2 - h, z]]) ctx.bulbs.line([corner(i), tip], 0.05, AMBER, 0.02, 0.1)
+      ctx.bulbs.line([corner(i), corner(i + 1)], 0.06, AMBER, 0.02, 0.1)
+    }
   }
 }
 
@@ -209,15 +252,4 @@ function star(ctx, x, y, z) {
     }
   }
   ctx.field.add(x, y, z, '#ffe2b0', 9, 9)
-}
-
-function fence(ctx, x, z) {
-  const r = TREE.radius + 0.15
-  const count = 88
-  for (let k = 0; k < count; k++) {
-    const a = (k / count) * Math.PI * 2
-    const m = new THREE.Matrix4().makeRotationY(a).setPosition(x + Math.sin(a) * r, 0.4, z + Math.cos(a) * r)
-    ctx.wood.add(new THREE.BoxGeometry(0.17, 0.89 + 0.05 * Math.sin(k * 7), 0.035), m, rgb('#8a6a48'))
-  }
-  for (const y of [0.24, 0.66]) ctx.wood.add(new THREE.TorusGeometry(r - 0.05, 0.035, 5, 64).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, y, z), rgb('#6d5338'))
 }

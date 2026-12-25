@@ -22,6 +22,8 @@ No photo or map confirms these details. They need a source and not repair work.
 - Rüütli 4: the dormers are at guessed places, because only two of them show in a photo
 - Rüütli 12: the ground floor to Gildi street is partly a guess, and a sign there is not readable in the photo
 - Rüütli 23: two of the round dormers are guesses, because no photo shows them
+- Christmas market: the coffee house, the low glass room, the steps, the round pavilion, the crib and the letters on the tree are from photos of 25 December 2026 taken on the spot. The glass house before Raekoja plats 14 and the one at u 88 stand where the photos do not reach, and they are guesses. The goods, except coffee and pastry, the depth of the houses, the top of the tree and its garland are guesses too
+- Christmas market: the photos show two portable toilets at the wall of Küüni 1. They are left out
 - Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
 - Raekoja plats 4, 6, 8, 9, 10 and 16: the names on the signs are from lists of 2026, but nobody has seen where the signs hang
 - Raekoja plats: `data/tenants/raekoja-plats.json` lists who is on each ground floor in December 2026, with sources. The furniture, the goods and the guests behind the glass are inventions of the right kind. Only the colours and the counter of Cruffin and of Karlova Kohv, and the brick of the pubs in 9 and 10, are from photos

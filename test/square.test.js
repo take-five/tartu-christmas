@@ -8,8 +8,10 @@ import { inside } from '../src/geo/polygon.js'
 import { Cast } from '../src/people/cast.js'
 import { Crowd } from '../src/people/crowd.js'
 import { rng } from '../src/random.js'
-import { FOUNTAIN, LANTERNS, PAVILIONS, RINK, STALLS, TREE, place } from '../src/square/layout.js'
-import { addFountain, addLanterns, addLightStrings, addPavilions, addStalls } from '../src/square/props.js'
+import { CRIB, FOUNTAIN, GARLANDS, GLASS_HOUSES, GLASS_ROOM, LANTERNS, RINK, SEAT_STEPS, TREE, place } from '../src/square/layout.js'
+import { addMarket } from '../src/square/market/market.js'
+import { clearOf } from '../src/people/obstacles.js'
+import { addFountain, addLanterns, addLightStrings } from '../src/square/props.js'
 import { addRink, rinkLevel, rinkPoint } from '../src/square/rink.js'
 import { lightStringAnchors } from '../src/square/square.js'
 import { trimTree } from '../src/square/tree.js'
@@ -63,23 +65,45 @@ test('a person at the town end of Kaarsild sees the foot of the tree', () => {
   }
 })
 
-test('stalls and pavilions stand upright with no gap below and are not sunk in', () => {
-  const sets = [[STALLS, addStalls, 1.7, 1.1, 0.95], [PAVILIONS, addPavilions, 3.4, 1.9, 0.72]]
-  for (const [places, add, half, deep, table] of sets) {
-    const { ctx, points } = built(add, ground)
-    for (const { u, v } of places) {
-      const corners = [[-half, -deep], [half, -deep], [-half, deep], [half, deep]].map(([a, b]) => place(u + a, v + b))
-      const highest = Math.max(...corners.map((c) => ground(...c)))
-      for (const [x, z] of corners) {
-        const low = lowestBeside(points, x, z, 0.35)
-        assert.ok(low <= ground(x, z) - 0.02, `u=${u} v=${v}: a corner is ${low - ground(x, z)} m above the ground`)
-      }
-      // The board of the counter or of the table is level, and it is at its usual height above the highest ground.
-      const [x, z] = place(u, v)
-      const boards = ctx.builders.wood.position.filter((y, i, all) => i % 3 === 1 && Math.hypot(all[i - 1] - x, all[i + 1] - z) < half + 0.6 && Math.abs(y - highest - table) < 0.05)
-      assert.ok(boards.length > 0, `u=${u} v=${v}: no board at the usual height`)
-    }
+/** The corners of a prop of the market on the ground. */
+const cornersOf = ({ u, v, front: [du, dv], length = 0.96, width = 0.76 }) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, d]) => place(u + (dv * s * length + du * d * width) / 2, v + (dv * d * width - du * s * length) / 2))
+
+test('the glass houses, the room and the steps have no gap below, and their high end is on the right', () => {
+  const { points } = built(addMarket, ground)
+  for (const prop of [...GLASS_HOUSES, GLASS_ROOM, SEAT_STEPS]) {
+    const corners = cornersOf(prop)
+    const floor = Math.max(...corners.map((c) => ground(...c)))
+    corners.forEach(([x, z], i) => {
+      const low = lowestBeside(points, x, z, 0.3)
+      assert.ok(low <= ground(x, z) + 0.05, `u=${prop.u}, corner ${i}: ${low - ground(x, z)} m above the ground`)
+      if (!prop.high) return
+      const top = points.reduce((high, p) => (Math.hypot(p[0] - x, p[2] - z) < 0.12 ? Math.max(high, p[1]) : high), -Infinity)
+      near(top - floor, i === 1 || i === 2 ? prop.high : prop.low, 0.2, `u=${prop.u}, corner ${i}`)
+    })
   }
+})
+
+test('the pavilion has room to walk between its posts, and the dome closes above the garlands', () => {
+  const { ctx, points } = built(addMarket, ground)
+  const [x, z] = place(GARLANDS.u, GARLANDS.v)
+  const above = points.filter((p) => Math.hypot(p[0] - x, p[2] - z) < GARLANDS.radius + 0.1).map((p) => p[1] - ground(x, z))
+  near(Math.max(...above), 8.25, 0.3, 'top of the dome')
+  const free = clearOf(ctx.colliders, 0.28)
+  const gaps = Array.from({ length: 8 }, (_, k) => (k / 8) * Math.PI * 2)
+  for (const a of gaps) assert.ok(free(x + Math.sin(a) * GARLANDS.radius, z + Math.cos(a) * GARLANDS.radius, ground(x, z)), `gap ${a}`)
+})
+
+test('the paths over the square are free of the market', () => {
+  const { ctx } = built(addMarket, ground)
+  trimTree(ctx, ground)
+  const free = clearOf(ctx.colliders, 0.8)
+  for (const [u, v] of [[14.5, -5], [14.5, 5], [13, 13], [40, -9.4], [58, -7], [71, -7.6], [71, 5.6], [55, 0], [38, 14.6]]) assert.ok(free(...place(u, v), 0), `u=${u} v=${v}`)
+})
+
+test('the crib stands beside the tree and looks to the river', () => {
+  const u = CRIB.u - TREE.u
+  assert.ok(u > TREE.radius && u < TREE.radius + 1.5)
+  assert.ok(CRIB.front[0] > 0.9)
 })
 
 test('each lantern stands on its own ground', () => {
@@ -91,19 +115,16 @@ test('each lantern stands on its own ground', () => {
   })
 })
 
-test('the tree and its fence stand on the ground', () => {
+test('the tree stands on the ground, and letters hang where a child can reach them', () => {
   const { ctx, points } = built(trimTree, ground)
-  const wood = pointsOf({ builders: { wood: ctx.builders.wood } })
   const [x, z] = place(TREE.u, TREE.v)
   const low = lowestBeside(points, x, z, 0.3)
   assert.ok(low <= ground(x, z) && low > ground(x, z) - 0.4, `the trunk starts at ${low - ground(x, z)}`)
-  for (let a = 0; a < 6.28; a += 0.3) {
-    const [px, pz] = [x + Math.sin(a) * (TREE.radius + 0.15), z + Math.cos(a) * (TREE.radius + 0.15)]
-    const foot = lowestBeside(wood, px, pz, 0.2) - ground(px, pz)
-    assert.ok(foot <= 0 && foot > -0.15, `the fence starts ${foot} m from the ground`)
-  }
   const top = Math.max(...ctx.builders.glow.position.filter((_, i) => i % 3 === 1))
   near(top - ground(x, z), TREE.height + 1.27, 0.1, 'the star')
+  const letters = pointsOf({ builders: { fabric: ctx.builders.fabric } }).map((p) => p[1] - ground(x, z))
+  assert.ok(Math.min(...letters) > 0)
+  assert.ok(letters.filter((h) => h < 1.3).length > 500)
 })
 
 test('the ice is level, lies above the ground and has no gap below its edge', () => {

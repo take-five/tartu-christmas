@@ -4,8 +4,8 @@ import { existsSync } from 'node:fs'
 import { strikesBetween } from '../../src/sound/bellTimes.js'
 import { SONGS, musicStep, speakersHeard } from '../../src/sound/Music.js'
 import { createContext } from '../../src/tiles/buildTile.js'
-import { SPEAKERS, SPEAKER_HEIGHT, STALLS, place } from '../../src/square/layout.js'
-import { addStalls } from '../../src/square/props.js'
+import { SPEAKERS, SPEAKER_HEIGHT, place } from '../../src/square/layout.js'
+import { addGlassHouses } from '../../src/square/market/glassHouse.js'
 
 const speakers = SPEAKERS.map(({ u, v }) => {
   const [x, z] = place(u, v)
@@ -13,10 +13,10 @@ const speakers = SPEAKERS.map(({ u, v }) => {
 })
 const ear = (x, z) => ({ x, y: 1.7, z, yaw: 0 })
 
-test('the music comes from the speakers that hang on the stalls', () => {
-  assert.equal(speakers.length, STALLS.filter(({ kind }) => kind === 'cabin').length)
+test('the music comes from the speakers that hang on the glass houses', () => {
+  assert.ok(speakers.length >= 4)
   const ctx = createContext()
-  addStalls(ctx, () => 0)
+  addGlassHouses(ctx, () => 0)
   const { position } = ctx.builders.paint
   for (const { x, y, z } of speakers) {
     const isDrawn = position.some((v, i) => i % 3 === 0 && Math.hypot(v - x, position[i + 1] - y, position[i + 2] - z) < 0.25)

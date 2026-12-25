@@ -5,7 +5,7 @@ import { outlines } from '../../src/carriage/outline.js'
 import { CORNERS, STAND } from '../../src/carriage/route.js'
 import { SIZE } from '../../src/carriage/size.js'
 import { Track } from '../../src/carriage/Track.js'
-import { FOUNTAIN, LANTERNS, PAVILIONS, RINK, STALLS, TREE, locate, place } from '../../src/square/layout.js'
+import { FOUNTAIN, GARLANDS, GLASS_HOUSES, GLASS_ROOM, LANTERNS, RINK, SEAT_STEPS, TREE, locate, place } from '../../src/square/layout.js'
 import { STANDERS } from '../../src/people/crowd.js'
 import { distanceBetween, distanceTo, distanceToLine } from '../../src/vehicles/outline.js'
 import { loadTown } from '../town/town.js'
@@ -60,7 +60,7 @@ test('nothing of the city stands in the way of the carriage', () => {
 })
 
 test('the carriage has room beside everything on the square', () => {
-  const round = [...LANTERNS.map((l) => ({ ...l, r: 0.4 })), ...STALLS.map((s) => ({ ...s, r: 2.2 })), ...PAVILIONS.map((p) => ({ ...p, r: 4.1 })), { ...TREE, r: TREE.radius }, { ...FOUNTAIN, r: RINK.ru }, ...STANDERS.map((p) => ({ ...p, r: 0.4 }))]
+  const round = [...LANTERNS.map((l) => ({ ...l, r: 0.4 })), ...GLASS_HOUSES.map((h) => ({ ...h, r: 3.1 })), ...[GLASS_ROOM, SEAT_STEPS].map((p) => ({ ...p, r: 1.9 })), { ...GARLANDS, r: GARLANDS.radius }, { ...TREE, r: TREE.radius }, { ...FOUNTAIN, r: RINK.ru }, ...STANDERS.map((p) => ({ ...p, r: 0.4 }))]
   const { d, thing } = nearest(round, (ring, { u, v, r }) => distanceTo(ring, ...place(u, v)) - r)
   assert.ok(d > 1, `${JSON.stringify(thing)} is ${d} m away`)
 })
