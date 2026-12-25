@@ -1,0 +1,52 @@
+{
+  "id": 720225,
+  "address": "Riia 7",
+  "sources": {"left": "https://www.mapillary.com/app/?pKey=185045360565032 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "middle": "https://www.mapillary.com/app/?pKey=404766948426408 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "right": "https://www.mapillary.com/app/?pKey=1289136945228558 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "shops": "https://www.mapillary.com/app/?pKey=141769725209939 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "late": "https://www.mapillary.com/app/?pKey=1239549724125908 (jorrarro, CC BY-SA 4.0, 2024-08-17)"},
+  "colour": "#efd596",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#f4efe2",
+  "frame": "#f2f0ea",
+  "pipe": "#e5e0d2",
+  "roof": {"cover": "tin", "colour": "#7d7f80"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 37.5,
+      "source": "middle",
+      "zones": [{"to": 5.3, "colour": "#a0968a"}, {"to": 14.2, "colour": "#efd596"}, {"to": 17.1, "colour": "#f8e8c0"}],
+      "windows": [
+        {"x": [2.4, 5.2, 7.9, 10.3, 12.7, 16.4, 19.6, 24.8, 28.2, 31.5, 35.0], "y": 6.5, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "sill"},
+        {"x": [2.4, 5.2, 7.9, 10.3, 12.7, 16.4, 19.6, 24.8, 28.2, 31.5, 35.0], "y": 10.5, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "sill"},
+        {"x": [2.4, 5.2, 7.9, 10.3, 12.7, 16.4, 19.6, 24.8, 28.2, 31.5, 35.0], "y": 15.05, "w": 1.2, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [5.0], "y": 2.5, "w": 2.1, "h": 2.3, "panes": "wideShop", "surround": "none", "kind": "shop"},
+        {"x": [8.0], "y": 2.5, "w": 1.1, "h": 2.0, "panes": "cross", "surround": "none"},
+        {"x": [12.7], "y": 2.3, "w": 1.2, "h": 2.0, "panes": "cross", "surround": "none"},
+        {"x": [19.6], "y": 2.0, "w": 2.4, "h": 2.5, "panes": "wideShop", "surround": "none", "kind": "shop"},
+        {"x": [32.2], "y": 1.0, "w": 2.7, "h": 3.0, "panes": "wideShop", "surround": "none", "kind": "shop"},
+        {"x": [35.6], "y": 0.8, "w": 2.5, "h": 3.2, "panes": "wideShop", "surround": "none", "kind": "shop"}
+      ],
+      "doors": [
+        {"x": 2.5, "y": 2.3, "w": 0.9, "h": 2.4, "colour": "#5b4a3c"},
+        {"x": 10.3, "y": 1.8, "w": 1.5, "h": 2.8, "colour": "#5b4a3c"},
+        {"x": 16.4, "y": 1.5, "w": 1.0, "h": 2.7, "colour": "#4f4a46", "kind": "glass"}
+      ],
+      "passages": [{"x": 25.0, "w": 3.4, "h": 3.4, "y": 0.8}],
+      "bands": [{"y": 5.35, "h": 0.25, "d": 0.12}, {"y": 9.5, "h": 0.3, "d": 0.12}, {"y": 14.15, "h": 0.25, "d": 0.15}],
+      "cornice": {"h": 0.5, "d": 0.45},
+      "pipes": [6.3, 22.2]
+    },
+    {
+      "ringPoint": 3,
+      "length": 14.5,
+      "source": "guess",
+      "zones": [{"to": 5.3, "colour": "#a0968a"}, {"to": 14.2, "colour": "#efd596"}, {"to": 17.1, "colour": "#f8e8c0"}],
+      "windows": [
+        {"x": [2.4, 5.6, 8.8, 12.0], "y": 6.5, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "sill"},
+        {"x": [2.4, 5.6, 8.8, 12.0], "y": 10.5, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "sill"},
+        {"x": [2.4, 5.6, 8.8, 12.0], "y": 15.05, "w": 1.2, "h": 1.4, "panes": "pair", "surround": "none"}
+      ],
+      "bands": [{"y": 5.35, "h": 0.25, "d": 0.12}, {"y": 9.5, "h": 0.3, "d": 0.12}, {"y": 14.15, "h": 0.25, "d": 0.15}]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": 716577,
+  "address": "Riia 14",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=285332813289533 (richlv, CC BY-SA 4.0, 2018-04-30)", "corner": "https://www.mapillary.com/app/?pKey=1201343010323808 (richlv, CC BY-SA 4.0, 2018-04-30)", "north": "https://www.mapillary.com/app/?pKey=868246060480455 (richlv, CC BY-SA 4.0, 2018-04-30)", "late": "https://www.mapillary.com/app/?pKey=1436214473385389 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#e3e0d8",
+  "surface": "paintedBrick",
+  "sideSurface": "paintedBrick",
+  "trim": "#f2f0ea",
+  "frame": "#2f3335",
+  "pipe": "#8d9294",
+  "roof": {"cover": "tin", "colour": "#6a6c6d"},
+  "walls": [
+    {
+      "ringPoint": 8,
+      "length": 12.0,
+      "source": "front",
+      "windows": [{"x": {"from": 1.2, "to": 10.8, "count": 6}, "y": 0.9, "w": 1.8, "h": 2.85, "panes": "one", "surround": "none", "kind": "shop", "frame": "#2f3335", "behind": "empty"}],
+      "bands": [{"y": 3.85, "h": 0.4, "d": 0.25, "colour": "#f2b21c"}],
+      "plinth": {"to": 0.85, "colour": "#3b3d3e"}
+    },
+    {
+      "ringPoint": 10,
+      "length": 9.6,
+      "source": "corner",
+      "colour": "#2f6f92",
+      "surface": "plaster",
+      "windows": [{"x": [1.6, 3.4], "y": 0.9, "w": 1.6, "h": 2.8, "panes": "one", "surround": "none", "kind": "shop", "frame": "#2f3335", "behind": "empty"}],
+      "doors": [{"x": 5.6, "y": 0.85, "w": 1.8, "h": 2.6, "colour": "#3a3f42", "kind": "glass"}],
+      "bands": [{"y": 3.85, "h": 0.4, "d": 0.25, "colour": "#f2b21c"}],
+      "plinth": {"to": 0.85, "colour": "#3b3d3e"}
+    },
+    {
+      "ringPoint": 9,
+      "length": 8.3,
+      "source": "corner",
+      "colour": "#2f6f92",
+      "surface": "plaster",
+      "bands": [{"y": 3.85, "h": 0.4, "d": 0.25, "colour": "#f2b21c"}],
+      "plinth": {"to": 0.85, "colour": "#3b3d3e"}
+    },
+    {
+      "ringPoint": 6,
+      "length": 2.1,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 7,
+      "length": 1.5,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 1,
+      "length": 17.4,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 2,
+      "length": 14.9,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 4,
+      "length": 2.8,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 0,
+      "length": 6.2,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 5,
+      "length": 6.3,
+      "source": "front",
+      "bands": [{"y": 10.05, "h": 0.3, "d": 0.15, "colour": "#f2b21c"}]
+    },
+    {
+      "ringPoint": 3,
+      "length": 23.9,
+      "source": "north",
+      "bands": [{"y": 9.85, "h": 0.3, "d": 0.15, "colour": "#f2b21c"}]
+    }
+  ]
+}
