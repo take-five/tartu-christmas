@@ -4,6 +4,7 @@ import { neighbours } from '../../src/people/strollers.js'
 import { gapTo } from '../../src/people/crossings.js'
 import { rng } from '../../src/random.js'
 import { GROUPS } from '../../src/scenes/groups/groups.js'
+import { KUUNI, KUUNI_NORTH, RUUTLI_TO_KUUNI } from '../../src/scenes/groups/places.js'
 import { createMembers } from '../../src/scenes/members.js'
 import { planRoute, reversed } from '../../src/scenes/planRoute.js'
 import { WalkingGroup, stopsOf } from '../../src/scenes/WalkingGroup.js'
@@ -113,6 +114,43 @@ test('a group walks around the player and around other people, and does not push
     assert.ok(walkers.s >= 50, `${id} got only to ${walkers.s.toFixed(1)} m`)
     assert.ok(nearest > 0.42, `${id}: ${nearest.toFixed(2)} m`)
   }
+})
+
+test('two groups pass each other at the narrow way between the square and Küüni', () => {
+  const legs = [RUUTLI_TO_KUUNI, { through: [KUUNI_NORTH, KUUNI] }]
+  for (const [ids, x, z] of [[['folkDress', 'dogWalker'], 16, 9], [['folkDress', 'dogWalker'], 18, 16], [['folkDress', 'treeCarriers'], 14, -7], [['dogWalker', 'folkDress'], 16, 11], [['dogWalker', 'treeCarriers'], 16, 9]]) {
+    const groups = ids.map((id, i) => {
+      const walkers = start(GROUPS.find((g) => g.id === id), i ? reversed(legs) : legs)
+      const away = (s) => between(walkers.line.at(s), { x, z })
+      const steps = Array.from({ length: Math.floor(walkers.line.length * 2) }, (_, k) => k / 2)
+      const meets = steps.reduce((a, b) => (away(b) < away(a) ? b : a))
+      walkers.s = meets - 6
+      walkers.place()
+      return { walkers, goal: meets + 5 }
+    })
+    let nearest = 9
+    let t = 0
+    for (; t < 60 && groups.some(({ walkers, goal }) => walkers.s < goal); t += 0.1) {
+      const near = neighbours(groups.flatMap(({ walkers }) => walkers.bodies))
+      for (const { walkers } of groups) walkers.update(0.1, { player: NOBODY, near })
+      const [one, other] = groups.map(({ walkers }) => walkers.members)
+      nearest = Math.min(nearest, ...one.flatMap((p) => other.map((q) => between(p, q))))
+      for (const p of [...one, ...other]) assert.ok(free(p.x, p.z, p.y + 0.3), `${ids}: a person is in an obstacle at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`)
+    }
+    assert.ok(t < 45, `${ids} at ${x}, ${z} block each other`)
+    assert.ok(nearest > 0.38, `${ids}: ${nearest.toFixed(2)} m`)
+  }
+})
+
+test('a group walks around a person who stands on the right side of the way', () => {
+  const folkDress = GROUPS.find(({ id }) => id === 'folkDress')
+  const walkers = start(folkDress, folkDress.ways[0])
+  const at = walkers.line.at(50)
+  const player = { x: at.x - at.dz * 0.8, z: at.z + at.dx * 0.8 }
+  walkers.s = 45
+  walkers.place()
+  for (let t = 0; t < 40; t += 0.1) walkers.update(0.1, { player })
+  assert.ok(walkers.s > 60, `the group is at ${walkers.s.toFixed(1)} m`)
 })
 
 test('people do not slide: the clip moves by the distance on the ground', () => {

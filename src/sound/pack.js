@@ -9,6 +9,13 @@ export function unpack(buffer) {
   return new Map(index.map(({ name, at, size: bytes, ...rest }) => [name, { ...rest, data: buffer.slice(start + at, start + at + bytes) }]))
 }
 
+/** The bytes of a sound that is loaded only when the player comes near. */
+export async function fetchSound(file) {
+  const response = await fetch(`./${file}`)
+  if (!response.ok) throw new Error(`${file} is missing (${response.status})`)
+  return response.arrayBuffer()
+}
+
 /** The browser decodes outside the main thread. */
 export async function decode(context, pack) {
   const sounds = new Map()

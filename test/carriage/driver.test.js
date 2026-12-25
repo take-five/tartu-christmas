@@ -137,6 +137,6 @@ function covered({ carriage, wearer }, columns = 96, rows = 60) {
 test('the driver leaves most of the view ahead free for the player', (t) => {
   const seen = covered(setOff())
   t.diagnostic(JSON.stringify(seen))
-  assert.ok(seen.right < 0.22, `the driver covers ${(seen.right * 100).toFixed(0)} % of the right half`)
+  assert.ok(seen.right < 0.17, `the driver covers ${(seen.right * 100).toFixed(0)} % of the right half`)
   assert.ok(seen.from > 0.63, 'the driver begins right of the middle of the picture')
 })

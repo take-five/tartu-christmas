@@ -37,6 +37,9 @@ export function startLoop(context, { buffer, loop: [from, to] }, output, share =
   return source
 }
 
+/** Another sound of a row than the last one, because the same recording twice in a row sounds like a machine. */
+export const another = (last, count, random = Math.random) => (last + 1 + Math.floor(random() * (count - 1))) % count
+
 /** Plays one sound of a row at a time of the context. */
 export function playOne(context, { buffer, row }, k, output, { gain = 1, rate = 1, pan = 0, when = 0 } = {}) {
   const source = new AudioBufferSourceNode(context, { buffer, playbackRate: rate })

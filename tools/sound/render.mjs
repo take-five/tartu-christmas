@@ -17,6 +17,8 @@ async function render({ name, seconds, rate, only: part }) {
   const { Mixer } = await import('/src/sound/Mixer.js')
   const { decode, unpack } = await import('/src/sound/pack.js')
   const { place } = await import('/src/square/layout.js')
+  const { Feet } = await import('/src/fourLegs/Feet.js')
+  const { GAIT } = await import('/src/carriage/horse/Horse.js')
   const { city, people } = window.tartu
   const context = new OfflineAudioContext(2, seconds * rate, rate)
   const sounds = await decode(context, unpack(await (await fetch('./sound.bin')).arrayBuffer()))
@@ -46,10 +48,13 @@ async function render({ name, seconds, rate, only: part }) {
     choirWalk: { at: [-20, 34], to: [-37, -22], speed: 1.9, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
     choirToMarket: { at: place(-26, 12), to: place(66, 0), speed: 1.9, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
     choirTurn: { at: [-21, 1], yaw: 0, turn: Math.PI / 10, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
+    // The horse walks past the player on stone and on snow.
+    horseOnStone: { at: [sx, sz], yaw: 0, horse: 'paving' },
+    horseOnSnow: { at: [sx, sz], yaw: 0, horse: 'snow' },
     bell: { at: [-180, -284.8], yaw: -1.5, late: 30 },
     worst: { at: [mx, mz], yaw: 1.9, late: 30, vehicles: (t) => [0, 1, 2, 3].map((k) => bus(`${k}`, mx + 3 + k, mz + 3, { speed: 12, doors: (t * 0.7 + k * 0.2) % 1 })) },
   }
-  const { at, to, speed = 0, yaw, height = 0, seat = null, vehicles = () => [], late = 0, turn = 0, only = part, concert: scene } = PLACES[name]
+  const { at, to, speed = 0, yaw, height = 0, seat = null, vehicles = () => [], late = 0, turn = 0, only = part, concert: scene, horse } = PLACES[name]
   const music = scene && window.tartu.scenes.start(scene.id, scene.at).walkers.story.concert
   if (music) music.at = scene.from
   let [x, z] = at
@@ -60,8 +65,17 @@ async function render({ name, seconds, rate, only: part }) {
   if (only) mixer.parts = mixer.parts.filter((p) => p.constructor.name === only)
   if (only) mixer.steps.update = () => {}
   let t = 0
+  const feet = new Feet(GAIT)
+  let steps = []
+  const carriage = () => {
+    const now = steps
+    steps = []
+    return { x: at[0] - 18 + 1.8 * t, y: walker.floor + 0.6, z: at[1] - 3, v: 1.8, floor: horse, steps: now }
+  }
   const step = (dt) => {
     t += dt
+    feet.update(1.8 * dt, dt)
+    steps = [...steps.map((ago) => ago + dt), ...feet.landed.map(() => 0)].slice(-4)
     walker.x += walker.speed.x * dt
     walker.z += walker.speed.z * dt
     walker.yaw += turn * dt
@@ -69,11 +83,11 @@ async function render({ name, seconds, rate, only: part }) {
     walker.floor = city.terrain.walk(walker.x, walker.z, walker.floor || 60)
     walker.y = walker.floor + 1.68 + height
     music?.update(dt)
-    mixer.update(dt, { walker, people: () => crowd, concerts: () => (music ? [music] : []), vehicles: () => vehicles(t).map((v) => ({ ...v, y: walker.y - 0.7 })) })
+    mixer.update(dt, { walker, people: () => crowd, carriage: horse && carriage, concerts: () => (music ? [music] : []), vehicles: () => vehicles(t).map((v) => ({ ...v, y: walker.y - 0.7 })) })
   }
   step(0.02)
-  // The recording of a scene arrives before the first sample.
-  if (music) await new Promise((done) => setTimeout(done, 1500))
+  // The recordings that are loaded near their place arrive before the first sample.
+  await new Promise((done) => setTimeout(done, 1500))
   for (let k = 1; k < seconds * 50; k++) context.suspend(k / 50).then(() => { step(0.02); return context.resume() })
   const buffer = await context.startRendering()
   const [left, right] = [0, 1].map((c) => buffer.getChannelData(c))

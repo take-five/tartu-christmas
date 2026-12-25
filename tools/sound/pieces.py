@@ -6,35 +6,22 @@ pieces.json has the length in seconds, the loudness in steps of 0.2 s as digits 
 The hands and the mouths of the people move with these numbers, so the browser does not have to measure the music.
 """
 import json
-import subprocess
 import sys
-import tempfile
-import wave
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
 
 import numpy as np
 from scipy.signal import resample_poly
 
-RATE = 48000
+from recording import RATE, encode, trimmed
+
 STEP = 0.2
-# Quiet time at both ends. A decoder can shift the sound by some milliseconds.
-EDGE = 0.3
-QUIET = 10 ** (-50 / 20)
 # `gap` is the shortest time between two notes that a hand shows.
 PIECES = {
     'rose': {'file': 'rose.s16', 'bits': 32000, 'gap': 0.55},
     'bourree': {'file': 'garner7.s16', 'bits': 24000, 'gap': 0.13},
 }
-
-
-def trimmed(x):
-    loud = np.flatnonzero(np.abs(x) > QUIET)
-    edge = int(EDGE * RATE)
-    x = x[max(0, loud[0] - edge) : loud[-1] + edge].copy()
-    ramp = np.linspace(0, 1, edge // 2)
-    x[: len(ramp)] *= ramp
-    x[-len(ramp) :] *= ramp[::-1]
-    return x
 
 
 def notes(x, gap):
@@ -61,17 +48,6 @@ def loudness(x):
     rms = np.array([np.sqrt(np.mean(x[i : i + n] ** 2)) for i in range(0, len(x), n)])
     top = np.percentile(rms, 95)
     return ''.join(str(int(min(9, round(9 * v / top)))) for v in rms)
-
-
-def encode(x, bits, output):
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / 'piece.wav'
-        with wave.open(str(path), 'wb') as f:
-            f.setnchannels(1)
-            f.setsampwidth(2)
-            f.setframerate(RATE)
-            f.writeframes((x * 32767).astype('<i2').tobytes())
-        subprocess.run(['afconvert', '-f', 'm4af', '-d', 'aach', '-b', str(bits), '-q', '127', str(path), str(output)], check=True)
 
 
 source, root = Path(sys.argv[1]), Path(sys.argv[2])

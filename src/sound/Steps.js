@@ -1,4 +1,4 @@
-import { playOne } from './Channel.js'
+import { another, playOne } from './Channel.js'
 
 /** Above this speed, in m/s, the player runs. */
 const RUNS = 3.4
@@ -45,8 +45,7 @@ export class Steps {
     if (!speed) return
     const kind = under(walker.x, walker.z, walker.floor)
     const sound = this.sounds.get(kind)
-    // The same recording twice in a row sounds like a machine.
-    this.last = (this.last + 1 + Math.floor(random() * (sound.row.count - 1))) % sound.row.count
+    this.last = another(this.last, sound.row.count, random)
     this.foot = -this.foot
     const force = speed > RUNS ? 1.35 : 0.6 + 0.4 * Math.min(1, speed / 1.9)
     playOne(this.context, sound, this.last, this.output, { gain: LOUDNESS[kind] * force * (0.85 + 0.3 * random()), rate: 0.94 + 0.12 * random(), pan: 0.1 * this.foot })

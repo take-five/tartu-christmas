@@ -33,15 +33,22 @@ export function askPeople(people, { track, s, waited }, dt, isOpen = () => true)
       p.dodge = Math.max(-2.4, Math.min(2.4, p.dodge + away * same * step * 3))
     }
     const [x, z] = [p.x - at.dz * away * step, p.z + at.dx * away * step]
-    if (isOpen(x, z, p)) stepTo(p, x, z, waits)
+    if (isOpen(x, z, p)) stepTo(p, x, z, isOpen)
     else if (waits) goAhead(p, at, step, isOpen)
   }
 }
 
-/** A walker who makes room for the wheels leaves the middle of their path for a moment, see `around` in people/strollers.js. */
-function stepTo(p, x, z, isFree) {
+/** A person who made room stays beside their path for this long, in seconds. */
+const ASIDE = 0.3
+/** They look at these places ahead for a wall, in metres. */
+const NEXT = [0.3, 0.6, 0.9]
+
+/** A walker who makes room may leave the free room of their path for a moment, see `around` in people/strollers.js. The path knows its walls, so near a wall they stay on it. */
+function stepTo(p, x, z, isOpen) {
   Object.assign(p, { x, z })
-  if (isFree && p.around !== undefined) p.around = Math.max(p.around, 0.6)
+  if (p.around === undefined) return
+  const [dx, dz] = [Math.sin(p.heading), Math.cos(p.heading)]
+  p.around = NEXT.every((d) => isOpen(x + dx * d, z + dz * d, p)) ? Math.max(p.around, ASIDE) : 0
 }
 
 /** Somebody between the carriage and a wall has no room at the side, and goes on in front of the horse until there is some. */
@@ -50,7 +57,7 @@ function goAhead(p, { dx, dz }, step, isOpen) {
     const [x, z] = [p.x + ax * step, p.z + az * step]
     if (!isOpen(x, z, p) && isOpen(p.x, p.z, p)) continue
     p.heading = Math.atan2(ax, az)
-    stepTo(p, x, z, true)
+    stepTo(p, x, z, isOpen)
     return
   }
 }
@@ -78,15 +85,21 @@ function nearestAhead(track, s, { x, z }) {
 
 /** Nobody stands nearer to the sides than this, and people make room at this speed, in metres and m/s. */
 const [BESIDE, LEAVES] = [0.46, 1.3]
+/** Up to this much farther away people do not go back to their path yet, or it would lead them to the wheels, in metres. */
+const PASSES = 0.6
 
 /** People beside the horse and the wheels make room, also when others push them there. `bodies` are { place, size }. */
 export function keepOff(people, bodies, dt, isOpen = () => true) {
   for (const p of people) for (const { place, size } of bodies) {
     const [right, back] = insideOf(place, p.x, p.z)
     const half = size.width / 2 + BESIDE
-    if (Math.abs(right) >= half || back < -size.wheelbase / 2 - size.front - BESIDE || back > size.wheelbase / 2 + size.rear + BESIDE) continue
+    if (Math.abs(right) >= half + PASSES || back < -size.wheelbase / 2 - size.front - BESIDE || back > size.wheelbase / 2 + size.rear + BESIDE) continue
+    if (Math.abs(right) >= half) {
+      stepTo(p, p.x, p.z, isOpen)
+      continue
+    }
     const step = Math.min(LEAVES * dt, half - Math.abs(right)) * (Math.sign(right) || 1)
     const [x, z] = [p.x - place.dz * step, p.z + place.dx * step]
-    if (isOpen(x, z, p)) stepTo(p, x, z, true)
+    if (isOpen(x, z, p)) stepTo(p, x, z, isOpen)
   }
 }

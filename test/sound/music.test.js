@@ -1,36 +1,53 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ringingAt, strikesBetween } from '../../src/sound/bellTimes.js'
-import { toneFor } from '../../src/sound/Music.js'
-import { CAROLS, arrange, barsOf, toneNames } from '../../src/sound/carols.js'
+import { existsSync } from 'node:fs'
+import { strikesBetween } from '../../src/sound/bellTimes.js'
+import { SONGS, musicStep, speakersHeard } from '../../src/sound/Music.js'
+import { createContext } from '../../src/tiles/buildTile.js'
+import { SPEAKERS, SPEAKER_HEIGHT, STALLS, place } from '../../src/square/layout.js'
+import { addStalls } from '../../src/square/props.js'
 
-const length = (bar) => bar.reduce((sum, { beats }) => sum + beats, 0)
+const speakers = SPEAKERS.map(({ u, v }) => {
+  const [x, z] = place(u, v)
+  return { x, y: SPEAKER_HEIGHT, z }
+})
+const ear = (x, z) => ({ x, y: 1.7, z, yaw: 0 })
 
-for (const carol of CAROLS) {
-  test(`${carol.name}: every bar is full and has a chord`, () => {
-    const bars = barsOf(carol)
-    if (carol.up) assert.equal(length(bars.shift()), carol.up)
-    assert.deepEqual(bars.map(length), bars.map(() => carol.metre))
-    assert.equal(carol.chords.split(' ').length, bars.length)
-  })
-
-  test(`${carol.name}: the first note of a bar fits the chord in most bars`, () => {
-    const bars = barsOf(carol).slice(carol.up ? 1 : 0)
-    const fits = carol.chords.split(' ').filter((names, i) => {
-      const tones = toneNames(names.split('/')[0])
-      // The seventh belongs to a dominant chord.
-      return [...tones, (tones[0] + 10) % 12].includes(bars[i][0].midi % 12)
-    })
-    assert.ok(fits.length >= bars.length * 0.8, `${fits.length} of ${bars.length}`)
-  })
-}
-
-test('the kannel can play every note without a large change of its sound', () => {
-  const tones = Array.from({ length: 11 }, (_, i) => 43 + 4 * i)
-  for (const { notes } of CAROLS.map(arrange)) for (const { midi } of notes) {
-    const { rate } = toneFor(tones, midi)
-    assert.ok(rate > 0.88 && rate < 1.13)
+test('the music comes from the speakers that hang on the stalls', () => {
+  assert.equal(speakers.length, STALLS.filter(({ kind }) => kind === 'cabin').length)
+  const ctx = createContext()
+  addStalls(ctx, () => 0)
+  const { position } = ctx.builders.paint
+  for (const { x, y, z } of speakers) {
+    const isDrawn = position.some((v, i) => i % 3 === 0 && Math.hypot(v - x, position[i + 1] - y, position[i + 2] - z) < 0.25)
+    assert.ok(isDrawn, `no speaker is drawn at ${x}, ${z}`)
   }
+})
+
+test('the nearest speaker is the loudest, and the square is silent far away', () => {
+  for (const [i, { x, z }] of speakers.entries()) {
+    const gains = speakersHeard(ear(x, z), speakers).map(({ gain }) => gain)
+    assert.equal(Math.max(...gains), gains[i])
+  }
+  assert.deepEqual(speakersHeard(ear(300, 300), speakers).map(({ gain }) => gain), speakers.map(() => 0))
+})
+
+test('a song is loaded near the market, plays there, and its memory is given back far away', () => {
+  const step = (state) => musicStep({ away: 10, isLoaded: false, isLoading: false, isPlaying: false, now: 50, from: 0, ...state })
+  assert.deepEqual(step({ away: 200 }), {})
+  assert.deepEqual(step({ away: 90 }), { load: true })
+  assert.deepEqual(step({ isLoading: true }), {})
+  assert.deepEqual(step({ isLoaded: true }), { start: true })
+  assert.deepEqual(step({ isLoaded: true, away: 90 }), {})
+  // The pause between two songs.
+  assert.deepEqual(step({ isLoaded: true, from: 55 }), {})
+  assert.deepEqual(step({ isLoaded: true, isPlaying: true }), {})
+  assert.deepEqual(step({ isLoaded: true, isPlaying: true, away: 90 }), { stop: true })
+  assert.deepEqual(step({ isLoaded: true, away: 200 }), { drop: true })
+})
+
+test('every song has its file', () => {
+  for (const file of SONGS) assert.ok(existsSync(new URL(`../../public/${file}`, import.meta.url)), file)
 })
 
 test('the bell rings seven times, then pauses, and no strike is lost between two updates', () => {
