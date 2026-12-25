@@ -1,0 +1,103 @@
+{
+  "id": 30235054,
+  "address": "Poe 10",
+  "sources": {
+    "today": "photo of 25 December 2026 taken on the spot",
+    "map": "OpenStreetMap: height 21 m, 4 floors, ODbL"
+  },
+  "colour": "#e6dfc6",
+  "surface": "plaster",
+  "trim": "#e9ebec",
+  "frame": "#4d5156",
+  "pipe": "#cdc2ab",
+  "roof": {"cover": "tin", "colour": "#6b6f72", "eave": 17.6, "slope": 0.45, "rise": 2.4, "source": "map"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 4.7,
+      "source": "today",
+      "zones": [{"to": 3.7, "colour": "#e3c590"}],
+      "windows": [
+        {"x": [2.65], "y": 5.4, "w": 1.6, "h": 2.4, "panes": "cross", "frame": "#6b4a33", "surround": "wide"},
+        {"x": [2.65], "y": 9.4, "w": 1.6, "h": 2.4, "panes": "cross", "surround": "none", "source": "guess"},
+        {"x": [2.65], "y": 13.4, "w": 1.6, "h": 2.2, "panes": "cross", "surround": "none", "source": "guess"}
+      ],
+      "doors": [{"x": 2.33, "y": -0.15, "w": 1.9, "h": 2.85, "light": 1.5, "frame": "#76583c", "colour": "#76583c", "surround": "wide", "steps": 5}],
+      "plinth": {"to": -0.2, "colour": "#a3abb2", "surface": "plaster"},
+      "bands": [{"y": 3.7, "h": 0.75, "d": 0.06}, {"y": 4.45, "h": 0.2, "d": 0.22}],
+      "pilasters": {"x": [0.45, 4.2], "w": 0.6, "d": 0.12, "from": -0.2, "to": 3.1, "colour": "#b9b6ae"},
+      "canopies": [{"x": 2.33, "y": 3.12, "w": 4.6, "d": 0.9, "colour": "#b9b6ae"}],
+      "cornice": {"h": 0.6, "d": 0.6},
+      "signs": [
+        {"text": "Pihlaka", "x": 2.8, "y": 1.55, "w": 0.55, "h": 0.2, "glow": "#e9e5dc"},
+        {"text": "9.00-19.00", "x": 1.85, "y": 1.55, "w": 0.6, "h": 0.13, "glow": "#d9c89a"}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 36.3,
+      "parts": [
+        {
+          "from": 0, "to": 26.2, "source": "today",
+          "colour": "#b3bcc6",
+          "windows": [
+            {"x": [21.3], "y": 0.3, "w": 5.2, "h": 3.3, "kind": "shop", "panes": "one", "behind": "cafe", "surround": "none", "frame": "#5d6b7b"},
+            {"x": [11.3], "y": 0.6, "w": 2.6, "h": 3.0, "kind": "shop", "panes": "one", "surround": "none", "frame": "#5d6b7b", "source": "guess"},
+            {"x": [4.9], "y": 0.6, "w": 5.2, "h": 3.0, "kind": "shop", "surround": "none", "frame": "#5d6b7b", "source": "guess"},
+            {"x": [3.4, 6.4, 11.6, 14.6, 19.8, 22.8], "y": 5.6, "w": 1.5, "h": 2.6, "panes": "cross", "surround": "sill", "frame": "#6d7c8c"},
+            {"x": [3.4, 6.4, 11.6, 14.6, 19.8, 22.8], "y": 10.7, "w": 1.5, "h": 2.5, "panes": "cross", "surround": "none", "frame": "#6d7c8c"},
+            {"x": [3.4, 6.4, 11.6, 14.6, 19.8, 22.8], "y": 14.2, "w": 1.5, "h": 2.2, "panes": "cross", "surround": "sill", "frame": "#6d7c8c", "source": "guess"}
+          ],
+          "doors": [{"x": 14.9, "y": 0.35, "w": 1.6, "h": 2.8, "kind": "glass", "frame": "#33383d", "surround": "none"}],
+          "pilasters": {"x": [0.9, 9, 17.2, 25.3], "w": 1.6, "d": 0.18, "from": 1.1, "to": 10.1},
+          "panels": [
+            {"x": [4.9, 13.1, 21.3], "y": 4.4, "w": 4.6, "h": 0.75, "d": 0.05},
+            {"x": [3.4, 6.4, 11.6, 14.6, 19.8, 22.8], "y": 8.8, "w": 1.9, "h": 0.8, "d": 0.05}
+          ],
+          "plinth": {"to": 0.25, "colour": "#8f8b86", "surface": "plaster"},
+          "bands": [{"y": 10.1, "h": 0.28, "d": 0.3}],
+          "cornice": {"h": 0.6, "d": 0.5},
+          "signs": [{"text": "Pihlaka", "x": 21.5, "y": 1.35, "w": 1.0, "h": 0.34, "glow": "#e9e5dc"}, {"text": "coffee & cakes", "x": 21.5, "y": 1.02, "w": 1.1, "h": 0.17, "glow": "#c9b27a"}]
+        },
+        {
+          "from": 26.2, "to": 36.3, "source": "today",
+          "zones": [{"to": 3.7, "colour": "#e3c590"}],
+          "windows": [
+            {"x": [31], "y": 0.2, "w": 3.9, "h": 2.85, "kind": "shop", "panes": "one", "behind": "cafe", "surround": "wide", "frame": "#5d6066"},
+            {"x": [31.2], "y": 5.5, "w": 1.7, "h": 2.6, "panes": "cross", "surround": "none"},
+            {"x": [31.2], "y": 9.5, "w": 1.7, "h": 2.4, "panes": "cross", "surround": "none", "source": "guess"},
+            {"x": [31.2], "y": 13.5, "w": 1.7, "h": 2.2, "panes": "cross", "surround": "none", "source": "guess"}
+          ],
+          "plinth": {"to": -0.2, "colour": "#a3abb2", "surface": "plaster"},
+          "bands": [{"y": 3.7, "h": 0.75, "d": 0.06}, {"y": 4.45, "h": 0.2, "d": 0.22}],
+          "cornice": {"h": 0.6, "d": 0.6},
+          "pipes": [26.35],
+          "signs": [{"text": "Pihlaka", "x": 31.1, "y": 1.2, "w": 1.0, "h": 0.34, "glow": "#e9e5dc"}, {"text": "kohv & koogid", "x": 31.1, "y": 0.86, "w": 1.1, "h": 0.17, "glow": "#c9b27a"}]
+        }
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 20.9,
+      "source": "today",
+      "zones": [{"to": 3.7, "colour": "#e3c590"}],
+      "windows": [
+        {"x": [4, 10.1, 15.2, 17.2, 19.7], "y": 0.1, "w": 1.2, "h": 2.75, "kind": "shop", "panes": "one", "surround": "wide", "frame": "#5d5048"},
+        {"x": [7.4], "y": 0.1, "w": 2, "h": 2.75, "kind": "shop", "panes": "one", "surround": "wide", "frame": "#5d5048"},
+        {"x": [4], "y": 5.4, "w": 1.3, "h": 2.6, "panes": "cross", "surround": "none", "frame": "#6b4a33"},
+        {"x": [7.4, 10.1, 12.7, 15.2, 17.2, 19.7], "y": 5.4, "w": 1.3, "h": 2.6, "panes": "cross", "surround": "none"},
+        {"x": [4, 7.4, 10.1, 12.7, 15.2, 17.2, 19.7], "y": 9.4, "w": 1.3, "h": 2.4, "panes": "cross", "surround": "none"},
+        {"x": [4, 7.4, 10.1, 12.7, 15.2, 17.2, 19.7], "y": 13.4, "w": 1.3, "h": 2.2, "panes": "cross", "surround": "none"}
+      ],
+      "doors": [{"x": 12.7, "y": -0.3, "w": 1.2, "h": 2.9, "colour": "#b98a4c", "surround": "wide", "steps": 4}],
+      "canopies": [{"x": 12.7, "y": 3.05, "w": 2.1, "d": 0.5, "colour": "#d9d6cc"}],
+      "panels": [{"x": [7.4, 10.1, 12.7, 15.2, 17.2], "y": 8.3, "w": 1.3, "h": 0.7, "d": 0.05, "colour": "#e9ebec"}],
+      "pilasters": {"x": [8.8, 11.4, 14, 16.2], "w": 0.45, "d": 0.1, "from": 4.7, "to": 16.4, "colour": "#e9ebec"},
+      "plinth": {"to": -0.25, "colour": "#a3abb2", "surface": "plaster"},
+      "bands": [{"y": 3.7, "h": 0.75, "d": 0.06}, {"y": 4.45, "h": 0.2, "d": 0.22}],
+      "cornice": {"h": 0.6, "d": 0.6},
+      "pipes": [5.75, 18.5],
+      "signs": [{"text": "MEESTE JUUKSUR", "kind": "hanging", "x": 20.4, "y": 2.2, "w": 0.9, "h": 0.7, "colour": "#3d4a4c"}]
+    }
+  ]
+}

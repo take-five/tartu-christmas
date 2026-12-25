@@ -1,0 +1,21 @@
+{
+  "name": "Vabaduse puiestee",
+  "sources": {
+    "today": "photo of 25 December 2026 taken on the spot"
+  },
+  "lines": {
+    "front": [[156.2, 14.2], [142.4, -6.9], [125.3, -32.6]]
+  },
+  "paving": [
+    {"kind": "grey", "line": "front", "from": 0, "to": 9.6, "source": "today"},
+    {"kind": "rose", "line": "front", "from": 6.1, "to": 7.9, "source": "today"}
+  ],
+  "swept": [
+    {"line": "front", "from": 0.6, "to": 8.4, "bare": 0.85, "source": "guess"}
+  ],
+  "things": [
+    {"kind": "ramp", "at": [139.8, 26.1], "facing": 145, "size": 10, "source": "today"},
+    {"kind": "whitePot", "at": [159.9, 3.6], "source": "today"},
+    {"kind": "bicycleStand", "at": [132, -25.2], "facing": 57, "count": 5, "source": "today"}
+  ]
+}

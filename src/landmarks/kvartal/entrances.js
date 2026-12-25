@@ -23,13 +23,13 @@ const openingsIn = (wall, rooms, ring, ground) => rooms.flatMap((room) => measur
   return [{ ...o, a, b }]
 }).sort((p, q) => p.a - q.a)
 
-/** The front between `s0` and `s1` with the doors and windows of the hall. `draw(a, b, y0, y1)` makes the wall around them. */
-export function openFront(ctx, wall, [s0, s1, y0, y1], draw, { rooms, ring, ground, far, colour = BLACK }) {
+/** The front between `s0` and `s1` and between two heights, with the doors and windows of the hall. `draw(a, b, y0, y1)` makes the wall around them. `isUpper` is for the front of a floor above the street. */
+export function openFront(ctx, wall, [s0, s1, y0, y1], draw, { rooms, ring, ground, far, colour = BLACK, isUpper }) {
   let s = s0
-  for (const o of openingsIn(wall, rooms, ring, ground).filter(({ a, b }) => a > s0 - 0.01 && b < s1 + 0.01)) {
+  for (const o of openingsIn(wall, rooms, ring, ground).filter(({ a, b, top, floor, opening }) => a > s0 - 0.01 && b < s1 + 0.01 && top > y0 && floor + opening.y < y1)) {
     if (o.a - s > 0.001) draw(s, o.a, y0, y1)
     draw(o.a, o.b, o.top, y1)
-    addOpening(ctx, o, { ground, colour, near: !far })
+    addOpening(ctx, o, { ground, colour, near: !far, ...(isUpper && { foot: y0 }) })
     s = o.b
   }
   if (s1 - s > 0.001) draw(s, s1, y0, y1)

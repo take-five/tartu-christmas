@@ -1,0 +1,32 @@
+{
+  "id": 30234035,
+  "address": "Munga 8",
+  "sources": {"2025": "https://commons.wikimedia.org/wiki/File:Munga_street.jpg (Ypsilon from Finland, CC0, 2025-09-23)", "2020": "https://www.mapillary.com/app/?pKey=920050182107153 (jorrarro, CC BY-SA 4.0, 2020-10-09)"},
+  "colour": "#c9c3aa",
+  "surface": "boards",
+  "trim": "#d9d8cd",
+  "frame": "#eceae0",
+  "pipe": "#9aa1a4",
+  "roof": {"cover": "tin", "colour": "#7d8b94", "source": "2025"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 23.7,
+      "source": "2025",
+      "parts": [
+        {"from": 0, "to": 9.2, "windows": [{"x": [1.9, 5.0, 7.8], "y": 1.75, "w": 0.95, "h": 1.65, "panes": "low", "surround": "boards"}], "plinth": {"to": 1.0, "colour": "#6f6258", "surface": "granite"}, "cornice": {"h": 0.15, "d": 0.4, "colour": "#d9d8cd"}, "pilasters": {"x": [0.12], "w": 0.22, "d": 0.05, "from": 1.0, "colour": "#d9d8cd"}},
+        {"from": 9.2, "to": 13.47, "windows": [{"x": [11.3], "y": 1.75, "w": 0.95, "h": 1.65, "panes": "low", "surround": "boards"}, {"x": [11.3], "y": 4.75, "w": 1.0, "h": 1.35, "panes": "low", "surround": "boards"}], "plinth": {"to": 1.0, "colour": "#6f6258", "surface": "granite"}, "pilasters": {"x": [9.35, 13.33], "w": 0.22, "d": 0.05, "from": 1.0, "colour": "#d9d8cd"}, "pipes": [9.6]},
+        {"from": 13.47, "to": 23.71, "windows": [{"x": [16.5, 20.1, 22.2], "y": 1.75, "w": 0.95, "h": 1.65, "panes": "low", "surround": "boards"}], "plinth": {"to": 1.0, "colour": "#6f6258", "surface": "granite"}, "cornice": {"h": 0.15, "d": 0.4, "colour": "#d9d8cd"}, "pilasters": {"x": [23.58], "w": 0.22, "d": 0.05, "from": 1.0, "colour": "#d9d8cd"}, "pipes": [23.3]}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 12.6,
+      "source": "2025",
+      "windows": [],
+      "bands": [{"y": 3.98, "h": 0.08, "d": 0.05, "colour": "#8d8a70"}],
+      "pilasters": {"x": [0.12], "w": 0.24, "d": 0.05, "from": 1.0, "colour": "#d9d8cd"},
+      "plinth": {"to": 1.0, "colour": "#6f6258", "surface": "granite"}
+    }
+  ]
+}

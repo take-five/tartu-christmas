@@ -1,0 +1,90 @@
+{
+  "id": 30230672,
+  "address": "Küütri 3",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=3947154202058895 (richlv, CC BY-SA 4.0, 2018-04-30)", "meat": "https://www.mapillary.com/app/?pKey=521231902369929 (richlv, CC BY-SA 4.0, 2018-04-30)", "grey": "https://www.mapillary.com/app/?pKey=463239581566775 (richlv, CC BY-SA 4.0, 2018-04-30)", "ruutli": "https://www.mapillary.com/app/?pKey=802016724038775 (till, CC BY-SA 4.0, 2019-09-14)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8091775 (2024-04-27), 7205616 (2023-05-10) and 5612123 (2022-04-13), for looking at only", "osm": "OpenStreetMap, extract of 2026-12, ODbL. Pazzo and Chez André were checked there on 2026-10-23"},
+  "colour": "#dcc794",
+  "surface": "plaster",
+  "trim": "#cbc8cb",
+  "frame": "#565b60",
+  "pipe": "#3b3d41",
+  "roof": {"cover": "tin", "colour": "#5a5f63", "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 29.2,
+      "source": "street",
+      "windows": [
+        {"x": [2.2, 4.3, 6.4, 8.5, 10.55, 12.6, 14.7, 16.8, 18.9, 22.75, 25.0, 27.25], "y": 9.75, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "none"},
+        {"x": [2.2, 6.4, 8.5, 10.55, 12.6, 14.7, 16.8, 18.9], "y": 6.15, "w": 1.1, "h": 1.85, "panes": "cross", "surround": "flat", "hood": "flat"},
+        {"x": [22.75, 25.0, 27.25], "y": 6.05, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "none", "source": "meat"},
+        {"x": [2.1, 5.2, 8.2, 11.2], "y": 1.15, "w": 0.95, "h": 2.75, "kind": "shop", "behind": "restaurant", "panes": "one"},
+        {"x": [14.55, 18.35], "y": 0.95, "w": 0.95, "h": 2.9, "kind": "shop", "behind": "restaurant", "panes": "one", "source": "meat"},
+        {"x": [22.75, 25.0, 27.25], "y": 1.1, "w": 1.25, "h": 2.7, "kind": "shop", "behind": "restaurant", "panes": "one", "source": "meat"}
+      ],
+      "doors": [
+        {"x": 4.3, "y": 5.45, "w": 1.15, "h": 2.4, "kind": "panel", "light": 2.2, "colour": "#565b60", "surround": "flat", "hood": "flat"},
+        {"x": 16.45, "y": 0.55, "w": 2.3, "h": 3.25, "kind": "glass", "behind": "restaurant", "colour": "#3c4046", "source": "meat"}
+      ],
+      "zones": [
+        {"to": 1.45, "colour": "#97979a"},
+        {"to": 5.0, "colour": "#d3b987"}
+      ],
+      "plinth": {"to": 1.5, "colour": "#97979a", "surface": "plaster"},
+      "bands": [
+        {"y": 5.02, "h": 0.3, "d": 0.16},
+        {"y": 5.95, "h": 0.12, "d": 0.1},
+        {"y": 9.55, "h": 0.13, "d": 0.1}
+      ],
+      "cornice": {"h": 0.5, "d": 0.55, "colour": "#4a4d50", "dentils": true},
+      "quoins": ["left"],
+      "pilasters": {"x": [20.75], "w": 1.0, "d": 0.1, "from": 0.6, "to": 9.5},
+      "balconies": [{"x": 4.3, "y": 5.42, "w": 1.3, "d": 0.3, "colour": "#3b3d41"}],
+      "pipes": [0.25, 13.65, 29.0],
+      "signs": [{"text": "PAZZO", "x": 16.45, "y": 4.15, "w": 2.6, "h": 0.62, "colour": "#35383c", "source": "osm"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 1.4,
+      "source": "meat",
+      "colour": "#cfccc0",
+      "windows": []
+    },
+    {
+      "ringPoint": 1,
+      "length": 17.2,
+      "source": "grey",
+      "parts": [
+        {"from": 0, "to": 6.86, "colour": "#cfccc0", "eave": 12.98, "zones": [{"to": 4.6, "colour": "#d9d9d8"}], "windows": [{"x": [1.35, 4.1, 6.0], "y": 9.85, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "sill"}, {"x": [1.35, 4.1, 6.0], "y": 5.75, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "sill"}, {"x": [4.75], "y": 1.75, "w": 2.5, "h": 2.35, "kind": "shop", "behind": "restaurant"}], "passages": [{"x": 1.75, "y": 0.7, "w": 2.5, "h": 3.1}], "bands": [{"y": 12.0, "h": 0.12, "d": 0.12, "colour": "#bfbcb0"}], "pilasters": {"x": [0.6, 1.4, 2.2, 3.0, 3.8, 4.6, 5.4, 6.2], "w": 0.12, "d": 0.08, "from": 12.12, "to": 12.9}},
+        {"from": 6.86, "to": 12.94, "colour": "#cfccc0", "zones": [{"to": 4.6, "colour": "#d9d9d8"}], "windows": [{"x": [8.5, 10.4], "y": 13.0, "w": 1.0, "h": 1.2, "panes": "pair", "surround": "sill"}, {"x": [8.5, 10.4], "y": 9.85, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "sill"}, {"x": [8.5, 10.4], "y": 5.75, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "sill"}], "doors": [{"x": 8.7, "y": 1.1, "w": 2.3, "h": 2.75, "kind": "glass", "behind": "restaurant", "colour": "#33363a", "arch": 0.7, "surround": "wide", "trim": "#dcdcdc"}], "pipes": [7.1], "lamps": [{"x": 10.4, "y": 2.5}], "cornice": {"h": 0.3, "d": 0.3, "colour": "#bfbcb0"}, "signs": [{"text": "CHEZ ANDRÉ", "kind": "hanging", "x": 10.75, "y": 4.15, "w": 1.25, "h": 0.85, "colour": "#1b1b1d"}]},
+        {"from": 12.94, "to": 17.2, "colour": "#cfccc0", "eave": 13.0, "zones": [{"to": 4.6, "colour": "#d9d9d8"}], "windows": [{"x": [13.6, 15.15], "y": 9.85, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "sill"}, {"x": [13.6, 15.15], "y": 5.75, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "sill"}, {"x": [14.6], "y": 1.75, "w": 2.4, "h": 2.35, "kind": "shop", "behind": "restaurant", "source": "guess"}], "pipes": [17.0], "bands": [{"y": 12.0, "h": 0.12, "d": 0.12, "colour": "#bfbcb0"}], "pilasters": {"x": [13.3, 14.0, 14.7, 15.4, 16.1, 16.7], "w": 0.12, "d": 0.08, "from": 12.12, "to": 12.9}}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 12.8,
+      "source": "ruutli",
+      "windows": [
+        {"x": [3.2, 5.75, 8.2, 10.6], "y": 9.75, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "none", "source": "air"},
+        {"x": [3.2, 5.75, 8.2, 10.6], "y": 6.15, "w": 1.1, "h": 1.85, "panes": "cross", "surround": "flat", "hood": "flat"},
+        {"x": [3.2, 8.2, 10.6], "y": 1.4, "w": 1.1, "h": 2.6, "kind": "shop", "behind": "restaurant", "panes": "one"}
+      ],
+      "doors": [{"x": 5.75, "y": 0.95, "w": 1.2, "h": 3.05, "kind": "glass", "behind": "restaurant", "colour": "#3c4046", "steps": 4}],
+      "zones": [
+        {"to": 1.45, "colour": "#97979a"},
+        {"to": 5.0, "colour": "#c9b288"}
+      ],
+      "plinth": {"to": 1.5, "colour": "#97979a", "surface": "plaster"},
+      "bands": [
+        {"y": 5.02, "h": 0.3, "d": 0.16},
+        {"y": 5.95, "h": 0.12, "d": 0.1},
+        {"y": 9.55, "h": 0.13, "d": 0.1}
+      ],
+      "cornice": {"h": 0.5, "d": 0.55, "colour": "#4a4d50", "dentils": true},
+      "quoins": ["left", "right"],
+      "pilasters": {"x": [2.25, 4.35, 7.05, 9.4, 11.55], "w": 0.35, "d": 0.08, "from": 1.5, "to": 4.95},
+      "pipes": [0.25],
+      "lamps": [{"x": 1.6, "y": 3.9}],
+      "signs": [{"text": "PAZZO", "x": 7.9, "y": 4.35, "w": 2.4, "h": 0.5, "colour": "#4b443a", "source": "osm"}]
+    }
+  ]
+}

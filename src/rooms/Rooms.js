@@ -12,6 +12,7 @@ import { roomField, roomMaterial } from './material.js'
 import { kindsOf, meshesOf } from './models.js'
 import { hallParts } from './mall/hall.js'
 import { hallField } from './mall/light.js'
+import { sightOf } from './mall/sight.js'
 import { carried, hallColliders } from './mall/storeys.js'
 import { hallMaterial } from './mall/surfaces.js'
 import { drawLeaf, drawPanes, drawShell, reveal } from './shell.js'
@@ -70,7 +71,8 @@ class RoomModel {
       this.group.add(leaf)
       return { leaf, door, hinge: door.opening.double && k ? s1 : s0, side: k ? 1 : -1 }
     }))
-    this.views = room.openings.map(({ sides, y, h }) => ({
+    this.views = room.openings.map((opening) => [opening, room.hall ? sightOf(room, opening) : () => true]).map(([{ sides, y, h }, isSeen]) => ({
+      isSeen,
       base: floor + room.baseOf({ y }),
       box: new THREE.Box3().setFromPoints(sides.flatMap((s) => [s.out, s.in.at]).flatMap(([x, z]) => [new THREE.Vector3(x, floor + y, z), new THREE.Vector3(x, floor + y + h, z)])),
     }))
@@ -234,8 +236,8 @@ export class Rooms {
     // The map of the shadows is drawn with the layers of the camera, and it needs the city.
     if (inside && !this.shadow.light.shadow.needsUpdate) {
       frustum.setFromProjectionMatrix(this.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth)
-      // The floors of a hall hide the openings of the other storeys.
-      isClosed = !inside.viewsFrom(camera.position.y).some(({ box }) => frustum.intersectsBox(box))
+      // The floors of a hall hide the openings of the other storeys, and its walls hide those around a corner.
+      isClosed = !inside.viewsFrom(camera.position.y).some(({ box, isSeen }) => frustum.intersectsBox(box) && isSeen(camera.position.x, camera.position.z))
     }
     camera.layers.set(isClosed ? INDOORS : 0)
   }

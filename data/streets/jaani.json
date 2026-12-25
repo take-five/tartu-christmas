@@ -1,0 +1,48 @@
+{
+  "name": "Jaani",
+  "sources": {
+    "2019": "Mapillary 306325587667564 and 952396185303619, 2019-07-08, by kobykarin, CC BY-SA 4.0",
+    "2026": "https://commons.wikimedia.org/wiki/File:Jaani_tänav_Tartus.jpg, 2026-07-07, by NOSSER, CC0",
+    "gate7": "https://commons.wikimedia.org/wiki/File:Uppsala_maja_Tartus_Jaani_tänaval,_20._juuli_2012.jpg, by Oop, CC BY-SA 3.0",
+    "14": "https://commons.wikimedia.org/wiki/File:Jaani_14.JPG, 2012-09-10, by Kyng, CC BY-SA 3.0 ee"
+  },
+  "lines": {
+    "church": [[-163.9, -247], [-166.1, -251.5], [-178.2, -278.2], [-181.8, -283]],
+    "north": [[-181.8, -283], [-201.5, -310.7]],
+    "museum": [[-201.5, -310.7], [-228, -347.9]]
+  },
+  "paving": [
+    {"kind": "grey", "line": "church", "from": -4.4, "to": -3, "source": "2019"},
+    {"kind": "granite", "line": "church", "from": -3, "to": -2.85, "source": "2019"},
+    {"kind": "setts", "line": "church", "from": -2.85, "to": 3.1, "source": "2019"},
+    {"kind": "granite", "line": "church", "from": 3.1, "to": 3.25, "source": "2019"},
+    {"kind": "grey", "line": "church", "from": 3.25, "to": 4.7, "source": "2019"},
+    {"kind": "red", "line": "church", "from": 4.7, "to": 6, "source": "2019"},
+    {"kind": "grey", "line": "north", "from": -3.4, "to": -2.15, "source": "14"},
+    {"kind": "granite", "line": "north", "from": -2.15, "to": -2, "source": "14"},
+    {"kind": "setts", "line": "north", "from": -2, "to": 2.6, "source": "14"},
+    {"kind": "grey", "line": "museum", "from": -4.2, "to": -2.3, "source": "2026"},
+    {"kind": "granite", "line": "museum", "from": -2.3, "to": -2.15, "source": "2026"},
+    {"kind": "asphalt", "line": "museum", "from": -2.15, "to": 2.6, "source": "2026"},
+    {"kind": "granite", "line": "museum", "from": 2.6, "to": 2.75, "source": "gate7"},
+    {"kind": "asphalt", "line": "museum", "from": 2.75, "to": 4, "source": "gate7"}
+  ],
+  "swept": [
+    {"line": "church", "from": -2.5, "to": 2.8, "bare": 0.5, "source": "guess"},
+    {"line": "church", "from": -4.2, "to": -3.1, "bare": 0.6, "source": "guess"},
+    {"line": "north", "from": -1.8, "to": 2.4, "bare": 0.5, "source": "guess"},
+    {"line": "museum", "from": -2, "to": 2.4, "bare": 0.6, "source": "guess"},
+    {"line": "museum", "from": -3.9, "to": -2.5, "bare": 0.6, "source": "guess"}
+  ],
+  "gone": [{"at": [-219.6, -344.2], "source": "gate7"}],
+  "walls": [
+    {
+      "line": [[-174.17, -258.65], [-175.4, -261.7]], "height": 4.2, "colour": "#e3e6e8", "source": "2019",
+      "gate": {"x": 1.6, "w": 2.2, "h": 1.75, "arch": true, "colour": "#6a5f50"}
+    }
+  ],
+  "fences": [
+    {"line": [[-216.1, -338.4], [-223.1, -350.1]], "height": 2.5, "material": "wood", "colour": "#b8606c", "source": "2026"},
+    {"line": [[-223.1, -350.1], [-207.1, -356.6]], "height": 2.5, "material": "wood", "colour": "#b8606c", "source": "guess"}
+  ]
+}

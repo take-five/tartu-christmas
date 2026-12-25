@@ -4,6 +4,7 @@ import { HOODS, PANES, SURROUNDS } from '../facade/windows.js'
 import { colour, listOf, listOr, number, oneOf, place, shape, sources, text, yes } from '../facts.js'
 import { SHOP_KINDS } from '../facade/shopKinds.js'
 import { cells } from './cells.js'
+import { hangs, isPrinted } from './signs.js'
 import { wallParts } from './wallParts.js'
 
 // The format of data/fronts/<id>.json. tools/fronts/README.md explains it for a person who describes a house.
@@ -29,7 +30,7 @@ const PILASTERS = { x: listOf(X), 'x!': true, w: SIZE, 'w!': true, d: number(0.0
 const FACE = {
   colour, surface,
   zones: listOf({ to: Y, 'to!': true, colour, 'colour!': true, surface }),
-  windows: listOf({ x: row, 'x!': true, ...opening, kind: oneOf(['sash', 'shop', 'blind']), panes: oneOf(Object.keys(PANES)), shutters: colour, apron: oneOf(['panel', 'swag']) }),
+  windows: listOf({ x: row, 'x!': true, ...opening, kind: oneOf(['sash', 'shop', 'blind']), panes: oneOf(Object.keys(PANES)), shutters: colour, apron: oneOf(['panel', 'swag']), greens: yes }),
   doors: listOf({ x: X, 'x!': true, ...opening, kind: oneOf(['panel', 'glass']), colour, light: SIZE, steps: number(1, 8) }),
   passages: listOf({ x: X, 'x!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, y: Y, 'y!': true, arch }),
   plinth: { to: Y, 'to!': true, colour, surface, cellar: { x: listOf(X), 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true } },
@@ -40,7 +41,7 @@ const FACE = {
   gable: { x: X, 'x!': true, w: SIZE, 'w!': true, rise: SIZE, 'rise!': true, lunette: SIZE, oval: SIZE, curved: yes },
   // A painting on the wall. `x` is its middle, and openings stay free.
   mural: { x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true },
-  balconies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 3), 'd!': true, colour, parapet: colour, columns: listOf(X) }),
+  balconies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 3), 'd!': true, colour, parapet: colour, columns: listOf(X), greens: yes }),
   // A bay hangs on the wall from `y` to `y + h`. A tower is one more storey above the eave, under a steep roof of the height `roof`.
   // On a cut corner it can be wider than the wall,
   // and then it starts at `y`, `back` metres behind the wall.
@@ -50,11 +51,18 @@ const FACE = {
   turret: { x: X, 'x!': true, y: Y, 'y!': true, back: number(0, 5), w: SIZE, 'w!': true, h: SIZE, 'h!': true, roof: SIZE, 'roof!': true, floors: number(1, 6), console: number(0.1, 3), colour, cover: colour },
   canopies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 5), 'd!': true, rise: number(0.1, 3), posts: yes, colour, 'colour!': true }),
   pipes: listOf(X),
-  signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging']), turned: yes, x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, 'colour!': true }),
+  // `glow` is the colour of letters that shine, and without a `colour` they have no board. A `round` sign has one word on each line, and a `lit` one shines.
+  signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging', 'round', 'roundHanging']), turned: yes, x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, glow: colour, lit: yes }),
+  // `y` is the foot of the pole. The colours are bands from the top, or from the pole when `upright`. A `text` such as "W&R|WILLY" has its large line first.
+  flags: listOf({ x: X, 'x!': true, y: Y, 'y!': true, colours: listOf(colour), 'colours!': true, upright: yes, text }),
   lamps: listOf({ x: X, 'x!': true, y: Y, 'y!': true }),
   // Lamps with a wide light for car parks, on shops and halls.
   floodlights: listOf({ x: X, 'x!': true, y: Y, 'y!': true }),
   courses: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, step: number(0.2, 3), 'step!': true, colour }),
+  // Painted stripes from `x0` to `x1`, one at each `step`. The first one starts at `x1`, and nobody sees them from afar.
+  stripes: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, x0: X, 'x0!': true, x1: X, 'x1!': true, step: number(0.2, 5), 'step!': true, w: number(0.05, 2), 'w!': true, colour, 'colour!': true }),
+  // Metal slats across the whole wall, `d` metres in front of the windows, one at each `step`. Nobody sees them from afar.
+  slats: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, step: number(0.1, 3), 'step!': true, h: number(0.03, 1), 'h!': true, d: number(0.05, 0.6), 'd!': true, colour, 'colour!': true }),
   panels: listOf({ x: row, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, d: number(0.02, 0.5), colour }),
   statues: listOf({ x: X, 'x!': true, y: Y, 'y!': true, h: number(0.5, 5), 'h!': true, colour }),
   // The height of the masonry, where it ends below the roof edge.
@@ -78,7 +86,7 @@ const HOUSE = {
   address: text, 'address!': true,
   sources: { any: text },
   empty: yes,
-  colour, surface, trim: colour, frame: colour, pipe: colour,
+  colour, surface, sideSurface: surface, trim: colour, frame: colour, pipe: colour,
   roof: { cover: oneOf(Object.keys(ROOF)), colour, eave: number(2, 40), slope: number(0.02, 4), rise: number(0.1, 15), chimneys: listOf({ at: place, 'at!': true, w: SIZE, h: SIZE, 'h!': true, colour }) },
   walls: listOf(WALL),
 }
@@ -128,7 +136,13 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
     problems.push(`${path}: ${a.name} and ${b.name} lie over each other`)
   }))
   if (!crossing && !cells({ s0: from, s1: to, y0: real.soil, y1: eave }, openings.map((o) => ({ ...o, s: o.x })))) problems.push(`${path}: straight cuts cannot part the openings. Move or leave out one of them`)
-  for (const [i, { x, w, y, h, kind }] of (wall.signs ?? []).entries()) within(`signs[${i}]`, [x - (kind === 'hanging' ? 0 : w / 2), x + (kind === 'hanging' ? 0 : w / 2), y, y + h], eave + 1)
+  for (const [i, sign] of (wall.signs ?? []).entries()) {
+    const { x, w, y, h } = sign
+    const half = hangs(sign) ? 0 : w / 2
+    within(`signs[${i}]`, [x - half, x + half, y, y + h], eave + 1)
+    if (!sign.colour && !sign.glow) problems.push(`${path}.signs[${i}] needs a colour or a glow`)
+  }
+  for (const [i, { x, y }] of (wall.flags ?? []).entries()) within(`flags[${i}]`, [x, x, y, y])
   for (const [i, { x, w, y }] of (wall.balconies ?? []).entries()) within(`balconies[${i}]`, [x - w / 2, x + w / 2, y, y])
   for (const [i, { x, w, y, h }] of (wall.bays ?? []).entries()) within(`bays[${i}]`, [x - w / 2, x + w / 2, y, y + h])
   if (wall.turret) within('turret', [wall.turret.x, wall.turret.x, real.soil, real.soil])
@@ -139,6 +153,8 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
   for (const [i, { x, y, h }] of (wall.statues ?? []).entries()) within(`statues[${i}]`, [x, x, y, y + h])
   for (const [i, { y, h }] of (wall.bands ?? []).entries()) within(`bands[${i}]`, [from, from, y, y + h])
   for (const [i, { from: low, to: high }] of (wall.courses ?? []).entries()) within(`courses[${i}]`, [from, from, low, high])
+  for (const [i, { x0, x1, from: low, to: high }] of (wall.stripes ?? []).entries()) within(`stripes[${i}]`, [x0, x1, low, high])
+  for (const [i, { from: low, to: high }] of (wall.slats ?? []).entries()) within(`slats[${i}]`, [from, from, low, high])
   for (const [i, { x, w, y, h }] of (wall.panels ?? []).entries()) for (const m of middles(x)) within(`panels[${i}] at ${m} m`, [m - w / 2, m + w / 2, y, y + h])
   for (const [i, { x, w }] of (wall.attics ?? []).entries()) within(`attics[${i}]`, [x - w / 2, x + w / 2, real.soil, real.soil])
   for (const [i, { x, w }] of (wall.dormers ?? []).entries()) for (const m of middles(x)) within(`dormers[${i}] at ${m} m`, [m - w / 2, m + w / 2, real.soil, real.soil])
@@ -178,5 +194,5 @@ export function problemsOf(front, house) {
   return problems
 }
 
-/** Every text on a sign, once. */
-export const textsOf = (fronts) => [...new Set(fronts.flatMap(({ walls = [] }) => walls.flatMap((wall) => [wall, ...(wall.parts ?? [])]).flatMap(({ signs = [] }) => signs.map((s) => s.text))))].sort()
+/** Every text that the sheet of letters needs, once. */
+export const textsOf = (fronts) => [...new Set(fronts.flatMap(({ walls = [] }) => walls.flatMap((wall) => [wall, ...(wall.parts ?? [])]).flatMap(({ signs = [] }) => signs.filter(isPrinted).map((s) => s.text))))].sort()

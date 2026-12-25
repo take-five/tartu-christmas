@@ -3,7 +3,8 @@ import { inside } from '../geo/polygon.js'
 import { createContext } from '../tiles/buildTile.js'
 import { createSteam } from '../weather/snowfall.js'
 import { place } from './layout.js'
-import { addFountain, addLanterns, addLightStrings, addPavilions, addStalls } from './props.js'
+import { addMarket } from './market/market.js'
+import { addFountain, addLanterns, addLightStrings } from './props.js'
 import { addRink, rinkLevel } from './rink.js'
 import { Sight } from './sight.js'
 import { createTree, trimTree } from './tree.js'
@@ -42,8 +43,7 @@ export function createSquare(field, materials, city, plain = false) {
   trimTree(ctx, ground)
   addFountain(ctx, ground)
   addRink(ctx, market, ice, ground)
-  addPavilions(ctx, ground)
-  addStalls(ctx, ground)
+  addMarket(ctx, ground)
   addLanterns(ctx, ground)
   addLightStrings(ctx, market, lightStringAnchors(city))
   field.addLights('square', field.lights)

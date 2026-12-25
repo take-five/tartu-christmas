@@ -7,12 +7,17 @@ import { face } from '../parts/building.js'
 import { ROUNDED } from '../parts/glyphs.js'
 import { lettering } from '../parts/lettering.js'
 import { disc } from '../parts/shapes.js'
-import { MULLION, SKY, blueGlass, hall } from './hall.js'
+import { MULLION, SKY, blueGlass } from './blueGlass.js'
+import { openFront } from '../kvartal/entrances.js'
 import { ENTRANCE, GLASS, HALL_EDGES, ROOF } from './plan.js'
 
-/** Heights above the ground: the street floor, the galleries of the hall, and the office floor below the roof edge. */
-const [STREET, HALL, OFFICE, EDGE] = [4.9, 17.7, 19.1, 21.7]
-const GALLERIES = [STREET, 9.2, 13.4, HALL]
+/** Heights above the ground: the floors 2, 3 and 4 as in src/rooms/tasku.js, the band above them, and the office floor below the roof edge. */
+const [SECOND, THIRD, FOURTH, BAND, OFFICE, EDGE] = [4.9, 9.2, 13.4, 17.7, 19.1, 21.7]
+/**
+ * What the map of the house has behind the glass of floor 2: from which edge and how many metres along it. The first rooms have no name
+ * there, then comes the restaurant Da Vinci, and then the bookshop Rahva Raamat.
+ */
+const [EMPTY, BOOKS] = [7.7, { edge: 22, s: 8.6 }]
 const SCREEN = GLASS.slice(0, 5)
 const STONE = rgb('#a69e90')
 const STEEL = rgb('#5d6972')
@@ -25,10 +30,9 @@ const FUR = [0.95, 0.95, 0.98]
 const PALE = [1.1, 1.1, 1.1]
 
 /** The long glass front that bends around the corner of Riia street. */
-export function riiaFront(ctx, ring, { base, far, random }) {
+export function riiaFront(ctx, ring, { base, low, far, random, rooms, ground }) {
   const walls = ring.map((_, i) => wallOf(ring, i))
   for (const i of [ENTRANCE, ...GLASS]) front(walls[i], i)
-  hall(ctx, ring, { base, floors: GALLERIES, random, far })
   screen()
   entrance()
   names()
@@ -42,19 +46,37 @@ export function riiaFront(ctx, ring, { base, far, random }) {
 
   function front(wall, i) {
     const L = wall.length
-    blueGlass(ctx, wall, { y0: base + 0.2, y1: base + STREET, floors: 2, spandrel: 0.12, lit: 0.95, levels: [0.7, 1], run: 5, random, far, behind: MALL })
-    if (!HALL_EDGES.includes(i)) blueGlass(ctx, wall, { y0: base + STREET, y1: base + HALL, floors: 4, spandrel: 0.45, lit: 0.45, levels: [0.35, 0.7], run: 7, behind: 'office', random, far })
-    face(ctx.glow, wall, 0, L, base + HALL, base + OFFICE, SKY)
+    const street = (s0, s1, y0, floors) => blueGlass(ctx, wall, { s0, s1, y0, y1: base + SECOND, floors, spandrel: 0.12, lit: 0.95, levels: [0.7, 1], run: 5, random, far, behind: MALL })
+    if (i === ENTRANCE) openFront(ctx, wall, [0, L, low - 0.4, base + SECOND], (s0, s1, y0) => {
+      if (y0 > base + 0.2) return street(s0, s1, y0, 1)
+      face(ctx.plaster, wall, s0, s1, y0, base + 0.2, STEEL)
+      street(s0, s1, base + 0.2, 2)
+    }, { rooms, ring, ground, far, colour: STEEL })
+    else street(0, L, base + 0.2, 2)
+    upperFloors(wall, i)
+    face(ctx.glow, wall, 0, L, base + BAND, base + OFFICE, SKY)
     blueGlass(ctx, wall, { y0: base + OFFICE, y1: base + EDGE, floors: 1, spandrel: 0, lit: 0.45, levels: [0.45, 0.8], run: 4, random, far, behind: 'office' })
     face(ctx.glow, wall, 0, L, base + EDGE, base + ROOF - 0.5, SKY)
-    if (!far) for (let k = 0, bays = Math.max(1, Math.round(L / 1.4)); k <= bays; k++) for (const [y0, y1] of [[HALL, OFFICE], [EDGE, ROOF - 0.5]]) face(ctx.metal, wall, (L * k) / bays - 0.03, (L * k) / bays + 0.03, base + y0, base + y1, MULLION, 0.03)
+    if (!far) for (let k = 0, bays = Math.max(1, Math.round(L / 1.4)); k <= bays; k++) for (const [y0, y1] of [[BAND, OFFICE], [EDGE, ROOF - 0.5]]) face(ctx.metal, wall, (L * k) / bays - 0.03, (L * k) / bays + 0.03, base + y0, base + y1, MULLION, 0.03)
     const band = (builder, y0, y1, d, colour) => (far ? face(builder, wall, 0, L, y0, y1, colour, d) : builder.box(wall, 0, L, y0, y1, 0, d, colour))
-    band(ctx.glow, base + HALL - 0.3, base + HALL - 0.12, 0.05, WARM)
-    band(ctx.metal, base + STREET - 0.22, base + STREET + 0.22, 0.09, STEEL)
+    band(ctx.glow, base + BAND - 0.3, base + BAND - 0.12, 0.05, WARM)
+    band(ctx.metal, base + SECOND - 0.22, base + SECOND + 0.22, 0.09, STEEL)
     for (let s = 5; s < L; s += 9) {
       ctx.field.add(...wall.at(s, base + 2.8, 2.2), '#ffe0b6', 8, 13)
       ctx.field.add(...wall.at(s, base + 11, 2.6), '#ffdca8', 9, 12)
     }
+  }
+
+  /** Floor 4 has the open hall behind the glass as far as the end of HALL_EDGES, and restaurants after it. Floor 3 is closed. */
+  function upperFloors(wall, i) {
+    const L = wall.length
+    const glass = (from, to, behind, options) => blueGlass(ctx, wall, { y0: base + from, y1: base + to, floors: 1, spandrel: 0.12, lit: 1, levels: [0.7, 1], run: 5, behind, random, far, ...options })
+    const split = i === ENTRANCE ? EMPTY : i === BOOKS.edge ? BOOKS.s : i > BOOKS.edge ? 0 : L
+    if (split) glass(SECOND, THIRD, [i === ENTRANCE ? 'empty' : 'restaurant'], { s1: split, ...(i === ENTRANCE && { lit: 0.3, levels: [0.2, 0.4] }) })
+    if (split < L) glass(SECOND, THIRD, [i === ENTRANCE ? 'restaurant' : 'books'], { s0: split })
+    glass(THIRD, FOURTH, ['empty'], { lit: 0.25, levels: [0.15, 0.35] })
+    if (!HALL_EDGES.includes(i)) return glass(FOURTH, BAND, ['restaurant'])
+    openFront(ctx, wall, [0, L, base + FOURTH, base + BAND], (s0, s1, y0, y1) => face(ctx.glow, wall, s0, s1, y0, y1, SKY), { rooms, ring, ground, far, colour: MULLION, isUpper: true })
   }
 
   /** Curved screen on the corner, with a small winter wood in place of the advert. */

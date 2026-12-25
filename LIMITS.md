@@ -27,8 +27,8 @@ We know these limits and accept them for now. Repair one when you work on the sa
 ## Rooms
 - Cruffin: only seven characters can be without a hat, because the other models have no hair below it. Passers-by who come in keep their hats and coats for this reason. The hands of those who sit do not hold their cups
 - Only one passer-by at a time goes into Cruffin, and the dog does not. In the doorway the player can walk through this person. The other guests are at their places when the player comes, and stay there
-- The light of Cruffin is computed once. People and open doors throw no shadow in it, and polished tables show no reflection of the lamps
-- Kaubamaja and Kvartal: nobody but the player goes in or out. The guests are there when the player comes. Some of them walk in circles, and the others stay at their places
+- The light of Cruffin is computed once. People and open doors throw no shadow in it
+- Kaubamaja, Kvartal and Tasku: nobody but the player goes in or out. The guests are there when the player comes. Some of them walk in circles, and the others stay at their places
 - From a room the whole city in front of the camera is drawn while a window or a door is in the picture
 
 ## Traffic and buses
@@ -84,6 +84,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Vanemuise kontserdimaja: the thujas, the ramp at the back and the stone pier at the driveway are missing. The paving in front has a hard straight edge to the snow
 - Heino Eller music school: the paving of the courtyard has one colour, but the real one has two. The bicycles are missing
 - Tasku has no text "moe- ja vabaajakeskus" below its roof sign
+- Leaning House: the posters in the two cases are our own, and the text on the small plates is missing
 - Leaning House: the windows of the ground floor are empty fields, and photos show framed posters there
 - Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
 - Turu street has no street sign in the centre, because its only sign was on the plain house at the place of Swedbank
@@ -92,6 +93,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
 - Kaubamaja, inside: the player can enter from Küüni street alone. The doors to Uueturu are closed, because the steps there are missing. The lowest floor with the food shops, its doors to Riia and Vabaduse, and the passages of the second and third floor beyond the openings are missing. The shops are closed to the player, the lift does not move, and other people do not use the escalators
 - Kvartal, inside: the moving walkway to the car park, the escalator to the spa and the shop front of Sokisahtel are missing. Units that the map of the house does not name are plain walls or windows. The black stairs at Aleksandri street and the shops are closed to the player, the lifts do not move, and other people do not use the escalators
+- Tasku, inside: the bridge to the hotel, the pub above the bus station, the stairs and the car park are missing. The part below the Plasku tower has the light ceiling of the other halls, but photos show a dark ceiling with white curved bands. Floor 3 is closed, because the map of the house does not show it. The cinema, the gym, the shops and the lifts are closed to the player, but House is open as the way to Soola street. The clinic on floor 4 is behind a plain wall. From the street the floors behind the high glass front are pictures, and floor 4 is the real hall only while the player is near a door. The screen on the corner covers a part of the windows of floor 4, and the glass behind it is dark inside
 - Some small or unclear names on Kvartal are missing. The rooms behind its white windows are flat pictures
 - The outside stairs beside Plasku cannot be climbed
 - Snow lies high against the wall inside the shed of Püssirohukelder, because the ground model has a bank there
@@ -113,7 +115,12 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Genialistide Klubi: the frame for posters at the gate is missing, and its fronts need a photo from the street. Zeppelin: the steel frame and the stairs at the entrance are missing. Hotel Barclay: the letters of the real sign stand upright one below the other
 - Raekoja plats 2 has no sign, because no source shows what is in the house now
 - Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses
+- Vallikraavi 6: the big painting of 2012 on the east wall is missing. Vallikraavi 5: the open balconies inside the wall are drawn as windows with a railing, and the boards have one direction. Vallikraavi 9: the brick gate beside it is one plain colour without bricks
+- Vallikraavi street: the strips of round cobbles beside the road, the road signs and the grey pillars at the gate of Vallikraavi 10 are missing
 - Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
+- Lutsu 14: the measured roof has small steps above the steep part towards the yard, and they show as pieces of wall. The gable has no half-round window, and the gate in the yard wall has no arch
+- Lutsu 12: the lower edge of the real roof rises slowly along the street. The roof of the page rises in the first 6 m. The shutters have no slats. Lutsu 3: the round vent on the roof is missing. Lutsu 5: the roof windows and the banner of the guild are missing. The gate between Lutsu 3 and 5 is open, because the map has a way there
+- Jaani 7: the gables have no windows, because the page has no measured roof there. The windows of the side towards the church and the board gate are missing. Jaani 8: the iron dragon of the pipe is missing, and the windows of the lowest floor have straight pilasters without grooves. Jaani 14: the dormers have wide windows, and in reality they are small windows in a wall of boards. Jaani 16: the gate at the corner is missing, and the shutters have one colour. Munga 8: the gate in the fence is missing, and the fence has upright boards
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
 - Rüütli 9: the places of the two pipes are read from a slanted photo. The survey roof has a hole above the middle of the wall to the other side
 - Rüütli 11: the steps to the doors and the lamps on the wall are missing
@@ -126,9 +133,8 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Raekoja plats 4: the wide entrance is plain glass, without the arched wooden doors in the middle
 - Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
 - Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
-- Raekoja plats 12: Kathmandu has no sign, because no source shows it
 - Raekoja plats 14: the hairdresser has no sign, because no source shows one
-- Raekoja plats: no terraces with tables. The only winter photo (3 December 2025) shows the terrace of Pierre, which has closed
+- Raekoja plats: only the terraces of the houses 10 and 12 have tables, because the other sides are not in the photos of December 2026
 - Shop windows: the goods and the guests are flat pictures at three depths, and guests do not move. Nine tables with eight different people serve all cafés and restaurants, in another order in each room. The clothes in shop windows change only their colours, and all halls have the same two people on a bench
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows

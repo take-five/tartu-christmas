@@ -1,0 +1,7 @@
+{
+  "name": "Munga",
+  "sources": {"2025": "https://commons.wikimedia.org/wiki/File:Munga_street.jpg, 2025-09-23, by Ypsilon from Finland, CC0"},
+  "fences": [
+    {"line": [[-184.3, -184.9], [-176.1, -190.2]], "height": 2.3, "material": "panel", "colour": "#c9c3aa", "source": "2025"}
+  ]
+}

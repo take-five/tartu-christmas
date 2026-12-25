@@ -45,10 +45,10 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 
 `src/city/fronts/format.js` has the full list with the allowed values. Everything is optional except fields marked with `!` there.
 
-- House: `colour`, `surface`, `trim`, `frame`, `pipe`, `roof`, `walls`, `sources`.
+- House: `colour`, `surface`, `sideSurface` (of a side against another house, bricks if it is not given), `trim`, `frame`, `pipe`, `roof`, `walls`, `sources`.
 - `roof`: `cover`, `colour`, `chimneys` with map places. Only a house without a measured roof takes `eave`, `slope` and `rise`.
-- Wall: `windows` (one entry per row, with the places in `x`), `doors`, `passages`, `zones` of colour from below, `plinth`, `bands`, `cornice`, `pilasters`, `quoins`, `gable`, `balconies`, `pipes`, `signs`, `lamps`, `floodlights` (wide light for a car park).
-- Ornaments of a wall: `panels` (raised fields), `courses` (joints between large stones, from one height to another), `statues`. A pilaster can have `from` and `to`, a `capital` colour and `round`, and several groups are a list. An arched opening gets a frame when it has a `surround`.
+- Wall: `windows` (one entry per row, with the places in `x`), `doors`, `passages`, `zones` of colour from below, `plinth`, `bands`, `cornice`, `pilasters`, `quoins`, `gable`, `balconies`, `pipes`, `signs`, `flags`, `lamps`, `floodlights` (wide light for a car park).
+- Ornaments of a wall: `panels` (raised fields), `courses` (joints between large stones, from one height to another), `stripes` (painted from below to above, one at each `step` from `x0` to `x1`, for the near view only), `slats` (metal slats across the wall and in front of its windows, for the near view only), `statues`. A pilaster can have `from` and `to`, a `capital` colour and `round`, and several groups are a list. An arched opening gets a frame when it has a `surround`.
 - `behind` in a row of windows or a door is the kind of the room: `office`, a kind of shop from `src/city/facade/shopKinds.js`, or `empty` for a room without a tenant. Without it, panes of the kind `shop` and doors of the kind `glass` show the shop that `src/data/shops.json` has nearest to them in the house, and gifts where it has none.
 - Windows and doors can have an `awning`. A door has one stone step, and `steps` gives it more. A door without `steps` that is more than 2 m above the ground opens to a balcony and gets no step.
 - Above a wall: `attics` (a piece of wall or a stone railing on the cornice), `dormers` (`box`, `arch`, `eye` or `tri`, with `back` metres behind the wall), `mansard` (the steep part of a roof from `eave` up to the edge of the measured roof, only with a measured roof. `to` gives its upper edge where the measured roof has a hole).
@@ -72,6 +72,9 @@ Name each photo in `sources` with its link, author and licence. Put `"source": "
 
 - A wall on a street: copy the rows of windows from the described wall of the same house, fit the number of columns to the length, and mark the entry as a guess.
 - A yard wall: leave it out. The random windows are good enough there.
+- A sign with `glow` has letters that shine in that colour, and without a `colour` it has no board. The kinds `round` and `roundHanging` are plates with one word on each line, and `lit` makes them shine.
+- A flag has the foot of its pole at `x` and `y`. Its `colours` are bands from the top, or from the pole with `upright`. With a `text` it is a banner that hangs down.
+- `greens` puts spruce branches on the sill of a window or on the rail of a balcony.
 - Don't invent names on signs. Leave the sign out.
 - The ground floor is hidden by cars or trees: use the columns of the floor above, and mark that row as a guess.
 

@@ -10,6 +10,7 @@ import { furnitureColliders } from '../../src/rooms/furniture.js'
 import { movePeople, peopleOf } from '../../src/rooms/guests.js'
 import '../../src/rooms/mall/pieces.js'
 import '../../src/rooms/mall/kvartalPieces.js'
+import '../../src/rooms/mall/taskuPieces.js'
 import { placeOn } from '../../src/rooms/mall/walkers.js'
 import { carried, hallColliders } from '../../src/rooms/mall/storeys.js'
 import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
@@ -35,17 +36,20 @@ import { loadTown } from '../town/town.js'
 
 addTestRoom()
 /** Each room with a free place in front of its door and one deeper inside. */
-const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] } }
+const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] } }
 const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   const house = city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house)
   // The tile at the middle of a landmark has its obstacles.
-  const middle = [0, 1].map((k) => house.ring.reduce((sum, p) => sum + p[k], 0) / house.ring.length)
+  const middleOf = (ring) => [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / ring.length)
+  const middle = middleOf(house.ring)
+  const others = city.landmarks.filter(({ id }) => room.also?.includes(id))
+  const tiles = [house, ...others].map(({ ring }) => tileOf(...middleOf(ring)))
   const solid = buildTile(...tileOf(...middle), false, city).colliders.filter(({ hollow }) => hollow)
   // The first door can be in another wall than the one that the plan starts from.
   const { frame } = room.doors[0]
   const at = (v) => frame.at(PLACES[room.name].door, v)
-  return { room, city, solid, ground: city.terrain.ground, house, middle, spot: room.frame.at, at, ...PLACES[room.name] }
+  return { room, city, solid, ground: city.terrain.ground, house, tiles, spot: room.frame.at, at, ...PLACES[room.name] }
 })
 const wallDistance = (rings, x, z) => Math.min(...rings.flatMap((ring) => ring.map((a, i) => {
   const b = ring[(i + 1) % ring.length]
@@ -151,18 +155,18 @@ for (const one of CASES) {
   test(`${name}: no wall is drawn across the openings, and only the closed front is in front of them`, () => {
     const ray = new THREE.Raycaster()
     for (const near of [true, false]) {
-      const { parts, figures } = buildTile(...tileOf(...one.middle), near, city)
-      const fronts = figures.filter((f) => f.room === room.name)
-      assert.ok(fronts.length >= room.openings.length)
+      // A room in two houses can be in two tiles.
+      const tiles = one.tiles.map((tile) => buildTile(...tile, near, city))
+      assert.ok(tiles.flatMap(({ figures }) => figures.filter((f) => f.room === room.name)).length >= room.openings.length)
       const count = { open: 0, closed: 0 }
       for (const opening of room.openings) {
         // Beside the bar in the middle of a window.
         const [x, z] = opening.frame.at(opening.u + opening.w * 0.2, -1)
         ray.set(new THREE.Vector3(x, room.floorAt(ground) + opening.y + opening.h * 0.6, z), new THREE.Vector3(opening.frame.into[0], 0, opening.frame.into[1]))
         ray.far = 3
-        for (const [name, { arrays }] of Object.entries(parts)) {
+        for (const [name, { arrays }, figures] of tiles.flatMap(({ parts, figures }) => Object.entries(parts).map((part) => [...part, figures]))) {
           if (!arrays?.index || name === 'ground') continue
-          const hidden = fronts.map((f) => f.spans[name]).filter(Boolean)
+          const hidden = figures.filter((f) => f.room === room.name).map((f) => f.spans[name]).filter(Boolean)
           const isFront = (_, k) => hidden.some(([from, size]) => k >= from && k < from + size)
           for (const [kind, index] of [['open', arrays.index.filter((v, k) => !isFront(v, k))], ['closed', arrays.index.filter(isFront)]]) {
             const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(arrays.position, 3)).setIndex([...index])
@@ -175,6 +179,34 @@ for (const one of CASES) {
     }
   })
 }
+
+test('the walls between the houses of Tasku are closed, and their gaps open with the room', () => {
+  const { room, tiles, city } = CASES.find((c) => c.room.name === 'tasku')
+  const parts = [...new Map(tiles.map((tile) => [`${tile}`, tile])).values()].map((tile) => {
+    const { parts: { plaster }, figures } = buildTile(...tile, true, city)
+    const spans = figures.filter((f) => f.room === 'tasku').map((f) => f.spans.plaster).filter(Boolean)
+    const isFigure = (_, k) => spans.some(([from, size]) => k >= from && k < from + size)
+    return [isFigure, (i, k) => !isFigure(i, k)].map((isKept) => {
+      const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(plaster.arrays.position, 3)).setIndex([...plaster.arrays.index.filter(isKept)])
+      return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+    })
+  })
+  const y = room.floorAt(city.terrain.ground) + 1.5
+  const count = room.crossings.map((gap) => {
+    const [a, b] = gap.map((p) => room.frame.at(...p))
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+    // A short ray through the wall, `s` metres from the first end of the gap.
+    const hits = (s, k) => {
+      const from = new THREE.Vector3(a[0] + way[0] * s - way[1] * 0.3, y, a[1] + way[1] * s + way[0] * 0.3)
+      const ray = new THREE.Raycaster(from, new THREE.Vector3(way[1], 0, -way[0]), 0, 0.6)
+      return parts.reduce((sum, meshes) => sum + ray.intersectObject(meshes[k]).length, 0)
+    }
+    return { open: hits(long / 2, 1), closed: hits(long / 2, 0), beside: hits(long + 3, 1) }
+  })
+  // Each of the two houses has its own wall.
+  assert.deepEqual(count, room.crossings.map(() => ({ open: 0, closed: 2, beside: 2 })))
+})
 
 test('a landmark with its own obstacles opens in the same way, and a door in it that slides leaves the way free', () => {
   // A plain hall on open ground near the test room stands for a mall.
@@ -209,7 +241,7 @@ test('a large room is near while the player is in it, and its nearest door count
   assert.ok(Math.abs(room.distanceTo(...spot(47.3, -3)) - 3) < 1e-6)
 })
 
-for (const name of ['kaubamaja', 'kvartal']) test(`${name}: people walk through the hall and stay clear of things and walls`, () => {
+for (const name of ['kaubamaja', 'kvartal', 'tasku']) test(`${name}: people walk through the hall and stay clear of things and walls`, () => {
   const { room, spot } = CASES.find((c) => c.room.name === name)
   const free = clearOf([...furnitureColliders(room), ...hallColliders(room, 0)], 0.25)
   const isFloor = (place, y) => room.heightsAt(...spot(...place)).some((h) => Math.abs(h - y) < 1e-6)
@@ -308,6 +340,57 @@ test('in Kvartal the player goes from Turu street up to floor 2 and out to Aleks
   visit([middle.at[0] - 0.75, middle.at[1] + middle.run + 1.8], [middle.at[0] - 0.75, middle.at[1] - 1.2])
   isOn(1)
   visit([56, 33.5], [61.6, 32.5], [74.5, 26.4], [82, 22.7], [92.6, 15.5], [92.6, 9], [97.5, 8], [97.5, 5.2], [97.5, 1])
+  assert.equal(w.floor, ground(w.x, w.z))
+})
+
+test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and back out', () => {
+  const one = CASES.find((c) => c.room.name === 'tasku')
+  const { room, ground, spot } = one
+  const floor = room.floorAt(ground)
+  const { w } = visitor(one, -4)
+  const { update } = w
+  w.update = (dt) => {
+    update.call(w, dt)
+    const place = room.frame.local(w.x, w.z)
+    const way = carried(room, place, w.floor - floor, dt)
+    if (way) [w.x, w.z] = spot(place[0] + way[0], place[1] + way[1])
+  }
+  const visit = (...places) => {
+    for (const place of places) assert.equal(go(w, ...spot(...place), 40), true, `${place} from ${room.frame.local(w.x, w.z)}`)
+  }
+  const isOn = (k) => assert.ok(Math.abs(w.floor - floor - room.hall.storeys[k].y) < 0.05, `${w.floor - floor}`)
+  const [first, second] = room.hall.escalators
+  // The lane at `side` metres to the right of the middle, `far` metres from the foot.
+  const lane = ({ at, along: [s, c] }, side, far) => [at[0] + s * far + c * side, at[1] + c * far - s * side]
+  visit([-12.5, 2], lane(first, 0.75, -1), lane(first, 0.75, first.run + 1))
+  isOn(1)
+  // Below the high part of the long escalator, and round to its foot.
+  visit([-13.5, 21], [-8.5, 19], [-8, 9], lane(second, 0.75, -1.2), lane(second, 0.75, second.run + 1.2))
+  isOn(2)
+  // The railing around the escalator holds a person.
+  visit([-10.5, 24.5], [-9.6, 18])
+  assert.equal(go(w, ...spot(...lane(second, 0, 8)), 5), false)
+  isOn(2)
+  visit([-10.5, 24.5], [-12.5, 28], lane(second, -0.75, second.run + 1), lane(second, -0.75, -1))
+  isOn(1)
+  // The railing around the opening above the main hall.
+  visit([-8, 9], [-6, 17], [3.6, 17])
+  assert.equal(go(w, ...spot(10, 22), 5), false)
+  isOn(1)
+  visit([4.7, 16.2], [-6, 17], [-8.5, 19], [-13.5, 21], lane(first, -0.75, first.run + 1), lane(first, -0.75, -1))
+  isOn(0)
+  // Through the passage and out to the bus station.
+  visit([-12.5, 2], [-9, 3], [-9, 14], [-9, 24], [-12.4, 26.5], [-12.5, 64], [-4, 65.8], [12.5, 62.6], [18, 62])
+  assert.equal(w.floor, ground(w.x, w.z))
+  // Back in, past the shops to the part below the tower, and out at Plasku.
+  visit([12.5, 62.6], [-4, 65.8], [-4.4, 88.6], [-13, 89.8], [-21, 90], [-28.6, 84.4], [-28.8, 78])
+  assert.equal(w.floor, ground(w.x, w.z))
+  visit([-28.6, 84.4], [-22, 92], [-22.3, 110], [-20.6, 122], [-14, 150])
+  isOn(0)
+  // Out to the hotel and back, and through the shop House to Soola street.
+  visit([-13.9, 151.2], [-13, 156])
+  assert.equal(w.floor, ground(w.x, w.z))
+  visit([-13.9, 151.2], [-20.6, 122], [-22.3, 110], [-22, 92], [-13, 89.8], [-12.5, 64], [-12.4, 26.5], [-5, 28], [8, 28.6], [21.5, 28.4], [34, 25.5], [42.6, 24.4], [43.2, 17], [47, 14.4], [60, 14.8], [66, 14.3])
   assert.equal(w.floor, ground(w.x, w.z))
 })
 

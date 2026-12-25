@@ -4,7 +4,7 @@ import { inSteps } from '../../render/loading.js'
 import { boxInRoom, placedLamps } from '../material.js'
 import { skylightOf } from './storeys.js'
 
-/** Metres between two points of the grid along the wall, up and into the house. */
+/** Metres between two points of the grid along the wall, up and into the house. A very large hall can have its own `cell`. */
 const CELL = [1.4, 1.3, 1.4]
 /** A lamp hangs below a ceiling and gives no light to the floor above it, which starts this many metres higher. */
 const ABOVE = 0.7
@@ -65,7 +65,7 @@ export async function hallField(field, room, floor) {
   const box = boxInRoom(room)
   const low = floor - 0.2
   const extent = [box.z - box.x, room.hall.top + 0.4, box.w - box.y]
-  const [nu, ny, nv] = extent.map((size, i) => Math.ceil(size / CELL[i]))
+  const [nu, ny, nv] = extent.map((size, i) => Math.ceil(size / (room.hall.cell ?? CELL)[i]))
   const lamps = placedLamps(room, floor).map((lamp) => ({ ...lamp, v: room.frame.local(lamp.x, lamp.z)[1] }))
   const [colour, dir] = [0, 1].map(() => new Uint16Array(nu * ny * nv * 4))
   function* fill() {
@@ -88,7 +88,7 @@ export async function hallField(field, room, floor) {
     roomBox: { value: box },
     hallHeights: { value: new THREE.Vector4(low, extent[1], floor + room.height, 0) },
     hallStorey: { value: room.hall.storeys[1].y },
-    hallOpening: { value: new THREE.Vector4(...skylightOf(room.hall).at) },
+    hallOpening: { value: new THREE.Vector4(...(skylightOf(room.hall)?.at ?? [0, 0, 0, 0])) },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }

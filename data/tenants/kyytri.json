@@ -1,0 +1,13 @@
+{
+  "about": "Who is on the ground floor of each house on Küütri street between Ülikooli and Rüütli, read on 2026-12-25. A date is null when the source has none. People read this file. The page takes the kinds from `behind` in data/fronts.",
+  "tenants": [
+    {"house": "1", "name": null, "kind": null, "source": "https://commons.wikimedia.org/wiki/File:Küütri_1,_Tartu_01.JPG", "date": "2012-09-29", "note": "The restaurant Volga of the photo is not on newer lists, and the sign Athena is only on a photo of 2018. The page shows closed doors and rooms without a shop."},
+    {"house": "2", "name": "Restoran München", "kind": "pub", "source": "https://tartukorraldab.ee/en/tartu-sumin/area/", "date": "2026", "note": "OpenStreetMap has its place at the west end of the house. No photo shows its sign, and no source shows which windows belong to it."},
+    {"house": "2", "name": "Wassup ramenibaar", "kind": "restaurant", "source": "https://tartukorraldab.ee/en/tartu-sumin/area/", "date": "2026", "note": "OpenStreetMap has its place in the middle of the house. No photo shows its sign."},
+    {"house": "2", "name": "Weinstube", "kind": "wine", "source": "https://tartukorraldab.ee/en/tartu-sumin/area/", "date": "2026", "note": "No source shows its place. The page has it at the east end, because the other two are elsewhere, and leaves the sign out."},
+    {"house": "3", "name": "Pazzo", "kind": "restaurant", "source": "OpenStreetMap, https://pazzo.ee/en/home/", "date": "2026-10-23", "note": "It has the rooms of the former Meat Market in the yellow part of the house. No photo shows its sign."},
+    {"house": "3", "name": "Chez André", "kind": "restaurant", "source": "OpenStreetMap", "date": "2026-10-23", "note": "In the grey part of the house. Its sign is on Mapillary 463239581566775 of 2018-04-30."},
+    {"house": "6", "name": "Sofiko", "kind": "restaurant", "source": "https://tartu.postimees.ee/8507901", "date": "2026-07-13", "note": "Georgian restaurant, opened in the spring of 2026. No photo shows its sign."},
+    {"house": "6", "name": "Terrass", "kind": "bar", "source": "https://terrassbar.ee", "date": null, "note": "A bar on the roof for the summer. The page does not show it."}
+  ]
+}

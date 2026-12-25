@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { addBuilding } from '../../src/city/building.js'
 import { TEXT_V, packNames } from '../../src/city/facade/labels.js'
 import { shopSeed } from '../../src/city/facade/shopKinds.js'
+import { textsOf } from '../../src/city/fronts/format.js'
+import { SURFACE } from '../../src/city/wallSurfaces.js'
 import { createContext } from '../../src/tiles/buildTile.js'
 
 // The south wall looks along +z at a street. Its left end for a viewer is the point 3 of the ring, at x = 500.
@@ -164,6 +166,27 @@ test('joints cross the wall beside the openings, near the player only', () => {
   assert.deepEqual([joints(true), joints(false)], [16, 0])
 })
 
+test('painted stripes run up the wall and leave the openings free, near the player only', () => {
+  const front = (stripes) => south({ colour: '#aa8888', doors: [{ x: 6, y: 0, w: 2, h: 2.5 }], stripes })
+  const striped = (level) => build(front([{ from: 1, to: 5, x0: 0.5, x1: 11.5, step: 2, w: 0.4, colour: '#00ff00' }]), { near: level })
+  // Six stripes stand at 0.7, 2.7, 4.7, 6.7, 8.7 and 10.7 m. The one at 6.7 m goes on above the door only.
+  assert.equal(count(striped(true)) - count(build(front([]))), 12)
+  assert.equal(count(striped(false)), count(build(front([]), { near: false })))
+  const { position, color } = striped(true).builders.plaster
+  const green = Array.from({ length: position.length / 3 }, (_, i) => i).filter((i) => color[i * 3 + 1] > 0.9 && color[i * 3] < 0.1).map((i) => position.slice(i * 3, i * 3 + 2))
+  assert.equal(green.length, 24)
+  assert.deepEqual(green.filter(([x, y]) => x > 505 && x < 507 && y < 2.5), [])
+})
+
+test('metal slats go across the wall in front of the windows, near the player only', () => {
+  const front = (slats) => south({ windows: [{ x: [6], y: 2, w: 2, h: 1.5 }], slats })
+  const covered = (level) => build(front([{ from: 1, to: 5, step: 0.5, h: 0.1, d: 0.2, colour: '#00ff00' }]), { near: level })
+  // The rows start at 1, 1.5, ... and 4.5 m.
+  assert.equal(count(covered(true)) - count(build(front([]))), 16)
+  assert.equal(count(covered(false)), count(build(front([]), { near: false })))
+  assert.equal(points(covered(true).builders.plaster).filter(([, y, z]) => y > 1.9 && y < 3.4 && Math.abs(z - 510.2) < 1e-3).length, 12)
+})
+
 test('a column is round and stands between the heights of the file', () => {
   both((level) => {
     const column = (more) => points(build({ ...south({ pilasters: [{ x: [6], w: 0.6, d: 0.1, from: 3, to: 7, colour: '#00ff00', ...more }] }) }, { near: level }).builders.plaster).filter(([x, y, z]) => Math.abs(x - 506) < 0.5 && y > 2.9 && y < 7.1 && z > 510.09)
@@ -201,6 +224,30 @@ test('the steep part of a mansard roof has the roof material and leans back', ()
   assert.ok(steep.some(([, y, z]) => Math.abs(y - 10) < 0.01 && z < 510.1))
   const plain = points(ctx.builders.plaster).filter(([x, y, z]) => x > 500.5 && x < 511.5 && y > 9 && Math.abs(z - 510) < 1e-6)
   assert.equal(plain.length, 0)
+})
+
+test('a gable has the material of its wall', () => {
+  // The south wall ends at 8 m in its corners and at 12 m in its middle.
+  const roof = { points: [[500, 8, 510], [506, 12, 510], [506, 12, 500], [500, 8, 500], [512, 8, 510], [512, 8, 500]], faces: [[0, 1, 2, 3], [1, 4, 5, 2]] }
+  const ctx = createContext()
+  addBuilding(ctx, { id: 12, levels: 2, street: 'Uus', number: '1', ring, roof, front: { id: 12, surface: 'boards', walls: [{ ringPoint: SOUTH, surface: 'brick' }] } }, { buildings: [], roads, near: true })
+  const { surf } = ctx.builders.plaster
+  const top = points(ctx.builders.plaster).map(([, y, z], i) => [y, z, Math.floor(surf[i * 2])]).filter(([y, z]) => y > 11.9 && Math.abs(z - 510) < 1e-6)
+  assert.deepEqual([...new Set(top.map(([, , kind]) => kind))], [SURFACE.brick])
+})
+
+test('a side against another house has the surface that the file gives', () => {
+  const next = { id: 13, ring: [[512, 500], [520, 500], [520, 510], [512, 510]] }
+  const kinds = (front) => {
+    const ctx = createContext()
+    const house = { id: 12, levels: 2, street: 'Uus', number: '1', ring, front: { id: 12, roof: { eave: 8 }, ...front } }
+    addBuilding(ctx, house, { buildings: [house, next], roads, near: true })
+    const { surf } = ctx.builders.plaster
+    return new Set(points(ctx.builders.plaster).flatMap(([x, y, z], i) => (Math.abs(x - 512) < 1e-6 && y > 3 && y < 8.01 && z > 499 && z < 511 ? [Math.floor(surf[i * 2])] : [])))
+  }
+  assert.ok(kinds({ surface: 'plaster' }).has(SURFACE.brick))
+  const said = kinds({ surface: 'plaster', sideSurface: 'plaster' })
+  assert.ok(said.has(SURFACE.plaster) && !said.has(SURFACE.brick))
 })
 
 test('a mansard goes up to the height of the file where the measured roof has a hole', () => {
@@ -376,5 +423,26 @@ test('a floodlight lights the ground near and far', () => {
     const [lit, dark] = [[{ x: 5, y: 5 }], []].map((floodlights) => build(south({ floodlights }), { near }))
     assert.equal(lit.field.lights.length - dark.field.lights.length, 1)
     assert.ok(lit.builders.glow.index.length > dark.builders.glow.index.length)
+  }
+})
+
+test('letters that shine have no text on the sheet, and a round sign keeps its size', () => {
+  const signs = [{ text: 'PUB', x: 6, y: 3, w: 4, h: 0.5, colour: '#101010', glow: '#30ff50' }, { text: 'HOPP DISAIN', kind: 'round', x: 2, y: 3, w: 0.8, h: 0.8, colour: '#1f9d4d' }]
+  const front = south({ signs })
+  assert.deepEqual(textsOf([front]), [])
+  const [glow, paint] = ['glow', 'paint'].map((name) => build(front).builders[name].position)
+  const spread = (list, k) => { const v = list.filter((_, i) => i % 3 === k); return [Math.min(...v), Math.max(...v)] }
+  assert.ok(glow.length > 0 && spread(glow, 0)[0] > 504 && spread(glow, 0)[1] < 508)
+  assert.ok(near({ position: paint }, [501.6, 3.4, 510.05], 0.02), 'the left edge of the plate')
+  assert.equal(build(front, { near: false }).builders.glow.position.length, 0)
+})
+
+test('a flag hangs above the pavement in front of the wall, with upright or level bands', () => {
+  for (const flag of [{ colours: ['#169b62', '#ffffff', '#ff883e'], upright: true }, { colours: ['#2a6fc0', '#16171a', '#eef0f2'] }, { colours: ['#ffffff'], text: 'W&R|WILLY' }]) {
+    const { position, color } = build(south({ flags: [{ x: 4, y: 3.5, ...flag }] })).builders.fabric
+    const [z, y] = [2, 1].map((k) => position.filter((_, i) => i % 3 === k))
+    assert.ok(Math.min(...z) > 510.3 && Math.max(...z) < 512.5, `${Math.min(...z)} to ${Math.max(...z)}`)
+    assert.ok(Math.min(...y) > 2.4)
+    if (!flag.text) assert.equal(new Set(Array.from({ length: color.length / 3 }, (_, i) => color.slice(i * 3, i * 3 + 3).join())).size, 3)
   }
 })

@@ -1,0 +1,74 @@
+{
+  "name": "Uueturu",
+  "sources": {
+    "today": "two photos of 25 December 2026 taken on the spot",
+    "city": "photos of the city of Tartu of the opening on 29 October 2026"
+  },
+  "lines": {
+    "front": [[206.0, 243.0], [260.4, 304.3]],
+    "path": [[212, 262], [210.4, 268.6], [208.2, 285], [207.4, 298], [205.2, 304], [204.6, 310.6], [213, 317.8]],
+    "way": [[214.3, 315.5], [214.8, 314.4], [217, 312], [219.4, 309.9], [220.8, 307], [223.2, 304], [226.6, 302.4]],
+    "basket": [[209.65, 306.9], [208.1, 306.52]],
+    "seat": [[210.3, 304.28], [208.75, 303.9]],
+    "swing1": [[210.64, 312.1], [211.94, 311.17]],
+    "swing2": [[211.46, 313.23], [212.76, 312.3]],
+    "slide": [[225.03, 311.54], [224.48, 310.24]],
+    "climb": [[216.31, 317.77], [215.92, 317.07]],
+    "around": [[216.65, 304.3], [216.37, 305.15], [215.65, 305.68], [214.75, 305.68], [214.03, 305.15], [213.75, 304.3], [214.03, 303.45], [214.75, 302.92], [215.65, 302.92], [216.37, 303.45], [216.65, 304.3]]
+  },
+  "paving": [
+    {"kind": "grey", "line": "front", "from": -8.6, "to": -5, "source": "today"},
+    {"kind": "rose", "line": "front", "from": -5, "to": 7.9, "source": "today"},
+    {"kind": "granite", "line": "front", "from": 7.9, "to": 8.15, "source": "today"},
+    {"kind": "herringbone", "line": "front", "from": 8.15, "to": 14.6, "source": "today"},
+    {"kind": "asphalt", "line": "path", "from": -1.4, "to": 1.4, "source": "today"},
+    {"kind": "greenRubber", "line": "basket", "from": -1.1, "to": 1.1, "source": "city"},
+    {"kind": "greenRubber", "line": "seat", "from": -0.9, "to": 0.9, "source": "city"},
+    {"kind": "greenRubber", "line": "swing1", "from": -0.9, "to": 0.9, "source": "city"},
+    {"kind": "greenRubber", "line": "swing2", "from": -0.9, "to": 0.9, "source": "city"},
+    {"kind": "greenRubber", "line": "slide", "from": -1, "to": 1, "source": "city"},
+    {"kind": "greenRubber", "line": "climb", "from": -0.9, "to": 0.9, "source": "city"},
+    {"kind": "greenRubber", "line": "around", "from": -0.8, "to": 0.8, "source": "city"},
+    {"kind": "blueRubber", "line": "way", "from": -1.05, "to": 1.05, "source": "city"}
+  ],
+  "swept": [
+    {"line": "front", "from": -8, "to": 14, "bare": 0.86, "source": "guess"},
+    {"line": "path", "from": -1.4, "to": 1.4, "bare": 0.85, "source": "guess"},
+    {"line": "way", "from": -0.5, "to": 0.5, "bare": 0.43, "source": "guess"},
+    {"line": "basket", "from": -0.55, "to": 0.55, "bare": 0.7, "source": "guess"},
+    {"line": "seat", "from": -0.35, "to": 0.35, "bare": 0.7, "source": "guess"},
+    {"line": "swing1", "from": -0.35, "to": 0.35, "bare": 0.7, "source": "guess"},
+    {"line": "swing2", "from": -0.35, "to": 0.35, "bare": 0.7, "source": "guess"},
+    {"line": "slide", "from": -0.45, "to": 0.45, "bare": 0.75, "source": "guess"},
+    {"line": "climb", "from": -0.4, "to": 0.4, "bare": 0.55, "source": "guess"},
+    {"line": "around", "from": -0.3, "to": 0.3, "bare": 0.55, "source": "guess"}
+  ],
+  "lampsKnown": [
+    {"ring": [[210.1, 234.0], [268.5, 299.9], [249.8, 316.5], [191.4, 250.6]], "source": "today"}
+  ],
+  "cleared": [
+    {"ring": [[207, 300], [206.5, 308.3], [212.8, 317.6], [217, 320.5], [223, 319.5], [229, 314.6], [231, 309.5], [228, 303], [223.8, 299.6], [217, 298.6], [211, 299.4]], "source": "today"}
+  ],
+  "things": [
+    {"kind": "pergola", "at": [214.8, 272], "facing": 48, "source": "today"},
+    {"kind": "pergola", "at": [223.4, 280], "facing": 48, "source": "today"},
+    {"kind": "pergola", "at": [238.6, 298.4], "facing": 48, "source": "today"},
+    {"kind": "sortingBins", "at": [203.9, 260.6], "facing": 51, "source": "today"},
+    {"kind": "stoneSeat", "at": [200.2, 256.4], "facing": 60, "source": "today"},
+    {"kind": "twoArmLamp", "at": [217.9, 251.5], "facing": 138, "source": "today"},
+    {"kind": "twoArmLamp", "at": [229.1, 264.6], "facing": 138, "source": "today"},
+    {"kind": "twoArmLamp", "at": [216.6, 281.6], "facing": 138, "source": "today"},
+    {"kind": "twoArmLamp", "at": [243.1, 279.6], "facing": 138, "source": "guess"},
+    {"kind": "twoArmLamp", "at": [253.7, 291.6], "facing": 138, "source": "guess"},
+    {"kind": "litTriangle", "at": [217.9, 251.5], "facing": 48, "source": "today"},
+    {"kind": "litTriangle", "at": [229.1, 264.6], "facing": 48, "source": "today"},
+    {"kind": "infoBoard", "at": [215.1, 247.7], "facing": 228, "source": "today"},
+    {"kind": "letterRack", "at": [221.6, 254.6], "facing": 228, "text": "rattad", "source": "today"},
+    {"kind": "letterRack", "at": [225.2, 258.8], "facing": 228, "text": "rattad", "source": "guess"},
+    {"kind": "groundText", "at": [207.9, 256.7], "facing": 48, "text": "KESKAEGNE HOONESTUSJOON", "size": 6, "source": "today"},
+    {"kind": "groundText", "at": [215.6, 246.5], "facing": 48, "text": "KESKAEGNE HOONESTUSJOON", "size": 6, "source": "today"},
+    {"kind": "manhole", "at": [216.2, 250.0], "source": "today"},
+    {"kind": "manhole", "at": [210.5, 251.1], "source": "today"},
+    {"kind": "manhole", "at": [216.4, 269.8], "source": "today"}
+  ]
+}

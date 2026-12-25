@@ -2,6 +2,7 @@
   "id": 30223007,
   "address": "Küüni 3",
   "sources": {
+    "today": "photo of 25 December 2026 taken on the spot",
     "photo": "https://commons.wikimedia.org/wiki/File:Tartu_Küüni_3.jpg (Cayambe, CC BY-SA 4.0, 2015-07-22)",
     "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)",
     "2013": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_-_panoramio_(11).jpg (Ben Bender, CC BY-SA 3.0, 2013)"
@@ -23,10 +24,12 @@
         {"x": [1.75, 4.15, 6.55, 8.95, 11.35, 13.7, 16.1, 18.5], "y": 8.4, "w": 1.2, "h": 1.4, "panes": "cross", "surround": "sill", "source": "2013"}
       ],
       "doors": [{"x": 9, "y": -1.05, "w": 1.3, "h": 3.1, "colour": "#cdbfa8", "light": 1.9, "arch": true, "surround": "flat", "hood": "flat"}],
-      "plinth": {"to": -0.3, "colour": "#93a0b3"},
+      "plinth": {"to": 0.0, "colour": "#8593ab", "surface": "plaster", "source": "today"},
       "bands": [{"y": 3.6, "h": 0.2, "d": 0.08}],
       "cornice": {"h": 0.6, "d": 0.45, "source": "2013"},
       "pipes": [0.15, 19.95],
+      "zones": [{"to": 3.6, "colour": "#b87a68", "source": "today"}],
+      "flags": [{"x": 7.2, "y": 3.2, "colours": ["#2a62b8", "#eef0f2", "#d9472e"], "source": "today"}],
       "lamps": [{"x": 5, "y": 3.0}, {"x": 12.7, "y": 3.0}],
       "signs": [{"text": "TARTU LINNAVALITSUS", "kind": "board", "x": 7.75, "y": 0.55, "w": 0.75, "h": 0.38, "colour": "#8b929b", "source": "photo"}],
       "courses": [{"from": 0.2, "to": 3.5, "step": 0.6, "colour": "#ecd0c6"}]

@@ -1,7 +1,7 @@
 {
   "id": 30223200,
   "address": "Küütri 1",
-  "sources": {"drive22": "https://www.mapillary.com/app/?pKey=484901346960461 (marekontheroad, CC BY-SA 4.0, 2022-12-01)"},
+  "sources": {"drive22": "https://www.mapillary.com/app/?pKey=484901346960461 (marekontheroad, CC BY-SA 4.0, 2022-12-01)", "2012": "https://commons.wikimedia.org/wiki/File:Küütri_1,_Tartu_01.JPG and https://commons.wikimedia.org/wiki/File:Küütri_1,_Tartu_02.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)", "street": "https://www.mapillary.com/app/?pKey=263072918851777 (richlv, CC BY-SA 4.0, 2018-04-30)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 7202489 (2023-05-10), 8091775 (2024-04-27) and 5593298 (2022-04-13), for looking at only"},
   "colour": "#c6b496",
   "surface": "plaster",
   "trim": "#e9e4d8",
@@ -20,12 +20,25 @@
         {"x": [2.3, 5.2, 8.1, 11, 16.8, 19.7, 22.4], "y": 2, "w": 1.1, "h": 1.5, "panes": "cross", "surround": "flat", "source": "guess"}
       ],
       "doors": [{"x": 13.9, "y": 1.35, "w": 1.3, "h": 2.6, "light": 0.5, "colour": "#6b5540", "surround": "flat", "source": "guess"}],
-      "bands": [{"y": 7.7, "h": 0.45, "d": 0.08}, {"y": 4.1, "h": 0.3, "d": 0.08}],
+      "bands": [
+        {"y": 7.7, "h": 0.45, "d": 0.08},
+        {"y": 4.1, "h": 0.3, "d": 0.08}
+      ],
       "plinth": {"to": 1.75, "colour": "#b9b2a6", "surface": "plaster"},
       "cornice": {"h": 0.6, "d": 0.45},
       "quoins": ["left"],
       "pipes": [0.85],
       "lamps": [{"x": 0.45, "y": 5}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 33.7,
+      "source": "2012",
+      "parts": [
+        {"from": 0, "to": 5.8, "colour": "#dccdb8", "windows": [{"x": [2.4, 4.35], "y": 9.75, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "flat", "trim": "#e6dac8"}, {"x": [3.35], "y": 4.75, "w": 1.35, "h": 2.2, "arch": true, "panes": "six", "surround": "wide", "trim": "#e6dac8"}, {"x": [1.65, 5.05], "y": 4.75, "w": 0.65, "h": 2.45, "panes": "six", "surround": "none"}], "passages": [{"x": 3.0, "y": 0.5, "w": 4.6, "h": 2.75}], "pilasters": [{"x": [2.05, 3.95], "w": 0.6, "d": 0.15, "from": 0.4, "to": 3.3, "round": true, "colour": "#dccdb8"}], "bands": [{"y": 4.5, "h": 0.14, "d": 0.1, "colour": "#e6dac8"}], "cornice": {"h": 0.5, "d": 0.45, "colour": "#e6dac8"}, "pipes": [0.25, 5.6]},
+        {"from": 5.8, "to": 24.42, "colour": "#dccdb8", "eave": 13.55, "windows": [{"x": [8.6, 10.8, 19.35, 21.5], "y": 8.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "flat", "trim": "#e6dac8"}, {"x": [8.6, 10.8, 19.35, 21.5], "y": 4.5, "w": 1.05, "h": 2.0, "panes": "cross", "surround": "flat", "trim": "#e6dac8"}, {"x": [8.6, 10.8], "y": 1.05, "w": 0.95, "h": 2.2, "panes": "six", "surround": "none"}, {"x": [9.7, 20.4], "y": 10.2, "w": 3.9, "h": 0.1, "arch": true, "kind": "blind", "surround": "none"}, {"x": [15.1], "y": 4.6, "w": 3.3, "h": 5.7, "arch": true, "kind": "blind", "surround": "none"}], "doors": [{"x": 15.1, "y": 0.75, "w": 1.7, "h": 2.75, "kind": "panel", "light": 0.5, "colour": "#4d4238", "surround": "flat", "trim": "#e6dac8"}, {"x": 19.4, "y": 0.95, "w": 1.1, "h": 2.45, "colour": "#5a3a28"}, {"x": 21.6, "y": 0.95, "w": 1.1, "h": 2.45, "colour": "#5a3a28"}], "courses": [{"from": 0.9, "to": 3.6, "step": 0.42, "colour": "#c0b19c"}], "bands": [{"y": 3.8, "h": 0.16, "d": 0.12, "colour": "#e6dac8"}, {"y": 12.55, "h": 0.14, "d": 0.1, "colour": "#e6dac8"}], "pilasters": [{"x": [6.55, 12.7, 17.4, 23.6], "w": 1.25, "d": 0.07, "from": 3.98, "to": 10.2, "colour": "#d6c6b0"}], "gable": {"x": 15.1, "w": 18.5, "rise": 4.7, "lunette": 2.9}},
+        {"from": 24.42, "to": 33.7, "windows": [{"x": [25.35, 30.7], "y": 8.3, "w": 1.1, "h": 1.6, "panes": "cross", "surround": "flat"}, {"x": [28.0], "y": 8.3, "w": 1.1, "h": 1.6, "kind": "blind", "surround": "flat"}, {"x": [25.35, 30.7], "y": 5.1, "w": 1.1, "h": 2, "panes": "cross", "surround": "flat"}, {"x": [28.0], "y": 5.1, "w": 1.1, "h": 2, "kind": "blind", "surround": "flat"}, {"x": [30.7], "y": 2, "w": 1.1, "h": 1.5, "panes": "cross", "surround": "flat"}], "doors": [{"x": 25.4, "y": 1.1, "w": 1.2, "h": 1.75, "arch": true, "kind": "panel", "light": 1.4, "colour": "#4a4d50"}], "panels": [{"x": [28.0], "y": 1.75, "w": 1.5, "h": 1.8, "d": 0.08, "colour": "#2b2d33"}], "zones": [{"to": 4.1, "colour": "#d9ccb4"}], "bands": [{"y": 7.7, "h": 0.45, "d": 0.08}, {"y": 4.1, "h": 0.3, "d": 0.08}], "cornice": {"h": 0.6, "d": 0.45}, "quoins": ["right"], "pipes": [24.7, 33.4], "lamps": [{"x": 32.6, "y": 4.4}]}
+      ]
     }
   ]
 }

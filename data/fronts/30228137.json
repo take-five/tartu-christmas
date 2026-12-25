@@ -1,0 +1,47 @@
+{
+  "id": 30228137,
+  "address": "Vallikraavi 6",
+  "sources": {"2019": "https://www.mapillary.com/app/?pKey=290785019384694 (pealik, CC BY-SA 4.0, 2019-08)", "corner": "https://www.mapillary.com/app/?pKey=855556808508317 (pealik, CC BY-SA 4.0, 2019-08)", "mural": "https://gigainvesteeringud.ee/elamukinnisvara/vallikraavi-5/ (Giga Investeeringud, photos of about 2022, for looking at only)"},
+  "colour": "#d9c1b4",
+  "surface": "plaster",
+  "trim": "#cfccc2",
+  "frame": "#e4e2dc",
+  "pipe": "#3b3634",
+  "roof": {"cover": "tile", "colour": "#a5483a", "source": "mural"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 12.4,
+      "source": "2019",
+      "eave": 8.1,
+      "windows": [
+        {"x": [1.9, 3.8, 5.75, 7.55, 10.55], "y": 5.6, "w": 0.95, "h": 1.85, "panes": "cross", "surround": "sill"},
+        {"x": [3.3, 5.2, 7.2, 10.5], "y": 2.0, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "sill", "behind": "pub"}
+      ],
+      "doors": [{"x": 1.5, "y": 0.8, "w": 0.95, "h": 3.0, "light": 0.8, "colour": "#3a3532", "surround": "none", "steps": 2, "source": "corner"}],
+      "plinth": {"to": 1.0, "colour": "#6f6a66", "surface": "granite"},
+      "bands": [{"y": 4.35, "h": 0.35, "d": 0.22}],
+      "cornice": {"h": 0.45, "d": 0.35},
+      "pipes": [0.15, 8.55],
+      "lamps": [{"x": 0.7, "y": 3.7}],
+      "signs": [{"text": "NAIIV", "kind": "hanging", "x": 0.45, "y": 2.95, "w": 0.95, "h": 0.65, "colour": "#231f1f", "source": "corner"}]
+    },
+    {
+      "ringPoint": 6,
+      "length": 10.9,
+      "source": "2019",
+      "windows": [
+        {"x": [3.4], "y": 5.5, "w": 1.5, "h": 1.85, "panes": "cross", "surround": "sill"},
+        {"x": [3.4], "y": 2.0, "w": 1.5, "h": 1.9, "panes": "cross", "surround": "sill"}
+      ],
+      "cornice": {"h": 0.4, "d": 0.3}
+    },
+    {
+      "ringPoint": 0,
+      "length": 13.6,
+      "source": "mural",
+      "eave": 8.1,
+      "windows": []
+    }
+  ]
+}

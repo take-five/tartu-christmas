@@ -8,7 +8,7 @@ import { rng } from '../src/random.js'
 const at = (u, v) => Object.fromEntries(place(u, v).map((n, i) => ['xz'[i], n]))
 const clips = { walk: { row: 0, frames: 30, duration: 1, speed: 1.2 }, idle: { row: 31, frames: 60, duration: 2, speed: 0 }, skate: { row: 92, frames: 60, duration: 2, speed: 2.4 } }
 const character = (age) => ({ id: age, age, clips, acts: { walk: ['walk'], idle: ['idle'], skate: ['skate'] } })
-const colliders = [{ ...at(25, 0), r: 4.3 }, { ...at(51, -6.6), r: 1.6 }]
+const colliders = [{ ...at(70.5, -1), r: 4.7 }, { ...at(46.3, 7.3), r: 2 }]
 const vendors = [{ position: [20, 0.1, -10], angle: 1 }]
 const create = () => new Crowd({ vendors, colliders }, new Cast([character('adult'), character('child')], rng(1)))
 
@@ -22,7 +22,7 @@ test('everyone has a place, and vendors are adults behind their counters', () =>
   assert.equal(vendor.motion.clip, 'idle', 'an act without a clip falls back to standing')
 })
 
-test('nobody walks or skates through anybody, or through the tree, a stall or the player', () => {
+test('nobody walks or skates through anybody, or through the tree, a glass house or the player', () => {
   const crowd = create()
   const player = at(60, -0.6)
   const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)

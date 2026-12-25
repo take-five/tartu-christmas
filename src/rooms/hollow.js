@@ -1,7 +1,7 @@
 import { closestOnSegment, inside } from '../geo/polygon.js'
 import { along } from '../passages/cut.js'
 
-/** The place on a ring that is nearest to a point: { i, t, at }. */
+/** The place on a ring that is nearest to a point, `d` metres from it: { d, i, t, at }. */
 export function nearestOn(ring, [x, z]) {
   let best = { d: Infinity }
   ring.forEach((a, i) => {

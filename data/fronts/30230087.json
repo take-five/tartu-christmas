@@ -1,0 +1,31 @@
+{
+  "id": 30230087,
+  "address": "Lutsu 4",
+  "sources": {"now": "https://commons.wikimedia.org/wiki/File:Lutsu_tänav_(Tartu).jpg (Ivo Kruusamägi, CC BY-SA 4.0, 2026-04-28)", "west": "https://commons.wikimedia.org/wiki/File:Tartu_mänguasjamuuseumi_hoone_Lutsu_8,_20._september_2011.jpg (Oop, CC BY-SA 3.0, 2011-09-20)"},
+  "colour": "#e4decb",
+  "surface": "plaster",
+  "trim": "#92958f",
+  "frame": "#ecebe4",
+  "pipe": "#a9adb0",
+  "roof": {"cover": "tile", "colour": "#b9683a", "source": "now"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 18.5,
+      "source": "now",
+      "windows": [{"x": [3.4, 9.45, 12.3, 15.15], "y": 2.42, "w": 1.05, "h": 1.6, "panes": "low", "surround": "flat", "shutters": "#8a8d84", "apron": "panel"}],
+      "doors": [{"x": 6.85, "y": 1.15, "w": 1.05, "h": 2.85, "light": 0.75, "colour": "#8a5a50", "surround": "none", "steps": 3}],
+      "plinth": {"to": 1.37, "colour": "#7f7c6f", "surface": "plaster"},
+      "cornice": {"h": 0.18, "d": 0.25, "colour": "#92958f"},
+      "pipes": [0.2, 18.35],
+      "lamps": [{"x": 0.9, "y": 3.2}]
+    },
+    {
+      "ringPoint": 6,
+      "length": 20.2,
+      "source": "west",
+      "windows": [],
+      "plinth": {"to": 1.37, "colour": "#7f7c6f", "surface": "plaster"}
+    }
+  ]
+}

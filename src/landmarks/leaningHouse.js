@@ -1,7 +1,9 @@
+import * as THREE from 'three'
 import { SNOW, faceNormal } from '../city/building.js'
 import { gable, windowFrame } from '../city/facade.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
+import { lettering } from './parts/lettering.js'
 import { band, cell, lowest, outline, plain, wallsOf } from './masonry.js'
 
 export const ids = [30236108]
@@ -16,7 +18,11 @@ const SHUTTER = rgb('#c6c5c4')
 const SLATE = rgb('#5f6b73')
 const IRON = rgb('#26282b')
 const GREY_ROOF = rgb('#6d7a82')
-const POSTER = [0.5, 0.35, 0.2]
+const POSTER = [0.95, 0.8, 0.58]
+const GRANITE = rgb('#b5aca0')
+const BRASS = rgb('#b8913a')
+
+const RING = new THREE.TorusGeometry(0.06, 0.009, 3, 8)
 
 // Heights above the square and distances along the walls, measured on a photo
 // whose camera was fitted to the footprint. The same fit gives the lean:
@@ -131,7 +137,8 @@ function front(c, wall) {
   for (const [a, b] of [[0, middle - 1.2], [middle + 1.2, wall.length]]) plain(ctx.plaster, wall, a, b, plinth, string, STONE)
   courses(c, wall, [door, ...posters])
   entrance(c, wall, door)
-  posters.forEach((o) => poster(c, wall, o))
+  posters.forEach((o, i) => poster(c, wall, o, i ? flowerPoster : letterPoster))
+  if (near) plates(ctx, wall, middle)
 
   const bays = [[0, 2.65], [2.65, wall.length - 2.65], [wall.length - 2.65, wall.length]]
   const centres = [middle - 1.93, middle, middle + 1.93]
@@ -146,7 +153,7 @@ function front(c, wall) {
   balcony(c, wall, middle)
 
   for (const { s } of posters) ctx.field.add(...wall.at(s, 2.6, 0.9), '#ffe2b8', 5, 7)
-  ctx.field.add(...wall.at(middle, 3.3, 1.3), '#ffcf94', 6, 8)
+  ctx.field.add(...wall.at(middle, 3.3, 1.3), '#ffcf94', 2.5, 8)
   // Street light on the upper floors, so that the lean shows against the sky.
   for (const s of [1.2, wall.length - 1.2]) ctx.field.add(...wall.at(s, 8, 2.2), '#ffe4c4', 7, 12)
 }
@@ -156,7 +163,7 @@ function entrance({ ctx, near, low }, wall, { s, w, y, h }) {
   // The upper steps are narrower, so each one stands inside the step below it.
   for (let k = 0; k < 3; k++) {
     const [half, out, top] = [0.85 + k * 0.28, 0.4 + k * 0.32, y - 0.02 - k * 0.15]
-    ctx.plaster.box(wall, s - half, s + half, low, top, 0, out, rgb('#aaa6a0'), { topColour: rgb('#b9bdc6') })
+    ctx.plaster.box(wall, s - half, s + half, low, top, 0, out, GRANITE, { topColour: rgb('#c2bfba') })
   }
   if (!near) return
   const box = (a, b, y0, y1, d0 = -0.18, d1 = -0.1) => ctx.paint.box(wall, s + a, s + b, y0, y1, d0, d1, WHITE)
@@ -180,6 +187,24 @@ function entrance({ ctx, near, low }, wall, { s, w, y, h }) {
   ctx.metal.box(wall, s + 0.32, s + 0.4, y + 1, y + 1.06, -0.07, 0, IRON)
   for (const sign of [-1, 1]) ctx.plaster.box(wall, s + sign * (half + 0.07) - 0.07, s + sign * (half + 0.07) + 0.07, y, y + h, 0, 0.06, WHITE)
   ctx.plaster.box(wall, s - half - 0.14, s + half + 0.14, y + h, y + h + 0.12, 0, 0.09, WHITE)
+  // The fanlight is dark, with the name of the museum in thin letters.
+  plain(ctx.paint, wall, s - half + 0.07, s + half - 0.07, lintel + 0.13, y + h - 0.08, IRON, -0.17)
+  lettering(ctx.paint, wall, 'Art Museum', { s, y: lintel + 0.24, height: 0.24, width: 1.15, weight: 0.09, lean: 0.25, d: -0.165, depth: 0.01, colour: SHADE, sides: false })
+}
+
+/** The number, the handrail and the small plates on the right of the door. */
+function plates(ctx, wall, middle) {
+  const round = (s, y, rs, ry, colour, d) => ctx.paint.poly(Array.from({ length: 18 }, (_, k) => wall.at(s + Math.cos((k / 9) * Math.PI) * rs, y + Math.sin((k / 9) * Math.PI) * ry, d)), [wall.n[0], 0, wall.n[1]], colour)
+  round(middle, 3.82, 0.17, 0.2, WHITE, 0.1)
+  round(middle, 3.82, 0.15, 0.18, rgb('#4a1f1d'), 0.105)
+  lettering(ctx.paint, wall, '18', { s: middle, y: 3.74, height: 0.17, d: 0.106, depth: 0.004, colour: WHITE, sides: false })
+  const right = middle - 3.12
+  ctx.plaster.box(wall, right - 0.36, right + 0.36, 3.0, 3.42, 0, 0.04, SHADE)
+  round(right, 2.55, 0.13, 0.13, rgb('#8fa0b0'), 0.03)
+  ctx.metal.box(wall, right - 0.13, right + 0.13, 1.75, 2.0, 0, 0.03, BRASS)
+  const slope = [[1.35, 0.95], [1.95, 0.5]].map(([s, y]) => [middle + s, y])
+  for (const side of [0, 0.035]) ctx.metal.poly([wall.at(slope[0][0], slope[0][1], 0.12 - side), wall.at(slope[1][0], slope[1][1], 0.12 - side), wall.at(slope[1][0], slope[1][1] + 0.05, 0.12), wall.at(slope[0][0], slope[0][1] + 0.05, 0.12)], [wall.n[0], 0, wall.n[1]], SHADE)
+  for (const [s, y] of slope) ctx.metal.box(wall, s - 0.02, s + 0.02, y, y + 0.05, 0, 0.12, IRON)
 }
 
 function oval(ctx, wall, s, y, rs, ry) {
@@ -187,12 +212,40 @@ function oval(ctx, wall, s, y, rs, ry) {
   for (let k = 0; k < 16; k++) ctx.paint.poly([p(k, 0), p(k + 1, 0), p(k + 1, 0.06), p(k, 0.06)], [wall.n[0], 0, wall.n[1]], WHITE)
 }
 
-/** Lit display case. The posters in it change, so it stays blank. */
-function poster({ ctx, near }, wall, o) {
+/** Lit display case. The posters of the museum belong to it, so these are our own with the same layout. */
+function poster({ ctx, near }, wall, o, draw) {
   ctx.glow.poly(outline(o).map(([s, y]) => wall.at(s, y, 0.05)), [wall.n[0], 0, wall.n[1]], POSTER)
   if (!near) return
   const [l, r, b, t] = [o.s - o.w / 2, o.s + o.w / 2, o.y, o.y + o.h]
-  for (const [a, z, y0, y1] of [[l - 0.1, l, b, t], [r, r + 0.1, b, t], [l - 0.1, r + 0.1, t, t + 0.1], [l - 0.1, r + 0.1, b - 0.1, b]]) ctx.paint.box(wall, a, z, y0, y1, 0, 0.12, WHITE)
+  for (const [a, z, y0, y1] of [[l - 0.08, l, b, t], [r, r + 0.08, b, t], [l - 0.08, r + 0.08, t, t + 0.08], [l - 0.08, r + 0.08, b - 0.08, b]]) ctx.paint.box(wall, a, z, y0, y1, 0, 0.12, WHITE)
+  ctx.metal.box(wall, l - 0.09, r + 0.09, b - 0.11, b - 0.08, 0, 0.13, SLATE)
+  // `s` grows to the left of a viewer, and a poster counts from its left edge.
+  draw(ctx, (text, x, y, width, height, hex, weight = 0.12, d = 0.056) => lettering(ctx.paint, wall, text, { s: r - x - width / 2, y: b + y, height, width, weight, d, depth: 0.003, colour: rgb(hex), sides: false }), (x, y, size, hex) => {
+    ctx.paint.poly(Array.from({ length: 8 }, (_, k) => wall.at(r - x + Math.cos((k / 4) * Math.PI) * size, b + y + Math.sin((k / 4) * Math.PI) * size, 0.054)), [wall.n[0], 0, wall.n[1]], rgb(hex))
+  })
+}
+
+function letterPoster(_, write) {
+  write('TARTMUS', 0.08, 1.82, 0.36, 0.06, '#4a4440')
+  for (const [dx, dy, d, dark] of [[0.025, -0.025, 0.054, true], [0, 0, 0.058, false]]) {
+    write('Lumi ja valgus', 0.17 + dx, 1.57 + dy, 0.9, 0.11, dark ? '#1b2c3a' : '#4aa0d8', 0.17, d)
+    write('TALVE', 0.17 + dx, 1.17 + dy, 0.9, 0.29, dark ? '#20301f' : '#8cc46a', 0.24, d)
+    write('LINN', 0.27 + dx, 0.8 + dy, 0.7, 0.29, dark ? '#20301f' : '#8cc46a', 0.24, d)
+    write('Snow and light', 0.17 + dx, 0.6 + dy, 0.9, 0.1, dark ? '#1b2c3a' : '#4aa0d8', 0.17, d)
+  }
+  write('Raekoja plats 18', 0.35, 0.16, 0.55, 0.045, '#4a4440')
+}
+
+function flowerPoster(_, write, dot) {
+  write('TARTMUS', 0.08, 1.82, 0.36, 0.06, '#4a4440')
+  write('Talve lilled', 0.2, 1.55, 0.78, 0.13, '#6a625c', 0.09)
+  write('Winter flowers', 0.25, 1.4, 0.55, 0.07, '#8a8078', 0.09)
+  const random = rng(18)
+  for (let k = 0; k < 70; k++) {
+    const [turn, far] = [random.range(0, Math.PI * 2), Math.sqrt(random()) * 0.33]
+    dot(0.62 + Math.cos(turn) * far, 0.88 + Math.sin(turn) * far * 0.95, random.range(0.025, 0.06), ['#7d8a58', '#9aa56c', '#d9cdb4', '#c56f86', '#e3b9a8', '#b2355a'][Math.floor(random() * 6)])
+  }
+  for (const [y, size] of [[0.5, 0.13], [0.4, 0.14], [0.3, 0.12]]) dot(0.62, y, size, '#8d8672')
 }
 
 function balcony({ ctx, near }, wall, s) {
@@ -221,6 +274,9 @@ function balcony({ ctx, near }, wall, s) {
   for (const run of runs) {
     for (const y of near ? [top + 0.08, rail - 0.16, rail] : [rail]) ctx.paint.box(run, 0, run.length, y - 0.02, y + 0.02, -0.02, 0.02, IRON)
     if (near) for (let t = 0; t <= run.length + 0.01; t += run.length / Math.round(run.length / 0.12)) ctx.paint.box(run, t - 0.009, t + 0.009, top, rail, -0.009, 0.009, IRON)
+  }
+  if (near) for (const run of runs) for (let t = 0.12; t < run.length; t += 0.24) {
+    ctx.paint.add(RING, new THREE.Matrix4().makeRotationY(Math.atan2(run.n[0], run.n[1])).setPosition(...run.at(t, rail - 0.08, 0)), IRON)
   }
   ctx.snow.box(runs[0], 0, runs[0].length, rail + 0.02, rail + 0.05, -0.025, 0.025, SNOW)
 }

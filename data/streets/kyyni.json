@@ -1,6 +1,7 @@
 {
   "name": "Küüni",
   "sources": {
+    "today": "photo of 25 December 2026 taken on the spot",
     "rich18": "Mapillary 150632547018341, 476501733419999, 493135988586097 and 1120219535112688, 2018-04-30, by richlv, CC BY-SA 4.0",
     "dusk23": "https://commons.wikimedia.org/wiki/File:K%C3%BC%C3%BCni_t%C3%A4nav_Tartus.jpg, 2023-03-23, CC BY-SA 4.0",
     "barclay22": "https://commons.wikimedia.org/wiki/File:Tartu_asv2022-04_img16_Barclay_Square.jpg, 2022-04-18, Free Art License",
@@ -17,8 +18,10 @@
   },
   "paving": [
     {"kind": "grey", "line": "north", "from": -1.8, "to": 8, "source": "corner13"},
-    {"kind": "red", "line": "north", "from": -5.8, "to": -1.8, "source": "corner13"},
-    {"kind": "flags", "line": "north", "from": -14.2, "to": -5.8, "source": "corner13"},
+    {"kind": "orange", "line": "north", "from": -5.8, "to": -1.8, "source": "today"},
+    {"kind": "grey", "line": "north", "from": -14.2, "to": -5.8, "source": "today"},
+    {"kind": "granite", "line": "north", "from": -1.8, "to": -1.55, "source": "today"},
+    {"kind": "drain", "line": "north", "from": -8.75, "to": -8.55, "source": "today"},
     {"kind": "rose", "line": "barclay", "from": -7, "to": 6.2, "source": "robot17"},
     {"kind": "herringbone", "line": "south", "from": 0.3, "to": 9, "source": "rich18"},
     {"kind": "rose", "line": "south", "from": -7, "to": 0, "source": "rich18"},
@@ -35,10 +38,18 @@
   ],
   "leafy": [
     {"at": [161.1, 188.3], "source": "rich18"},
-    {"at": [136.6, 158.5], "source": "rich18"}
+    {"at": [136.6, 158.5], "source": "rich18"},
+    {"at": [24.8,10.3], "source": "today"},
+    {"at": [39.9,40.2], "source": "today"}
   ],
   "hedges": [
     {"line": [[61.2, 97.2], [86.6, 124.6]], "height": 0.8, "source": "ortho"}
+  ],
+  "cleared": [
+    {"ring": [[25, 6.8], [26.8, 6.8], [26.8, 8.4], [25, 8.4]], "source": "today"}
+  ],
+  "trees": [
+    {"at": [31.8,21.3], "height": 8.5, "crown": 4, "source": "today"}
   ],
   "things": [
     {"kind": "cableLamp", "at": [17, 26.4], "to": [34, 16.5], "y": 7, "source": "guess"},
@@ -66,6 +77,17 @@
     {"kind": "bicycleStand", "at": [179.7, 230.9], "facing": 50, "count": 3, "source": "osm"},
     {"kind": "bicycleStand", "at": [186.5, 239.5], "facing": 50, "count": 3, "source": "osm"},
     {"kind": "squareBin", "at": [129.4, 145.1], "facing": 229, "source": "osm"},
-    {"kind": "bollard", "at": [94.5, 140.1], "source": "osm"}
+    {"kind": "bollard", "at": [94.5, 140.1], "source": "osm"},
+    {"kind": "treeBox", "at": [24.8,10.3], "facing": 240, "source": "today"},
+    {"kind": "treeBox", "at": [31.8,21.3], "facing": 240, "source": "today"},
+    {"kind": "treeBox", "at": [34.8,29.2], "facing": 240, "source": "today"},
+    {"kind": "treeBox", "at": [39.9,40.2], "facing": 240, "source": "today"},
+    {"kind": "snowHeap", "at": [27,15.3], "facing": 240, "size": 5, "source": "today"},
+    {"kind": "groundText", "at": [21.2,16.1], "facing": 240, "text": "KESKAEGNE HOONESTUSJOON", "size": 5, "source": "today"},
+    {"kind": "exhibitionFrame", "at": [47.9,52.3], "facing": 330, "colour": "#d9b84a", "source": "today"},
+    {"kind": "exhibitionFrame", "at": [51.3,58.1], "facing": 330, "colour": "#c8483a", "source": "today"},
+    {"kind": "exhibitionFrame", "at": [52.9,60.9], "facing": 330, "colour": "#5b8fc4", "source": "today"},
+    {"kind": "hungRhombus", "at": [21.7,20.3], "facing": 285, "y": 8.2, "size": 2.9, "source": "today"},
+    {"kind": "letterRack", "at": [17.6,23.2], "facing": 240, "text": "KÜÜNI", "source": "today"}
   ]
 }

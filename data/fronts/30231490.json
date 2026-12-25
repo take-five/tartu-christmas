@@ -1,0 +1,52 @@
+{
+  "id": 30231490,
+  "address": "Lutsu 7",
+  "sources": {"corner": "https://commons.wikimedia.org/wiki/File:Lutsu_7.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-10)", "colours": "https://www.mapillary.com/app/?pKey=952396185303619 (kobykarin, CC BY-SA 4.0, 2019-07-08)"},
+  "colour": "#e3e6e8",
+  "surface": "plaster",
+  "trim": "#ece9e2",
+  "frame": "#ece9e2",
+  "pipe": "#e0e3e4",
+  "roof": {"cover": "tile", "colour": "#5a4038", "eave": 6.55, "slope": 0.75, "rise": 4.6, "source": "corner", "chimneys": [{"at": [-180.6, -266.4], "w": 1.3, "h": 1.6, "colour": "#cfc8c0"}, {"at": [-189.6, -265.9], "w": 0.9, "h": 1.4, "colour": "#cfc8c0"}, {"at": [-196.4, -262.2], "w": 0.8, "h": 1.5, "colour": "#cfc8c0"}]},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 21.0,
+      "source": "corner",
+      "windows": [
+        {"x": [2.0, 5.67, 8.6, 12.6, 15.75, 17.95, 20.1], "y": 3.75, "w": 1.12, "h": 1.84, "panes": "six", "surround": "wide"},
+        {"x": [2.0, 5.67, 12.5, 15.75, 20.0], "y": 0.55, "w": 1.12, "h": 1.84, "panes": "six", "surround": "wide"}
+      ],
+      "doors": [{"x": 8.6, "y": -0.2, "w": 1.1, "h": 1.85, "arch": true, "kind": "panel", "colour": "#6a5144", "surround": "none", "steps": 2}],
+      "plinth": {"to": -0.02, "colour": "#cdd4b4", "surface": "plaster"},
+      "cornice": {"h": 0.5, "d": 0.4},
+      "pipes": [0.2, 14.4],
+      "lamps": [{"x": 14.7, "y": 2.6}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 6.7,
+      "source": "corner",
+      "windows": [
+        {"x": [1.7, 3.75, 5.75], "y": 3.75, "w": 1.12, "h": 1.84, "panes": "six", "surround": "wide"},
+        {"x": [1.7, 3.75, 5.75], "y": 0.55, "w": 1.12, "h": 1.84, "panes": "six", "surround": "wide"}
+      ],
+      "plinth": {"to": -0.02, "colour": "#cdd4b4", "surface": "plaster"},
+      "cornice": {"h": 0.5, "d": 0.4},
+      "pipes": [6.5]
+    },
+    {
+      "ringPoint": 3,
+      "length": 13.7,
+      "source": "corner",
+      "windows": [
+        {"x": [2.1, 4.67, 7.2, 9.7, 12.15], "y": 3.75, "w": 1.12, "h": 1.84, "panes": "six", "surround": "wide"},
+        {"x": [2.2, 4.75, 7.25, 9.75, 12.15], "y": 0.6, "w": 1.12, "h": 1.84, "panes": "six", "surround": "wide"}
+      ],
+      "plinth": {"to": -0.02, "colour": "#cdd4b4", "surface": "plaster"},
+      "cornice": {"h": 0.5, "d": 0.4},
+      "pipes": [0.2]
+    },
+    {"ringPoint": 4, "length": 7.5, "source": "colours", "plinth": {"to": -0.02, "colour": "#cdd4b4", "surface": "plaster"}, "cornice": {"h": 0.5, "d": 0.4}}
+  ]
+}

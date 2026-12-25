@@ -1,0 +1,41 @@
+{
+  "name": "Vallikraavi",
+  "sources": {
+    "2019": "Mapillary 585584569075015, 1170743646775205, 290785019384694 and 1448371375697125, 2019-08-21 and 2019-08-23, by pealik, CC BY-SA 4.0",
+    "2022": "https://gigainvesteeringud.ee/elamukinnisvara/vallikraavi-5/, photos of about 2022, for looking at only",
+    "2023": "https://vana.ajakirimaja.ee/en/the-living-souls-of-vallikraavi/, a picture of the house after the repair of 2021 to 2023, perhaps drawn by the architects, for looking at only"
+  },
+  "lines": {
+    "road": [[-155.2, 228.1], [-147.3, 226.9], [-136.9, 226.2], [-126.9, 226.3], [-118.7, 227.1], [-110.5, 228.3], [-102.5, 230.2], [-19.5, 245.2], [-14, 245.3], [-8.6, 244.6]]
+  },
+  "paving": [
+    {"kind": "grey", "line": "road", "from": -4, "to": -2.75, "source": "2019"},
+    {"kind": "granite", "line": "road", "from": -2.75, "to": -2.6, "source": "2019"},
+    {"kind": "setts", "line": "road", "from": -2.6, "to": 2.5, "source": "2019"},
+    {"kind": "granite", "line": "road", "from": -1.95, "to": -1.75, "source": "2019"},
+    {"kind": "granite", "line": "road", "from": 1.65, "to": 1.85, "source": "2019"},
+    {"kind": "granite", "line": "road", "from": 2.5, "to": 2.65, "source": "2019"},
+    {"kind": "grey", "line": "road", "from": 2.65, "to": 4.1, "source": "2019"}
+  ],
+  "swept": [
+    {"line": "road", "from": -1.7, "to": 1.6, "bare": 0.6, "source": "guess"},
+    {"line": "road", "from": -3.8, "to": -2.8, "bare": 0.6, "source": "guess"},
+    {"line": "road", "from": 2.75, "to": 3.8, "bare": 0.6, "source": "guess"}
+  ],
+  "lampsKnown": [
+    {"ring": [[-97, 224], [-31, 236], [-14, 240], [-14, 251], [-33, 251], [-98, 239]], "source": "2022"}
+  ],
+  "lamps": [
+    {"at": [-37, 244.8], "kind": "lantern", "facing": 0, "source": "2022"}
+  ],
+  "walls": [
+    {
+      "line": [[-80.57, 229.4], [-75.42, 230.88]], "height": 4.8, "colour": "#8c6153", "source": "2019",
+      "gate": {"x": 2.9, "w": 2.5, "h": 2.7, "arch": true, "colour": "#8394a8"}
+    }
+  ],
+  "fences": [
+    {"line": [[-31.6, 239.6], [-25.9, 241]], "height": 2.1, "material": "panel", "colour": "#90915a", "source": "2022"},
+    {"line": [[-118.4, 235.3], [-124.7, 234]], "height": 2, "material": "bars", "source": "2023"}
+  ]
+}

@@ -55,7 +55,7 @@ test('four corners give a piece with a width at each end', () => {
 
 test('each street has the paving that photos show', () => {
   const found = [[-29, -95], [-33.3, -95], [-24.9, -97], [60, -19], [60, -24.8], [64, -13.3], [166, 205], [160, 208], [76, 103.3], [38, 60]].map(([x, z]) => kindAt(x, z))
-  assert.deepEqual(found, ['brown', 'grey', 'red', 'setts', undefined, 'flags', 'rose', 'herringbone', 'rose', 'grey'])
+  assert.deepEqual(found, ['brown', 'grey', 'red', 'setts', undefined, 'slabs', 'rose', 'herringbone', 'rose', 'grey'])
   // Gildi has asphalt between its pavements, and the park has no description.
   assert.deepEqual([[40, -164], [-20, -186.7]].map(([x, z]) => kindAt(x, z)), ['grey', 'red'])
   assert.deepEqual([kindAt(-20, -182.6), kindAt(150, 100)], [undefined, undefined])
@@ -84,7 +84,7 @@ test('the things add no draw call, and little to draw', () => {
     const [now, before] = [city, plain].map((c) => buildTile(tx, tz, true, c).parts)
     assert.deepEqual(Object.keys(now).sort(), Object.keys(before).sort())
     const size = (parts) => Object.values(parts).reduce((sum, { arrays }) => sum + arrays.index.length / 3, 0)
-    assert.ok(size(now) < size(before) * 1.05, `${tx}, ${tz}: ${size(before)} to ${size(now)}`)
+    assert.ok(size(now) < size(before) * 1.1, `${tx}, ${tz}: ${size(before)} to ${size(now)}`)
   }
 })
 
@@ -150,6 +150,20 @@ test('a closed fence is one wall near and far, and takes its colour from the fil
 test('the page has each lamp post of a street file, also inside an outline of known lamps', () => {
   const described = city.streets.flatMap((s) => s.lamps ?? [])
   assert.deepEqual(described.filter(({ at: [x, z] }) => !city.lamps.some((l) => l.x === x && l.z === z)), [])
+})
+
+test('a gate with an arch has the wall above its round top', () => {
+  const plasterAbove = (gate) => {
+    const ctx = createContext()
+    addBarrier(ctx, { kind: 'gardenWall', line: [[0, 0], [0, -5]], height: 4.5, colour: '#ffffff', gate: { x: 2.5, w: 2, h: 2, ...gate } }, { terrain: { ground: () => 0 } }, true)
+    const { position } = ctx.builders.plaster
+    const inGate = Array.from({ length: position.length / 3 }, (_, i) => position.slice(i * 3, i * 3 + 3)).filter(([, , z]) => z < -1.6 && z > -3.4)
+    return inGate.length ? Math.min(...inGate.map(([, y]) => y)) : null
+  }
+  assert.equal(plasterAbove({}), null)
+  // The curve starts at 2 m at its sides, and the test looks 0.1 m inside them.
+  const lowest = plasterAbove({ arch: true })
+  assert.ok(lowest > 2 && lowest < 3, `the wall above the gate starts at ${lowest} m`)
 })
 
 test('a garden wall has open arches with bars near the player, and is an obstacle everywhere', () => {

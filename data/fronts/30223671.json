@@ -1,0 +1,75 @@
+{
+  "id": 30223671,
+  "address": "Küütri 6",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=211481410457009 (richlv, CC BY-SA 4.0, 2018-04-30)", "entry": "https://www.mapillary.com/app/?pKey=463239581566775 (richlv, CC BY-SA 4.0, 2018-04-30)", "near": "https://www.mapillary.com/app/?pKey=263072918851777 (richlv, CC BY-SA 4.0, 2018-04-30)", "2013": "https://commons.wikimedia.org/wiki/File:Küütri_tänav_Rüütli_tänava_poolt.jpg (Ilme Parik, CC BY-SA 3.0, 2013-10-19)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 7202414 (2023-05-10), 7206316 (2023-05-10) and 8091011 (2024-04-27), for looking at only", "news": "https://tartu.postimees.ee/8507901 (Sofiko opened in the spring of 2026 in the former IndoChina, 2026-07-13)"},
+  "colour": "#c4bd90",
+  "surface": "plaster",
+  "trim": "#c4bd90",
+  "frame": "#4b3a48",
+  "pipe": "#33302c",
+  "roof": {"cover": "tin", "colour": "#4d7560", "source": "2013"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 18,
+      "source": "street",
+      "eave": 10.9,
+      "colour": "#a97a72",
+      "windows": [
+        {"x": [6.8, 9.2, 11.65, 14.75], "y": 2.5, "w": 1.55, "h": 2.05, "kind": "shop", "behind": "restaurant", "panes": "cross"},
+        {"x": [14.75], "y": 6.2, "w": 1.6, "h": 2.3, "kind": "shop", "behind": "restaurant", "panes": "cross", "source": "near"}
+      ],
+      "doors": [
+        {"x": 3.7, "y": 0.95, "w": 1.5, "h": 2.5, "kind": "glass", "behind": "restaurant", "colour": "#6d3a34", "source": "entry"},
+        {"x": 7.6, "y": 6.15, "w": 1.2, "h": 2.1, "kind": "panel", "light": 1.9, "colour": "#4a3552"},
+        {"x": 10.4, "y": 6.15, "w": 1.2, "h": 2.1, "kind": "panel", "light": 1.9, "colour": "#4a3552"}
+      ],
+      "zones": [{"to": 2.0, "colour": "#3f2a27"}],
+      "stripes": [
+        {"from": 2.0, "to": 10.85, "x0": 1.9, "x1": 17.0, "step": 0.75, "w": 0.22, "colour": "#8a3038"},
+        {"from": 2.0, "to": 10.85, "x0": 1.9, "x1": 16.65, "step": 0.75, "w": 0.09, "colour": "#d9cf9a"},
+        {"from": 2.0, "to": 10.85, "x0": 1.9, "x1": 16.5, "step": 0.75, "w": 0.09, "colour": "#7f8fa3"}
+      ],
+      "panels": [
+        {"x": [17.5], "y": 2.0, "w": 0.98, "h": 8.4, "d": 0.05, "colour": "#d6cd9c"},
+        {"x": [1.0], "y": 0.6, "w": 1.8, "h": 9.8, "d": 0.05, "colour": "#c4bd90"},
+        {"x": [4.4], "y": 4.35, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 4.59, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 4.83, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 5.069999999999999, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 5.31, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 5.55, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 5.789999999999999, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 6.029999999999999, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 6.27, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 6.51, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 6.75, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 6.989999999999999, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 7.2299999999999995, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 7.47, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 7.709999999999999, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"},
+        {"x": [4.4], "y": 7.949999999999999, "w": 2.2, "h": 0.11, "d": 0.16, "colour": "#3a2b26", "source": "entry"}
+      ],
+      "balconies": [
+        {"x": 9.0, "y": 6.0, "w": 6.6, "d": 1.0, "colour": "#46322b"},
+        {"x": 9.6, "y": 9.2, "w": 14.8, "d": 1.7, "colour": "#3a2b26", "parapet": "#2f2521"}
+      ],
+      "canopies": [{"x": 3.1, "y": 4.0, "w": 4.4, "d": 1.6, "colour": "#5a7a62", "posts": true, "source": "entry"}],
+      "pipes": [16.8],
+      "lamps": [
+        {"x": 7.9, "y": 4.3},
+        {"x": 12.9, "y": 4.6}
+      ],
+      "signs": [{"text": "SOFIKO", "turned": true, "x": 1.0, "y": 5.0, "w": 0.8, "h": 4.0, "colour": "#5c2230", "source": "news"}]
+    },
+    {
+      "ringPoint": 4,
+      "length": 13.1,
+      "source": "2013",
+      "eave": 11.99,
+      "colour": "#bdb588",
+      "windows": [],
+      "zones": [{"to": 2.0, "colour": "#3f2a27"}]
+    }
+  ]
+}

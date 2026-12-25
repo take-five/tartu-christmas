@@ -71,3 +71,12 @@ test('only the middle bay of the front has glass', () => {
   assert.ok(glass.length >= 12)
   for (const p of glass) assert.ok(Math.abs(along(p) + p[1] * 0.046 - 3.7) < 0.9, `glass at ${along(p)}`)
 })
+
+test('the player sees the name of the museum above the door and two posters', () => {
+  const { ctx } = buildLandmark(house, site(false, () => 0))
+  const across = (list) => list.filter((p) => out(p) > -0.3 && out(p) < 0.2).map(along)
+  const name = across(vertices(ctx.paint.position).filter((p) => p[1] > 3 && p[1] < 3.35))
+  assert.ok(Math.max(...name) - Math.min(...name) > 1)
+  const posters = across(vertices(ctx.glow.position).filter((p) => p[1] > 1.4 && p[1] < 3.6))
+  assert.ok(Math.max(...posters) - Math.min(...posters) > 4.5)
+})

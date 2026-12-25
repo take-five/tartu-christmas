@@ -19,8 +19,8 @@ export const couple = {
   room: [[0, 1.3], [0, 2.2]],
   story: (group, world) => new PhoneStory(group, world),
   spots: [
-    // The tree is behind them, and a lamp lights their faces.
+    // The pavilion with the garlands is behind them, and a lamp lights their faces.
     { at: place(18, -15.2), heading: heading(-0.38, -0.92) },
-    { at: place(17.6, 15), heading: heading(-0.4, 0.92) },
+    { at: place(17.6, 15), heading: heading(-0.8, 0.6) },
   ],
 }

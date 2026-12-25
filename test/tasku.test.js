@@ -7,7 +7,7 @@ import { widthOf } from '../src/landmarks/parts/lettering.js'
 import * as tasku from '../src/landmarks/tasku.js'
 import { NAMES } from '../src/landmarks/tasku/letters.js'
 import { SIGNS, WINDOW_SIGNS, shopNames, windowNames } from '../src/landmarks/tasku/names.js'
-import { CANOPY, PANELS_END, SOOLA, TERRACE, TURU, masses } from '../src/landmarks/tasku/plan.js'
+import { BEYOND, CANOPY, PANELS_END, SOOLA, TERRACE, TURU, masses } from '../src/landmarks/tasku/plan.js'
 import { loadCity } from './centre.js'
 import { checkLandmark } from './support/landmark.js'
 
@@ -40,7 +40,16 @@ test('the panel wall faces Turu street and the other front faces Soola street', 
 test('Tasku stays inside its triangle share and below the measured roof', () => {
   const { near } = checkLandmark(tasku, site, { top: base + 29.6, outside: 3.75, budget: 45000 })
   assert.ok(near.ctx.bulbs.position.length / 3 < 6500, `${near.ctx.bulbs.position.length / 3} lamps`)
-  assert.deepEqual(near.ctx.colliders, [{ ring: site.ring }], 'people walk below the canopy')
+  assert.deepEqual(near.ctx.colliders.map(({ ring }) => ring), [site.ring], 'people walk below the canopy')
+})
+
+test('the obstacle of all houses of the mall follows their outlines', () => {
+  const [low, tall] = [1526348504, 30237695].map((id) => city.landmarks.find((l) => l.id === id).ring)
+  const isIn = (ring, [x, z]) => ring.some((p) => Math.hypot(p[0] - x, p[1] - z) < 0.02)
+  for (const p of BEYOND) assert.ok(isIn(low, p) || isIn(tall, p), `${p}`)
+  // The corners inside the mall and three corners of the round wall are missing.
+  assert.equal(BEYOND.filter((p) => isIn(low, p)).length, low.length - 4)
+  assert.equal(BEYOND.filter((p) => isIn(tall, p)).length, tall.length - 5)
 })
 
 test('the roofs of different heights cover the outline', () => {

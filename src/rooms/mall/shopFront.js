@@ -30,7 +30,7 @@ export function drawShopFront({ solid, goods }, f, { name, kind, sign = '#ffffff
     solid.box(f, s0, s1, y0, y1, d0, d1, colour)
     solid.surface = COVER.plain
   }
-  const stone = (s0, s1, y0, y1) => box(s0, s1, y0, y1, -DEPTH, 0, look.wall, look.wallCover)
+  const stone = (s0, s1, y0, y1, colour = look.wall) => box(s0, s1, y0, y1, -DEPTH, 0, colour, look.wallCover)
   if (isExit) return drawExit(solid, f, L, height, stone, box)
   if (!kind) {
     if (look.foot) box(0, L, 0, 0.1, 0, 0.012, look.foot)
@@ -40,7 +40,7 @@ export function drawShopFront({ solid, goods }, f, { name, kind, sign = '#ffffff
   else stone(0, L, BAND, height)
   box(EDGE, L - EDGE, BAND - 0.05, BAND, -DEPTH, -0.03, look.strip)
   for (const s of [0, L - EDGE]) {
-    stone(s, s + EDGE, 0, BAND)
+    stone(s, s + EDGE, 0, BAND, look.pier)
     box(s + (s ? -0.03 : EDGE), s + (s ? 0 : EDGE + 0.03), 0, BAND, -DEPTH, 0.015, look.post, look.postCover)
   }
   const seed = shopSeed(kind, (L * 7.31) % 1)
