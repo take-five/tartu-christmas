@@ -1,3 +1,4 @@
+import { linger } from '../people/linger.js'
 import { advance, play } from '../people/playback.js'
 import { turn } from '../people/turn.js'
 
@@ -54,7 +55,8 @@ export class StandingGroup {
     for (const p of this.members) {
       if (p.poses && (p.changes -= dt) < 0) Object.assign(p, { changes: this.random.range(...KEEPS), pose: this.random.pick(p.poses) })
       turn(p, p.facing, dt)
-      play(p.motion, p.pose ?? p.acts.idle)
+      if (p.pose) play(p.motion, p.pose, { isCalm: Boolean(p.poses) })
+      else linger(p, 'idle', dt)
       advance(p.motion, p.character.clips, dt, 0)
     }
   }

@@ -1,4 +1,5 @@
 import { nearestPath } from '../people/network.js'
+import { linger } from '../people/linger.js'
 import { advance, createMotion, play } from '../people/playback.js'
 import { turn } from '../people/turn.js'
 import { stepTo } from './moves.js'
@@ -101,7 +102,8 @@ export class Platform {
       p.floor = this.walk(p.x, p.z, p.floor)
       p.y += (p.floor - p.y) * Math.min(1, CLIMB * dt)
       const moved = Math.hypot(p.x - from.x, p.z - from.z)
-      play(p.motion, p.acts[moved > 0.15 * dt ? 'walk' : 'idle'])
+      if (moved > 0.15 * dt) play(p.motion, p.acts.walk)
+      else linger(p, 'idle', dt)
       advance(p.motion, p.character.clips, dt, moved / p.scale)
     }
   }

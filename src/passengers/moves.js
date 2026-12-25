@@ -1,7 +1,7 @@
 import { turn } from '../people/turn.js'
 
-/** People turn faster at a corner of the aisle than on a street. */
-const QUICK = 1.8
+/** People turn faster at a corner of the aisle than on a street, because the soft start of a turn makes the corner wide and the aisle is narrow. */
+const QUICK = 3
 const REACHED = 0.08
 
 /** Walks `body` { x, z, heading } towards a goal. Returns whether it is there. */

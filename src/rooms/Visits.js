@@ -1,5 +1,6 @@
 import { distanceToSegment } from '../geo/polygon.js'
 import { nearestPath } from '../people/network.js'
+import { linger } from '../people/linger.js'
 import { advance, play } from '../people/playback.js'
 import { turn } from '../people/turn.js'
 import { stepTo } from '../passengers/moves.js'
@@ -96,7 +97,8 @@ export class Visits {
       p.y += (p.floor - p.y) * Math.min(1, CLIMB * dt)
     }
     this.#dress(p)
-    play(p.motion, p.acts[act])
+    if (act === 'walk') play(p.motion, p.acts.walk)
+    else linger(p, act, dt)
     advance(p.motion, p.character.clips, dt, act === 'walk' ? Math.hypot(p.x - from.x, p.z - from.z) / p.scale : 0)
   }
 

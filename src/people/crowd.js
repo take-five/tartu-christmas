@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import { rng } from '../random.js'
 import { due, restOf } from '../render/rare.js'
 import { GARLANDS, RINK, TREE, heading, place } from '../square/layout.js'
-import { advance, createMotion, play } from './playback.js'
+import { linger } from './linger.js'
+import { advance, createMotion } from './playback.js'
 import { pointOn, walkable } from './network.js'
 import { clearOf } from './obstacles.js'
 import { isIn } from './share.js'
@@ -56,7 +57,7 @@ export class Crowd {
     Object.assign(this, { ground, ice, rare })
     const spawn = (extra, who) => {
       const p = cast.choose(extra, who)
-      const person = { ...p, seed: random(), motion: createMotion(p.acts.idle, random()), x: 0, y: 0, z: 0, heading: 0, ...extra }
+      const person = { ...p, seed: random(), motion: createMotion(p.acts.idle, random() * (p.character.clips[p.acts.idle].duration ?? 1)), x: 0, y: 0, z: 0, heading: 0, ...extra }
       this.people.push(person)
       return person
     }
@@ -95,7 +96,7 @@ export class Crowd {
   stand(p, t, dt) {
     this.put(p, p.x, p.z, p.raised)
     p.heading = p.facing + (p.turns ?? 0) * Math.sin(t * 0.2 + p.seed * 9)
-    play(p.motion, p.acts[p.act])
+    linger(p, p.act, dt)
     advance(p.motion, p.character.clips, dt, 0)
     // The recorded person leans over a low table. Half of the standing pose lifts the vendor to the counter.
     if (p.act === 'serve') Object.assign(p.motion, { from: p.acts.idle, fade: 0.5 })

@@ -11,7 +11,8 @@ export function createMembers({ members }, characters, random) {
     if (animal) return { ...place, animal: new Dog(random), scale: 1, width: 1, x: 0, y: 0, z: 0, heading: 0, speed: 0 }
     const character = characters.get(id)
     const acts = pose ? { walk: pose, idle: pose } : hold ? { walk: `walk-${hold}`, idle: `idle-${hold}` } : { walk, idle: 'idle_a' }
-    acts.talk = acts.idle
+    // Full hands stay as they are while somebody talks.
+    acts.talk = pose || hold ? acts.idle : character.acts?.talk?.[0] ?? acts.idle
     return {
       character, acts, look, ...place,
       // `isGuest` keeps the crowd from changing the face or the clothes.

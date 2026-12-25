@@ -1,5 +1,6 @@
 import { ACTS } from './characters.js'
 import { dress } from './look.js'
+import { createMotion } from './playback.js'
 
 /** Two people with one face must not stand nearer than this. */
 export const APART = 25
@@ -84,7 +85,10 @@ export class Cast {
       const p = people[this.#next++ % people.length]
       if (p.isGuest || between(p, player) < UNNOTICED || sees(p.x, p.y, p.z) || !this.#crowded(p)) continue
       const { scale } = p
-      Object.assign(p, this.#look(p, p.group, p.carries, p))
+      const known = p.character.acts
+      Object.assign(p, this.#look(p, p.group, p.carries, p), { lingers: null })
+      // Not every character has all recordings, so the person starts the same act again.
+      if (p.motion) p.motion = createMotion(p.acts[Object.keys(known).find((act) => known[act].includes(p.motion.clip))] ?? p.acts.idle)
       if (p.pace) p.pace *= p.scale / scale
     }
   }

@@ -8,6 +8,7 @@ import { heldMoves } from './holds.js'
 import { REACH, personMaterial } from './material.js'
 import { short } from './moves/Rig.js'
 import { movesFrom, withMoves } from './moves/index.js'
+import { talkingWalk } from './moves/walkTalk.js'
 
 export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'listen', 'fidget', 'sit', 'dine', 'rideHigh', 'rideLow', 'pull', 'drive', 'reins', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck', 'packSmall', 'packLarge', 'rollSmall', 'rollLarge', 'heave', 'hold', 'putOn', 'armsOn', 'carryBall', 'pat', 'reach']
 const actOf = (name) => name.split('_')[0]
@@ -21,8 +22,8 @@ export function describe(entry) {
   const all = withMoves(entry)
   const names = Object.keys(all).filter((name) => ACTS.includes(actOf(name)))
   const clips = Object.fromEntries(names.map((name) => [name, { ...all[name] }]))
-  const held = [...heldMoves(entry), ...gesturesOf(entry), ...lightMoves(entry)]
-  for (const { name, base } of held) clips[name] = { ...entry.clips[base] }
+  const held = [...heldMoves(entry), ...gesturesOf(entry), ...lightMoves(entry), ...talkingWalk(entry)]
+  for (const { name, base, cycles = 1 } of held) clips[name] = { ...entry.clips[base], duration: entry.clips[base].duration * cycles }
   return { ...entry, clips, acts: Object.groupBy(names, actOf), held }
 }
 
@@ -101,7 +102,7 @@ export async function complete(character, scene, animations, field, { rigs = new
   if (!rigs.has(key)) {
     const held = character.held.map((move) => {
       const base = animations.find(({ name }) => name === move.base)
-      return { ...move, base, duration: base.duration }
+      return { ...move, base, duration: base.duration * (move.cycles ?? 1) }
     })
     const moves = [...movesFrom(animations, character), ...held]
     const played = [...animations.filter(({ name }) => character.clips[name]), ...moves]

@@ -732,7 +732,7 @@ test('a passer-by comes in, orders, sits down without coat and hat and goes back
     if (!p) continue
     assert.equal(p, passer)
     assert.equal(visits.colliders.length, room.frame.local(p.x, p.z)[1] >= -1.6 ? 1 : 0)
-    const isSitting = p.motion.clip === p.acts.sit
+    const isSitting = p.character.acts.sit.includes(p.motion.clip)
     if (p.inside) seen.inside++
     if (isSitting) seen.sat++
     if (p.act === 'drink') seen.cup++
