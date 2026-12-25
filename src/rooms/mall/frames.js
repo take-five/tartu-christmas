@@ -10,14 +10,14 @@ export function sideFrame(room, a, b, y) {
   return { ...wallFrame(at(...a), mix(ru, rv), mix(rv, -ru), y), length }
 }
 
-/** A flat piece of floor or ceiling at the height `y`, with holes. Outlines are in [u, v]. */
+/** A piece of floor or ceiling at the height `y`, with holes. Outlines are in [u, v], and for a slope `y` is a function of a place. */
 export function sheet(builder, room, ring, holes, y, up, colour) {
   const all = [ring, ...holes].flat()
   const points = [ring, ...holes].map((r) => r.map(([u, v]) => new THREE.Vector2(u, v)))
   for (const triangle of THREE.ShapeUtils.triangulateShape(points[0], points.slice(1))) {
     builder.poly(triangle.map((i) => {
       const [x, z] = room.frame.at(...all[i])
-      return [x, y, z]
+      return [x, typeof y === 'function' ? y(all[i]) : y, z]
     }), [0, up, 0], colour)
   }
 }

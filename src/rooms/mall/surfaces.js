@@ -3,7 +3,7 @@ import { lit } from '../../light/LightField.js'
 import { LATTICE } from './lamps.js'
 
 /** Kinds of surface in a hall. `screen` is a picture with its own light. The steps of an escalator move up or down. */
-export const COVER = { plain: 0, marble: 1, ceiling: 2, brass: 3, stucco: 4, screen: 5, stepsUp: 6, stepsDown: 7 }
+export const COVER = { plain: 0, marble: 1, ceiling: 2, brass: 3, stucco: 4, screen: 5, stepsUp: 6, stepsDown: 7, planks: 8, folds: 9, mesh: 10, fluted: 11 }
 
 const vec2 = (v) => `vec2( ${v.map((n) => n.toFixed(2)).join(', ')} )`
 
@@ -15,6 +15,16 @@ const PARS = /* glsl */ `
     vec2 c = abs( fract( at / ${vec2(LATTICE.step)} ) - 0.5 ) * ${vec2(LATTICE.step)} - ${vec2(LATTICE.half)};
     return 1.0 - smoothstep( - blur, blur, max( c.x, c.y ) );
   }
+  /** A ceiling of long tilted panels, with a lamp hidden behind one edge of each. The result is the light in the gap, the light that falls on the panel and the shade of the panel. */
+  vec3 foldedCeiling( vec2 at, float blur ) {
+    vec2 q = vec2( 0.9 * at.x + 0.436 * at.y, 0.9 * at.y - 0.436 * at.x ) / vec2( 6.8, 2.7 );
+    q.x += 0.39 * floor( q.y );
+    vec2 cell = floor( q ), f = fract( q );
+    float open = mix( f.x, 1.0 - f.x, step( 0.5, hash21( cell ) ) );
+    float gap = 0.32 * open - 0.03, far = f.y * 2.7;
+    float light = 1.0 - smoothstep( gap - blur, gap + blur + 0.001, far );
+    return vec3( light, open * exp( - max( far - gap, 0.0 ) / 0.5 ), hash21( cell + 7.0 ) );
+  }
 `
 
 // The floor and the brass do not mirror the real picture. They mirror the lamps of the ceiling, whose places are known.
@@ -22,7 +32,44 @@ const SURFACE = /* glsl */ `
   int cover = int( vCover + 0.5 );
   vec2 hallAt = hallPlace( vWPos );
   vec3 hallWay = normalize( vWPos - cameraPosition );
-  if ( cover == ${COVER.marble} ) {
+  if ( cover == ${COVER.planks} ) {
+    // Pairs of stone tiles that turn by a quarter from one pair to the next.
+    vec2 pair = floor( hallAt / 1.2 );
+    vec2 inPair = hallAt - pair * 1.2;
+    vec2 along = mod( pair.x + pair.y, 2.0 ) < 0.5 ? inPair : inPair.yx;
+    vec2 tile = vec2( along.x / 1.2, along.y / 0.6 );
+    float px = fwidth( hallAt.x ) + fwidth( hallAt.y );
+    vec2 edge = vec2( 0.6 - abs( along.x - 0.6 ), 0.3 - abs( fract( tile.y ) * 0.6 - 0.3 ) );
+    float seam = ( 1.0 - smoothstep( 0.002, 0.004 + px, min( edge.x, edge.y ) ) ) * ( 1.0 - smoothstep( 0.02, 0.12, px ) );
+    float tone = hash21( pair * 2.0 + floor( tile.y ) + 3.0 );
+    float veins = fbm( vec2( along.x * 0.9, along.y * 7.0 ) + tone * 60.0 );
+    diffuseColor.rgb *= mix( vec3( 0.86, 0.86, 0.88 ), vec3( 1.08, 1.03, 0.97 ), tone ) * ( 0.72 + 0.52 * veins ) * ( 1.0 - 0.18 * seam );
+    roughnessFactor = 0.5;
+    vec3 back = vec3( hallWay.x, abs( hallWay.y ), hallWay.z );
+    float ceiling = hallHeights.z + hallStorey * floor( ( vWPos.y - hallHeights.x ) / hallStorey );
+    float far = ( ceiling - vWPos.y ) / max( back.y, 0.03 );
+    vec2 hit = hallPlace( vWPos + back * far );
+    float open = step( hallOpening.x, hit.x ) * step( hit.x, hallOpening.z ) * step( hallOpening.y, hit.y ) * step( hit.y, hallOpening.w );
+    float mirror = 0.035 + 0.45 * pow( 1.0 - back.y, 4.0 );
+    float lamp = foldedCeiling( hit, 0.5 + 0.12 * far ).x * ( 1.0 - open ) * ( 1.0 - smoothstep( 14.0, 40.0, far ) );
+    totalEmissiveRadiance += vec3( 1.0, 0.98, 0.94 ) * mirror * ( 0.5 * lamp + 0.25 ) * ( 1.0 - seam );
+  } else if ( cover == ${COVER.folds} ) {
+    float px = fwidth( hallAt.x ) + fwidth( hallAt.y );
+    vec3 fold = foldedCeiling( hallAt, 0.012 + 0.6 * px );
+    diffuseColor.rgb *= 0.8 + 0.2 * fold.z;
+    totalEmissiveRadiance += fold.x * vec3( 1.0, 0.97, 0.9 ) + ( 1.0 - fold.x ) * diffuseColor.rgb * ( 0.06 + 0.4 * fold.y );
+  } else if ( cover == ${COVER.mesh} ) {
+    // White metal with small holes and light behind it.
+    vec2 hole = fract( vM / 0.035 ) - 0.5;
+    float px = fwidth( vM.x ) + fwidth( vM.y );
+    float dots = ( 1.0 - smoothstep( 0.22, 0.3, length( hole ) ) ) * ( 1.0 - smoothstep( 0.01, 0.03, px ) );
+    diffuseColor.rgb *= 1.0 - 0.25 * dots;
+    totalEmissiveRadiance += diffuseColor.rgb * 0.1;
+  } else if ( cover == ${COVER.fluted} ) {
+    float px = fwidth( vM.x );
+    float groove = 0.5 + 0.5 * cos( vM.x * 78.5 );
+    diffuseColor.rgb *= ( 0.8 + 0.4 * fbm( vM * vec2( 3.0, 1.2 ) ) ) * ( 1.0 - 0.38 * smoothstep( 0.55, 1.0, groove ) * ( 1.0 - smoothstep( 0.02, 0.06, px ) ) );
+  } else if ( cover == ${COVER.marble} ) {
     vec2 tile = hallAt / 0.45;
     float px = fwidth( tile.x ) + fwidth( tile.y );
     vec2 edge = abs( fract( tile ) - 0.5 );

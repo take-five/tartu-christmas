@@ -1,3 +1,4 @@
+import { rectangle } from './mall/frames.js'
 import { ceilingLamps } from './mall/lamps.js'
 
 /**
@@ -78,7 +79,7 @@ const ringOf = (sides) => sides.map(({ from }) => from)
 /** The opening with the tree, and the one with the escalators, from [u, v] to [u, v]. */
 const OPENINGS = [[41.6, 29.4, 48.6, 36.8], [43.75, 39.3, 46.85, 50]]
 const LAMP = { y: 3.75, power: 8.5, reach: 9, colour: '#ffeed6' }
-const lampsOf = (sides, y, share = 1) => ceilingLamps(ringOf(sides), y ? OPENINGS : [OPENINGS[1]], y, { ...LAMP, power: LAMP.power * share })
+const lampsOf = (sides, y, share = 1) => ceilingLamps(ringOf(sides), (y ? OPENINGS : [OPENINGS[1]]).map(rectangle), y, { ...LAMP, power: LAMP.power * share })
 
 const COLUMNS = [[41, 38.4], [49.6, 38.4], [41, 46.4], [49.6, 46.4], [41, 54], [49.6, 54], [41, 28.6]]
 

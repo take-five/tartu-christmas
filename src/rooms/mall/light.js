@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { FIELD_PARS } from '../../light/LightField.js'
 import { inSteps } from '../../render/loading.js'
 import { boxInRoom, placedLamps } from '../material.js'
+import { skylightOf } from './storeys.js'
 
 /** Metres between two points of the grid along the wall, up and into the house. */
 const CELL = [1.4, 1.3, 1.4]
@@ -65,13 +66,17 @@ export async function hallField(field, room, floor) {
   const low = floor - 0.2
   const extent = [box.z - box.x, room.hall.top + 0.4, box.w - box.y]
   const [nu, ny, nv] = extent.map((size, i) => Math.ceil(size / CELL[i]))
-  const lamps = placedLamps(room, floor)
+  const lamps = placedLamps(room, floor).map((lamp) => ({ ...lamp, v: room.frame.local(lamp.x, lamp.z)[1] }))
   const [colour, dir] = [0, 1].map(() => new Uint16Array(nu * ny * nv * 4))
   function* fill() {
-    for (let v = 0, i = 0; v < nv; v++, yield) for (let y = 0; y < ny; y++) for (let u = 0; u < nu; u++, i += 4) {
-      const [x, z] = room.frame.at(box.x + ((u + 0.5) / nu) * extent[0], box.y + ((v + 0.5) / nv) * extent[2])
-      const [c, d] = lightAt(lamps, [x, low + ((y + 0.5) / ny) * extent[1], z])
-      for (let n = 0; n < 3; n++) [colour[i + n], dir[i + n]] = [half(c[n]), half(d[n])]
+    for (let v = 0, i = 0; v < nv; v++) {
+      const far = box.y + ((v + 0.5) / nv) * extent[2]
+      const near = lamps.filter((lamp) => Math.abs(lamp.v - far) < lamp.reach)
+      for (let y = 0; y < ny; y++, yield) for (let u = 0; u < nu; u++, i += 4) {
+        const [x, z] = room.frame.at(box.x + ((u + 0.5) / nu) * extent[0], far)
+        const [c, d] = lightAt(near, [x, low + ((y + 0.5) / ny) * extent[1], z])
+        for (let n = 0; n < 3; n++) [colour[i + n], dir[i + n]] = [half(c[n]), half(d[n])]
+      }
     }
   }
   await inSteps(fill())
@@ -83,7 +88,7 @@ export async function hallField(field, room, floor) {
     roomBox: { value: box },
     hallHeights: { value: new THREE.Vector4(low, extent[1], floor + room.height, 0) },
     hallStorey: { value: room.hall.storeys[1].y },
-    hallOpening: { value: new THREE.Vector4(...room.hall.openings[0]) },
+    hallOpening: { value: new THREE.Vector4(...skylightOf(room.hall).at) },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }
