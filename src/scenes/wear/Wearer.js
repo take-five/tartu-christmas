@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { kindOf } from '../../people/face.js'
 import { PARTS, REACH } from '../../people/material.js'
 import { withGaze } from '../../people/gaze.js'
 import { rows } from '../../people/playback.js'
@@ -89,11 +90,11 @@ export class Wearer {
     const byIndex = Object.fromEntries(names.map((name) => [joints[name].index, name]))
     const { position, part, skinIndex, skinWeight } = levels[level].attributes
     return Array.from({ length: position.count }, (_, i) => {
-      if (!isWanted(PARTS[part.getX(i)], position.getY(i) * REACH)) return null
+      if (!isWanted(PARTS[kindOf(part.getX(i))], position.getY(i) * REACH)) return null
       const bones = [0, 1, 2, 3].map((k) => [byIndex[skinIndex.getComponent(i, k)], skinWeight.getComponent(i, k)]).filter(([, w]) => w > 0)
       return {
         p: new THREE.Vector3().fromBufferAttribute(position, i).multiplyScalar(REACH),
-        part: PARTS[part.getX(i)],
+        part: PARTS[kindOf(part.getX(i))],
         isArm: bones.some(([name, w]) => w > 0.4 && ARM.test(name)),
         bones,
       }

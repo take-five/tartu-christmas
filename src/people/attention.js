@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { rng } from '../random.js'
+import { CLOSE, createExpression, express } from './expression.js'
 import { facingOf } from './gear/bone.js'
 
 // What people look at. Without this everybody looks straight ahead while they walk, and nobody sees the player or the person beside them.
@@ -15,8 +16,8 @@ const [ASIDE, UP, DOWN] = [1.25, -0.6, 0.55]
 const SIDES = 1.9
 /** The head follows the eyes at these rates, one after the other, so that a turn starts and ends softly. */
 const [QUICK, SLOW] = [9, 6]
-/** Seconds of a blink and between two of them. Nobody sees it farther away than `CLOSE` metres. */
-const [BLINKS, OPEN, CLOSE] = [0.17, [1.4, 6], 9]
+/** Seconds of a blink and between two of them. */
+const [BLINKS, OPEN] = [0.17, [1.4, 6]]
 /** Clips in which the head is free. In the others people look at what they do. */
 const FREE = /^(walk|idle|talk|listen|drink|sit|dine|serve)/
 const UPRIGHT = /^(walk|idle|talk|listen|drink)/
@@ -42,7 +43,7 @@ export class Attention {
     this.sights = sights
   }
 
-  /** Sets `gaze` of everybody whom the last picture showed near the player: { turn, stoop, blink }, where `turn` has the angles for the shader. */
+  /** Sets `gaze` of everybody whom the last picture showed near the player: { turn, stoop, blink, face }, where `turn` has the angles for the shader. */
   update(people, player, dt) {
     const near = people.filter((p) => {
       const isNear = p.level >= 0 && p.level < 2 && p.reach < SEEN
@@ -70,6 +71,7 @@ export class Attention {
 
     facingOf(p, facing)
     let [yaw, pitch] = [gaze.aside, gaze.nod]
+    let past = 0
     if (!FREE.test(clip)) [yaw, pitch] = [0, 0]
     else if (gaze.target) {
       const to = gaze.target === 'player' ? player : gaze.target.character ? eyesOf(gaze.target) : gaze.target
@@ -79,6 +81,7 @@ export class Attention {
       else {
         // The recording moves the head too, and the face must meet the target.
         yaw = clamp(angle, -ASIDE, ASIDE) - facing.y
+        past = angle - clamp(angle, -ASIDE, ASIDE)
         pitch = clamp(Math.atan2(from.y - to.y, between(from, to)), UP, DOWN) - facing.x
       }
     }
@@ -92,6 +95,13 @@ export class Attention {
     wanted.makeRotationFromEuler(aim.set(facing.x + gaze.pitch, facing.y + gaze.yaw, facing.z, 'YXZ'))
     gaze.turn.setFromRotationMatrix(recorded.multiply(wanted))
     gaze.stoop += ((UPRIGHT.test(clip) ? (p.stoop ?? 0) * share : 0) - gaze.stoop) * slow
+
+    if (p.reach < CLOSE) {
+      const { speaker } = p.group ?? {}
+      const isMeeting = gaze.target === 'player' || Boolean(gaze.target?.character)
+      const hears = () => near.some((q) => q.gaze?.face?.isSpeaking && isWith(p, q))
+      express((gaze.face ??= createExpression()), { clip, ahead: { yaw: yaw - gaze.yaw + past, pitch: pitch - gaze.pitch }, isMeeting, isListener: Boolean(speaker) && speaker !== p, hears }, dt)
+    } else gaze.face = null
 
     gaze.open -= dt
     if (gaze.open < -BLINKS) gaze.open = random.range(...OPEN)
