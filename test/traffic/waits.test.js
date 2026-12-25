@@ -39,3 +39,13 @@ for (const place of [[-2300, 2300], [1071, 2800], [701, -1747], [1485, 726]]) te
   assert.ok(count > 300 && mean < 10, `${count} vehicles waited ${mean} s`)
   assert.deepEqual([...deadlocks.values()], [])
 })
+
+// Cars that went straight on waited behind the ones that turned left. Before the museum the queue of a slip road stood for minutes.
+for (const [name, place, most] of [['Narva mnt and Puiestee', [349, -1061], 30], ['the museum', [727, -1882], 15]]) test(`at ${name} nobody waits for minutes`, () => {
+  const { list, deadlocks } = waitsAt(place, 0)
+  const plan = plans.findIndex(({ at: [x, z] }) => Math.hypot(x / 10 - place[0], z / 10 - place[1]) < 40)
+  const { count, mean, most: longest } = summary(list.filter((w) => w.at === plan))
+  assert.ok(count > 250, `${count}`)
+  assert.ok(mean < most && longest < 180, `${mean} s, and at most ${longest} s`)
+  assert.deepEqual([...deadlocks.values()], [])
+})

@@ -1,5 +1,9 @@
 /** Two ways through a junction meet where their middles are nearer than this, in metres. */
 const MEET = 2.15
+/** The same for a lorry, and where it turns, because its back cuts the corner. */
+const [LORRY, LORRY_TURNS] = [3, 3.7]
+/** A way that turns by more than this is a turn, in radians. */
+const TURNS = 0.6
 const EVERY = 1.5
 /** Seconds between one car that leaves the crossing point and the next one that gets there. */
 const MARGIN = 1.2
@@ -14,22 +18,31 @@ const samples = ({ x, z, at }) => {
   return out
 }
 
-/** The ways that cross or join a way: [{ way, from, until, mine }], with distances along the other way and along this one. */
+/**
+ * The ways that cross or join a way: [{ way, from, until, mine }], with distances along the other way and along this one.
+ * `way.beside` gets the ways that are so near that two cars have room beside each other there, and a lorry has not.
+ */
 export function foesOf(way, junction) {
   if (way.foes) return way.foes
   way.foes = []
+  way.beside = []
   way.points ??= samples(way.line)
   for (const other of junction.ways) {
     if (other === way) continue
     other.points ??= samples(other.line)
-    let [from, until, mine, last] = [Infinity, -1, Infinity, -1]
+    let [from, until, mine, last, near] = [Infinity, -1, Infinity, -1, -1]
+    const reach = Math.max(Math.abs(way.angle), Math.abs(other.angle)) > TURNS ? LORRY_TURNS : LORRY
     for (const p of way.points) for (const q of other.points) {
-      if (Math.abs(p.x - q.x) > MEET || Math.abs(p.z - q.z) > MEET || Math.hypot(p.x - q.x, p.z - q.z) > MEET) continue
+      if (Math.abs(p.x - q.x) > reach || Math.abs(p.z - q.z) > reach) continue
+      const away = Math.hypot(p.x - q.x, p.z - q.z)
+      if (away < reach) near = Math.max(near, q.s)
+      if (away > MEET) continue
       from = Math.min(from, q.s)
       until = Math.max(until, q.s)
       mine = Math.min(mine, p.s)
       last = Math.max(last, p.s)
     }
+    if (until < 0 && near >= 0) way.beside.push({ way: other, until: near })
     if (until >= 0) way.foes.push({ way: other, from, until, mine, last, sibling: other.from === way.from })
   }
   return way.foes
@@ -55,7 +68,9 @@ export function yields(way, other) {
 /** True when a car may drive onto a way now. `distance` is the way to the stop line. */
 export function isFree(car, way, junction, distance, isStopped) {
   const pace = Math.max(car.v, 4.5)
-  for (const { way: other, until, last, sibling } of foesOf(way, junction)) {
+  const foes = foesOf(way, junction)
+  for (const { way: other, until } of way.beside) for (const c of other.granted ?? []) if ((car.type === 'lorry' || c.type === 'lorry') && c.on(other) - c.back < until) return false
+  for (const { way: other, until, last, sibling } of foes) {
     if (sibling) continue
     for (const c of other.granted ?? []) if (c !== car && c.on(other) - c.back < until) return false
     if (!yields(way, other)) continue

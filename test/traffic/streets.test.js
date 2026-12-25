@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Streets, laneOffset } from '../../src/traffic/Streets.js'
 import { Lookup } from '../../src/geo/Lookup.js'
+import { signalOf } from '../../src/traffic/rules.js'
 import { read } from '../town/town.js'
 
 const data = read('traffic')
@@ -80,4 +81,55 @@ test('no car waits in a junction for a bend at the start of the next street', ()
   // Both lanes of this street are slow at its ends, but it has room for two cars.
   const [lane] = streets.lanes(302)
   assert.deepEqual(streets.bends(lane).filter(({ from, to }) => from < 0 || to > lane.line.length), [])
+})
+
+/** A street with two lanes to the east, a crossing where cars can go left, ahead and right, and the street before it. */
+const crossroads = (arrows) => new Streets({
+  streets: [
+    [[0, 0, 1000, 0], 74, 2, 0, 50, 5, 5, -1, 0], [[1000, 0, 1000, 0], 74, 2, 0, 50, 5, 5, 0, 1],
+    [[2000, 0, 0, -1000], 37, 1, 0, 50, 5, 3, 1, -1], [[2000, 0, 1000, 0], 37, 1, 0, 50, 5, 5, 1, -1], [[2000, 0, 0, 1000], 37, 1, 0, 50, 5, 2, 1, -1],
+  ],
+  turns: [[1, 2], [2, 3, 2, 4, 2, 5]],
+  arrows,
+})
+const waysOf = (network, junction) => network.junction(junction).ways.map((w) => `${w.from.id}.${w.from.index} to ${w.to.id}.${w.to.index}`).toSorted()
+
+test('cars turn from the lanes that have the arrows for it, and come to these lanes before the crossing', () => {
+  // The right lane is for ahead and right, and the left lane only for the left turn.
+  const network = crossroads({ 2: [6, 1] })
+  assert.deepEqual(waysOf(network, 1), ['2.0 to 4.0', '2.0 to 5.0', '2.1 to 3.0'])
+  assert.deepEqual(waysOf(network, 0), ['1.0 to 2.0', '1.1 to 2.0', '1.1 to 2.1'])
+  // 3 of 10 cars turn left. Half of all cars come on the left lane, and 2 of these 5 change to the right one.
+  const shares = network.junction(0).ways.map((w) => Math.round(w.share * 10) / 10)
+  assert.deepEqual(shares, [1, 0.4, 0.6])
+})
+
+test('without arrows, or with arrows that miss a street, both lanes go ahead', () => {
+  for (const arrows of [{}, { 2: [2, 1] }]) {
+    const network = crossroads(arrows)
+    assert.deepEqual(waysOf(network, 1), ['2.0 to 4.0', '2.0 to 5.0', '2.1 to 3.0', '2.1 to 4.0'])
+    assert.deepEqual(waysOf(network, 0), ['1.0 to 2.0', '1.1 to 2.1'])
+  }
+})
+
+/** The streets around a place that end or begin there. */
+const nearest = (x, z) => streets.junction([...streets.ends].map(([node, [{ points: [[a, b]] }]]) => [node, Math.hypot(a - x, b - z)]).sort((a, b) => a[1] - b[1])[0][0])
+
+test('at Narva mnt and Puiestee nobody goes straight on from the lanes for the left turn', () => {
+  const lanes = [...nearest(349, -1061).from].filter(([lane]) => lane.last && lane.index === lane.last)
+  const turns = lanes.map(([, ways]) => ways.map((w) => w.side).toSorted().join())
+  // On the map the left lane of Puiestee from the west is for ahead too.
+  assert.deepEqual(turns.toSorted(), ['-1', '-1', '-1', '-1,0'])
+})
+
+test('nobody turns back at a junction where another way is left', () => {
+  // The slip road before the museum: half of its cars turned back to the crossing that they had just passed.
+  const { ways } = nearest(727, -1882)
+  assert.ok(ways.length > 2 && ways.every((w) => Math.cos(w.angle) > -0.8), `${ways.map((w) => w.angle)}`)
+})
+
+test('the place where cars wait for others is not before the light where they stop on red', () => {
+  const lanes = [...streets.turns.keys()].flatMap((n) => [...streets.junction(n).from.keys()]).filter(signalOf)
+  assert.ok(lanes.length > 300, `${lanes.length}`)
+  assert.deepEqual(lanes.filter((l) => l.line.length - l.hold < signalOf(l).s - 0.01).map((l) => l.id), [])
 })
