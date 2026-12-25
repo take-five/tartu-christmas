@@ -125,7 +125,7 @@ export async function complete(character, scene, animations, field, { rigs = new
   const placing = (mesh) => new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])
   const first = meshes.find((mesh) => levelOf(mesh) === 0) ?? meshes[0]
   const face = measureFace(first.geometry, placing(first), character.eye)
-  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye, pivot: skeleton.pivot, lid: lidOf(meshes[0].geometry.attributes, placing(meshes[0]), character.eye), face }, field)
+  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye, pivot: skeleton.pivot, lid: lidOf(meshes[0].geometry.attributes, placing(meshes[0]), character.eye), face, hairIs: character.hairIs }, field)
   const levels = meshes
     .toSorted((a, b) => levelOf(a) - levelOf(b))
     .map((mesh) => personGeometry(mesh, placing(mesh), mesh === first ? face : null))

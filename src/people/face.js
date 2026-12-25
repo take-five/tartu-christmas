@@ -116,10 +116,12 @@ export const FACE_PARS = /* glsl */ `
 /** The eyes turn in the picture of the head, and their edge stays in place. */
 export const EYE_PARS = 'flat varying vec2 vLook;\nuniform vec4 eyesAt;\nuniform vec4 insideAt;\nbool isEye = false;\nbool isInside = false;'
 export const LOOK = /* glsl */ `
+  // On some heads the hair at the back uses the picture right beside the teeth and the eyes.
+  bool isFront = vRest.z > mouthAt.y - 0.1 * mouthAt.z;
   vec2 inEye = ( at - eyesAt.xy ) / eyesAt.zw;
-  isEye = max( abs( inEye.x ), abs( inEye.y ) ) < 1.0;
+  isEye = isFront && max( abs( inEye.x ), abs( inEye.y ) ) < 1.0;
   vec2 inMouth = abs( at - insideAt.xy ) / insideAt.zw;
-  isInside = max( inMouth.x, inMouth.y ) < 1.0;
+  isInside = isFront && max( inMouth.x, inMouth.y ) < 1.0;
   if ( isEye ) at -= vLook * eyesAt.zw * max( 0.0, 1.0 - dot( inEye, inEye ) );
 `
 
