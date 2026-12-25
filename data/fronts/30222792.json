@@ -1,0 +1,42 @@
+{
+  "id": 30222792,
+  "address": "Lai 30",
+  "sources": {"2024": "https://www.mapillary.com/app/?pKey=1771704216574776 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)", "east": "https://www.mapillary.com/app/?pKey=1109689160159781 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)"},
+  "colour": "#e9cdc1",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#ece9e0",
+  "frame": "#cdd0d0",
+  "pipe": "#e3ab7c",
+  "roof": {"cover": "tin", "colour": "#8a9196", "eave": 13.3, "slope": 0.2, "source": "2024"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 27.3,
+      "source": "2024",
+      "windows": [
+        {"x": [1.4, 3.7, 6.6, 8.8, 11.0, 13.2, 15.6, 17.8, 20.0, 23.2, 25.5], "y": 2.0, "w": 1.05, "h": 1.95, "panes": "six", "frame": "#dfe3e4", "surround": "wide"},
+        {"x": [1.4, 3.7, 6.6, 8.8, 11.0, 13.2, 15.6, 17.8, 20.0, 23.2, 25.5], "y": 6.75, "w": 1.05, "h": 2.2, "panes": "six", "frame": "#dfe3e4", "surround": "wide"},
+        {"x": [1.4, 3.7, 6.6, 8.8, 11.0, 13.2, 15.6, 17.8, 20.0, 23.2, 25.5], "y": 11.2, "w": 0.75, "h": 1.5, "panes": "pair", "surround": "flat"},
+        {"x": [0.9, 4.4, 6.9, 8.9, 10.8, 16.2, 18.0, 20.0, 23.2, 25.5], "y": -1.0, "w": 0.9, "h": 0.75, "panes": "cross", "arch": true, "surround": "flat"}
+      ],
+      "doors": [
+        {"x": 2.6, "y": -1.45, "w": 1.3, "h": 2.2, "colour": "#c39b4c", "surround": "wide"},
+        {"x": 13.2, "y": -1.6, "w": 1.2, "h": 2.3, "colour": "#4f463f", "surround": "flat"}
+      ],
+      "canopies": [{"x": 2.9, "y": 1.0, "w": 2.6, "d": 1.2, "colour": "#43484a"}],
+      "balconies": [{"x": 14.4, "y": 1.35, "w": 4.4, "d": 1.1, "colour": "#4a4d50", "parapet": "#6a2f78"}],
+      "plinth": {"to": -0.95, "colour": "#d9d2c8", "surface": "plaster"},
+      "bands": [
+        {"y": 0.75, "h": 0.5, "d": 0.05},
+        {"y": 4.95, "h": 0.2, "d": 0.12},
+        {"y": 5.75, "h": 0.45, "d": 0.3},
+        {"y": 10.7, "h": 0.18, "d": 0.12}
+      ],
+      "pilasters": {"x": [0.35, 4.95, 26.95], "w": 0.6, "d": 0.12, "from": -1.2, "to": 10.7, "colour": "#ece9e0"},
+      "cornice": {"h": 0.25, "d": 1.2, "colour": "#8d7a66"},
+      "pipes": [5.45, 21.6],
+      "flags": [{"x": 12.4, "y": 4.3, "colours": ["#6b3a8c", "#1d1d1f", "#f2f2f0"], "upright": true}]
+    }
+  ]
+}
