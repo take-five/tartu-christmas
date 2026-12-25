@@ -1,0 +1,58 @@
+{
+  "id": 30236408,
+  "address": "Vallikraavi 4",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 6838894 (2023-04-19), 7205564 (2023-05-10), 5591135 (2022-04-13), 5591971 (2022-04-13), 6838825 (2023-04-19), for looking at only"},
+  "colour": "#93b3a0",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#b9c4b6",
+  "frame": "#8a5a48",
+  "pipe": "#8b9698",
+  "roof": {"cover": "tin", "colour": "#98a3aa", "eave": 2.9, "slope": 0.6, "rise": 4.6, "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 13.8,
+      "source": "air",
+      "cornice": {"h": 0.3, "d": 0.4, "colour": "#b9c4b6"},
+      "plinth": {"to": -4.3, "colour": "#83817b", "surface": "plaster"},
+      "windows": [
+        {"x": [2.2, 5.0, 7.4, 10.0, 12.2], "y": 0.3, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "sill"},
+        {"x": [2.2, 5.0, 7.4, 10.0, 12.2], "y": -3.2, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "sill"}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 7.8,
+      "source": "air",
+      "cornice": {"h": 0.3, "d": 0.4, "colour": "#b9c4b6"},
+      "windows": []
+    },
+    {
+      "ringPoint": 6,
+      "length": 16.3,
+      "source": "guess",
+      "cornice": {"h": 0.3, "d": 0.4, "colour": "#b9c4b6"},
+      "windows": [{"x": [3.0, 8.0, 13.0], "y": 0.7, "w": 1.0, "h": 1.4, "panes": "cross", "surround": "sill"}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 18.7,
+      "source": "guess",
+      "cornice": {"h": 0.3, "d": 0.4, "colour": "#b9c4b6"},
+      "windows": [{"x": [2.5, 6.0, 9.5, 13.0], "y": 0.4, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "sill"}]
+    },
+    {
+      "ringPoint": 9,
+      "length": 7.5,
+      "source": "air",
+      "cornice": {"h": 0.3, "d": 0.4, "colour": "#b9c4b6"},
+      "plinth": {"to": -4.3, "colour": "#83817b", "surface": "plaster"},
+      "windows": [
+        {"x": [1.7, 5.4], "y": 0.3, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "sill"},
+        {"x": [5.4], "y": -3.2, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "sill", "source": "guess"}
+      ],
+      "doors": [{"x": 1.7, "y": -4.6, "w": 1.1, "h": 2.2, "colour": "#6d5346", "source": "guess"}]
+    }
+  ]
+}

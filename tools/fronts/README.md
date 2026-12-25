@@ -57,6 +57,7 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 - `"empty": true` on the house keeps all its windows dark.
 - A sign with `"turned": true` has letters that are read from above to below. The kind `stacked` is a banner with upright letters below each other. It needs an `ink` for the letters, and `out` puts it in front of a column.
 - `mural` is the painting of the university on Ülikooli 16, from `src/city/fronts/mural.js`. Windows in it stay free.
+- `painting` is any other painting on a wall, as a list of flat shapes `{colour, points: [[x, y], …]}`. A later shape lies in front of an earlier one. It can reach into the gable, and windows stay free.
 - `tower`: one more storey above the eave with a steep roof. `d` is its depth, `h` the height of the storey, `roof` the height of the roof, and `top` the width of its flat top as a share of `w`. On a cut corner, `y` and `back` set the foot of the tower and its distance behind the wall.
 - `turret`: a round turret at a corner under a cone of tin. It hangs from `y` to `y + h`, and `back` is the distance of its middle behind the wall. `floors` gives the rows of windows, and `console` the height of the part below that becomes narrower.
 - `parts`: a wall whose parts differ in height, or stand forward by `out` metres. Each part has `from` and `to` and any field of a wall. The parts fill the wall from left to right, and every `x` still counts from the left end of the whole wall. With `parts`, the wall itself has no other fields.

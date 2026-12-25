@@ -1,0 +1,39 @@
+{
+  "id": 30234300,
+  "address": "Jakobi 4",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095220 (2024-04-27), 5593298 (2022-04-13), for looking at only"},
+  "colour": "#b9b8ae",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#a7a8a2",
+  "frame": "#8b8d8a",
+  "pipe": "#8f989d",
+  "roof": {"cover": "tin", "colour": "#8b9fb0", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 14.1,
+      "source": "guess",
+      "windows": [],
+      "doors": [{"x": 3.4, "y": 1.0, "w": 2.2, "h": 2.1, "colour": "#7a6a58"}, {"x": 10.6, "y": 1.0, "w": 2.2, "h": 2.1, "colour": "#7a6a58"}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 14.1,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 2,
+      "length": 7.5,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 0,
+      "length": 7.5,
+      "source": "guess",
+      "windows": []
+    }
+  ]
+}

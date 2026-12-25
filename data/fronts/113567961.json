@@ -1,0 +1,128 @@
+{
+  "id": 113567961,
+  "address": "Lossi 32",
+  "sources": {"bridge": "https://commons.wikimedia.org/wiki/File:Lossi_32_Tartu.jpg (PillePrix, CC BY 4.0, 2026-05-25)", "hill": "https://commons.wikimedia.org/wiki/File:Tartu_-_-i---i-_(34179846932).jpg (Sergei Gussev, CC BY 2.0, 2017-04-27)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095220 (2024-04-27), 8492837 (2024-05-12), 8095275 (2024-04-27), for looking at only"},
+  "colour": "#d6c9a6",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#c9bd9b",
+  "frame": "#e2e1da",
+  "pipe": "#5b5f60",
+  "roof": {"cover": "tile", "colour": "#5c4742", "eave": 10.6, "slope": 0.68, "rise": 5.2, "source": "bridge", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 16.5,
+      "source": "bridge",
+      "windows": [
+        {"x": [1.7, 4.9, 7.1, 10.2, 13.6], "y": 8.0, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [1.7, 4.9, 7.1, 10.2, 13.6], "y": 4.5, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [4.9, 7.1, 10.2, 13.6], "y": 0.8, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"}
+      ],
+      "doors": [{"x": 1.7, "y": 0.1, "w": 1.1, "h": 2.5, "colour": "#5d4238"}],
+      "canopies": [{"x": 1.7, "y": 3.0, "w": 1.8, "d": 1.0, "rise": 0.4, "colour": "#8d999c"}],
+      "bands": [{"y": 3.55, "h": 0.15, "d": 0.1, "colour": "#c9bd9b"}],
+      "plinth": {"to": 0.35, "colour": "#7c5f58", "surface": "plaster"},
+      "dormers": [{"kind": "box", "x": [2.6, 4.9, 8.3, 10.8], "w": 1.5, "h": 1.4, "y": 11.4, "back": 1.1, "colour": "#cfc4a4"}],
+      "pipes": [16.3]
+    },
+    {
+      "ringPoint": 2,
+      "length": 16.4,
+      "source": "air",
+      "windows": [
+        {"x": [5.7, 8.9, 11.0, 14.3], "y": 8.0, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [5.7, 8.9, 11.0, 14.3], "y": 4.5, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [5.7, 8.9, 14.3], "y": 0.8, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"}
+      ],
+      "plinth": {"to": 0.35, "colour": "#7c5f58", "surface": "plaster"},
+      "pipes": [0.2],
+      "dormers": [{"kind": "box", "x": [2.6, 4.9, 8.3, 10.8], "w": 1.5, "h": 1.4, "y": 11.4, "back": 1.1, "colour": "#cfc4a4", "source": "guess"}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 4.1,
+      "source": "bridge",
+      "windows": [
+        {"x": [2.9], "y": 4.5, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [2.9], "y": 8.0, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"}
+      ],
+      "doors": [{"x": 3.2, "y": 0.2, "w": 1.0, "h": 2.4, "colour": "#59707a", "light": 0.5}],
+      "canopies": [{"x": 3.1, "y": 3.0, "w": 1.8, "d": 1.0, "colour": "#8d999c"}],
+      "bands": [{"y": 3.45, "h": 0.2, "d": 0.1, "colour": "#7a453f"}, {"y": 7.1, "h": 0.2, "d": 0.1, "colour": "#7a453f"}],
+      "colour": "#86504a",
+      "surface": "brick"
+    },
+    {
+      "ringPoint": 3,
+      "length": 4.3,
+      "source": "hill",
+      "windows": [
+        {"x": [1.2], "y": 0.8, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [1.2], "y": 4.5, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [1.2], "y": 8.0, "w": 0.95, "h": 1.9, "panes": "cross", "surround": "flat"}
+      ],
+      "bands": [{"y": 3.45, "h": 0.2, "d": 0.1, "colour": "#7a453f"}, {"y": 7.1, "h": 0.2, "d": 0.1, "colour": "#7a453f"}],
+      "colour": "#86504a",
+      "surface": "brick"
+    },
+    {
+      "ringPoint": 5,
+      "length": 7.3,
+      "source": "bridge",
+      "windows": [
+        {"x": [1.55, 5.75], "y": 0.8, "w": 1.3, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6"},
+        {"x": [3.65], "y": 0.8, "w": 2.0, "h": 2.1, "panes": "triple", "surround": "flat", "trim": "#d3cba6"},
+        {"x": [1.55, 5.75], "y": 4.5, "w": 1.3, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6", "arch": 0.3},
+        {"x": [3.65], "y": 4.5, "w": 2.0, "h": 2.1, "panes": "triple", "surround": "flat", "trim": "#d3cba6", "arch": 0.3},
+        {"x": [1.55, 5.75], "y": 8.0, "w": 1.3, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6"},
+        {"x": [3.65], "y": 8.0, "w": 2.0, "h": 2.1, "panes": "triple", "surround": "flat", "trim": "#d3cba6"}
+      ],
+      "attics": [{"kind": "wall", "x": 3.65, "w": 6.6, "h": 0.9, "colour": "#9fb3ab"}],
+      "colour": "#9fb3ab",
+      "surface": "boards",
+      "bands": [
+        {"y": 3.35, "h": 0.2, "d": 0.12, "colour": "#d3cba6"},
+        {"y": 7.0, "h": 0.2, "d": 0.12, "colour": "#d3cba6"},
+        {"y": 10.3, "h": 0.2, "d": 0.12, "colour": "#d3cba6"}
+      ],
+      "plinth": {"to": 0.3, "colour": "#7b7a76", "surface": "granite"}
+    },
+    {
+      "ringPoint": 6,
+      "length": 5.1,
+      "source": "bridge",
+      "windows": [
+        {"x": [2.6], "y": 0.8, "w": 1.7, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6"},
+        {"x": [2.6], "y": 4.5, "w": 1.7, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6"},
+        {"x": [2.6], "y": 8.0, "w": 1.7, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6"}
+      ],
+      "colour": "#9fb3ab",
+      "surface": "boards",
+      "bands": [
+        {"y": 3.35, "h": 0.2, "d": 0.12, "colour": "#d3cba6"},
+        {"y": 7.0, "h": 0.2, "d": 0.12, "colour": "#d3cba6"},
+        {"y": 10.3, "h": 0.2, "d": 0.12, "colour": "#d3cba6"}
+      ],
+      "plinth": {"to": 0.3, "colour": "#7b7a76", "surface": "granite"}
+    },
+    {
+      "ringPoint": 4,
+      "length": 5.2,
+      "source": "guess",
+      "windows": [
+        {"x": [2.6], "y": 0.8, "w": 1.7, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6"},
+        {"x": [2.6], "y": 4.5, "w": 1.7, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6"},
+        {"x": [2.6], "y": 8.0, "w": 1.7, "h": 2.1, "panes": "cross", "surround": "flat", "trim": "#d3cba6"}
+      ],
+      "colour": "#9fb3ab",
+      "surface": "boards",
+      "bands": [
+        {"y": 3.35, "h": 0.2, "d": 0.12, "colour": "#d3cba6"},
+        {"y": 7.0, "h": 0.2, "d": 0.12, "colour": "#d3cba6"},
+        {"y": 10.3, "h": 0.2, "d": 0.12, "colour": "#d3cba6"}
+      ],
+      "plinth": {"to": 0.3, "colour": "#7b7a76", "surface": "granite"}
+    }
+  ]
+}

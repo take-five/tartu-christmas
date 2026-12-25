@@ -16,7 +16,7 @@ import { middles, openingsOf } from './format.js'
 import { between, courses, panel, pilaster, slats, statue, stripes } from './ornaments.js'
 import { bay } from './bay.js'
 import { canopy, column } from './canopy.js'
-import { mural } from './mural.js'
+import { mural, painting } from './mural.js'
 import { attic, dormer, mansard } from './roofParts.js'
 import { wallFlag } from './flags.js'
 import { greens } from './greens.js'
@@ -230,10 +230,21 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     dormer(ctx, wall, { ...d, s }, { face: paintOf(c, trim), cover: look.roof, frame, light: lit(false), seed: random(), roofAt, near, look })
   }
   trimSkin()
+  const free = () => openings.map((o) => {
+    const edge = o.surround === 'none' ? 0 : 0.16
+    return { s0: o.s - o.w / 2 - edge, s1: o.s + o.w / 2 + edge, y0: o.y - Math.min(edge, 0.13), y1: crownOf(o) + edge }
+  })
+  if (front.painting) {
+    painting(ctx, wall, front.painting, free(), sOf)
+    for (const { points } of front.painting) {
+      const [across, up] = [points.map(([x]) => sOf(x)), points.map(([, y]) => y)]
+      taken.push([Math.min(...across), Math.max(...across), Math.min(...up), Math.max(...up)])
+    }
+    trimSkin()
+  }
   if (front.mural) {
     const { x, ...size } = front.mural
-    const holes = openings.map((o) => ({ s0: o.s - o.w / 2 - 0.16, s1: o.s + o.w / 2 + 0.16, y0: o.y - 0.13, y1: crownOf(o) + 0.16 }))
-    mural(ctx, wall, { ...size, s: sOf(x) }, holes, near)
+    mural(ctx, wall, { ...size, s: sOf(x) }, free(), near)
     taken.push([sOf(x) - size.w / 2, sOf(x) + size.w / 2, size.y, size.y + size.h])
     trimSkin()
   }

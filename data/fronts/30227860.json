@@ -1,0 +1,61 @@
+{
+  "id": 30227860,
+  "address": "Lossi 9",
+  "sources": {"street": "https://commons.wikimedia.org/wiki/File:Tartu_(34588972173).jpg (Sergei Gussev, CC BY 2.0, 2017-06-12)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8492837 (2024-05-12), 8095286 (2024-04-27), 7205616 (2023-05-10), for looking at only"},
+  "colour": "#b3a283",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#8b8377",
+  "frame": "#6d5242",
+  "pipe": "#7d868b",
+  "roof": {"cover": "tin", "colour": "#8f9ca5", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 14.82,
+      "source": "street",
+      "parts": [
+        {"from": 0, "to": 5.3, "out": 0.3, "plinth": {"to": 1.15, "colour": "#858078", "surface": "peeling"}, "bands": [{"y": 5.15, "h": 0.35, "d": 0.2, "colour": "#8b8377"}, {"y": 2.0, "h": 0.15, "d": 0.12, "colour": "#8b8377"}, {"y": 1.15, "h": 0.15, "d": 0.12, "colour": "#8b8377"}], "cornice": {"h": 0.4, "d": 0.5, "colour": "#8b8377"}, "courses": [{"from": 2.2, "to": 5.1, "step": 0.42, "colour": "#7f7460"}], "stripes": [{"from": 1.42, "to": 1.82, "x0": 0.2, "x1": 1.7, "step": 0.42, "w": 0.26, "colour": "#c0b08f"}, {"from": 1.42, "to": 1.82, "x0": 3.5, "x1": 5.2, "step": 0.42, "w": 0.26, "colour": "#c0b08f"}], "windows": [{"x": [2.6], "y": 6.15, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat", "hood": "flat", "frame": "#8d8f90"}], "doors": [{"x": 2.6, "y": 1.2, "w": 1.35, "h": 3.1, "light": 0.8, "colour": "#a39c93", "surround": "key"}]},
+        {"from": 5.3, "to": 11.0, "plinth": {"to": 1.15, "colour": "#858078", "surface": "peeling", "cellar": {"x": [7.4, 9.8], "y": 0.35, "w": 1.1, "h": 0.5}}, "bands": [{"y": 5.15, "h": 0.35, "d": 0.2, "colour": "#8b8377"}, {"y": 2.0, "h": 0.15, "d": 0.12, "colour": "#8b8377"}, {"y": 1.15, "h": 0.15, "d": 0.12, "colour": "#8b8377"}], "cornice": {"h": 0.4, "d": 0.5, "colour": "#8b8377"}, "courses": [{"from": 2.2, "to": 5.1, "step": 0.42, "colour": "#7f7460"}, {"from": 5.7, "to": 8.8, "step": 0.42, "colour": "#7f7460"}], "stripes": [{"from": 1.42, "to": 1.82, "x0": 5.6, "x1": 10.8, "step": 0.42, "w": 0.26, "colour": "#c0b08f"}], "windows": [{"x": [7.4, 9.8], "y": 2.1, "w": 1.2, "h": 2.0, "panes": "cross", "surround": "flat", "frame": "#8d8f90"}, {"x": [7.4, 9.8], "y": 6.1, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "flat"}], "pipes": [10.8]},
+        {"from": 11.0, "to": 14.82, "out": 0.12, "plinth": {"to": 1.15, "colour": "#858078", "surface": "peeling", "cellar": {"x": [12.8], "y": 0.3, "w": 1.1, "h": 0.5}}, "bands": [{"y": 5.15, "h": 0.35, "d": 0.2, "colour": "#8b8377"}, {"y": 2.0, "h": 0.15, "d": 0.12, "colour": "#8b8377"}, {"y": 1.15, "h": 0.15, "d": 0.12, "colour": "#8b8377"}], "cornice": {"h": 0.4, "d": 0.5, "colour": "#8b8377"}, "courses": [{"from": 2.2, "to": 5.1, "step": 0.42, "colour": "#7f7460"}], "stripes": [{"from": 1.42, "to": 1.82, "x0": 11.2, "x1": 14.6, "step": 0.42, "w": 0.26, "colour": "#c0b08f"}], "windows": [{"x": [12.8], "y": 2.1, "w": 1.25, "h": 2.05, "panes": "cross", "surround": "flat", "frame": "#8d8f90"}, {"x": [12.8], "y": 6.3, "w": 1.25, "h": 1.95, "panes": "cross", "surround": "flat", "hood": "flat"}], "attics": [{"kind": "wall", "x": 12.9, "w": 3.7, "h": 1.4, "colour": "#8b8377"}]}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 12.0,
+      "source": "air",
+      "windows": [
+        {"x": [5.5], "y": 6.7, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "none"},
+        {"x": [1.5, 5.5, 9.3], "y": 2.6, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "none"}
+      ],
+      "bands": [{"y": 5.75, "h": 0.25, "d": 0.06, "colour": "#7b5145"}],
+      "colour": "#8b5f52",
+      "surface": "brick"
+    },
+    {
+      "ringPoint": 7,
+      "length": 9.5,
+      "source": "air",
+      "windows": [
+        {"x": [2.7, 5.9], "y": 6.6, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"},
+        {"x": [2.7, 5.9], "y": 3.0, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"}
+      ],
+      "colour": "#8b5f52",
+      "surface": "brick"
+    },
+    {
+      "ringPoint": 4,
+      "length": 5.3,
+      "source": "guess",
+      "windows": [],
+      "colour": "#8b5f52",
+      "surface": "brick"
+    },
+    {
+      "ringPoint": 0,
+      "length": 13.4,
+      "source": "guess",
+      "windows": []
+    }
+  ]
+}
