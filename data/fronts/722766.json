@@ -1,0 +1,44 @@
+{
+  "id": 722766,
+  "address": "Herne 41",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1472744786425097 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "front2": "https://www.mapillary.com/app/?pKey=939650176630407 (jorrarro, CC BY-SA 4.0, 2021-09-25)"},
+  "colour": "#713a35",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#592c29",
+  "frame": "#eceae3",
+  "pipe": "#8c8f8f",
+  "roof": {"cover": "sheet", "colour": "#4f4b4a"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 13.3,
+      "source": "front",
+      "plinth": {"to": 0.7, "colour": "#7f6a5e", "surface": "plaster"},
+      "windows": [
+        {"x": [1.7, 4.1, 6.6, 9.1, 11.5], "y": 4.35, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"},
+        {"x": [1.7, 4.1, 9.1, 11.5], "y": 1.25, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 6.6, "y": 0.4, "w": 1.25, "h": 2.6, "colour": "#6d4a35", "light": 0.5, "surround": "boards", "steps": 2}],
+      "pipes": [13.1]
+    },
+    {
+      "ringPoint": 6,
+      "length": 12.2,
+      "source": "front2",
+      "plinth": {"to": 0.7, "colour": "#7f6a5e", "surface": "plaster"},
+      "windows": [],
+      "painting": [
+        {"colour": "#eceae3", "points": [[4.44, 8.1], [5.46, 8.1], [5.46, 9.3], [4.44, 9.3]]},
+        {"colour": "#4a545c", "points": [[4.52, 8.18], [4.91, 8.18], [4.91, 9.22], [4.52, 9.22]]},
+        {"colour": "#4a545c", "points": [[4.99, 8.18], [5.38, 8.18], [5.38, 9.22], [4.99, 9.22]]},
+        {"colour": "#eceae3", "points": [[5.54, 8.1], [6.56, 8.1], [6.56, 9.3], [5.54, 9.3]]},
+        {"colour": "#4a545c", "points": [[5.62, 8.18], [6.01, 8.18], [6.01, 9.22], [5.62, 9.22]]},
+        {"colour": "#4a545c", "points": [[6.09, 8.18], [6.48, 8.18], [6.48, 9.22], [6.09, 9.22]]},
+        {"colour": "#eceae3", "points": [[6.64, 8.1], [7.66, 8.1], [7.66, 9.3], [6.64, 9.3]]},
+        {"colour": "#4a545c", "points": [[6.72, 8.18], [7.11, 8.18], [7.11, 9.22], [6.72, 9.22]]},
+        {"colour": "#4a545c", "points": [[7.19, 8.18], [7.58, 8.18], [7.58, 9.22], [7.19, 9.22]]}
+      ]
+    }
+  ]
+}

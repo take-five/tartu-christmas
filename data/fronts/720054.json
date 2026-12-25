@@ -1,0 +1,54 @@
+{
+  "id": 720054,
+  "address": "Herne 43",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=4425898570825031 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "front2": "https://www.mapillary.com/app/?pKey=258120356242772 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "side": "https://www.mapillary.com/app/?pKey=306077734485239 (jorrarro, CC BY-SA 4.0, 2020-10-09)"},
+  "colour": "#6b4f3d",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#523b2d",
+  "frame": "#eceae3",
+  "pipe": "#a7a9a8",
+  "roof": {"cover": "tin", "colour": "#6c7278"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 15.1,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 5.75, "plinth": {"to": 0.8, "colour": "#77736a", "surface": "plaster"}, "windows": [{"x": [1.9, 4.45], "y": 4.45, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [1.9, 4.45], "y": 1.25, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}], "pipes": [0.1]},
+        {"from": 5.75, "to": 8.95, "plinth": {"to": 0.8, "colour": "#77736a", "surface": "plaster"}, "windows": [{"x": [7.25], "y": 4.45, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [7.3], "y": 7.45, "w": 0.85, "h": 1.05, "panes": "cross", "surround": "boards"}], "doors": [{"x": 7.25, "y": 0.3, "w": 1.45, "h": 2.75, "colour": "#765639", "light": 0.65, "surround": "boards", "steps": 2}]},
+        {"from": 8.95, "to": 15.1, "plinth": {"to": 0.8, "colour": "#77736a", "surface": "plaster"}, "windows": [{"x": [10.05, 12.75], "y": 4.45, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [10.05, 12.75], "y": 1.25, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}], "pipes": [15.0]}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 10.2,
+      "source": "front2",
+      "plinth": {"to": 0.8, "colour": "#77736a", "surface": "plaster"},
+      "windows": [
+        {"x": [8.2], "y": 4.5, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"},
+        {"x": [8.2], "y": 1.45, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#523b2d", "points": [[4.7, 8.3], [5.5, 8.3], [5.5, 9.2], [4.7, 9.2]]},
+        {"colour": "#3d3530", "points": [[4.78, 8.38], [5.06, 8.38], [5.06, 9.12], [4.78, 9.12]]},
+        {"colour": "#3d3530", "points": [[5.14, 8.38], [5.42, 8.38], [5.42, 9.12], [5.14, 9.12]]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.2,
+      "source": "side",
+      "plinth": {"to": 0.8, "colour": "#77736a", "surface": "plaster"},
+      "windows": [
+        {"x": [2.2], "y": 4.4, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"},
+        {"x": [2.2], "y": 1.3, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#eceae3", "points": [[3.88, 7.4], [4.72, 7.4], [4.72, 8.6], [3.88, 8.6]]},
+        {"colour": "#4a545c", "points": [[3.96, 7.48], [4.26, 7.48], [4.26, 8.52], [3.96, 8.52]]},
+        {"colour": "#4a545c", "points": [[4.34, 7.48], [4.64, 7.48], [4.64, 8.52], [4.34, 8.52]]}
+      ]
+    }
+  ]
+}
