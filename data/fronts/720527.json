@@ -1,0 +1,40 @@
+{
+  "id": 720527,
+  "address": "Võru 90",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1312878586135301 (black, CC BY-SA 4.0, 2022-02-26)", "spring": "https://www.mapillary.com/app/?pKey=1025162411769465 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "north": "https://www.mapillary.com/app/?pKey=2389941374505236 (black, CC BY-SA 4.0, 2022-02-26)"},
+  "colour": "#9a8456",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#bdb6a0",
+  "frame": "#efeee8",
+  "pipe": "#8d9294",
+  "roof": {"cover": "sheet", "colour": "#4f4a48"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 21.5,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 8.0, "plinth": {"to": 1.35, "colour": "#6d675e", "surface": "granite"}, "windows": [{"x": [1.7, 4.6], "y": 4.95, "w": 1.05, "h": 1.5, "panes": "cross", "surround": "flat"}, {"x": [1.9], "y": 2.0, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "flat"}], "doors": [{"x": 4.4, "y": 1.4, "w": 1.25, "h": 2.2, "colour": "#6c4633"}], "bands": [{"y": 6.55, "h": 0.1, "d": 0.06, "colour": "#6f6345"}], "painting": [{"colour": "#bdb6a0", "points": [[3.5, 7.68], [4.69, 7.68], [4.69, 8.87], [3.5, 8.87]]}, {"colour": "#5f6a72", "points": [[3.62, 7.8], [4.06, 7.8], [4.06, 8.75], [3.62, 8.75]]}, {"colour": "#5f6a72", "points": [[4.14, 7.8], [4.57, 7.8], [4.57, 8.75], [4.14, 8.75]]}]},
+        {"from": 8.0, "to": 13.9, "plinth": {"to": 1.35, "colour": "#6d675e", "surface": "granite"}, "windows": [{"x": [8.8, 11.7], "y": 4.95, "w": 1.05, "h": 1.5, "panes": "cross", "surround": "flat"}, {"x": [8.9, 11.8], "y": 2.0, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "flat"}], "bands": [{"y": 6.55, "h": 0.1, "d": 0.06, "colour": "#6f6345"}], "pipes": [8.1, 13.7]},
+        {"from": 13.9, "to": 21.5, "plinth": {"to": 1.35, "colour": "#6d675e", "surface": "granite"}, "windows": [{"x": [14.9, 18.2], "y": 4.95, "w": 1.05, "h": 1.5, "panes": "cross", "surround": "flat"}, {"x": [18.4], "y": 2.0, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "flat"}], "doors": [{"x": 15.1, "y": 1.4, "w": 1.25, "h": 2.2, "colour": "#6c4633"}], "bands": [{"y": 6.55, "h": 0.1, "d": 0.06, "colour": "#6f6345"}], "painting": [{"colour": "#bdb6a0", "points": [[16.8, 7.68], [18.0, 7.68], [18.0, 8.87], [16.8, 8.87]]}, {"colour": "#5f6a72", "points": [[16.92, 7.8], [17.36, 7.8], [17.36, 8.75], [16.92, 8.75]]}, {"colour": "#5f6a72", "points": [[17.44, 7.8], [17.88, 7.8], [17.88, 8.75], [17.44, 8.75]]}]}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 17.3,
+      "source": "north",
+      "colour": "#6f6748",
+      "windows": []
+    },
+    {
+      "ringPoint": 4,
+      "length": 17.0,
+      "source": "guess",
+      "windows": [
+        {"x": [2.4, 6.4, 10.6, 14.6], "y": 4.95, "w": 1.05, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [2.4, 6.4, 10.6, 14.6], "y": 1.95, "w": 1.05, "h": 1.5, "panes": "cross", "surround": "boards"}
+      ]
+    }
+  ]
+}

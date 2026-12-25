@@ -1,0 +1,30 @@
+{
+  "id": 710521,
+  "address": "Võru 100",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1951701018507961 (black, CC BY-SA 4.0, 2022-02-26)", "spring": "https://www.mapillary.com/app/?pKey=407657540912075 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "south": "https://www.mapillary.com/app/?pKey=859252888541980 (black, CC BY-SA 4.0, 2022-02-26)"},
+  "colour": "#dcd8cd",
+  "surface": "plaster",
+  "sideSurface": "brick",
+  "trim": "#c9c4b8",
+  "frame": "#efeee9",
+  "pipe": "#b9bcbc",
+  "roof": {"cover": "sheet", "colour": "#7d8a90"},
+  "walls": [
+    {
+      "ringPoint": 15,
+      "length": 25.0,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 9.0, "plinth": {"to": 2.6, "colour": "#b9b6ad", "surface": "plaster"}, "windows": [{"x": [1.0, 4.3], "y": 6.8, "w": 1.3, "h": 2.0, "panes": "side", "surround": "none"}, {"x": [7.3], "y": 6.8, "w": 1.4, "h": 2.0, "panes": "one", "surround": "none"}, {"x": [3.7, 6.2], "y": 3.0, "w": 1.35, "h": 2.2, "panes": "side", "surround": "none"}], "doors": [{"x": 1.3, "y": 2.15, "w": 1.0, "h": 3.0, "colour": "#c9ccca", "light": 0.8}], "balconies": [{"x": 3.9, "y": 5.65, "w": 6.6, "d": 0.9, "colour": "#b8b6ae"}], "bands": [{"y": 10.0, "h": 0.3, "d": 0.3, "colour": "#c9c4b8"}]},
+        {"from": 9.0, "to": 15.6, "plinth": {"to": 2.6, "colour": "#b9b6ad", "surface": "plaster"}, "windows": [{"x": [12.0, 14.0], "y": 3.0, "w": 1.2, "h": 2.2, "panes": "side", "surround": "none"}], "doors": [{"x": 9.9, "y": 2.15, "w": 1.0, "h": 2.3, "colour": "#8b8a85", "light": 0.4}], "bays": [{"x": 12.6, "y": 5.6, "w": 5.2, "h": 4.3, "d": 1.0, "floors": 1, "colour": "#e2dfd5"}], "bands": [{"y": 10.0, "h": 0.3, "d": 0.3, "colour": "#c9c4b8"}]},
+        {"from": 15.6, "to": 25.0, "colour": "#b5938a", "zones": [{"to": 3.05, "colour": "#cfb7ae", "surface": "plaster"}], "plinth": {"to": 2.4, "colour": "#aeb0ad", "surface": "plaster"}, "windows": [{"x": [18.8, 20.6, 22.4], "y": 6.8, "w": 1.0, "h": 2.0, "panes": "one", "surround": "none"}, {"x": [20.8], "y": 3.05, "w": 3.2, "h": 1.6, "panes": "triple", "surround": "none"}], "bands": [{"y": 9.95, "h": 0.3, "d": 0.25, "colour": "#b99b92"}], "pipes": [15.9, 24.8]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 41.6,
+      "source": "spring",
+      "parts": [{"from": 0, "to": 33.2, "colour": "#8d8468", "surface": "brick"}, {"from": 33.2, "to": 41.6, "colour": "#8d8468", "surface": "brick"}]
+    }
+  ]
+}
