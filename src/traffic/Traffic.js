@@ -28,8 +28,10 @@ const WARM = 6
 const SOON = 80
 const SIDE = 0.25
 const PROBE = 1.5
-/** A lorry needs a street of this width. */
-const WIDE = 6.4
+/** A lorry needs a street of this width, and in the bends of a street below the other width two cars that meet have no room. */
+const [WIDE, NARROW] = [6.4, 6]
+/** Metres that a car looks ahead on the way of another one that it meets there. */
+const MEET = 9
 /** A car that stood this long leaves when nobody sees it, and the others let in one that waits at a junction. */
 const [STUCK, BOLD] = [70, 14]
 /** Seconds until a car gives way to a bus that it blocks. */
@@ -211,6 +213,8 @@ export class Traffic {
   #choose = (lane, car) => {
     if (lane.to < 0) return null
     let ways = this.streets.junction(lane.to).from.get(lane) ?? []
+    // Some streets come back to their own junction. Cars that drove around them again and again let nobody else in.
+    if (ways.some((w) => w.to.street !== lane.street)) ways = ways.filter((w) => w.to.street !== lane.street)
     if (car.type === 'lorry' && ways.some((w) => w.to.street.width >= WIDE)) ways = ways.filter((w) => w.to.street.width >= WIDE)
     const weight = (w) => w.to.busy || 0.01
     let left = this.random() * ways.reduce((sum, w) => sum + weight(w), 0)
@@ -326,10 +330,12 @@ export class Traffic {
     return true
   }
 
-  /** After a long wait others let a car in, when they can still stop without hard braking. */
+  /** After a long wait others let a car in, when they can still stop without hard braking, or when they stand because this car is in the way. */
   #isLetIn(car, way, junction) {
     const others = foesOf(way, junction).filter((f) => !f.sibling).flatMap(({ way: other, until }) => [...(other.granted ?? [])].filter((c) => c !== car && c.on(other) - c.back < until).map((c) => [other, c]))
-    if (others.some(([other, c]) => -c.on(other) - c.size.front < (c.v * c.v) / 4.4 + 4)) return false
+    const held = this.cars.filter((c) => c.v < 0.1 && c.avoids.includes(car))
+    const stands = (other) => held.some((c) => c.path.includes(other) || c.piece === other.to)
+    if (others.some(([other, c]) => !stands(other) && -c.on(other) - c.size.front < (c.v * c.v) / 4.4 + 4)) return false
     for (const [, c] of others) c.giveBack()
     return true
   }
@@ -360,7 +366,8 @@ export class Traffic {
   /** People, buses, guests, and cars of other streets that are in the way. */
   #avoid(car, reach) {
     const { place, size } = car
-    car.by = car.avoids = null
+    car.by = null
+    car.avoids.length = 0
     if (car.blocked > PATIENCE) car.insists = car.driven + 9
     const insists = car.driven < (car.insists ?? 0)
     const half = size.width / 2 + (car.type === 'lorry' ? 0.2 : 0)
@@ -424,11 +431,13 @@ export class Traffic {
       if (car.path.includes(other.piece) || other.path.includes(car.piece)) continue
       if (car.onDeck !== other.onDeck && crosses(car, other)) continue
       const [mine, theirs] = [car.piece.street, other.piece.street]
-      if (mine && mine === theirs && !other.aside && !car.aside) continue
-      if (other.avoids === car && other.id > car.id) continue
-      const gap = free(bodyOf(other), half + other.size.width / 2 + 0.1)
+      const meet = mine && mine === theirs && mine.width < NARROW && car.piece !== other.piece
+      if (mine && mine === theirs && !other.aside && !car.aside && !meet) continue
+      if (other.id > car.id && other.avoids.includes(car)) continue
+      // In a bend the ways of the two cars cross, and one of them waits before it.
+      const gap = free(meet ? [other.pointAt(MEET), other.pointAt(-other.back)] : bodyOf(other), half + other.size.width / 2 + 0.1)
       if (gap > 12) continue
-      car.avoids = other
+      car.avoids.push(other)
       car.follow(gap, other.place.dx * place.dx + other.place.dz * place.dz > 0.5 ? other.v : 0)
     }
   }

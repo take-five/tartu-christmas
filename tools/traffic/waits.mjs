@@ -1,8 +1,9 @@
 // Prints how long cars and buses wait at each crossing, from a simulation without a browser.
-// Usage: node tools/traffic/waits.mjs [centre|town] [minutes] [seeds] [processes]
+// Usage: node tools/traffic/waits.mjs [centre|ring|town|x,z] [minutes] [seeds] [processes]
 import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { Faults } from '../../test/traffic/Faults.js'
 import { Waits, summary } from '../../test/traffic/Waits.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { driveAround } from '../../test/traffic/drive.js'
@@ -11,13 +12,15 @@ import { read } from '../../test/town/town.js'
 const self = fileURLToPath(import.meta.url)
 const run = promisify(execFile)
 const RIIA_TURU = [381, 239]
+/** The roundabouts of the ring road have no lights. */
+const LOUNAKESKUS = [-2300, 2300]
 /** Cars are simulated within 480 m of a place, and the crossings that count are nearer than this. */
 const NEAR = 330
 
 /** Places that have each crossing with lights nearby. */
 function places() {
   let left = read('traffic').plans.map(({ at }) => at.map((v) => v / 10))
-  const out = [RIIA_TURU]
+  const out = [RIIA_TURU, LOUNAKESKUS]
   const isFar = ([x, z]) => ([a, b]) => Math.hypot(a - x, b - z) > NEAR
   for (left = left.filter(isFar(RIIA_TURU)); left.length;) {
     const best = left.toSorted((a, b) => left.filter(isFar(a)).length - left.filter(isFar(b)).length)[0]
@@ -28,16 +31,20 @@ function places() {
 }
 
 function simulate([x, z], minutes, seed) {
-  let [waits, cpu, frames] = [null, 0, 0]
+  let [waits, frames] = [null, 0]
+  const faults = new Faults()
   let last = null
   driveAround([x, z], minutes * 60, (world) => {
     waits ??= new Waits(world)
-    if (frames++ % 5 === 0) waits.look(world.traffic, 0.5)
+    faults.lookForReds(world.traffic, world.signals)
+    if (frames++ % 5 === 0) {
+      waits.look(world.traffic, 0.5)
+      faults.lookForTouches(world.traffic)
+    }
     last = world
   }, { seed })
-  cpu = process.cpuUsage().user / 1e6
   const { list, queues, deadlocks } = waits.finish()
-  return { place: [x, z], seed, list, queues: [...queues], deadlocks: [...deadlocks.values()], cars: last.traffic.cars.length, cpu }
+  return { place: [x, z], seed, list, queues: [...queues], deadlocks: [...deadlocks.values()], touches: [...faults.touches.values()], reds: [...faults.reds.values()], cars: last.traffic.cars.length, cpu: process.cpuUsage().user / 1e6 }
 }
 
 if (process.argv[2] === 'one') {
@@ -46,7 +53,7 @@ if (process.argv[2] === 'one') {
 } else {
   const [area = 'centre', minutes = 30, seeds = 3, processes = 4] = process.argv.slice(2)
   const { plans } = read('traffic')
-  const jobs = (area === 'town' ? places() : [RIIA_TURU]).flatMap((place) => Array.from({ length: Number(seeds) }, (_, seed) => [...place, minutes, seed]))
+  const jobs = (area === 'town' ? places() : [area === 'ring' ? LOUNAKESKUS : area === 'centre' ? RIIA_TURU : area.split(',').map(Number)]).flatMap((place) => Array.from({ length: Number(seeds) }, (_, seed) => [...place, minutes, seed]))
   const results = []
   await Promise.all(Array.from({ length: Number(processes) }, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
@@ -70,5 +77,6 @@ if (process.argv[2] === 'one') {
   row('all', results.flatMap((r) => r.list))
   const deadlocks = results.flatMap((r) => r.deadlocks.map((d) => ({ ...d, seed: r.seed })))
   console.log('stood longer than 200 s:', deadlocks.length, deadlocks.slice(0, 12).map((d) => `${d.kind} ${Math.round(d.x)},${Math.round(d.z)} ${Math.round(d.blocked)} s (seed ${d.seed}, crossing ${d.at})`))
+  for (const name of ['touches', 'reds']) console.log(name, results.reduce((sum, r) => sum + r[name].length, 0), results.flatMap((r) => r[name].map((f) => `${f} (seed ${r.seed}, place ${r.place})`)).slice(0, 60))
   console.log('cars', results.map((r) => r.cars).join(), 'processor seconds', results.map((r) => r.cpu.toFixed(0)).join())
 }

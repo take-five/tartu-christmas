@@ -26,6 +26,8 @@ export class Car {
   driven = 0
   age = 0
   aside = null
+  /** Cars of other streets in the way of this one. */
+  avoids = []
   place = { x: 0, z: 0, dx: 1, dz: 0 }
 
   constructor(id, look, lane, s, pace) {

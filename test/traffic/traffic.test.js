@@ -1,22 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { beside } from '../../src/bus/place.js'
-import { BUS, FRONT, REAR } from '../../src/bus/size.js'
 import { Signals } from '../../src/traffic/Signals.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { RING, Traffic } from '../../src/traffic/Traffic.js'
 import { distanceBetween, distanceTo, outline } from '../../src/vehicles/outline.js'
 import { steadyClock } from '../clock.js'
 import { read } from '../town/town.js'
+import { away, busRing, carRing, isOnOneLevel } from './Faults.js'
 import { driveAround } from './drive.js'
 
 const data = read('traffic')
-/** The outlines are a little smaller than the vehicles, because the calculation has steps. */
-const SCRATCH = 0.12
-const half = BUS.width / 2 - SCRATCH
-const busRing = (place) => [[-half, FRONT], [half, FRONT], [half, REAR], [-half, REAR]].map(([r, b]) => beside(place, r, b))
-const away = (a, b) => Math.hypot(a.place.x - b.place.x, a.place.z - b.place.z)
-
 /** Cars and buses around a place. `each(world)` runs twice a second. */
 const run = (place, seconds, each) => driveAround(place, seconds, (world) => Math.round(world.seconds * 10) % 5 || each(world))
 
@@ -26,7 +19,7 @@ for (const place of [[381, 239], [-542, 1105], [-2300, 2300], [1800, 960]]) test
   let [moved, seen] = [0, 0]
   run(place, 420, ({ traffic, fleet, seconds }) => {
     const { cars, buses } = traffic
-    const rings = cars.map((c) => outline(c.place, c.type, -SCRATCH))
+    const rings = cars.map(carRing)
     cars.forEach((car, i) => {
       const before = last.get(car.id)
       if (before) assert.ok(Math.hypot(car.place.x - before[0], car.place.z - before[1]) < 12, `car ${car.id} jumps`)
@@ -34,7 +27,7 @@ for (const place of [[381, 239], [-542, 1105], [-2300, 2300], [1800, 960]]) test
       seen++
       if (car.v > 1) moved++
       for (let k = 0; k < i; k++) if (away(car, cars[k]) < 9 && car.onDeck === cars[k].onDeck) assert.ok(distanceBetween(rings[i], rings[k]) > 0, `${car.type} and ${cars[k].type} at ${car.place.x}, ${car.place.z} after ${seconds} s`)
-      for (const bus of buses) if (away(car, bus) < 11 && !car.squeezes && car.onDeck === bus.track.deck[Math.round(bus.s)] > 0) {
+      for (const bus of buses) if (away(car, bus) < 11 && !car.squeezes && isOnOneLevel(car, bus)) {
         assert.ok(distanceBetween(rings[i], busRing(bus.place)) > 0, `line ${bus.trip.line} and ${car.type} at ${car.place.x}, ${car.place.z} after ${seconds} s`)
       }
       // Some buses wait more than four minutes at a stop where nobody can pass them.
@@ -140,4 +133,13 @@ test('cars keep away from a vehicle that somebody else drives', () => {
     traffic.update(0.1, 300, 60)
     for (const car of traffic.cars) assert.ok(distanceBetween(outline(car.place, car.type), outline(guest.place, 'small')) > 0, `${car.place.x} and ${guest.place.x}`)
   }
+})
+
+test('cars leave a street that comes back to its own junction', () => {
+  // A square of 400 m, and a street that leads away from its corner.
+  const around = new Streets({ streets: [[[0, 0, 1000, 0, 0, 1000, -1000, 0, 0, -1000], 55, 1, 1, 40, 1, 60, 0, 0], [[0, 0, -3000, 0], 55, 1, 1, 40, 1, 0, 0, -1]], turns: [[1, 1, 1, 2, -1, -1, -1, 2, -2, 1, -2, -1]] })
+  const traffic = new Traffic(around, new Signals(), { now: steadyClock() })
+  traffic.fill(0, 0)
+  assert.ok(traffic.cars.length > 5)
+  for (const car of traffic.cars) assert.ok(car.path.every((piece, i) => !i || !piece.street || piece.street !== car.path[i - 2]?.street), 'a car drives around again')
 })
