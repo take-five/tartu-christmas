@@ -1,3 +1,4 @@
+import { MALL } from '../city/facade/shopKinds.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
@@ -45,7 +46,7 @@ export function build(ctx, site) {
     windows(wall, BLOCK, { s1: SOOLA_PANELS, y0: base + CANOPY.top })
     panels(ctx, wall, { s0: SOOLA_PANELS, s1: L, base, far })
     foot(ctx, wall, 0, L, low, base, STONE)
-    curtain(ctx, wall, { y0: base + 0.34, y1: base + HEAD, floors: 1, spandrel: 0, bay: 1.96, random, lit: 0.6, levels: [0.5, 1], run: 4, colour: DARK_FRAME, far })
+    curtain(ctx, wall, { y0: base + 0.34, y1: base + HEAD, floors: 1, spandrel: 0, bay: 1.96, random, lit: 0.6, levels: [0.5, 1], run: 4, colour: DARK_FRAME, far, behind: MALL })
     face(ctx.metal, wall, 0, L, base + HEAD, base + CANOPY.top, DARK_FRAME)
     canopy(ctx, wall, { s0: 0, s1: L + CANOPY.reach, ...place })
   }

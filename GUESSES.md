@@ -24,6 +24,16 @@ No photo or map confirms these details. They need a source and not repair work.
 - Rüütli 23: two of the round dormers are guesses, because no photo shows them
 - Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
 - Raekoja plats 4, 6, 8, 9, 10 and 16: the names on the signs are from lists of 2026, but nobody has seen where the signs hang
+- Raekoja plats: `data/tenants/raekoja-plats.json` lists who is on each ground floor in December 2026, with sources. The furniture, the goods and the guests behind the glass are inventions of the right kind. Only the colours and the counter of Cruffin and of Karlova Kohv, and the brick of the pubs in 9 and 10, are from photos
+- Raekoja plats 1: Raeoptika has closed, and its sign is gone. Lists name Karlova Kohv, TACORA and Blood Milk Water in this house, but no source shows which windows are theirs. The windows and the two signs are guesses
+- Raekoja plats 4: the page of Pas Drama gives December as the opening, and no source confirms it. Its rooms are dark and have no sign
+- Raekoja plats 8: OpenStreetMap has Tallinna Optika here (March 2026), and a city list of August 2026 has it at Rüütli 1. The page shows an optician only on the wall to Rüütli street. visittartu.com puts Willy & Rudy at number 10, and two other sources at 8
+- Raekoja plats 11: which windows belong to Moniik and which to the bookshop Krisostomus is a guess
+- Raekoja plats 12 and 14: a list of August 2026 still has Pierre. It closed on 4 October 2026, and its rooms are dark. The red awnings can be gone too
+- Raekoja plats 20: Bepe behind the two windows to the square is a guess
+- Shop windows elsewhere: the kind of the shop is from OpenStreetMap, and the goods are inventions. A shop that OpenStreetMap does not have shows gifts and has no word on its sign
+- Shop windows of the shopping centres: the kind follows the name above the window. Windows without a name show usual shops of a shopping centre, in random order. The goods, the rooms of the offices and which offices are dark are inventions
+- Hotel Soho, Rüütli 9: a restaurant behind the windows of the ground floor is a guess
 - Raekoja plats 4: most of the ground floor is from a picture of the design from 2024. A photo of April 2026 confirms the colours, the wide entrance and the opening beside it, and hides the rest
 - Raekoja plats 8: the west wall is a guess, and the relief on the attic is missing
 - Raekoja plats 11: the small towers on the roof are missing, the bays are flat, and part of the ground floor is a guess

@@ -1,9 +1,11 @@
 import { rgb } from '../../geo/MeshBuilder.js'
 import { word } from './labels.js'
+import { REVEAL } from '../facade.js'
 import { bar } from './windows.js'
 
 const SNOW = rgb('#c9d2e0')
 const IRON = rgb('#222325')
+const CARD = rgb('#f0ece0')
 export const SHOP_COLOURS = ['#2f4a3c', '#5b2226', '#26374a', '#3a3029', '#6a5a3f', '#2c2d30'].map(rgb)
 
 /** Wooden front around a shop window: posts, a panel below the glass and a board with a word above it. */
@@ -23,6 +25,15 @@ export function shopfront(ctx, wall, o, colour, text) {
   ctx.paint.box(wall, l - 0.24, r + 0.24, t + 0.4, t + 0.47, 0, 0.22, colour)
   ctx.snow.box(wall, l - 0.22, r + 0.22, t + 0.47, t + 0.52, 0, 0.2, SNOW)
   if (text) word(ctx.paint, wall, text, o.s, t + 0.06, Math.min(0.28, (o.w + 0.2) / 8), 0.125, colour)
+}
+
+/** A small sign behind the glass of a door. It has no hours, because no source gives them for each shop. */
+export function openSign(ctx, wall, o) {
+  const [y, d] = [o.y + Math.min(1.5, o.h * 0.6), 0.02 - REVEAL]
+  // In the middle of one leaf, beside the bar of the frame.
+  const [s, h] = [o.s + o.w * 0.24, Math.min(0.04, o.w * 0.03)]
+  ctx.paint.box(wall, s - h * 2.6, s + h * 2.6, y - h * 0.4, y + h * 1.4, d, d + 0.008, CARD)
+  word(ctx.paint, wall, 'AVATUD', s, y, h, d + 0.012, CARD)
 }
 
 /** A board on an iron arm, readable along the street. */

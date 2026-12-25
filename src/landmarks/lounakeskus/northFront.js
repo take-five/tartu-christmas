@@ -12,6 +12,8 @@ const FASCIA = [
   [179.5, 'HANSMARK', 'white', 0.5], [174, 'Telia', 'white', 0.6], [169.3, 'elisa', 'white', 0.7], [164.4, 'TAVID', 'yellow', 0.5], [159, 'PRO OPTIKA', 'white', 0.45], [152.7, 'SPORTLAND', 'red', 0.55],
   [146.4, 'PERE OPTIKA', 'white', 0.42], [142, 'KLICK', 'white', 0.55], [138, 'JACK & JONES', 'white', 0.36], [134.3, 'PEPCO', 'white', 0.55],
 ]
+/** What the shops with these names sell. The others sell telephones or change money, and show gifts. */
+const KIND_OF = { shu: 'bags', KALEV: 'bakery', ILU: 'beauty', APRANGA: 'clothes', MUSTANG: 'clothes', HANSMARK: 'clothes', 'PRO OPTIKA': 'optics', SPORTLAND: 'clothes', 'PERE OPTIKA': 'optics', 'JACK & JONES': 'clothes', PEPCO: 'clothes' }
 const BAND = [[89.5, 'JUKU', 'yellow', 0.9], [82.5, 'MUSTANG', 'white', 0.7], [75, 'my sushi', 'white', 0.7], [66, 'APOLLO', 'orange', 0.9], [56.5, 'Denim Dream', 'white', 0.7], [47, 'rademar', 'white', 0.8]]
 
 /** The white frame with the red welcome in front of the glass doors. */
@@ -56,7 +58,8 @@ function shops(c) {
 
   face(ctx.plaster, wall, 18, 111, 40.6, 42.7, DARK)
   panels(c, wall, 18, 94, 37.3, 40.6, 0.3)
-  shopWindows(c, wall, 18, 94, 37.3)
+  // The names above give the kinds: second-hand clothes, sports and jeans, a restaurant, books, and toys.
+  for (const [from, to, kind] of [[18, 61, 'clothes'], [61, 70.5, 'books'], [70.5, 79, 'restaurant'], [79, 86, 'clothes'], [86, 94, 'gifts']]) shopWindows(c, wall, from, to, 37.3, { behind: [kind] })
   for (const [s, text, colour, height] of BAND) name(c, wall, text, { s, y: 41.2, height, colour: LIGHT[colour], far: height > 0.8 })
   // The second-hand shop has a white roof of its own above its door.
   ctx.plaster.box(FRAME, 22, 40, 37, 37.8, -3.9, -1.9, PALE, { topColour: SNOW })
@@ -73,7 +76,11 @@ function shops(c) {
 function lowFront(c) {
   const { ctx } = c
   const { s0, s1, wall, edge, under, top } = OVERHANG
-  shopWindows(c, north(wall), s0, s1, under)
+  // Each shop reaches halfway to the names beside its own.
+  FASCIA.forEach(([s, text], k) => {
+    const [a, b] = [FASCIA[k + 1] ? (s + FASCIA[k + 1][0]) / 2 : s0, k ? (s + FASCIA[k - 1][0]) / 2 : s1]
+    if (Math.min(b, s1) - Math.max(a, s0) > 0.5) shopWindows(c, north(wall), Math.max(a, s0), Math.min(b, s1), under, { step: 20, behind: [KIND_OF[text] ?? 'gifts'] })
+  })
   ctx.plaster.box(FRAME, s0, s1, under, top, wall, edge, DARK, { topColour: SNOW })
   for (const [s, text, colour, height] of FASCIA) name(c, north(edge), text, { s, y: 40.7 - height / 2, height, colour: LIGHT[colour], far: height > 0.7 })
 }

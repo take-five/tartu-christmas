@@ -24,12 +24,12 @@
       "windows": [
         {"x": [2.55, 4.7, 6.8, 8.9, 10.9, 12.9], "y": 11.05, "w": 1.1, "h": 1.75, "surround": "sill", "panes": "low"},
         {"x": [2.55, 4.7, 6.8, 8.9, 10.9, 12.9], "y": 6.85, "w": 1.1, "h": 2.2, "surround": "sill", "panes": "low"},
-        {"x": [2.85, 4.7], "y": 2.0, "w": 0.95, "h": 2.2, "surround": "none", "panes": "one", "frame": "#4a2a20", "source": "design"}
+        {"x": [2.85, 4.7], "y": 2.0, "behind": "empty", "w": 0.95, "h": 2.2, "surround": "none", "panes": "one", "frame": "#4a2a20", "source": "design"}
       ],
       "doors": [
-        {"x": 6.4, "y": 1.5, "w": 1.25, "h": 2.7, "kind": "glass", "colour": "#4a2a20", "steps": 4, "source": "design"},
-        {"x": 9.0, "y": 1.5, "w": 1.7, "h": 2.7, "kind": "glass", "colour": "#4a2a20", "steps": 4, "source": "design"},
-        {"x": 12.0, "y": 0.65, "w": 3.0, "h": 3.55, "kind": "glass", "light": 0.9, "colour": "#4a2a20", "source": "design"}
+        {"x": 6.4, "y": 1.5, "behind": "empty", "w": 1.25, "h": 2.7, "kind": "glass", "colour": "#4a2a20", "steps": 4, "source": "design"},
+        {"x": 9.0, "y": 1.5, "behind": "empty", "w": 1.7, "h": 2.7, "kind": "glass", "colour": "#4a2a20", "steps": 4, "source": "design"},
+        {"x": 12.0, "y": 0.65, "behind": "cafe", "w": 3.0, "h": 3.55, "kind": "glass", "light": 0.9, "colour": "#4a2a20", "source": "design"}
       ],
       "courses": [{"from": 1.9, "to": 5.5, "step": 0.55}],
       "plinth": {"to": 1.5, "colour": "#d9d8d2", "surface": "plaster", "source": "design"},

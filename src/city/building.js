@@ -10,10 +10,12 @@ import { locate, heading } from '../square/layout.js'
 import { gable, moulding, opening, wallOf, windowTrim } from './facade.js'
 import { cellarWindow, cornerBoards, dentils, downpipe, quoins } from './facade/details.js'
 import { panelDoor } from './facade/doors.js'
-import { DARK_PLATE, WHITE_PLATE, WORDS, numberPlate, streetSign } from './facade/labels.js'
+import { DARK_PLATE, WHITE_PLATE, numberPlate, streetSign } from './facade/labels.js'
 import { SHOP_COLOURS, hangingSign, shopfront } from './facade/shopfront.js'
+import { shopSeed, wordOf } from './facade/shopKinds.js'
+import { kindAt, shopsIn } from './facade/shopsIn.js'
 import { sash, shutters, surround } from './facade/windows.js'
-import { addDescribedWall } from './fronts/describedWall.js'
+import { LIT, addDescribedWall } from './fronts/describedWall.js'
 import { FROM_CORNER, freePlace } from './signs/freePlace.js'
 import { sharedWith, streetInFront } from './street.js'
 import { styleOf } from './styles.js'
@@ -155,7 +157,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   const anyPipe = small.pick(PIPES)
   const pipe = style.pipe ? rgb(style.pipe) : anyPipe
   const shopColour = small.pick(SHOP_COLOURS)
-  const shopWord = small.pick(WORDS)
+  const known = shopsIn(building.ring)
   let boards = 0
   // A plinth ends below the ground floor windows.
   const plinthTop = Math.min(style.plinthHeight, style.groundKind === 'window' ? 0.62 : 0.36)
@@ -190,8 +192,8 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
     // Its own random values, so that a new window on one wall does not change the other walls.
     const own = rng(building.id + 101 * (i + 1))
     const street = style.dark ? null : streetInFront(edge(ring, i), { roads, buildings: others })
-    const lit = (shop) => (style.dark ? 0 : own() < (shop ? 0.88 : 0.5) ? (shop ? 1.15 : own.range(0.35, 1)) : 0.015)
-    const look = { wall: wallColour, trim, frame, plinth, door: style.door, surround: style.surround, panes: style.panes, seed: style.seed, skin, pipe, texts, roof: rgb(style.roof), roofSkin: surfaceValue(style.roofKind, style.seed) }
+    const lit = (shop) => (style.dark ? 0 : own() < (shop ? 0.88 : 0.5) ? (shop ? LIT : own.range(0.35, 1)) : 0.015)
+    const look = { wall: wallColour, trim, frame, plinth, door: style.door, surround: style.surround, panes: style.panes, seed: style.seed, skin, pipe, texts, shops: known, dark: style.dark, roof: rgb(style.roof), roofSkin: surfaceValue(style.roofKind, style.seed) }
     const { taken, doors, top, plinthTop } = addDescribedWall(ctx, wall, front, { near, usual: style.eave, tops: tops?.[i], look, roofAt: roof ? roof.height : simpleRoof(ring, free, style).height, ground, random: own, lit, holes: holesOf(wall, i, passages) })
     if (street && !front.lamps) facadeLights(ctx, wall, style.groundTop, street.light, style, own)
     if (!near) return
@@ -257,7 +259,10 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
           doors.push([o.s - o.w / 2, o.s + o.w / 2])
         }
         const shop = level === 0 && !isDoor && style.groundKind !== 'window'
-        const on = random() < (shop ? 0.88 : front ? 0.5 : 0.4) ? (shop ? 1.15 : random.range(0.35, 1)) : 0.015
+        const kind = shop && shops ? kindAt(known, gx, gz) : null
+        const chosen = random() < (shop ? 0.88 : front ? 0.5 : 0.4) ? (shop ? LIT : random.range(0.35, 1)) : 0.015
+        // All windows of a shop that we know are lit together.
+        const on = kind ? LIT : chosen
         if (!isDoor && (style.blank || o.y < soil + 0.2 || o.h < 0.4)) {
           plain(y0, y1, colour, cell.s0, cell.s1)
           continue
@@ -266,7 +271,8 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
         o.wet = 0.9
         ctx.plaster.surface = skin.wall
         // A negative light is a shop that is closed.
-        opening(ctx, wall, cell, o, colour, style.dark ? 0 : shop && shops && on < 0.5 ? -0.12 : on, random)
+        // A shop that no source knows shows gifts, and has no word on its sign.
+        opening(ctx, wall, cell, o, colour, style.dark ? 0 : shop && shops && on < 0.5 ? -0.12 : on, shop && shops ? () => shopSeed(kind ?? 'gifts', random()) : random)
         const lit = shop && shops && on > 0.5
         const awningColour = lit && random() < 0.4 ? random.pick(AWNINGS) : null
         if (lit) {
@@ -290,9 +296,9 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
           sash(ctx, wall, o, dark ? shopColour : frame, shop ? (o.w > 2 ? 'wideShop' : 'shop') : style.panes)
         }
         if (shop && shops && !o.arch && !awningColour) {
-          const text = boards++ % 2 ? null : shopWord
+          const text = boards++ % 2 || !kind ? null : wordOf(kind, small.pick)
           shopfront(ctx, wall, o, shopColour, text)
-          if (boards === 1) {
+          if (boards === 1 && text) {
             hangingSign(ctx, wall, k * step, Math.min(groundTop - 0.75, 3), shopColour, text)
             taken.push([k * step - 0.4, k * step + 0.4, 0, groundTop])
           }

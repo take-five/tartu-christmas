@@ -1,13 +1,15 @@
 import { SNOW } from '../../city/building.js'
-import { rgb } from '../../geo/MeshBuilder.js'
 import { surfaceValue } from '../../city/wallSurfaces.js'
-import { face, plainSeed } from '../parts/building.js'
+import { OFFICE } from '../../city/facade/glass.js'
+import { shopSeed } from '../../city/facade/shopKinds.js'
+import { LIT } from '../../city/fronts/describedWall.js'
+import { face, pane } from '../parts/building.js'
 import { WIDE } from '../parts/glyphs.js'
 import { lettering } from '../parts/lettering.js'
 import { disc, recessed } from '../parts/shapes.js'
 import { fringe, lightCurtain } from './fairyLights.js'
 import { COOP, SHOPS } from './letters.js'
-import { BLACK, FINISH, FRAME, MIRROR, NAME, ROOF, STEEL, STRIP, WHITE, brightRooms, framed, shell } from './look.js'
+import { BLACK, FINISH, FRAME, MIRROR, NAME, ROOF, STEEL, STRIP, WHITE, framed, shell } from './look.js'
 
 // The front to Turu street, measured in an evening photo of 2026. All places are metres from the corner with Riia street,
 // so in the photo they count from right to left.
@@ -50,11 +52,10 @@ const CANOPY = { low: -0.6, top: -0.2, reach: 2.2 }
 const PORTAL = { low: 3.5, top: 4.1, reach: 1.9, to: 54.6 }
 const ENTRANCES = [{ from: 9.2, to: 16.9, burger: true }, { from: 75.2, to: 84 }]
 const CURTAINS = [2.6, 17.2, 30, 55.4, 65.8, 72.5, 86.2]
-/** Windows and doors at the pavement: from and to. */
-const SHOP_WINDOWS = [[1, 3], [5.4, 7], [25.8, 27.6], [28.4, 29.2], [57, 59.2], [60, 60.6], [63.3, 65.1], [71.8, 74.6], [85, 87.2]]
+/** Windows and doors at the pavement: from, to and the kind of the shop, which follows from the name above it. No name shows what is behind the last one. */
+const SHOP_WINDOWS = [[1, 3, 'beauty'], [5.4, 7, 'beauty'], [25.8, 27.6, 'office'], [28.4, 29.2, 'office'], [57, 59.2, 'clothes'], [60, 60.6, 'clothes'], [63.3, 65.1, 'office'], [71.8, 74.6, 'office'], [85, 87.2, 'gifts']]
 
 const PINK = [0.9, 0.045, 0.17]
-const HALL = [1.05, 1.1, 1.06]
 const PALE_PANEL = [0.62, 0.66, 0.68]
 const DEEP_RED = [0.85, 0.012, 0.02]
 const SHOP_RED = [0.62, 0.02, 0.045]
@@ -94,7 +95,7 @@ export function turuFront(ctx, turu, { far, ground, random }) {
     return ground(x, z)
   }
   const windows = (wall, list, d) => {
-    for (const [a, b, y0, y1, level] of list) framed(ctx, wall, [a, b, y0, y1], { seed: plainSeed(random, false), level: Math.max(0.012, level), out: d, far })
+    for (const [a, b, y0, y1, level] of list) framed(ctx, wall, [a, b, y0, y1], { seed: OFFICE + random(), level: Math.max(0.012, level), out: d, far })
   }
 
   for (const { from, to, finish, windows: list, ...body } of HOUSES) {
@@ -125,15 +126,23 @@ export function turuFront(ctx, turu, { far, ground, random }) {
     windows(wall, MIDDLE_WINDOWS, 0)
     const [a, b] = [from + 0.3, to - 0.3]
     const red = 37.6
-    brightRooms(ctx, wall, [red, b, 0.1, 3.4], { d: 0.04, tone: HALL, random, far })
+    // The upper hall is the clothes shop H&M, and the lower one the food shop Coop.
+    halls(wall, [red, b, 0.1, 3.4], 'clothes', 0.04)
     face(ctx.glow, wall, a, red, 0.1, 3.4, SHOP_RED, 0.04)
-    brightRooms(ctx, wall, [a, b, soil(42, -1) + 0.1, -1], { d: 0.04, tone: HALL, random, far, module: 2.6, goods: true })
+    halls(wall, [a, b, soil(42, -1) + 0.1, -1], 'grocery', 0.04)
     if (!far) for (const [y0, y1] of [[0.1, 3.4], [FLOOR, -1]]) {
       const bays = 15
       for (let k = 0; k <= bays; k++) ctx.metal.box(wall, a + ((b - a) * k) / bays - 0.03, a + ((b - a) * k) / bays + 0.03, y0, y1, 0, 0.14, FRAME)
     }
     ctx.metal.box(wall, from, to, -1, 0.1, 0, 0.18, BLACK)
     for (const s of [34, 42, 50]) ctx.field.add(...wall.at(s, -1.8, 2.4), '#f2f6ff', 26, 13)
+  }
+
+  /** A long glass front with one shop behind each piece of about 8 m. */
+  function halls(wall, [s0, s1, y0, y1], kind, d) {
+    const count = Math.max(1, Math.round((s1 - s0) / 8))
+    const at = (k) => s0 + ((s1 - s0) * k) / count
+    for (let k = 0; k < count; k++) pane(ctx, wall, at(k), at(k + 1), y0, y1, shopSeed(kind, random()), LIT, d)
   }
 
   /** Canopy and side panel around the glass of the food shop. */
@@ -161,9 +170,9 @@ export function turuFront(ctx, turu, { far, ground, random }) {
     const [a, b] = [from + side, to - side]
     const [at, base] = [0.36, soil((from + to) / 2)]
     ctx.plaster.box(turu, a, b, FLOOR - 0.5, low, 0, at, BLACK)
-    brightRooms(ctx, turu, [a, b, 0.15, low - 0.1], { d: at + 0.01, tone: [0.72, 0.64, 0.52], random, far, module: 2.4 })
+    halls(turu, [a, b, 0.15, low - 0.1], 'clothes', at + 0.01)
     const m = (a + b) / 2
-    for (const [p, q] of [[a + 0.3, a + 1.6], [m - 1.4, m + 1.4], [b - 1.6, b - 0.3]]) brightRooms(ctx, turu, [p, q, base + 0.05, -1.3], { d: at + 0.01, tone: [1, 0.95, 0.8], random, far, module: 1.4 })
+    for (const [p, q] of [[a + 0.3, a + 1.6], [m - 1.4, m + 1.4], [b - 1.6, b - 0.3]]) pane(ctx, turu, p, q, base + 0.05, -1.3, shopSeed('grocery', random(), true), LIT, at + 0.01)
     if (burger) face(ctx.glow, turu, m - 1.75, m + 1.75, 0.78, 1.48, SHOP_RED, at + 0.08)
     if (!far) for (let k = 0; k <= 6; k++) ctx.metal.box(turu, a + ((b - a) * k) / 6 - 0.03, a + ((b - a) * k) / 6 + 0.03, 0.15, low, at, at + 0.06, FRAME)
     fringe(ctx, turu, from, to, top, reach + 0.04, random)
@@ -180,10 +189,10 @@ export function turuFront(ctx, turu, { far, ground, random }) {
   }
 
   function shopWindows() {
-    for (const [a, b] of SHOP_WINDOWS) {
+    for (const [a, b, behind] of SHOP_WINDOWS) {
       const { out: d } = HOUSES.find((h) => a >= h.from && a < h.to)
       const box = [a, b, soil(a) + 0.1, -1.05]
-      framed(ctx, turu, box, { seed: plainSeed(random, false), level: random.range(1.2, 1.6), out: d, far })
+      framed(ctx, turu, box, { seed: behind === 'office' ? OFFICE + random() : shopSeed(behind, random()), level: random.range(1.05, 1.25), out: d, far })
     }
   }
 

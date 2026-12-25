@@ -1,3 +1,4 @@
+import { MALL } from '../city/facade/shopKinds.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { SNOW } from '../city/building.js'
 import { wallOf } from '../city/facade.js'
@@ -158,7 +159,7 @@ export function build(ctx, site) {
 
   function shops(wall, s0, s1, y0, y1, lit = 1) {
     face(ctx.metal, wall, s0, s1, low, y0, DARK)
-    curtain(ctx, wall, { s0, s1, y0, y1, floors: 1, spandrel: 0, bay: 2.6, random, lit, levels: [1.12, 1.5], run: 4, colour: DARK, far })
+    curtain(ctx, wall, { s0, s1, y0, y1, floors: 1, spandrel: 0, bay: 2.6, random, lit, levels: [1.12, 1.3], run: 4, colour: DARK, far, behind: MALL })
   }
 
   /** The tall glass strip with the lit stairs behind it. */

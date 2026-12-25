@@ -1,3 +1,4 @@
+import { MALL } from '../../city/facade/shopKinds.js'
 import * as THREE from 'three'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { SNOW } from '../../city/building.js'
@@ -41,10 +42,10 @@ export function riiaFront(ctx, ring, { base, far, random }) {
 
   function front(wall, i) {
     const L = wall.length
-    blueGlass(ctx, wall, { y0: base + 0.2, y1: base + STREET, floors: 2, spandrel: 0.12, lit: 0.95, levels: [0.7, 1], run: 5, random, far })
-    if (!HALL_EDGES.includes(i)) blueGlass(ctx, wall, { y0: base + STREET, y1: base + HALL, floors: 4, spandrel: 0.45, lit: 0.45, levels: [0.35, 0.7], run: 7, shelves: true, random, far })
+    blueGlass(ctx, wall, { y0: base + 0.2, y1: base + STREET, floors: 2, spandrel: 0.12, lit: 0.95, levels: [0.7, 1], run: 5, random, far, behind: MALL })
+    if (!HALL_EDGES.includes(i)) blueGlass(ctx, wall, { y0: base + STREET, y1: base + HALL, floors: 4, spandrel: 0.45, lit: 0.45, levels: [0.35, 0.7], run: 7, behind: 'office', random, far })
     face(ctx.glow, wall, 0, L, base + HALL, base + OFFICE, SKY)
-    blueGlass(ctx, wall, { y0: base + OFFICE, y1: base + EDGE, floors: 1, spandrel: 0, lit: 0.45, levels: [0.45, 0.8], run: 4, random, far })
+    blueGlass(ctx, wall, { y0: base + OFFICE, y1: base + EDGE, floors: 1, spandrel: 0, lit: 0.45, levels: [0.45, 0.8], run: 4, random, far, behind: 'office' })
     face(ctx.glow, wall, 0, L, base + EDGE, base + ROOF - 0.5, SKY)
     if (!far) for (let k = 0, bays = Math.max(1, Math.round(L / 1.4)); k <= bays; k++) for (const [y0, y1] of [[HALL, OFFICE], [EDGE, ROOF - 0.5]]) face(ctx.metal, wall, (L * k) / bays - 0.03, (L * k) / bays + 0.03, base + y0, base + y1, MULLION, 0.03)
     const band = (builder, y0, y1, d, colour) => (far ? face(builder, wall, 0, L, y0, y1, colour, d) : builder.box(wall, 0, L, y0, y1, 0, d, colour))

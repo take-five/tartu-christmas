@@ -9,7 +9,7 @@ This is a private hobby project. It is not connected with the places, companies 
 
 | What | Where in the project | Source and licence |
 | --- | --- | --- |
-| Streets, paths, water, uses of buildings | `public/city.json`, `public/town/`, `src/data/plats.json`, `test/fixtures/`, `test/support/riverSites.json` | © OpenStreetMap contributors, extract of December 2026, https://www.openstreetmap.org/copyright. Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/ |
+| Streets, paths, water, uses of buildings | `public/city.json`, `public/town/`, `src/data/plats.json`, `src/data/shops.json`, `test/fixtures/`, `test/support/riverSites.json` | © OpenStreetMap contributors, extract of December 2026, https://www.openstreetmap.org/copyright. Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/ |
 | Buildings, trees, ground heights | the same files and `public/heights.bin` | Building 3D model data (LOD2) 14.11.2026, trees 27.08.2025, elevation data (DTM and DSM, 1 m) downloaded 22.12.2026: Republic of Estonia Land and Spatial Development Board (Maa- ja Ruumiamet). Open data licence, https://geoportaal.maaruum.ee/opendata-licence. Changed |
 | Looks of houses and streets | `data/`, `public/fronts.json`, `public/streets.json`, some modules in `src/` | Our own measurements. Orthophotos and aerial photos of 2022 to 2024: Republic of Estonia Land and Spatial Development Board, same licence. Street photos: the files in `data/` name each photo with its author and licence. The project contains no photo |
 | Wall and roof materials, years, and the heights of new houses | `src/data/registry.js`, `tools/town/registry.json` | Estonian Building Registry, Maa- ja Ruumiamet, December 2026. We found no licence for it, and we will remove it on request: https://github.com/take-five/tartu-christmas/issues. Changed: we kept three values for each house and grouped them |
@@ -22,6 +22,7 @@ The derived map data is available under the ODbL 1.0. The files are in this repo
 | What | Where in the project | Source and licence |
 | --- | --- | --- |
 | Surfaces | `public/tex/` | Poly Haven, CC0, https://polyhaven.com/license |
+| Pictures behind shop windows | `public/tex/shop_fronts.avif`, `public/tex/shop_rooms.avif` | Rendered by `tools/shopWindows` from our own forms, models of Poly Haven (CC0, https://polyhaven.com/license, listed in `tools/shopWindows/models.txt`), and the people and coats of the next two rows. Changed |
 | Bodies, faces, hats and motion of people | `public/people/` | Microsoft Rocketbox, MIT, https://github.com/microsoft/Microsoft-Rocketbox. Changed. `public/people/CREDITS.md` lists the avatars |
 | Coats and jackets | `public/people/` | Eleven models from Sketchfab, CC BY 4.0, listed below. Changed |
 | Horse | `public/horse.bin.gz`, `public/tex/horse.webp` | "HORSE [DRAFT HORSE]" by BlueMesh, https://sketchfab.com/3d-models/horse-draft-horse-725065392aad4b04b7a172f8cd965497, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: simplified, with a new coat, mane, harness and motion |

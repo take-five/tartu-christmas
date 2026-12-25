@@ -29,9 +29,10 @@
         {"x": [8.45, 11.15, 13.85], "y": 10.4, "w": 1.2, "h": 1.7, "arch": 0.22, "surround": "flat", "panes": "cross", "apron": "swag"},
         {"x": [2.35, 5.1, 17.2, 19.95], "y": 6.2, "w": 1.2, "h": 2.2, "surround": "ears", "panes": "cross"},
         {"x": [8.45, 11.15, 13.85], "y": 6.2, "w": 1.2, "h": 2.0, "arch": 0.25, "surround": "flat", "panes": "cross"},
-        {"x": [2.45, 19.9], "y": 1.2, "w": 1.75, "h": 3.0, "kind": "shop", "frame": "#2f2a26", "awning": "#e6dcab"},
-        {"x": [8.3], "y": 1.2, "w": 1.8, "h": 3.0, "kind": "shop", "frame": "#2f2a26", "awning": "#e6dcab"},
-        {"x": [14.2], "y": 1.2, "w": 1.75, "h": 3.0, "kind": "shop", "frame": "#2f2a26"}
+        {"x": [2.45], "y": 1.2, "behind": "gifts", "w": 1.75, "h": 3.0, "kind": "shop", "frame": "#2f2a26", "awning": "#e6dcab"},
+        {"x": [19.9], "y": 1.2, "behind": "bar", "w": 1.75, "h": 3.0, "kind": "shop", "frame": "#2f2a26", "awning": "#e6dcab"},
+        {"x": [8.3], "y": 1.2, "behind": "gifts", "w": 1.8, "h": 3.0, "kind": "shop", "frame": "#2f2a26", "awning": "#e6dcab"},
+        {"x": [14.2], "y": 1.2, "behind": "bar", "w": 1.75, "h": 3.0, "kind": "shop", "frame": "#2f2a26"}
       ],
       "doors": [
         {"x": 5.1, "y": 0.85, "w": 1.25, "h": 2.9, "arch": 0.25, "colour": "#7a3a28", "surround": "flat"},

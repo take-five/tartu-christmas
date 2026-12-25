@@ -1,11 +1,12 @@
+import { OFFICE } from '../../city/facade/glass.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { SNOW } from '../../city/building.js'
 import { wallOf } from '../../city/facade.js'
-import { curtain, face, flat, pane, plainSeed } from '../parts/building.js'
+import { curtain, face, flat, pane } from '../parts/building.js'
 import { lettering } from '../parts/lettering.js'
 import { inset } from '../parts/shapes.js'
 import { SHOPS } from './letters.js'
-import { MIRROR, NAME, ROOF, brightRooms } from './look.js'
+import { MIRROR, NAME, ROOF } from './look.js'
 
 /**
  * The two floors of 2024 above the sides to Turu and Soola street, and above the first houses of Riia street.
@@ -39,7 +40,6 @@ const COLUMNS = [0.5, 5.6, 13.6, 29.6, 54, 78, 87.5]
 
 const BLACK = rgb('#17191c')
 const TIMBER = [0.6, 0.31, 0.075]
-const OFFICE = [0.86, 0.92, 0.86]
 
 export const SIGNS = [
   { text: 'RUSH', s: 65.2, y: 17.15, height: 0.62, width: 2.4, weight: 0.17 },
@@ -69,7 +69,7 @@ export function topFloors(ctx, turu, { far, random }) {
   function street(name, wall, i) {
     soffit(wall, i)
     const glass = wallOf(inner, i)
-    curtain(ctx, glass, { y0: DECK, y1: SOFFIT, bay: 1.45, floors: 1, spandrel: 0.12, random, lit: 0.55, levels: [0.25, 0.8], run: 5, colour: BLACK, far, shelves: false })
+    curtain(ctx, glass, { y0: DECK, y1: SOFFIT, bay: 1.45, floors: 1, spandrel: 0.12, random, lit: 0.55, levels: [0.25, 0.8], run: 5, colour: BLACK, far, behind: 'office' })
     for (const [a, b] of SOLID[name]) {
       face(ctx.plaster, wall, a, b, DECK, SOFFIT, BLACK)
       for (const [s, sign] of [[a, -1], [b, 1]]) ctx.plaster.poly([[DECK, 0], [DECK, -BACK], [SOFFIT, -BACK], [SOFFIT, 0]].map(([y, d]) => wall.at(s, y, d)), [wall.r[0] * sign, 0, wall.r[1] * sign], BLACK)
@@ -95,12 +95,9 @@ export function topFloors(ctx, turu, { far, random }) {
 
   function band(wall, a, b, light) {
     const [y0, y1] = BAND
-    if (light === 'white') brightRooms(ctx, wall, [a, b, y0, y1], { d: 0.02, tone: OFFICE, random, far })
-    else {
-      const count = Math.round((b - a) / 2.4)
-      const level = { dark: [0.01, 0.07], dim: [0.2, 0.35], warm: [0.75, 1] }[light]
-      for (let k = 0; k < count; k++) pane(ctx, wall, a + ((b - a) * k) / count, a + ((b - a) * (k + 1)) / count, y0, y1, plainSeed(random, false), random.range(...level), 0.02)
-    }
+    const count = Math.round((b - a) / 2.4)
+    const level = { dark: [0.01, 0.07], dim: [0.2, 0.35], warm: [0.75, 1], white: [0.85, 1.05] }[light]
+    for (let k = 0; k < count; k++) pane(ctx, wall, a + ((b - a) * k) / count, a + ((b - a) * (k + 1)) / count, y0, y1, OFFICE + random(), random.range(...level), 0.02)
     if (far) return
     for (const y of [y0, y1]) ctx.metal.box(wall, a, b, y - 0.05, y + 0.05, 0, 0.2, BLACK)
     const fins = Math.round((b - a) / FIN)
@@ -117,7 +114,7 @@ export function topFloors(ctx, turu, { far, random }) {
     const count = Math.floor(wall.length / 4)
     for (const [y0, y1] of [[16.8, 18.2], BAND]) for (let k = 0; k < count; k++) {
       const s = ((k + 0.5) * wall.length) / count
-      pane(ctx, wall, s - 1.2, s + 1.2, y0, y1, plainSeed(random, false), random() < 0.3 ? 0.6 : 0.012, 0.03)
+      pane(ctx, wall, s - 1.2, s + 1.2, y0, y1, OFFICE + random(), random() < 0.3 ? 0.6 : 0.012, 0.03)
     }
   }
 }

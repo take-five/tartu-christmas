@@ -33,10 +33,11 @@
           "panes": "wideShop",
           "surround": "none",
           "kind": "shop",
+          "behind": "office",
           "source": "drive17"
         }
       ],
-      "doors": [{"x": 13.8, "y": 0.2, "w": 2.2, "h": 2.9, "kind": "glass", "colour": "#2d3034", "source": "drive17"}],
+      "doors": [{"x": 13.8, "y": 0.2, "w": 2.2, "h": 2.9, "kind": "glass", "behind": "office", "colour": "#2d3034", "source": "drive17"}],
       "signs": [{"text": "SEB", "kind": "board", "x": 13.8, "y": 3.25, "w": 1.8, "h": 0.55, "colour": "#e8e8e6", "source": "osm"}],
       "bands": [{"y": 3.9, "h": 0.25, "d": 0.12, "colour": "#8d8f96"}],
       "cornice": {"h": 0.5, "d": 0.2, "colour": "#4a4c54"}
@@ -61,6 +62,7 @@
           "panes": "wideShop",
           "surround": "none",
           "kind": "shop",
+          "behind": "office",
           "source": "drive17"
         }
       ],

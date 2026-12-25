@@ -67,11 +67,11 @@
         {"x": [2.6, 5.2, 7.8, 12.0, 17.4], "y": 4.8, "w": 1.15, "h": 2.1, "panes": "low", "surround": "none"},
         {"x": [2.6, 5.2, 7.8, 12.0, 14.7, 17.4], "y": 8.0, "w": 1.15, "h": 2.2, "panes": "low", "surround": "none"},
         {"x": [2.6, 5.2, 7.8, 12.0, 14.7, 17.4], "y": 11.4, "w": 1.15, "h": 1.8, "panes": "low", "surround": "none"},
-        {"x": [11.3], "y": 0.2, "w": 2.2, "h": 2.6, "kind": "shop", "behind": "office"},
-        {"x": [17.3], "y": 0.2, "w": 1.6, "h": 2.6, "kind": "shop", "behind": "office"}
+        {"x": [11.3], "y": 0.2, "w": 2.2, "h": 2.6, "kind": "shop", "behind": "books"},
+        {"x": [17.3], "y": 0.2, "w": 1.6, "h": 2.6, "kind": "shop", "behind": "books"}
       ],
       "doors": [
-        {"x": 14.4, "y": -0.1, "w": 1.9, "h": 2.7, "kind": "glass", "colour": "#8f9496"},
+        {"x": 14.4, "y": -0.1, "w": 1.9, "h": 2.7, "kind": "glass", "behind": "books", "colour": "#8f9496"},
         {"x": 14.7, "y": 4.2, "w": 1.15, "h": 2.7, "kind": "glass", "colour": "#f0efea"}
       ],
       "bands": [{"y": 10.6, "h": 0.25, "d": 0.12}],
