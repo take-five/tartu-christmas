@@ -24,9 +24,9 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 2. The player can walk around inside the biggest malls. The user asked for it on 25.12.2026, in this order: Kaubamaja, Kvartal, Tasku, later Eeden, and much later Lõunakeskus. Do it after the first cafe, and use the same doors, rooms and loading. Start with the ground floor and the main hall of Kaubamaja, with shop fronts along the way, people and Christmas decoration. Then add the other floors with escalators. The inside must cost no work while the player is outside, and the city must cost little while the player is inside. Eeden also needs its real look outside first
 3. 11 places in the centre and 125 in the town stay blocked for the player, mostly ways that end in houses. `tools/ways/check.mjs` lists them. The passages of 12 houses were tested but not looked at
 4. Pauses while the page loads
-   - About 1 jump in 30 has one picture of 33 ms, at changing places (Kassitoome, bus station, Christmas tree, Leaning House). The cause is not known
-   - Loading a new part of the city still adds up to 8 ms to one picture on a slow device, mostly from reading JSON and from light. The first mitten or caretaker stops one picture for about 32 ms on a very slow device
-   - A jump to a new place takes about 0.1 s longer than before, and the cars appear some frames after it
+   - The first key press builds all sounds in one step, which stops the page for about 97 ms on a device 4 times slower than the Mac
+   - Loading a new part of the city adds up to 6 ms to one picture on a slow device, mostly from light. Smaller steps were not worth the extra code
+   - Late pictures after a jump were repaired, but this was proven only with a slowed processor and not on a real tablet
 5. Flicker: some surfaces share a plane
    - About 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
    - Small spots flicker at the feet of some walls. A scan of four tiles in the centre found 81 pairs of surfaces in one plane, each up to 0.03 m²
