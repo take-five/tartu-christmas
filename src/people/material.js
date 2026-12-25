@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
 import { ADULT_EYE, CANDLE, LANTERN } from './candles.js'
 import { BLINK, BLINK_PARS, GAZE_PARS } from './gaze.js'
+import { faceUniforms, EYE_PARS, FACE_PARS, LOOK } from './face.js'
 import { FADE, FAR } from './levels.js'
 
 /** Positions are stored as shares of this length, in metres. */
@@ -55,7 +56,7 @@ const VERTEX_PARS = /* glsl */ `
     #endif
   }
   void wear() {
-    vPart = part;
+    vPart = max( 0.0, part );
     vStyle = dressB.w;
     vBand = vec3( 1.0 );
     // The order is that of PARTS. Skin keeps its own colour, and hair painted on the head uses the band colour.
@@ -106,6 +107,9 @@ const COLOUR = /* glsl */ `
   // The cloth of an apron is too fine to see.
   bool isFlat = ${is('apron')};
   if ( onHead ) {
+    if ( ${is('skin')} ) {
+      ${LOOK}
+    }
     vec4 texel = textureGrad( map, at, atX, atY );
     if ( ${is('skin')} ) {
       // On the head, a lower alpha marks painted hair.
@@ -199,22 +203,22 @@ const CANDLE_LIGHT = /* glsl */ `
  * One material draws a whole person: head, clothes and bags. It takes the pose from the
  * bone texture, the head from its own textures, and all cloth from the shared grey sheet.
  */
-export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6, pivot, lid }, field) {
+export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6, pivot, lid, face }, field) {
   const material = new THREE.MeshStandardMaterial({ map, normalMap, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.35, alphaToCoverage: true })
   lit(material, field, {
-    vertexPars: VERTEX_PARS + GAZE_PARS,
+    vertexPars: VERTEX_PARS + GAZE_PARS + FACE_PARS,
     vertex: 'vRest = position * REACH; vHeight = transformed.y;'.replace('REACH', REACH.toFixed(3)) + TO_FLAME,
-    pars: FRAGMENT_PARS + BLINK_PARS,
+    pars: FRAGMENT_PARS + BLINK_PARS + EYE_PARS,
     surface: SURFACE,
     emissive: EMISSIVE + CANDLE_LIGHT,
-    uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye }, bodySize: { value: eye / ADULT_EYE }, neckPivot: { value: pivot }, lidAt: { value: lid } },
+    uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye }, bodySize: { value: eye / ADULT_EYE }, neckPivot: { value: pivot }, lidAt: { value: lid }, ...faceUniforms(face) },
   })
   material.userData.shared = { clothes: sheet?.colour, clothesNormals: sheet?.normal }
   const withLight = material.onBeforeCompile
   material.onBeforeCompile = (shader) => {
     withLight(shader)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};\nwear();\n${UNDER_WRAP}\ntransformed = neckPivot + turnedHead * ( transformed - neckPivot );\nvBlink = floor( live.w + 0.5 ) * 0.1;`)
+      .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};\nwear();\n${UNDER_WRAP}\ntransformed = moved( transformed );\nvLook = face.xy;\ntransformed = neckPivot + turnedHead * ( transformed - neckPivot );\nvBlink = floor( live.w + 0.5 ) * 0.1;`)
       .replace('#include <skinbase_vertex>', `
         mat3 turnedHead = headTurn();
         mat3x4 posedBy = poseAt( pose.y );

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { placeOf } from './gear/bone.js'
+import { packFace } from './expression.js'
 import { packGaze } from './gaze.js'
 import { MIDDLE, NEAREST, pickLevels } from './levels.js'
 import { packLook } from './look.js'
@@ -90,7 +91,8 @@ class Batch {
     this.dressA = instanced(capacity, 4)
     this.dressB = instanced(capacity, 4)
     this.lives = instanced(capacity, 4)
-    geometry.setAttribute('pose', this.poses).setAttribute('dressA', this.dressA).setAttribute('dressB', this.dressB).setAttribute('live', this.lives)
+    this.faces = instanced(capacity, 4)
+    geometry.setAttribute('pose', this.poses).setAttribute('dressA', this.dressA).setAttribute('dressB', this.dressB).setAttribute('live', this.lives).setAttribute('face', this.faces)
     this.mesh = new THREE.InstancedMesh(geometry, material, 0)
     this.matrices = this.mesh.instanceMatrix = instanced(capacity, 16)
     this.mesh.receiveShadow = true
@@ -103,13 +105,14 @@ class Batch {
     matrix.toArray(this.matrices.array, i * 16)
     this.poses.array.set(rows(person.motion, person.character.clips), i * 3)
     this.lives.array.set(packGaze(person.gaze), i * 4)
+    this.faces.array.set(packFace(person.gaze?.face), i * 4)
     const numbers = packLook(person.look, person.act === 'drink', person.light)
     this.dressA.array.set(numbers.slice(0, 4), i * 4)
     this.dressB.array.set(numbers.slice(4), i * 4)
   }
 
   flush() {
-    for (const attribute of [this.matrices, this.poses, this.dressA, this.dressB, this.lives]) upload(attribute, this.count)
+    for (const attribute of [this.matrices, this.poses, this.dressA, this.dressB, this.lives, this.faces]) upload(attribute, this.count)
     this.mesh.count = this.count
     this.mesh.visible = this.count > 0
     this.count = 0
