@@ -1,0 +1,9 @@
+{
+  "about": "Who is in the houses of Vanemuise and W. Struve streets that data/fronts describes, read on 2026-12-25. People read this file.",
+  "tenants": [
+    {"house": "Vanemuise 8", "name": "Stomer Hambaravi", "kind": null, "source": "https://www.mapillary.com/app/?pKey=183786674232877", "date": "2022-02-26", "note": "A dentist. The page shows its hanging sign. We did not check that it is still there."},
+    {"house": "Vanemuise 8", "name": "Selene ilusalong", "kind": null, "source": "https://www.mapillary.com/app/?pKey=735703817751035", "date": "2022-01-23", "note": "A beauty salon. The photo shows only the last letters of the painted name, and the first word is from a photo of 2017. The page does not show the name."},
+    {"house": "W. Struve 1", "name": "University of Tartu library", "kind": null, "source": "https://commons.wikimedia.org/wiki/File:Bibliotheca_Universitatis_Tartuensis.jpg", "date": "2007-07-24", "note": "The name on the beam above the entrance."},
+    {"house": "W. Struve 2", "name": "LUS", "kind": null, "source": "https://commons.wikimedia.org/wiki/File:Tartu_(35396929585).jpg", "date": "2017-06-15", "note": "The letters on the round plate."}
+  ]
+}

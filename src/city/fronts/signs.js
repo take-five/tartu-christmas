@@ -13,7 +13,7 @@ export const isPrinted = (sign) => !isRound(sign) && !sign.glow && sign.kind !==
 
 /** A sign of a described house. `s` is its place on the wall, and `cell` its text on the sheet. */
 export function addSign(ctx, wall, sign, s, cell) {
-  if (isRound(sign)) return sign.kind === 'round' ? disc(ctx, wall, sign, s, 0) : roundHanging(ctx, wall, sign, s)
+  if (isRound(sign)) return sign.kind === 'round' ? disc(ctx, wall, sign, s, sign.out ?? 0) : roundHanging(ctx, wall, sign, s)
   if (sign.kind === 'stacked') return stacked(ctx, wall, sign, s)
   if (!sign.glow) return void (sign.kind === 'hanging' ? hangingBoard : signBoard)(ctx, wall, cell, { ...sign, s }, rgb(sign.colour))
   const { text, y, w, h, colour, glow } = sign

@@ -42,7 +42,8 @@ export function slats(ctx, wall, { from, to, step, h, d }, colour) {
 
 /** A raised field without an opening. From afar only its front shows. */
 export function panel(ctx, wall, { s, y, w, h, d = 0.04 }, colour, near) {
-  if (near) return ctx.plaster.box(wall, s - w / 2, s + w / 2, y, y + h, 0, d, colour)
+  // The sides of a deep panel show from afar too.
+  if (near || d > 0.5) return ctx.plaster.box(wall, s - w / 2, s + w / 2, y, y + h, 0, d, colour)
   ctx.plaster.poly([wall.at(s - w / 2, y, d), wall.at(s + w / 2, y, d), wall.at(s + w / 2, y + h, d), wall.at(s - w / 2, y + h, d)], [wall.n[0], 0, wall.n[1]], colour)
 }
 

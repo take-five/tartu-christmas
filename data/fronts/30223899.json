@@ -1,0 +1,151 @@
+{
+  "id": 30223899,
+  "address": "Wilhelm Struve 1",
+  "sources": {"front": "https://commons.wikimedia.org/wiki/File:Bibliotheca_Universitatis_Tartuensis.jpg (Dezidor, CC BY-SA 2.5, 2007-07-24)", "north": "https://www.mapillary.com/app/?pKey=1449312205416819 (richlv, CC BY-SA 4.0, 2018-04-30)", "west": "https://www.mapillary.com/app/?pKey=894805081078369 (richlv, CC BY-SA 4.0, 2019-04-21)", "winter": "https://www.mapillary.com/app/?pKey=1058360058419040 (black, CC BY-SA 4.0, 2022-01-23)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8492837 (2024-05-12), 8095220 (2024-04-27), 7205564 (2023-05-10), 7205616 (2023-05-10), for looking at only"},
+  "colour": "#b9b9b1",
+  "surface": "uprightBoards",
+  "sideSurface": "uprightBoards",
+  "trim": "#8f98a5",
+  "frame": "#2f2b27",
+  "roof": {"cover": "sheet", "colour": "#77797a", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 30,
+      "length": 41.2,
+      "source": "front",
+      "colour": "#3f4140",
+      "surface": "plaster",
+      "zones": [{"to": 5.1, "colour": "#b9b9b1", "surface": "uprightBoards"}],
+      "windows": [{"x": {"from": 2.94, "to": 38.26, "count": 7}, "y": 5.15, "w": 4.74, "h": 1.55, "panes": "triple", "surround": "none", "behind": "office"}],
+      "panels": [{"x": {"from": 2.94, "to": 38.26, "count": 7}, "y": 6.95, "w": 4.84, "h": 5.0, "d": 1.1, "colour": "#c0c0b9", "surface": "uprightBoards"}],
+      "pilasters": {"x": [5.89, 11.77, 17.66, 23.54, 29.43, 35.31], "w": 0.45, "d": 0.5, "to": 11.6, "colour": "#8b8c86"}
+    },
+    {
+      "ringPoint": 34,
+      "length": 23.4,
+      "source": "front",
+      "colour": "#3f4140",
+      "surface": "plaster",
+      "zones": [{"to": 5.1, "colour": "#b9b9b1", "surface": "uprightBoards"}],
+      "windows": [
+        {"x": {"from": 2.92, "to": 20.47, "count": 4}, "y": 5.15, "w": 4.7, "h": 1.55, "panes": "triple", "surround": "none", "behind": "office"},
+        {"x": {"from": 2.92, "to": 20.47, "count": 4}, "y": 2.9, "w": 4.7, "h": 0.75, "panes": "triple", "surround": "none", "behind": "office"}
+      ],
+      "panels": [{"x": {"from": 2.92, "to": 20.47, "count": 4}, "y": 6.95, "w": 4.8, "h": 5.0, "d": 1.1, "colour": "#c0c0b9", "surface": "uprightBoards"}],
+      "pilasters": {"x": [5.85, 11.7, 17.55], "w": 0.45, "d": 0.5, "to": 11.6, "colour": "#8b8c86"}
+    },
+    {
+      "ringPoint": 32,
+      "length": 12.1,
+      "source": "front",
+      "zones": [{"to": 3.7, "colour": "#34373a", "surface": "plaster"}, {"to": 4.4, "colour": "#8f98a5", "surface": "plaster"}],
+      "windows": [{"x": [2.6, 9.5], "y": 0.7, "w": 3.3, "h": 2.8, "panes": "triple", "kind": "shop", "surround": "none", "behind": "office"}],
+      "doors": [
+        {"x": 5.35, "y": 0.65, "w": 1.25, "h": 2.6, "kind": "glass", "colour": "#2f2b27", "behind": "office"},
+        {"x": 6.75, "y": 0.65, "w": 1.25, "h": 2.6, "kind": "glass", "colour": "#2f2b27", "behind": "office"}
+      ],
+      "pilasters": {"x": [0.35, 11.75], "w": 0.6, "d": 0.35, "colour": "#8f98a5", "to": 3.8},
+      "signs": [{"text": "BIBLIOTHECA UNIVERSITATIS TARTUENSIS", "x": 6.05, "y": 3.78, "w": 10.6, "h": 0.55, "colour": "#8f98a5"}]
+    },
+    {
+      "ringPoint": 31,
+      "length": 2.4,
+      "source": "front",
+      "colour": "#b9b9b1",
+      "surface": "uprightBoards",
+      "windows": []
+    },
+    {
+      "ringPoint": 33,
+      "length": 2.5,
+      "source": "front",
+      "colour": "#b9b9b1",
+      "surface": "uprightBoards",
+      "windows": []
+    },
+    {
+      "ringPoint": 25,
+      "length": 88.8,
+      "source": "north",
+      "colour": "#3f4140",
+      "surface": "plaster",
+      "zones": [{"to": 5.1, "colour": "#b9b9b1", "surface": "uprightBoards"}],
+      "windows": [{"x": {"from": 2.96, "to": 85.84, "count": 15}, "y": 5.15, "w": 4.77, "h": 1.55, "panes": "triple", "surround": "none", "behind": "office"}],
+      "panels": [{"x": {"from": 2.96, "to": 85.84, "count": 15}, "y": 6.95, "w": 4.87, "h": 5.0, "d": 1.1, "colour": "#c0c0b9", "surface": "uprightBoards"}],
+      "pilasters": {"x": [5.92, 11.84, 17.76, 23.68, 29.6, 35.52, 41.44, 47.36, 53.28, 59.2, 65.12, 71.04, 76.96, 82.88], "w": 0.45, "d": 0.5, "to": 11.6, "colour": "#8b8c86"}
+    },
+    {
+      "ringPoint": 20,
+      "length": 40.6,
+      "source": "west",
+      "colour": "#3f4140",
+      "surface": "plaster",
+      "zones": [{"to": 5.1, "colour": "#b9b9b1", "surface": "uprightBoards"}],
+      "windows": [{"x": {"from": 2.9, "to": 37.7, "count": 7}, "y": 5.15, "w": 4.65, "h": 1.55, "panes": "triple", "surround": "none", "behind": "office"}],
+      "panels": [{"x": {"from": 2.9, "to": 37.7, "count": 7}, "y": 6.95, "w": 4.75, "h": 5.0, "d": 1.1, "colour": "#c0c0b9", "surface": "uprightBoards"}],
+      "pilasters": {"x": [5.8, 11.6, 17.4, 23.2, 29.0, 34.8], "w": 0.45, "d": 0.5, "to": 11.6, "colour": "#8b8c86"}
+    },
+    {
+      "ringPoint": 17,
+      "length": 13.2,
+      "source": "air",
+      "colour": "#3f4140",
+      "surface": "plaster",
+      "zones": [{"to": 5.1, "colour": "#b9b9b1", "surface": "uprightBoards"}],
+      "windows": [{"x": {"from": 3.3, "to": 9.9, "count": 2}, "y": 5.15, "w": 5.45, "h": 1.55, "panes": "triple", "surround": "none", "behind": "office"}],
+      "panels": [{"x": {"from": 3.3, "to": 9.9, "count": 2}, "y": 6.95, "w": 5.55, "h": 5.0, "d": 1.1, "colour": "#c0c0b9", "surface": "uprightBoards"}],
+      "pilasters": {"x": [6.6], "w": 0.45, "d": 0.5, "to": 11.6, "colour": "#8b8c86"}
+    },
+    {
+      "ringPoint": 13,
+      "length": 22.7,
+      "source": "air",
+      "colour": "#3f4140",
+      "surface": "plaster",
+      "zones": [{"to": 5.1, "colour": "#b9b9b1", "surface": "uprightBoards"}],
+      "windows": [{"x": {"from": 2.84, "to": 19.86, "count": 4}, "y": 5.15, "w": 4.52, "h": 1.55, "panes": "triple", "surround": "none", "behind": "office"}],
+      "panels": [{"x": {"from": 2.84, "to": 19.86, "count": 4}, "y": 6.95, "w": 4.62, "h": 5.0, "d": 1.1, "colour": "#c0c0b9", "surface": "uprightBoards"}],
+      "pilasters": {"x": [5.67, 11.35, 17.02], "w": 0.45, "d": 0.5, "to": 11.6, "colour": "#8b8c86"}
+    },
+    {
+      "ringPoint": 0,
+      "length": 23.3,
+      "source": "guess",
+      "colour": "#3f4140",
+      "surface": "plaster",
+      "zones": [{"to": 5.1, "colour": "#b9b9b1", "surface": "uprightBoards"}],
+      "windows": [{"x": {"from": 2.91, "to": 20.39, "count": 4}, "y": 5.15, "w": 4.68, "h": 1.55, "panes": "triple", "surround": "none", "behind": "office"}],
+      "panels": [{"x": {"from": 2.91, "to": 20.39, "count": 4}, "y": 6.95, "w": 4.78, "h": 5.0, "d": 1.1, "colour": "#c0c0b9", "surface": "uprightBoards"}],
+      "pilasters": {"x": [5.83, 11.65, 17.48], "w": 0.45, "d": 0.5, "to": 11.6, "colour": "#8b8c86"}
+    },
+    {
+      "ringPoint": 5,
+      "length": 30,
+      "source": "guess",
+      "colour": "#3f4140",
+      "surface": "plaster",
+      "zones": [{"to": 5.1, "colour": "#b9b9b1", "surface": "uprightBoards"}],
+      "windows": [{"x": {"from": 3.0, "to": 27.0, "count": 5}, "y": 5.15, "w": 4.85, "h": 1.55, "panes": "triple", "surround": "none", "behind": "office"}],
+      "panels": [{"x": {"from": 3.0, "to": 27.0, "count": 5}, "y": 6.95, "w": 4.95, "h": 5.0, "d": 1.1, "colour": "#c0c0b9", "surface": "uprightBoards"}],
+      "pilasters": {"x": [6.0, 12.0, 18.0, 24.0], "w": 0.45, "d": 0.5, "to": 11.6, "colour": "#8b8c86"}
+    },
+    {
+      "ringPoint": 7,
+      "length": 30.6,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 8,
+      "length": 12.2,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 6,
+      "length": 10.9,
+      "source": "guess",
+      "windows": []
+    }
+  ]
+}

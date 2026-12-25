@@ -1,0 +1,70 @@
+{
+  "id": 30226649,
+  "address": "Vanemuise 33",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=220682296139926 (richlv, CC BY-SA 4.0, 2018-04-30)", "near": "https://www.mapillary.com/app/?pKey=454964412274083 (richlv, CC BY-SA 4.0, 2018-04-30)", "newest": "https://www.mapillary.com/app/?pKey=134912149121443 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "back": "https://www.mapillary.com/app/?pKey=905215003371887 (richlv, CC BY-SA 4.0, 2019-04-21)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095275 (2024-04-27), 8090206 (2024-04-27), 6838894 (2023-04-19), for looking at only"},
+  "colour": "#cdc3a3",
+  "surface": "roughcast",
+  "trim": "#d6cfb5",
+  "frame": "#f0f1f1",
+  "pipe": "#4b4f55",
+  "roof": {"cover": "tin", "colour": "#6d7579", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 18.8,
+      "source": "street",
+      "windows": [
+        {"x": [2.9, 7.0, 9.6, 12.2, 14.8], "y": 12.0, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [2.9, 7.0, 9.6, 12.2, 14.8], "y": 8.65, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [2.9, 7.0, 9.6, 12.2, 14.8], "y": 5.3, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [2.9, 9.6, 12.2, 14.8], "y": 2.05, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill", "behind": "office"},
+        {"x": [7.0], "y": 2.95, "w": 1.3, "h": 0.85, "panes": "pair", "surround": "sill"}
+      ],
+      "doors": [{"x": 4.65, "y": 0.25, "w": 0.95, "h": 2.2, "colour": "#3d2a28"}, {"x": 7.0, "y": 0.25, "w": 1.25, "h": 2.2, "colour": "#3d2a28"}],
+      "panels": [{"x": [4.6], "y": 3.35, "w": 1.15, "h": 0.5, "d": 0.45, "colour": "#d9dad8"}],
+      "pipes": [0.25],
+      "plinth": {"to": 1.35, "colour": "#8f8f90", "surface": "plaster"},
+      "cornice": {"h": 0.3, "d": 0.5, "colour": "#5a5f62"}
+    },
+    {
+      "ringPoint": 1,
+      "length": 40.3,
+      "source": "air",
+      "windows": [
+        {"x": [5.55, 9.2, 12.85, 16.5, 20.15, 23.8, 27.45, 31.1, 34.75], "y": 12.0, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [5.55, 9.2, 12.85, 16.5, 20.15, 23.8, 27.45, 31.1, 34.75], "y": 8.65, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [5.55, 9.2, 12.85, 16.5, 20.15, 23.8, 27.45, 31.1, 34.75], "y": 5.3, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [5.55, 9.2, 12.85, 16.5, 23.8, 27.45, 31.1, 34.75], "y": 2.05, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill", "behind": "office"}
+      ],
+      "doors": [{"x": 20.15, "y": 0.4, "w": 1.6, "h": 2.7, "colour": "#5a4638", "surround": "wide", "light": 0.6, "steps": 2}],
+      "plinth": {"to": 1.35, "colour": "#8f8f90", "surface": "plaster"},
+      "cornice": {"h": 0.3, "d": 0.5, "colour": "#5a5f62"}
+    },
+    {
+      "ringPoint": 9,
+      "length": 12.2,
+      "source": "back",
+      "windows": [
+        {"x": [5.2], "y": 12.0, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [5.2], "y": 8.65, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [5.2], "y": 5.3, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": [5.2], "y": 2.05, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"}
+      ],
+      "plinth": {"to": 1.35, "colour": "#8f8f90", "surface": "plaster"},
+      "cornice": {"h": 0.3, "d": 0.5, "colour": "#5a5f62"}
+    },
+    {
+      "ringPoint": 7,
+      "length": 16,
+      "source": "guess",
+      "windows": [
+        {"x": {"from": 2.0, "to": 14.0, "count": 4}, "y": 12.0, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": {"from": 2.0, "to": 14.0, "count": 4}, "y": 8.65, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": {"from": 2.0, "to": 14.0, "count": 4}, "y": 5.3, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"},
+        {"x": {"from": 2.0, "to": 14.0, "count": 4}, "y": 2.05, "w": 1.3, "h": 1.75, "panes": "foot", "surround": "sill"}
+      ],
+      "plinth": {"to": 1.35, "colour": "#8f8f90", "surface": "plaster"},
+      "cornice": {"h": 0.3, "d": 0.5, "colour": "#5a5f62"}
+    }
+  ]
+}

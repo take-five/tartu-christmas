@@ -52,7 +52,7 @@ const FACE = {
   canopies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 5), 'd!': true, rise: number(0.1, 3), posts: yes, colour, 'colour!': true }),
   pipes: listOf(X),
   // `glow` is the colour of letters that shine, and without a `colour` they have no board. A `round` sign has one word on each line, and a `lit` one shines.
-  // A `stacked` one is a banner with upright letters of the colour `ink` below each other, `out` metres in front of the wall.
+  // A `stacked` one is a banner with upright letters of the colour `ink` below each other. It and a `round` one can hang `out` metres in front of the wall.
   signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging', 'round', 'roundHanging', 'stacked']), turned: yes, x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, glow: colour, lit: yes, ink: colour, out: number(0, 1) }),
   // `y` is the foot of the pole. The colours are bands from the top, or from the pole when `upright`. A `text` such as "W&R|WILLY" has its large line first.
   flags: listOf({ x: X, 'x!': true, y: Y, 'y!': true, colours: listOf(colour), 'colours!': true, upright: yes, text }),
@@ -64,7 +64,7 @@ const FACE = {
   stripes: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, x0: X, 'x0!': true, x1: X, 'x1!': true, step: number(0.2, 5), 'step!': true, w: number(0.05, 2), 'w!': true, colour, 'colour!': true }),
   // Metal slats across the whole wall, `d` metres in front of the windows, one at each `step`. Nobody sees them from afar.
   slats: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, step: number(0.1, 3), 'step!': true, h: number(0.03, 1), 'h!': true, d: number(0.05, 0.6), 'd!': true, colour, 'colour!': true }),
-  panels: listOf({ x: row, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, d: number(0.02, 0.5), colour }),
+  panels: listOf({ x: row, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, d: number(0.02, 1.5), colour, surface }),
   statues: listOf({ x: X, 'x!': true, y: Y, 'y!': true, h: number(0.5, 5), 'h!': true, colour }),
   // The height of the masonry, where it ends below the roof edge.
   eave: number(2, 40),

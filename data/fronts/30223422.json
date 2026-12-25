@@ -1,0 +1,71 @@
+{
+  "id": 30223422,
+  "address": "Vanemuise 8",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=735703817751035 (black, CC BY-SA 4.0, 2022-01-23)", "sign": "https://www.mapillary.com/app/?pKey=183786674232877 (black, CC BY-SA 4.0, 2022-02-26)", "hill": "https://www.mapillary.com/app/?pKey=888850348343996 (richlv, CC BY-SA 4.0, 2018-04-30)", "before": "https://commons.wikimedia.org/wiki/File:Struve_tänav_Vanemuise_ristmikult.JPG (Adeliine, CC BY-SA 3.0, 2012-02-17)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8492837 (2024-05-12), 7205616 (2023-05-10), 5593298 (2022-04-13), for looking at only"},
+  "colour": "#ddd3c9",
+  "surface": "roughcast",
+  "trim": "#eef0f2",
+  "frame": "#f2f3f4",
+  "pipe": "#a3a9ad",
+  "roof": {"cover": "tin", "colour": "#8f979c", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 19,
+      "source": "street",
+      "windows": [
+        {"x": [1.9, 4.6, 7.3, 10.2, 12.6, 15.0, 17.3], "y": 9.95, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide", "source": "air"},
+        {"x": [1.9, 4.6, 7.3, 10.2, 12.6, 15.0, 17.3], "y": 6.75, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide"},
+        {"x": [4.6, 7.3], "y": 3.55, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide", "behind": "office"},
+        {"x": [12.6, 15.0, 17.3], "y": 3.55, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide"},
+        {"x": [10.75], "y": 3.9, "w": 0.45, "h": 1.1, "panes": "one", "surround": "none"}
+      ],
+      "doors": [
+        {"x": 1.7, "y": 2.55, "w": 1.2, "h": 2.4, "colour": "#2b4a8c", "surround": "wide", "steps": 2},
+        {"x": 9.75, "y": 2.45, "w": 1.1, "h": 2.4, "colour": "#a8452c", "light": 0.3}
+      ],
+      "canopies": [{"x": 10.2, "y": 5.2, "w": 2.4, "d": 0.5, "colour": "#c3c8cb"}],
+      "pipes": [8.95],
+      "plinth": {"to": 3.3, "colour": "#8b8a85", "surface": "roughcast"},
+      "cornice": {"h": 0.4, "d": 0.5, "colour": "#e4dccf"}
+    },
+    {
+      "ringPoint": 8,
+      "length": 0.4,
+      "windows": [],
+      "plinth": {"to": 3.3, "colour": "#8b8a85", "surface": "roughcast"},
+      "cornice": {"h": 0.4, "d": 0.5, "colour": "#e4dccf"}
+    },
+    {
+      "ringPoint": 7,
+      "length": 16.2,
+      "source": "street",
+      "windows": [
+        {"x": [2.1, 4.7, 7.6, 10.4, 13.2], "y": 10.95, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide", "source": "air"},
+        {"x": [2.1, 4.7, 7.6, 10.4, 13.2], "y": 7.75, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide"},
+        {"x": [2.1, 4.7, 10.4, 13.2], "y": 4.55, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide", "behind": "office"}
+      ],
+      "doors": [{"x": 7.6, "y": 2.85, "w": 1.2, "h": 2.4, "colour": "#7d4f38", "surround": "wide", "steps": 3, "light": 0.3}],
+      "canopies": [{"x": 7.6, "y": 5.65, "w": 2.4, "d": 0.9, "rise": 0.25, "colour": "#c3c8cb"}],
+      "pipes": [0.2, 6.3],
+      "plinth": {"to": 3.75, "colour": "#8b8a85", "surface": "roughcast"},
+      "cornice": {"h": 0.4, "d": 0.5, "colour": "#e4dccf"},
+      "signs": [{"text": "STOMER HAMBARAVI", "kind": "hanging", "x": 5.9, "y": 5.75, "w": 1.3, "h": 0.5, "colour": "#1f2226", "source": "sign"}]
+    },
+    {
+      "ringPoint": 15,
+      "length": 32.2,
+      "source": "hill",
+      "windows": [
+        {"x": [3.7, 6.8, 9.9, 13.0, 16.1, 19.6, 23.2, 26.4, 29.6], "y": 9.95, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide"},
+        {"x": [3.7, 6.8, 9.9, 13.0, 16.1, 19.6, 23.2, 26.4, 29.6], "y": 6.75, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide"},
+        {"x": [3.7, 6.8, 9.9, 13.0, 16.1, 23.2, 26.4, 29.6], "y": 3.55, "w": 1.15, "h": 1.45, "panes": "pair", "surround": "wide"}
+      ],
+      "passages": [{"x": 19.6, "y": 1.0, "w": 2.4, "h": 3.5}],
+      "pipes": [0.3, 11.6, 21.6, 31.9],
+      "plinth": {"to": 2.9, "colour": "#8b8a85", "surface": "roughcast"},
+      "bands": [{"y": 6.2, "h": 0.14, "d": 0.08, "colour": "#e4dccf"}],
+      "cornice": {"h": 0.4, "d": 0.5, "colour": "#e4dccf"}
+    }
+  ]
+}

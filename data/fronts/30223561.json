@@ -1,0 +1,55 @@
+{
+  "id": 30223561,
+  "address": "Vanemuise 21",
+  "sources": {"corner": "https://www.mapillary.com/app/?pKey=710247587067502 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "street": "https://www.mapillary.com/app/?pKey=402321891840206 (black, CC BY-SA 4.0, 2022-01-23)", "winter": "https://www.mapillary.com/app/?pKey=162783586256790 (black, CC BY-SA 4.0, 2022-01-23)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8492837 (2024-05-12), 6838825 (2023-04-19), 8095275 (2024-04-27), for looking at only"},
+  "colour": "#a9b09c",
+  "surface": "roughcast",
+  "trim": "#eef0f2",
+  "frame": "#5b5f5c",
+  "pipe": "#c9ccc8",
+  "roof": {"cover": "tin", "colour": "#7f8b93", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 10,
+      "length": 25.9,
+      "source": "air",
+      "windows": [
+        {"x": [2.7, 7.5, 10.0, 12.5, 17.2, 20.0, 22.7], "y": 10.8, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide"},
+        {"x": [2.7, 7.5, 10.0, 12.5, 17.2, 20.0, 22.7], "y": 6.85, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide"},
+        {"x": [2.7, 7.5, 10.0, 12.5, 17.2], "y": 2.9, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide", "behind": "office"},
+        {"x": [22.7], "y": 3.7, "w": 0.9, "h": 0.75, "panes": "one", "surround": "flat"},
+        {"x": [7.5, 12.5, 17.2], "y": 0.45, "w": 0.9, "h": 0.6, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [{"x": 22.7, "y": 0.5, "w": 1.3, "h": 2.4, "colour": "#e3e5e2", "surround": "wide"}],
+      "pipes": [14.9],
+      "bands": [],
+      "plinth": {"to": 1.6, "colour": "#8a8c88", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.6, "colour": "#dfe1da", "dentils": true}
+    },
+    {
+      "ringPoint": 11,
+      "length": 29,
+      "source": "corner",
+      "windows": [
+        {"x": [2.1, 5.14, 8.18, 11.22, 14.26, 17.3, 20.34, 23.38, 26.42], "y": 10.8, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide"},
+        {"x": [2.1, 5.14, 8.18, 11.22, 14.26, 17.3, 20.34, 23.38, 26.42], "y": 6.85, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide"},
+        {"x": [2.1, 5.14, 8.18, 11.22, 14.26, 17.3, 20.34, 23.38, 26.42], "y": 2.9, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide"}
+      ],
+      "pipes": [0.3, 15.7, 28.7],
+      "plinth": {"to": 1.6, "colour": "#8a8c88", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.6, "colour": "#dfe1da", "dentils": true}
+    },
+    {
+      "ringPoint": 9,
+      "length": 14,
+      "source": "air",
+      "windows": [
+        {"x": [5.0, 8.7], "y": 10.8, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide"},
+        {"x": [5.0, 8.7], "y": 6.85, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide"},
+        {"x": [5.0, 8.7], "y": 2.9, "w": 1.15, "h": 1.9, "panes": "pair", "surround": "wide"}
+      ],
+      "plinth": {"to": 1.6, "colour": "#8a8c88", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.6, "colour": "#dfe1da", "dentils": true}
+    }
+  ]
+}
