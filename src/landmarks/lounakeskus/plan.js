@@ -66,7 +66,7 @@ export const EAST = [
 export const ARCH = { s0: 33, s1: 111, middle: -49, half: 19, eave: 44.9, rise: 5.6 }
 
 /** The front shops stand 3 m back below the edge of their roof. */
-export const OVERHANG = { s0: 132.2, s1: 246, wall: -9, edge: -6, under: 39.5, top: 41.9 }
+export const OVERHANG = { s0: 132.2, s1: 245.6, wall: -9, edge: -6, under: 39.5, top: 41.9 }
 /** Both main entrances have the same white frame. */
 export const PORTALS = [{ s0: 113.2, s1: 132.1, edge: -3.9, wall: -5.4, pillars: [119.6, 125.6] }, { s0: 245.6, s1: 264.4, edge: -6, wall: -7.5, pillars: [252, 258] }]
 /** The big screen beside the main entrance. */

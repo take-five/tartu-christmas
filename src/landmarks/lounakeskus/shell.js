@@ -70,7 +70,7 @@ export function arch({ ctx, near }) {
     const [out, up] = [-Math.cos(m) / half, Math.sin(m) / rise]
     const l = Math.hypot(out, up)
     ctx.snow.poly([FRAME.at(s0, y0, d0), FRAME.at(s1, y0, d0), FRAME.at(s1, y1, d1), FRAME.at(s0, y1, d1)], [(FRAME.n[0] * out) / l, up / l, (FRAME.n[1] * out) / l], SNOW)
-    ends.forEach((wall, i) => ctx.plaster.poly([wall.at(d0, eave - 0.3), wall.at(d1, eave - 0.3), wall.at(d1, y1), wall.at(d0, y0)], [wall.n[0], 0, wall.n[1]], i ? GREY : BROWN))
+    ends.forEach((wall, i) => ctx.plaster.poly([wall.at(d0, eave), wall.at(d1, eave), wall.at(d1, y1), wall.at(d0, y0)], [wall.n[0], 0, wall.n[1]], i ? GREY : BROWN))
   }
   const wall = west(s0)
   const bays = 8

@@ -19,7 +19,7 @@ function portal(c, { s0, s1, edge, wall, pillars }) {
   const { ctx } = c
   const glass = north(wall)
   const [low] = groundBelow(c, north(edge), s0, s1)
-  ctx.plaster.box(FRAME, s0, s1, 42.05, 42.9, wall - 0.2, edge, PALE, { topColour: SNOW })
+  ctx.plaster.box(FRAME, s0, s1, 42.05, 42.9, wall, edge, PALE, { back: true, topColour: SNOW })
   for (const s of [s0, s1 - 0.85, ...pillars]) ctx.plaster.box(FRAME, s, s + 0.85, low - 0.4, pillars.includes(s) ? 40.7 : 42.05, edge - 0.85, edge, PALE, { back: true })
   for (const s of [s0, s1 - 0.85]) ctx.plaster.box(FRAME, s, s + 0.85, low - 0.4, 42.05, wall - 0.2, edge - 0.85, PALE)
   ctx.plaster.box(FRAME, s0 + 0.85, s1 - 0.85, 40.7, 42.05, wall, edge + 0.05, DARK)

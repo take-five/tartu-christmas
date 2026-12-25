@@ -4,10 +4,11 @@ import { distanceToSegment, inside } from '../../src/geo/polygon.js'
 import { FONT } from '../../src/landmarks/lounakeskus/letters.js'
 import { EAST, WEST, at, inPlan } from '../../src/landmarks/lounakeskus/plan.js'
 import { EAST_RING, WEST_RING } from '../../src/landmarks/lounakeskus/shell.js'
-import { buildTile } from '../../src/tiles/buildTile.js'
+import { buildTile, createContext } from '../../src/tiles/buildTile.js'
 import { tileOf } from '../../src/tiles/grid.js'
 import { VIEWS } from '../../src/views.js'
 import { checkLandmark, holesIn } from '../support/landmark.js'
+import { samePlane } from '../support/samePlane.js'
 import { go, walkerIn } from '../support/walk.js'
 import { loadTown, outsideSite } from './town.js'
 
@@ -44,6 +45,16 @@ test('both parts together have no hole', () => {
   const build = (ctx, { far }) => sites.forEach(({ module, site }) => module.build(ctx, { ...site, far }))
   const holes = holesIn({ module: { build }, site: sites[0].site })
   assert.ok(Math.max(...holes) < 2, `${holes}`)
+})
+
+for (const near of [true, false]) test(`no large surfaces of different looks share a plane from ${near ? 'near' : 'afar'}`, () => {
+  const ctx = createContext({ merged: !near })
+  for (const id of [WEST_ID, EAST_ID]) {
+    const { module, site } = outsideSite(city, id)
+    module.build(ctx, { ...site, far: !near })
+  }
+  const pairs = samePlane(Object.entries(ctx.builders).map(([name, b]) => [name, b.arrays()]), { gap: 0.0005, least: 0.05 })
+  assert.deepEqual(pairs.slice(0, 12).map(({ a, b, area, at: [x, y, z] }) => [a.name, b.name, +area.toFixed(1), ...inPlan(x, z).map(Math.round), Math.round(y)].join(' ')), [])
 })
 
 test('the player walks from the road to the main entrance, and not through the doors', () => {
