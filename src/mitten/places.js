@@ -6,6 +6,6 @@ export const PLACES = [
   { name: 'Lossi street', post: [-204.6, -120.96], lost: [-205.56, -121.32] },
   { name: 'Magasini street', post: [-145.57, -326.05], lost: [-146.3, -325.33] },
   { name: 'Vallikraavi park', post: [-17.89, 306.36], lost: [-17.28, 307.19] },
-  { name: 'Lutsu street', post: [-298.41, -282.94], lost: [-298.97, -283.05] },
+  { name: 'south end of Lai street', post: [-307.16, -301.3], lost: [-307.72, -300.47] },
   { name: 'botanical garden', post: [-18.2, -392.8], lost: [-17.39, -392.17] },
 ]
