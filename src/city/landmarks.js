@@ -58,6 +58,7 @@ export function withLandmarks(map, terrain) {
     footprints,
     obstacles: landmarks.flatMap((site) => site.module.obstacles?.(site) ?? []),
     grades: landmarks.flatMap((site) => site.module.grades?.(site) ?? []),
+    cellars: landmarks.flatMap((site) => site.module.cellars?.(site) ?? []),
     floors: landmarks.flatMap((site) => site.module.floors?.(site) ?? []),
     roads: landmarks.reduce((roads, { module }) => module.roads?.(roads) ?? roads, map.roads),
     buildings: left(map.buildings),

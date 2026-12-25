@@ -1,7 +1,7 @@
 /**
  * Hand-made landmarks. Each module exports `ids` from OpenStreetMap and `build(ctx, site)`.
  * Optional exports: `deck(site)` for a surface that people walk on (`flat` for a floor that has no banks), `floors(site)` for steps
- * and other floors as { covers(x, z), height(x, z) }, `grades(site)` for ground that is lower than in the survey as { ring, height(x, z) }, `obstacles(site)` for things on the square as { x, z, r }, `keepOut(site)` for
+ * and other floors as { covers(x, z), height(x, z) }, `cellars(site)` for outlines without ground, `grades(site)` for ground that is lower than in the survey as { ring, height(x, z) }, `obstacles(site)` for things on the square as { x, z, r }, `keepOut(site)` for
  * outlines outside the footprint, and `replaces` for map items that the module draws itself.
  * In the centre a `keepOut` item can also be `{ ring, height }`, for a roof that a flight must not enter, and
  * `roads(list)` corrects the road map. An `area` with `cleared` is bare asphalt.

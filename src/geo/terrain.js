@@ -89,6 +89,7 @@ function withEnds({ ring, from, to }) {
 /**
  * The ground of the centre. `city.floors` are more places to walk on: { covers(x, z), height(x, z) }, and `city.ice` is such a place on the river. `heights` is the ArrayBuffer of heights.bin and `city` is the parsed city.json.
  * `city.grades` are places where a landmark lowers the ground: { ring, height(x, z) }.
+ * `city.cellars` are outlines without ground, because a landmark has a room there that lies lower than the street.
  * It has no DOM use, because the city is also built in a Web Worker.
  */
 export function createTerrain(heights, city) {
@@ -101,7 +102,7 @@ export function createTerrain(heights, city) {
   const banks = new Banks(city.quays ?? [])
   const behind = banks.level(grid, { x0, z0, step, nx, nz }, river.level)
   for (const deck of city.decks) if (deck.landmark && !deck.flat) raiseBanks(grid, banks, { x0, z0, step, nx, nz }, deck)
-  const cuttings = new Cuttings(city.carParks ?? [])
+  const cuttings = new Cuttings(city.carParks ?? [], city.cellars)
   cuttings.level(grid, { x0, z0, step, nx, nz })
   const inRiver = insideOf(river.ring)
   const decks = city.decks.map((d) => deckSurface(d.landmark && !d.flat ? withEnds(d) : d.ring, [d.from, d.to], d.heights))
