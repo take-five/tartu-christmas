@@ -27,6 +27,8 @@ const KINDS = {
   empty: { fronts: [], middle: null, back: null, light: '#ffe0b8', floor: '#6b645a', board: '#6b645a', words: [] },
   /** A hall with benches, for a bus station or the way into a large house. */
   hall: { fronts: [], seats: 'bench', back: 'office', light: '#fff2dc', floor: '#8f8d88', board: '#8f8d88', words: [] },
+  phones: { fronts: [], middle: 'white', back: 'white', light: '#f6f8fc', floor: '#a4a49e', board: '#c9ccc8', words: [] },
+  jewellery: { fronts: [], middle: 'white', back: 'white', light: '#ffe2b4', floor: '#8a6f4c', board: '#8f7a5e', words: [] },
 }
 
 /** Places in the picture of seats, as the first one and their number. Each room has them in another order, see shopView.js. */

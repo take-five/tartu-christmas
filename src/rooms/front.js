@@ -1,6 +1,7 @@
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { REVEAL } from '../city/facade.js'
 import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
+import { shopSeed } from '../city/facade/shopKinds.js'
 import { leafPanes } from './leaf.js'
 import { nearestOn } from './hollow.js'
 
@@ -50,7 +51,7 @@ export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left,
     const jamb = colour.map((c) => c * 0.8)
     for (const [s, side] of [[0, 1], [w, -1]]) ctx.plaster.poly([wall.at(s, sill, 0), wall.at(s, sill, -GLASS), wall.at(s, top, -GLASS), wall.at(s, top, 0)], [wall.r[0] * side, 0, wall.r[1] * side], jamb)
     for (const [y, up] of [[sill, 1], [top, -1]]) ctx.plaster.poly([wall.at(0, y, 0), wall.at(w, y, 0), wall.at(w, y, -GLASS), wall.at(0, y, -GLASS)], [0, up, 0], jamb)
-    const glass = ([s0, s1, y0, y1], d) => ctx.window.poly(quad(s0, s1, sill + y0, sill + y1, d), out, [1, 1, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], [s1 - s0, y1 - y0, 0.4, SHOP])
+    const glass = ([s0, s1, y0, y1], d) => ctx.window.poly(quad(s0, s1, sill + y0, sill + y1, d), out, [1, 1, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], [s1 - s0, y1 - y0, room.hall ? shopSeed('hall', 0.4, true) : 0.4, SHOP])
     if (!opening.door) return glass([0, w, 0, opening.h], -GLASS)
     ctx.wood.poly(quad(0, w, sill, top, -GLASS), out, rgb(opening.colour).map((c) => c * DOOR_LIGHT))
     for (const pane of leafPanes(opening)) glass(pane, 0.02 - GLASS)

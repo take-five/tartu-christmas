@@ -1,6 +1,7 @@
 import { boxOf } from '../geo/Lookup.js'
 import { wallFrame } from '../geo/MeshBuilder.js'
 import { area, edge, inside } from '../geo/polygon.js'
+import { heightsAt } from './mall/storeys.js'
 
 /** A door channel reaches this far into the room, so that the floor has no gap at the inner wall. */
 const OVERLAP = 0.05
@@ -42,7 +43,7 @@ export function firstHit(ring, from, dir) {
 /** A room in a house that the player can enter. README.md in this folder tells how to describe one. */
 export class Room {
   constructor(plan) {
-    Object.assign(this, { furniture: [], lamps: [], guests: [], staff: [], ...plan })
+    Object.assign(this, { furniture: [], lamps: [], guests: [], staff: [], walkers: [], ...plan })
     this.frame = frameOf(plan.wall)
     const ring = plan.plan.map(([u, v]) => this.frame.at(u, v))
     this.ring = area(ring) > 0 ? ring : ring.reverse()
@@ -66,6 +67,11 @@ export class Room {
     return x >= x0 && x <= x1 && z >= z0 && z <= z1 && [this.ring, ...this.ways].some((ring) => inside(ring, x, z))
   }
 
+  /** Metres to the nearest door, and 0 in the room. */
+  distanceTo(x, z) {
+    return this.covers(x, z) ? 0 : Math.min(...this.doors.map(({ middle }) => Math.hypot(middle[0] - x, middle[1] - z)))
+  }
+
   /** The height of the floor: `rise` metres above the street in front of the first door. */
   floorAt(ground) {
     const [{ u, frame }] = this.doors
@@ -74,7 +80,24 @@ export class Room {
 
   /** True for a person whose feet are at the height `y`. */
   holds(x, y, z, ground) {
-    return this.covers(x, z) && Math.abs(y - this.floorAt(ground)) < STOREY
+    const up = y - this.floorAt(ground)
+    return this.covers(x, z) && up > -STOREY && up < (this.hall?.top ?? STOREY)
+  }
+
+  /** The heights above the floor on which a person can stand at a place in the room. */
+  heightsAt(x, z) {
+    return this.hall ? heightsAt(this, this.frame.local(x, z)) : [0]
+  }
+
+  /** The height above the floor of a thing or a person with a `storey`. */
+  levelOf({ storey = 0 }) {
+    return storey && this.hall.storeys[storey].y
+  }
+
+  /** The heights between which a thing on its storey is an obstacle. */
+  limitsOf(thing, floor) {
+    const y0 = floor + this.levelOf(thing) - 1
+    return { y0, y1: y0 + this.height }
   }
 
   /** A frame for MeshBuilder.box at a place in the room. Its front looks back to the front wall, and `turn` is in degrees, clockwise from above. */

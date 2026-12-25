@@ -8,9 +8,12 @@ import { movePeople, peopleColliders, peopleOf } from './guests.js'
 import { leavesOf } from './leaf.js'
 import { ROOMS } from './list.js'
 import { roomField, roomMaterial } from './material.js'
+import { hallParts } from './mall/hall.js'
+import { hallField } from './mall/light.js'
+import { carried, hallColliders } from './mall/storeys.js'
+import { hallMaterial } from './mall/surfaces.js'
+import { drawLeaf, drawPanes, drawShell, reveal } from './shell.js'
 import { Visits } from './Visits.js'
-import { wordSheet } from './words.js'
-import { drawLeaf, drawPanes, drawShell } from './shell.js'
 
 /** The page prepares a room at this distance in metres, draws it at the next one, and keeps it up to the last one. */
 const [PREPARE, SHOW, KEEP] = [90, 32, 36]
@@ -18,16 +21,19 @@ const [PREPARE, SHOW, KEEP] = [90, 32, 36]
 const PAUSE = 20
 /** Things on this layer stay in the picture while the player sees nothing of the street. */
 const INDOORS = 1
+/** Eyes this many metres above the floor see no opening to the street. */
+const UPSTAIRS = 4.3
 
 /** The meshes of one room and its doors. */
 class RoomModel {
   group = new THREE.Group()
   isReady = false
 
-  constructor(room, floor, field, pane, words) {
-    Object.assign(this, { room, floor, doors: room.doors.map((opening) => new Door(opening)), furniture: [...furnitureColliders(room), ...peopleColliders(room)] })
-    this.field = roomField(field, room, floor)
-    const material = roomMaterial(this.field, words)
+  /** `hall` has the parts of a hall, which take longer to make. */
+  constructor(room, floor, field, { pane, window: goodsMaterial }, hall) {
+    Object.assign(this, { room, floor, doors: room.doors.map((opening) => new Door(opening)), furniture: [...furnitureColliders(room, floor), ...peopleColliders(room, floor), ...(room.hall ? hallColliders(room, floor) : [])] })
+    this.field = field
+    const material = (room.hall ? hallMaterial : roomMaterial)(this.field)
     const mesh = (builder, of, options) => {
       const made = builder.mesh(of, options)
       made.layers.enable(INDOORS)
@@ -39,15 +45,17 @@ class RoomModel {
       if (solid.index.length) parent.add(mesh(solid, material, { cast: false }))
       if (glass.index.length) parent.add(Object.assign(mesh(glass, pane, { cast: false, receive: false }), { renderOrder: 2 }))
     }
-    const build = (draw) => {
-      const [solid, glass] = [new MeshBuilder({ surfaces: true }), new MeshBuilder()]
+    const build = (draw, { solid, glass } = { solid: new MeshBuilder({ surfaces: true }), glass: new MeshBuilder() }) => {
       draw(solid, glass)
       return [solid, glass]
     }
     add(this.group, ...build((solid, glass) => {
-      drawShell(solid, room, floor)
+      if (room.hall) {
+        for (const opening of room.openings) reveal(solid, room, opening, floor)
+        this.group.add(mesh(hall.goods, goodsMaterial, { cast: false, receive: false }))
+      } else drawShell(solid, room, floor)
       drawPanes(solid, glass, room, floor)
-    }))
+    }, hall))
     this.leaves = this.doors.flatMap((door) => leavesOf(door.opening).map(([s0, s1], k) => {
       const leaf = new THREE.Group()
       add(leaf, ...build((solid, glass) => drawLeaf(solid, glass, door.opening, k)))
@@ -75,7 +83,14 @@ class RoomModel {
   }
 
   get colliders() {
-    return [...this.furniture, ...(this.visits?.colliders ?? []), ...this.doors.flatMap((door) => door.colliders(GLASS))]
+    const walking = (this.people ?? []).filter((p) => p.way).map(({ x, y, z }) => ({ x, z, r: 0.3, y0: y - 1, y1: y + 2 }))
+    return [...this.furniture, ...walking, ...(this.visits?.colliders ?? []), ...this.doors.flatMap((door) => door.colliders(GLASS))]
+  }
+
+  /** The steps of the escalators move. The shader repeats itself after 800 seconds. */
+  move(dt) {
+    const time = this.field.uniforms.hallHeights?.value
+    if (time) time.w = (time.w + dt) % 800
   }
 }
 
@@ -90,8 +105,8 @@ export class Rooms {
   inside = null
   pause = 0
 
-  constructor({ scene, camera, renderer, field, tiles, city, pane, shadow }) {
-    Object.assign(this, { scene, camera, renderer, field, tiles, city, pane, shadow })
+  constructor({ scene, camera, renderer, field, tiles, city, materials, shadow }) {
+    Object.assign(this, { scene, camera, renderer, field, tiles, city, materials, shadow })
     this.frustum = new THREE.Frustum()
     this.view = new THREE.Matrix4()
   }
@@ -120,18 +135,30 @@ export class Rooms {
     if (crowd) {
       this.shown.people ??= peopleOf(room, floor, crowd.cast)
       visits?.update(dt, player, crowd.pool, this.shown.people)
-      crowd.indoors = [...this.shown.people, ...(visits?.people ?? [])]
+      const people = [...this.shown.people, ...(visits?.people ?? [])]
+      // Nobody on the street sees the upper floors.
+      crowd.indoors = this.inside ? people : people.filter(({ y }) => y < floor + UPSTAIRS)
     }
-    movePeople(this.shown.people ?? [], dt)
-    const onFoot = !player.seat && !player.free && Math.abs(player.floor - floor) < 3
+    movePeople(this.shown.people ?? [], dt, room.frame, player)
+    this.shown.move(dt)
+    const onFoot = !player.seat && !player.free && player.floor > floor - 3 && player.floor < floor + (room.hall?.top ?? 3)
     for (const door of doors) door.update(dt, onFoot ? player : null, visits?.people)
     this.shown.hang()
     this.inside = onFoot && room.holds(player.x, player.floor, player.z, this.city.terrain.ground) ? this.shown : null
+    if (this.inside && room.hall) this.#ride(dt, player)
+  }
+
+  /** The steps of an escalator carry the player along. */
+  #ride(dt, player) {
+    const { room, floor } = this.inside
+    const place = room.frame.local(player.x, player.z)
+    const way = carried(room, place, player.floor - floor, dt)
+    if (way) [player.x, player.z] = room.frame.at(place[0] + way[0], place[1] + way[1])
   }
 
   #choose({ x, z }) {
     if (!ROOMS.length) return
-    const far = (room) => Math.hypot(...room.doors[0].middle.map((v, k) => v - [x, z][k]))
+    const far = (room) => room.distanceTo(x, z)
     const room = ROOMS.reduce((best, r) => (far(r) < far(best) ? r : best))
     const distance = far(room)
     if (distance < PREPARE && !this.models.has(room)) this.#prepare(room)
@@ -150,11 +177,14 @@ export class Rooms {
   async #prepare(room) {
     // The ground of the town is exact only when its file is there.
     if (!this.#fronts(room).length) return
+    this.models.set(room, null)
     const { ground, walk } = this.city.terrain
-    const model = new RoomModel(room, room.floorAt(ground), this.field, this.pane, wordSheet())
-    if (room.visits) model.visits = new Visits({ room, floor: model.floor, colliders: model.furniture, walk })
+    const floor = room.floorAt(ground)
+    const hall = room.hall && await hallParts(room, floor)
+    const field = await (room.hall ? hallField : roomField)(this.field, room, floor)
+    const model = new RoomModel(room, floor, field, this.materials, hall)
+    if (room.visits) model.visits = new Visits({ room, floor, colliders: model.furniture, walk })
     this.models.set(room, model)
-    this.renderer.initTexture(wordSheet())
     await compile(this.renderer, model.group, this.camera, this.scene)
     const { meshes, group } = model
     for (const mesh of meshes) Object.assign(mesh, { visible: false, frustumCulled: false })
@@ -185,7 +215,8 @@ export class Rooms {
     // The map of the shadows is drawn with the layers of the camera, and it needs the city.
     if (inside && !this.shadow.light.shadow.needsUpdate) {
       frustum.setFromProjectionMatrix(this.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth)
-      isClosed = !inside.views.some((box) => frustum.intersectsBox(box))
+      // The upper floors of a hall hide the openings.
+      isClosed = camera.position.y > inside.floor + UPSTAIRS || !inside.views.some((box) => frustum.intersectsBox(box))
     }
     camera.layers.set(isClosed ? INDOORS : 0)
   }

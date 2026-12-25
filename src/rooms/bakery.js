@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { GLASSES, IRON, MILK } from './cafe.js'
-import { box, disc, lathe, leg, lump, plot, put } from './shapes.js'
-import { write } from './words.js'
+import { box, disc, lathe, leg, lump, plot, put, write } from './shapes.js'
 
 const OAK = '#b98a50'
 const [LOAF, CRUST, GOLD, SUGAR, CREAM, GREEN, BERRY, CHOCOLATE] = ['#b87a3e', '#8a5429', '#cc9148', '#ece4d8', '#e3cfa6', '#4f6b2c', '#a32c34', '#3a1f14'].map(rgb)
@@ -99,7 +98,7 @@ export const BAKERY = {
         // A card leans on the front of the goods.
         const [s, wide] = [from + part / 2, Math.min(0.2, part - 0.04)]
         box(builder, f, s, wide, y + 0.03, y + 0.1, 0.145, 0.15, CARD)
-        write(builder, f, word, [s - wide / 2 + 0.006, y + 0.052, 0.152], (wide - 0.012) / 8, '#e6e0d4')
+        write(builder, f, word, [s - wide / 2 + 0.01, y + 0.052, 0.152], (wide - 0.012) / 8, wide - 0.02)
       })
       const slices = Math.floor((w - 0.3) / 0.125)
       for (let n = 0; n < slices; n++) for (const d of [-0.13, 0]) GOODS.slices(builder, f, [-w / 2 + 0.2 + n * 0.125, y + 0.33, d], n)

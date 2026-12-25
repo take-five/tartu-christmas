@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
-import { box, disc, lathe, leg, lump, plot, post, put } from './shapes.js'
-import { write } from './words.js'
+import { box, disc, lathe, leg, lump, plot, post, put, write } from './shapes.js'
 
 const WOOD = '#7a5233'
 const DARK = '#3d2a1c'
@@ -125,7 +124,7 @@ export const CAFE = {
     draw(builder, f, { w, h, y, rows, paper = '#d8d2c6' }) {
       box(builder, f, 0, w, y, y + h, 0.004, 0.012, rgb(paper))
       const step = (h - 0.14) / rows.length
-      rows.forEach((word, k) => word && write(builder, f, word, [-w * 0.36, y + h - 0.07 - (k + 1) * step, 0.016], step * 0.96, paper))
+      rows.forEach((word, k) => word && write(builder, f, word, [-w * 0.33, y + h - 0.07 - (k + 1) * step, 0.016], step * 0.96, w * 0.75))
     },
   },
   /** A framed picture of a table full of pastries in front of a blind. */

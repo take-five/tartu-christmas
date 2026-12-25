@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { area } from '../geo/polygon.js'
+import { lettering, widthOf } from '../landmarks/parts/lettering.js'
 
 const ROUND = 20
+const INK = [0.03, 0.026, 0.024]
 
 /** A box in the frame `f` of a piece, with its middle at `s`, and its back and front at `d0` and `d1`. */
 export const box = (builder, f, s, w, y0, y1, d0, d1, colour, topColour = colour) => builder.box(f, s - w / 2, s + w / 2, y0, y1, d0, d1, colour, { back: true, topColour })
@@ -36,4 +38,10 @@ export function leg(builder, f, [s0, y0, d0], [s1, y1, d1], thick, colour) {
   const way = new THREE.Vector3(s1 - s0, y1 - y0, d1 - d0)
   const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()))
   put(builder, f, new THREE.CylinderGeometry(thick, thick * 0.75, way.length(), 6).applyMatrix4(turn), [(s0 + s1) / 2, (y0 + y1) / 2, (d0 + d1) / 2], colour)
+}
+
+/** A printed word on a line of the height `h`. `s` is the left end of the line for the reader, and a word longer than `long` is narrower. */
+export function write(builder, f, word, [s, y, d], h, long) {
+  const width = Math.min(widthOf(word) * h * 0.5, long)
+  lettering(builder, f, word, { s: s + width / 2, y: y + h * 0.28, height: h * 0.5, width, weight: 0.17, d, depth: 0, colour: INK, sides: false })
 }

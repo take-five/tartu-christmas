@@ -75,21 +75,30 @@ const KINDS = {
   },
 }
 
+/** Adds the pieces of a folder of its own, for example mall/pieces.js. */
+export function addKinds(kinds) {
+  for (const kind of Object.keys(kinds)) if (KINDS[kind]) throw new Error(`There is already furniture of the kind ${kind}`)
+  Object.assign(KINDS, kinds)
+}
+
 function kindOf({ kind }) {
   if (!KINDS[kind]) throw new Error(`There is no furniture of the kind ${kind}`)
   return KINDS[kind]
 }
 
-export const drawFurniture = (builder, room, floor) => {
-  for (const piece of room.furniture) kindOf(piece).draw(builder, room.stand(piece.at, piece.turn ?? 0, floor), piece)
+export const drawFurniture = (builder, room, floor, pieces = room.furniture) => {
+  for (const piece of pieces) kindOf(piece).draw(builder, room.stand(piece.at, piece.turn ?? 0, floor + room.levelOf(piece)), piece)
 }
 
+/** Pieces on a wall or on a counter are not obstacles. */
+const solidOf = (room) => room.furniture.filter((piece) => kindOf(piece).collider)
+const shapeOf = (room, piece) => kindOf(piece).collider(room.stand(piece.at, piece.turn ?? 0, 0), piece)
+
 /** The pieces that keep light from the floor: { shape, low, high }, with the obstacle and two heights above the floor. */
-export const blocksOf = (room) => room.furniture.filter((piece) => kindOf(piece).collider).map((piece) => {
-  const { collider, block } = kindOf(piece)
-  const [low, high] = block ?? [0, piece.h ?? 1]
-  return { shape: collider(room.stand(piece.at, piece.turn ?? 0, 0), piece), low, high }
+export const blocksOf = (room) => solidOf(room).map((piece) => {
+  const [low, high] = kindOf(piece).block ?? [0, piece.h ?? 1]
+  return { shape: shapeOf(room, piece), low, high }
 })
 
-/** Pieces on a wall or on a counter are not obstacles. */
-export const furnitureColliders = (room) => room.furniture.filter((piece) => kindOf(piece).collider).map((piece) => kindOf(piece).collider(room.stand(piece.at, piece.turn ?? 0, 0), piece))
+/** The obstacles. In a hall with several floors a piece is one only on its own floor, unless it is `tall`. */
+export const furnitureColliders = (room, floor = 0) => solidOf(room).map((piece) => ({ ...shapeOf(room, piece), ...(room.hall && !piece.tall ? room.limitsOf(piece, floor) : {}) }))

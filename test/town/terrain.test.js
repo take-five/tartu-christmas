@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { loadCity } from '../centre.js'
 import { index, loadTown } from './town.js'
 import { inside } from '../../src/geo/polygon.js'
+import { ROOMS } from '../../src/rooms/list.js'
 
 const centre = loadCity()
 const city = loadTown([0, 0], [-1, 0], [0, -1], [-1, -1], [-2, 0], [-2, -1], [1, 0], [1, 1], [0, 1])
@@ -13,7 +14,8 @@ test('the centre keeps its ground, its paths and its water', () => {
     if (!inside(centre.area, x, z)) continue
     const y = centre.terrain.ground(x, z)
     assert.equal(terrain.ground(x, z), y)
-    assert.equal(terrain.walk(x, z, y + 0.2), centre.terrain.walk(x, z, y + 0.2))
+    // A room has a floor of its own, and only the town knows it.
+    if (!ROOMS.some((room) => room.covers(x, z))) assert.equal(terrain.walk(x, z, y + 0.2), centre.terrain.walk(x, z, y + 0.2))
     assert.equal(terrain.water(x, z), centre.terrain.water(x, z))
   }
 })

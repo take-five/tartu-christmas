@@ -43,32 +43,37 @@ const PARS = /* glsl */ `
  * light the street. A material made with this field works in the room, and beyond its walls it has the light of the city.
  */
 export function roomField(field, room, floor) {
-  if (room.lamps.length > MOST_LAMPS) throw new Error(`The room ${room.name} has more than ${MOST_LAMPS} lamps`)
-  const [lamps, colours] = [[], []]
-  for (let i = 0; i < MOST_LAMPS; i++) {
-    const lamp = room.lamps[i]
-    const { at, power, reach, colour, shade } = { ...LAMP, ...(lamp ?? { at: [0, 0], power: 0 }) }
-    const [x, z] = room.frame.at(...at)
-    lamps.push(new THREE.Vector4(x, floor + (lamp ? lampHeight(room, lamp) : 0) - 0.1, z, DOWNWARD.has(shade) ? -reach : reach))
-    const c = new THREE.Color(colour)
-    colours.push(new THREE.Vector3(c.r, c.g, c.b).multiplyScalar(power))
-  }
-  const [low, high] = [Math.min, Math.max].map((most) => [0, 1].map((k) => most(...room.plan.map((p) => p[k]))))
+  const placed = placedLamps(room, floor)
+  if (placed.length > MOST_LAMPS) throw new Error(`The room ${room.name} has more than ${MOST_LAMPS} lamps`)
+  const all = Array.from({ length: MOST_LAMPS }, (_, i) => placed[i] ?? { x: 0, y: 0, z: 0, reach: LAMP.reach, colour: [0, 0, 0] })
   const uniforms = {
     ...field.uniforms,
-    roomLamps: { value: lamps }, roomColours: { value: colours },
+    roomLamps: { value: all.map(({ x, y, z, reach, isDown }) => new THREE.Vector4(x, y, z, isDown ? -reach : reach)) },
+    roomColours: { value: all.map(({ colour }) => new THREE.Vector3(...colour)) },
     roomFrame: { value: new THREE.Vector4(...room.frame.origin, ...room.frame.right) },
-    roomBox: { value: new THREE.Vector4(low[0] - BESIDE, low[1] - BESIDE, high[0] + BESIDE, high[1] + BESIDE) },
+    roomBox: { value: boxInRoom(room) },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }
 
-/** The surface of everything in a room but the glass. All rooms share its shader, and `words` is the picture from words.js. */
-export const roomMaterial = (field, words) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), field, {
+/** The lamps on the map as { x, y, z, reach, colour, isDown }, with their power in the colour. */
+export const placedLamps = (room, floor) => room.lamps.map((lamp) => {
+  const { at, power, reach, colour, shade } = { ...LAMP, ...lamp }
+  const [x, z] = room.frame.at(...at)
+  return { x, y: floor + lampHeight(room, lamp) - 0.1, z, reach, colour: new THREE.Color(colour).toArray().map((v) => v * power), isDown: DOWNWARD.has(shade) }
+})
+
+/** The part of the frame of the room that has its light: from, to. */
+export function boxInRoom({ plan }) {
+  const [low, high] = [Math.min, Math.max].map((most) => [0, 1].map((k) => most(...plan.map((p) => p[k]))))
+  return new THREE.Vector4(low[0] - BESIDE, low[1] - BESIDE, high[0] + BESIDE, high[1] + BESIDE)
+}
+
+/** The surface of everything in a room but the glass. All rooms share its shader. */
+export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), field, {
   vertexPars: 'attribute vec2 surf;\nvarying vec2 vM;\nvarying float vCover;',
   vertex: 'vM = uv; vCover = surf.x;',
-  pars: 'varying vec2 vM;\nvarying float vCover;\nuniform sampler2D roomWords;',
-  uniforms: { roomWords: { value: words } },
+  pars: 'varying vec2 vM;\nvarying float vCover;',
   surface: /* glsl */ `
     int cover = int( vCover + 0.5 );
     if ( cover == ${COVER.boards} ) {
@@ -94,8 +99,6 @@ export const roomMaterial = (field, words) => lit(new THREE.MeshStandardMaterial
       float mortar = max( smoothstep( 0.4, 0.46, edge.x ), smoothstep( 0.47, 0.485, edge.y ) ) * ( 1.0 - smoothstep( 0.2, 0.7, fwidth( brick.x ) ) );
       diffuseColor.rgb *= ( 0.7 + 0.6 * hash21( floor( brick ) + 5.0 ) ) * ( 0.8 + 0.4 * vnoise( vM * 60.0 ) );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.33, 0.27, 0.21 ), 0.7 * mortar );
-    } else if ( cover == ${COVER.words} ) {
-      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.03, 0.026, 0.024 ), texture2D( roomWords, vM ).r );
     }
   `,
   // As in the snow of distant tiles, a colour above 1 is light.

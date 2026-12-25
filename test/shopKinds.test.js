@@ -38,7 +38,7 @@ test('no two pictures share a cell of their sheet, and the table names only pict
   assert.equal(new Set(CELLS.rooms.map((name) => `${roomCell(name)}`)).size, CELLS.rooms.length - 1)
   const [column, row] = roomCell('seats')
   assert.equal(CELLS.rooms[(row + 1) * 4 + column], 'seats')
-  assert.match(kindTable(), /const vec4 ROOMS\[ 21 \]/)
+  assert.match(kindTable(), /const vec4 ROOMS\[ 23 \]/)
   for (const file of ['shop_fronts', 'shop_rooms']) assert.ok(existsSync(new URL(`../public/tex/${file}.avif`, import.meta.url)))
 })
 

@@ -30,11 +30,30 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - A door is at least 0.9 m wide, because the player needs 0.7 m.
 - A landmark with its own obstacles adds `hollow: hollowed([ring], roomsOf(id))` to the collider with its outline `ring`. It also has to leave the wall open, and draw `measuredOpenings` with `addOpening`.
 - Lamps with the shade `cone` or `spot` shine down. `paper` and a lamp without a shade shine to all sides.
-- `shade.js` makes corners and the floor near furniture darker once, in the colours of the corners of the mesh. It costs nothing in each picture.
+- `shade.js` makes corners and the floor near furniture darker once, in the colours of the corners of the mesh. It costs nothing in each picture. A hall does not use it.
 - A guest who `isWarm` has no coat and no hat. The staff have aprons, and `who` is the character of one of them. Only the characters in `BAREHEADED` in `guests.js` have hair on the whole head.
 - With `visits`, one passer-by after another comes in, goes to the place `order`, sits down on one of the free `seats` or leaves with a cup, and goes back to the street. `Visits.js` works only while the room is drawn.
-- `write` in `words.js` puts a word on a menu or a card. Add new words to its list. All rooms share one small picture of the words.
+- `write` in `shapes.js` puts a word on a menu or a card, with the letters of `landmarks/parts/glyphs.js`. The signs in a hall use the same letters.
 - The dog and all other people use the closed outline of the house.
 - The lamps are not in the light field of the city, because it has no walls. A material for things in a room is made with `roomField`.
+
+## A hall of a mall
+
+A room with a `hall` has shops around it and can have several floors. `kaubamaja.js` is the first one, and its parts are in `mall/`.
+
+    hall: {
+      top: 16.6,                                  // the highest point of the glass roof above the floor
+      openings: [[41.6, 29.4, 48.6, 36.8]],       // holes in the upper floors, [u0, v0, u1, v1]. The first one gets the glass roof
+      storeys: [{ y: 0, sides: [{ from: [41, 0.5], name: 'SPRINGFIELD', kind: 'clothes', board: '#1c1a19', sign: '#ffffff' }] }],
+      escalators: [{ storey: 0, at: [45.3, 39.2], run: 10.8, rise: 5.07 }], // the foot, and they go up along v
+    },
+    walkers: [{ way: [[47, 4], [47, 24], [43, 24]], far: 0, storey: 0 }],
+
+- Each side goes from its `from` to the `from` of the next one, clockwise from above. The `plan` of the room has the same corners as the first floor.
+- A side with no `kind` is a stone wall. One with a `kind` but no `name` is a window. `isExit` makes closed doors, and `isStreet` marks the wall with the doors of the room.
+- The kinds of shops are in `src/city/facade/shopKinds.js`. Their pictures are those of the windows on the street.
+- An upper floor must lie within the first one.
+- The light of the lamps is computed once for a grid of points, so a hall can have hundreds of them. `ceilingLamps` puts them at the panels that `mall/surfaces.js` draws.
+- `storey` puts a piece, a guest or a walker on an upper floor. A piece that is `tall` is an obstacle on all floors.
 
 `npm run dev` with `?room` in the address has a test room in a house at -391, 1874.
