@@ -92,3 +92,4 @@ No photo or map confirms these details. They need a source and not repair work.
 - Bus station: few photos show the side of the platforms, so its walls and board are guesses. The coaches do not drive, and the platforms have no numbers
 - The folk dress follows pictures and texts of Tartu-Maarja, Nõo and South Estonia on rahvaroivad.ee. The jacket below the wrap and the details of the patterns are guesses
 - Horse carriage: the route, the price and the colours
+- Delta centre: the walls to the yard, the exact place of each fin, the dark core below the south tip, and which rooms are lit. Of the black house at Narva mnt 20 a photo shows only the corner to the street
