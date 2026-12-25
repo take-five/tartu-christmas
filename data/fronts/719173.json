@@ -1,0 +1,52 @@
+{
+  "id": 719173,
+  "address": "Pikk 57",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=442234840756105 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "side": "https://www.mapillary.com/app/?pKey=323571589856908 (jorrarro, CC BY-SA 4.0, 2022-04-02)"},
+  "colour": "#b9b8b6",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#8e8c88",
+  "frame": "#eceae3",
+  "pipe": "#55524e",
+  "roof": {"cover": "sheet", "colour": "#45423f", "chimneys": [], "corners": [{"at": [965.0, 50.8], "y": 6.1}, {"at": [966.8, 51.2], "y": 7.1}, {"at": [966.1, 54.3], "y": 7.1}, {"at": [964.4, 53.9], "y": 6.1}]},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 10.8,
+      "source": "front",
+      "zones": [{"to": 6.0, "colour": "#d3cdc4", "surface": "brick"}],
+      "windows": [
+        {"x": [4.0], "y": 0.75, "w": 1.2, "h": 1.45, "panes": "pair", "surround": "none"},
+        {"x": [4.0], "y": 3.9, "w": 1.2, "h": 1.45, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [{"x": 9.3, "y": 0.35, "w": 1.1, "h": 2.1, "colour": "#3a3532", "steps": 1}],
+      "canopies": [{"x": 9.3, "y": 2.6, "w": 2.7, "d": 1.1, "rise": 0.7, "colour": "#3c3936"}],
+      "bands": [{"y": 5.85, "h": 0.1, "d": 0.05, "colour": "#8a8884"}],
+      "painting": [
+        {"colour": "#eceae3", "points": [[4.6, 7.2], [5.2, 7.2], [5.2, 7.7], [4.6, 7.7]]},
+        {"colour": "#4a545c", "points": [[4.68, 7.28], [4.86, 7.28], [4.86, 7.62], [4.68, 7.62]]},
+        {"colour": "#4a545c", "points": [[4.94, 7.28], [5.12, 7.28], [5.12, 7.62], [4.94, 7.62]]}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 3.5,
+      "source": "front",
+      "zones": [{"to": 5.6, "colour": "#d3cdc4", "surface": "brick"}],
+      "windows": [
+        {"x": [1.75], "y": 0.75, "w": 0.9, "h": 1.45, "panes": "pair", "surround": "none"},
+        {"x": [1.75], "y": 3.7, "w": 0.9, "h": 1.45, "panes": "pair", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 11.7,
+      "source": "side",
+      "parts": [
+        {"from": 0, "to": 3.9, "zones": [{"to": 5.8, "colour": "#d3cdc4", "surface": "brick"}], "windows": [{"x": [1.2, 3.0], "y": 0.8, "w": 0.9, "h": 1.45, "panes": "pair", "surround": "none"}, {"x": [1.2, 3.0], "y": 3.8, "w": 0.9, "h": 1.45, "panes": "pair", "surround": "none"}]},
+        {"from": 3.9, "to": 7.1, "zones": [{"to": 5.8, "colour": "#d3cdc4", "surface": "brick"}], "windows": [{"x": [5.4], "y": 0.8, "w": 0.9, "h": 1.45, "panes": "pair", "surround": "none", "source": "guess"}, {"x": [5.4], "y": 3.8, "w": 0.9, "h": 1.45, "panes": "pair", "surround": "none", "source": "guess"}]},
+        {"from": 7.1, "to": 11.7, "zones": [{"to": 5.8, "colour": "#d3cdc4", "surface": "brick"}], "windows": [{"x": [9.2], "y": 0.8, "w": 0.9, "h": 1.45, "panes": "pair", "surround": "none", "source": "guess"}, {"x": [9.2], "y": 3.8, "w": 0.9, "h": 1.45, "panes": "pair", "surround": "none", "source": "guess"}]}
+      ]
+    }
+  ]
+}

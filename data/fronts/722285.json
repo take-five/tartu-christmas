@@ -1,0 +1,30 @@
+{
+  "id": 722285,
+  "address": "Pikk 16",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1133856870352984 (jorrarro, CC BY-SA 4.0, 2020-10-09)", "front2": "https://www.mapillary.com/app/?pKey=915154129330647 (jorrarro, CC BY-SA 4.0, 2020-10-09)"},
+  "colour": "#b8593a",
+  "surface": "plaster",
+  "trim": "#d0c6b6",
+  "frame": "#e6e2d8",
+  "pipe": "#8c3b33",
+  "roof": {"cover": "tin", "colour": "#8c3b33"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 13.3,
+      "source": "front",
+      "colour": "#b2947b",
+      "plinth": {"to": 0.5, "colour": "#6d6256", "surface": "plaster"},
+      "zones": [{"to": 3.6, "colour": "#c39443", "surface": "plaster"}],
+      "bands": [{"y": 3.6, "h": 0.22, "d": 0.08, "colour": "#d0c6b6"}],
+      "windows": [
+        {"x": [1.8, 4.4, 7.0, 9.5, 12.0], "y": 4.55, "w": 1.15, "h": 1.65, "panes": "cross", "surround": "flat"},
+        {"x": [1.8, 4.4], "y": 0.85, "w": 1.15, "h": 2.05, "panes": "pair", "surround": "flat"},
+        {"x": [9.5, 12.0], "y": 0.85, "w": 1.15, "h": 2.05, "panes": "pair", "surround": "flat", "source": "guess"}
+      ],
+      "doors": [{"x": 7.0, "y": 0.3, "w": 1.1, "h": 2.5, "colour": "#8d9096", "light": 0.5, "steps": 1}],
+      "canopies": [{"x": 7.0, "y": 3.05, "w": 2.3, "d": 1.0, "rise": 0.35, "colour": "#4c3a34"}],
+      "pipes": [0.1, 13.15]
+    }
+  ]
+}
