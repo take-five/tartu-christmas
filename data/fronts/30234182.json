@@ -1,0 +1,36 @@
+{
+  "id": 30234182,
+  "address": "Herne 11",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=259386715889776 (richlv, CC BY-SA 4.0, 2018-04-30)", "front2": "https://www.mapillary.com/app/?pKey=246046247210030 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#99603a",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#7a3a2a",
+  "frame": "#e6e2d6",
+  "pipe": "#7d7a76",
+  "roof": {"cover": "sheet", "colour": "#5a5650"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 26.2,
+      "source": "front",
+      "plinth": {"to": 1.15, "colour": "#b58a78", "surface": "plaster"},
+      "windows": [
+        {"x": [1.95, 4.2, 6.4, 9.0, 12.3, 15.7, 18.9, 22.1, 25.1], "y": 5.6, "w": 1.1, "h": 1.7, "panes": "cross", "surround": "boards", "hood": "flat"},
+        {"x": [4.2, 6.4, 9.0, 12.3, 15.7, 22.1, 25.1], "y": 2.1, "w": 1.1, "h": 1.8, "panes": "cross", "surround": "boards", "frame": "#d3b266", "hood": "flat"}
+      ],
+      "doors": [
+        {"x": 1.95, "y": 1.0, "w": 1.4, "h": 2.75, "colour": "#b04038", "light": 0.6, "surround": "boards"},
+        {"x": 18.9, "y": 1.0, "w": 1.25, "h": 2.9, "colour": "#b5803c", "light": 0.6, "surround": "boards"}
+      ],
+      "bands": [{"y": 4.75, "h": 0.25, "d": 0.16, "colour": "#7a3a2a"}, {"y": 8.3, "h": 0.3, "d": 0.3, "colour": "#5b4334"}]
+    },
+    {
+      "ringPoint": 3,
+      "length": 9.8,
+      "source": "front2",
+      "colour": "#6d5140",
+      "windows": []
+    }
+  ]
+}
