@@ -1,0 +1,46 @@
+{
+  "id": 30238799,
+  "address": "Lutsu 8",
+  "sources": {"now": "https://commons.wikimedia.org/wiki/File:Lutsu_tänav_(Tartu).jpg (Ivo Kruusamägi, CC BY-SA 4.0, 2026-04-28)", "front": "https://commons.wikimedia.org/wiki/File:Elamu_Tartus_Lutsu_8,_18-19.saj.JPG (Rene Seeman, CC BY-SA 3.0 ee, 2012-07-23)", "west": "https://commons.wikimedia.org/wiki/File:Tartu_mänguasjamuuseumi_hoone_Lutsu_8,_20._september_2011.jpg (Oop, CC BY-SA 3.0, 2011-09-20)", "door": "https://commons.wikimedia.org/wiki/File:Tartu_mänguasjamuuseumi_sissepääs,_Lutsu_8_Tartus,_20._september_2011.jpg (Oop, CC BY-SA 3.0 ee, 2011-09-15)", "sign": "https://commons.wikimedia.org/wiki/File:Spielzeugmuseum_tartu.jpg (Jörg Rittmeister, CC BY-SA 3.0, 2009-06-17)"},
+  "colour": "#c67c68",
+  "surface": "boards",
+  "trim": "#a3a4a6",
+  "frame": "#d9a08e",
+  "pipe": "#a9adb0",
+  "roof": {"cover": "tile", "colour": "#b3603a", "source": "now", "chimneys": [{"at": [-265.8, -234.5], "w": 1.0, "h": 1.6, "colour": "#dcdad4"}, {"at": [-257.8, -241.0], "w": 1.0, "h": 1.7, "colour": "#dcdad4"}, {"at": [-250.6, -246.9], "w": 0.9, "h": 1.5, "colour": "#dcdad4"}]},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 30.1,
+      "source": "front",
+      "windows": [{"x": [1.97, 4.4, 7.4, 10.15, 12.85, 19.2, 21.65, 24.1, 26.5, 28.75], "y": 1.98, "w": 1.1, "h": 1.8, "panes": "low", "surround": "boards", "hood": "flat", "shutters": "#878a8f"}],
+      "doors": [{"x": 15.95, "y": 1.0, "w": 1.3, "h": 2.65, "light": 0.65, "colour": "#b98770", "surround": "wide", "hood": "flat", "steps": 3, "source": "door"}],
+      "plinth": {"to": 1.28, "colour": "#6d6856", "surface": "roughcast"},
+      "bands": [
+        {"y": 1.28, "h": 0.09, "d": 0.1, "colour": "#d5d4cf"},
+        {"y": 1.84, "h": 0.09, "d": 0.08}
+      ],
+      "cornice": {"h": 0.55, "d": 0.4, "dentils": true},
+      "quoins": ["left"],
+      "pipes": [0.2, 29.9],
+      "panels": [{"x": [14.6, 17.3], "y": 2.1, "w": 0.72, "h": 1.05, "d": 0.08, "colour": "#dedcd2"}],
+      "dormers": [{"kind": "box", "x": [4.75, 12.2, 18.75, 26.0], "y": 5.8, "w": 1.6, "h": 1.65, "back": 0.55, "colour": "#8b5a42", "source": "now"}],
+      "lamps": [
+        {"x": 14.95, "y": 3.75},
+        {"x": 16.95, "y": 3.75}
+      ],
+      "signs": [
+        {"text": "TEMPUS EST LUDENDI", "x": 15.95, "y": 3.68, "w": 1.35, "h": 0.2, "colour": "#b06f5c", "source": "door"},
+        {"text": "TARTU TOY MUSEUM", "kind": "hanging", "x": 29.45, "y": 2.5, "w": 0.95, "h": 1.15, "colour": "#6b4a3a", "source": "sign"}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 14.7,
+      "source": "west",
+      "colour": "#c4654f",
+      "surface": "uprightBoards",
+      "windows": []
+    }
+  ]
+}

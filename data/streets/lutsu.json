@@ -1,0 +1,33 @@
+{
+  "name": "Lutsu",
+  "sources": {
+    "now": "https://commons.wikimedia.org/wiki/File:Lutsu_tänav_(Tartu).jpg, 2026-04-28, by Ivo Kruusamägi, CC BY-SA 4.0",
+    "gate8": "https://commons.wikimedia.org/wiki/File:Tartu_mänguasjamuuseumi_hoone_Lutsu_8,_20._september_2011.jpg, by Oop, CC BY-SA 3.0",
+    "gate14": "https://commons.wikimedia.org/wiki/File:Lutsu_14_1.JPG, 2012-09-10, by Kyng, CC BY-SA 3.0 ee"
+  },
+  "lines": {
+    "road": [[-284, -203.3], [-255.6, -226.9], [-234.3, -244.6], [-218, -258.1], [-198.5, -272.5], [-190, -278]]
+  },
+  "paving": [
+    {"kind": "grey", "line": "road", "from": -4.9, "to": -3.3, "source": "now"},
+    {"kind": "granite", "line": "road", "from": -3.3, "to": -3.15, "source": "now"},
+    {"kind": "setts", "line": "road", "from": -3.15, "to": 1.85, "source": "now"},
+    {"kind": "granite", "line": "road", "from": 1.85, "to": 2, "source": "now"},
+    {"kind": "grey", "line": "road", "from": 2, "to": 3.4, "source": "now"}
+  ],
+  "swept": [
+    {"line": "road", "from": -3, "to": 1.7, "bare": 0.5, "source": "guess"},
+    {"line": "road", "from": -4.5, "to": -3.4, "bare": 0.6, "source": "guess"}
+  ],
+  "walls": [
+    {
+      "line": [[-211.3, -269.7], [-200.6, -277.2]], "height": 3.9, "colour": "#e0d3cf", "source": "gate14",
+      "arches": [],
+      "gate": {"x": 5.4, "w": 2.7, "h": 3.6}
+    }
+  ],
+  "gone": [{"at": [-205.8, -273.3], "source": "gate14"}],
+  "fences": [
+    {"line": [[-268, -223.8], [-267, -224.5]], "height": 2.6, "material": "wood", "colour": "#8f5a4e", "source": "gate8"}
+  ]
+}
