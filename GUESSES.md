@@ -67,6 +67,8 @@ No photo or map confirms these details. They need a source and not repair work.
 - Lõunakeskus: the places and sizes of the snow piles and banks, and the edges of the cleared paving
 - Buses leave before their time when a car waits behind them. Real buses wait for the timetable
 - Where two streets join, each one keeps its own lane. The map does not say this
+- Where the map has the two halves of a street too close to each other, as on Narva mnt before the museum, the lanes of each half are up to 2.4 m farther out than on the map
+- The street with more traffic has the longer green light. In narrow bends one direction waits for the other, and nobody knows if drivers do this there
 - Riia 20 to 22b: the place of each window and balcony, the canopies, the wall lamps and the yard side of Riia 20 are guesses. The terraces of 20a and 22 are read from an aerial photo and are less exact than the others
 - Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
 - Swedbank: the yard side and the end of the front to Soola street are guesses. The stairs in the hall are flat shapes on the glass, and the doors do not open
@@ -99,3 +101,6 @@ No photo or map confirms these details. They need a source and not repair work.
 - Horse carriage: the route, the price and the colours
 - Kolm Venda, Pikk 43, 45 and 47: the windows to the yard and behind the timber frames, the windows of 45 near its north corner, the exact places of the lamps, and which rooms are lit
 - Delta centre: the walls to the yard, the exact place of each fin, the dark core below the south tip, and which rooms are lit. Of the black house at Narva mnt 20 a photo shows only the corner to the street
+- Eeden: the names of the shops are those on photos from 2018 to 2021. The present list of shops has no H&M, and no newer photo of the walls was found. The pictures in the golden walls are drawn by eye, and the walls to the car park in the south, the units on the roof and the lower part of the tall board are guesses
+- Kirjandusmuuseum: the windows at the south-east end of the long wing and on the side of its head, those of the pink house to the yard behind the second axis, the skylights, the lamps, and which rooms are lit. The nine windows in the end wall have old photos of people in reality, and here they are dark
+- Water tower, Õpetaja 9: the side to the yard with its door, the small house on the roof, the length of the flag pole, the lamps, and which rooms are lit. The heights of the storeys were estimated from photos

@@ -32,7 +32,8 @@ export class Faults {
   lookForReds({ cars }, signals) {
     for (const car of cars) {
       for (const gate of car.piece.gates) {
-        const [key, gap] = [`${car.id} ${gate.plan} ${gate.stage}`, gate.s - car.s - car.size.front]
+        // One lane can have two stop lines of the same lights.
+        const [key, gap] = [`${car.id} ${gate.plan} ${gate.stage} ${gate.s}`, gate.s - car.s - car.size.front]
         if (this.#ahead.get(key) > 0.5 && gap < -0.5 && signals.light(gate) === 'red') note(this.reds, String(car.id), car)
         this.#ahead.set(key, gap)
       }

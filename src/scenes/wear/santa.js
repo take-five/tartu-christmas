@@ -34,14 +34,14 @@ export function* addSantaCoat(outfit, wearer, { waist, hem = 0.2 }) {
     return { p: [Math.sin(angle) * out, hem + roll[i][0], Math.cos(angle) * out], bones, colour: FUR, motif: fur((k / 64) * 6, i / 6) }
   })
   // The strip along the front has one part on the skirt and one on the chest, and the belt lies between them.
-  const strip = (rows, spot) => outfit.sheet(rows, 7, (i, k) => {
+  const strip = (rows, spot) => outfit.sheetInSteps(rows, 7, (i, k) => {
     const share = (k / 6) * 2 - 1
     const { r, y, bones } = spot(i / (rows - 1), share)
     const out = r + 0.024 * Math.sqrt(1 - share ** 2 * 0.98) + rough() * (Math.abs(share) < 1 ? 1 : 0)
     const x = share * 0.045
     return { p: [x, y, Math.sqrt(out ** 2 - x ** 2)], bones, colour: FUR, motif: fur(k / 14, (y * 3) % 40) }
   })
-  strip(14, (t, share) => {
+  yield* strip(14, (t, share) => {
     const y = mix(waist - 0.045, hem + 0.06, t)
     return { ...on((share * 0.045) / 0.3, y), y }
   })
@@ -49,7 +49,7 @@ export function* addSantaCoat(outfit, wearer, { waist, hem = 0.2 }) {
   const outer = coatOutline(wearer, { isClose: true, low: waist, high: waist + 0.6, count: 64 })
   const chest = wearer.body.filter((b) => b.part === 'coat' && !b.isArm && b.p.z > 0).map((b) => ({ ...b, at: b.p }))
   const top = wearer.joints.Neck.origin.y - 0.03
-  strip(12, (t, share) => {
+  yield* strip(12, (t, share) => {
     const y = mix(waist + 0.02, top, t)
     const radii = outer(y)
     const r = Math.max(...[-0.12, 0, 0.12].map((a) => around(radii, a))) + 0.008
@@ -118,7 +118,7 @@ export function* addBeard(outfit, wearer) {
   const skin = (angle, y) => around(rings[Math.max(0, Math.min(5, Math.round((eye - 0.02 - y) / 0.02)))], angle)
   yield
   const first = eye - 0.1
-  const over = underBeard(wearer, { first, z: centre.z, fur: wearer.joints.Neck.origin.y - 0.03 })
+  const over = yield* underBeard(wearer, { first, z: centre.z, fur: wearer.joints.Neck.origin.y - 0.03 })
   yield
   const head = outfit.bodyBone(wearer, 'Head')
   const chest = wearer.body.filter((b) => b.part === 'coat' && !b.isArm && b.p.z > 0).map((b) => ({ ...b, at: b.p }))
@@ -127,7 +127,7 @@ export function* addBeard(outfit, wearer) {
   const bonesAt = (p, lies) => [[head, 1 - lies], ...(lies ? jointsNear(chest, at.set(...p)).map(([name, w]) => [outfit.bodyBone(wearer, name), w * lies]) : [])]
   const random = rng(3)
   const dents = Array.from({ length: rows * columns }, () => random.range(-0.005, 0.005))
-  outfit.sheet(rows, columns, (i, k) => {
+  yield* outfit.sheetInSteps(rows, columns, (i, k) => {
     const share = (k / (columns - 1)) * 2 - 1
     const side = Math.abs(share)
     const t = i / (rows - 1)

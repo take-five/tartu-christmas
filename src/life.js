@@ -29,7 +29,7 @@ export function loadLife({ goTo, square, materials, ...world }) {
     if (!life.people) return
     if (life.vehicles) life.people.watch(roads)
     // `tartu.scenes.start('students', [x, z])` starts a scene at once. The names are in src/scenes/groups/groups.js.
-    life.scenes = await part('street scenes', loadScenes({ ...world, people: life.people }))
+    life.scenes = await part('street scenes', loadScenes({ ...world, people: life.people, traffic: life.vehicles?.traffic }))
     life.carriage = await part('horse carriage', loadCarriage({ ...world, square, people: life.people, traffic: life.vehicles?.traffic, buses: () => life.buses?.fleet.buses ?? [] }))
   }
   life.arrival = load()

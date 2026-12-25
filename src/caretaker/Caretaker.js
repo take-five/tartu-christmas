@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { FAR } from '../people/levels.js'
 import { advance, createMotion, play } from '../people/playback.js'
-import { compile } from '../render/loading.js'
+import { compile, pause } from '../render/loading.js'
 import { Outfit } from '../scenes/wear/Outfit.js'
 import { pathGeometry, pathMaterial } from './clearedPath.js'
 import { PLACES } from './places.js'
@@ -27,7 +27,7 @@ export class Caretaker {
     const [x, z] = this.place.at
     const away = Math.hypot(x - player.x, z - player.z)
     if (away < FAR) this.#arrive()
-    if (!this.person) return
+    if (!this.path) return
     const isNear = away < FAR
     this.people = isNear ? [this.person] : []
     this.path.visible = isNear
@@ -55,7 +55,8 @@ export class Caretaker {
     return Math.floor(this.random.range(FEWEST, MOST))
   }
 
-  #arrive() {
+  /** Each part of the work has a frame of its own, because all of it stops a slow device. */
+  async #arrive() {
     if (this.person) return
     const character = this.everybody()?.characters.find(({ id }) => id === WHO.id)
     if (!character?.levels) return
@@ -69,11 +70,18 @@ export class Caretaker {
     // People walk around the person and around the shovel.
     this.bodies = [this.person, ahead(0.8), ahead(1.5)]
     this.colliders = [{ x, z, r: 0.35 }, { ...ahead(1.15), r: 0.35 }]
-    this.outfit = new Outfit([this.person])
-    addShovel(this.outfit, this.outfit.wearers[0])
-    this.shovel = this.outfit.mesh(this.cloth)
-    this.path = new THREE.Mesh(pathGeometry(this.place, ground), pathMaterial(this.field, this.materials))
-    this.path.receiveShadow = true
-    for (const mesh of [this.shovel, this.path]) compile(this.renderer, mesh, this.camera, this.scene).then(() => this.scene.add(mesh))
+    const outfit = new Outfit([this.person])
+    await pause()
+    addShovel(outfit, outfit.wearers[0])
+    const shovel = outfit.mesh(this.cloth)
+    await pause()
+    const path = new THREE.Mesh(pathGeometry(this.place, ground), pathMaterial(this.field, this.materials))
+    path.receiveShadow = true
+    for (const mesh of [shovel, path]) {
+      await pause()
+      await compile(this.renderer, mesh, this.camera, this.scene)
+      this.scene.add(mesh)
+    }
+    Object.assign(this, { outfit, shovel, path })
   }
 }

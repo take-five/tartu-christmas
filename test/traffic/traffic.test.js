@@ -1,20 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { BUS } from '../../src/bus/size.js'
+import { placeAt } from '../../src/bus/place.js'
+import { Car } from '../../src/traffic/Car.js'
 import { Signals } from '../../src/traffic/Signals.js'
-import { Streets } from '../../src/traffic/Streets.js'
+import { ROUND, Streets } from '../../src/traffic/Streets.js'
 import { RING, Traffic } from '../../src/traffic/Traffic.js'
 import { distanceBetween, distanceTo, outline } from '../../src/vehicles/outline.js'
 import { steadyClock } from '../clock.js'
 import { read } from '../town/town.js'
-import { away, busRing, carRing, isOnOneLevel } from './Faults.js'
+import { Faults, away, busRing, carRing, isOnOneLevel } from './Faults.js'
 import { driveAround } from './drive.js'
 
 const data = read('traffic')
 /** Cars and buses around a place. `each(world)` runs twice a second. */
 const run = (place, seconds, each) => driveAround(place, seconds, (world) => Math.round(world.seconds * 10) % 5 || each(world))
 
-// Riia and Turu, Riia and Vaksali, the ring road at Lõunakeskus, and Kalda tee.
-for (const place of [[381, 239], [-542, 1105], [-2300, 2300], [1800, 960]]) test(`at ${place} cars and buses do not touch, nobody jumps, and the traffic flows`, () => {
+// Riia and Turu, Riia and Vaksali, the ring road at Lõunakeskus, Kalda tee, and Narva mnt before the museum.
+for (const place of [[381, 239], [-542, 1105], [-2300, 2300], [1800, 960], [701, -1747]]) test(`at ${place} cars and buses do not touch, nobody jumps, and the traffic flows`, () => {
   const last = new Map()
   let [moved, seen] = [0, 0]
   run(place, 420, ({ traffic, fleet, seconds }) => {
@@ -53,7 +56,7 @@ test('cars come into being and leave where the fog hides them, and stop at red l
     }
     known = now
     for (const car of now.values()) for (const gate of car.piece.gates) {
-      const [key, gap] = [`${car.id} ${gate.plan} ${gate.stage}`, gate.s - car.s - car.size.front]
+      const [key, gap] = [`${car.id} ${gate.plan} ${gate.stage} ${gate.s}`, gate.s - car.s - car.size.front]
       if (ahead.get(key) > 0.5 && gap < -0.5) {
         reds++
         assert.notEqual(signals.light(gate), 'red', `car ${car.id} passes a red light`)
@@ -142,4 +145,98 @@ test('cars leave a street that comes back to its own junction', () => {
   traffic.fill(0, 0)
   assert.ok(traffic.cars.length > 5)
   for (const car of traffic.cars) assert.ok(car.path.every((piece, i) => !i || !piece.street || piece.street !== car.path[i - 2]?.street), 'a car drives around again')
+})
+
+test('cars leave a roundabout before they come to the same part of it again', () => {
+  const streets = new Streets(data)
+  // The small roundabout at Lõunakeskus was full of cars that drove around it.
+  const traffic = new Traffic(streets, new Signals(data.plans), { now: steadyClock() })
+  const paths = new Map()
+  traffic.fill(-2591, 2599)
+  for (let t = 0; t < 120; t += 0.1) {
+    traffic.update(0.1, -2591, 2599)
+    for (const car of traffic.cars) {
+      const known = paths.get(car.id) ?? paths.set(car.id, []).get(car.id)
+      if (car.piece.street && known.at(-1) !== car.piece) known.push(car.piece)
+    }
+  }
+  let rounds = 0
+  for (const path of paths.values()) {
+    let seen = []
+    for (const { rank, street } of path) {
+      if (rank !== ROUND) seen = []
+      else {
+        assert.ok(!seen.includes(street), `a car comes to street ${street.id} again`)
+        seen.push(street)
+        rounds++
+      }
+    }
+  }
+  assert.ok(rounds > 50, `${rounds}`)
+})
+
+test('where a street has no room for two cars in a bend, one direction waits before it', () => {
+  const faults = new Faults()
+  let longest = 0
+  // Bends beside Lõunakeskus, where cars touched and then stood face to face for an hour.
+  const bends = [[-2199, 2060], [-2343, 2126], [-2312, 2061]]
+  run(bends[0], 900, ({ traffic }) => {
+    const near = traffic.cars.filter(({ place }) => bends.some(([x, z]) => Math.hypot(place.x - x, place.z - z) < 40))
+    faults.lookForTouches({ cars: near, buses: [] })
+    longest = Math.max(longest, ...near.map((c) => c.blocked))
+  })
+  assert.deepEqual([...faults.touches.values()], [])
+  assert.ok(longest < 60, `a car stood for ${longest} s`)
+})
+
+test('a car drives around a bus on a bent street only when nobody comes', () => {
+  // A quarter of a circle of 40 m, and a bus that stands in it.
+  const points = Array.from({ length: 41 }, (_, i) => [Math.sin((i / 40) * (Math.PI / 2)) * 400, 400 - Math.cos((i / 40) * (Math.PI / 2)) * 400].map(Math.round))
+  const line = [[-1500, 0], ...points, [400, 1900]]
+  const deltas = line.flatMap(([x, z], i) => (i ? [x - line[i - 1][0], z - line[i - 1][1]] : [x, z]))
+  const looks = [false, true].map((comes) => {
+    const streets = new Streets({ streets: [[deltas, 74, 1, 1, 50, 5, 0, -1, -1]], turns: [] })
+    const traffic = new Traffic(streets, new Signals(), { now: steadyClock() })
+    traffic.fill(20, 20)
+    const [mine, theirs] = [1, -1].map((id) => streets.lanes(id)[0])
+    const add = (lane, s, v) => {
+      const car = Object.assign(new Car(1000 + traffic.cars.length, { type: 'saloon' }, lane, s, 1), { v })
+      traffic.cars.push(car)
+      return car
+    }
+    const [{ x, z, length }, at] = [mine.line, mine.line.length / 2]
+    const track = { x, z, length, deck: new Float32Array(x.length), gates: [] }
+    traffic.buses = [{ size: BUS, track, s: at, v: 0, standing: true, trip: { line: 1 }, place: placeAt(track, at) }]
+    const waiting = add(mine, at - 16, 0)
+    if (comes) add(theirs, theirs.line.length - at - 70, 10)
+    for (let t = 0; t < 4 && !waiting.aside; t += 0.1) traffic.update(0.1, 20, 20)
+    return Boolean(waiting.aside)
+  })
+  assert.deepEqual(looks, [true, false])
+})
+
+test('a car that can not enter a junction names the bus that stands behind it', () => {
+  // Around the corner of two wide streets a bus stands at its stop.
+  const streets = new Streets({ streets: [[[0, 0, 1000, 0], 130, 1, 0, 40, 5, 0, -1, 0], [[1000, 0, 0, 1000], 130, 1, 0, 40, 5, 0, 0, -1]], turns: [[1, 2]] })
+  const traffic = new Traffic(streets, new Signals(), { now: steadyClock() })
+  traffic.fill(100, 0)
+  const z = Float32Array.from({ length: 101 }, (_, i) => i)
+  const track = { x: new Float32Array(101).fill(100), z, length: 100, deck: new Float32Array(101), gates: [] }
+  const bus = { size: BUS, track, s: 17, v: 0, standing: true, trip: { line: 1 }, place: placeAt(track, 17) }
+  traffic.buses = [bus]
+  const car = new Car(1000, { type: 'saloon' }, streets.lanes(1)[0], 70, 1)
+  traffic.cars.push(car)
+  for (let t = 0; t < 10; t += 0.1) traffic.update(0.1, 100, 0)
+  assert.equal(car.v, 0)
+  assert.equal(car.heldBy, bus)
+})
+
+test('a car that wants to drive around a bus and can not start looks again before it goes', () => {
+  const traffic = shortStreet()
+  const [car] = traffic.cars.filter((c) => c.place.dx > 0)
+  Object.assign(car, { v: 0, blocked: 2, aside: { from: car.driven, to: car.driven + 30, since: traffic.time } })
+  // Somebody stands before the car.
+  traffic.obstacles = [{ x: car.place.x + 3, z: car.place.z, r: 0.4 }, { x: car.place.x + 3, z: car.place.z - 2, r: 0.4 }]
+  for (let t = 0; t < 0.6; t += 0.1) traffic.update(0.1, 300, 60)
+  assert.equal(car.aside, null)
 })

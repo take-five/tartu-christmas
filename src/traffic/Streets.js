@@ -18,6 +18,14 @@ const TURN = 0.8
 /** The front of a car that waits is this far from the way of another one. */
 const FREE = 2.1
 export const ROUND = 9
+/** In a bend where the lanes of the two directions are nearer to each other than this, two cars have no room. */
+const TIGHT = 2.35
+/** The same for a sharp bend, where the back of a lorry cuts the corner, and the speed in m/s that makes a bend sharp. */
+const [CUTS, SHARP] = [2.8, 5]
+/** Cars are slow in the last metres before a junction too. A car that waits there for a bend would block the junction. */
+const CLEAR = 20
+/** Metres before and after such a bend that belong to it, because a car needs them to be straight. */
+const AROUND = 6
 
 const unpack = (deltas) => {
   let [x, z] = deltas
@@ -125,6 +133,37 @@ export class Streets {
     return lanes
   }
 
+  /** The bends of a lane that cars of one direction at a time can use: { from, to, mine, others } with the cars of both directions that have it. */
+  bends(lane) {
+    if (lane.bends) return lane.bends
+    lane.bends = []
+    const { street, line } = lane
+    if (!street.there || !street.back || lane.index < lane.last) return lane.bends
+    const other = this.lanes(-lane.id).at(-1)
+    other.bends = []
+    const far = other.line.x.length - 1
+    for (let i = 0, open = null; i < line.x.length; i++) {
+      // The other lane goes the other way, and the same place is near the same share of its length.
+      const isBetween = line.at[i] > CLEAR && line.at[i] < line.length - CLEAR
+      const least = isBetween && line.speed[i] < SHARP ? CUTS : TIGHT
+      const middle = Math.round(far * (1 - i / (line.x.length - 1 || 1)))
+      for (let k = Math.max(0, middle - 12); k <= Math.min(far, middle + 12); k++) {
+        if (Math.hypot(other.line.x[k] - line.x[i], other.line.z[k] - line.z[i]) > least) continue
+        const [s, t] = [line.at[i], other.line.at[k]]
+        if (!open || s - AROUND > open.to) {
+          const [mine, others] = [new Set(), new Set()]
+          open = { from: s - AROUND, to: s + AROUND, mine, others, twin: { from: t - AROUND, to: t + AROUND, mine: others, others: mine } }
+          lane.bends.push(open)
+          other.bends.unshift(open.twin)
+        }
+        open.to = Math.max(open.to, s + AROUND)
+        open.twin.from = Math.min(open.twin.from, t - AROUND)
+        open.twin.to = Math.max(open.twin.to, t + AROUND)
+      }
+    }
+    return lane.bends
+  }
+
   /** The junction with all ways through it. */
   junction(number) {
     if (!this.junctions.has(number)) this.junctions.set(number, this.#build(number))
@@ -148,9 +187,16 @@ export class Streets {
         if (side > 0) add(into[0], out[0], side)
         if (side < 0) add(into.at(-1), out.at(-1), side)
       }
+      const forkOf = (k) => Math.round((k * (ahead.length - 1)) / (into.length - 1))
       into.forEach((lane, k) => ahead.forEach(({ out }, i) => {
         if (ahead.length === 1) add(lane, out[Math.min(k + besideOf(into, out), out.length - 1)], 0)
-        else if (into.length === 1 || i === Math.round((k * (ahead.length - 1)) / (into.length - 1))) add(lane, out[i ? out.length - 1 : 0], 0)
+        else if (into.length === 1) add(lane, out[i ? out.length - 1 : 0], 0)
+        else if (i === forkOf(k)) {
+          // Lanes that go to one street stay side by side. In one lane their cars stood in a queue beside an empty lane.
+          const mates = into.filter((_, n) => forkOf(n) === i)
+          const at = mates.indexOf(lane)
+          add(lane, out[i ? Math.max(0, out.length - mates.length + at) : Math.min(at, out.length - 1)], 0)
+        }
       }))
     }
     /** Streets that become one street keep their lanes, when it has enough of them. This is the number of lanes on the right side of `into`. */

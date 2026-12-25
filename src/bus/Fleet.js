@@ -86,12 +86,13 @@ export class Fleet {
 
   /**
    * The bus of the player does not wait for the timetable, and neither do the buses that this bus or a car stands behind.
+   * A car behind it can also wait before the junction (`heldBy`).
    * The timetable has up to 6 minutes to spare before the stops of the centre, and a bus that waits there stands on a lane of the street.
    */
   #mark(keep) {
     for (const bus of this.buses) Object.assign(bus, { mine: bus === keep, urged: false })
-    for (const { by, blocked } of keep ? [keep, ...this.queue.guests] : this.queue.guests) {
-      if (blocked > QUEUED) for (let ahead = by; ahead?.trip && !ahead.urged && ahead !== keep; ahead = ahead.by) ahead.urged = true
+    for (const { by, heldBy, blocked } of keep ? [keep, ...this.queue.guests] : this.queue.guests) {
+      if (blocked > QUEUED) for (let ahead = by ?? heldBy; ahead?.trip && !ahead.urged && ahead !== keep; ahead = ahead.by) ahead.urged = true
     }
   }
 

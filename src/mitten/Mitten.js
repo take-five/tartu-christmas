@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { compile } from '../render/loading.js'
+import { compile, pause } from '../render/loading.js'
 import { mittenMaterial } from './material.js'
 import { PLACES } from './places.js'
 import { Posts } from './posts.js'
@@ -93,8 +93,12 @@ export class Mitten {
     if (state === 'hung' && this.moved < 1) this.#goTo(dt, this.rest)
   }
 
+  /** Each part of the work has a frame of its own, because all of it stops a slow device. */
   async #make() {
-    this.shapes = { flat: mittenShape('flat'), post: mittenShape('post') }
+    const flat = mittenShape('flat')
+    await pause()
+    this.shapes = { flat, post: mittenShape('post') }
+    await pause()
     this.#layDown()
     const mesh = new THREE.Mesh(this.shapes.flat, mittenMaterial(this.field))
     this.rest.decompose(mesh.position, mesh.quaternion, mesh.scale)

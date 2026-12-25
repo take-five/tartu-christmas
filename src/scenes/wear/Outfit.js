@@ -1,9 +1,12 @@
 import * as THREE from 'three'
+import { lastOf } from '../../pieces.js'
 import { Wearer } from './Wearer.js'
 import { colour, layer } from './cloth.js'
 
 const PLAIN = [0, 0, layer('wool')]
 const WOOL_REPEAT = 0.12
+/** Rows of a large sheet in one step of the work. */
+const ROWS = 3
 
 /**
  * The extra clothes of a group and the things in their hands, in one mesh and one draw call.
@@ -55,8 +58,16 @@ export class Outfit {
    * With `closed` the last column joins the first one, which has to be the same place.
    */
   sheet(rows, columns, point) {
+    lastOf(this.sheetInSteps(rows, columns, point))
+  }
+
+  /** The same in small steps, for a sheet whose points take long to find. */
+  *sheetInSteps(rows, columns, point) {
     const base = this.#position.length / 3
-    for (let i = 0; i < rows; i++) for (let k = 0; k < columns; k++) this.#add(point(i, k))
+    for (let i = 0; i < rows; i++) {
+      if (i && i % ROWS === 0) yield
+      for (let k = 0; k < columns; k++) this.#add(point(i, k))
+    }
     for (let i = 0; i < rows - 1; i++) for (let k = 0; k < columns - 1; k++) {
       const a = base + i * columns + k
       this.#index.push(a, a + 1, a + columns, a + 1, a + columns + 1, a + columns)

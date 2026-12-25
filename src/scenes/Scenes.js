@@ -93,17 +93,17 @@ export class Scenes {
   }
 
   /** `others` are the other people, `sees(x, y, z)` tells whether the player could see a person, and `covered(x, z)` returns the vehicle at a place.
-   * `isNew` is true at the moment when the player has come to a place at once and has not seen it yet. */
-  update(dt, player, { sees, others = [], road, covered, isNew = false }) {
+   * `isNew` is true at the moment when the player has come to a place at once and has not seen it yet, and `isBusy` while its people and cars still come. */
+  update(dt, player, { sees, others = [], road, covered, isNew = false, isBusy = false }) {
     const isAway = Math.hypot(player.x, player.z) > CENTRE
     const isJump = this.#last && between(player, this.#last) > JUMP
     if (isAway || isJump) for (const scene of this.active) this.#leave(scene)
     this.#last = { x: player.x, z: player.z }
     if (isAway) return
-    this.#unseen = isNew ? NEW : this.#unseen - dt
+    this.#unseen = isNew || (isBusy && this.#unseen > 0) ? NEW : this.#unseen - dt
     this.#choose(dt, player)
-    // Clothes that are not ready when the cover goes make the first pictures late. The first frame at a new place has enough other work.
-    this.#tailorUntil = isBehindCover() ? Infinity : isJump ? 0 : performance.now() + TAILOR
+    // Clothes that are not ready when the cover goes make the first pictures late. The first frames at a new place have enough other work.
+    this.#tailorUntil = isBehindCover() ? Infinity : isJump || isBusy ? 0 : performance.now() + TAILOR
     const isHidden = (p) => this.#unseen > 0 || between(p, player) > IN_SIGHT || (between(p, player) > UNSEEN && !sees(p.x, p.y, p.z))
     const near = this.active.some(({ walkers }) => walkers) ? neighbours([...others, ...this.bodies]) : undefined
     for (const scene of [...this.active]) {

@@ -54,8 +54,10 @@ export function* addBeltedCoat(outfit, wearer, { waist, hem, colour, wide = 0.07
   const rings = [beltAt(-0.02, -0.01, 0)]
   yield
   const lowest = coatHem(wearer)
-  while (waist - rings.length * SHELF > lowest) rings.push(outer(tight(coarse(waist - rings.length * SHELF)), rings.at(-1)))
-  yield
+  while (waist - rings.length * SHELF > lowest) {
+    rings.push(outer(tight(coarse(waist - rings.length * SHELF)), rings.at(-1)))
+    yield
+  }
   const shape = (angle, t) => {
     const f = Math.min(rings.length - 1.001, (t * (waist - hem)) / SHELF)
     const i = Math.floor(f)
@@ -153,7 +155,7 @@ export function* addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.
   yield
   const { rows, columns } = WRAP
   const length = 0.62
-  outfit.sheet(rows, columns, (i, k) => {
+  yield* outfit.sheetInSteps(rows, columns, (i, k) => {
     const angle = (k / (columns - 1)) * TURN + 0.12
     const t = i / (rows - 1)
     return { ...toRest(spot(angle, t)), colour, motif: isFur ? [(angle / TURN) * 16, t * 9, layer('fur')] : [(angle / TURN) * 7, clamp((1 - t) * length / 0.2) * 0.98, layer('border')] }
@@ -167,6 +169,7 @@ export function* addWrap(outfit, wearer, { colour = '#ffffff', bottom = [1.0, 0.
     at.z += 0.006 + i * 0.002
     return { ...toRest(at), colour: '#b3ab9a', motif: [t * 3, 0.95, layer('border')] }
   })
+  yield
   outfit.sheet(2, columns * 2 - 1, (i, k) => {
     const angle = (k / (columns * 2 - 2)) * TURN + 0.12
     const at = spot(angle, 1)

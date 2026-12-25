@@ -13,7 +13,11 @@ export function outline(place, type, room = 0) {
 export const distanceTo = (ring, x, z) => (inside(ring, x, z) ? 0 : Math.min(...ring.map((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length]))))
 
 const crosses = (a, b, c, d) => {
-  const side = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
+  // For points on one line the calculation gives a very small number of either sign.
+  const side = (p, q, r) => {
+    const area = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return Math.abs(area) < 1e-9 ? 0 : Math.sign(area)
+  }
   return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b)
 }
 

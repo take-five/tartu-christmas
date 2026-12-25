@@ -120,11 +120,12 @@ test('a bus that waits for the timetable leaves when the bus of the player or a 
     const [first] = fleet.buses
     while (fleet.buses.length < 2) fleet.step(0.5)
     const second = fleet.buses.find((b) => b !== first)
-    const car = { by: second, blocked: 5, place: { x: 0, z: 1e3, dx: 1, dz: 0 }, size: BUS, v: 0 }
-    while (first.next < 2 && fleet.clock < 2000) fleet.step(0.5, { keep: behind === 'player' ? second : null, guests: behind === 'car' ? [car] : [] })
+    const car = { [behind === 'junction' ? 'heldBy' : 'by']: second, blocked: 5, place: { x: 0, z: 1e3, dx: 1, dz: 0 }, size: BUS, v: 0 }
+    while (first.next < 2 && fleet.clock < 2000) fleet.step(0.5, { keep: behind === 'player' ? second : null, guests: ['car', 'junction'].includes(behind) ? [car] : [] })
     return fleet.clock - 630
   }
   assert.ok(waited('player') < 120, `${waited('player')}`)
   assert.ok(waited('car') < 120, `${waited('car')}`)
+  assert.ok(waited('junction') < 120, `${waited('junction')}`)
   assert.ok(waited('bus') >= 599, `${waited('bus')}`)
 })

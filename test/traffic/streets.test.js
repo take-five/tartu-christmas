@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Streets, laneOffset } from '../../src/traffic/Streets.js'
+import { Lookup } from '../../src/geo/Lookup.js'
 import { read } from '../town/town.js'
 
 const data = read('traffic')
@@ -50,4 +51,33 @@ test('two streets that become one street with enough lanes keep a lane each, and
   // The ring road at Lõunakeskus.
   const { ways } = streets.junction(streets.list.find(({ points: [[x, z]] }) => Math.hypot(x + 2389.7, z - 2582.7) < 3).a)
   assert.deepEqual(ways.map((w) => w.to.index).toSorted(), [0, 1])
+})
+
+test('lanes of opposite directions leave room for two vehicles where a street has two halves', () => {
+  const halves = streets.list.filter((s) => !s.back).flatMap((s) => streets.lanes(s.id))
+  // Streets that leave a junction to opposite sides are close to each other in their first metres.
+  const isInside = (lane, i) => i > 5 && i < lane.line.x.length - 6
+  const points = new Lookup(halves.flatMap((lane) => Array.from(lane.line.x, (x, i) => ({ lane, i, x, z: lane.line.z[i] })).filter(({ i }) => isInside(lane, i))), (p) => [[p.x, p.z]])
+  const direction = ({ line: { x, z } }, i) => {
+    const [a, b] = [Math.max(0, i - 1), Math.min(x.length - 1, i + 1)]
+    const size = Math.hypot(x[b] - x[a], z[b] - z[a])
+    return [(x[b] - x[a]) / size, (z[b] - z[a]) / size]
+  }
+  const close = new Set()
+  for (const lane of halves) lane.line.x.forEach((x, i) => {
+    if (!isInside(lane, i)) return
+    const [z, [dx, dz]] = [lane.line.z[i], direction(lane, i)]
+    for (const p of points.at(x, z, 2.4)) {
+      if (p.lane.street === lane.street) continue
+      const [ex, ez] = direction(p.lane, p.i)
+      if (dx * ex + dz * ez < -0.9 && Math.hypot(p.x - x, p.z - z) < 2.4) close.add([lane.id, p.lane.id].sort().join(' and '))
+    }
+  })
+  assert.deepEqual([...close], [])
+})
+
+test('no car waits in a junction for a bend at the start of the next street', () => {
+  // Both lanes of this street are slow at its ends, but it has room for two cars.
+  const [lane] = streets.lanes(302)
+  assert.deepEqual(streets.bends(lane).filter(({ from, to }) => from < 0 || to > lane.line.length), [])
 })

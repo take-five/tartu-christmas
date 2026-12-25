@@ -11,6 +11,8 @@ const MIDDLE = place(20, 0)
 const [COME, GO] = [190, 215]
 /** The sleds of the first moment have been moving for this long, in steps of a tenth of a second. */
 const WARM_UP = 400
+/** Steps of the warm-up in one frame. All of them made the first picture of the place late. */
+const AT_ONCE = 40
 /** The choice of a person takes time, so only this many come in one frame. */
 const PER_FRAME = 2
 /** Up to 17 people are in one view here, so they get the simpler models nearer to the player than others, in metres. */
@@ -40,9 +42,14 @@ export class Hill {
       this.people = []
     } else if (far < COME && !this.sledding) {
       this.sledding = new Sledding({ ground: this.ground, random: rng(2212) })
-      for (let i = 0; i < WARM_UP; i++) this.sledding.update(0.1, player)
+      this.cold = WARM_UP
     }
     if (!this.sledding) return
+    if (this.cold > 0) {
+      for (let i = 0; i < AT_ONCE; i++) this.sledding.update(0.1, player)
+      this.cold -= AT_ONCE
+      return
+    }
     const missing = this.sledding.people.slice(this.people.length, this.people.length + PER_FRAME)
     for (const p of missing) {
       const isChild = p.order !== undefined
