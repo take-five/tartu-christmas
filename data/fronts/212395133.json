@@ -1,0 +1,46 @@
+{
+  "id": 212395133,
+  "address": "Vallikraavi 3",
+  "sources": {"2022": "https://gigainvesteeringud.ee/elamukinnisvara/vallikraavi-5/ (Giga Investeeringud, photos of about 2022, for looking at only)", "2019": "https://www.mapillary.com/app/?pKey=1448371375697125 (pealik, CC BY-SA 4.0, 2019-08)", "west": "https://commons.wikimedia.org/wiki/File:Tartu_(4).jpg (Dezidor, CC BY 3.0, 2008)"},
+  "colour": "#7f8a62",
+  "surface": "boards",
+  "trim": "#d8cfb4",
+  "frame": "#ded6bf",
+  "pipe": "#a9b0b4",
+  "roof": {"cover": "tin", "colour": "#8f9ba2", "source": "2022"},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 16.1,
+      "source": "2022",
+      "parts": [
+        {"from": 0, "to": 4.64, "colour": "#b87e62", "surface": "brick", "windows": [{"x": [2.45], "y": 4.06, "w": 0.95, "h": 1.4, "panes": "low", "surround": "boards", "hood": "tri"}, {"x": [2.45], "y": 7.2, "w": 0.95, "h": 1.45, "panes": "low", "surround": "boards", "hood": "flat"}], "doors": [{"x": 2.45, "y": 1.15, "w": 1.3, "h": 2.45, "colour": "#8a9c7e", "surround": "none", "hood": "flat", "steps": 1}], "bands": [{"y": 6.85, "h": 0.14, "d": 0.12}], "cornice": {"h": 0.35, "d": 0.3, "colour": "#b87e62"}, "pipes": [0.15], "lamps": [{"x": 0.55, "y": 3.8}]},
+        {"from": 4.64, "to": 16.12, "zones": [{"to": 2.95, "colour": "#a8745e", "surface": "brick"}], "windows": [{"x": [6.65, 9.45], "y": 3.9, "w": 0.95, "h": 1.45, "panes": "low", "surround": "boards", "hood": "tri"}, {"x": [12.6, 14.6], "y": 3.9, "w": 0.95, "h": 1.45, "panes": "low", "surround": "boards", "hood": "tri", "source": "2019"}, {"x": [6.65, 9.45, 12.6, 14.6], "y": 7.05, "w": 0.95, "h": 1.5, "panes": "low", "surround": "boards", "hood": "flat"}, {"x": [6.65, 9.45, 12.6, 14.6], "y": 10.5, "w": 0.95, "h": 1.55, "panes": "low", "surround": "boards"}, {"x": [6.75, 9.3], "y": 1.25, "w": 1.05, "h": 1.35, "panes": "one", "frame": "#8a9c7e", "surround": "none"}, {"x": [12.6, 14.6], "y": 1.25, "w": 0.9, "h": 1.35, "panes": "one", "frame": "#8a9c7e", "surround": "none", "source": "2019"}], "bands": [{"y": 2.92, "h": 0.12, "d": 0.14}, {"y": 6.8, "h": 0.12, "d": 0.1}, {"y": 9.6, "h": 0.22, "d": 0.22}], "cornice": {"h": 0.3, "d": 0.4}, "pilasters": {"x": [4.8, 16.0], "w": 0.22, "d": 0.04, "from": 2.95}}
+      ]
+    },
+    {
+      "ringPoint": 11,
+      "length": 8.3,
+      "source": "west",
+      "colour": "#b87e62",
+      "surface": "brick",
+      "eave": 9.8,
+      "windows": [
+        {"x": [2.2], "y": 7.0, "w": 0.95, "h": 1.7, "panes": "low", "surround": "none", "hood": "flat"},
+        {"x": [5.35], "y": 7.3, "w": 0.6, "h": 1.35, "panes": "one", "surround": "none"},
+        {"x": [2.35], "y": 4.0, "w": 1.0, "h": 1.75, "panes": "low", "surround": "none", "hood": "flat"},
+        {"x": [5.45], "y": 2.6, "w": 0.6, "h": 1.25, "panes": "one", "surround": "none"}
+      ],
+      "plinth": {"to": 2.45, "colour": "#7f766c", "surface": "granite"}
+    },
+    {
+      "ringPoint": 8,
+      "length": 6.7,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 2.06, "zones": [{"to": 2.95, "colour": "#a8745e", "surface": "brick"}], "bands": [{"y": 2.92, "h": 0.12, "d": 0.14}, {"y": 6.8, "h": 0.12, "d": 0.1}, {"y": 9.6, "h": 0.22, "d": 0.22}]},
+        {"from": 2.06, "to": 6.73, "zones": [{"to": 2.95, "colour": "#a8745e", "surface": "brick"}], "windows": [{"x": [4.4], "y": 3.9, "w": 0.95, "h": 1.45, "panes": "low", "surround": "boards", "hood": "flat"}, {"x": [4.4], "y": 7.05, "w": 0.95, "h": 1.5, "panes": "low", "surround": "boards", "hood": "flat"}], "bands": [{"y": 2.92, "h": 0.12, "d": 0.14}, {"y": 6.8, "h": 0.12, "d": 0.1}]}
+      ]
+    }
+  ]
+}

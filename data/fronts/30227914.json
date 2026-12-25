@@ -1,0 +1,29 @@
+{
+  "id": 30227914,
+  "address": "Vallikraavi 7",
+  "sources": {"2019": "https://www.mapillary.com/app/?pKey=1170743646775205 (pealik, CC BY-SA 4.0, 2019-08)", "2012": "https://commons.wikimedia.org/wiki/File:Vallikraavi_tänav,_Tartu.JPG (Adeliine, CC BY-SA 3.0, 2012-02-17)", "colour": "https://vana.ajakirimaja.ee/en/the-living-souls-of-vallikraavi/ (Paco Ulman, about 2022, for looking at only)"},
+  "colour": "#e4dcc0",
+  "surface": "plaster",
+  "trim": "#eae8e2",
+  "frame": "#7d8fa3",
+  "pipe": "#a9b0b4",
+  "roof": {"cover": "tin", "colour": "#a7b0b5", "source": "2019"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 10.4,
+      "source": "2019",
+      "parts": [
+        {"from": 0, "to": 1.5, "doors": [{"x": 0.72, "y": 0.45, "w": 0.85, "h": 2.2, "light": 0.4, "colour": "#6f84a0", "surround": "none"}], "plinth": {"to": 0.85, "colour": "#b9b7ad", "surface": "plaster"}},
+        {"from": 1.5, "to": 8.9, "eave": 6.15, "windows": [{"x": [3.15, 6.75], "y": 4.3, "w": 0.95, "h": 1.7, "panes": "low", "surround": "sill"}, {"x": [3.2, 6.8], "y": 1.4, "w": 0.95, "h": 1.65, "panes": "low", "surround": "sill"}], "plinth": {"to": 0.85, "colour": "#b9b7ad", "surface": "plaster"}},
+        {"from": 8.9, "to": 10.41, "plinth": {"to": 0.85, "colour": "#b9b7ad", "surface": "plaster"}, "lamps": [{"x": 10.2, "y": 3.6}]}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 4.5,
+      "source": "guess",
+      "windows": []
+    }
+  ]
+}

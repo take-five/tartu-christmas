@@ -112,6 +112,8 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Genialistide Klubi: the frame for posters at the gate is missing, and its fronts need a photo from the street. Zeppelin: the steel frame and the stairs at the entrance are missing. Hotel Barclay: the letters of the real sign stand upright one below the other
 - Raekoja plats 2 has no sign, because no source shows what is in the house now
 - Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses
+- Vallikraavi 6: the big painting of 2012 on the east wall is missing. Vallikraavi 5: the open balconies inside the wall are drawn as windows with a railing, and the boards have one direction. Vallikraavi 9: the brick gate beside it is one plain colour without bricks
+- Vallikraavi street: the strips of round cobbles beside the road, the road signs and the grey pillars at the gate of Vallikraavi 10 are missing
 - Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
 - Lutsu 14: the measured roof has small steps above the steep part towards the yard, and they show as pieces of wall. The gable has no half-round window, and the gate in the yard wall has no arch
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows

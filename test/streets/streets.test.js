@@ -152,6 +152,20 @@ test('the page has each lamp post of a street file, also inside an outline of kn
   assert.deepEqual(described.filter(({ at: [x, z] }) => !city.lamps.some((l) => l.x === x && l.z === z)), [])
 })
 
+test('a gate with an arch has the wall above its round top', () => {
+  const plasterAbove = (gate) => {
+    const ctx = createContext()
+    addBarrier(ctx, { kind: 'gardenWall', line: [[0, 0], [0, -5]], height: 4.5, colour: '#ffffff', gate: { x: 2.5, w: 2, h: 2, ...gate } }, { terrain: { ground: () => 0 } }, true)
+    const { position } = ctx.builders.plaster
+    const inGate = Array.from({ length: position.length / 3 }, (_, i) => position.slice(i * 3, i * 3 + 3)).filter(([, , z]) => z < -1.6 && z > -3.4)
+    return inGate.length ? Math.min(...inGate.map(([, y]) => y)) : null
+  }
+  assert.equal(plasterAbove({}), null)
+  // The curve starts at 2 m at its sides, and the test looks 0.1 m inside them.
+  const lowest = plasterAbove({ arch: true })
+  assert.ok(lowest > 2 && lowest < 3, `the wall above the gate starts at ${lowest} m`)
+})
+
 test('a garden wall has open arches with bars near the player, and is an obstacle everywhere', () => {
   // The face looks to the west, and the arch is in the middle.
   const wall = { kind: 'gardenWall', line: [[0, 0], [0, -10]], height: 3, colour: '#ffffff', arches: [{ x: 5, y: 1, w: 1.2, h: 0.4 }], piers: [{ x: 0.5, w: 1, h: 3.2 }], gate: { x: 8.5, w: 2, h: 2 } }

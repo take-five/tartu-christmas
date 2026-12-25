@@ -1,0 +1,43 @@
+{
+  "id": 30236292,
+  "address": "Vallikraavi 9",
+  "sources": {"2019": "https://www.mapillary.com/app/?pKey=1078628119289784 (pealik, CC BY-SA 4.0, 2019-08)", "corner": "https://www.mapillary.com/app/?pKey=301628554797525 (pealik, CC BY-SA 4.0, 2019-08)", "wall": "https://www.mapillary.com/app/?pKey=1170743646775205 (pealik, CC BY-SA 4.0, 2019-08)", "west": "https://www.mapillary.com/app/?pKey=264834715330998 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#8c6153",
+  "surface": "brick",
+  "trim": "#e9e6dc",
+  "frame": "#ebe9e2",
+  "pipe": "#a4adb2",
+  "roof": {"cover": "tile", "colour": "#b8523c", "source": "2019", "chimneys": [{"at": [-97.2, 220.4], "w": 1.1, "h": 1.2, "colour": "#9a4a3c"}, {"at": [-93.2, 220.0], "w": 0.8, "h": 1.1, "colour": "#9a4a3c"}]},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 28.2,
+      "source": "2019",
+      "parts": [
+        {"from": 0, "to": 10.75, "eave": 5.95, "windows": [{"x": [1.9], "y": 2.05, "w": 1.05, "h": 2.15, "panes": "low", "surround": "flat", "shutters": "#a9b4c4", "source": "corner"}, {"x": [5.4], "y": 2.05, "w": 1.05, "h": 2.15, "panes": "low", "surround": "flat", "source": "guess"}, {"x": [8.9], "y": 2.05, "w": 1.35, "h": 2.15, "panes": "low", "surround": "flat", "hood": "flat"}], "plinth": {"to": 1.0, "colour": "#7d6a60", "surface": "granite"}, "bands": [{"y": 1.78, "h": 0.09, "d": 0.06, "colour": "#8c6153"}, {"y": 5.15, "h": 0.3, "d": 0.05, "colour": "#8c6153"}, {"y": 5.75, "h": 0.2, "d": 0.25, "colour": "#7d5a4c"}]},
+        {"from": 10.75, "to": 12.96, "doors": [{"x": 11.95, "y": 1.35, "w": 1.35, "h": 2.75, "light": 0.6, "colour": "#7f8ea4", "surround": "flat", "steps": 4}], "canopies": [{"x": 11.95, "y": 4.35, "w": 1.95, "d": 0.9, "colour": "#a9b0b8"}], "plinth": {"to": 1.0, "colour": "#7d6a60", "surface": "granite"}, "pipes": [10.95]},
+        {"from": 12.96, "to": 16.84, "zones": [{"to": 6.02, "colour": "#8c6153", "surface": "brick"}], "colour": "#a0685a", "surface": "boards", "windows": [{"x": [14.1], "y": 2.05, "w": 1.05, "h": 2.15, "panes": "low", "surround": "flat"}, {"x": [16.0], "y": 2.05, "w": 1.05, "h": 2.15, "panes": "low", "surround": "flat", "shutters": "#a9b4c4"}, {"x": [15.05], "y": 6.1, "w": 1.9, "h": 1.4, "panes": "triple", "surround": "flat"}], "plinth": {"to": 1.0, "colour": "#7d6a60", "surface": "granite", "cellar": {"x": [14.25, 16.2], "y": 0.5, "w": 0.9, "h": 0.38}}, "bands": [{"y": 1.78, "h": 0.09, "d": 0.06, "colour": "#8c6153"}]},
+        {"from": 16.84, "to": 21.89, "windows": [{"x": [18.2], "y": 2.05, "w": 1.05, "h": 2.15, "panes": "low", "surround": "flat", "shutters": "#a9b4c4"}, {"x": [20.35], "y": 2.05, "w": 1.05, "h": 2.15, "panes": "low", "surround": "flat", "shutters": "#a9b4c4"}], "plinth": {"to": 1.0, "colour": "#7d6a60", "surface": "granite", "cellar": {"x": [18.35, 20.4], "y": 0.45, "w": 0.9, "h": 0.38}}, "bands": [{"y": 1.78, "h": 0.09, "d": 0.06, "colour": "#8c6153"}], "pipes": [21.75]},
+        {"from": 21.89, "to": 28.23, "colour": "#d5d8d6", "surface": "plaster", "pilasters": {"x": [22.15, 25.1, 28.0], "w": 0.42, "d": 0.1, "colour": "#8c6153"}, "plinth": {"to": 0.45, "colour": "#b0aca2", "surface": "plaster"}, "bands": [{"y": 4.1, "h": 0.35, "d": 0.2, "colour": "#8c6153"}], "source": "wall"}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 15.4,
+      "source": "west",
+      "eave": 6.2,
+      "windows": [
+        {"x": [12.0], "y": 2.05, "w": 1.05, "h": 2.15, "panes": "low", "surround": "flat"},
+        {"x": [14.1], "y": 2.05, "w": 1.0, "h": 2.15, "panes": "cross", "kind": "blind", "surround": "none", "hood": "flat"},
+        {"x": [3.6, 7.8], "y": 2.05, "w": 1.05, "h": 2.15, "panes": "low", "surround": "flat", "source": "guess"}
+      ],
+      "plinth": {"to": 1.25, "colour": "#7d6a60", "surface": "brick"},
+      "bands": [
+        {"y": 1.78, "h": 0.09, "d": 0.06, "colour": "#8c6153"},
+        {"y": 5.15, "h": 0.3, "d": 0.05, "colour": "#8c6153"}
+      ],
+      "pipes": [15.25],
+      "lamps": [{"x": 15.0, "y": 3.9}]
+    }
+  ]
+}

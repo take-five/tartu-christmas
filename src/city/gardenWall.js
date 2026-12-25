@@ -48,9 +48,24 @@ export function addGardenWall(ctx, { line, height, thick = 0.4, colour, arches =
   }
   if (gate) {
     const mid = -thick / 2
-    ctx.paint.box(front, g0, g1, 0, gate.h, mid - 0.03, mid + 0.03, GATE, { back: true })
-    if (near) for (const y of [0.25, gate.h * 0.5, gate.h - 0.3]) ctx.paint.box(front, g0, g1, y, y + 0.1, mid + 0.03, mid + 0.06, GATE.map((c) => c * 0.8))
+    const leaf = gate.colour ? rgb(gate.colour) : GATE
+    ctx.paint.box(front, g0, g1, 0, gate.h, mid - 0.03, mid + 0.03, leaf, { back: true })
+    if (near) for (const y of [0.25, gate.h * 0.5, gate.h - 0.3]) ctx.paint.box(front, g0, g1, y, y + 0.1, mid + 0.03, mid + 0.06, leaf.map((c) => c * 0.8))
+    if (gate.arch) gateHead(ctx, front, { ...gate, height, thick, mid }, paint, leaf)
   }
+}
+
+/** The wall above a gate with a round top, and the round part of the gate. */
+function gateHead(ctx, wall, { x, w, h, height, thick, mid }, colour, leaf) {
+  const curve = halfCircle({ s: x, y: h, r: w / 2 })
+  const { n } = wall
+  curve.slice(1).forEach((q, i) => {
+    const p = curve[i]
+    for (const [d, side] of [[0, 1], [-thick, -1]]) ctx.plaster.poly([wall.at(...p, d), wall.at(...q, d), wall.at(q[0], height, d), wall.at(p[0], height, d)], [n[0] * side, 0, n[1] * side], colour)
+    for (const side of [1, -1]) ctx.paint.poly([wall.at(...p, mid + side * 0.03), wall.at(...q, mid + side * 0.03), wall.at(x, h, mid + side * 0.03)], [n[0] * side, 0, n[1] * side], leaf)
+  })
+  soffit(ctx, wall, curve, [x, h], thick, colour)
+  cope(ctx, wall, x - w / 2, x + w / 2, height, thick, colour)
 }
 
 function cope(ctx, wall, s0, s1, y, thick, colour, more = 0) {
@@ -59,21 +74,27 @@ function cope(ctx, wall, s0, s1, y, thick, colour, more = 0) {
   ctx.snow.box(wall, s0, s1, y + COPING, y + COPING + 0.09, d0 + 0.02, d1 - 0.02, SNOW, { back: true, bottom: false })
 }
 
-/** The inside of an arch, its sill and its upright iron bars. */
-function arch(ctx, wall, { s, w, y, h }, thick, colour) {
-  const STEPS = 8
-  const top = (k) => {
-    const a = Math.PI * (1 - k / STEPS)
-    return [s + Math.cos(a) * w / 2, y + h + Math.sin(a) * w / 2]
-  }
-  const outline = [[s - w / 2, y], ...Array.from({ length: STEPS + 1 }, (_, k) => top(k)), [s + w / 2, y]]
-  const centre = [s, y + h]
+const STEPS = 8
+/** Places on the upper half of a circle, from the left to the right. */
+const halfCircle = ({ s, y, r }) => Array.from({ length: STEPS + 1 }, (_, k) => {
+  const a = Math.PI * (1 - k / STEPS)
+  return [s + Math.cos(a) * r, y + Math.sin(a) * r]
+})
+
+/** The faces between the front and the back of a wall, along the edge of a hole. */
+function soffit(ctx, wall, outline, centre, thick, colour) {
   outline.slice(1).forEach((q, i) => {
     const p = outline[i]
     const [ds, dy] = [centre[0] - (p[0] + q[0]) / 2, centre[1] - (p[1] + q[1]) / 2]
     const far = Math.hypot(ds, dy)
     ctx.plaster.poly([wall.at(...p, 0), wall.at(...q, 0), wall.at(...q, -thick), wall.at(...p, -thick)], [(wall.r[0] * ds) / far, dy / far, (wall.r[1] * ds) / far], colour.map((c) => c * 0.8))
   })
+}
+
+/** The inside of an arch, its sill and its upright iron bars. */
+function arch(ctx, wall, { s, w, y, h }, thick, colour) {
+  const outline = [[s - w / 2, y], ...halfCircle({ s, y: y + h, r: w / 2 }), [s + w / 2, y]]
+  soffit(ctx, wall, outline, [s, y + h], thick, colour)
   ctx.plaster.box(wall, s - w / 2 - 0.12, s + w / 2 + 0.12, y - 0.1, y, -thick, 0.1, colour.map((c) => c * 0.75))
   ctx.snow.box(wall, s - w / 2 + 0.03, s + w / 2 - 0.03, y, y + 0.04, -thick * 0.4, 0.08, SNOW)
   const count = Math.round(w / 0.13)

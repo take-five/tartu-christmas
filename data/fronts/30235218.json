@@ -1,0 +1,176 @@
+{
+  "id": 30235218,
+  "address": "Vallikraavi 10",
+  "sources": {"2023": "https://vana.ajakirimaja.ee/en/the-living-souls-of-vallikraavi/ (a picture of the house after the repair of 2021 to 2023, perhaps drawn by the architects, for looking at only)", "2012": "https://commons.wikimedia.org/wiki/File:Vallikraavi_10_12_1.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-23)", "2014": "https://commons.wikimedia.org/wiki/File:Vallikraavi_tänav_Tartus.jpg (Ireen Trummer, CC BY-SA 4.0, 2014-05-02)"},
+  "colour": "#d3cd9c",
+  "surface": "boards",
+  "trim": "#d5cfb8",
+  "frame": "#efece2",
+  "pipe": "#dcdcd6",
+  "roof": {"cover": "tin", "colour": "#6d6a66", "source": "2023"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 6.3,
+      "source": "2014",
+      "colour": "#c4bb9d",
+      "surface": "uprightBoards",
+      "zones": [
+        {"to": 5.0, "colour": "#d3cd9c", "surface": "boards"},
+        {"to": 5.8, "colour": "#c4bb9d", "surface": "uprightBoards"}
+      ],
+      "windows": [{"x": [0.95, 3.0, 5.0], "y": 5.95, "w": 1.55, "h": 1.95, "panes": "pair", "surround": "boards"}],
+      "plinth": {"to": 2.3, "colour": "#8d9092", "surface": "plaster"},
+      "bands": [
+        {"y": 4.85, "h": 0.14, "d": 0.1},
+        {"y": 5.72, "h": 0.14, "d": 0.1}
+      ],
+      "cornice": {"h": 0.3, "d": 0.45},
+      "pipes": [0.12],
+      "lamps": [{"x": 5.9, "y": 3.95}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 4.2,
+      "source": "2023",
+      "colour": "#c4bb9d",
+      "surface": "uprightBoards",
+      "zones": [
+        {"to": 5.0, "colour": "#d3cd9c", "surface": "boards"},
+        {"to": 5.8, "colour": "#c4bb9d", "surface": "uprightBoards"}
+      ],
+      "windows": [
+        {"x": [1.05, 3.1], "y": 5.95, "w": 1.55, "h": 1.95, "panes": "pair", "surround": "boards"},
+        {"x": [1.05, 3.1], "y": 3.05, "w": 1.55, "h": 1.6, "panes": "pair", "surround": "boards"}
+      ],
+      "plinth": {"to": 2.3, "colour": "#8d9092", "surface": "plaster"},
+      "bands": [
+        {"y": 4.85, "h": 0.14, "d": 0.1},
+        {"y": 5.72, "h": 0.14, "d": 0.1}
+      ],
+      "cornice": {"h": 0.3, "d": 0.45}
+    },
+    {
+      "ringPoint": 27,
+      "length": 14.9,
+      "source": "2014",
+      "zones": [
+        {"to": 5.0, "colour": "#d3cd9c", "surface": "boards"},
+        {"to": 6.15, "colour": "#c4bb9d", "surface": "uprightBoards"}
+      ],
+      "windows": [
+        {"x": [1.6, 5.1, 8.8, 12.6], "y": 6.65, "w": 1.0, "h": 1.9, "panes": "low", "surround": "boards", "hood": "flat"},
+        {"x": [1.6, 5.1, 8.8, 12.6], "y": 3.15, "w": 1.0, "h": 1.7, "panes": "low", "surround": "boards", "shutters": "#d9d4c4", "source": "2023"}
+      ],
+      "plinth": {"to": 2.3, "colour": "#8d9092", "surface": "plaster"},
+      "bands": [
+        {"y": 5.0, "h": 0.14, "d": 0.1},
+        {"y": 6.15, "h": 0.14, "d": 0.1}
+      ],
+      "cornice": {"h": 0.3, "d": 0.45},
+      "pilasters": {"x": [6.95], "w": 0.25, "d": 0.06, "from": 2.3},
+      "pipes": [0.2, 14.75]
+    },
+    {
+      "ringPoint": 26,
+      "length": 10.1,
+      "source": "2012",
+      "colour": "#ddd8c4",
+      "surface": "plaster",
+      "windows": [
+        {"x": [5.6, 7.0, 8.4], "y": 8.15, "w": 0.8, "h": 2.05, "panes": "cross", "surround": "none"},
+        {"x": [5.6, 7.0, 8.4], "y": 3.3, "w": 0.8, "h": 2.5, "panes": "cross", "surround": "none"},
+        {"x": [3.2], "y": 5.15, "w": 1.0, "h": 0.5, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [
+        {"x": 3.1, "y": 7.2, "w": 1.15, "h": 2.6, "kind": "glass", "colour": "#efece2", "surround": "none"},
+        {"x": 3.2, "y": 1.9, "w": 1.15, "h": 2.7, "light": 0.7, "colour": "#5a4236", "surround": "none", "steps": 1}
+      ],
+      "canopies": [{"x": 3.2, "y": 4.85, "w": 2.2, "d": 0.7, "colour": "#c9c4b2"}],
+      "balconies": [{"x": 3.0, "y": 7.1, "w": 3.2, "d": 1.0, "colour": "#3c3c3a"}],
+      "plinth": {"to": 2.5, "colour": "#cfcab6", "surface": "plaster"},
+      "bands": [
+        {"y": 3.05, "h": 0.14, "d": 0.1},
+        {"y": 6.15, "h": 0.14, "d": 0.1},
+        {"y": 7.95, "h": 0.14, "d": 0.1}
+      ],
+      "cornice": {"h": 0.5, "d": 0.5},
+      "pipes": [0.15],
+      "lamps": [{"x": 9.5, "y": 5.2}]
+    },
+    {
+      "ringPoint": 25,
+      "length": 6.3,
+      "source": "2012",
+      "colour": "#ddd8c4",
+      "surface": "plaster",
+      "windows": [
+        {"x": [1.75, 5.5], "y": 8.15, "w": 0.8, "h": 2.05, "panes": "cross", "surround": "none"},
+        {"x": [1.6, 2.9, 4.2, 5.5], "y": 3.4, "w": 0.8, "h": 2.4, "panes": "cross", "surround": "none"}
+      ],
+      "plinth": {"to": 2.6, "colour": "#cfcab6", "surface": "plaster"},
+      "bands": [
+        {"y": 3.05, "h": 0.14, "d": 0.1},
+        {"y": 6.15, "h": 0.14, "d": 0.1},
+        {"y": 7.95, "h": 0.14, "d": 0.1}
+      ],
+      "cornice": {"h": 0.5, "d": 0.5}
+    },
+    {
+      "ringPoint": 24,
+      "length": 15.4,
+      "source": "2023",
+      "parts": [
+        {"from": 0, "to": 4.27, "colour": "#a8987e", "windows": [{"x": [2.6], "y": 8.2, "w": 0.95, "h": 2.0, "panes": "low", "surround": "boards", "hood": "flat"}, {"x": [2.6], "y": 4.7, "w": 0.95, "h": 1.9, "panes": "low", "surround": "boards", "hood": "flat"}], "bands": [{"y": 7.5, "h": 0.14, "d": 0.1}], "cornice": {"h": 0.25, "d": 0.5}},
+        {"from": 4.27, "to": 9.95, "colour": "#a8987e", "eave": 11.75, "windows": [{"x": [5.6, 8.5], "y": 8.2, "w": 0.95, "h": 2.0, "panes": "low", "surround": "boards", "hood": "flat"}, {"x": [5.6, 8.5], "y": 4.7, "w": 0.95, "h": 1.9, "panes": "low", "surround": "boards", "hood": "flat"}], "bands": [{"y": 7.5, "h": 0.14, "d": 0.1}], "balconies": [{"x": 7.1, "y": 7.7, "w": 5.2, "d": 1.1, "colour": "#5a5650"}]},
+        {"from": 9.95, "to": 15.37, "colour": "#a8987e", "windows": [{"x": [11.4, 13.9], "y": 8.2, "w": 0.95, "h": 2.0, "panes": "low", "surround": "boards", "hood": "flat"}, {"x": [11.4, 13.9], "y": 4.7, "w": 0.95, "h": 1.9, "panes": "low", "surround": "boards", "hood": "flat"}], "bands": [{"y": 7.5, "h": 0.14, "d": 0.1}], "cornice": {"h": 0.25, "d": 0.5}, "pipes": [10.1]}
+      ]
+    },
+    {
+      "ringPoint": 9,
+      "length": 20.4,
+      "source": "2023",
+      "colour": "#b3a362",
+      "surface": "plaster",
+      "windows": [
+        {"x": [2.6, 5.7, 8.9, 11.8, 17.3], "y": 8.0, "w": 1.5, "h": 1.7, "panes": "pair", "frame": "#6d5140", "surround": "none"},
+        {"x": [2.6, 5.7, 8.9, 11.8, 17.3], "y": 4.7, "w": 1.5, "h": 1.8, "panes": "pair", "frame": "#6d5140", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 13,
+      "length": 11.0,
+      "source": "guess",
+      "colour": "#b3a362",
+      "surface": "plaster",
+      "windows": [
+        {"x": [8.8], "y": 8.0, "w": 1.5, "h": 1.7, "panes": "pair", "frame": "#6d5140", "surround": "none"},
+        {"x": [8.8], "y": 4.9, "w": 1.5, "h": 1.7, "panes": "pair", "frame": "#6d5140", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 11,
+      "length": 2.7,
+      "source": "guess",
+      "colour": "#9b9c9c",
+      "surface": "plaster",
+      "windows": []
+    },
+    {
+      "ringPoint": 12,
+      "length": 8.6,
+      "source": "guess",
+      "colour": "#9b9c9c",
+      "surface": "plaster",
+      "windows": []
+    },
+    {
+      "ringPoint": 10,
+      "length": 8.9,
+      "source": "guess",
+      "colour": "#9b9c9c",
+      "surface": "plaster",
+      "windows": []
+    }
+  ]
+}

@@ -30,6 +30,7 @@ test('impossible data gives one clear message', () => {
     [{ swept: [{ line: 'street', from: 0, to: 1, bare: 2 }] }, /^swept\[0\]\.bare is 2, and it must be a number from 0 to 1$/],
     [{ walls: [{ line: [[0, 0], [10, 0]], height: 3, colour: '#ffffff', gate: { x: 9.5, w: 2, h: 2 } }] }, /^walls\[0\]\.gate ends beyond the wall, which is 10\.0 m long$/],
     [{ walls: [{ line: [[0, 0], [10, 0]], height: 3, colour: '#ffffff', arches: [{ x: 2, y: 1, w: 1, h: 1.5 }] }] }, /^walls\[0\]\.arches\[0\] reaches the top of the wall$/],
+    [{ walls: [{ line: [[0, 0], [10, 0]], height: 3, colour: '#ffffff', gate: { x: 5, w: 2, h: 2, arch: true } }] }, /^walls\[0\]\.gate reaches the top of the wall$/],
     [{ hedges: [{ line: [[-26, -86]], height: 1 }] }, /^hedges\[0\]\.line needs at least 2 places$/],
     [{ things: [{ kind: 'bollard', at: [-26, -86], source: 'photo' }] }, /has the source "photo", which is not in sources/],
     [{ things: [{ kind: 'bollard', at: [-38, -86] }] }, /^things\[0\] \(bollard\) at -38,-86 is inside a house$/],
