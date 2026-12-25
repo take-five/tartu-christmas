@@ -10,8 +10,3 @@ export function bar(builder, a, b, thick, colour) {
   const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()))
   builder.add(new THREE.BoxGeometry(thick, way.length(), thick), turn.setPosition(p.add(q).multiplyScalar(0.5)), colour)
 }
-
-/** Upright cylinder. */
-export function pole(builder, [x, y, z], top, radius, colour, sides = 8) {
-  builder.add(new THREE.CylinderGeometry(radius, radius, top - y, sides, 1, true), new THREE.Matrix4().makeTranslation(x, (y + top) / 2, z), colour)
-}

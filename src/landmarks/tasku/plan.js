@@ -5,8 +5,8 @@ import { wallOf } from '../../city/facade.js'
 // faces Turu street, and the outline goes round the corner from Soola street to it.
 export const [SOOLA, TURU, FRAME_SOUTH, FRAME_FRONT, FRAME_NORTH, ENTRANCE] = [8, 9, 10, 11, 12, 13]
 export const GLASS = [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
-/** Edges with the high open hall behind the glass. */
-export const HALL_EDGES = [ENTRANCE, ...GLASS.slice(0, 9)]
+/** Edges with the open hall of floor 4 behind the glass. */
+export const HALL_EDGES = [ENTRANCE, ...GLASS.slice(0, 8)]
 const EAST = [25, 0, 1, 2, 3, 4]
 
 /**

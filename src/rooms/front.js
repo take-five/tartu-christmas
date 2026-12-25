@@ -30,8 +30,9 @@ export function measuredOpenings(room, ring, ground) {
 /**
  * The part of a doorway or window that belongs to the street. The tile always has the wall below it and the frame.
  * It also has a picture of the closed front, as a figure that the page leaves out while it draws the room, see Rooms.js.
+ * `foot` is the lower end of the wall below an opening of an upper floor.
  */
-export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left, right] }], top }, { ground, colour, near }) {
+export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left, right] }], top }, { ground, colour, near, foot }) {
   // A wall from data/fronts draws its own openings, see describedWall.js.
   if (room.isDescribed) return
   const w = Math.hypot(right[0] - left[0], right[1] - left[1])
@@ -41,14 +42,14 @@ export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left,
   const quad = (s0, s1, y0, y1, d) => [wall.at(s0, y0, d), wall.at(s1, y0, d), wall.at(s1, y1, d), wall.at(s0, y1, d)]
   const sill = floor + opening.y
   const frame = rgb(room.colours.frame)
-  const low = Math.min(...[left, right].map((p) => ground(...p))) - FOOT
+  const low = foot ?? Math.min(...[left, right].map((p) => ground(...p))) - FOOT
 
   ctx.plaster.surface = surfaceValue(SURFACE.plaster)
   ctx.plaster.poly(quad(0, w, low, sill, 0), out, colour)
   if (near) for (const box of [[-FRAME, 0, sill, top + FRAME], [w, w + FRAME, sill, top + FRAME], [0, w, top, top + FRAME]]) ctx.paint.box(wall, ...box, 0, 0.03, frame)
   if (near && !opening.door) ctx.paint.box(wall, -FRAME, w + FRAME, sill - FRAME, sill, 0, 0.08, frame)
   const [x, , z] = wall.at(w / 2, 0, 1.5)
-  ctx.field.add(x, ground(x, z) + 1.5, z, '#ffb060', 1.9, 6)
+  if (foot === undefined) ctx.field.add(x, ground(x, z) + 1.5, z, '#ffb060', 1.9, 6)
 
   asFigure(ctx, room, wall.at(w / 2, 0), () => {
     const jamb = colour.map((c) => c * 0.8)

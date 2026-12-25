@@ -57,11 +57,13 @@ const SECOND_SIDES = [
   shop([20.5, 41.6], 'CCC', 'bags', ORANGE, 0.4), shop([38.5, 34.7], 'NEW YORKER', 'clothes', RED, 0.4), shop([38.5, 18], 'NEW YORKER', 'clothes', RED),
   pane([30.5, 11.8], 'clothes'), pane([20.9, 13.2], 'empty'), pane([6.8, 15.2], 'empty'), wall([-0.5, 13.6]), wall([-1.8, 11.8]),
 ]
-const glass = (from) => ({ from, isNight: true })
+const glass = (from) => ({ from, isStreet: true })
+const screen = (from) => ({ from, isNight: true })
 const FOURTH_SIDES = [
-  wall([-0.5, 0.5]), wall([-6.7, 0.5]),
-  glass([-6.7, 6.9]), glass([-16.4, 6.9]), glass([-17.1, 8.3]), glass([-17.7, 10.4]), glass([-18, 13.5]), glass([-18.45, 20.8]), wall([-18.4, 22.3]),
-  shop([-17.8, 22.6], 'BABYBACK RIBS', 'restaurant', ORANGE), pane([-17.5, 33.4], 'restaurant'), pane([-12.3, 38.5], 'restaurant'),
+  // This part of the hall lies at the high glass front to Riia street. The screen on its corner covers the dark parts.
+  wall([-0.5, 0.5]), glass([-7, 0.5]), screen([-17.05, 0.5]), screen([-18.59, 0.86]), screen([-20.22, 1.83]), screen([-21.18, 2.78]), screen([-22.18, 4.21]),
+  glass([-23.16, 6.48]), glass([-23.86, 9.42]), glass([-24.2, 13]), shop([-24.65, 20.5], 'BABYBACK RIBS', 'restaurant', ORANGE),
+  pane([-17.8, 22.6], 'restaurant'), pane([-17.5, 33.4], 'restaurant'), pane([-12.3, 38.5], 'restaurant'),
   shop([-11.8, 41.9], 'YAKUZA', 'restaurant', RED, 0.36), shop([-10.2, 52], 'MONK', 'restaurant'), wall([-8.9, 61.7]),
   shop([-2.9, 61.3], 'APOLLO KINO', 'hall', ORANGE, 0.4), wall([-8, 26.4]), shop([-7.4, 25.9], 'GYM', 'empty', WHITE, 0.4), wall([1, 8.4]),
 ]
@@ -110,6 +112,11 @@ const SOOLA = [[482.02, 309.61], [517.43, 277.25]]
 const door = (u, wall = TURU) => ({ wall, u, w: 2.1, h: 2.45, slides: true, colour: '#3a4450' })
 const window = (u, w, wall = TURU) => ({ wall, u, w, h: 2.35, y: 0.1 })
 
+/** The windows of floor 4 in the glass front to Riia street, on both sides of the screen: a wall, and the middles and widths along it. */
+const HIGH = [
+  [TURU, [1.75, 5, 8.25], 3], [[[432.18, 235.52], [429.73, 238.2]], [1.815], 3.2], [[[437.49, 230.07], [432.18, 235.52]], [1.98, 5.62], 3.4], [[[429.73, 238.2], [427.98, 240.76]], [1.55], 2.6],
+].flatMap(([wall, places, w]) => places.map((u) => ({ wall, u, w, h: 3.5, y: FOURTH + 0.12, panes: 'pair' })))
+
 export const TASKU = {
   name: 'tasku',
   house: 30237894,
@@ -119,7 +126,7 @@ export const TASKU = {
   /** The wall to Turu street, from the concrete frame to the corner with Soola street. */
   wall: [[439.18, 262.49], [482.02, 309.61]],
   plan: [
-    [2.3, 0.5], [-15.4, 0.5], [-15.4, 3.5], [-18.2, 4.4], [-19.95, 7], [-19.95, 9.7], [-18.9, 13.8], [-18.9, 33.7], [-14.2, 38.4], [-14.3, 62.6], [-14.3, 84.5], [-15.4, 85.7], [-17.1, 86.2],
+    [2.3, 0.5], [-17.05, 0.5], [-18.59, 0.86], [-20.22, 1.83], [-21.18, 2.78], [-22.18, 4.21], [-23.16, 6.48], [-23.86, 9.42], [-24.2, 13], [-24.65, 20.5], [-18.9, 22.9], [-18.9, 33.7], [-14.2, 38.4], [-14.3, 62.6], [-14.3, 84.5], [-15.4, 85.7], [-17.1, 86.2],
     [-20.8, 87.15], [-22.5, 86.65], [-24.1, 84.95], [-25.6, 83.15], [-26.7, 82.85], [-30.7, 82.85], [-31.15, 84.6], [-30, 85.45], [-28.3, 87.55], [-26.95, 89.5], [-25.45, 93.7], [-25.45, 94.3], [-26.35, 101.05], [-30.1, 101.35], [-29.8, 105.15], [-25.95, 104.85], [-25.05, 114.1], [-24.25, 120.7], [-23.45, 127.4], [-22.35, 131.5], [-20.95, 135.9], [-15.5, 152.9], [-10.9, 151.25],
     [-16.25, 131.2], [-18, 120], [-18.75, 113.9], [-20.25, 103.3], [-18.8, 100.05], [-15.8, 99.4], [-16.2, 93.4], [0.9, 91], [0.95, 89.8], [-0.2, 82.8], [-1, 77.8], [-2.3, 70.5], [4.5, 69.1], [15.6, 69], [15.04, 65.21], [14.32, 61.05], [8.85, 60.8], [8, 60.8], [8, 42], [20.9, 42], [39.95, 35.1], [39.95, 27.65], [48.55, 27.65], [48.55, 19.65], [63.05, 19.65], [63.05, 10.95], [41.15, 10.95], [41.15, 19.25], [39.95, 19.25], [39.95, 18], [31, 11.4], [2.3, 6.6],
   ],
@@ -127,7 +134,7 @@ export const TASKU = {
   height: HEIGHT,
   hall: HALL,
   doors: [door(7), door(4.6), door(1.9, STATION), door(1.69, PLASKU), door(1.72, HOTEL), door(14.2, SOOLA)],
-  windows: [window(3, 0.8), window(8.65, 0.9), window(3.65, 0.9, STATION)],
+  windows: [window(3, 0.8), window(8.65, 0.9), window(3.65, 0.9, STATION), ...HIGH],
   colours: { floor: '#e2e0db', frame: '#5f7796' },
   furniture: [
     // Floor 1.
@@ -176,7 +183,7 @@ export const TASKU = {
     // Floor 4.
     ...[[-3.6, 11.4], [-7.6, 19.6], [-13.6, 32.6], [-6.9, 38.2], [-5.7, 46], [-4.6, 54]].map((at) => column(at, 2)),
     { kind: 'steelLift', storey: 2, at: [-3.6, 0.5], turn: 180 },
-    bench([-3.6, 14.6], 116, 2), bench([-7.9, 33.2], 98, 2), bench([-5.6, 50], 98, 2), bamboo([-3.8, 8.6], 2), bamboo([-14.8, 9.6], 2), bamboo([-8.4, 29.4], 2), bamboo([-4, 59.6], 2),
+    bench([-3.6, 14.6], 116, 2), bench([-7.9, 33.2], 98, 2), bench([-5.6, 50], 98, 2), bamboo([-3.8, 8.6], 2), bamboo([-20.1, 10], 2), column([-19.6, 6.2], 2), column([-20.9, 13.4], 2), bench([-21.6, 16.6], 90, 2), bench([-12.4, 3], 0, 2), bamboo([-8.4, 29.4], 2), bamboo([-4, 59.6], 2),
     hearts([-10, 30], 2, 5, 6, 8, { drop: 0.8 }), hearts([-7.6, 48], 2, 3.4, 16, 12, { drop: 0.8 }), hearts([-5.5, 12], 2, 5, 9, 9, { drop: 0.8 }),
   ],
   lamps: [
@@ -195,7 +202,7 @@ export const TASKU = {
     { at: [-21.5, 116.4], turn: 98, seat: 0.45, act: 'sit' }, { at: [-17.2, 137.2], turn: 107, seat: 0.45, act: 'sit' }, { at: [-23.4, 122.7], turn: 97, act: 'idle' }, { at: [-20.4, 107], turn: 80, act: 'talk' }, { at: [-21.2, 107.1], turn: -100, act: 'talk' }, { at: [-24.6, 98], turn: 95, act: 'idle' }, { at: [-15.6, 135.2], turn: -73, act: 'idle' },
     { storey: 1, at: [1.4, 22.3], turn: 90, seat: 0.45, act: 'sit' }, { storey: 1, at: [12, 32.6], turn: 15, seat: 0.45, act: 'sit' }, { storey: 1, at: [35.2, 22.4], turn: -90, seat: 0.45, act: 'sit' },
     { storey: 1, at: [18.5, 32.6], turn: 90, act: 'talk' }, { storey: 1, at: [19.4, 32.6], turn: -90, act: 'talk' }, { storey: 1, at: [-7.8, 23], turn: -90, act: 'drink' },
-    { storey: 2, at: [-8.1, 33.2], turn: 98, seat: 0.45, act: 'sit' }, { storey: 2, at: [-5.8, 50], turn: 98, seat: 0.45, act: 'sit' }, { storey: 2, at: [-11, 28.4], turn: 60, act: 'talk' }, { storey: 2, at: [-10.2, 28.9], turn: -120, act: 'talk' }, { storey: 2, at: [-8, 41.6], turn: 98, act: 'idle' },
+    { storey: 2, at: [-21.8, 16.4], turn: 90, seat: 0.45, act: 'sit' }, { storey: 2, at: [-15.2, 2], turn: 0, act: 'idle' }, { storey: 2, at: [-8.1, 33.2], turn: 98, seat: 0.45, act: 'sit' }, { storey: 2, at: [-5.8, 50], turn: 98, seat: 0.45, act: 'sit' }, { storey: 2, at: [-11, 28.4], turn: 60, act: 'talk' }, { storey: 2, at: [-10.2, 28.9], turn: -120, act: 'talk' }, { storey: 2, at: [-8, 41.6], turn: 98, act: 'idle' },
   ],
   staff: [{ at: [-7.6, 80.4], turn: 90, act: 'idle' }, { at: [-10.7, 18.4], act: 'idle' }, { storey: 1, at: [-6, 22.4], turn: 90, act: 'idle' }],
   walkers: [
@@ -209,6 +216,7 @@ export const TASKU = {
     ...[0, 19, 41, 62, 85, 104].map((far) => ({ storey: 1, far, way: [[-9, 18.6], [-3.2, 17.4], [4.4, 16.6], [22, 16.6], [31, 14], [36.8, 19.6], [36.8, 32.4], [28, 33.2], [20.6, 37.6], [6.2, 34.4], [-5, 31], [-9.6, 27], [-9.4, 22]] })),
     ...[4, 27].map((far) => ({ storey: 1, far, way: [[-4, 12.6], [-7.4, 9.4], [-8.4, 11], [-10.2, 18.8], [-11.6, 25.6], [-8.4, 27], [-7.8, 17.6]] })),
     ...[0, 21, 48, 74].map((far) => ({ storey: 2, far, way: [[-11.6, 26.6], [-12.4, 31], [-10.9, 37], [-9.4, 47], [-8, 60], [-6.2, 58.2], [-8.3, 41], [-10.4, 27.4]] })),
+    ...[0, 19].map((far) => ({ storey: 2, far, way: [[-9.4, 5.6], [-14.6, 4.6], [-19.8, 4.4], [-21.4, 8.4], [-22.6, 15], [-22.6, 18.8], [-19.4, 19.6], [-18.9, 14], [-17.7, 7.6], [-14.2, 6.4]] })),
     ...[6].map((far) => ({ storey: 2, far, way: [[-9.6, 22], [-5.6, 14], [-4.4, 4], [-5.8, 4], [-5.8, 8.4], [-9.2, 17]] })),
   ],
 }
