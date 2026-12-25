@@ -3,6 +3,8 @@ import { bar } from './frames.js'
 import { COVER } from './surfaces.js'
 
 const [STEEL, RAIL, SKIRT, YELLOW] = ['#b9bbbb', '#151413', '#8b8d8e', '#c9a227'].map(rgb)
+/** The lower side and the outer sides. */
+const BODY = '#b9bbbb'
 /** Half of the steps, the distance between the middles of both lanes, and the flat part at each end, in metres. */
 const [HALF, FLAT] = [0.5, 1.2]
 const LANES = 1.5
@@ -15,8 +17,8 @@ export const heightAt = ({ run, rise }, d) => rise * Math.max(0, Math.min(1, (d 
 
 export const HALF_WIDTH = LANES / 2 + HALF + 0.2
 
-/** Two lanes, one up and one down, with glass sides. `f` stands at the foot and looks along the way up. */
-export function drawEscalator({ solid, glass }, f, escalator) {
+/** Two lanes, one up and one down, with glass sides. `f` stands at the foot and looks along the way up. `body` is the colour of the lower side. */
+export function drawEscalator({ solid, glass }, f, escalator, body = BODY) {
   const line = lineOf(escalator)
   for (const [middle, cover] of [[-LANES / 2, COVER.stepsUp], [LANES / 2, COVER.stepsDown]]) {
     solid.surface = cover
@@ -32,6 +34,6 @@ export function drawEscalator({ solid, glass }, f, escalator) {
       bar(solid, f, t - 0.012, t + 0.012, line, 0.84, 0.9, STEEL)
     }
   }
-  bar(solid, f, -HALF_WIDTH, HALF_WIDTH, line, -0.75, -0.25, STEEL)
+  bar(solid, f, -HALF_WIDTH, HALF_WIDTH, line, -0.75, -0.25, rgb(body))
   for (const [d0, d1, y] of [[-0.5, 0, 0], [escalator.run, escalator.run + 0.5, escalator.rise]]) solid.box(f, -HALF_WIDTH, HALF_WIDTH, y - 0.02, y + 0.012, d0, d1, SKIRT, { back: true })
 }

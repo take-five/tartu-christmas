@@ -27,6 +27,8 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - `slides: true` makes a door of two glass leaves, as in a mall.
 - With `turn: 0` a piece or a person looks at the street. Degrees go clockwise from above.
 - The floor must be above the ground of the whole plan. It can be 0.5 m above the street, or higher with steps.
+- A room with `isSunk` lies lower than the street. Its landmark exports `cellars(site)` with the outline of the room, and the ground gets a hole there.
+- `y` of a door is the height of its sill above the floor of the room. The door can lead to an upper floor of a hall or to a slope.
 - A door is at least 0.9 m wide, because the player needs 0.7 m.
 - A landmark with its own obstacles adds `hollow: hollowed([ring], roomsOf(id))` to the collider with its outline `ring`. It also has to leave the wall open, and draw `measuredOpenings` with `addOpening`.
 - Lamps with the shade `cone` or `spot` shine down. `paper` and a lamp without a shade shine to all sides.
@@ -39,7 +41,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 
 ## A hall of a mall
 
-A room with a `hall` has shops around it and can have several floors. `kaubamaja.js` is the first one, and its parts are in `mall/`.
+A room with a `hall` has shops around it and can have several floors. `kaubamaja.js` and `kvartal.js` are the two halls, and their parts are in `mall/`.
 
     hall: {
       top: 16.6,                                  // the highest point of the glass roof above the floor
@@ -49,10 +51,16 @@ A room with a `hall` has shops around it and can have several floors. `kaubamaja
     },
     walkers: [{ way: [[47, 4], [47, 24], [43, 24]], far: 0, storey: 0 }],
 
-- Each side goes from its `from` to the `from` of the next one, clockwise from above. The `plan` of the room has the same corners as the first floor.
+- Each side goes from its `from` to the `from` of the next one, clockwise from above. The `plan` of the room is the outline of all floors together.
 - A side with no `kind` is a stone wall. One with a `kind` but no `name` is a window. `isExit` makes closed doors, and `isStreet` marks the wall with the doors of the room.
 - The kinds of shops are in `src/city/facade/shopKinds.js`. Their pictures are those of the windows on the street.
-- An upper floor must lie within the first one.
+- All floors must lie within the `plan`.
+- An opening can also be `{ storeys: [1], ring }`, a polygon in the floors with these numbers. The `ring` goes clockwise. `skylight: { at: [u0, v0, u1, v1], eaves }` then gives the place of the glass roof.
+- `turn` of an escalator turns its way up. With 0 it goes up along `v`.
+- `islands` of a storey are shops that stand free in the hall. Their sides go the other way round.
+- `slopes: [{ ring, from, to, rise }]` of a storey are passages that go up to a door. `flat` is the outline of the floor without them.
+- `shafts: [{ storey, top, sides }]` are parts of a hall that are higher than one floor.
+- `look` is the name of the colours and surfaces in `mall/looks.js`: `warm` for Kaubamaja and `white` for Kvartal.
 - The light of the lamps is computed once for a grid of points, so a hall can have hundreds of them. `ceilingLamps` puts them at the panels that `mall/surfaces.js` draws.
 - `storey` puts a piece, a guest or a walker on an upper floor. A piece that is `tall` is an obstacle on all floors.
 

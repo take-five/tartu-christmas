@@ -1,10 +1,13 @@
+import { boxOf } from '../geo/Lookup.js'
 import { clipHalfPlane, distanceToSegment, edge, inside } from '../geo/polygon.js'
 import { Ramp } from './Ramp.js'
 
-/** All ramps below the ground, with quick access by place. */
+/** All ramps below the ground, and the rooms that lie lower than the street, with quick access by place. */
 export class Cuttings {
-  constructor(entrances) {
+  constructor(entrances, cellars = []) {
     this.ramps = entrances.map((e) => e.ramp ?? new Ramp(e))
+    /** Outlines without ground. */
+    this.holes = [...this.ramps, ...cellars.map((hole) => ({ hole, box: boxOf(hole) }))]
   }
 
   /** Makes the ground beside the walls level. The ground model has slopes there, because it is too coarse for a wall. */
@@ -26,18 +29,18 @@ export class Cuttings {
     return null
   }
 
-  /** True within `reach` of an open ramp. */
+  /** True within `reach` of a hole. */
   near(x, z, reach) {
-    return this.ramps.some(({ hole, box }) => x > box[0] - reach && x < box[1] + reach && z > box[2] - reach && z < box[3] + reach
+    return this.holes.some(({ hole, box }) => x > box[0] - reach && x < box[1] + reach && z > box[2] - reach && z < box[3] + reach
       && (inside(hole, x, z) || hole.some((p, i) => distanceToSegment(x, z, p, hole[(i + 1) % hole.length]) < reach)))
   }
 
-  /** Splits a small polygon at the edges of the open ramps and leaves out the parts inside. */
+  /** Splits a small polygon at the edges of the holes and leaves out the parts inside. */
   cut(polygon) {
     const [x, z] = middle(polygon)
     const size = Math.max(...polygon.map((p) => Math.hypot(p[0] - x, p[1] - z)))
     let pieces = [polygon]
-    for (const { hole } of this.ramps) {
+    for (const { hole } of this.holes) {
       hole.forEach((p, i) => {
         if (distanceToSegment(x, z, p, hole[(i + 1) % hole.length]) > size) return
         const { normal: n } = edge(hole, i)

@@ -42,7 +42,7 @@ test('people walk below the canopy of Kvartal', () => {
   const site = siteFor(kvartal)
   // Two long fronts with many windows and names need more triangles than other landmarks.
   // The canopy reaches 14.5 m from the front, and its rounded end goes 9 m past the corner.
-  const { near } = checkLandmark(kvartal, site, { top: 23.3, outside: 17.3, budget: 36000, farBudget: 6500, within: 0.2 })
+  const { near } = checkLandmark(kvartal, site, { top: 23.3, outside: 17.3, budget: 36000, farBudget: 6600, within: 0.2 })
   const open = (s, d) => !blocked(near.ctx.colliders, ...beside(site.ring, 12, 11, s, -d))
   for (let s = 1; s < 58; s += 1) assert.ok(open(s, 9), `open at ${s}`)
   assert.ok(!open(8, 14), 'a post')

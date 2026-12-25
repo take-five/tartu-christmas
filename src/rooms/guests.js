@@ -46,10 +46,12 @@ export function peopleOf(room, floor, cast) {
   })
   const walking = room.walkers.map((walker) => {
     const { way, far } = walker
-    const [x, z] = room.frame.at(...placeOn(way, far).at)
+    const { at } = placeOn(way, far)
+    const [x, z] = room.frame.at(...at)
     const person = cast.choose({ x, z }, { adult: true, carries: false })
-    const y = floor + room.levelOf(walker)
-    return Object.assign(person, { x, y, z, act: 'walk', heading: 0, speed: 0, way, far, isGuest: true, inside: true, light, slope: flat(y), motion: createMotion(person.acts.walk) })
+    const levelAt = (place) => floor + room.levelOf({ ...walker, at: place })
+    const y = levelAt(at)
+    return Object.assign(person, { x, y, z, ...(room.hall.storeys[walker.storey ?? 0].slopes && { levelAt }), act: 'walk', heading: 0, speed: 0, way, far, isGuest: true, inside: true, light, slope: flat(y), motion: createMotion(person.acts.walk) })
   })
   return [...standing, ...walking]
 }

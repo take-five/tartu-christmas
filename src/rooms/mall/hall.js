@@ -3,13 +3,15 @@ import { MeshBuilder, rgb } from '../../geo/MeshBuilder.js'
 import { inSteps } from '../../render/loading.js'
 import { drawFurniture } from '../furniture.js'
 import { drawEscalator } from './escalator.js'
-import { bar, rectangle, sheet, sideFrame } from './frames.js'
+import { bar, sheet, sideFrame } from './frames.js'
+import { looksOf } from './looks.js'
+import './kvartalPieces.js'
 import { spark, tuft } from './pieces.js'
 import { drawShopFront } from './shopFront.js'
-import { wayIn } from './storeys.js'
+import { heightOn, holesIn, railParts, ringOf, riseAt, skylightOf, waysIn } from './storeys.js'
 import { COVER } from './surfaces.js'
 
-const [MARBLE, CEILING, STONE, SLAB, WOOD, NIGHT, WHITE] = ['#cdb28c', '#dcdad4', '#c9b394', '#2f8088', '#5b3420', '#0a0f1c', '#d8d8d4'].map(rgb)
+const [NIGHT, WHITE] = ['#0a0f1c', '#d8d8d4'].map(rgb)
 const [RED, GOLD] = ['#b0282a', '#c9a24a'].map(rgb)
 /** The railing of the upper floors, in metres. */
 const RAIL = 1.1
@@ -27,77 +29,126 @@ export async function hallParts(room, floor) {
 /** A hall with shops around it: the floors, the ceilings, the shop fronts, the openings between the floors and the escalators. */
 function* drawHall(parts, room, floor) {
   const { solid } = parts
-  const { storeys, openings, escalators, top } = room.hall
-  const holes = openings.map(rectangle)
-  for (const [k, { y, sides }] of storeys.entries()) {
+  const { hall } = room
+  const { storeys, escalators, shafts = [], top } = hall
+  const look = looksOf(hall)
+  for (const [k, { y, sides, flat, slopes = [], islands = [] }] of storeys.entries()) {
     const base = floor + y
-    const ring = sides.map(({ from }) => from)
+    const ring = ringOf(sides)
     const ceiling = base + room.height
-    const last = k === storeys.length - 1
-    solid.surface = COVER.marble
-    sheet(solid, room, ring, k ? holes : [], base, 1, MARBLE)
-    solid.surface = COVER.ceiling
-    sheet(solid, room, ring, last ? holes.slice(0, 1) : holes, ceiling, -1, CEILING)
+    const blocks = islands.map(ringOf)
+    const inFloor = holesIn(hall, k)
+    solid.surface = look.floor.cover
+    sheet(solid, room, flat ?? ring, [...inFloor, ...blocks], base, 1, look.floor.colour)
+    for (const slope of slopes) sheet(solid, room, slope.ring, [], (place) => base + heightOn(slope, place), 1, look.floor.colour)
+    solid.surface = look.ceiling.cover
+    sheet(solid, room, ring, [...holesIn(hall, k + 1), ...shafts.filter(({ storey }) => storey === k).map(ringOfShaft), ...blocks], ceiling, -1, look.ceiling.colour)
     solid.surface = COVER.plain
-    for (const [a, b, side] of sidesOf(sides)) {
-      const f = sideFrame(room, a, b, base)
+    for (const [a, b, side] of [sides, ...islands].flatMap(sidesOf)) {
+      const up = slopes.length ? lowestAt(hall, k, a, b) : 0
+      const f = sideFrame(room, a, b, base + up)
       // The street front of the room is glass, and shell.js draws it.
-      if (side.isStreet) drawStreetSide(solid, room, f)
-      else drawShopFront(parts, f, side, room.height)
+      if (side.isStreet) drawStreetSide(solid, room, f, y + up, room.height - up, look)
+      else drawShopFront(parts, f, side, room.height - up, look.front)
       yield
     }
-    if (k) for (const opening of openings) {
-      drawEdge(parts, room, opening, base, floor + storeys[k - 1].y + room.height, k)
+    for (const hole of inFloor) {
+      drawEdge(parts, room, hole, base, floor + storeys[k - 1].y + room.height, k, look)
       yield
     }
   }
-  drawSkylight(solid, room, openings[0], floor + storeys.at(-1).y + room.height, floor + top)
-  for (const e of escalators) drawEscalator(parts, room.stand(e.at, 180, floor + storeys[e.storey].y), e)
+  for (const shaft of shafts) {
+    drawShaft(solid, room, shaft, floor, look)
+    yield
+  }
+  const { at, eaves } = skylightOf(hall)
+  drawSkylight(solid, room, at, floor + storeys.at(-1).y + room.height, eaves, floor + top)
+  for (const e of escalators) drawEscalator(parts, room.stand(e.at, 180 + e.turn, floor + e.y), e, look.escalator)
   for (const piece of room.furniture) {
     yield
     drawFurniture(solid, room, floor, [piece])
   }
 }
 
-/** The wall above and between the doors to the street, from the inside. */
-function drawStreetSide(solid, room, f) {
-  const { openings } = room
-  const [first] = room.plan
-  const holes = openings.map(({ sides, h }) => [...sides.map((s) => Math.abs(first[0] - room.frame.local(...s.in.at)[0])).sort((p, q) => p - q), h]).sort((p, q) => p[0] - q[0])
-  // This side runs from the right to the left end of the plan.
-  const at = holes.map(([a, b, h]) => [f.length - b, f.length - a, h]).sort((p, q) => p[0] - q[0])
+const ringOfShaft = ({ sides }) => ringOf(sides)
+
+/** The lowest floor beside a wall. A shop front starts there, so that it has no gap below it. */
+function lowestAt(hall, k, a, b) {
+  const [du, dv] = [b[0] - a[0], b[1] - a[1]]
+  const long = Math.hypot(du, dv)
+  return Math.min(...[0.1, long - 0.1].map((s) => riseAt(hall, k, [a[0] + (du * s + dv * 0.05) / long, a[1] + (dv * s - du * 0.05) / long])))
+}
+
+/** The wall above and between the doors and windows to the street, from the inside. `y` is the lower end of the wall above the first floor. */
+function drawStreetSide(solid, room, f, y, height, look) {
+  const [x0, , z0] = f.at(0, 0)
+  const at = room.openings.flatMap((o) => {
+    const places = o.sides.map(({ in: { at: [x, z] } }) => [(x - x0) * f.r[0] + (z - z0) * f.r[1], (x - x0) * f.n[0] + (z - z0) * f.n[1]])
+    const isHere = o.y > y - 1 && o.y < y + height && places.every(([s, d]) => Math.abs(d) < 0.01 && s > -0.01 && s < f.length + 0.01)
+    return isHere ? [[...places.map(([s]) => s).sort((p, q) => p - q), o.y - y, o.y - y + o.h]] : []
+  }).sort((p, q) => p[0] - q[0])
   let s = 0
   const n = [f.n[0], 0, f.n[1]]
-  const quad = (s0, s1, y0, y1) => s1 - s0 > 0.001 && solid.poly([f.at(s0, y0), f.at(s1, y0), f.at(s1, y1), f.at(s0, y1)], n, STONE)
-  solid.surface = COVER.stucco
-  for (const [a, b, h] of at) {
-    quad(s, a, 0, room.height)
-    quad(a, b, h, room.height)
+  const quad = (s0, s1, y0, y1) => s1 - s0 > 0.001 && y1 - y0 > 0.001 && solid.poly([f.at(s0, y0), f.at(s1, y0), f.at(s1, y1), f.at(s0, y1)], n, look.front.wall)
+  solid.surface = look.front.wallCover
+  for (const [a, b, low, high] of at) {
+    quad(s, a, 0, height)
+    quad(a, b, 0, low)
+    quad(a, b, high, height)
     s = b
   }
-  quad(s, f.length, 0, room.height)
+  quad(s, f.length, 0, height)
   solid.surface = COVER.plain
 }
 
 /** The edge of an opening on an upper floor: the side of the floor, a railing of glass, and fir branches with lamps on it. */
-function drawEdge({ solid, glass }, room, [u0, v0, u1, v1], base, ceiling, k) {
-  const corners = [[u0, v0], [u0, v1], [u1, v1], [u1, v0]]
+function drawEdge({ solid, glass }, room, corners, base, ceiling, k, look) {
   corners.forEach((a, i) => {
-    const b = corners[(i + 1) % 4]
+    const b = corners[(i + 1) % corners.length]
     const f = sideFrame(room, a, b, base)
-    solid.poly([f.at(0, ceiling - base), f.at(f.length, ceiling - base), f.at(f.length, 0), f.at(0, 0)], [f.n[0], 0, f.n[1]], SLAB)
-    for (const [s0, s1] of freeParts(f.length, a[1] === b[1] ? wayIn(room, k, a[1]).map((way) => way.map((u) => Math.abs(u - a[0])).sort((p, q) => p - q)) : [])) {
+    solid.poly([f.at(0, ceiling - base), f.at(f.length, ceiling - base), f.at(f.length, 0), f.at(0, 0)], [f.n[0], 0, f.n[1]], look.slab)
+    for (const [s0, s1] of railParts(f.length, waysIn(room, k, a, b))) {
       glass.poly([f.at(s0, 0.08, -0.06), f.at(s1, 0.08, -0.06), f.at(s1, RAIL - 0.06, -0.06), f.at(s0, RAIL - 0.06, -0.06)], [f.n[0], 0, f.n[1]], [1, 1, 1])
-      solid.box(f, s0, s1, RAIL - 0.06, RAIL, -0.1, -0.02, WOOD, { back: true })
+      solid.box(f, s0, s1, RAIL - 0.06, RAIL, -0.1, -0.02, look.rail, { back: true })
       solid.box(f, s0, s1, 0, 0.08, -0.09, -0.03, WHITE, { back: true })
-      drawGarland(solid, f, s0, s1, RAIL - 0.12)
+      if (look.isGreen) drawGarland(solid, f, s0, s1, RAIL - 0.12)
+      else drawStrings(solid, f, s0, s1)
     }
   })
 }
 
-function freeParts(length, gaps) {
-  if (!gaps.length) return [[0, length]]
-  return [[0, gaps[0][0]], [gaps[0][1], length]].filter(([a, b]) => b - a > 0.1)
+/** The walls of a hall that is two floors high: panels of painted wood with dark windows on the upper floor, and its own ceiling. */
+function drawShaft(solid, room, { storey, sides, top }, floor, look) {
+  const low = room.hall.storeys[storey].y + room.height
+  const [y0, sill, lintel] = [0, room.hall.storeys[storey + 1].y - low + 1, top - low - 0.75]
+  solid.surface = look.ceiling.cover
+  sheet(solid, room, ringOf(sides), [], floor + top, -1, look.ceiling.colour)
+  solid.surface = COVER.plain
+  for (const [a, b, { windows }] of sidesOf(sides)) {
+    const f = sideFrame(room, a, b, floor + low)
+    const box = (s0, s1, y1, y2, d, colour) => solid.box(f, s0, s1, y1, y2, -0.2, d, colour)
+    if (windows !== 'panels') box(0, f.length, y0, top - low, 0, look.front.wall)
+    if (!windows) continue
+    const count = Math.max(1, Math.round(f.length / (windows === 'panels' ? 1.45 : 3.4)))
+    const step = f.length / count
+    if (windows === 'panels') {
+      box(0, f.length, y0, sill, 0, look.panel)
+      box(0, f.length, lintel, top - low, 0, look.panel)
+      box(0, f.length, sill, lintel, -0.12, NIGHT)
+      box(0, f.length, sill - 0.05, sill + 0.05, 0.05, look.panel)
+    }
+    for (let i = 0; i < count; i++) {
+      const [s0, s1] = [i * step, (i + 1) * step]
+      if (windows === 'panels') {
+        box(s0 - (i ? 0.07 : 0), s0 + 0.07, sill, lintel, 0.03, look.panel)
+        // A thin raised frame on each panel.
+        for (const [p, q, u, v] of [[s0 + 0.16, s1 - 0.16, 0.24, 0.27], [s0 + 0.16, s1 - 0.16, sill - 0.3, sill - 0.27], [s0 + 0.16, s0 + 0.19, 0.24, sill - 0.27], [s1 - 0.19, s1 - 0.16, 0.24, sill - 0.27]]) box(p, q, u, v, 0.02, look.panelEdge)
+      } else {
+        box(s0 + step * 0.2, s1 - step * 0.2, sill - 0.3, lintel - 0.2, 0.01, NIGHT)
+        for (const s of [s0 + step * 0.2, s0 + step * 0.5, s1 - step * 0.2]) box(s - 0.03, s + 0.03, sill - 0.3, lintel - 0.2, 0.04, look.front.post)
+      }
+    }
+  }
 }
 
 const lump = (builder, at, w, h, colour, parts = 6) => builder.add(new THREE.SphereGeometry(1, parts, 4).scale(w, h, w), new THREE.Matrix4().setPosition(...at), colour)
@@ -115,15 +166,21 @@ export function drawGarland(builder, f, s0, s1, y, d = 0.03) {
   }
 }
 
+/** Short strings of small white lamps that hang from the edge of a floor. */
+function drawStrings(builder, f, s0, s1) {
+  const count = Math.round((s1 - s0) / 0.22)
+  for (let n = 0; n < count; n++) for (let k = 0; k <= (n * 7) % 5; k++) spark(builder, f, 0.014, [s0 + ((n + 0.5) * (s1 - s0)) / count, -0.1 - k * 0.14, 0.04])
+}
+
 /** A roof of glass with two slopes over the opening, and the night behind it. */
-function drawSkylight(solid, room, [u0, v0, u1, v1], y, ridge) {
+function drawSkylight(solid, room, [u0, v0, u1, v1], y, high, ridge) {
   const at = (u, v, h) => {
     const [x, z] = room.frame.at(u, v)
     return [x, h, z]
   }
   const middle = (u0 + u1) / 2
   const { right, into } = room.frame
-  const eaves = y + 0.5
+  const eaves = y + high
   for (const [u, side] of [[u0, 1], [u1, -1]]) {
     const n = [right[0] * side * 0.4, -0.9, right[1] * side * 0.4]
     solid.poly([at(u, v0, eaves), at(u, v1, eaves), at(middle, v1, ridge), at(middle, v0, ridge)], n, NIGHT)

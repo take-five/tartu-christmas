@@ -1,4 +1,4 @@
-import { inside } from '../../geo/polygon.js'
+import { closestOnSegment, inside } from '../../geo/polygon.js'
 import { HALF_WIDTH, heightAt } from './escalator.js'
 import { rectangle } from './frames.js'
 
@@ -8,17 +8,69 @@ const [BELOW, ABOVE] = [0.6, 2.4]
 const SPEED = 0.5
 const RAIL = 0.08
 
+export const ringOf = (sides) => sides.map(({ from }) => from)
+const edgesOf = (ring) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]])
+
+/** The glass roof: `at` is its place [u0, v0, u1, v1], and `eaves` its lower edge in metres above the last ceiling. */
+export const skylightOf = (hall) => ({ at: hall.openings[0], eaves: 0.5, ...hall.skylight })
+
+/** The corners of a hole go clockwise from above, as those of a room do. */
+const hole = (box) => rectangle(box).reverse()
+
+/** The holes in the floor `k`. The number after the last floor stands for its ceiling, which has the glass roof. */
+export function holesIn(hall, k) {
+  if (k === hall.storeys.length) return [hole(skylightOf(hall).at)]
+  return hall.openings.flatMap((o) => (Array.isArray(o) ? (k ? [hole(o)] : []) : o.storeys.includes(k) ? [o.ring] : []))
+}
+
+/** How far a sloping part of a floor lies above the rest of the floor at [u, v], and 0 beside it. */
+export function riseAt({ storeys }, k, place) {
+  const slope = place && storeys[k].slopes?.find(({ ring }) => inside(ring, ...place) || edgesOf(ring).some(([a, b]) => {
+    const [u, v] = closestOnSegment(...place, a, b)
+    return Math.hypot(u - place[0], v - place[1]) < 0.02
+  }))
+  return slope ? heightOn(slope, place) : 0
+}
+
+/** A slope goes up from the line through `from` to the line through `to`. */
+export function heightOn({ from, to, rise }, [u, v]) {
+  const way = [to[0] - from[0], to[1] - from[1]]
+  const share = ((u - from[0]) * way[0] + (v - from[1]) * way[1]) / (way[0] ** 2 + way[1] ** 2)
+  return rise * Math.max(0, Math.min(1, share))
+}
+
+/** Adds to each escalator the direction `along` it, the height `y` of its foot and its `rise`. */
+export const withFeet = (hall) => ({
+  ...hall,
+  escalators: hall.escalators.map((e) => {
+    const { storey, at, turn = 0 } = e
+    const a = (turn * Math.PI) / 180
+    const y = hall.storeys[storey].y + riseAt(hall, storey, at)
+    return { ...e, turn, along: [Math.sin(a), Math.cos(a)], y, rise: e.rise ?? hall.storeys[storey + 1].y - y }
+  }),
+})
+
+/** A place as [metres to the right, metres up along the escalator] from its foot. */
+const onSteps = ({ at, along: [s, c] }, [u, v]) => [(u - at[0]) * c - (v - at[1]) * s, (u - at[0]) * s + (v - at[1]) * c]
+const beside = ({ at, along: [s, c] }, right, far) => [at[0] + right * c + far * s, at[1] - right * s + far * c]
+
 /** The escalators at [u, v], each with the height of its steps there above the first floor. */
-const under = ({ hall }, [u, v]) => hall.escalators
-  .filter(({ at, run }) => Math.abs(u - at[0]) < HALF_WIDTH && v >= at[1] && v <= at[1] + run)
-  .map((e) => ({ e, y: hall.storeys[e.storey].y + heightAt(e, v - e.at[1]) + 0.02 }))
+const under = ({ hall }, place) => hall.escalators.flatMap((e) => {
+  const [right, far] = onSteps(e, place)
+  return Math.abs(right) < HALF_WIDTH && far >= 0 && far <= e.run ? [{ e, right, y: e.y + heightAt(e, far) + 0.02 }] : []
+})
 
 /** The heights at [u, v] above the first floor on which a person can stand. */
 export function heightsAt(room, place) {
-  const { storeys, openings } = room.hall
-  const isOpen = openings.some(([u0, v0, u1, v1]) => place[0] > u0 && place[0] < u1 && place[1] > v0 && place[1] < v1)
-  const upper = isOpen ? [] : storeys.slice(1).filter(({ sides }) => inside(sides.map(({ from }) => from), ...place)).map(({ y }) => y)
-  return [0, ...upper, ...under(room, place).map(({ y }) => y)]
+  const { hall } = room
+  const spot = room.frame.at(...place)
+  const doors = room.doors.filter((_, i) => inside(room.ways[i], ...spot)).map(({ y }) => y)
+  const floors = hall.storeys.flatMap(({ y, sides, islands = [] }, k) => {
+    const isFloor = inside(ringOf(sides), ...place) && ![...holesIn(hall, k), ...islands.map(ringOf)].some((hole) => inside(hole, ...place))
+    return isFloor ? [y + riseAt(hall, k, place)] : []
+  })
+  const all = [...doors, ...floors, ...under(room, place).map(({ y }) => y)]
+  return all.length ? all : [0]
 }
 
 /** How far an escalator carries a person with the feet at `y` above the first floor in `dt` seconds, as metres [u, v]. */
@@ -26,35 +78,52 @@ export function carried(room, place, y, dt) {
   const step = under(room, place).find((s) => Math.abs(s.y - y) < 0.3)
   if (!step) return null
   // People stand on the right, so the right lane goes up.
-  return [0, (place[0] > step.e.at[0] ? 1 : -1) * SPEED * dt]
+  return step.e.along.map((k) => k * (step.right > 0 ? 1 : -1) * SPEED * dt)
 }
 
-/** Where the railing of an opening is open for an escalator, on the edge at `v` of the floor `k`: [u0, u1]. */
-export const wayIn = ({ hall }, k, v) => hall.escalators
-  .filter(({ at, run, storey }) => (storey === k && Math.abs(at[1] - v) < 0.3) || (storey + 1 === k && Math.abs(at[1] + run - v) < 0.3))
-  .map(({ at }) => [at[0] - HALF_WIDTH, at[0] + HALF_WIDTH])
-
-/** The railings, the walls of the upper floors and the sides of the escalators, as obstacles of Walker.js. */
-export function hallColliders(room, floor) {
-  const { storeys, openings, escalators } = room.hall
-  const line = (a, b, limits) => ({ from: room.frame.at(...a), to: room.frame.at(...b), r: RAIL, ...limits })
-  const limitsOf = (k) => ({ y0: floor + storeys[k].y - BELOW, y1: floor + storeys[k].y + ABOVE })
-  const upper = storeys.slice(1).flatMap(({ sides }, n) => {
-    const limits = limitsOf(n + 1)
-    const walls = sides.map(({ from }, i) => line(from, sides[(i + 1) % sides.length].from, limits))
-    const rails = openings.map(rectangle).flatMap((corners) => corners.flatMap((a, i) => {
-      const b = corners[(i + 1) % 4]
-      const [way] = a[1] === b[1] ? wayIn(room, n + 1, a[1]) : []
-      if (!way) return [line(a, b, limits)]
-      const [u0, u1] = [a[0], b[0]].sort((p, q) => p - q)
-      return [[u0, way[0]], [way[1], u1]].filter(([p, q]) => q > p).map(([p, q]) => line([p, a[1]], [q, a[1]], limits))
-    }))
-    return [...walls, ...rails]
+/** Where the railing from `a` to `b` on the floor `k` is open for escalators, as [s0, s1] in metres from `a`. */
+export function waysIn({ hall }, k, a, b) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const dir = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+  return hall.escalators.flatMap((e) => {
+    const end = e.storey === k ? e.at : e.storey + 1 === k ? beside(e, 0, e.run) : null
+    if (!end || Math.abs(dir[0] * e.along[0] + dir[1] * e.along[1]) > 0.3) return []
+    const [u, v] = [end[0] - a[0], end[1] - a[1]]
+    const s = u * dir[0] + v * dir[1]
+    return Math.abs(u * dir[1] - v * dir[0]) < 0.3 && s > 0 && s < length ? [[s - HALF_WIDTH, s + HALF_WIDTH]] : []
   })
-  const steps = escalators.flatMap(({ at: [u, v], run, storey }) => [
-    ...[-HALF_WIDTH, 0, HALF_WIDTH].map((s) => line([u + s, v], [u + s, v + run], { y0: floor + storeys[storey].y - BELOW, y1: floor + storeys[storey + 1].y + ABOVE })),
+}
+
+/** The parts of a railing of this length that stay closed. */
+export function railParts(length, gaps) {
+  if (!gaps.length) return [[0, length]]
+  return [[0, gaps[0][0]], [gaps[0][1], length]].filter(([a, b]) => b - a > 0.1)
+}
+
+/** True when the outline of the first floor is the outline of the whole room. Otherwise it needs walls of its own. */
+const isWhole = ({ plan, hall: { storeys: [{ sides }] } }) => plan.length === sides.length && sides.every(({ from }, i) => from[0] === plan[i][0] && from[1] === plan[i][1])
+
+/** The railings, the inner walls and the sides of the escalators, as obstacles of Walker.js. */
+export function hallColliders(room, floor) {
+  const { hall } = room
+  const { storeys, escalators } = hall
+  const line = (a, b, limits) => ({ from: room.frame.at(...a), to: room.frame.at(...b), r: RAIL, ...limits })
+  const walls = storeys.flatMap(({ y, sides, islands = [] }, k) => {
+    if (!k && isWhole(room)) return []
+    const limits = { y0: floor + y - BELOW, y1: floor + y + ABOVE }
+    // The outline of the house is the obstacle beside the doors.
+    const solid = [sides, ...islands].flatMap((list) => edgesOf(ringOf(list)).filter((_, i) => !list[i].isStreet))
+    const rails = holesIn(hall, k).flatMap(edgesOf).flatMap(([a, b]) => {
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+      const at = (s) => a.map((p, i) => p + ((b[i] - p) * s) / length)
+      return railParts(length, waysIn(room, k, a, b)).map((part) => part.map(at))
+    })
+    return [...solid, ...rails].map(([a, b]) => line(a, b, limits))
+  })
+  const steps = escalators.flatMap((e) => [
+    ...[-HALF_WIDTH, 0, HALF_WIDTH].map((s) => line(beside(e, s, 0), beside(e, s, e.run), { y0: floor + e.y - BELOW, y1: floor + e.y + e.rise + ABOVE })),
     // Nobody walks into the space below the upper end.
-    ...(storey ? [] : [line([u - HALF_WIDTH, v + run], [u + HALF_WIDTH, v + run], { y1: floor + ABOVE })]),
+    ...(e.storey ? [] : [line(beside(e, -HALF_WIDTH, e.run), beside(e, HALF_WIDTH, e.run), { y1: floor + ABOVE })]),
   ])
-  return [...upper, ...steps]
+  return [...walls, ...steps]
 }

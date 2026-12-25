@@ -21,8 +21,8 @@ const [PREPARE, SHOW, KEEP] = [90, 32, 36]
 const PAUSE = 20
 /** Things on this layer stay in the picture while the player sees nothing of the street. */
 const INDOORS = 1
-/** Eyes this many metres above the floor see no opening to the street. */
-const UPSTAIRS = 4.3
+/** Eyes this many metres above a floor see no opening of its storey to the street. */
+const [BELOW, UPSTAIRS] = [0.5, 4.3]
 
 /** The meshes of one room and its doors. */
 class RoomModel {
@@ -62,7 +62,10 @@ class RoomModel {
       this.group.add(leaf)
       return { leaf, door, hinge: door.opening.double && k ? s1 : s0, side: k ? 1 : -1 }
     }))
-    this.views = room.openings.map(({ sides, y, h }) => new THREE.Box3().setFromPoints(sides.flatMap((s) => [s.out, s.in.at]).flatMap(([x, z]) => [new THREE.Vector3(x, floor + y, z), new THREE.Vector3(x, floor + y + h, z)])))
+    this.views = room.openings.map(({ sides, y, h }) => ({
+      base: floor + room.baseOf({ y }),
+      box: new THREE.Box3().setFromPoints(sides.flatMap((s) => [s.out, s.in.at]).flatMap(([x, z]) => [new THREE.Vector3(x, floor + y, z), new THREE.Vector3(x, floor + y + h, z)])),
+    }))
     this.hang()
   }
 
@@ -77,7 +80,7 @@ class RoomModel {
     for (const { leaf, door, hinge, side } of this.leaves) {
       const { frame: { at, right }, u, w } = door.opening
       const [x, z] = at(u - w / 2 + hinge + side * door.shift, GLASS)
-      leaf.position.set(x, this.floor, z)
+      leaf.position.set(x, this.floor + door.opening.y, z)
       leaf.rotation.y = Math.atan2(-right[1], right[0]) - side * door.angle
     }
   }
@@ -85,6 +88,11 @@ class RoomModel {
   get colliders() {
     const walking = (this.people ?? []).filter((p) => p.way).map(({ x, y, z }) => ({ x, z, r: 0.3, y0: y - 1, y1: y + 2 }))
     return [...this.furniture, ...walking, ...(this.visits?.colliders ?? []), ...this.doors.flatMap((door) => door.colliders(GLASS))]
+  }
+
+  /** The openings to the street on the storey of somebody whose feet or eyes are at the height `y`. */
+  viewsFrom(y) {
+    return this.views.filter(({ base }) => y > base - BELOW && y < base + UPSTAIRS)
   }
 
   /** The steps of the escalators move. The shader repeats itself after 800 seconds. */
@@ -131,13 +139,14 @@ export class Rooms {
       if (crowd) crowd.indoors = []
       return void (this.inside = null)
     }
-    const { room, doors, floor, visits } = this.shown
+    const { shown } = this
+    const { room, doors, floor, visits } = shown
     if (crowd) {
       this.shown.people ??= peopleOf(room, floor, crowd.cast)
       visits?.update(dt, player, crowd.pool, this.shown.people)
       const people = [...this.shown.people, ...(visits?.people ?? [])]
-      // Nobody on the street sees the upper floors.
-      crowd.indoors = this.inside ? people : people.filter(({ y }) => y < floor + UPSTAIRS)
+      // Nobody on the street sees the floors without a door or a window.
+      crowd.indoors = this.inside ? people : people.filter(({ y }) => shown.viewsFrom(y).length)
     }
     movePeople(this.shown.people ?? [], dt, room.frame, player)
     this.shown.move(dt)
@@ -215,8 +224,8 @@ export class Rooms {
     // The map of the shadows is drawn with the layers of the camera, and it needs the city.
     if (inside && !this.shadow.light.shadow.needsUpdate) {
       frustum.setFromProjectionMatrix(this.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth)
-      // The upper floors of a hall hide the openings.
-      isClosed = camera.position.y > inside.floor + UPSTAIRS || !inside.views.some((box) => frustum.intersectsBox(box))
+      // The floors of a hall hide the openings of the other storeys.
+      isClosed = !inside.viewsFrom(camera.position.y).some(({ box }) => frustum.intersectsBox(box))
     }
     camera.layers.set(isClosed ? INDOORS : 0)
   }

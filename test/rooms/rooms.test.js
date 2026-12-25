@@ -9,6 +9,7 @@ import { GLASS } from '../../src/rooms/front.js'
 import { furnitureColliders } from '../../src/rooms/furniture.js'
 import { movePeople, peopleOf } from '../../src/rooms/guests.js'
 import '../../src/rooms/mall/pieces.js'
+import '../../src/rooms/mall/kvartalPieces.js'
 import { placeOn } from '../../src/rooms/mall/walkers.js'
 import { carried, hallColliders } from '../../src/rooms/mall/storeys.js'
 import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
@@ -34,14 +35,17 @@ import { loadTown } from '../town/town.js'
 
 addTestRoom()
 /** Each room with a free place in front of its door and one deeper inside. */
-const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] } }
+const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] } }
 const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   const house = city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house)
   // The tile at the middle of a landmark has its obstacles.
   const middle = [0, 1].map((k) => house.ring.reduce((sum, p) => sum + p[k], 0) / house.ring.length)
   const solid = buildTile(...tileOf(...middle), false, city).colliders.filter(({ hollow }) => hollow)
-  return { room, city, solid, ground: city.terrain.ground, house, middle, spot: room.frame.at, ...PLACES[room.name] }
+  // The first door can be in another wall than the one that the plan starts from.
+  const { frame } = room.doors[0]
+  const at = (v) => frame.at(PLACES[room.name].door, v)
+  return { room, city, solid, ground: city.terrain.ground, house, middle, spot: room.frame.at, at, ...PLACES[room.name] }
 })
 const wallDistance = (rings, x, z) => Math.min(...rings.flatMap((ring) => ring.map((a, i) => {
   const b = ring[(i + 1) % ring.length]
@@ -50,11 +54,11 @@ const wallDistance = (rings, x, z) => Math.min(...rings.flatMap((ring) => ring.m
 })))
 
 /** A player with a door that works as in the page. */
-function visitor({ room, city, ground, spot }, u, v) {
+function visitor({ room, city, ground, at }, v) {
   const door = new Door(room.doors[0])
   const furniture = [...furnitureColliders(room, room.floorAt(ground)), ...(room.hall ? hallColliders(room, room.floorAt(ground)) : [])]
   const outside = walkerIn(city)
-  const w = outside(...spot(u, v))
+  const w = outside(...at(v))
   const { collidersAround } = w.world
   Object.assign(w.world, {
     isIndoors: () => room.holds(w.x, w.floor, w.z, ground),
@@ -82,31 +86,32 @@ test('a room with two doors divides the wall around it into two parts', () => {
 })
 
 for (const one of CASES) {
-  const { room, city, solid, ground, house, spot, door, deep } = one
+  const { room, city, solid, ground, house, spot, at, deep } = one
+  const [entrance] = room.doors
   const { name } = room
 
-  test(`${name}: the floor is above the ground of the house, and the player can step on it`, () => {
+  test(`${name}: the floor is above the ground of the house or has a hole in it, and the player can step on it`, () => {
     const floor = room.floorAt(ground)
     const [us, vs] = [0, 1].map((k) => room.plan.map((p) => p[k]))
     for (let u = Math.min(...us); u <= Math.max(...us); u += 0.5) for (let v = Math.min(...vs); v <= Math.max(...vs); v += 0.5) {
-      if (room.covers(...spot(u, v))) assert.ok(floor > ground(...spot(u, v)) + 0.03, `${u}, ${v}`)
+      if (room.covers(...spot(u, v))) assert.ok(room.isSunk ? !inside(room.ring, ...spot(u, v)) || city.terrain.cuttings.near(...spot(u, v), 0) : floor > ground(...spot(u, v)) + 0.03, `${u}, ${v}`)
     }
     assert.ok(room.rise <= 0.5)
-    assert.equal(city.terrain.walk(...spot(door, 3), floor), floor)
-    assert.ok(city.terrain.walk(...spot(door, -1), floor) < floor)
+    assert.equal(city.terrain.walk(...at(1), floor + entrance.y), floor + entrance.y)
+    assert.ok(city.terrain.walk(...at(-1), floor + entrance.y) < floor + entrance.y)
   })
 
   test(`${name}: the player walks in and out through the door, and the door closes after them`, () => {
-    const { w, door: leaf } = visitor(one, door, -5)
+    const { w, door: leaf } = visitor(one, -5)
     assert.equal(leaf.open, 0)
-    assert.equal(go(w, ...spot(door, 3), 20), true)
-    assert.ok(Math.abs(w.y - 1.68 - room.floorAt(ground)) < 0.05)
+    assert.equal(go(w, ...at(3), 20), true)
+    assert.ok(Math.abs(w.y - 1.68 - room.floorAt(ground) - entrance.y) < 0.1)
     assert.equal(go(w, ...spot(...deep), 20), true)
     w.held.clear()
     for (let i = 0; i < 120; i++) w.update(1 / 60)
     assert.equal(leaf.open, 0)
-    assert.equal(go(w, ...spot(door, 3), 20), true)
-    assert.equal(go(w, ...spot(door, -5), 20), true)
+    assert.equal(go(w, ...at(3), 20), true)
+    assert.equal(go(w, ...at(-5), 20), true)
     w.held.clear()
     for (let i = 0; i < 120; i++) w.update(1 / 60)
     assert.equal(leaf.open, 0)
@@ -114,9 +119,9 @@ for (const one of CASES) {
   })
 
   test(`${name}: a player who runs about in the room does not get into a wall, is not lifted out, and can leave`, () => {
-    const { w } = visitor(one, door, -4)
+    const { w } = visitor(one, -4)
     const random = rng(7)
-    assert.equal(go(w, ...spot(door, 3), 20), true)
+    assert.equal(go(w, ...at(3), 20), true)
     w.held.add('KeyW')
     w.held.add('ShiftLeft')
     let nearest = Infinity
@@ -125,7 +130,7 @@ for (const one of CASES) {
       if (i % 500 === 0) w.held.add('Space')
       else w.held.delete('Space')
       w.update(1 / 30)
-      if (!room.holds(w.x, w.floor, w.z, ground)) Object.assign(w, { x: spot(door, 3)[0], z: spot(door, 3)[1], floor: room.floorAt(ground) })
+      if (!room.holds(w.x, w.floor, w.z, ground)) Object.assign(w, { x: at(3)[0], z: at(3)[1], floor: room.floorAt(ground) + entrance.y })
       else nearest = Math.min(nearest, wallDistance(house.hollow ?? solid.flatMap(({ hollow }) => hollow), w.x, w.z))
       assert.equal(w.free, false)
     }
@@ -133,14 +138,14 @@ for (const one of CASES) {
     assert.ok(nearest > 0.2, `${nearest} m from a wall`)
     w.held.clear()
     // In a hall no straight way leads from every place to the door.
-    if (room.hall) [w.x, w.z] = spot(...deep)
-    assert.equal(go(w, ...spot(door, 3), 20), true)
-    assert.equal(go(w, ...spot(door, -4), 20), true)
+    if (room.hall) [w.x, w.z, w.floor] = [...spot(...deep), room.floorAt(ground) + room.levelOf({ at: deep })]
+    assert.equal(go(w, ...at(3), 20), true)
+    assert.equal(go(w, ...at(-4), 20), true)
   })
 
   test(`${name}: people and dogs have no place in the room or its doorway`, () => {
     const free = clearInCity(city, solid)
-    for (const [u, v] of [[door, 0.1], [door, 1], [door, 3], deep]) assert.equal(free(...spot(u, v), room.floorAt(ground)), false, `${u}, ${v}`)
+    for (const place of [at(0.1), at(1), at(3), spot(...deep)]) assert.equal(free(...place, room.floorAt(ground)), false, `${place}`)
   })
 
   test(`${name}: no wall is drawn across the openings, and only the closed front is in front of them`, () => {
@@ -204,17 +209,20 @@ test('a large room is near while the player is in it, and its nearest door count
   assert.ok(Math.abs(room.distanceTo(...spot(47.3, -3)) - 3) < 1e-6)
 })
 
-test('people walk through the hall, stay clear of things and walls, and stop for the player', async () => {
-  const { room, spot } = CASES.find((c) => c.room.name === 'kaubamaja')
-  const solid = [...furnitureColliders(room), ...hallColliders(room, 0)]
-  const free = clearOf(solid, 0.25)
-  const clear = (x, z, y) => free(x, z, y)
-  for (const { way, storey = 0 } of room.walkers) for (let far = 0; far < 160; far += 0.5) {
+for (const name of ['kaubamaja', 'kvartal']) test(`${name}: people walk through the hall and stay clear of things and walls`, () => {
+  const { room, spot } = CASES.find((c) => c.room.name === name)
+  const free = clearOf([...furnitureColliders(room), ...hallColliders(room, 0)], 0.25)
+  const isFloor = (place, y) => room.heightsAt(...spot(...place)).some((h) => Math.abs(h - y) < 1e-6)
+  for (const { way, storey = 0 } of room.walkers) for (let far = 0; far < 220; far += 0.5) {
     const { at } = placeOn(way, far)
-    const y = room.levelOf({ storey })
-    assert.ok(room.covers(...spot(...at)) && wallDistance([room.ring], ...spot(...at)) > 0.4 && clear(...spot(...at), y) && room.heightsAt(...spot(...at)).includes(y), `${at} on ${storey}`)
+    const y = room.levelOf({ storey, at })
+    assert.ok(room.covers(...spot(...at)) && wallDistance([room.ring], ...spot(...at)) > 0.4 && free(...spot(...at), y) && isFloor(at, y), `${at} on ${storey}`)
   }
-  for (const { at } of [...room.guests, ...room.staff]) assert.ok(room.covers(...spot(...at)), `${at}`)
+  for (const guest of [...room.guests, ...room.staff]) assert.ok(isFloor(guest.at, room.levelOf(guest)), `${guest.at}`)
+})
+
+test('people in the hall walk on, and stop for the player', async () => {
+  const { room } = CASES.find((c) => c.room.name === 'kaubamaja')
   const people = peopleOf(room, 0, new Cast(await loadPeople('w1', 'm1', 'w2', 'w5'), rng(3)))
   // Each one has a shadow on the floor of their storey.
   for (const { slope } of people) assert.ok(room.hall.storeys.some(({ y }) => y === slope.y))
@@ -235,7 +243,7 @@ test('the escalators carry the player to the upper floors and back, and nobody f
   const { room, ground, spot } = one
   const { storeys } = room.hall
   const floor = room.floorAt(ground)
-  const { w } = visitor(one, 47.3, -4)
+  const { w } = visitor(one, -4)
   const { update } = w
   let moved = 0
   w.update = (dt) => {
@@ -268,6 +276,41 @@ test('the escalators carry the player to the upper floors and back, and nobody f
   assert.equal(w.floor, ground(w.x, w.z))
 })
 
+test('in Kvartal the player goes from Turu street up to floor 2 and out to Aleksandri street on floor 1', () => {
+  const one = CASES.find((c) => c.room.name === 'kvartal')
+  const { room, ground, spot, at } = one
+  const floor = room.floorAt(ground)
+  const { w } = visitor(one, -4)
+  const { update } = w
+  w.update = (dt) => {
+    update.call(w, dt)
+    const place = room.frame.local(w.x, w.z)
+    const way = carried(room, place, w.floor - floor, dt)
+    if (way) [w.x, w.z] = spot(place[0] + way[0], place[1] + way[1])
+  }
+  const visit = (...places) => {
+    for (const place of places) assert.equal(go(w, ...spot(...place), 40), true, `${place} from ${room.frame.local(w.x, w.z)}`)
+  }
+  const isOn = (k) => assert.ok(Math.abs(w.floor - floor - room.hall.storeys[k].y) < 0.05, `${w.floor - floor}`)
+  assert.equal(go(w, ...at(2), 20), true)
+  assert.ok(Math.abs(w.floor - floor - 1.1) < 0.05)
+  // The foot of the escalator beside the doors stands on the slope. The right lane goes up.
+  const [{ at: foot, along, run }] = room.hall.escalators.filter(({ turn }) => turn > 40 && turn < 50)
+  const lane = (far) => [foot[0] + along[0] * far + along[1] * 0.75, foot[1] + along[1] * far - along[0] * 0.75]
+  visit(lane(-1.2), lane(run + 1.2))
+  isOn(1)
+  // Along the passage, up the middle escalator and back down.
+  const [middle] = room.hall.escalators.filter(({ storey }) => storey === 1)
+  visit([33, 32.5], [52.5, 32.8], [middle.at[0] + 0.75, middle.at[1] - 1.5], [middle.at[0] + 0.75, middle.at[1] + middle.run + 1.5])
+  isOn(2)
+  assert.equal(go(w, ...spot(57, 48), 5), false)
+  isOn(2)
+  visit([middle.at[0] - 0.75, middle.at[1] + middle.run + 1.8], [middle.at[0] - 0.75, middle.at[1] - 1.2])
+  isOn(1)
+  visit([56, 33.5], [61.6, 32.5], [74.5, 26.4], [82, 22.7], [92.6, 15.5], [92.6, 9], [97.5, 8], [97.5, 5.2], [97.5, 1])
+  assert.equal(w.floor, ground(w.x, w.z))
+})
+
 test('without rooms near, the floors are those of the city', () => {
   const walk = withRoomFloors(() => 5, () => 0)
   assert.equal(walk(0, 0, 5), 5)
@@ -291,7 +334,7 @@ test('the guests sit on their chairs, move a little and stay at their places', a
 
 test('the ceiling is above all windows and doors, and the mesh of a room has only real numbers', () => {
   for (const { room } of CASES) {
-    for (const { u, w, y, h, sides } of room.openings) for (const { in: { at } } of sides) assert.ok(ceilingAt(room, ...room.frame.local(...at)) >= y + h, `${room.name} ${u} ${w}`)
+    for (const { u, w, y, h, sides } of room.openings) for (const { in: { at } } of sides) assert.ok(ceilingAt(room, ...room.frame.local(...at)) + room.baseOf({ y }) >= y + h, `${room.name} ${u} ${w}`)
     // hall.test.js looks at the mesh of a hall.
     if (room.hall) continue
     const builder = new MeshBuilder({ surfaces: true })

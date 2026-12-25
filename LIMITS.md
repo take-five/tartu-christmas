@@ -27,7 +27,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 ## Rooms
 - Cruffin: only seven characters can be without a hat, because the other models have no hair below it. Passers-by who come in keep their hats and coats for this reason. The hands of those who sit do not hold their cups
 - Only one passer-by at a time goes into Cruffin, and the dog does not. In the doorway the player can walk through this person. The other guests are at their places when the player comes, and stay there
-- Kaubamaja: nobody but the player goes in or out. The guests are there when the player comes. Some of them walk in circles, and the others stay at their places
+- Kaubamaja and Kvartal: nobody but the player goes in or out. The guests are there when the player comes. Some of them walk in circles, and the others stay at their places
 - From a room the whole city in front of the camera is drawn while a window or a door is in the picture
 
 ## Traffic and buses
@@ -90,6 +90,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h
 - The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
 - Kaubamaja, inside: the player can enter from Küüni street alone. The doors to Uueturu are closed, because the steps there are missing. The lowest floor with the food shops, its doors to Riia and Vabaduse, and the passages of the second and third floor beyond the openings are missing. The shops are closed to the player, the lift does not move, and other people do not use the escalators
+- Kvartal, inside: the moving walkway to the car park, the escalator to the spa and the shop front of Sokisahtel are missing. Units that the map of the house does not name are plain walls or windows. The black stairs at Aleksandri street and the shops are closed to the player, the lifts do not move, and other people do not use the escalators
 - Some small or unclear names on Kvartal are missing. The rooms behind its white windows are flat pictures
 - The outside stairs beside Plasku cannot be climbed
 - Snow lies high against the wall inside the shed of Püssirohukelder, because the ground model has a bank there

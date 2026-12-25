@@ -1,5 +1,6 @@
 import { MALL } from '../city/facade/shopKinds.js'
 import { rgb } from '../geo/MeshBuilder.js'
+import { offset } from '../geo/polygon.js'
 import { SNOW } from '../city/building.js'
 import { wallOf } from '../city/facade.js'
 import { surfaceValue } from '../city/wallSurfaces.js'
@@ -8,6 +9,9 @@ import { face, flat, footing, roomLights } from './parts/building.js'
 import { WIDE } from './parts/glyphs.js'
 import { lettering } from './parts/lettering.js'
 import { recessed } from './parts/shapes.js'
+import { hollowed } from '../rooms/hollow.js'
+import { roomsOf } from '../rooms/list.js'
+import { glassCorner, openFront } from './kvartal/entrances.js'
 import { lightCurtain } from './kvartal/fairyLights.js'
 import { BLACK, FINISH, FRAME, MIRROR, RED, ROOF, STEEL, STRIP, WHITE, framed, shell } from './kvartal/look.js'
 import { topFloors } from './kvartal/topFloors.js'
@@ -34,23 +38,36 @@ const FIRST = [
 const SECOND = [[7, 'copper', 17.3, 0.3, 1, 1.4], [11, 'pale', 16.8, 0, 3, 0.5], [16.6, 'copper', 17.1, 0.35, 2, 0.8], [22.4, 'brick', 16.8, 0, 2, 1], [26.8, 'dark', 16.5, 0.2, 3, 0.8], [31.3, 'pale', 16.7, 0, 1, 1.8]]
 const SIDE = [[1.3, 'pale', 16.5, 0, 0, 0], [4.2, 'copper', 16.6, 0.2, 1, 2], [9.6, 'pale', 16.8, 0, 1, 2.2], [15, 'copper', 17.3, 0.3, 1, 2.8]]
 
+/** Metres of the wall to Aleksandri street that belong to the glass corner, and the house after it with the stairs behind its windows. */
+const [CORNER, STAIRS] = [7, 6.6]
+/** The door in the dark part, from here to its end, and the wall above it. */
+const RIIA_DOOR = { from: 24.6, top: -1.1 }
+
+/** The hall lies lower than the street, so the ground of the town has a hole there. The glass of the shops stands a little outside the outline of the hall. */
+export const cellars = () => roomsOf(ids[0]).map(({ ring }) => offset(ring, 0.15))
+
 export function build(ctx, site) {
   const { far, ring, ground } = site
   const random = rng(ids[0])
   const { low } = footing(site)
   const wallFrom = (i) => wallOf(ring, i)
-  ctx.colliders.push({ ring })
+  const rooms = roomsOf(ids[0])
+  const room = { rooms, ring, ground, far }
+  ctx.colliders.push({ ring, hollow: hollowed([ring], rooms) })
 
   // The map ring turns so that the corner with Turu street is the far end of each wall on Riia street.
   houses(wallFrom(11), mirrored(FIRST), 'canopy')
   middle(wallFrom(9))
   houses(wallFrom(8), mirrored(SIDE), 'canopy')
   houses(wallFrom(7), mirrored(SECOND), 'canopy')
-  for (const i of [17, 0, 2, 4, 6]) houses(wallFrom(i), row(wallFrom(i).length), 'plain')
-  for (const i of [1, 3, 5, 10]) wallPart(wallFrom(i), 0, wallFrom(i).length, low - 0.5, ROOF - 0.45, FINISH.dark)
+  aleksandri(wallFrom(4))
+  for (const i of [17, 0, 2, 6]) houses(wallFrom(i), row(wallFrom(i).length), 'plain')
+  glassCorner(ctx, wallFrom(5), wallFrom(4), CORNER, room)
+  for (const i of [1, 3, 10]) wallPart(wallFrom(i), 0, wallFrom(i).length, low - 0.5, ROOF - 0.45, FINISH.dark)
+  wallPart(wallFrom(5), 0, wallFrom(5).length, 7.4, ROOF - 0.45, FINISH.pale)
   roofs()
   canopy(wallFrom(11))
-  turuFront(ctx, wallFrom(12), { far, ground, random })
+  turuFront(ctx, wallFrom(12), { far, ground, random, room })
   topFloors(ctx, wallFrom(12), { far, random })
 
   function wallPart(wall, s0, s1, y0, y1, { colour, surface }, d = 0) {
@@ -68,8 +85,8 @@ export function build(ctx, site) {
     }
   }
 
-  function house(wall, s0, s1, { top, out, count, width, foot, ...finish }) {
-    shell(ctx, wall, s0, s1, { ...finish, top, out, low: low - 0.5, far })
+  function house(wall, s0, s1, { top, out, count, width, foot, low: from = low - 0.5, ...finish }) {
+    shell(ctx, wall, s0, s1, { ...finish, top, out, low: from, far })
     if (count) for (const y of TOPS) windows(wall, s0, s1, y - 2, y, count, width, out, { lit: 0.3, relief: foot === 'canopy' })
     if (foot === 'plain') return count && windows(wall, s0, s1, 2.6, 4.6, count, width, out, { lit: 0.35 })
     // Tall lit windows of the shops, on two floors.
@@ -91,10 +108,30 @@ export function build(ctx, site) {
     })
   }
 
+  /** The wall to Aleksandri street ends at the glass corner. */
+  function aleksandri(wall) {
+    const [from, to] = [wall.length - CORNER - STAIRS, wall.length - CORNER]
+    houses(wall, row(from), 'plain')
+    const { colour, surface } = FINISH.brick
+    const gap = { from, to, top: 3 }
+    shell(ctx, wall, from, to, { ...FINISH.brick, top: 16.6, out: 0, low: low - 0.5, far, gap })
+    openFront(ctx, wall, [from, to, low - 0.5, gap.top], (a, b, y0, y1) => {
+      ctx.plaster.surface = surfaceValue(surface, 0.4)
+      face(ctx.plaster, wall, a, b, y0, y1, colour)
+      ctx.plaster.surface = 0
+    }, { ...room, colour })
+    for (const y of TOPS) windows(wall, from, to, y - 2, y, 2, 1, 0, { lit: 0.3 })
+    // The house above the glass corner.
+    house(wall, to, wall.length, { ...FINISH.pale, top: 16.8, out: 0, count: 0, low: 7.4, foot: 'plain' })
+  }
+
   /** The dark part between the two groups of houses stands 2 m further back. */
   function middle(wall) {
     const L = wall.length
-    wallPart(wall, 0, L, low - 0.5, ROOF, FINISH.dark)
+    const { from, top } = RIIA_DOOR
+    wallPart(wall, 0, from, low - 0.5, ROOF, FINISH.dark)
+    wallPart(wall, from, L, top, ROOF, FINISH.dark)
+    openFront(ctx, wall, [from, L, low - 0.5, top], (a, b, y0, y1) => wallPart(wall, a, b, y0, y1, FINISH.dark), { ...room, colour: FINISH.dark.colour })
     ctx.metal.box(wall, 0, L, ROOF, ROOF + 0.12, -0.5, 0.05, FRAME)
     // Windows of two widths, as in a photo of 2020.
     for (const [f, y] of TOPS.entries()) {
@@ -105,7 +142,7 @@ export function build(ctx, site) {
         s += w + 1.05
       }
     }
-    windows(wall, 0.3, L - 0.3, -2.6, 0.4, 9, 2.8, 0, { lit: 1, levels: [1.15, 1.3], behind: MALL })
+    windows(wall, 0.3, from - 0.1, -2.6, 0.4, 8, 2.8, 0, { lit: 1, levels: [1.15, 1.3], behind: MALL })
     windows(wall, 0.3, L - 0.3, 1.1, 4.1, 9, 2.8, 0, { lit: 0.85, levels: [0.7, 1], behind: MALL })
   }
 

@@ -33,7 +33,12 @@ export function walk(person, frame, others, dt) {
   const moved = isFree && motion.clip === acts.walk ? character.clips[acts.walk].speed * motion.fade * dt : 0
   person.far += moved * scale
   person.speed = moved ? character.clips[acts.walk].speed * scale : 0
-  const [px, pz] = frame.at(...placeOn(person.way, person.far).at)
+  const { at } = placeOn(person.way, person.far)
+  const [px, pz] = frame.at(...at)
+  if (person.levelAt) {
+    person.y = person.levelAt(at)
+    person.slope.y = person.y
+  }
   const turn = Math.atan2(x, z) - person.heading
   const near = Math.atan2(Math.sin(turn), Math.cos(turn))
   Object.assign(person, { x: px, z: pz, heading: person.heading + Math.max(-TURN * dt, Math.min(TURN * dt, near)) })
