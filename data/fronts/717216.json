@@ -1,0 +1,54 @@
+{
+  "id": 717216,
+  "address": "Pepleri 14",
+  "sources": {"right": "https://www.mapillary.com/app/?pKey=740727430359154 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "middle": "https://www.mapillary.com/app/?pKey=1516442488813566 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "left": "https://www.mapillary.com/app/?pKey=110125285167455 (jorrarro, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#e9e3d3",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#dcd6c6",
+  "frame": "#f3f2ee",
+  "pipe": "#a9acab",
+  "roof": {"cover": "tin", "colour": "#7a7c7d"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 69.9,
+      "source": "middle",
+      "plinth": {"to": 1.7, "colour": "#cfc6b4", "surface": "plaster"},
+      "windows": [
+        {"x": [3.1, 6.86, 10.61, 14.37, 18.12, 21.88, 25.64, 29.39, 33.15, 36.9, 40.66, 44.42, 48.17, 51.93, 55.68, 59.44, 63.2], "y": 5.5, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [3.1, 6.86, 10.61, 14.37, 18.12, 21.88, 25.64, 29.39, 33.15, 36.9, 40.66, 44.42, 48.17, 51.93, 55.68, 59.44, 63.2], "y": 8.75, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [3.1, 6.86, 10.61, 14.37, 18.12, 21.88, 25.64, 29.39, 33.15, 36.9, 40.66, 44.42, 48.17, 51.93, 55.68, 59.44, 63.2], "y": 12.0, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [3.1, 6.86, 10.61, 14.37, 18.12, 40.66, 44.42, 48.17, 51.93, 55.68, 59.44, 63.2], "y": 2.3, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [21.9, 24.9, 30.9, 33.9], "y": 1.5, "w": 2.8, "h": 2.7, "panes": "triple", "surround": "none", "kind": "shop", "behind": "hall"}
+      ],
+      "doors": [{"x": 27.9, "y": 1.35, "w": 2.2, "h": 2.6, "colour": "#3f4447", "kind": "glass"}],
+      "canopies": [{"x": 28.0, "y": 4.45, "w": 17.0, "d": 4.0, "rise": 0.25, "colour": "#a8a49a", "posts": true}],
+      "pipes": [18.9, 45.7]
+    },
+    {
+      "ringPoint": 2,
+      "length": 23.7,
+      "source": "right",
+      "plinth": {"to": 1.7, "colour": "#cfc6b4", "surface": "plaster"},
+      "windows": [
+        {"x": [4.5, 9.0, 14.5, 19.0], "y": 2.3, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 9.0, 14.5, 19.0], "y": 5.5, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 9.0, 14.5, 19.0], "y": 8.75, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 9.0, 14.5, 19.0], "y": 12.0, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 23.6,
+      "source": "guess",
+      "plinth": {"to": 1.7, "colour": "#cfc6b4", "surface": "plaster"},
+      "windows": [
+        {"x": [4.5, 9.0, 14.5, 19.0], "y": 2.3, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 9.0, 14.5, 19.0], "y": 5.5, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 9.0, 14.5, 19.0], "y": 8.75, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 9.0, 14.5, 19.0], "y": 12.0, "w": 1.9, "h": 1.4, "panes": "pair", "surround": "sill"}
+      ]
+    }
+  ]
+}

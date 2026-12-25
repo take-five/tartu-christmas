@@ -1,0 +1,64 @@
+{
+  "id": 30232540,
+  "address": "Pepleri 6",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=699445451266850 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "right": "https://www.mapillary.com/app/?pKey=1101980660348344 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "left": "https://www.mapillary.com/app/?pKey=1060625518169262 (roadexplorer001, CC BY-SA 4.0, 2022-01-23)"},
+  "colour": "#bb5642",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#e8dfcf",
+  "frame": "#4a4d4c",
+  "pipe": "#6d7072",
+  "roof": {"cover": "tin", "colour": "#5e4a44"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 18.7,
+      "source": "front",
+      "windows": [
+        {"x": [2.4, 5.2, 7.8, 10.4, 13.1, 16.1], "y": 2.45, "w": 1.05, "h": 1.9, "panes": "cross", "surround": "wide", "hood": "flat"},
+        {"x": [2.4, 5.2, 7.8, 10.4, 13.1, 16.1], "y": 6.5, "w": 1.05, "h": 2.0, "panes": "cross", "surround": "wide", "hood": "flat"},
+        {"x": [2.4, 5.2, 7.8, 10.4, 13.1, 16.1], "y": 10.4, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "wide", "hood": "flat"}
+      ],
+      "quoins": ["left", "right"],
+      "plinth": {"to": 1.4, "colour": "#c9c5bb", "surface": "plaster"},
+      "bands": [
+        {"y": 1.75, "h": 0.15, "d": 0.1},
+        {"y": 5.0, "h": 0.2, "d": 0.18},
+        {"y": 5.55, "h": 0.15, "d": 0.14},
+        {"y": 8.95, "h": 0.18, "d": 0.16},
+        {"y": 10.15, "h": 0.15, "d": 0.12}
+      ],
+      "cornice": {"h": 0.55, "d": 0.5}
+    },
+    {
+      "ringPoint": 0,
+      "length": 15.6,
+      "source": "right",
+      "windows": [],
+      "quoins": ["left"],
+      "plinth": {"to": 1.4, "colour": "#c9c5bb", "surface": "plaster"},
+      "bands": [
+        {"y": 1.75, "h": 0.15, "d": 0.1},
+        {"y": 5.0, "h": 0.2, "d": 0.18},
+        {"y": 5.55, "h": 0.15, "d": 0.14},
+        {"y": 8.95, "h": 0.18, "d": 0.16},
+        {"y": 10.15, "h": 0.15, "d": 0.12}
+      ],
+      "cornice": {"h": 0.55, "d": 0.5}
+    },
+    {
+      "ringPoint": 2,
+      "length": 5.1,
+      "source": "guess",
+      "windows": [],
+      "plinth": {"to": 1.4, "colour": "#c9c5bb", "surface": "plaster"},
+      "bands": [
+        {"y": 1.75, "h": 0.15, "d": 0.1},
+        {"y": 5.0, "h": 0.2, "d": 0.18},
+        {"y": 5.55, "h": 0.15, "d": 0.14},
+        {"y": 8.95, "h": 0.18, "d": 0.16},
+        {"y": 10.15, "h": 0.15, "d": 0.12}
+      ]
+    }
+  ]
+}
