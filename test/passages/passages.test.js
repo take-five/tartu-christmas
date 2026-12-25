@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import { area, inside, offset, simplify } from '../../src/geo/polygon.js'
+import { placeArcade } from '../../src/passages/arcade.js'
 import { endsOf, solidParts } from '../../src/passages/cut.js'
 import { PASSAGES } from '../../src/passages/list.js'
 import { measuredPassages } from '../../src/passages/passages.js'
@@ -12,7 +13,15 @@ import { blocksOn } from '../../tools/ways/follow.mjs'
 import { createWorld } from '../../tools/ways/world.mjs'
 import { index, loadTown } from '../town/town.js'
 
-const all = Object.entries(PASSAGES).flatMap(([id, list]) => list.map((passage) => ({ id: Number(id), ...passage })))
+/** The middle line of an arcade, which ends before the arcade, because one end can be closed. */
+function lineOf({ wall: [a, b], depth }) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const dir = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+  const at = (s) => [a[0] + dir[0] * s - (dir[1] * depth) / 2, a[1] + dir[1] * s + (dir[0] * depth) / 2]
+  return [at(1.7), at(length - 1.7)]
+}
+
+const all = Object.entries(PASSAGES).flatMap(([id, list]) => list.map((passage) => ({ id: Number(id), ...(passage.wall && { line: lineOf(passage), width: passage.depth }), ...passage })))
 const wanted = new Set(all.flatMap(({ line }) => line.map((p) => String(chunkOf(...p)))))
 const city = loadTown(...index.chunks.filter((chunk) => wanted.has(String(chunk))))
 const middle = ({ line: [a, b] }) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
@@ -29,6 +38,25 @@ test('a passage cuts a house into two solid parts', () => {
 test('a line that ends in a house is no passage', () => {
   const ring = [[0, 0], [10, 0], [10, 6], [0, 6]]
   assert.deepEqual(solidParts(ring, [{ line: [[4, 0], [4, 3]], width: 2 }]), [ring])
+})
+
+test('an arcade along a whole wall is open at both ends and between its columns', () => {
+  const ring = [[0, 0], [10, 0], [10, 6], [0, 6]]
+  const arcade = { wall: [[0, 0], [10, 0]], depth: 2 }
+  const [house, ...columns] = solidParts(ring, [arcade])
+  assert.deepEqual(house, [[0, 2], [10, 2], [10, 6], [0, 6]])
+  assert.equal(columns.length, 3)
+  assert.ok(columns.every((c) => Math.abs(area(c) - 0.45 ** 2) < 1e-9))
+  const { gaps } = placeArcade(ring, arcade)
+  assert.deepEqual(gaps.map((g) => g.i), [0, 0, 3, 1])
+})
+
+test('an arcade that ends in the middle of a wall has a wall there', () => {
+  const ring = [[0, 0], [10, 0], [10, 6], [0, 6]]
+  const [house, ...columns] = solidParts(ring, [{ wall: [[0, 0], [6, 0]], depth: 2 }])
+  assert.equal(area(house), 60 - 12)
+  assert.equal(columns.length, 1)
+  assert.ok(inside(house, 7, 1) && !inside(house, 5, 1))
 })
 
 test('every passage goes through its house and is high enough for a person', () => {

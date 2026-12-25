@@ -1,4 +1,5 @@
-import { edge, inside } from '../geo/polygon.js'
+import { inside } from '../geo/polygon.js'
+import { solidBeside } from './arcade.js'
 
 /** A passage of the map ends at the wall, or some centimetres before it. */
 const BEYOND = 1
@@ -50,16 +51,19 @@ function along(ring, from, to) {
   return [...points, to.at]
 }
 
-/** The parts of an outline that stay solid when passages go through the house. */
+/** The parts of an outline that stay solid when passages go through the house, or arcades along its walls. */
 export function solidParts(ring, passages) {
-  return passages.reduce((rings, passage) => rings.flatMap((part) => {
+  const arcades = passages.filter((p) => p.wall)
+  // The first ring is the house, and the other ones are columns.
+  const start = arcades.reduce(([house, ...columns], arcade) => [...solidBeside(house, arcade), ...columns], [ring])
+  return passages.filter((p) => p.line).reduce((rings, passage) => rings.flatMap((part) => {
     const ends = endsOf(part, passage)
     if (!ends) return [part]
     const [near, far] = ends.map(({ sides }) => sides)
     // The outline meets one side of the passage first, and goes round the house to the other end from there.
     const first = near[0].t < near[1].t ? 0 : 1
     return [along(part, near[1 - first], far[1 - first]), along(part, far[first], near[first])]
-  }), [ring])
+  }), start)
 }
 
 /** True in a passage of a house with an outline and `solid` parts. */

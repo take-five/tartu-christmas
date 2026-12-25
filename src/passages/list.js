@@ -1,6 +1,7 @@
 /**
  * Passages through houses, by the id of the house. `line` goes from wall to wall, and all sizes are in metres.
- * The places come from the ways of OpenStreetMap with a `tunnel` or `covered` tag. `tools/ways/passages.mjs` prints them.
+ * The places come from the ways of OpenStreetMap with a `tunnel` or `covered` tag, or with a layer below a house.
+ * `tools/ways/passages.mjs` prints them.
  * A line on the edge of a house was moved into the house by up to 1.9 m. Heights of 2.8, 3 and 4.1 m come from the map, except at
  * Rüütli 24, and the other heights and all widths are guesses.
  */
@@ -17,6 +18,8 @@ export const PASSAGES = {
   30226866: [{ line: [[-148.96, -406.53], [-145.09, -393.22]], width: 3, height: 3 }],
   // Lai 6.
   30235241: [{ line: [[-340.5, -247.93], [-351.65, -255.14]], width: 3.4, height: 3.2 }],
+  // Küüni 5B, to its yard with parked cars. The map has the way, and no photo shows the gateway.
+  30232143: [{ line: [[89.84, 159.74], [97.41, 169.79]], width: 3.4, height: 3.2 }],
 
   715324: [{ line: [[242.21, 731.68], [238.12, 733.29]], width: 3.4, height: 3.2 }],
   713671: [{ line: [[-672.11, 703.52], [-665.12, 715.23]], width: 3.4, height: 3 }],
@@ -48,4 +51,29 @@ export const PASSAGES = {
   5689970: [{ line: [[2273.43, 25.64], [2275.32, 7.31]], width: 3.4, height: 3.2 }],
   731821: [{ line: [[576.22, 3221.79], [574, 3178.16]], width: 3.4, height: 3.2 }],
   895272525: [{ line: [[1136.9, 3809.32], [1136.82, 3819.55]], width: 3.4, height: 3.2 }],
+
+  // A roofed lane between two houses of a factory.
+  30224981: [{ line: [[524.25, 3052], [542, 3050.71]], width: 3.4, height: 3.2 }],
+
+  // Mõisavahe 71, 71a and 71b. The footpath of the map goes on below each house.
+  8608956: [{ line: [[3035.66, 1575.89], [3046.81, 1553.65]], width: 2.2, height: 2.5 }],
+  8414286: [{ line: [[3056.09, 1527.1], [3061.64, 1502.95]], width: 2.2, height: 2.5 }],
+  8414284: [{ line: [[3067.66, 1463.29], [3043.43, 1458.04]], width: 2.2, height: 2.5 }],
+  8058875: [{ line: [[3026.28, 1454.19], [3002.29, 1448.61]], width: 2.2, height: 2.5 }],
+  8582045: [{ line: [[2988.09, 1494.82], [2982.2, 1518.98]], width: 2.2, height: 2.5 }],
+  8608958: [{ line: [[3026.15, 1594.65], [3014.77, 1616.77]], width: 2.2, height: 2.5 }],
+  8727155: [{ line: [[2955.63, 1603.9], [2961.56, 1579.72]], width: 2.2, height: 2.5 }],
+  8727153: [{ line: [[2965.93, 1561.92], [2971.85, 1537.78]], width: 2.2, height: 2.5 }],
+
+  // Arcades: `wall` is the open side, and `depth` is the distance from there to the wall behind.
+  // Ujula 2. A street photo shows the columns.
+  30238006: [{ wall: [[95.89, -750.69], [85.41, -736.91]], depth: 2.8, height: 3.5 }],
+  // The school at Kaunase pst 70, Lidl at Kalda tee 29, and the nursing home at Nõlvaku 10. The map has footpaths below their
+  // edges, and the columns are a guess.
+  719100: [{ wall: [[2866.9, 423], [2902.8, 417.4]], depth: 4.2, height: 3.2 }],
+  8200889: [{ wall: [[2575.9, 1111.1], [2600.7, 1144.7]], depth: 3.4, height: 3.2 }],
+  8414343: [
+    { wall: [[3421.3, 1787], [3435.7, 1741.6]], depth: 2, height: 2.7 },
+    { wall: [[3455.4, 1747.8], [3441, 1793.3]], depth: 2, height: 2.7 },
+  ],
 }

@@ -48,6 +48,9 @@ function isShared(ring, i, others) {
 const quad = (wall, s0, s1, y0, y1, d) => [wall.at(s0, y0, d), wall.at(s1, y0, d), wall.at(s1, y1, d), wall.at(s0, y1, d)]
 const GLASS = [[1, 0], [0, 0], [0, 1], [1, 1]]
 
+/** Half the width of a gate and of a door with its frame, and the wall that stays between them and a passage. */
+const [GATE, DOOR, BESIDE] = [1.7, 0.75, 0.3]
+
 /**
  * A building of the town, with the base at height 0. It has the measured outline, height and roof, and a facade
  * of flat layers: a window costs 2 to 6 triangles, and in the centre it costs over 100.
@@ -195,16 +198,17 @@ function openings(ctx, { wall, out, eave, plan, long, holes }, look, paint, { ne
       const light = random() < look.lit ? random.range(0.35, 1) : 0.015
       // The window material shows goods behind the glass when the light is below 0.
       const on = look.shop && floor === 0 ? -light : light
-      if (h < 0.4 || holes.some((o) => y < o.top + 0.1 && s + w / 2 + 0.1 > o.s0 && s - w / 2 - 0.1 < o.s1)) continue
+      const half = floor ? w / 2 : isGate ? GATE : isDoor ? DOOR : w / 2
+      if (h < 0.4 || holes.some((o) => y < o.top + 0.1 && s + half + BESIDE > o.s0 && s - half - BESIDE < o.s1)) continue
       if (floor === 0) {
         const soil = soilAt(wall, s, ground)
         if (soil > y - 0.1) continue
         if (isGate) {
-          ctx.paint.poly(quad(wall, s - 1.7, s + 1.7, soil, Math.min(eave - 0.3, 3.6), gap), out, DARK)
+          ctx.paint.poly(quad(wall, s - GATE, s + GATE, soil, Math.min(eave - 0.3, 3.6), gap), out, DARK)
           continue
         }
         if (isDoor) {
-          ctx.paint.poly(quad(wall, s - 0.75, s + 0.75, soil, soil + 2.3, gap), out, paint.trim)
+          ctx.paint.poly(quad(wall, s - DOOR, s + DOOR, soil, soil + 2.3, gap), out, paint.trim)
           ctx.wood.poly(quad(wall, s - 0.62, s + 0.62, soil, soil + 2.18, gap * 2), out, paint.door)
           if (near && floors > 2) ctx.plaster.box(wall, s - 1.3, s + 1.3, soil + 2.5, soil + 2.66, 0, 1.3, paint.trim, { topColour: SNOW })
           if (floors > 2) ctx.field.add(...wall.at(s, soil + 2.3, 0.9), '#ffd9a0', 7, 7)

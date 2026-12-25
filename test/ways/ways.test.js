@@ -16,11 +16,15 @@ const CENTRE = {
   'the path below the bridge between Tasku and Hotel Dorpat': [565.5, 154.9],
   'the steps of Musumägi': [-510.8, -114.8],
   'the path below Delta': [179.4, -522.2],
+  'the arcade of Ujula 2': [95.1, -751.7],
+  'the gateway of Küüni 5B': [89.7, 159.6],
 }
 const TOWN = {
   'the paths where two boardwalks meet': [1191.1, -1415.6],
   'the cycleway beside a road bridge': [3470.9, 755.5],
   'the driveway at Nõlvakaare': [1868.2, -3074.7],
+  'the footpath below Mõisavahe 71': [3026.6, 1454.2],
+  'the footpath below the edge of Lidl': [2581.5, 1121.3],
 }
 const wanted = new Set([...Object.values(CENTRE), ...Object.values(TOWN)].map((p) => String(chunkOf(...p))))
 const city = loadTown(...index.chunks.filter((chunk) => wanted.has(String(chunk))))
