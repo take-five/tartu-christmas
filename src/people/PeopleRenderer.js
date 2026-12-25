@@ -75,6 +75,8 @@ class Batch {
     this.mesh = new THREE.InstancedMesh(geometry, material, 0)
     this.matrices = this.mesh.instanceMatrix = instanced(capacity, 16)
     this.mesh.receiveShadow = true
+    // The layer of things indoors, see rooms/Rooms.js.
+    this.mesh.layers.enable(1)
     this.mesh.frustumCulled = this.mesh.visible = false
   }
 

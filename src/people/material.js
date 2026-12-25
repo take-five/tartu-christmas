@@ -151,7 +151,8 @@ const SURFACE = /* glsl */ `
   if ( vPart > 4.5 && vPart < 9.5 ) {
     float up = inverseTransformDirection( normal, viewMatrix ).y;
     float dusted = smoothstep( 0.62, 0.95, up ) * smoothstep( 1.0, 1.3, vHeight ) * smoothstep( 0.4, 0.8, vnoise( vRest.xz * 420.0 ) * 0.6 + vnoise( vRest.xz * 60.0 ) * 0.4 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.84, 0.92 ), dusted * 0.5 );
+    // Snow melts on people in a bus or in a room.
+    if ( ! styled( 64.0 ) && ! styled( 128.0 ) ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.84, 0.92 ), dusted * 0.5 );
   }
 `
 

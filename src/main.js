@@ -18,6 +18,8 @@ import { Picture, createRenderer } from './render/Picture.js'
 import { drawBehindCover, inSteps, liftCover, pause } from './render/loading.js'
 import { qualityFor } from './render/quality.js'
 import { stepsOf } from './render/steps.js'
+import { Rooms } from './rooms/Rooms.js'
+import { addTestRoom } from './rooms/list.js'
 import { Sound } from './sound/Sound.js'
 import { busesHeard } from './sound/Vehicles.js'
 import { StatueDetails } from './statues/StatueDetails.js'
@@ -68,6 +70,8 @@ async function start() {
 
   await step('Loading the map')
   const [map, fronts, streets, heights, town, markings] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./fronts.json', 'text'), fetchFile('./streets.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json'), fetchFile('./town/markings.json', 'text')])
+  const hasTestRoom = import.meta.env.DEV && new URLSearchParams(location.search).has('room')
+  if (hasTestRoom) addTestRoom()
   const city = joinTown(new City({ ...JSON.parse(map), fronts: JSON.parse(fronts), streets: JSON.parse(streets) }, heights), town)
   const field = new LightField(renderer, city.terrain, quality)
   const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
@@ -87,7 +91,10 @@ async function start() {
   let life = null
   let ambient = null
   const tiles = new Tiles({ gl: renderer.getContext(), scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain, slice: quality.slice, wear: quality.wear })
-  tiles.open(map, fronts, streets, heights, town, markings)
+  tiles.open(map, fronts, streets, heights, town, markings, hasTestRoom)
+  const rooms = new Rooms({ scene, camera, renderer, field, tiles, city, pane: materials.pane, shadow })
+  // Without this light in the picture three.js would use other shaders.
+  shadow.light.layers.enable(1)
 
   // The worker builds the tiles while the page builds the square.
   const [first] = VIEWS
@@ -101,7 +108,9 @@ async function start() {
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),
-    collidersAround: (x, z) => [...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? []), ...(life?.encounters?.colliders ?? [])],
+    isIndoors: () => rooms.inside !== null,
+    // The walls of a landmark come after the furniture, because the last one has the last word.
+    collidersAround: (x, z) => [...rooms.colliders, ...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? []), ...(life?.encounters?.colliders ?? [])],
   })
   const interactions = new Interactions({ walker, isTaken: () => Boolean(life?.buses?.ride.near) })
   const showOffer = createOfferLine(interactions)
@@ -159,6 +168,7 @@ async function start() {
     time: () => t,
     carriage: () => life.carriage?.heard() ?? null,
     snow: () => life.scenes?.heard() ?? [],
+    room: () => rooms.heard(),
     concerts: () => life.scenes?.concerts ?? [],
     vehicles: () => [...(life.buses ? busesHeard(life.buses) : []), ...(life.vehicles?.heard() ?? []), ...(life.encounters?.heard ?? [])],
   }
@@ -169,6 +179,7 @@ async function start() {
     t += dt
     life.buses?.update(dt, t)
     life.carriage?.update(dt)
+    rooms.update(dt, walker, life.people)
     walker.update(dt)
     life.vehicles?.update(dt)
     life.scenes?.update(dt, walker, t)
@@ -195,18 +206,19 @@ async function start() {
     sky.position.copy(position)
     sky.scale.setScalar(camera.far / FAR)
     camera.updateMatrixWorld()
+    rooms.draw()
     life.buses?.draw(t)
     life.vehicles?.draw(t)
     life.carriage?.draw()
     life.scenes?.draw(dt)
     snowfall.geometry.setDrawRange(0, picture.isBare ? BARE_FLAKES : Infinity)
-    snowfall.keepOut(life.buses?.ride.bus)
+    snowfall.keepOut(life.buses?.ride.bus, rooms.shown?.room)
     sound.update(dt, heard)
     picture.draw(t, dt)
     photos.develop(renderer.domElement)
   }
   // Used by tools/measure.mjs.
-  window.tartu = Object.assign(life, { show, frame, walker, interactions, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture, controls: () => walker.cursor.report() })
+  window.tartu = Object.assign(life, { show, frame, walker, interactions, rooms, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture, controls: () => walker.cursor.report() })
   await show(0)
   drawBehindCover(() => frame(0))
   lamps.resolve()

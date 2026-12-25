@@ -1,3 +1,4 @@
+import { withRoomFloors } from '../rooms/floors.js'
 import { outsideLandmarks } from './outsideLandmarks.js'
 import { Town } from './Town.js'
 
@@ -43,7 +44,7 @@ export function joinTerrain(centre, town, decks = []) {
     return chunk ? chunk.inRiver(x, z) && !chunk.decksAt(x, z).length : bed(x, z) < centre.level
   }
 
-  return { ...centre, ground, bed, surface, land, walk, water }
+  return { ...centre, ground, bed, surface, land, walk: withRoomFloors(walk, ground), water }
 }
 
 const joinLookup = (centre, town, name) => {

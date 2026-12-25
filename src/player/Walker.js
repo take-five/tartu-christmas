@@ -54,7 +54,7 @@ export class Walker {
   seat = null
   carrier = null
 
-  /** `world` is { city, isOpen(x, z), collidersAround(x, z) }. */
+  /** `world` is { city, isOpen(x, z), collidersAround(x, z), isIndoors() }. Without `isIndoors` there are no rooms. */
   constructor(camera, element, world) {
     this.camera = camera
     this.world = world
@@ -185,7 +185,7 @@ export class Walker {
     const ease = 1 - Math.exp(-dt * 9)
     this.speed.x += ((sx * cos - sz * sin) * k - this.speed.x) * ease
     this.speed.z += ((-sx * sin - sz * cos) * k - this.speed.z) * ease
-    if (this.held.has(RISE)) {
+    if (this.held.has(RISE) && !this.world.isIndoors?.()) {
       this.free = true
       this.goal = Math.max(this.floor + EYE + TAKE_OFF, this.y + FLY * dt)
     }
@@ -284,20 +284,32 @@ export class Walker {
     return terrain.walk(px, pz, this.floor) - this.floor <= CLIMB * PROBE
   }
 
-  /** The nearest free position beside buildings, posts and fences. */
+  /**
+   * The nearest free position beside buildings, posts and fences. In a room a wall can be beside a chair or another wall. A second
+   * round and the walls at the end keep the eyes away from every wall, or they would see through it.
+   */
   pushed(x, z) {
-    const { city, collidersAround } = this.world
-    for (const b of city.buildingLookup.at(x, z, RADIUS + 0.1)) {
+    if (!this.world.isIndoors?.()) return this.besideThings(...this.besideWalls(x, z))
+    for (let i = 0; i < 2; i++) [x, z] = this.besideWalls(...this.besideThings(...this.besideWalls(x, z)))
+    return this.besideWalls(x, z)
+  }
+
+  besideWalls(x, z) {
+    for (const b of this.world.city.buildingLookup.at(x, z, RADIUS + 0.1)) {
       // Landmarks have their own colliders, because some of them can be entered.
       if (b.landmark) continue
-      for (const ring of b.solid ?? [b.ring]) [x, z] = pushOut(ring, x, z, RADIUS) ?? [x, z]
+      for (const ring of b.hollow ?? b.solid ?? [b.ring]) [x, z] = pushOut(ring, x, z, RADIUS) ?? [x, z]
     }
-    for (const c of collidersAround(x, z)) {
+    return [x, z]
+  }
+
+  besideThings(x, z) {
+    for (const c of this.world.collidersAround(x, z)) {
       // y0 and y1 limit an obstacle to people at that height, for a bridge railing or a pier below a deck.
       if (this.floor < (c.y0 ?? -Infinity) || this.floor >= (c.y1 ?? Infinity)) continue
       if (c.ring) {
         if (c.box && (x < c.box[0] || x > c.box[1] || z < c.box[2] || z > c.box[3])) continue
-        ;[x, z] = pushOut(c.ring, x, z, RADIUS) ?? [x, z]
+        for (const ring of c.hollow ?? [c.ring]) [x, z] = pushOut(ring, x, z, RADIUS) ?? [x, z]
         continue
       }
       const [cx, cz] = c.from ? closestOnSegment(x, z, c.from, c.to) : [c.x, c.z]

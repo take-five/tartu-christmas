@@ -1,0 +1,58 @@
+/**
+ * The cafe Cruffin, Raekoja plats 6. The door, the windows and the height of the floor are those of data/fronts/30238641.json.
+ * The colours and the kinds of furniture are from photos of the inside, https://visittartu.com/objekt/cruffin-on-tartus-town-hall-square/,
+ * seen on 2026-12-25. No source shows the plan, so the places are a guess.
+ */
+export const CRUFFIN = {
+  name: 'cruffin',
+  house: 30238641,
+  isDescribed: true,
+  wall: [[-35.64, -20.03], [-13.55, -22.47]],
+  plan: [[10.1, 0.5], [21.75, 0.5], [21.75, 7.5], [10.1, 7.5]],
+  rise: 0.27,
+  height: 3.6,
+  doors: [{ u: 14.3, w: 1.1, h: 3.1, double: true, transom: 2.32, colour: '#8f9493' }],
+  windows: [
+    { u: 11.3, y: 0.55, w: 1.6, h: 2.6, panes: 'shop' },
+    { u: 17.6, y: 0.5, w: 1.3, h: 2.6, panes: 'shop' },
+    { u: 20.6, y: 0.3, w: 1.9, h: 2.8, panes: 'shop' },
+  ],
+  colours: { floor: '#9a7048', wall: '#e2d3b8', ceiling: '#e8dfcc', frame: '#ded3c0', bars: '#ece8de' },
+  flooring: 'boards',
+  furniture: [
+    { kind: 'counter', at: [15.2, 5.2], w: 5, colour: '#4a3022', top: '#c79a63' },
+    { kind: 'pastries', at: [16.1, 5.2], w: 2.9, y: 1.08 },
+    { kind: 'tiles', at: [15, 7.5], w: 6.4, y: 0.95, h: 0.6 },
+    { kind: 'bread', at: [15.6, 7.5], w: 3.8, y: 1.75 },
+    { kind: 'counter', at: [15.6, 7.15], w: 3.8, h: 0.9, colour: '#4a3022', top: '#c79a63' },
+    { kind: 'oven', at: [12.7, 7.1] },
+    { kind: 'board', at: [18.7, 7.5], w: 1.3, h: 1.5, y: 1.6, lines: 9 },
+    { kind: 'board', at: [12.95, 0.5], turn: 180, w: 0.6, h: 0.85, y: 1.3, colour: '#e9dcc4', frame: '#b98c5a', lines: 0 },
+    { kind: 'bar', at: [11.4, 0.85], turn: 180, w: 2.4 },
+    { kind: 'stool', at: [10.8, 1.45] }, { kind: 'stool', at: [11.45, 1.45] }, { kind: 'stool', at: [12.1, 1.45] },
+    { kind: 'table', at: [17.6, 1.7], r: 0.5, colour: '#3d2a1c', cups: 2, vase: true },
+    { kind: 'chair', at: [16.85, 1.7], turn: -90 }, { kind: 'chair', at: [18.35, 1.7], turn: 90 },
+    { kind: 'table', at: [20.4, 1.5], colour: '#b98c5a', cups: 2 },
+    { kind: 'chair', at: [19.75, 1.5], turn: -90 }, { kind: 'chair', at: [21.05, 1.5], turn: 90 },
+    { kind: 'table', at: [20.4, 3.7], colour: '#b98c5a', cups: 1 },
+    { kind: 'chair', at: [19.75, 3.7], turn: -90 }, { kind: 'chair', at: [21.05, 3.7], turn: 90 },
+    { kind: 'table', at: [10.8, 4.1], colour: '#b98c5a' },
+    { kind: 'chair', at: [10.8, 3.45], turn: 180 }, { kind: 'chair', at: [10.8, 4.75] },
+    { kind: 'tree', at: [20.9, 6.6] },
+    { kind: 'garland', at: [15.9, 0.52], turn: 180, w: 11, y: 3.25 },
+    { kind: 'garland', at: [15.2, 4.86], w: 5, y: 1.02 },
+  ],
+  lamps: [
+    { at: [13.8, 4.9], y: 2.9, power: 6 }, { at: [15.6, 4.9], y: 2.9, power: 6 }, { at: [17.4, 4.9], y: 2.9, power: 6 },
+    { at: [17.6, 1.7], y: 1.95, power: 4, shade: 'paper' },
+    { at: [10.9, 0.95], y: 2, power: 2.5, shade: 'cone' }, { at: [11.9, 0.95], y: 2, power: 2.5, shade: 'cone' },
+    { at: [20.4, 1.5], y: 2, power: 4, shade: 'cone' }, { at: [20.4, 3.7], y: 2, power: 4, shade: 'cone' },
+  ],
+  guests: [
+    { at: [16.85, 1.7], turn: -90, seat: 0.47, act: 'sit' }, { at: [18.35, 1.7], turn: 90, seat: 0.47, act: 'sit' },
+    { at: [19.75, 3.7], turn: -90, seat: 0.47, act: 'sit' },
+    { at: [11.45, 1.45], turn: 0, seat: 0.65, act: 'sit' },
+    { at: [13.9, 4.2], turn: 180, act: 'talk' }, { at: [15.5, 3.9], turn: 200, act: 'drink' },
+  ],
+  staff: [{ at: [13.8, 6.05], turn: 0, act: 'serve', look: { coat: '#d9d2c4', hat: '#e4ddd0', scarf: '#c9b48e' } }],
+}

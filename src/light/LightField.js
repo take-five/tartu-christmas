@@ -256,7 +256,7 @@ const isMatte = ({ roughness, metalness }, field) => Boolean(field.matte) && rou
 /**
  * Makes a standard material read the light field, with optional GLSL inserts.
  * `surface` runs before lighting and may change diffuseColor, roughnessFactor,
- * the view-space `normal` and `occlusion`. `neutral` makes the light of the lamps less orange, from 0 to 1.
+ * the view-space `normal` and `occlusion`. `field.pars` replaces FIELD_PARS, as in rooms/material.js. `neutral` makes the light of the lamps less orange, from 0 to 1.
  */
 export function lit(material, field, { vertexPars = '', vertex = '', pars = '', surface = '', emissive = '', uniforms = {}, neutral = 0 } = {}) {
   const matte = isMatte(material, field)
@@ -272,7 +272,7 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         vWPos = ( modelMatrix * lfPos ).xyz;
         ${vertex}`)
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n${FIELD_PARS}\n${NOISE}\n${FBM[field.noise ?? 4]}\n${pars}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n${field.pars ?? FIELD_PARS}\n${NOISE}\n${FBM[field.noise ?? 4]}\n${pars}`)
       .replace('#include <lights_physical_pars_fragment>', (chunk) => (matte ? chunk + MATTE : chunk))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float occlusion = 1.0;
@@ -280,7 +280,7 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         ${emissive}`)
       .replace('#include <lights_fragment_end>', `${field.isDark ? '' : fieldShade(neutral)}\n#include <lights_fragment_end>`)
   }
-  const key = [vertexPars, vertex, pars, surface, emissive, matte, neutral].join('|')
+  const key = [field.pars, vertexPars, vertex, pars, surface, emissive, matte, neutral].join('|')
   // src/stats measures the picture without the lamps.
   material.customProgramCacheKey = () => (field.isDark ? `dark|${key}` : key)
   return material

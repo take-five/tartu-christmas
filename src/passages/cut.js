@@ -40,7 +40,7 @@ export function endsOf(ring, passage) {
 }
 
 /** The corners of the outline from one place on it to another one, in the order of the outline. */
-function along(ring, from, to) {
+export function along(ring, from, to) {
   const points = [from.at]
   let { i, t } = from
   while (i !== to.i || t > to.t) {
@@ -69,11 +69,11 @@ export function solidParts(ring, passages) {
 /** True in a passage of a house with an outline and `solid` parts. */
 export const inPassage = ({ ring, solid }, x, z) => Boolean(solid) && inside(ring, x, z) && !solid.some((part) => inside(part, x, z))
 
-/** The openings in the wall `i` of passages from `measuredPassages`: { s0, s1, top }, in metres along the wall. */
-export const holesOf = ({ at, r }, i, passages) => passages.flatMap(({ ends, top }) => ends.filter((end) => end.i === i).map(({ corners }) => {
+/** The openings in the wall `i` of passages from `measuredPassages`: { s0, s1, top, room }, in metres along the wall. */
+export const holesOf = ({ at, r }, i, passages) => passages.flatMap(({ ends, top, room }) => ends.filter((end) => end.i === i).map(({ corners }) => {
   const [x0, , z0] = at(0, 0)
   const [s0, s1] = corners.map(([x, z]) => (x - x0) * r[0] + (z - z0) * r[1]).sort((p, q) => p - q)
-  return { s0, s1, top }
+  return { s0, s1, top, room }
 }))
 
 /** The part of a list of wall tops { s0, s1, y0, y1 } from `a` to `b`, with `s` counted from `a`. */

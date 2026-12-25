@@ -1,6 +1,9 @@
 import { rgb } from '../geo/MeshBuilder.js'
 import { simplify } from '../geo/polygon.js'
 import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
+import { addOpening, measuredOpenings } from '../rooms/front.js'
+import { hollowed } from '../rooms/hollow.js'
+import { roomsOf } from '../rooms/list.js'
 import { placeArcade } from './arcade.js'
 import { endsOf, solidParts } from './cut.js'
 import { PASSAGES } from './list.js'
@@ -14,10 +17,15 @@ const FOOT = 0.4
 const LIFT = 0.06
 const LAMP_EVERY = 12
 
-/** Adds the passages of a house: `solid` has the parts of its outline that people can not walk through. */
+/**
+ * Adds the passages of a house: `solid` has the parts of its outline that people can not walk through. The openings of rooms are
+ * passages too, and `hollow` has the walls around the rooms. Only the player uses it.
+ */
 export const withPassages = (house) => {
-  const passages = PASSAGES[house.id]
-  return passages ? { ...house, passages, solid: solidParts(simplify(house.ring), passages) } : house
+  const [passages, rooms] = [PASSAGES[house.id] ?? [], roomsOf(house.id)]
+  if (!passages.length && !rooms.length) return house
+  const solid = solidParts(simplify(house.ring), passages)
+  return { ...house, passages: [...passages, ...rooms.map((room) => ({ room }))], ...(passages.length && { solid }), ...(rooms.length && { hollow: hollowed(solid, rooms) }) }
 }
 
 /**
@@ -27,6 +35,7 @@ export const withPassages = (house) => {
  */
 export function measuredPassages(passages = [], ring, ground, limit) {
   return passages.flatMap((passage) => {
+    if (passage.room) return measuredOpenings(passage.room, ring, ground)
     const arcade = passage.wall && placeArcade(ring, passage)
     const ends = arcade ? arcade.gaps : endsOf(ring, passage)
     if (!ends) return []
@@ -39,7 +48,9 @@ const between = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
 const lift = ([x, z], y) => [x, y, z]
 
 /** The walls, the ceiling, the paving and the lamps of a passage. Heights count from the base of the house. */
-export function addPassage(ctx, { ends, top, arcade }, { ground, colour, near }) {
+export function addPassage(ctx, passage, { ground, colour, near }) {
+  if (passage.room) return addOpening(ctx, passage, { ground, colour, near })
+  const { ends, top, arcade } = passage
   const [[a, b], [c, d]] = arcade ? [[arcade.corners[0], arcade.back[0]], [arcade.corners[1], arcade.back[1]]] : ends.map((e) => e.corners)
   const length = Math.hypot(c[0] - a[0], c[1] - a[1])
   const count = Math.max(1, Math.round(length))
