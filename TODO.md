@@ -14,7 +14,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 ## 2. High value: visible in the main places
 1. Shop windows, malls and offices: the guests in cafes sit at two depths, but each one is flat and does not move. All halls behind glass show the same two people on a bench. Only 17 doors have printed opening hours, because OpenStreetMap has no others that we could match
 2. Raekoja plats: find sources for the terraces in winter, for the signs of 12 and 14, and for which windows belong to whom in 1 and 11. `data/tenants/raekoja-plats.json` has the sources
-3. Traffic: at the lights at (275, -863) cars wait about 19 s on average and up to 232 s. Before the correction of the touches it was 14 s and 148 s, and the reason is not known. No vehicles touched in 10 simulated hours around Narva mnt and Puiestee and 8 hours in the centre
+3. Traffic: at the lights at (275, -863) cars wait about 18 s on average and up to 232 s. Before the correction of the touches it was 15 s and 196 s. Most cars in the left lane need the right lane behind the lights and wait for its queue. Before, cars drove in between without being seen, and vehicles touched 46 times in 20 simulated hours. Now it is once in 20 hours around Narva mnt and Puiestee, and not at all in 8 hours in the centre. Letting cars go in turn did not lower the average. Not tried: other times for the lights, or the right lane chosen earlier
 4. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
 
 ## 3. Medium: larger work
