@@ -21,7 +21,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 
 ## 3. Medium: larger work
 1. Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. This is the main direction, and it goes on beside groups 1 and 2. Raekoja plats, Rüütli, Küüni, Ülikooli, Kompanii, Gildi and a part of Raatuse are described
-2. More malls that the player can walk around in, with the parts in `src/rooms/mall`. The user asked for this order on 25.12.2026: Kvartal, Tasku, later Eeden, and much later Lõunakeskus. Kaubamaja is built with three floors. Its entrance from Uueturu street, the food floor and the outer passages upstairs are missing
+2. More malls that the player can walk around in, with the parts in `src/rooms/mall`. The user asked for this order on 25.12.2026: Tasku, later Eeden, and much later Lõunakeskus. Kaubamaja and Kvartal are built with three floors each. Its entrance from Uueturu street, the food floor and the outer passages upstairs are missing. In Kvartal the walkway to the car park, the escalator to the spa and the front of Sokisahtel are missing
 3. 30 places in the town stay blocked for the player: 13 at houses, 5 at water (2 missing piers and a river path), 3 at AHHAA, 3 railings, 3 parked cars, 2 steps and 1 bus stop. `tools/ways/check.mjs` lists them. Nobody looked at 6 of the 8 new passages at Mõisavahe
 4. Pauses while the page loads
    - The first key press builds all sounds in one step, which stops the page for about 97 ms on a device 4 times slower than the Mac
