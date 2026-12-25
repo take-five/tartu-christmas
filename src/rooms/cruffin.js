@@ -81,4 +81,8 @@ export const CRUFFIN = {
     { at: [20.2, 6.05], turn: 180, act: 'serve', who: 'm10' },
     { at: [16.5, 6.1], turn: 15, act: 'idle', who: 'w2' },
   ],
+  visits: {
+    order: { at: [TILL, 4.4], turn: 180 },
+    seats: [{ at: [18.25, 1.6], turn: 90, seat: 0.47 }, { at: [19.95, 1.6], turn: -90, seat: 0.47 }, { at: [10.8, 4.65], turn: 180, seat: 0.47 }, { at: [12, 1.4], turn: 0, seat: 0.65 }],
+  },
 }

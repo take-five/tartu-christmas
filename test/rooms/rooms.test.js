@@ -11,6 +11,11 @@ import { movePeople, peopleOf } from '../../src/rooms/guests.js'
 import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
 import { drawShell } from '../../src/rooms/shell.js'
 import { ceilingAt } from '../../src/rooms/vault.js'
+import { Visits } from '../../src/rooms/Visits.js'
+import { waysIn } from '../../src/rooms/ways.js'
+import { peopleColliders } from '../../src/rooms/guests.js'
+import { connect } from '../../src/people/network.js'
+import { Strollers } from '../../src/people/strollers.js'
 import { hollowed } from '../../src/rooms/hollow.js'
 import { ROOMS, addTestRoom } from '../../src/rooms/list.js'
 import { TEST_ROOM } from '../../src/rooms/testRoom.js'
@@ -230,4 +235,45 @@ test('the corners of a room and the floor below its furniture are darker', () =>
   assert.ok(floorAt(12.5, 3) < open * 0.8)
   assert.ok(floorAt(10.1, 0.5) < open * 0.8)
   assert.ok(floorAt(18, 4.8) < open * 0.8)
+})
+
+test('a passer-by comes in, orders, sits down and goes back to the street, and does not walk through the furniture', async () => {
+  const { room, ground, city } = CASES.find((c) => c.room.name === 'cruffin')
+  const furniture = [...furnitureColliders(room), ...peopleColliders(room)]
+  for (const { at } of room.visits.seats) assert.ok(waysIn(room, furniture)(room.visits.order.at, at), `${at}`)
+  const [character] = await loadPeople('w1')
+  const network = connect([{ line: [room.frame.at(-10, -3), room.frame.at(40, -3)], kind: 'footway', crowd: 1, left: 1, right: 1 }].map((path) => ({ ...path, y: ground(...path.line[0]) })))
+  const random = rng(5)
+  const strollers = new Strollers({ network, walk: city.terrain.walk, random })
+  const pool = { strollers, people: [] }
+  const [edge] = network.edges
+  const cast = new Cast([character], random)
+  const visits = new Visits({ room, floor: room.floorAt(ground), colliders: furniture, walk: city.terrain.walk, random: rng(11) })
+  const far = { x: 1e3, z: 1e3 }
+  const player = { x: room.frame.at(15, 1.8)[0], z: room.frame.at(15, 1.8)[1] }
+  const seen = { sat: 0, cup: 0, inside: 0 }
+  visits.update(10, far, pool)
+  const [x, z] = room.frame.at(13, -3)
+  const passer = Object.assign(strollers.create(cast.choose({ x, z }), edge, 24.3))
+  pool.people.push(passer)
+  for (let i = 0; i < 30 * 400 && (i < 60 || visits.person); i++) {
+    // The player stands on the way from the door to the counter.
+    visits.update(1 / 30, visits.person?.inside ? player : far, pool)
+    const p = visits.person
+    if (!p) continue
+    assert.equal(p, passer)
+    // Two people cannot pass each other in the doorway, so a visitor there does not stop the player.
+    if (room.frame.local(p.x, p.z)[1] < 1) assert.deepEqual(visits.colliders, [])
+    else assert.equal(visits.colliders.length, 1)
+    const isSitting = p.motion.clip === p.acts.sit
+    if (p.inside) seen.inside++
+    if (isSitting) seen.sat++
+    if (p.act === 'drink') seen.cup++
+    if (p.inside && visits.steps[0]?.to) assert.ok(furniture.every((c) => (c.ring ? !inside(c.ring, p.x, p.z) : Math.hypot(p.x - c.x, p.z - c.z) > c.r)), `${room.frame.local(p.x, p.z)}`)
+  }
+  assert.ok(seen.inside > 0 && seen.cup > 0 && seen.sat > 30 * 20, JSON.stringify(seen))
+  assert.equal(visits.person, null)
+  assert.deepEqual(pool.people, [passer])
+  assert.equal(passer.inside, false)
+  assert.ok(room.frame.local(passer.x, passer.z)[1] < -2)
 })

@@ -8,6 +8,7 @@ import { movePeople, peopleColliders, peopleOf } from './guests.js'
 import { leavesOf } from './leaf.js'
 import { ROOMS } from './list.js'
 import { roomField, roomMaterial } from './material.js'
+import { Visits } from './Visits.js'
 import { wordSheet } from './words.js'
 import { drawLeaf, drawPanes, drawShell } from './shell.js'
 
@@ -74,7 +75,7 @@ class RoomModel {
   }
 
   get colliders() {
-    return [...this.furniture, ...this.doors.flatMap((door) => door.colliders(GLASS))]
+    return [...this.furniture, ...(this.visits?.colliders ?? []), ...this.doors.flatMap((door) => door.colliders(GLASS))]
   }
 }
 
@@ -115,14 +116,15 @@ export class Rooms {
       if (crowd) crowd.indoors = []
       return void (this.inside = null)
     }
-    const { room, doors, floor } = this.shown
+    const { room, doors, floor, visits } = this.shown
     if (crowd) {
       this.shown.people ??= peopleOf(room, floor, crowd.cast)
-      crowd.indoors = this.shown.people
+      visits?.update(dt, player, crowd.pool, this.shown.people)
+      crowd.indoors = [...this.shown.people, ...(visits?.people ?? [])]
     }
     movePeople(this.shown.people ?? [], dt)
     const onFoot = !player.seat && !player.free && Math.abs(player.floor - floor) < 3
-    for (const door of doors) door.update(dt, onFoot ? player : null)
+    for (const door of doors) door.update(dt, onFoot ? player : null, visits?.people)
     this.shown.hang()
     this.inside = onFoot && room.holds(player.x, player.floor, player.z, this.city.terrain.ground) ? this.shown : null
   }
@@ -137,6 +139,7 @@ export class Rooms {
     const wanted = model?.isReady && distance < (this.shown === model ? KEEP : SHOW) ? model : null
     if (this.shown !== wanted) {
       if (this.shown) {
+        this.shown.visits?.close()
         this.#exchange(this.shown, false)
       }
       this.shown = wanted
@@ -147,8 +150,9 @@ export class Rooms {
   async #prepare(room) {
     // The ground of the town is exact only when its file is there.
     if (!this.#fronts(room).length) return
-    const { ground } = this.city.terrain
+    const { ground, walk } = this.city.terrain
     const model = new RoomModel(room, room.floorAt(ground), this.field, this.pane, wordSheet())
+    if (room.visits) model.visits = new Visits({ room, floor: model.floor, colliders: model.furniture, walk })
     this.models.set(room, model)
     this.renderer.initTexture(wordSheet())
     await compile(this.renderer, model.group, this.camera, this.scene)
