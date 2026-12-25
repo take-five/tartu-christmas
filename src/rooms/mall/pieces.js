@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { lettering, widthOf } from '../../landmarks/parts/lettering.js'
-import { addKinds, box, disc, lump, plot, post, put } from '../furniture.js'
+import { addKinds } from '../furniture.js'
+import { box, disc, lump, plot, post, put } from '../shapes.js'
 import { COVER } from './surfaces.js'
 
 const [STONE, BRASS, OAK, STEEL, DARK, LEAF, LEAF_DARK, POT, WHITE, RED, GOLD, FIR, FIR_DARK, CARPET] = ['#c9b394', '#b98f4a', '#a9713f', '#9a9c9d', '#1f1e1d', '#4f7a3c', '#355c2c', '#d9d6cf', '#e8e5de', '#b0282a', '#c9a24a', '#2c5a37', '#1e4229', '#8e1f24'].map(rgb)
@@ -95,7 +96,7 @@ addKinds({
     },
   },
   /** A lit poster in a frame on a wall: a fir tree below snow. */
-  picture: {
+  poster: {
     draw(builder, f, { text, w = 1.3, colour = '#8e1f24' }) {
       box(builder, f, 0, w + 0.1, 0.65, 2.65, 0, 0.05, DARK)
       covered(builder, COVER.screen, () => {

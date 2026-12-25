@@ -1,16 +1,16 @@
 import * as THREE from 'three'
 import { FIELD_PARS, lit } from '../light/LightField.js'
-import { COVER, lampHeight } from './shell.js'
+import { COVER } from './covers.js'
+import { DOWNWARD, LAMP, lampHeight } from './lamps.js'
 
 /** The most lamps in one room, because the shader of the room adds them one by one. */
 export const MOST_LAMPS = 8
-const [POWER, REACH, COLOUR] = [7, 9, '#ffc988']
 /** The room keeps its light up to this far beyond its walls, in metres. The outer side of the closed door is beyond that. */
 const BESIDE = 0.3
 
 const PARS = /* glsl */ `
   ${FIELD_PARS.replace('FieldLight fieldAt(', 'FieldLight cityAt(')}
-  /** The place and the reach of each lamp. */
+  /** The place and the reach of each lamp. The reach of a lamp that shines down is negative. */
   uniform vec4 roomLamps[${MOST_LAMPS}];
   uniform vec3 roomColours[${MOST_LAMPS}];
   /** The left end of the front wall and the direction along it, and the room in that frame: from, to. */
@@ -26,6 +26,8 @@ const PARS = /* glsl */ `
       float d2 = dot( to, to );
       float fade = max( 0.0, 1.0 - d2 / ( roomLamps[ i ].w * roomLamps[ i ].w ) );
       float a = fade * fade / ( d2 + 0.8 );
+      // A lamp with a shade lights mostly what is below it. The rest is the light that the room throws back.
+      if ( roomLamps[ i ].w < 0.0 ) a *= mix( 0.22, 1.0, smoothstep( 0.35, 0.85, to.y / sqrt( d2 + 1e-4 ) ) );
       float w = dot( roomColours[ i ], vec3( 0.3, 0.6, 0.1 ) ) * a;
       here.color += roomColours[ i ] * a;
       here.dir += to * w / sqrt( d2 + 1e-4 );
@@ -43,10 +45,10 @@ const PARS = /* glsl */ `
 export function roomField(field, room, floor) {
   const placed = placedLamps(room, floor)
   if (placed.length > MOST_LAMPS) throw new Error(`The room ${room.name} has more than ${MOST_LAMPS} lamps`)
-  const all = Array.from({ length: MOST_LAMPS }, (_, i) => placed[i] ?? { x: 0, y: 0, z: 0, reach: REACH, colour: [0, 0, 0] })
+  const all = Array.from({ length: MOST_LAMPS }, (_, i) => placed[i] ?? { x: 0, y: 0, z: 0, reach: LAMP.reach, colour: [0, 0, 0] })
   const uniforms = {
     ...field.uniforms,
-    roomLamps: { value: all.map(({ x, y, z, reach }) => new THREE.Vector4(x, y, z, reach)) },
+    roomLamps: { value: all.map(({ x, y, z, reach, isDown }) => new THREE.Vector4(x, y, z, isDown ? -reach : reach)) },
     roomColours: { value: all.map(({ colour }) => new THREE.Vector3(...colour)) },
     roomFrame: { value: new THREE.Vector4(...room.frame.origin, ...room.frame.right) },
     roomBox: { value: boxInRoom(room) },
@@ -54,11 +56,11 @@ export function roomField(field, room, floor) {
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }
 
-/** The lamps on the map as { x, y, z, reach, colour }, with their power in the colour. */
+/** The lamps on the map as { x, y, z, reach, colour, isDown }, with their power in the colour. */
 export const placedLamps = (room, floor) => room.lamps.map((lamp) => {
-  const { at, power = POWER, reach = REACH, colour = COLOUR } = lamp
+  const { at, power, reach, colour, shade } = { ...LAMP, ...lamp }
   const [x, z] = room.frame.at(...at)
-  return { x, y: floor + lampHeight(room, lamp) - 0.1, z, reach, colour: new THREE.Color(colour).toArray().map((v) => v * power) }
+  return { x, y: floor + lampHeight(room, lamp) - 0.1, z, reach, colour: new THREE.Color(colour).toArray().map((v) => v * power), isDown: DOWNWARD.has(shade) }
 })
 
 /** The part of the frame of the room that has its light: from, to. */
@@ -87,6 +89,16 @@ export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vert
       float seam = smoothstep( 0.475, 0.49, max( edge.x, edge.y ) ) * ( 1.0 - smoothstep( 0.1, 0.5, fwidth( tile.x ) ) );
       diffuseColor.rgb *= ( 0.9 + 0.2 * hash21( floor( tile ) ) ) * ( 1.0 - 0.45 * seam );
       roughnessFactor = 0.4;
+    } else if ( cover == ${COVER.plaster} ) {
+      // Old plaster is not one colour, and not quite flat.
+      diffuseColor.rgb *= 0.86 + 0.24 * fbm( vM * 1.3 ) + 0.05 * vnoise( vM * 23.0 );
+    } else if ( cover == ${COVER.brick} ) {
+      vec2 brick = vM / vec2( 0.08, 0.27 );
+      brick.y += 0.5 * mod( floor( brick.x ), 2.0 );
+      vec2 edge = abs( fract( brick ) - 0.5 );
+      float mortar = max( smoothstep( 0.4, 0.46, edge.x ), smoothstep( 0.47, 0.485, edge.y ) ) * ( 1.0 - smoothstep( 0.2, 0.7, fwidth( brick.x ) ) );
+      diffuseColor.rgb *= ( 0.7 + 0.6 * hash21( floor( brick ) + 5.0 ) ) * ( 0.8 + 0.4 * vnoise( vM * 60.0 ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.33, 0.27, 0.21 ), 0.7 * mortar );
     }
   `,
   // As in the snow of distant tiles, a colour above 1 is light.

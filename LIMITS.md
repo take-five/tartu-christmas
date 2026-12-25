@@ -25,8 +25,9 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The ice of the rink sounds like wood. Other people and skaters have no steps
 
 ## Rooms
-- Cruffin: the menu has strokes in place of words, because a room has no letters. The guests keep their hats, because the models have no hair below them, and the hands of those who sit do not hold their cups
-- People and the dog do not go into a room or out of it. The guests are at their places when the player comes, and in Kaubamaja some of them walk in circles
+- Cruffin: only seven characters can be without a hat, because the other models have no hair below it. Passers-by who come in keep their hats and coats for this reason. The hands of those who sit do not hold their cups
+- Only one passer-by at a time goes into Cruffin, and the dog does not. In the doorway the player can walk through this person. The other guests are at their places when the player comes, and stay there
+- Kaubamaja: nobody but the player goes in or out. The guests are there when the player comes. Some of them walk in circles, and the others stay at their places
 - From a room the whole city in front of the camera is drawn while a window or a door is in the picture
 
 ## Traffic and buses

@@ -1,5 +1,6 @@
 /** The door opens for a player at this distance, in metres, and needs this many seconds. */
 const REACH = 3
+const VISITOR = 1.7
 const SECONDS = 0.6
 /** An open leaf stands at this angle, in radians. */
 const WIDE = 1.5
@@ -16,10 +17,11 @@ export class Door {
     this.opening = opening
   }
 
-  /** Moves the door. `player` is { x, z }, or null when nobody is near on foot. */
-  update(dt, player) {
+  /** Moves the door. `player` is { x, z }, or null when nobody is near on foot. `visitors` open it from a shorter distance. */
+  update(dt, player, visitors = []) {
     const { middle: [x, z] } = this.opening
-    const isWanted = Boolean(player) && Math.hypot(player.x - x, player.z - z) < REACH
+    const isNear = (p, reach) => Math.hypot(p.x - x, p.z - z) < reach
+    const isWanted = (Boolean(player) && isNear(player, REACH)) || visitors.some((p) => isNear(p, VISITOR))
     this.open = Math.max(0, Math.min(1, this.open + (isWanted ? dt : -dt) / SECONDS))
   }
 

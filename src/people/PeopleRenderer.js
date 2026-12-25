@@ -11,7 +11,7 @@ const INDOORS = 1
 
 /**
  * Draws people: { character, x, y, z, heading, scale, width, look, act, motion }.
- * `lift`, `pitch` and `roll` are optional, see gear/bone.js, and `slope` { y, pitch, roll } is the steep ground below. `inside` people have no shadow on the ground unless they are a guest of a room, and `light` is the light of their bus: 'bright' or 'calm'.
+ * `lift`, `pitch` and `roll` are optional, see gear/bone.js, and `slope` { y, pitch, roll } is the steep ground below. `inside` people have a shadow on the floor only with a `slope`, and `light` is the light around them: 'bright' or 'calm' in a bus, and 'room'.
  * Behaviour modules own those objects. This class only reads them and sets `level`.
  */
 export class PeopleRenderer {
@@ -57,10 +57,12 @@ export class PeopleRenderer {
     let contacts = 0
     for (const p of drawn) {
       this.batches.get(p.character)[p.level].add(p, placeOf(p, placed))
-      if (p.reach < CONTACT_RANGE && (!p.inside || p.isGuest)) this.contacts.setMatrixAt(contacts++, flatOn(p, flat))
+      if (p.reach < CONTACT_RANGE && (!p.inside || p.slope)) this.contacts.setMatrixAt(contacts++, flatOn(p, flat))
     }
     for (const spot of spots) if (camera.position.distanceTo(spot) < CONTACT_RANGE && this.sees(spot.x, spot.y, spot.z)) this.contacts.setMatrixAt(contacts++, flatOn(spot, flat))
     this.contacts.count = contacts
+    // The warm-up at the start hides the mesh.
+    this.contacts.visible = contacts > 0
     upload(this.contacts.instanceMatrix, contacts)
     for (const levels of this.batches.values()) for (const batch of levels) batch.flush()
   }

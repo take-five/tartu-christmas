@@ -13,6 +13,7 @@ import { hallField } from './mall/light.js'
 import { carried, hallColliders } from './mall/storeys.js'
 import { hallMaterial } from './mall/surfaces.js'
 import { drawLeaf, drawPanes, drawShell, reveal } from './shell.js'
+import { Visits } from './Visits.js'
 
 /** The page prepares a room at this distance in metres, draws it at the next one, and keeps it up to the last one. */
 const [PREPARE, SHOW, KEEP] = [90, 32, 36]
@@ -83,7 +84,7 @@ class RoomModel {
 
   get colliders() {
     const walking = (this.people ?? []).filter((p) => p.way).map(({ x, y, z }) => ({ x, z, r: 0.3, y0: y - 1, y1: y + 2 }))
-    return [...this.furniture, ...walking, ...this.doors.flatMap((door) => door.colliders(GLASS))]
+    return [...this.furniture, ...walking, ...(this.visits?.colliders ?? []), ...this.doors.flatMap((door) => door.colliders(GLASS))]
   }
 
   /** The steps of the escalators move. The shader repeats itself after 800 seconds. */
@@ -126,17 +127,22 @@ export class Rooms {
       this.pause = PAUSE
       this.#choose(player)
     }
-    if (crowd) {
-      const people = this.shown ? (this.shown.people ??= peopleOf(this.shown.room, this.shown.floor, crowd.cast)) : []
-      // Nobody on the street sees the upper floors.
-      crowd.indoors = this.inside ? people : people.filter(({ y }) => y < this.shown.floor + UPSTAIRS)
+    if (!this.shown) {
+      if (crowd) crowd.indoors = []
+      return void (this.inside = null)
     }
-    if (!this.shown) return void (this.inside = null)
-    const { room, doors, floor } = this.shown
+    const { room, doors, floor, visits } = this.shown
+    if (crowd) {
+      this.shown.people ??= peopleOf(room, floor, crowd.cast)
+      visits?.update(dt, player, crowd.pool, this.shown.people)
+      const people = [...this.shown.people, ...(visits?.people ?? [])]
+      // Nobody on the street sees the upper floors.
+      crowd.indoors = this.inside ? people : people.filter(({ y }) => y < floor + UPSTAIRS)
+    }
     movePeople(this.shown.people ?? [], dt, room.frame, player)
     this.shown.move(dt)
     const onFoot = !player.seat && !player.free && player.floor > floor - 3 && player.floor < floor + (room.hall?.top ?? 3)
-    for (const door of doors) door.update(dt, onFoot ? player : null)
+    for (const door of doors) door.update(dt, onFoot ? player : null, visits?.people)
     this.shown.hang()
     this.inside = onFoot && room.holds(player.x, player.floor, player.z, this.city.terrain.ground) ? this.shown : null
     if (this.inside && room.hall) this.#ride(dt, player)
@@ -159,7 +165,10 @@ export class Rooms {
     const model = this.models.get(room)
     const wanted = model?.isReady && distance < (this.shown === model ? KEEP : SHOW) ? model : null
     if (this.shown !== wanted) {
-      if (this.shown) this.#exchange(this.shown, false)
+      if (this.shown) {
+        this.shown.visits?.close()
+        this.#exchange(this.shown, false)
+      }
       this.shown = wanted
     }
     if (wanted) this.#exchange(wanted, true)
@@ -169,10 +178,12 @@ export class Rooms {
     // The ground of the town is exact only when its file is there.
     if (!this.#fronts(room).length) return
     this.models.set(room, null)
-    const floor = room.floorAt(this.city.terrain.ground)
+    const { ground, walk } = this.city.terrain
+    const floor = room.floorAt(ground)
     const hall = room.hall && await hallParts(room, floor)
     const field = await (room.hall ? hallField : roomField)(this.field, room, floor)
     const model = new RoomModel(room, floor, field, this.materials, hall)
+    if (room.visits) model.visits = new Visits({ room, floor, colliders: model.furniture, walk })
     this.models.set(room, model)
     await compile(this.renderer, model.group, this.camera, this.scene)
     const { meshes, group } = model
