@@ -253,6 +253,7 @@ Details that no source confirms are in `GUESSES.md`.
 - The walls to the yards on Raekoja plats have random windows
 - Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
 - Lõunakeskus: no stairs to the west deck and no cars on either deck. The rear and east walls were not compared with photos. The long zebra crossings before its car park are missing, because the map does not have them
+- The large complex of buildings "Kolm Venda" at Raatuse 47 is missing. The user reported it on 25.12.2026. Our map data does not have this name. First find its exact place, plan and height. It may stand on the building site at the corner of Raatuse and Pikk, where we have a plain hoarding, but this is not checked
 - Raatuse street: the row of parked cars on the even side is missing, because the mapped footway runs where they stand. The gate between 47 and 49 is a closed panel without a door. The steel railing and the plants on the roof of 61 and a blue shop sign at 68 are missing
 - Houses outside the centre that have a description have no window frames on the walls without one, mostly to yards. Nobody looked at the 13 houses outside Raatuse street
 - Atlantis: the evening photo of the signs has no date. One name beside the stairs could not be read and is missing. The service yard and the lights of the street side are guesses
