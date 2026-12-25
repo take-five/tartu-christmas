@@ -130,7 +130,7 @@ export class Tiles {
     this.worker.postMessage(this.waiting)
   }
 
-  receive({ job, parts, wear, marks, lights, colliders, trees, figures = [], places = [] }) {
+  receive({ job, parts, wear, marks, lights, colliders, trees, figures = [], places = [], fronts = [] }) {
     const { key, near, tx, tz } = this.waiting
     if (job !== this.waiting.job) return
     this.waiting = null
@@ -142,7 +142,7 @@ export class Tiles {
         this.tiles.set(key, tile)
         this.swaps.push({ tile, key, lights, trees })
       }
-      Object.assign(tile, { near, places })
+      Object.assign(tile, { near, places, fronts })
       // An older swap would bring back the detail of before.
       this.cancel(tile, (swap) => !swap.lights)
       const names = new Set(['ground', ...Object.keys(parts), ...tile.meshes.keys()])
@@ -271,7 +271,10 @@ export class Tiles {
 
   /** Obstacles of the tile at a place and of its neighbours. */
   collidersAround(x, z) {
-    return this.colliderLists(x, z).flat()
+    return neighbours(...tileOf(x, z)).flatMap((at) => {
+      const tile = this.tiles.get(keyOf(...at))
+      return tile?.colliders ? [...tile.colliders, ...tile.fronts] : []
+    })
   }
 
   /** The same as one list for each tile. A list stays the same object as long as its tile. */

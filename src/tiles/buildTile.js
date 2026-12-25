@@ -20,6 +20,7 @@ import { modelOf } from '../statues/model.js'
 import { guestPlaces } from '../windowGuests/places.js'
 import { addTown } from '../town/addTown.js'
 import { ROOF } from '../city/wallSurfaces.js'
+import { frontColliders } from './fronts.js'
 import { TILE } from './grid.js'
 import { lifted } from './lifted.js'
 
@@ -81,7 +82,7 @@ function water(ctx, city, tx, tz) {
 /**
  * Everything that stands in one tile, without any use of the DOM.
  * `places` are the cafes whose guests the page can show, see windowGuests/places.js.
- * `lights` and `colliders` are equal for near and far, so only the look changes.
+ * `lights` and `colliders` are equal for near and far, so only the look changes. `fronts` are more obstacles for the player, only near.
  */
 export function buildTile(tx, tz, near, city, plain = false) {
   const ctx = Object.assign(createContext({ merged: !near, plain }), { modelOf })
@@ -128,7 +129,8 @@ export function buildTile(tx, tz, near, city, plain = false) {
   if (ctx.bulbs.position.length) parts.bulbs = withSphere(ctx.bulbs.arrays())
   // The box lets the walker skip distant walls quickly.
   const colliders = ctx.colliders.map((c) => (c.ring ? { ...c, box: boxOf(c.ring, 1) } : c))
-  return { parts, lights: ctx.field.lights, colliders, trees, figures: ctx.figures, places }
+  const fronts = near ? frontColliders(parts, outlines, (x, z) => city.terrain.walk(x, z, 50), ctx.figures) : []
+  return { parts, lights: ctx.field.lights, colliders, fronts, trees, figures: ctx.figures, places }
 }
 
 /** A mesh without the triangles at its end is still one draw call, and Tiles.js leaves out statues that have their details. */
