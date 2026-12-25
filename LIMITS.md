@@ -90,7 +90,6 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The benches of Küüni come from photos of 2018. More benches can stand there today
 - A hedge is a plain box with snow on it
 - Yards and passages of the three streets have no description yet, because no street photo shows them
-- Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods
 - The pattern on the glass of Eesti Rahva Muuseum is computed and is not the real cornflower pattern. The clear panes and the hall behind them are simple, and their places are guesses
 - The manor ruin at Raadi has windows at even distances. The real ones differ, and old photos cover some of them
 - The white pavilion, the distillery ruin and the lawn paths in Raadi park are missing
