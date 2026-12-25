@@ -7,7 +7,7 @@ import { GLASS_HOUSES, GLASS_ROOM, SPEAKER_HEIGHT } from '../layout.js'
 import { FOOT, beam, floorUnder, outline, propFrame } from '../propFrame.js'
 import { GREEN, YELLOW, clothTable, wireChair } from './chairs.js'
 import { goods } from './goods.js'
-import { pottedSpruce, spruceRope } from './spruce.js'
+import { pottedSpruce, spruceRope } from '../../geo/spruce.js'
 
 const WHITE = rgb('#d9dcdc')
 const SNOW = rgb('#c9d2e0')

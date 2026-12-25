@@ -2,7 +2,6 @@ import { rgb } from '../../geo/MeshBuilder.js'
 import { ARC, gable, opening, wallFace, windowHood } from '../facade.js'
 import { cellarWindow, dentils, downpipe, quoins } from '../facade/details.js'
 import { panelDoor } from '../facade/doors.js'
-import { hangingBoard, signBoard } from '../facade/labels.js'
 import { openSign } from '../facade/shopfront.js'
 import { shopSeed } from '../facade/shopKinds.js'
 import { kindAt } from '../facade/shopsIn.js'
@@ -19,6 +18,9 @@ import { bay } from './bay.js'
 import { canopy, column } from './canopy.js'
 import { mural } from './mural.js'
 import { attic, dormer, mansard } from './roofParts.js'
+import { wallFlag } from './flags.js'
+import { greens } from './greens.js'
+import { addSign, hangs } from './signs.js'
 import { tower } from './tower.js'
 import { turret } from './turret.js'
 import { wallParts } from './wallParts.js'
@@ -227,6 +229,7 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
   const room = () => [random(), lit(false)]
   for (const b of front.balconies ?? []) {
     balcony(ctx, wall, { ...b, s: sOf(b.x) }, paintOf(b.colour, trim), near)
+    if (b.greens && near) greens(ctx, wall, sOf(b.x), b.y + 1, b.w, b.d)
     for (const s of (b.columns ?? []).map(sOf)) column(ctx, wall, { s, d: b.d - 0.35, w: 0.55, y0: soilUnder(wall, s, ground) - 0.1, y1: b.y - 0.22 }, paintOf(b.colour, trim), near)
   }
   for (const { x, colour: c, ...b } of front.bays ?? []) {
@@ -245,6 +248,7 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     const { x, colour: c, cover, ...t } = front.turret
     turret(ctx, wall, { ...t, s: sOf(x) }, { face: paintOf(c, colour), trim, frame, cover: paintOf(cover, look.roof), skin: surfaceValue(ROOF.tin, look.seed), near, room })
   }
+  for (const { x, ...f } of front.flags ?? []) wallFlag(ctx, wall, { ...f, s: sOf(x) }, near)
   for (const { x, y } of front.lamps ?? []) wallLamp(ctx, wall, sOf(x), y, near)
   for (const { x, y } of front.floodlights ?? []) floodlight(ctx, wall, sOf(x), y)
   const edges = { top: eave - (front.cornice?.h ?? 0.42), plinthTop: front.plinth?.to ?? -Infinity }
@@ -260,9 +264,8 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
   if (ends.length) quoins(ctx, wall, (front.plinth?.to ?? low) + 0.05, eave - (front.cornice?.h ?? 0.45), trim, { left: ends.includes('left'), right: ends.includes('right') })
   for (const sign of front.signs ?? []) {
     const s = sOf(sign.x)
-    const cell = look.texts?.get(sign.text)
-    const half = sign.kind === 'hanging' ? 0.15 : sign.w / 2
-    ;(sign.kind === 'hanging' ? hangingBoard : signBoard)(ctx, wall, cell, { ...sign, s }, rgb(sign.colour))
+    const half = hangs(sign) ? 0.15 : sign.w / 2
+    addSign(ctx, wall, sign, s, look.texts?.get(sign.text))
     taken.push([s - half, s + half, sign.y, sign.y + sign.h])
   }
   return { taken, doors: openings.filter((o) => o.door), ...edges }
@@ -283,6 +286,7 @@ function dress(ctx, wall, o, { closed, trim, frame, kind, panes, door, ground })
   if (o.archTrim && !o.door) ctx.plaster.box(wall, o.s - o.w / 2 - o.archBand - 0.06, o.s + o.w / 2 + o.archBand + 0.06, o.y - 0.11, o.y, 0, 0.15, trim)
   if (o.hood) windowHood(ctx, wall, o, trim, o.hood)
   if (o.shutters) shutters(ctx, wall, o, rgb(o.shutters))
+  if (o.greens) greens(ctx, wall, o.s, o.y + 0.1, o.w - 0.1, 0.02)
   if (o.apron === 'panel') ctx.paint.box(wall, o.s - o.w / 2 - 0.12, o.s + o.w / 2 + 0.12, o.y - 0.4, o.y - 0.14, 0, 0.04, trim)
   if (o.apron === 'swag') swag(ctx, wall, o, trim)
 }

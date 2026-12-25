@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { rgb } from '../../geo/MeshBuilder.js'
+import { rgb } from './MeshBuilder.js'
 
 const GREENS = ['#1f4a2d', '#2c5a37', '#23502f'].map(rgb)
 const turned = new THREE.Matrix4()

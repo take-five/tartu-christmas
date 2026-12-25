@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { addBuilding } from '../../src/city/building.js'
 import { TEXT_V, packNames } from '../../src/city/facade/labels.js'
 import { shopSeed } from '../../src/city/facade/shopKinds.js'
+import { textsOf } from '../../src/city/fronts/format.js'
 import { createContext } from '../../src/tiles/buildTile.js'
 
 // The south wall looks along +z at a street. Its left end for a viewer is the point 3 of the ring, at x = 500.
@@ -376,5 +377,26 @@ test('a floodlight lights the ground near and far', () => {
     const [lit, dark] = [[{ x: 5, y: 5 }], []].map((floodlights) => build(south({ floodlights }), { near }))
     assert.equal(lit.field.lights.length - dark.field.lights.length, 1)
     assert.ok(lit.builders.glow.index.length > dark.builders.glow.index.length)
+  }
+})
+
+test('letters that shine have no text on the sheet, and a round sign keeps its size', () => {
+  const signs = [{ text: 'PUB', x: 6, y: 3, w: 4, h: 0.5, colour: '#101010', glow: '#30ff50' }, { text: 'HOPP DISAIN', kind: 'round', x: 2, y: 3, w: 0.8, h: 0.8, colour: '#1f9d4d' }]
+  const front = south({ signs })
+  assert.deepEqual(textsOf([front]), [])
+  const [glow, paint] = ['glow', 'paint'].map((name) => build(front).builders[name].position)
+  const spread = (list, k) => { const v = list.filter((_, i) => i % 3 === k); return [Math.min(...v), Math.max(...v)] }
+  assert.ok(glow.length > 0 && spread(glow, 0)[0] > 504 && spread(glow, 0)[1] < 508)
+  assert.ok(near({ position: paint }, [501.6, 3.4, 510.05], 0.02), 'the left edge of the plate')
+  assert.equal(build(front, { near: false }).builders.glow.position.length, 0)
+})
+
+test('a flag hangs above the pavement in front of the wall, with upright or level bands', () => {
+  for (const flag of [{ colours: ['#169b62', '#ffffff', '#ff883e'], upright: true }, { colours: ['#2a6fc0', '#16171a', '#eef0f2'] }, { colours: ['#ffffff'], text: 'W&R|WILLY' }]) {
+    const { position, color } = build(south({ flags: [{ x: 4, y: 3.5, ...flag }] })).builders.fabric
+    const [z, y] = [2, 1].map((k) => position.filter((_, i) => i % 3 === k))
+    assert.ok(Math.min(...z) > 510.3 && Math.max(...z) < 512.5, `${Math.min(...z)} to ${Math.max(...z)}`)
+    assert.ok(Math.min(...y) > 2.4)
+    if (!flag.text) assert.equal(new Set(Array.from({ length: color.length / 3 }, (_, i) => color.slice(i * 3, i * 3 + 3).join())).size, 3)
   }
 })

@@ -5,7 +5,7 @@ import { rng } from '../../random.js'
 import { lifted } from '../../tiles/lifted.js'
 import { GARLANDS, place } from '../layout.js'
 import { FOOT, beam, rod } from '../propFrame.js'
-import { smallSpruce, spruceRope } from './spruce.js'
+import { smallSpruce, spruceRope } from '../../geo/spruce.js'
 
 const BLACK = rgb('#14161a')
 const POSTS = 8

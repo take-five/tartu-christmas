@@ -3,7 +3,7 @@ import { rng } from '../../random.js'
 import { lifted } from '../../tiles/lifted.js'
 import { SEAT_STEPS } from '../layout.js'
 import { FOOT, beam, floorUnder, outline, propFrame } from '../propFrame.js'
-import { spruceRope } from './spruce.js'
+import { spruceRope } from '../../geo/spruce.js'
 
 const WHITE = rgb('#d9dcdc')
 const [STEPS, TOP, HEIGHT] = [9, 2.27, 2.55]

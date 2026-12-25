@@ -2,6 +2,7 @@
   "id": 30236372,
   "address": "Küüni 5",
   "sources": {
+    "today": "photo of 25 December 2026 taken on the spot",
     "photo": "https://commons.wikimedia.org/wiki/File:Küüni_5,_Tartu.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)",
     "2013": "https://commons.wikimedia.org/wiki/File:Tartu,_Estonia_-_panoramio_(11).jpg (Ben Bender, CC BY-SA 3.0, 2013)",
     "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
@@ -29,6 +30,7 @@
       "bands": [{"y": 3.55, "h": 0.15, "d": 0.08}, {"y": 4.65, "h": 0.12, "d": 0.1}],
       "cornice": {"h": 0.8, "d": 0.55, "dentils": true},
       "pipes": [24],
+      "flags": [{"x": 9.7, "y": 3.2, "colours": ["#2a62b8", "#eef0f2", "#d9472e"], "source": "today"}],
       "lamps": [{"x": 6.4, "y": 3.0}, {"x": 15.1, "y": 3.0}],
       "courses": [{"from": 0.4, "to": 3.4, "step": 0.6, "colour": "#c9b988"}]
     },
