@@ -29,6 +29,7 @@ const TOWN = {
   'the lane between two rows of garages': [2281.4, 147.9],
   'the lane between two shops': [-273.1, 2753],
   'the pavement at a corner where a house is gone': [993.8, -460.1],
+  'the yard of the factory at Tehase 19c': [638.1, 2189.3],
   'a crossing in the place of a house': [95, 4166.9],
 }
 const wanted = new Set([...Object.values(CENTRE), ...Object.values(TOWN)].map((p) => String(chunkOf(...p))))

@@ -48,7 +48,7 @@ def _without_holes(polygon):
 
 
 def cut(ring, shapes):
-    """The roof over a ring as { points, faces, walls } above the lowest floor, with that floor and the top. None without a shape."""
+    """The roof over a ring as { points, faces, walls } above the lowest floor, with that floor and the top. None without a shape or without a face over the ring."""
     outline = Polygon(ring).buffer(0)
     over = [s for s in shapes if s['roof'] and s['plan'].intersection(outline).area > SHARE * outline.area]
     if not over:
@@ -80,6 +80,8 @@ def cut(ring, shapes):
             for q in _without_holes(p.simplify(0.06)):
                 rings.append([index.setdefault((round(x, 2), round(a * x + b * z + c - base, 2), round(z, 2)), len(index)) for x, z in q.exterior.coords[:-1]])
     points = list(index)
+    if not points:
+        return None
     return dict(points=points, faces=rings, walls=[]), base, max(p[1] for p in points)
 
 
