@@ -18,7 +18,6 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 3. More cafes that the player can enter, with the parts in `src/rooms`. The first one is Cruffin at Raekoja plats 6. Its visitors keep their hats and coats on, because only seven of our people have hair without a hat, and the player can walk through a visitor in the doorway
 4. Vehicles touch about once in three hours of simulated traffic in the centre, for example at (473, 327)
 5. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
-6. Street lamps close to pale walls make large white patches on them, for example at Lai 36. The colour and the details of the wall are lost there
 
 ## 3. Medium: larger work
 1. Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. This is the main direction, and it goes on beside groups 1 and 2. Raekoja plats, Rüütli, Küüni, Ülikooli, Kompanii, Gildi, Küütri, Pepleri 34, Vallikraavi 3 to 10, Jaani 7 to 20, Munga 8, Lai 19 to 36 and parts of Raatuse and Lutsu are described. Next are the houses that a walker passes on Munga, Magasini and the rest of Lai. Jaani 6, Munga 3 and Munga 7 need photos first
