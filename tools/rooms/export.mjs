@@ -17,7 +17,7 @@ const SHADE = 1.5
 /** Lamps that are long strips give light themselves. Bulbs and paper shades do not, because bake.py puts a lamp in their place. */
 const STRIP = 0.5
 /** Models of cloth that light shines through. */
-const THIN = new Set(['paper', 'cream'])
+const THIN = new Set(['paper'])
 
 const room = ROOMS.find((r) => r.name === name)
 const mesh = meshOf(room, await loadModels())

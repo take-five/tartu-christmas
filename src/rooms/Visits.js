@@ -157,10 +157,8 @@ export class Visits {
     const from = room.frame.local(person.x, person.z)
     const [{ to, place, isBack }] = steps
     if (from[1] < BEFORE - 0.1) this.#stepAside(player, to)
-    else if (place && !isBack) {
-      if (isIn(from) && isIn(place)) this.#goAround(player)
-      else this.#stepBack(isIn(place))
-    }
+    else if (place && isIn(from) && isIn(place)) this.#goAround(player)
+    else if (place && !isBack) this.#stepBack(isIn(place))
   }
 
   /** Around a player who stands on the street, on the side where the visitor is already. */
@@ -192,8 +190,9 @@ export class Visits {
     const until = steps.findIndex(({ place }) => !place || !isIn(place))
     const from = room.frame.local(p.x, p.z)
     if (until < 1 || !isIn(from)) return
-    const way = this.find(from, steps[until - 1].place, [{ x, z, r: BODIES }])
-    if (way) steps.splice(0, until, ...this.#go(way))
+    const { place, isBack } = steps[until - 1]
+    const way = this.find(from, place, [{ x, z, r: BODIES }])
+    if (way) steps.splice(0, until, ...this.#go(way).map((step) => ({ ...step, isBack })))
   }
 
   #invite(dt, others) {

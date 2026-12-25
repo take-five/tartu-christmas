@@ -28,6 +28,7 @@ export const PANES = {
   pair: { posts: [0.5], rails: [], thin: [] },
   triple: { posts: [0.33, 0.67], rails: [], thin: [] },
   shop: { posts: [0.5], rails: [0.78], thin: [] },
+  light: { posts: [], rails: [0.78], thin: [] },
   door: { posts: [0.5], rails: [0.76], thin: [] },
   wideShop: { posts: [0.33, 0.67], rails: [0.78], thin: [] },
 }

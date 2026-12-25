@@ -13,7 +13,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
       doors: [{ u: 8.5, w: 1.1, h: 2.1, colour: '#33463d' }],
       windows: [{ u: 5.8, w: 1.7, y: 0.75, h: 1.35 }], // y counts from the floor
       colours: { floor, wall, dado, ceiling, frame },
-      flooring: 'boards',                         // or 'tiles', 'herringbone' or 'plain'
+      flooring: 'boards',                         // or 'tiles', 'stone', 'herringbone' or 'plain'
       walls: 'plaster',                           // or 'plain'
       vault: { spring: 2.25, arches: [[3.55, 4.15]] }, // optional: height of its lower ends, and brick arches from v to v
       furniture: [{ kind: 'table', at: [5, 1.5], turn: 0 }], // kinds are in furniture.js
@@ -27,6 +27,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - `slides: true` makes a door of two glass leaves, as in a mall. `solid: true` makes a painted leaf without glass.
 - `colours.back` is the colour of the wall opposite the front wall, if it is not that of the others.
 - `colours.dado` is the colour of the lowest metre of the walls. With `null` the walls are one piece, because the computed light of two pieces shows a faint line between them.
+- `well: { u0, v0, v1, front }` is an opening in the ceiling above stairs at the right wall: from `u0` to the wall and from `v0` to `v1`. The space above goes on towards the street up to `front`. The room needs four straight walls.
 - With `turn: 0` a piece or a person looks at the street. Degrees go clockwise from above.
 - `porch` is how far the snow stays away behind the plan, for a closed gallery that a landmark draws there.
 - The floor must be above the ground of the whole plan. It can be 0.5 m above the street, or higher with steps.
@@ -35,7 +36,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - A door is at least 0.9 m wide, because the player needs 0.7 m.
 - A landmark with its own obstacles adds `hollow: hollowed([ring], roomsOf(id))` to the collider with its outline `ring`. It also has to leave the wall open, and draw `measuredOpenings` with `addOpening`.
 - A room can go on into other houses. `also` has their ids, and `crossings` are the gaps in the walls between two houses, each as two places. Both landmarks draw that wall with `wallAcross`. One landmark adds the obstacle around all the houses, and the others have `hollow: []`. A wall of a house that stands in the room is a figure, see `asFigure`.
-- Lamps with the shade `cone`, `cup`, `spot` or `disc` shine down. `disc`, `drum` and `cream` are on an arm, and their `turn` is that of a piece at the wall. All other lamps shine to all sides.
+- Lamps with the shade `cone`, `cup`, `spot` or `disc` shine down. `disc` and `sconce` are on an arm, and their `turn` is that of a piece at the wall. All other lamps shine to all sides.
 - `shade.js` makes corners and the floor near furniture darker once, at the corners of the mesh. It costs nothing in each picture. A hall does not use it.
 - `isBaked: true` lights the room with the files that `tools/rooms` made in Blender, in place of the lamps and `shade.js`. Its furniture has the forms of `public/rooms/models.glb.gz`. After a change of the room they have to be made again. Such a room does not use `shade.js`. When a file is missing or takes longer than 4 seconds, the lamps light the room and the furniture has simple forms.
 - A guest who `isWarm` has no coat and no hat. The staff have aprons, and `who` is the character of one of them. People with `indoors` in `public/people/manifest.json` have a second body for this, and those with `apron` can be staff. `people/Wardrobe.js` gets the files when the page prepares the room, and frees the memory with the room.

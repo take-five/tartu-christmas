@@ -18,9 +18,7 @@ room = json.loads((work / "room.json").read_text())
 samples, side, corner_samples = [int(n) for n in numbers] + [320, room["side"], 256][len(numbers):]
 
 # Watts for each unit of power in the description of the room. They make the room about as bright as its lamps did before.
-WATTS = {"cone": 6.6, "spot": 12.0, "paper": 16.0, "disc": 3.2, "cup": 15.0, "drum": 12.0, "cream": 6.0, "chandelier": 9.0, None: 7.0}
-# The candles of a chandelier.
-FLAMES, TAU = 8, 2 * math.pi
+WATTS = {"cone": 6.6, "spot": 12.0, "paper": 16.0, "disc": 3.2, "cup": 15.0, "sconce": 10.0, None: 7.0}
 # Things close to a lamp stay below this light. The page would show them as white spots.
 MOST = 2.0
 # In a room with disc lamps, light above the first number grows slower and stays below the sum of both.
@@ -120,11 +118,11 @@ for k, lamp in enumerate(room["lamps"]):
         data.shadow_soft_size = {"paper": 0.2, "spot": 0.04}.get(shade, 0.035)
     if shade == "spot":
         data.spot_size, data.spot_blend = math.radians(130), 0.7
-    places = [(x, y, z + {"spot": -0.01, "disc": -0.01, "drum": 0, "cream": 0}.get(shade, 0.05))]
-    if shade == "chandelier":
-        # A lamp in the middle would be inside the metal, so each flame of src/rooms/lamps.js gives its share.
-        places = [(x + 0.27 * math.cos(k * TAU / FLAMES), y + 0.27 * math.sin(k * TAU / FLAMES), z + 0.14) for k in range(FLAMES)]
-        data.energy /= FLAMES
+    places = [(x, y, z + {"spot": -0.01, "disc": -0.01}.get(shade, 0.05))]
+    if shade == "sconce":
+        # Two cups along the front wall or the back wall, see src/rooms/lamps.js. A lamp just above each one lights the wall.
+        places = [(x + side * 0.15, y, z + 0.075) for side in (-1, 1)]
+        data.energy /= 2
     for place in places:
         o = bpy.data.objects.new(data.name, data)
         o.location = place
