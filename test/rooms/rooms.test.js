@@ -36,7 +36,7 @@ import { loadTown } from '../town/town.js'
 
 addTestRoom()
 /** Each room with a free place in front of its door and one deeper inside. */
-const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] } }
+const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, karlova: { door: 4.95, deep: [9.5, 4.2] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] } }
 const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   const house = city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house)
@@ -446,10 +446,18 @@ test('the corners of a room and the floor below its furniture are darker', () =>
   assert.ok(floorAt(18, 4.8) < open * 0.8)
 })
 
+test('a visitor finds a way from the door to the counter and to each free seat', () => {
+  for (const { room, door } of CASES) if (room.visits) {
+    const find = waysIn(room, [...furnitureColliders(room), ...peopleColliders(room)])
+    const { order, seats } = room.visits
+    assert.ok(find([door, 1.1], order.at), room.name)
+    for (const { at } of seats) assert.ok(find(order.at, at) && find(at, [door, 1.1]), `${room.name} ${at}`)
+  }
+})
+
 test('a passer-by comes in, orders, sits down and goes back to the street, and does not walk through the furniture', async () => {
   const { room, ground, city } = CASES.find((c) => c.room.name === 'cruffin')
   const furniture = [...furnitureColliders(room), ...peopleColliders(room)]
-  for (const { at } of room.visits.seats) assert.ok(waysIn(room, furniture)(room.visits.order.at, at), `${at}`)
   const [character] = await loadPeople('w1')
   const network = connect([{ line: [room.frame.at(-10, -3), room.frame.at(40, -3)], kind: 'footway', crowd: 1, left: 1, right: 1 }].map((path) => ({ ...path, y: ground(...path.line[0]) })))
   const random = rng(5)

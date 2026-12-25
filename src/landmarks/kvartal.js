@@ -1,6 +1,5 @@
 import { MALL } from '../city/facade/shopKinds.js'
 import { rgb } from '../geo/MeshBuilder.js'
-import { offset } from '../geo/polygon.js'
 import { SNOW } from '../city/building.js'
 import { wallOf } from '../city/facade.js'
 import { surfaceValue } from '../city/wallSurfaces.js'
@@ -42,9 +41,6 @@ const SIDE = [[1.3, 'pale', 16.5, 0, 0, 0], [4.2, 'copper', 16.6, 0.2, 1, 2], [9
 const [CORNER, STAIRS] = [7, 6.6]
 /** The door in the dark part, from here to its end, and the wall above it. */
 const RIIA_DOOR = { from: 24.6, top: -1.1 }
-
-/** The hall lies lower than the street, so the ground of the town has a hole there. The glass of the shops stands a little outside the outline of the hall. */
-export const cellars = () => roomsOf(ids[0]).map(({ ring }) => offset(ring, 0.15))
 
 export function build(ctx, site) {
   const { far, ring, ground } = site

@@ -1,7 +1,7 @@
 import { rgb } from '../../geo/MeshBuilder.js'
 import { ARC, gable, opening, wallFace, windowHood } from '../facade.js'
 import { cellarWindow, dentils, downpipe, quoins } from '../facade/details.js'
-import { panelDoor } from '../facade/doors.js'
+import { doorSteps, panelDoor } from '../facade/doors.js'
 import { openSign } from '../facade/shopfront.js'
 import { shopSeed } from '../facade/shopKinds.js'
 import { kindAt } from '../facade/shopsIn.js'
@@ -159,7 +159,7 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     const fill = (c, what) => opening(ctx, wall, c, what, zoneAt(o.y + o.h / 2), light, seed)
     // The page leaves the glass out while it draws the room, and the leaf of a door too.
     const closed = (draw) => (o.room ? asFigure(ctx, o.room, wall.at(o.s, o.y), draw) : draw())
-    if (o.room) fill(cell, { ...o, through: true })
+    if (o.room) fill(cell, { ...o, through: true, solid: null })
     closed(() => fill(o.room ? { s0: o.s - o.w / 2, s1: o.s + o.w / 2, y0: o.y, y1: o.y + o.h } : cell, o))
     if (shop && light > 0.5) {
       const [x, , z] = wall.at(o.s, 0, 1.5)
@@ -285,7 +285,10 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
 /** Frames, trims and small parts of one opening. They exist near the player only. */
 function dress(ctx, wall, o, { closed, trim, frame, kind, panes, door, ground }) {
   if (o.kind === 'passage') return
-  if (o.kind === 'panel') panelDoor(ctx, wall, o, door, o.upstairs ? null : soilUnder(wall, o.s, ground))
+  if (o.kind === 'panel') {
+    closed(() => panelDoor(ctx, wall, o, door, null))
+    if (!o.upstairs) doorSteps(ctx, wall, o, soilUnder(wall, o.s, ground))
+  }
   else if (o.kind === 'glass') closed(() => sash(ctx, wall, o, door, 'door'))
   else if (o.kind === 'shop') sash(ctx, wall, o, frame, o.panes ?? (o.w > 2 ? 'wideShop' : 'shop'))
   else if (o.kind === 'sash') sash(ctx, wall, o, frame, panes)

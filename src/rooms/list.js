@@ -1,12 +1,13 @@
 import { Room } from './Room.js'
 import { CRUFFIN } from './cruffin.js'
+import { KARLOVA } from './karlova.js'
 import { KAUBAMAJA } from './kaubamaja.js'
 import { KVARTAL } from './kvartal.js'
 import { TASKU } from './tasku.js'
 import { TEST_ROOM } from './testRoom.js'
 
 /** The rooms of the city. `house` is the id of the house or of the landmark. */
-export const ROOMS = [new Room(CRUFFIN), new Room(KAUBAMAJA), new Room(KVARTAL), new Room(TASKU)]
+export const ROOMS = [new Room(CRUFFIN), new Room(KARLOVA), new Room(KAUBAMAJA), new Room(KVARTAL), new Room(TASKU)]
 
 /** Adds the room for development. The page and its worker each call it before they build the city. */
 export function addTestRoom() {

@@ -48,7 +48,7 @@ test('the models stand where the simple forms of the furniture stand, and have t
   const models = await loadModels()
   const room = ROOMS.find(({ name }) => name === 'cruffin')
   const box = ({ position }) => [0, 1, 2].map((k) => position.filter((_, i) => i % 3 === k)).map((v) => [Math.min(...v), Math.max(...v)])
-  for (const piece of [{ kind: 'chair' }, { kind: 'stool' }, { kind: 'table' }, { kind: 'table', r: 0.55 }].map((p) => ({ ...p, at: [12, 3], turn: 40 }))) {
+  for (const piece of [{ kind: 'chair' }, { kind: 'stool' }, { kind: 'table' }, { kind: 'table', r: 0.55 }, { kind: 'oakStool' }, { kind: 'oakStool', low: true }, { kind: 'oakTable' }].map((p) => ({ ...p, at: [12, 3], turn: 40 }))) {
     const [simple, holder, full] = [new MeshBuilder(), Object.assign(new MeshBuilder(), { models }), new MeshBuilder()]
     drawFurniture(simple, room, 2, [piece])
     drawFurniture(holder, room, 2, [piece])

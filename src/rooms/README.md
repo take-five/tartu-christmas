@@ -24,15 +24,16 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
     })
 
 - An opening in another wall has its own `wall`, and its `u` counts along that one. A room can have several doors.
-- `slides: true` makes a door of two glass leaves, as in a mall.
+- `slides: true` makes a door of two glass leaves, as in a mall. `solid: true` makes a painted leaf without glass.
+- `colours.back` is the colour of the wall opposite the front wall, if it is not that of the others.
 - With `turn: 0` a piece or a person looks at the street. Degrees go clockwise from above.
 - The floor must be above the ground of the whole plan. It can be 0.5 m above the street, or higher with steps.
-- A room with `isSunk` lies lower than the street. Its landmark exports `cellars(site)` with the outline of the room, and the ground gets a hole there.
+- A room with `isSunk` lies lower than the street, or lower than the ground that the survey has below its house. The ground gets a hole there.
 - `y` of a door is the height of its sill above the floor of the room. The door can lead to an upper floor of a hall or to a slope.
 - A door is at least 0.9 m wide, because the player needs 0.7 m.
 - A landmark with its own obstacles adds `hollow: hollowed([ring], roomsOf(id))` to the collider with its outline `ring`. It also has to leave the wall open, and draw `measuredOpenings` with `addOpening`.
 - A room can go on into other houses. `also` has their ids, and `crossings` are the gaps in the walls between two houses, each as two places. Both landmarks draw that wall with `wallAcross`. One landmark adds the obstacle around all the houses, and the others have `hollow: []`. A wall of a house that stands in the room is a figure, see `asFigure`.
-- Lamps with the shade `cone` or `spot` shine down. `paper` and a lamp without a shade shine to all sides.
+- Lamps with the shade `cone`, `spot` or `disc` shine down. A `disc` hangs on an arm, and its `turn` is that of a piece at the wall. `paper` and a lamp without a shade shine to all sides.
 - `shade.js` makes corners and the floor near furniture darker once, at the corners of the mesh. It costs nothing in each picture. A hall does not use it.
 - `isBaked: true` lights the room with the files that `tools/rooms` made in Blender, in place of the lamps and `shade.js`. Its furniture has the forms of `public/rooms/models.glb.gz`. After a change of the room they have to be made again. When a file is missing or takes longer than 4 seconds, the lamps light the room and the furniture has simple forms.
 - A guest who `isWarm` has no coat and no hat. The staff have aprons, and `who` is the character of one of them. Only the characters in `BAREHEADED` in `guests.js` have hair on the whole head.

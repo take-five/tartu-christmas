@@ -89,7 +89,7 @@ function withEnds({ ring, from, to }) {
 /**
  * The ground of the centre. `city.floors` are more places to walk on: { covers(x, z), height(x, z) }, and `city.ice` is such a place on the river. `heights` is the ArrayBuffer of heights.bin and `city` is the parsed city.json.
  * `city.grades` are places where a landmark lowers the ground: { ring, height(x, z) }.
- * `city.cellars` are outlines without ground, because a landmark has a room there that lies lower than the street.
+ * `city.cellars` are outlines without ground, because a room there lies lower than the street or than the ground of the survey below its house.
  * It has no DOM use, because the city is also built in a Web Worker.
  */
 export function createTerrain(heights, city) {

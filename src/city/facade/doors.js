@@ -38,8 +38,12 @@ export function panelDoor(ctx, wall, o, colour, ground) {
   const handle = leaves > 1 ? o.s + 0.09 : l + 0.16
   ctx.metal.box(wall, handle - 0.02, handle + 0.02, b + 0.95, b + 1.17, BACK, BACK + 0.05, IRON)
   ctx.metal.box(wall, handle - 0.02, handle + 0.12, b + 1.07, b + 1.1, BACK + 0.05, BACK + 0.075, IRON)
-  if (ground === null) return
-  // A stone step with trodden snow at its sides.
+  if (ground !== null) doorSteps(ctx, wall, o, ground)
+}
+
+/** Stone steps with trodden snow at the sides of the highest one. `ground` is the height of the street. */
+export function doorSteps(ctx, wall, o, ground) {
+  const [l, r, b] = [o.s - o.w / 2, o.s + o.w / 2, o.y]
   ctx.plaster.box(wall, l - 0.12, r + 0.12, ground - 0.3, b, 0, 0.34, STONE)
   ctx.plaster.poly([wall.at(l, b + 0.01, BACK), wall.at(r, b + 0.01, BACK), wall.at(r, b + 0.01, 0), wall.at(l, b + 0.01, 0)], [0, 1, 0], STONE)
   for (let k = 1; k < (o.steps ?? 1); k++) ctx.plaster.box(wall, l - 0.12 - k * 0.3, r + 0.12 + k * 0.3, ground - 0.3, b - ((b - ground) * k) / o.steps, -0.02, 0.34 + k * 0.3, STONE)
