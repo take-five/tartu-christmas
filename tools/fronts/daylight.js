@@ -5,12 +5,14 @@ import { LightField } from '../../src/light/LightField.js'
 import { createMaterials } from '../../src/materials.js'
 import { toGeometry } from '../../src/geo/MeshBuilder.js'
 import { buildTile } from '../../src/tiles/buildTile.js'
-import { tileOf } from '../../src/tiles/grid.js'
+import { keyOf, TILE, tileOf } from '../../src/tiles/grid.js'
+import { chunkOf } from '../../src/town/Chunk.js'
+import { joinTown } from '../../src/town/wholeCity.js'
 import { aim } from './camera.js'
 
 const read = async (path, as) => (await fetch(path))[as]()
-const [map, fronts, streets, heights] = await Promise.all([read('./city.json', 'json'), read('./fronts.json', 'json'), read('./streets.json', 'json'), read('./heights.bin', 'arrayBuffer')])
-const city = new City({ ...map, fronts, streets }, heights)
+const [map, fronts, streets, heights, index] = await Promise.all([read('./city.json', 'json'), read('./fronts.json', 'json'), read('./streets.json', 'json'), read('./heights.bin', 'arrayBuffer'), read('./town/index.json', 'json')])
+const city = joinTown(new City({ ...map, fronts, streets }, heights), index)
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
 renderer.shadowMap.enabled = true
@@ -36,6 +38,14 @@ Object.assign(materials, {
 })
 const NOT_DRAWN = ['snow', 'bulbs', 'water', 'pane']
 
+/** Houses outside the centre are in the chunks of the town. They must be loaded before the tiles are built, or the picture is empty. */
+async function loadTown(tx, tz) {
+  const corners = [-1, 2].flatMap((i) => [-1, 2].map((k) => chunkOf((tx + i) * TILE, (tz + k) * TILE)))
+  for (const [cx, cz] of corners) {
+    if (city.town.exists.has(keyOf(cx, cz)) && !city.town.chunks.has(keyOf(cx, cz))) city.town.add(cx, cz, await read(`./town/${cx}_${cz}.json`, 'json'))
+  }
+}
+
 const built = new Set()
 function build(tx, tz) {
   if (built.has(`${tx},${tz}`)) return
@@ -49,8 +59,9 @@ function build(tx, tz) {
 }
 
 /** Draws the part `crop` of the picture of a camera at the size `width` by `height`. `at` is the place of the house. */
-window.draw = ({ camera: data, crop, near, width, height, at: [x, y, z] }) => {
+window.draw = async ({ camera: data, crop, near, width, height, at: [x, y, z] }) => {
   const [tx, tz] = tileOf(x, z)
+  await loadTown(tx, tz)
   for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) build(tx + i, tz + k)
   const camera = new THREE.PerspectiveCamera()
   aim(camera, data, crop, near)
