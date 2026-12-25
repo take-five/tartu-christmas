@@ -4,6 +4,8 @@
     {"house": "8", "name": "Tartu mänguasjamuuseum", "kind": null, "source": "https://tartukorraldab.ee/en/tartu-sumin/area/", "date": "2026", "note": "The toy museum. Its rooms look like the rooms of a home, because we have no museum behind glass. Its hanging sign is on photos of 2009 and 2026."},
     {"house": "3, 5", "name": "Antoniuse õu", "kind": null, "source": "https://et.wikipedia.org/wiki/Antoniuse_õu, and the list of studios at https://lmk.ee/tartu-loomemajanduskeskuse-majalised/stuudiod/", "date": "read on 2026-12-25", "note": "Workshops of craftspeople around a yard. The pages have no date. No photo shows a sign that we can read, and the page has none."},
     {"house": "12", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source. The house touches the toy museum."},
+    {"house": "14a", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."},
+    {"house": "16", "name": null, "kind": null, "source": "https://commons.wikimedia.org/wiki/File:Apartment_building_after_renovation_beside_the_St_John's_Church_in_Tartu_(December_2021).jpg", "date": "2021-12-26", "note": "Flats."},
     {"house": "4, 7, 14", "name": null, "kind": null, "source": null, "date": null, "note": "We found no present tenant with a source. The signs on the photos of 2012 are left out."}
   ]
 }

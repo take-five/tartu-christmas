@@ -1,0 +1,43 @@
+{
+  "id": 30225081,
+  "address": "Lai 24",
+  "sources": {"front": "https://commons.wikimedia.org/wiki/File:Lai_tänav_24.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-10)", "2024": "https://www.mapillary.com/app/?pKey=332646065911866 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)", "gable": "https://commons.wikimedia.org/wiki/File:Tartu_(35357622786).jpg (Sergei Gussev, CC BY 2.0, 2017-06-15)"},
+  "colour": "#dcb5a6",
+  "surface": "plaster",
+  "trim": "#d9b9a9",
+  "frame": "#ece4d2",
+  "pipe": "#a9b0b4",
+  "roof": {"cover": "tile", "colour": "#b4553a", "source": "front", "chimneys": [{"at": [-237.7, -364.4], "w": 0.95, "h": 1.7, "colour": "#dcd6cb"}]},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 18.2,
+      "source": "front",
+      "windows": [
+        {"x": [2.2, 4.4], "y": 1.35, "w": 1.0, "h": 1.6, "panes": "low", "frame": "#ece4d2", "surround": "boards", "trim": "#823439", "shutters": "#823439"},
+        {"x": [13.0, 15.7], "y": 1.35, "w": 1.2, "h": 1.6, "panes": "low", "frame": "#ece4d2", "surround": "boards", "trim": "#823439", "shutters": "#823439"}
+      ],
+      "doors": [{"x": 8.5, "y": 0.55, "w": 1.35, "h": 2.4, "light": 0.35, "colour": "#823439", "surround": "boards", "trim": "#6b3030", "steps": 1}],
+      "plinth": {"to": 0.6, "colour": "#b9a99b", "surface": "plaster"},
+      "cornice": {"h": 0.25, "d": 0.3, "colour": "#d9b9a9"},
+      "pipes": [0.3, 17.95],
+      "panels": [
+        {"x": [6.6], "y": 2.6, "w": 1.05, "h": 0.36, "d": 0.04, "colour": "#e6e3da"},
+        {"x": [10.7], "y": 2.6, "w": 1.2, "h": 0.36, "d": 0.04, "colour": "#e6e3da"},
+        {"x": [10.7], "y": 2.12, "w": 1.2, "h": 0.34, "d": 0.04, "colour": "#6e4d42"}
+      ],
+      "signs": [{"text": "FILATEELIAKAUPLUS", "x": 6.6, "y": 2.12, "w": 1.05, "h": 0.32, "colour": "#e6e3da", "source": "2024"}],
+      "lamps": [{"x": 9.6, "y": 2.4}]
+    },
+    {
+      "ringPoint": 0,
+      "length": 13.2,
+      "source": "gable",
+      "parts": [
+        {"from": 0, "to": 3.6, "eave": 3.5, "windows": [], "plinth": {"to": 0.6, "colour": "#b9a99b", "surface": "plaster"}},
+        {"from": 3.6, "to": 9.6, "eave": 6.3, "windows": [{"x": [6.6], "y": 4.2, "w": 1.1, "h": 1.5, "panes": "low", "surround": "boards", "trim": "#823439"}], "plinth": {"to": 0.6, "colour": "#b9a99b", "surface": "plaster"}},
+        {"from": 9.6, "to": 13.17, "eave": 3.6, "windows": [], "plinth": {"to": 0.6, "colour": "#b9a99b", "surface": "plaster"}}
+      ]
+    }
+  ]
+}

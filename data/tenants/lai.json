@@ -1,0 +1,15 @@
+{
+  "about": "Who is in the houses of Lai street that data/fronts describes, read on 2026-12-25. People read this file. The page takes the kinds from `behind` in data/fronts.",
+  "tenants": [
+    {"house": "19", "name": null, "kind": null, "source": "https://ariregister.rik.ee/eng/company/80364802", "date": "read on 2026-12-25", "note": "Flats."},
+    {"house": "23", "name": null, "kind": null, "source": "https://www.mapillary.com/app/?pKey=728561799344816", "date": "2024-03-02", "note": "A round sign hangs over the door. We can't read it with certainty, and the page has none."},
+    {"house": "24", "name": "Filateeliakauplus", "kind": null, "source": "https://www.mapillary.com/app/?pKey=332646065911866", "date": "2024-03-02", "note": "A shop for stamps. Its board is on photos of 2012 and 2024. The other boards are without words on the page, because we can't read them."},
+    {"house": "27", "name": null, "kind": null, "source": "https://ariregister.rik.ee/est/company/80244513", "date": "read on 2026-12-25", "note": "Flats."},
+    {"house": "28", "name": null, "kind": null, "source": "https://ariregister.rik.ee/est/company/80229136", "date": "read on 2026-12-25", "note": "Flats, together with Lai 26. We found no source for the tenant of the cellar."},
+    {"house": "29", "name": "Ralf Cafe", "kind": "cafe", "source": "https://wolt.com/et/est/tartu/restaurant/ralf-cafe1, and the letters DUO LOFTID on https://www.mapillary.com/app/?pKey=238870655883986", "date": "read on 2026-12-25", "note": "The search result of Wolt calls it Ralf Cafe Duo Loftid. The page has no date. We found no photo of its sign, and the page has none. The other floors are flats: https://www.postimees.ee/7034624/vaata-millised-korterid-tulevad-tartu-duo-loftidesse"},
+    {"house": "30", "name": "Korporatsioon Vironia", "kind": null, "source": "https://en.wikipedia.org/wiki/Korporatsioon_Vironia, and the violet, black and white flag on https://www.mapillary.com/app/?pKey=1771704216574776", "date": "2024-03-02", "note": "A student corporation. Shisha Studio Hookah Bar has the same address on https://www.puhkaeestis.ee/en/shisha-studio-hookah-bar-lounge, and that page has no date. The page shows no bar, because we have no photo of its entrance."},
+    {"house": "33", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."},
+    {"house": "34", "name": null, "kind": null, "source": "https://krediidiraportid.ee/tartu-linn-lai-tn-34-36-36a-36b-36c-ku", "date": "read on 2026-12-25", "note": "Flats, together with Lai 36."},
+    {"house": "36", "name": "Tõlkebüroo Avatar", "kind": null, "source": "https://regia.ee/en/entity/10691324-avatar-ou, and the banner on https://www.mapillary.com/app/?pKey=1823846528148200", "date": "2024-08-17", "note": "A translation office. The words of the second banner are not readable."}
+  ]
+}

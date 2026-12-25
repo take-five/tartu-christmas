@@ -1,0 +1,31 @@
+{
+  "id": 30226866,
+  "address": "Lai 34",
+  "sources": {"2024": "https://www.mapillary.com/app/?pKey=1109689160159781 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)", "gate": "https://www.mapillary.com/app/?pKey=268773369645358 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)", "left": "https://www.mapillary.com/app/?pKey=438413831922303 (jorrarro, CC BY-SA 4.0, 2024-08-17)"},
+  "colour": "#c2bcab",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#d3cdbd",
+  "frame": "#8d877a",
+  "pipe": "#8c9394",
+  "roof": {"cover": "tin", "colour": "#9aa2a8", "eave": 9.6, "slope": 1.6, "rise": 2.7, "source": "2024"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 25.7,
+      "source": "left",
+      "parts": [
+        {"from": 0, "to": 5.8, "out": 0.15, "windows": [{"x": [2.9], "y": 1.35, "w": 1.6, "h": 2.1, "panes": "low", "surround": "none"}, {"x": [2.9], "y": 5.45, "w": 1.6, "h": 2.15, "panes": "low", "surround": "wide", "hood": "tri"}], "plinth": {"to": 0.35, "colour": "#a49d8c", "surface": "plaster", "cellar": {"x": [2.9], "y": -0.3, "w": 1.0, "h": 0.4}}, "bands": [{"y": 0.35, "h": 0.12, "d": 0.12}, {"y": 0.95, "h": 0.14, "d": 0.14}, {"y": 3.75, "h": 0.18, "d": 0.14}, {"y": 4.45, "h": 0.3, "d": 0.28}, {"y": 5.1, "h": 0.12, "d": 0.12}], "courses": [{"from": 1.1, "to": 3.7, "step": 0.5}], "cornice": {"h": 0.6, "d": 0.75, "colour": "#d3cdbd", "dentils": true}, "quoins": ["left", "right"], "pipes": [5.6], "dormers": [{"kind": "tri", "x": [2.9], "w": 1.5, "h": 1.5, "back": 0.6, "colour": "#d3cdbd"}]},
+        {"from": 5.8, "to": 17.2, "windows": [{"x": [7.4, 9.9, 12.4, 15.0], "y": 1.35, "w": 1.1, "h": 2.1, "panes": "low", "surround": "none"}, {"x": [7.4, 9.9, 12.4, 15.0], "y": 5.45, "w": 1.1, "h": 2.15, "panes": "low", "surround": "wide", "hood": "tri"}], "plinth": {"to": 0.35, "colour": "#a49d8c", "surface": "plaster", "cellar": {"x": [7.4, 9.9, 12.4, 15.0], "y": -0.3, "w": 1.0, "h": 0.4}}, "bands": [{"y": 0.35, "h": 0.12, "d": 0.12}, {"y": 0.95, "h": 0.14, "d": 0.14}, {"y": 3.75, "h": 0.18, "d": 0.14}, {"y": 4.45, "h": 0.3, "d": 0.28}, {"y": 5.1, "h": 0.12, "d": 0.12}], "courses": [{"from": 1.1, "to": 3.7, "step": 0.5}], "cornice": {"h": 0.6, "d": 0.75, "colour": "#d3cdbd", "dentils": true}, "dormers": [{"kind": "tri", "x": [9.9, 12.4], "w": 1.3, "h": 1.4, "back": 0.6, "colour": "#d3cdbd"}]},
+        {"from": 17.2, "to": 25.73, "out": 0.15, "windows": [{"x": [19.4], "y": 5.45, "w": 1.2, "h": 2.15, "panes": "low", "surround": "wide", "hood": "tri"}, {"x": [22.3], "y": 5.45, "w": 1.2, "h": 2.15, "panes": "low", "surround": "wide"}], "plinth": {"to": 0.35, "colour": "#a49d8c", "surface": "plaster"}, "bands": [{"y": 0.35, "h": 0.12, "d": 0.12}, {"y": 0.95, "h": 0.14, "d": 0.14}, {"y": 3.75, "h": 0.18, "d": 0.14}, {"y": 4.45, "h": 0.3, "d": 0.28}, {"y": 5.1, "h": 0.12, "d": 0.12}], "cornice": {"h": 0.6, "d": 0.75, "colour": "#d3cdbd", "dentils": true}, "quoins": ["left", "right"], "pipes": [17.45, 24.6], "doors": [{"x": 19.3, "y": -0.35, "w": 1.25, "h": 3.1, "light": 0.7, "colour": "#a39a88", "surround": "wide", "steps": 1}], "passages": [{"x": 22.4, "y": -0.65, "w": 2.7, "h": 3.5}], "dormers": [{"kind": "tri", "x": [19.4], "w": 1.3, "h": 1.4, "back": 0.6, "colour": "#d3cdbd"}]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 13.6,
+      "source": "2024",
+      "colour": "#8a7d58",
+      "windows": []
+    }
+  ]
+}

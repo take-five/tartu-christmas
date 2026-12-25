@@ -1,0 +1,58 @@
+{
+  "id": 30236925,
+  "address": "Lai 29",
+  "sources": {"2024": "https://www.mapillary.com/app/?pKey=358402337344200 (jorrarro, CC BY-SA 4.0, 2024-08-17)", "loft": "https://www.mapillary.com/app/?pKey=238870655883986 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)", "old": "https://www.mapillary.com/app/?pKey=2167844160259620 (jorrarro, CC BY-SA 4.0, 2024-08-17)", "far": "https://www.mapillary.com/app/?pKey=1109689160159781 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)"},
+  "colour": "#cbc6c1",
+  "surface": "plaster",
+  "trim": "#bdb8b3",
+  "frame": "#3b3d40",
+  "pipe": "#3b3d40",
+  "roof": {"cover": "tin", "colour": "#6d7276", "source": "guess"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 38.6,
+      "source": "2024",
+      "zones": [
+        {"to": 4.6, "colour": "#4d4e50"},
+        {"to": 5.65, "colour": "#cbc6c1"},
+        {"to": 7.85, "colour": "#3b3d40"},
+        {"to": 9.95, "colour": "#cbc6c1"},
+        {"to": 11.95, "colour": "#3b3d40"},
+        {"to": 14.05, "colour": "#cbc6c1"},
+        {"to": 16.05, "colour": "#3b3d40"},
+        {"to": 18.4, "colour": "#cbc6c1"}
+      ],
+      "windows": [
+        {"x": {"from": 1.5, "to": 35.42, "count": 17}, "y": 5.7, "w": 2.0, "h": 2.1, "kind": "sash", "panes": "pair", "surround": "none"},
+        {"x": {"from": 1.5, "to": 35.42, "count": 17}, "y": 10.0, "w": 2.0, "h": 1.9, "kind": "sash", "panes": "pair", "surround": "none"},
+        {"x": {"from": 1.5, "to": 35.42, "count": 17}, "y": 14.1, "w": 2.0, "h": 1.9, "kind": "sash", "panes": "pair", "surround": "none"},
+        {"x": [2.6, 5.6], "y": 1.0, "w": 2.6, "h": 2.6, "kind": "shop", "behind": "cafe", "panes": "one", "source": "loft"},
+        {"x": [14.0, 25.6, 30.5], "y": 1.1, "w": 2.6, "h": 2.6, "kind": "shop", "behind": "office", "panes": "one"}
+      ],
+      "doors": [
+        {"x": 8.3, "y": 0.6, "w": 1.9, "h": 2.8, "kind": "glass", "behind": "cafe", "colour": "#3b3d40", "surround": "none", "steps": 2, "source": "loft"},
+        {"x": 20.5, "y": 0.9, "w": 3.2, "h": 2.9, "kind": "glass", "behind": "office", "colour": "#3b3d40", "surround": "none"}
+      ],
+      "signs": [{"text": "DUO LOFTID", "x": 3.6, "y": 3.75, "w": 3.8, "h": 0.6, "glow": "#f4f4f0", "source": "loft"}]
+    },
+    {
+      "ringPoint": 5,
+      "length": 23.2,
+      "source": "old",
+      "colour": "#5b5652",
+      "windows": [
+        {"x": {"from": 1.6, "to": 21.6, "count": 8}, "y": 5.6, "w": 1.35, "h": 2.0, "panes": "cross", "surround": "none", "frame": "#e4e4e0"},
+        {"x": {"from": 1.6, "to": 21.6, "count": 8}, "y": 9.8, "w": 1.35, "h": 2.0, "panes": "cross", "surround": "none", "frame": "#e4e4e0"},
+        {"x": {"from": 1.6, "to": 21.6, "count": 8}, "y": 14.0, "w": 1.35, "h": 2.0, "panes": "cross", "surround": "none", "frame": "#e4e4e0"},
+        {"x": [4.46, 7.31, 10.17, 13.03, 15.89], "y": 2.0, "w": 1.35, "h": 1.8, "panes": "cross", "surround": "none", "frame": "#e4e4e0"}
+      ],
+      "doors": [{"x": 1.7, "y": 1.1, "w": 1.4, "h": 2.6, "kind": "glass", "colour": "#3b3d40", "surround": "none", "behind": "office"}],
+      "passages": [{"x": 20.3, "y": 1.0, "w": 3.0, "h": 3.0}],
+      "pilasters": {"x": [0.17, 3.03, 5.89, 8.74, 11.6, 14.46, 17.31, 20.17, 23.0], "w": 0.3, "d": 0.18, "from": 4.95, "to": 17.6, "colour": "#66615c"},
+      "bands": [{"y": 4.7, "h": 0.25, "d": 0.2, "colour": "#66615c"}],
+      "plinth": {"to": 1.5, "colour": "#46433f", "surface": "plaster"},
+      "cornice": {"h": 0.4, "d": 0.4, "colour": "#66615c"}
+    }
+  ]
+}

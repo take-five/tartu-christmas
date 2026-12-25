@@ -1,0 +1,24 @@
+{
+  "id": 30226911,
+  "address": "Lai 36",
+  "sources": {"left": "https://www.mapillary.com/app/?pKey=358402337344200 (jorrarro, CC BY-SA 4.0, 2024-08-17)", "right": "https://www.mapillary.com/app/?pKey=1823846528148200 (jorrarro, CC BY-SA 4.0, 2024-08-17)"},
+  "colour": "#e6e0c4",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#eeebdf",
+  "frame": "#9c978a",
+  "pipe": "#b5b8b6",
+  "roof": {"cover": "tin", "colour": "#8f979b", "eave": 9.1, "slope": 0.4, "source": "guess"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 31.1,
+      "source": "left",
+      "parts": [
+        {"from": 0, "to": 9.9, "windows": [{"x": [5.3, 8.6], "y": 0.7, "w": 1.2, "h": 2.05, "panes": "cross", "surround": "flat", "hood": "tri"}, {"x": [2.1, 5.3, 8.6], "y": 5.2, "w": 1.15, "h": 1.85, "panes": "cross", "surround": "flat"}], "plinth": {"to": 0.05, "colour": "#a9a596", "surface": "plaster", "cellar": {"x": [5.3, 8.6], "y": -0.55, "w": 0.9, "h": 0.35}}, "bands": [{"y": 0.05, "h": 0.12, "d": 0.12}, {"y": 3.95, "h": 0.16, "d": 0.12}, {"y": 4.75, "h": 0.2, "d": 0.18}], "cornice": {"h": 0.55, "d": 0.5, "colour": "#eeebdf", "dentils": true}, "doors": [{"x": 2.1, "y": -0.45, "w": 1.5, "h": 3.3, "light": 0.7, "colour": "#b3ab95", "surround": "wide"}], "pipes": [9.7]},
+        {"from": 9.9, "to": 21.2, "windows": [{"x": [12.25, 15.56, 18.87], "y": 0.7, "w": 1.2, "h": 2.05, "panes": "cross", "surround": "flat", "hood": "tri"}, {"x": [12.25, 15.56, 18.87], "y": 5.2, "w": 1.15, "h": 1.85, "panes": "cross", "surround": "flat"}], "plinth": {"to": 0.05, "colour": "#a9a596", "surface": "plaster", "cellar": {"x": [12.25, 15.56, 18.87], "y": -0.55, "w": 0.9, "h": 0.35}}, "bands": [{"y": 0.05, "h": 0.12, "d": 0.12}, {"y": 3.95, "h": 0.16, "d": 0.12}, {"y": 4.75, "h": 0.2, "d": 0.18}], "cornice": {"h": 0.55, "d": 0.5, "colour": "#eeebdf", "dentils": true}, "pilasters": {"x": [10.6, 13.9, 17.2, 20.5], "w": 0.75, "d": 0.25, "from": 0.2, "to": 8.45, "colour": "#eeebdf", "capital": "#f1eee4"}, "panels": [{"x": [13.9, 17.2], "y": 0.9, "w": 0.52, "h": 6.4, "d": 0.29, "colour": "#a6abbb"}], "gable": {"x": 15.56, "w": 11.2, "rise": 2.0}},
+        {"from": 21.2, "to": 31.12, "windows": [{"x": [22.5, 25.8, 29.0], "y": 0.7, "w": 1.2, "h": 2.05, "panes": "cross", "surround": "flat", "hood": "tri"}, {"x": [22.5, 25.8, 29.0], "y": 5.2, "w": 1.15, "h": 1.85, "panes": "cross", "surround": "flat"}], "plinth": {"to": 0.05, "colour": "#a9a596", "surface": "plaster", "cellar": {"x": [22.5, 25.8, 29.0], "y": -0.55, "w": 0.9, "h": 0.35}}, "bands": [{"y": 0.05, "h": 0.12, "d": 0.12}, {"y": 3.95, "h": 0.16, "d": 0.12}, {"y": 4.75, "h": 0.2, "d": 0.18}], "cornice": {"h": 0.55, "d": 0.5, "colour": "#eeebdf", "dentils": true}, "source": "right", "pipes": [21.5, 30.9]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": 214471358,
+  "address": "Lai 27",
+  "sources": {"2024": "https://www.mapillary.com/app/?pKey=1771704216574776 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)", "corner": "https://www.mapillary.com/app/?pKey=1064934068097598 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)"},
+  "colour": "#a9bccb",
+  "surface": "plaster",
+  "trim": "#e2e5e6",
+  "frame": "#efefec",
+  "pipe": "#8f9ba4",
+  "roof": {"cover": "tin", "colour": "#8b9298", "source": "corner"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 10.1,
+      "source": "2024",
+      "zones": [
+        {"to": 3.3, "colour": "#a9bccb"},
+        {"to": 4.85, "colour": "#e2e5e6"},
+        {"to": 6.35, "colour": "#a9bccb"},
+        {"to": 7.8, "colour": "#e2e5e6"},
+        {"to": 9.4, "colour": "#a9bccb"},
+        {"to": 10.85, "colour": "#e2e5e6"},
+        {"to": 13.2, "colour": "#a9bccb"}
+      ],
+      "windows": [
+        {"x": [3.6], "y": 3.5, "w": 2.0, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [3.6], "y": 6.5, "w": 2.0, "h": 1.2, "panes": "pair", "surround": "none"},
+        {"x": [3.6], "y": 9.55, "w": 2.0, "h": 1.2, "panes": "pair", "surround": "none"},
+        {"x": [8.4], "y": 3.5, "w": 1.6, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [8.4], "y": 6.5, "w": 1.6, "h": 1.2, "panes": "pair", "surround": "none"},
+        {"x": [8.4], "y": 9.55, "w": 1.6, "h": 1.2, "panes": "pair", "surround": "none"}
+      ],
+      "plinth": {"to": 1.7, "colour": "#8f9ba4", "surface": "plaster"},
+      "cornice": {"h": 0.3, "d": 0.9, "colour": "#e2e5e6"},
+      "bands": [
+        {"y": 3.75, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"},
+        {"y": 4.15, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"},
+        {"y": 4.55, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"},
+        {"y": 6.75, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"},
+        {"y": 7.1, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"},
+        {"y": 7.45, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"},
+        {"y": 9.8, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"},
+        {"y": 10.15, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"},
+        {"y": 10.5, "h": 0.05, "d": 0.03, "colour": "#c4ccd0"}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 13.6,
+      "source": "corner",
+      "zones": [
+        {"to": 3.3, "colour": "#a9bccb"},
+        {"to": 4.85, "colour": "#e2e5e6"},
+        {"to": 6.35, "colour": "#a9bccb"},
+        {"to": 7.8, "colour": "#e2e5e6"},
+        {"to": 9.4, "colour": "#a9bccb"},
+        {"to": 10.85, "colour": "#e2e5e6"},
+        {"to": 13.2, "colour": "#a9bccb"}
+      ],
+      "windows": [
+        {"x": [1.5, 5.8, 9.2, 12.2], "y": 3.5, "w": 1.4, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [1.5, 9.2, 12.2], "y": 6.5, "w": 1.4, "h": 1.2, "panes": "pair", "surround": "none"},
+        {"x": [1.5, 5.8, 9.2, 12.2], "y": 9.55, "w": 1.4, "h": 1.2, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [{"x": 5.8, "y": 5.5, "w": 1.4, "h": 2.2, "kind": "glass", "colour": "#e6e6e2", "surround": "none", "behind": "office"}],
+      "balconies": [{"x": 5.8, "y": 5.4, "w": 3.8, "d": 1.1, "colour": "#5b6268"}],
+      "plinth": {"to": 2.45, "colour": "#8f9ba4", "surface": "plaster"},
+      "cornice": {"h": 0.3, "d": 0.9, "colour": "#e2e5e6"}
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": 30231105,
+  "address": "Lutsu 14a",
+  "sources": {"2026": "https://commons.wikimedia.org/wiki/File:Lutsu_tänav_(Tartu).jpg (Ivo Kruusamägi, CC BY-SA 4.0, 2026-04-28)", "2012": "https://commons.wikimedia.org/wiki/File:Esimene_lumi_Tartus_Lutsu_tänaval,_26._oktoober_2012.jpg (Oop, CC BY-SA 3.0, 2012-10-26)"},
+  "colour": "#d9a32c",
+  "surface": "plaster",
+  "trim": "#d9a32c",
+  "frame": "#33383d",
+  "pipe": "#7d868a",
+  "roof": {"cover": "tin", "colour": "#8d959a", "eave": 7.4, "slope": 0.08, "source": "2012"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 7.6,
+      "source": "2026",
+      "windows": [],
+      "plinth": {"to": -0.2, "colour": "#b98a2a", "surface": "plaster"},
+      "cornice": {"h": 0.2, "d": 0.45, "colour": "#8d959a"}
+    },
+    {
+      "ringPoint": 1,
+      "length": 20.1,
+      "source": "2012",
+      "windows": [
+        {"x": [3.4], "y": 4.0, "w": 2.0, "h": 2.1, "panes": "pair", "surround": "none"},
+        {"x": [7.4, 11.4, 15.4], "y": 4.0, "w": 2.0, "h": 2.1, "panes": "pair", "surround": "none", "source": "guess"}
+      ],
+      "cornice": {"h": 0.2, "d": 0.45, "colour": "#8d959a"}
+    }
+  ]
+}

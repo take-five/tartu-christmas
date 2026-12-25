@@ -1,0 +1,42 @@
+{
+  "id": 30234108,
+  "address": "Lai 19",
+  "sources": {"2024": "https://www.mapillary.com/app/?pKey=8176878065752946 (jorrarro, CC BY-SA 4.0, 2024-08-17)"},
+  "colour": "#dcd5b2",
+  "surface": "plaster",
+  "trim": "#c9c2a2",
+  "frame": "#e9e8e2",
+  "pipe": "#a39b88",
+  "roof": {"cover": "sheet", "colour": "#77736f", "source": "2024", "chimneys": [{"at": [-259.8, -311.8], "w": 0.9, "h": 1.4, "colour": "#dcdad2"}, {"at": [-266.5, -305.0], "w": 0.9, "h": 1.4, "colour": "#6b5148"}]},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 19.0,
+      "source": "2024",
+      "windows": [
+        {"x": [2.7, 4.75, 6.8], "y": 4.85, "w": 1.05, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [11.9, 14.3, 16.7], "y": 4.85, "w": 1.05, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [2.7, 4.75, 6.8], "y": 1.4, "w": 1.05, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [11.9, 14.3, 16.7], "y": 1.4, "w": 1.05, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [9.4], "y": 3.0, "w": 1.0, "h": 3.1, "panes": "one", "surround": "none"}
+      ],
+      "panels": [
+        {"x": [3.725, 5.775], "y": 4.85, "w": 1.0, "h": 1.25, "d": 0.04, "colour": "#8a8f94"},
+        {"x": [3.725, 5.775], "y": 1.4, "w": 1.0, "h": 1.25, "d": 0.04, "colour": "#8a8f94"},
+        {"x": [13.1, 15.5], "y": 4.85, "w": 1.35, "h": 1.25, "d": 0.04, "colour": "#8a8f94"},
+        {"x": [13.1, 15.5], "y": 1.4, "w": 1.35, "h": 1.25, "d": 0.04, "colour": "#8a8f94"}
+      ],
+      "doors": [{"x": 9.4, "y": 0.55, "w": 1.2, "h": 2.0, "colour": "#6a5a4c", "surround": "none", "steps": 1}],
+      "canopies": [{"x": 9.4, "y": 2.7, "w": 3.6, "d": 1.1, "colour": "#b9b5a6"}],
+      "plinth": {"to": 0.75, "colour": "#a9a493", "surface": "plaster"},
+      "pipes": [0.2, 18.8]
+    },
+    {
+      "ringPoint": 1,
+      "length": 10.7,
+      "source": "2024",
+      "windows": [],
+      "plinth": {"to": 0.75, "colour": "#a9a493", "surface": "plaster"}
+    }
+  ]
+}

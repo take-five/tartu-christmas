@@ -5,6 +5,8 @@
     {"house": "Jaani 8", "name": null, "kind": null, "source": "https://et.wikipedia.org/wiki/Jaani_tänav, and adverts of flats on kv.ee", "date": "read on 2026-12-25", "note": "Flats. The university of the 17th century was in this house."},
     {"house": "Jaani 14", "name": "Nõunõu", "kind": "gifts", "source": "https://www.inyourpocket.com/estonia/tartu/venues/nounou-studio-gallery", "date": "read on 2026-12-25", "note": "A studio and gallery of ceramics. The page has no date. The painted sign on the photo of 2012 is from an earlier gallery and is left out."},
     {"house": "Jaani 16", "name": "19. sajandi linnakodaniku muuseum", "kind": null, "source": "https://visittartu.com/et/tartu-linnakodaniku-muuseumi-muusikamasinate-naitus-arkab-ellu/", "date": "2026", "note": "A museum in the rooms of a home. Its iron sign is on a photo of 2012, and the words on it are partly hidden there."},
+    {"house": "Jaani 18", "name": null, "kind": null, "source": null, "date": null, "note": "Only the wall at the street is described. We found no tenant with a source."},
+    {"house": "Jaani 20", "name": "Cardens", "kind": null, "source": "https://www.whatclinic.com/dentists/estonia/tartu/cardens-hambaravi, and the signs on https://commons.wikimedia.org/wiki/File:Jaani_tänav_Tartus.jpg", "date": "2026-07-07", "note": "A dental clinic. The sign of the restaurant Tokyo on a photo of 2012 is left out, because the photo of 2026 does not show that part of the wall."},
     {"house": "Munga 8", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."}
   ]
 }
