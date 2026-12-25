@@ -57,20 +57,20 @@ We know these limits and accept them for now. Repair one when you work on the sa
 
 ## People and scenes
 - Horse carriage: it has one horse and iron wheels in every weather, and no sleigh for deep snow. Tartu had both in other years
-- Santa: the beard stands out over the edge of the collar when somebody looks from the side
+- Santa: the beard stands out over the edge of the collar when somebody looks from the side. From less than 1 m there is a dark gap between his chin and the beard, and one of his white eyebrows is not visible
 - Kassitoome: a child who meets the player on the way up stops until the player moves, and does not walk around
 - People turn round where a path of the map ends, and nobody goes into a house
 - At a red light other people push a person over the line of the kerb at times, by up to 0.6 m
 - The eight children have only four faces, and their bodies have the proportions of older children
 - The picture sheet with the clothes is full. A 33rd person needs a higher sheet and a new build of all 32 people, see `tools/people/README.md`
 - Snowman family: it adds about 100,000 triangles and 7 draw calls near it. The candles at Jaani kirik light only the people who carry them, not the snow or the walls
-- Choir: it has one song, in English, because no free Estonian recording was found. It adds 13 draw calls near it. An open mouth is a dark shape, because the faces have no jaw
+- Choir: it has one song, in English, because no free Estonian recording was found. It adds 13 draw calls near it. An open mouth is a dark shape that we made before the faces had a jaw. The singers don't use the jaw yet
 - Violinist: a falling coin has no sound
 - Snowball fight: the place before the anatomical theatre is darker than the other two
 - The orange lamp of the tractor lights the ground, but not the walls, the trees and the people beside it
 - The caretaker stays at one place, and the cleared strip does not grow. The shovel has no sound
 - Two of the folk dress men have hair in the form of their knitted hat, because their models have no head below it. It looks like combed short hair from 2 m on, but it has no loose strands
-- Faces have no expression and the mouth stays closed, also while somebody talks. The model files have no movable eyes, brows or lips. People turn the head to look at something, and the eyes do not move in it
+- Faces: the mouth opens and closes while somebody talks, but it does not form the sounds. The eyes move, and the lids do not move with them. Brows do not move. When, how long and how wide people talk and smile are guesses. The pictures of the faces are too small for a view from less than 1 m, and the edge between painted hair and skin is hard
 - Eyes blink only up to 9 m from the player. The closed lid is a patch of skin colour with a dark edge
 - People who turn on the spot make the steps of a slow walk, because there is no recording of a turn. Their feet slide a little
 - Nobody at a table eats or lifts the cup, because there is no recording of that. Where a chair is far from the table, the hands of the guest are in the air before its edge
@@ -210,7 +210,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Raekoja plats 14: the hairdresser has no sign, because no source shows one
 - Raekoja plats: only the terraces of the houses 10 and 12 have tables, because the other sides are not in the photos of December 2026
 - Cafés, pubs, restaurants and burger places have real tables and guests behind the glass only at the four places that are nearest to the player, within 24 m, and at one place on a phone. The page forgets them at 30 m. The other places show flat pictures of nine tables with eight people who do not move, so other people sit there when the player comes near. The change takes 0.8 s. 12 of the 93 places in and around the centre keep the flat pictures, because the house has no space behind its windows or the ground there is too high
-- Behind the glass the guests sit with their hands on their legs. Nobody eats, drinks, talks, comes or goes. All chairs and tables have the light of one kind of lamp and no shadow except a soft spot on the floor. The far wall with the counter and the waiters, the bottles in the window and the barrels are still flat pictures
+- Behind the glass the guests sit with their hands on their legs. Guests who sit together open the mouth as if they talk. Nobody eats, drinks, comes or goes. All chairs and tables have the light of one kind of lamp and no shadow except a soft spot on the floor. The far wall with the counter and the waiters, the bottles in the window and the barrels are still flat pictures
 - Shop windows: the goods are flat pictures at three depths. All kebab places have the same room, and so do all wok places. A pizza place has a baker and free tables, and no guests. The clothes in shop windows change only their colours, and all halls have the same two people on a bench
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows

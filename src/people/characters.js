@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { lightMoves } from './candles.js'
 import { bakeClips, boneTexture } from './clips.js'
+import { markOf, measureFace } from './face.js'
 import { lidOf, pivotOf } from './gaze.js'
 import { gesturesOf } from './gestures.js'
 import { heldMoves } from './holds.js'
@@ -122,11 +123,13 @@ export async function complete(character, scene, animations, field, { rigs = new
   // The third part of a normal follows from the other two.
   if (normalMap) Object.assign(normalMap, { format: THREE.RGFormat, needsUpdate: true })
   const placing = (mesh) => new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])
-  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye, pivot: skeleton.pivot, lid: lidOf(meshes[0].geometry.attributes, placing(meshes[0]), character.eye) }, field)
+  const first = meshes.find((mesh) => levelOf(mesh) === 0) ?? meshes[0]
+  const face = measureFace(first.geometry, placing(first), character.eye)
+  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye, pivot: skeleton.pivot, lid: lidOf(meshes[0].geometry.attributes, placing(meshes[0]), character.eye), face }, field)
   const levels = meshes
     .toSorted((a, b) => levelOf(a) - levelOf(b))
-    .map((mesh) => personGeometry(mesh, placing(mesh)))
-  return Object.assign(character, { skeleton, bake, bones: texture, material, levels })
+    .map((mesh) => personGeometry(mesh, placing(mesh), mesh === first ? face : null))
+  return Object.assign(character, { skeleton, bake, bones: texture, material, levels, face })
 }
 
 /** The files round the same skeleton in different ways, by less than a hundredth of a millimetre. */
@@ -140,14 +143,16 @@ function levelOf(object) {
   return 0
 }
 
-/** Moves a mesh from its own compressed number range to the range of the skeleton. The part of the person fills the fourth number. */
-function personGeometry({ geometry: source }, matrix) {
+/** Moves a mesh from its own compressed number range to the range of the skeleton. The part of the person and the share of the jaw fill the fourth number. */
+function personGeometry({ geometry: source }, matrix, face) {
   const { position, normal, uv, skinIndex, skinWeight, _part: part } = source.attributes
   const at = new THREE.Vector3()
   const points = new Int16Array(position.count * 4)
   for (let i = 0; i < position.count; i++) {
-    at.fromBufferAttribute(position, i).applyMatrix4(matrix).multiplyScalar(32767 / REACH).round().toArray(points, i * 4)
-    points[i * 4 + 3] = part?.getX(i) ?? 0
+    at.fromBufferAttribute(position, i).applyMatrix4(matrix)
+    const kind = part?.getX(i) ?? 0
+    points[i * 4 + 3] = face && kind === 0 ? markOf(face, at, normal.getY(i)) : kind
+    at.multiplyScalar(32767 / REACH).round().toArray(points, i * 4)
   }
   const shared = new THREE.InterleavedBuffer(points, 4)
   const geometry = new THREE.BufferGeometry().setIndex(source.index)

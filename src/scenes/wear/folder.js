@@ -56,7 +56,7 @@ function lips(wearer) {
   return shared.reduce((front, p) => (p.z > front.z ? p : front), { y: origin.y - 0.005, z: 0 })
 }
 
-/** The open mouth of a singer. The faces have no jaw that moves, so a dark shape between the lips grows and shrinks with `mouth` of the person. */
+/** The open mouth of a singer. It is older than the jaw of face.js and does not use it: a dark shape between the lips grows and shrinks with `mouth` of the person. */
 export function addMouth(outfit, wearer) {
   const bone = outfit.bone()
   const { y, z } = lips(wearer)
