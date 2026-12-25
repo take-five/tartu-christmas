@@ -25,12 +25,12 @@ No photo or map confirms these details. They need a source and not repair work.
 - Christmas market: the coffee house, the low glass room, the steps, the round pavilion, the crib and the letters on the tree are from photos of 25 December 2026 taken on the spot. The glass house before Raekoja plats 14 and the one at u 88 stand where the photos do not reach, and they are guesses. The goods, except coffee and pastry, the depth of the houses, the top of the tree and its garland are guesses too
 - Christmas market: the photos show two portable toilets at the wall of Küüni 1. They are left out
 - Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
-- Raekoja plats 4, 6, 8, 9, 10 and 16: the names on the signs are from lists of 2026, but nobody has seen where the signs hang
+- Raekoja plats 4, 6, 9 and 16: the names on the signs are from lists of 2026, but nobody has seen where the signs hang
 - Raekoja plats: `data/tenants/raekoja-plats.json` lists who is on each ground floor in December 2026, with sources. The furniture, the goods and the guests behind the glass are inventions of the right kind. Only the colours and the counter of Cruffin and of Karlova Kohv, and the brick of the pubs in 9 and 10, are from photos
 - Raekoja plats 6: the inside of Cruffin has the colours and the kinds of furniture of photos, but no source shows its plan. The arches, the vault, the order of things along the counter and the words on the menu and the cards are from photos. The size of the room, the exact place and height of the arches, the left part of the room, the places of the tables, the coats and the Christmas decorations are guesses. The photos show prices, and the page leaves them out because they change
 - Raekoja plats 1: Raeoptika has closed, and its sign is gone. Lists name Karlova Kohv, TACORA and Blood Milk Water in this house, but no source shows which windows are theirs. The windows and the two signs are guesses
 - Raekoja plats 4: the page of Pas Drama gives December as the opening, and no source confirms it. Its rooms are dark and have no sign
-- Raekoja plats 8: OpenStreetMap has Tallinna Optika here (March 2026), and a city list of August 2026 has it at Rüütli 1. The page shows an optician only on the wall to Rüütli street. visittartu.com puts Willy & Rudy at number 10, and two other sources at 8
+- Raekoja plats 8: OpenStreetMap has Tallinna Optika here (March 2026), and a city list of August 2026 has it at Rüütli 1. The page shows an optician only on the wall to Rüütli street.
 - Raekoja plats 11: which windows belong to Moniik and which to the bookshop Krisostomus is a guess
 - Raekoja plats 12 and 14: a list of August 2026 still has Pierre. It closed on 4 October 2026, and its rooms are dark. The red awnings can be gone too
 - Raekoja plats 20: Bepe behind the two windows to the square is a guess
@@ -38,6 +38,8 @@ No photo or map confirms these details. They need a source and not repair work.
 - Shop windows of the shopping centres: the kind follows the name above the window. Windows without a name show usual shops of a shopping centre, in random order. The goods, the rooms of the offices and which offices are dark are inventions
 - Hotel Soho, Rüütli 9: a restaurant behind the windows of the ground floor is a guess
 - Raekoja plats 4: most of the ground floor is from a picture of the design from 2024. A photo of April 2026 confirms the colours, the wide entrance and the opening beside it, and hides the rest
+- Raekoja plats 8, 10 and 12, and Küüni 1, 2, 3 and 5: the newest state is from photos of 25 December 2026 taken on the spot. They show the ground floors on one side only. The menus, the pictures on the round signs of Pahad Poisid and the coats of arms on the city flags are left out or simpler
+- Küüni: the letters of the steel bicycle rack at Küüni 1 are partly hidden on the photo, so KÜÜNI is a guess. The posters in the white frames are our own
 - Raekoja plats 8: the west wall is a guess, and the relief on the attic is missing
 - Raekoja plats 11: the small towers on the roof are missing, the bays are flat, and part of the ground floor is a guess
 - Raekoja plats 20: the east wall is a guess, and the statues are simple figures

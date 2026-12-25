@@ -32,12 +32,14 @@ const STREET = {
   gone: listOf({ at: place, 'at!': true }),
   // Trees that the map has as spruces, and that have leaves on photos.
   leafy: listOf({ at: place, 'at!': true }),
+  // Trees of the map that photos no longer show.
+  felled: listOf({ at: place, 'at!': true }),
   // More trees than the map has. The page moves a trunk off a path, as it does for the trees of the map.
   trees: listOf({ at: place, 'at!': true, height: number(2, 35), 'height!': true, crown: number(1, 14), 'crown!': true, conifer: yes }),
   // Lamps on posts. A `mast` or a `lantern` stands at a road and has its arm to `facing`. Without a kind it is a lamp of a park.
   lamps: listOf({ at: place, 'at!': true, kind: oneOf(['park', 'mast', 'lantern']), facing: number(0, 360) }),
   // `size` is the height of a plant or a stone. `facing` is a compass direction in degrees, with 90 for east. A lamp on a cable hangs between `at` and `to`.
-  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12), size: number(0.3, 10), base: number(0, 2), colour, sign: listOf(oneOf(SIGN_NAMES)) }),
+  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12), size: number(0.3, 10), base: number(0, 2), colour, colours: listOf(colour), text, sign: listOf(oneOf(SIGN_NAMES)) }),
 }
 
 const nearWall = (city, [x, z]) => city.buildingLookup.at(x, z, 1.5).some(({ ring }) => ring.some((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length]) < 1.5))
@@ -61,7 +63,7 @@ export function problemsOf(street, city) {
   shape(street, STREET, '', problems)
   if (problems.length) return problems
   sources(street, new Set(Object.keys(street.sources ?? {})), 'the street', problems)
-  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], fences = [], walls = [], gone = [], leafy = [], trees = [], lamps = [], things = [] } = street
+  const { lines = {}, paving = [], swept = [], lampsKnown = [], hedges = [], fences = [], walls = [], gone = [], leafy = [], felled = [], trees = [], lamps = [], things = [] } = street
   const long = (line, path, least = 2) => line.length < least && problems.push(`${path} needs at least ${least} places`)
   for (const [name, line] of Object.entries(lines)) long(line, `lines.${name}`)
   lampsKnown.forEach(({ ring }, i) => long(ring, `lampsKnown[${i}].ring`, 3))
@@ -90,6 +92,7 @@ export function problemsOf(street, city) {
   const inHouse = ([x, z]) => city.buildingLookup.at(x, z).some((b) => inside(b.ring, x, z))
   hedges.forEach(({ line }, i) => line.forEach((p) => inHouse(p) && problems.push(`hedges[${i}] has the place ${p}, which is inside a house`)))
   leafy.forEach(({ at }, i) => city.spruceAt(at) || problems.push(`leafy[${i}] at ${at} is more than 1.5 m from every spruce of the map`))
+  felled.forEach(({ at }, i) => city.mapTreeAt(at) || problems.push(`felled[${i}] at ${at} is more than 1.5 m from every tree of the map`))
   for (const [name, list] of Object.entries({ trees, lamps })) list.forEach(({ at }, i) => inHouse(at) && problems.push(`${name}[${i}] at ${at} is inside a house`))
   things.forEach((thing, i) => {
     const path = `things[${i}] (${thing.kind})`
@@ -100,6 +103,7 @@ export function problemsOf(street, city) {
     }
     if (inHouse(thing.at)) problems.push(`${path} at ${thing.at} is inside a house`)
     if (thing.kind === 'roadSign' && !thing.sign?.length) problems.push(`${path} needs the names of its plates in "sign"`)
+    if (['groundText', 'letterRack'].includes(thing.kind) && !thing.text) problems.push(`${path} needs its letters in "text"`)
     const turn = thing.kind === 'bicycleStand' ? turnFromWall(city, thing) : null
     if (turn > 25) problems.push(`${path} at ${thing.at} faces ${Math.round(turn)} degrees away from the wall beside it, and its row would stand across the way`)
     things.slice(0, i).forEach((other, k) => {

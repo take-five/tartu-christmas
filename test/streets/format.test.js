@@ -35,6 +35,8 @@ test('impossible data gives one clear message', () => {
     [{ things: [{ kind: 'bollard', at: [-38, -86] }] }, /^things\[0\] \(bollard\) at -38,-86 is inside a house$/],
     [{ things: [{ kind: 'bollard', at: [-26, -86] }, { kind: 'planter', at: [-26, -86.3] }] }, /^things\[1\] \(planter\) and things\[0\] \(bollard\) stand in each other$/],
     [{ things: [{ kind: 'bicycleStand', at: [-46.9, -7.4], facing: 250 }] }, /faces 85 degrees away from the wall beside it/],
+    [{ felled: [{ at: [-26, -86] }] }, /^felled\[0\] at -26,-86 is more than 1\.5 m from every tree of the map$/],
+    [{ things: [{ kind: 'letterRack', at: [-26, -86] }] }, /^things\[0\] \(letterRack\) needs its letters in "text"$/],
     [{ leafy: [{ at: [-26, -86] }] }, /^leafy\[0\] at -26,-86 is more than 1\.5 m from every spruce of the map$/],
     [{ things: [{ kind: 'roadSign', at: [-26, -86] }] }, /needs the names of its plates in "sign"/],
     [{ gone: [{ at: [-26, -86] }] }, /^gone\[0\] at -26,-86 is more than 1\.5 m from every wall and fence of the map$/],

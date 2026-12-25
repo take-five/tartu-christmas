@@ -71,8 +71,11 @@ export class City {
     /** The spruce of the map within 1.5 m of a place. */
     this.spruceAt = ([x, z]) => spruces.find((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
     const leafy = new Set(this.streets.flatMap((s) => (s.leafy ?? []).map(({ at }) => this.spruceAt(at))))
+    /** The tree of the map within 1.5 m of a place. */
+    this.mapTreeAt = ([x, z]) => map.trees.find((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
+    const felled = new Set(this.streets.flatMap((s) => (s.felled ?? []).map(({ at }) => this.mapTreeAt(at))))
     this.trees = placeTrunks({ ...this, trees: [
-      ...map.trees.map((t) => (leafy.has(t) ? [...t.slice(0, 4), 0] : t)),
+      ...map.trees.filter((t) => !felled.has(t)).map((t) => (leafy.has(t) ? [...t.slice(0, 4), 0] : t)),
       ...this.streets.flatMap((s) => (s.trees ?? []).map(({ at: [x, z], height, crown, conifer }) => [x, z, height, crown, conifer ? 1 : 0])),
     ] })
     this.quayPieces = quayPieces(this.terrain.banks)

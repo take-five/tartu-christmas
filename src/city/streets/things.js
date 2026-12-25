@@ -3,6 +3,7 @@ import { rgb, wallFrame } from '../../geo/MeshBuilder.js'
 import { rinkFloor } from '../../square/rink.js'
 import { addFigure } from '../../statues/addFigure.js'
 import { bench } from '../furniture.js'
+import { FURNITURE } from './furniture.js'
 import { PLANTS } from './plants.js'
 
 const SNOW = rgb('#c9d2e0')
@@ -125,6 +126,7 @@ export const THINGS = {
   } },
   bench: { r: 0.75, build: (ctx, { frame, near }) => bench(ctx, frame, near), own: true },
   ...PLANTS,
+  ...FURNITURE,
   manhole: { r: 0, build: (ctx, { x, y, z, near }) => {
     if (!near) return
     ctx.metal.add(MANHOLE, at(x, y + 0.025, z), rgb('#6f6a62'))

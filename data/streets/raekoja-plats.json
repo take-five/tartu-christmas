@@ -1,6 +1,7 @@
 {
   "name": "Raekoja plats",
   "sources": {
+    "today": "photo of 25 December 2026 taken on the spot",
     "east22": "https://commons.wikimedia.org/wiki/File:Tartu_asv2022-04_img18_Town_Hall_Square.jpg and img17, 2022-04-18, Free Art License",
     "hall22": "https://commons.wikimedia.org/wiki/File:Tartu_asv2022-04_img19_Town_Hall.jpg, 2022-04-18, Free Art License",
     "utoopia23": "https://commons.wikimedia.org/wiki/File:Utoopia_Saatkond_Tartus.jpg, 2023-05-13, CC BY-SA 4.0",
@@ -18,16 +19,16 @@
     "east": [[118, -44], [144, -55]]
   },
   "paving": [
-    {"kind": "flags", "corners": [[-9.5, -16.5], [11.2, -21.5], [8.9, -28.2], [-12.3, -24.5]], "source": "utoopia23"},
-    {"kind": "flags", "corners": [[11.2, -21.5], [54.5, -31.9], [52.1, -38.7], [8.9, -28.2]], "source": "utoopia23"},
-    {"kind": "flags", "corners": [[54.5, -31.9], [113.7, -53.2], [111.8, -58.5], [52.1, -38.7]], "source": "utoopia23"},
-    {"kind": "flags", "corners": [[9.3, 8.5], [25.3, 1.9], [27.9, 9.5], [13.3, 19.8]], "source": "utoopia23"},
-    {"kind": "flags", "corners": [[25.3, 1.9], [73.3, -18], [75.3, -12.2], [27.9, 9.5]], "source": "utoopia23"},
-    {"kind": "flags", "corners": [[73.3, -18], [121.3, -37.9], [123.1, -32.6], [75.3, -12.2]], "source": "utoopia23"},
-    {"kind": "flags", "corners": [[-40.2, -9.6], [-26.4, 28.6], [-17, 19], [-31, -12]], "source": "ortho"},
-    {"kind": "flags", "corners": [[-34.1, -10.6], [-9.5, -16.5], [-12, -25.5], [-37, -20]], "source": "ortho"},
-    {"kind": "flags", "corners": [[-19.7, 20.5], [6.5, 9.7], [10.5, 17.5], [-14, 27.5]], "source": "ortho"},
-    {"kind": "flags", "corners": [[115.8, -54], [142.7, -60.2], [143.6, -64.6], [113.9, -57.6]], "source": "east22"},
+    {"kind": "slabs", "corners": [[-9.5, -16.5], [11.2, -21.5], [8.9, -28.2], [-12.3, -24.5]], "source": "utoopia23"},
+    {"kind": "slabs", "corners": [[11.2, -21.5], [54.5, -31.9], [52.1, -38.7], [8.9, -28.2]], "source": "utoopia23"},
+    {"kind": "slabs", "corners": [[54.5, -31.9], [113.7, -53.2], [111.8, -58.5], [52.1, -38.7]], "source": "utoopia23"},
+    {"kind": "slabs", "corners": [[9.3, 8.5], [25.3, 1.9], [27.9, 9.5], [13.3, 19.8]], "source": "utoopia23"},
+    {"kind": "slabs", "corners": [[25.3, 1.9], [73.3, -18], [75.3, -12.2], [27.9, 9.5]], "source": "utoopia23"},
+    {"kind": "slabs", "corners": [[73.3, -18], [121.3, -37.9], [123.1, -32.6], [75.3, -12.2]], "source": "utoopia23"},
+    {"kind": "slabs", "corners": [[-40.2, -9.6], [-26.4, 28.6], [-17, 19], [-31, -12]], "source": "ortho"},
+    {"kind": "slabs", "corners": [[-34.1, -10.6], [-9.5, -16.5], [-12, -25.5], [-37, -20]], "source": "ortho"},
+    {"kind": "slabs", "corners": [[-19.7, 20.5], [6.5, 9.7], [10.5, 17.5], [-14, 27.5]], "source": "ortho"},
+    {"kind": "slabs", "corners": [[115.8, -54], [142.7, -60.2], [143.6, -64.6], [113.9, -57.6]], "source": "east22"},
     {"kind": "setts", "corners": [[-34.1, -10.6], [-7.5, -17.1], [8.5, 8.8], [-19.7, 20.5]], "source": "osm"},
     {"kind": "setts", "corners": [[3.4, 1.9], [118.4, -43.7], [120, -40.4], [5.4, 5.1]], "source": "osm"},
     {"kind": "setts", "corners": [[-6.3, -14], [115.9, -48.7], [117.6, -45.4], [-4.2, -10.7]], "source": "osm"},
@@ -35,8 +36,8 @@
     {"kind": "setts", "corners": [[-8, -16.9], [11.2, -21.5], [12.5, -19.3], [-6.3, -14]], "source": "osm"},
     {"kind": "setts", "corners": [[-4.2, -10.7], [14.5, -16.1], [21, -5.2], [3.4, 1.9]], "source": "osm"},
     {"kind": "setts", "corners": [[119.6, -49.5], [143.8, -57.3], [146, -51.3], [123.4, -41.9]], "source": "osm"},
-    {"kind": "flags", "corners": [[-9.5, -16.5], [6.5, 9.7], [9.3, 8.5], [-6.6, -17.2]], "source": "night25"},
-    {"kind": "flags", "corners": [[113.7, -53.2], [121.3, -37.9], [124.7, -39.4], [117.2, -54.5]], "source": "east22"}
+    {"kind": "slabs", "corners": [[-9.5, -16.5], [6.5, 9.7], [9.3, 8.5], [-6.6, -17.2]], "source": "night25"},
+    {"kind": "slabs", "corners": [[113.7, -53.2], [121.3, -37.9], [124.7, -39.4], [117.2, -54.5]], "source": "east22"}
   ],
   "swept": [
     {"line": "northWalk", "from": -2.6, "to": 2.4, "bare": 0.9, "source": "rink24"},
@@ -55,10 +56,21 @@
     {"kind": "bicycleStand", "at": [-46.9, -7.4], "facing": 335, "count": 4, "source": "osm"},
     {"kind": "bicycleStand", "at": [75.8, -43.6], "facing": 160, "count": 2, "source": "osm"},
     {"kind": "bicycleStand", "at": [-33.6, -17.4], "facing": 174, "count": 3, "source": "osm"},
-    {"kind": "bicycleStand", "at": [20.2, -28], "facing": 165, "count": 3, "source": "osm"},
     {"kind": "bicycleStand", "at": [97.9, -23.3], "facing": 337, "count": 4, "source": "osm"},
     {"kind": "bicycleStand", "at": [127.8, -30.5], "facing": 56, "count": 3, "source": "osm"},
     {"kind": "bicycleStand", "at": [51.9, -3.6], "facing": 337, "count": 3, "source": "osm"},
-    {"kind": "roundBin", "at": [-15.6, 28.6], "source": "osm"}
+    {"kind": "roundBin", "at": [-15.6, 28.6], "source": "osm"},
+    {"kind": "stoneBin", "at": [13.6,-28.1], "source": "today"},
+    {"kind": "pot", "at": [20,-30.1], "source": "today"},
+    {"kind": "terraceScreen", "at": [22.1,-30.6], "facing": 251, "colours": ["#1f7a48", "#cfc8ba", "#c4682e"], "source": "today"},
+    {"kind": "terraceScreen", "at": [22.7,-28.9], "facing": 251, "colours": ["#1f7a48", "#cfc8ba", "#c4682e"], "source": "today"},
+    {"kind": "terraceTable", "at": [24.2,-30.7], "facing": 161, "source": "today"},
+    {"kind": "terraceTable", "at": [26.3,-31.5], "facing": 161, "source": "today"},
+    {"kind": "terraceTable", "at": [28.4,-32.2], "facing": 161, "source": "today"},
+    {"kind": "terraceScreen", "at": [31.2,-30.7], "facing": 161, "source": "today"},
+    {"kind": "terraceScreen", "at": [33.1,-31.4], "facing": 161, "source": "today"},
+    {"kind": "terraceTable", "at": [31.3,-33], "facing": 161, "colour": "#26272a", "source": "today"},
+    {"kind": "terraceTable", "at": [33.7,-33.9], "facing": 161, "colour": "#26272a", "source": "today"},
+    {"kind": "chalkBoard", "at": [35.8,-31.8], "facing": 229, "source": "today"}
   ]
 }
