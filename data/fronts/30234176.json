@@ -1,0 +1,32 @@
+{
+  "id": 30234176,
+  "address": "Jaani 20",
+  "sources": {"2026": "https://commons.wikimedia.org/wiki/File:Jaani_tänav_Tartus.jpg (NOSSER, CC0, 2026-07-07)", "jaani": "https://commons.wikimedia.org/wiki/File:Jaani_20_1.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-10)", "lai": "https://commons.wikimedia.org/wiki/File:Jaani_20_2.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-10)"},
+  "colour": "#ded4c9",
+  "surface": "plaster",
+  "trim": "#e9e7e2",
+  "frame": "#7a4a3c",
+  "pipe": "#8f969b",
+  "roof": {"cover": "tile", "colour": "#b5603c", "source": "2026", "chimneys": [{"at": [-229.5, -331.5], "w": 0.9, "h": 1.4, "colour": "#e4e1da"}]},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 23.8,
+      "source": "2026",
+      "parts": [
+        {"from": 0, "to": 10.95, "colour": "#e2ddcd", "windows": [{"x": [2.9, 6.1, 9.3], "y": 1.45, "w": 0.95, "h": 2.0, "panes": "cross", "surround": "sill"}, {"x": [2.9, 6.1, 9.3], "y": 5.5, "w": 0.95, "h": 1.85, "panes": "cross", "surround": "sill"}], "plinth": {"to": 0.75, "colour": "#76777a", "surface": "plaster"}, "cornice": {"h": 0.35, "d": 0.35, "colour": "#e9e7e2"}, "pipes": [0.2], "signs": [{"text": "CARDENS", "kind": "hanging", "x": 10.75, "y": 3.1, "w": 1.1, "h": 0.7, "colour": "#1f2023"}]},
+        {"from": 10.95, "to": 23.82, "windows": [{"x": [17.5, 20.6], "y": 1.2, "w": 1.3, "h": 2.1, "panes": "cross", "frame": "#7a4a3c", "surround": "flat", "trim": "#e9e7e2"}, {"x": [12.6], "y": 5.45, "w": 0.9, "h": 1.9, "panes": "cross", "surround": "sill"}, {"x": [17.7, 20.7], "y": 5.45, "w": 1.15, "h": 1.95, "panes": "cross", "surround": "sill"}], "doors": [{"x": 12.6, "y": 0.55, "w": 1.05, "h": 2.4, "colour": "#77786a", "surround": "none", "steps": 1}], "plinth": {"to": 0.75, "colour": "#76777a", "surface": "plaster"}, "cornice": {"h": 0.35, "d": 0.35, "colour": "#e9e7e2"}, "quoins": ["right"], "pipes": [11.1, 23.3], "lamps": [{"x": 22.9, "y": 3.6}]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 15.3,
+      "source": "lai",
+      "parts": [
+        {"from": 0, "to": 4.6, "eave": 8.9, "windows": [{"x": [3.55], "y": 1.65, "w": 1.35, "h": 2.05, "panes": "cross", "frame": "#7a4a3c", "surround": "flat", "trim": "#e9e7e2"}, {"x": [3.6], "y": 5.8, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "sill"}], "plinth": {"to": 0.75, "colour": "#76777a", "surface": "plaster"}, "quoins": ["left"], "signs": [{"text": "CARDENS", "kind": "hanging", "x": 0.9, "y": 3.35, "w": 1.1, "h": 0.7, "colour": "#1f2023", "source": "2026"}]},
+        {"from": 4.6, "to": 11.2, "eave": 12.8, "windows": [{"x": [6.5], "y": 1.65, "w": 1.35, "h": 2.05, "panes": "cross", "frame": "#7a4a3c", "surround": "flat", "trim": "#e9e7e2"}, {"x": [6.6], "y": 5.8, "w": 1.3, "h": 1.95, "panes": "cross", "surround": "sill"}, {"x": [5.7, 9.85], "y": 9.8, "w": 1.05, "h": 1.3, "panes": "cross", "surround": "sill"}], "doors": [{"x": 10.4, "y": 0.5, "w": 1.4, "h": 3.0, "light": 0.5, "colour": "#6b3a2a", "surround": "flat", "steps": 1}], "plinth": {"to": 0.75, "colour": "#76777a", "surface": "plaster"}},
+        {"from": 11.2, "to": 15.26, "eave": 8.9, "windows": [{"x": [12.8], "y": 1.65, "w": 1.35, "h": 2.05, "panes": "cross", "frame": "#7a4a3c", "surround": "flat", "trim": "#e9e7e2"}, {"x": [12.3], "y": 5.8, "w": 1.3, "h": 1.95, "panes": "cross", "surround": "sill"}], "plinth": {"to": 0.75, "colour": "#76777a", "surface": "plaster"}, "quoins": ["right"]}
+      ]
+    }
+  ]
+}

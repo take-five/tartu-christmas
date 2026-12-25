@@ -1,0 +1,20 @@
+{
+  "id": 30231126,
+  "address": "Jaani 18",
+  "sources": {"2026": "https://commons.wikimedia.org/wiki/File:Jaani_tänav_Tartus.jpg (NOSSER, CC0, 2026-07-07)"},
+  "colour": "#d9b46e",
+  "surface": "plaster",
+  "trim": "#d8cfae",
+  "roof": {"cover": "tin", "colour": "#8d959a", "source": "guess"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 4.3,
+      "source": "2026",
+      "eave": 2.7,
+      "windows": [],
+      "plinth": {"to": 0.5, "colour": "#76777a", "surface": "plaster"},
+      "panels": [{"x": [0.5], "y": 1.2, "w": 0.4, "h": 0.55, "d": 0.2, "colour": "#3f5a4a"}]
+    }
+  ]
+}
