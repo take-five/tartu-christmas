@@ -1,0 +1,38 @@
+{
+  "id": 713743,
+  "address": "Tähe 42",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=484024026173412 (richlv, CC BY-SA 4.0, 2019-04-21)", "north": "https://www.mapillary.com/app/?pKey=472578420712966 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#d3bb82",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6b2f33",
+  "frame": "#f1f0ea",
+  "pipe": "#a8adaf",
+  "roof": {"cover": "sheet", "colour": "#6f7375"},
+  "walls": [
+    {
+      "ringPoint": 10,
+      "length": 23.4,
+      "source": "front",
+      "windows": [
+        {"x": [1.5, 3.2, 5.8, 8.4, 10.3, 13.1, 15.0, 17.6, 20.2, 21.9], "y": 4.4, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"},
+        {"x": [1.5, 3.2, 8.4, 10.4, 13.0, 15.0, 20.2, 21.9], "y": 1.2, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [
+        {"x": 5.8, "y": 0.4, "w": 1.4, "h": 2.7, "colour": "#d9c795", "light": 0.45},
+        {"x": 17.6, "y": 0.4, "w": 1.4, "h": 2.7, "colour": "#d9c795", "light": 0.45}
+      ],
+      "bands": [{"y": 3.3, "h": 0.1, "d": 0.08, "colour": "#9aa0a0"}]
+    },
+    {
+      "ringPoint": 11,
+      "length": 10.5,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 3.6, "windows": [{"x": [2.2], "y": 1.2, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [2.2], "y": 4.4, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}]},
+        {"from": 3.6, "to": 7.0, "windows": [{"x": [4.5, 6.1], "y": 6.9, "w": 0.8, "h": 1.2, "panes": "cross", "surround": "boards"}]},
+        {"from": 7.0, "to": 10.5, "windows": [{"x": [8.4], "y": 1.2, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [8.4], "y": 4.4, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}]}
+      ]
+    }
+  ]
+}
