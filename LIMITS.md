@@ -111,6 +111,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Küüni 7: the tower on the right is a copy of the left one, and the glass front between them is hidden behind sunshades in all photos
 - Town hall: the ground at the steps is 16 % brighter than before, the crest on the flag of Tartu is missing, and so is the red panel without a window on the back wall
 - Raekoja plats 2: it shows its state of 2012. In April 2026 the house stood behind scaffolding and had a new tile roof with copper dormers. The ground floor to the south-west is a guess
+- Raekoja plats 4: the wide entrance is plain glass, without the arched wooden doors in the middle
 - Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
 - Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
 - Raekoja plats 12 and 14: no signs, because Pierre closed in October 2026 and a new restaurant is planned there

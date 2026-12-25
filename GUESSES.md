@@ -24,6 +24,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Rüütli 23: two of the round dormers are guesses, because no photo shows them
 - Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
 - Raekoja plats 4, 6, 8, 9, 10 and 16: the names on the signs are from lists of 2026, but nobody has seen where the signs hang
+- Raekoja plats 4: most of the ground floor is from a picture of the design from 2024. A photo of April 2026 confirms the colours, the wide entrance and the opening beside it, and hides the rest
 - Raekoja plats 8: the west wall is a guess, and the relief on the attic is missing
 - Raekoja plats 11: the small towers on the roof are missing, the bays are flat, and part of the ground floor is a guess
 - Raekoja plats 20: the east wall is a guess, and the statues are simple figures

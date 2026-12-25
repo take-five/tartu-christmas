@@ -4,13 +4,15 @@
   "sources": {
     "names": "https://toiduari.ee/detailid-teada-kolm-tilli-avab-tartu-raekoja-platsil-deli-ja-lahis-ida-restorani/ (2026-10-19, place of the sign is a guess)",
     "west": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoda_2012.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)",
-    "square": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoja_plats_6,_8_ja_10.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)"
+    "square": "https://commons.wikimedia.org/wiki/File:Tartu_Raekoja_plats_6,_8_ja_10.jpg (Ivar Leidus, CC BY-SA 3.0 ee, 2012-09-11)",
+    "side2026": "https://commons.wikimedia.org/wiki/File:Raekoja_plats_2_Tartus.jpg (Kruusamägi, CC BY-SA 4.0, 2026-04-28)",
+    "design": "https://radhaus.livida.ee/ (Livida, picture of the design from 2024, looked at only)"
   },
-  "colour": "#eed6a4",
+  "colour": "#e7e4d8",
   "surface": "plaster",
-  "trim": "#efe9da",
-  "frame": "#8a5a3a",
-  "pipe": "#e6d5a4",
+  "trim": "#efeeea",
+  "frame": "#e4e2da",
+  "pipe": "#8f9190",
   "roof": {"cover": "tile", "colour": "#77402f", "source": "square", "chimneys": [{"at": [-41.1, -26.3], "w": 1.0, "h": 0.8, "colour": "#d8d4ca"}]},
   "walls": [
     {
@@ -18,21 +20,24 @@
       "length": 14.5,
       "source": "square",
       "eave": 14.2,
-      "zones": [{"to": 5.65, "colour": "#ebc68a"}],
+      "zones": [{"to": 5.65, "colour": "#a9aaa4", "source": "side2026"}],
       "windows": [
         {"x": [2.55, 4.7, 6.8, 8.9, 10.9, 12.9], "y": 11.05, "w": 1.1, "h": 1.75, "surround": "sill", "panes": "low"},
         {"x": [2.55, 4.7, 6.8, 8.9, 10.9, 12.9], "y": 6.85, "w": 1.1, "h": 2.2, "surround": "sill", "panes": "low"},
-        {"x": [3.05, 6.4, 8.8], "y": 2.0, "w": 1.0, "h": 2.2, "surround": "none", "panes": "low", "frame": "#e6dfd0"},
-        {"x": [4.75], "y": 2.9, "w": 0.9, "h": 1.4, "kind": "blind", "surround": "none"}
+        {"x": [2.85, 4.7], "y": 2.0, "w": 0.95, "h": 2.2, "surround": "none", "panes": "one", "frame": "#4a2a20", "source": "design"}
       ],
-      "doors": [{"x": 12.0, "y": 0.65, "w": 2.0, "h": 3.3, "light": 0.9, "colour": "#5a3a26", "awning": "#26408f"}],
+      "doors": [
+        {"x": 6.4, "y": 1.5, "w": 1.25, "h": 2.7, "kind": "glass", "colour": "#4a2a20", "steps": 4, "source": "design"},
+        {"x": 9.0, "y": 1.5, "w": 1.7, "h": 2.7, "kind": "glass", "colour": "#4a2a20", "steps": 4, "source": "design"},
+        {"x": 12.0, "y": 0.65, "w": 3.0, "h": 3.55, "kind": "glass", "light": 0.9, "colour": "#4a2a20", "source": "design"}
+      ],
       "courses": [{"from": 1.9, "to": 5.5, "step": 0.55}],
-      "plinth": {"to": 1.5, "colour": "#cfc7b4", "surface": "plaster"},
+      "plinth": {"to": 1.5, "colour": "#d9d8d2", "surface": "plaster", "source": "design"},
       "bands": [{"y": 5.65, "h": 0.4, "d": 0.12}, {"y": 10.85, "h": 0.1, "d": 0.06}, {"y": 6.65, "h": 0.1, "d": 0.06}],
       "cornice": {"h": 0.6, "d": 0.45, "dentils": true},
       "gable": {"x": 7.1, "w": 4.6, "rise": 1.5},
       "pipes": [0.3, 14.2],
-      "signs": [{"text": "Kolm Tilli Deli", "x": 7.4, "y": 9.75, "w": 5.8, "h": 0.75, "colour": "#e3cb99", "source": "names"}]
+      "signs": [{"text": "Kolm Tilli Deli", "x": 12.0, "y": 4.55, "w": 3.6, "h": 0.5, "colour": "#8f8f87", "source": "names"}]
     }
   ]
 }
