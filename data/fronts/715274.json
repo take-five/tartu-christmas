@@ -1,0 +1,51 @@
+{
+  "id": 715274,
+  "address": "Tähe, green timber house with a turret",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=287905873013824 (richlv, CC BY-SA 4.0, 2019-04-21)", "south": "https://www.mapillary.com/app/?pKey=489712819114587 (richlv, CC BY-SA 4.0, 2019-04-21)", "north": "https://www.mapillary.com/app/?pKey=544226263235470 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#bfcab0",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#2f6673",
+  "frame": "#f4f4ee",
+  "pipe": "#a8adaf",
+  "roof": {"cover": "sheet", "colour": "#6f7779"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 23.7,
+      "source": "front",
+      "plinth": {"to": 0.4, "colour": "#7d8b93", "surface": "plaster"},
+      "windows": [
+        {"x": [1.2, 3.05, 7.4, 9.1, 11.5, 14.6, 17.6, 21.1], "y": 4.6, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "ears"},
+        {"x": [1.3, 3.25, 7.4, 9.3, 11.9, 18.1, 21.6], "y": 1.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "ears"}
+      ],
+      "doors": [
+        {"x": 5.3, "y": 0.35, "w": 1.1, "h": 2.35, "colour": "#6d7048", "light": 0.45},
+        {"x": 15.1, "y": 0.35, "w": 1.6, "h": 2.45, "colour": "#6d7048", "light": 0.45}
+      ],
+      "bays": [{"x": 5.1, "y": 3.3, "w": 2.2, "h": 3.75, "d": 0.8, "floors": 1, "colour": "#bfcab0"}],
+      "tower": {"x": 5.1, "w": 2.2, "d": 2.2, "h": 1.2, "roof": 1.2, "colour": "#bfcab0", "cover": "#7f8a8b"},
+      "turret": {"x": 23.7, "y": 3.4, "back": 0, "w": 1.9, "h": 4.3, "roof": 1.7, "floors": 1, "console": 0.6, "colour": "#bfcab0", "cover": "#7f8a8b"},
+      "canopies": [{"x": 15.1, "y": 2.95, "w": 2.5, "d": 1.0, "rise": 0.6, "colour": "#5f686b"}],
+      "bands": [{"y": 3.55, "h": 0.2, "d": 0.06, "colour": "#2f6673"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 11.1,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 3.6, "windows": [{"x": [2.2], "y": 1.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "ears"}, {"x": [2.2], "y": 4.6, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "ears"}]},
+        {"from": 3.6, "to": 7.6, "windows": [{"x": [5.5], "y": 1.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "ears"}, {"x": [5.5], "y": 4.6, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "ears"}, {"x": [4.7, 6.5], "y": 7.6, "w": 0.85, "h": 1.3, "panes": "cross", "surround": "ears"}]},
+        {"from": 7.6, "to": 11.1, "windows": [{"x": [8.9], "y": 1.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "ears"}, {"x": [8.9], "y": 4.6, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "ears"}]}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 15.3,
+      "source": "south",
+      "colour": "#8a4f3e",
+      "surface": "brick",
+      "windows": []
+    }
+  ]
+}
