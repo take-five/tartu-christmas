@@ -9,7 +9,7 @@ import { cornersOf, readModels } from './models.js'
  */
 
 /** The light of the value 1 in the files. A white surface with the light 1 is white. */
-export const BRIGHTEST = 1.2
+export const BRIGHTEST = 2.6
 /** The fourth number of a corner says where its light is. The third kind is also what WebGL gives to a mesh without this data. */
 export const KIND = { corner: 0, texture: 0.5, lamps: 1 }
 /** A room is drawn without the files when they need longer than this. */

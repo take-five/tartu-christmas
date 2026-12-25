@@ -10,6 +10,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 work, *numbers = sys.argv[sys.argv.index("--") + 1:]
 work = pathlib.Path(work)
@@ -17,11 +18,15 @@ room = json.loads((work / "room.json").read_text())
 samples, side, corner_samples = [int(n) for n in numbers] + [320, room["side"], 256][len(numbers):]
 
 # Watts for each unit of power in the description of the room. They make the room about as bright as its lamps did before.
-WATTS = {"cone": 8.0, "spot": 19.0, "paper": 17.0, None: 9.0}
+WATTS = {"cone": 6.6, "spot": 12.0, "paper": 16.0, None: 7.0}
 # Things close to a lamp stay below this light. The page would show them as white spots.
-MOST = 1.15
+MOST = 2.0
 # Darker texels are those where two surfaces lie in one plane.
 LEAST = 0.012
+# The page lets lamps with a shade throw a part of their light to all sides. A large weak lamp below each of them does the same here.
+FILL = 0.2
+# Eyes get used to orange light, and the light of the lamps on the page is not made warmer by the walls.
+PALE = 0.04
 # The share of white in the light of the lamps. The walls make it warm again.
 WHITE = 0.3
 # Strips are brighter than they look, because they are the light of the counter.
@@ -107,6 +112,13 @@ for k, lamp in enumerate(room["lamps"]):
     o.location = (x, y, z + (0.05 if shade != "spot" else -0.01))
     scene.collection.objects.link(o)
 
+    if shade in ("spot", "cone"):
+        wide = bpy.data.lights.new(f"fill{k}", "POINT")
+        wide.energy, wide.color, wide.shadow_soft_size = data.energy * FILL, data.color, 0.3
+        below = bpy.data.objects.new(wide.name, wide)
+        below.location = (x, y, z - (0.4 if shade == "cone" else 0.12))
+        scene.collection.objects.link(below)
+
 bpy.context.view_layer.objects.active = things
 things.select_set(True)
 bake = scene.render.bake
@@ -147,19 +159,53 @@ def shifted(a, dx, dy):
 
 
 def hidden(places, normals, used):
-    """Texels inside another thing, for example where two bars cross. The first thing that they see shows its back."""
+    """Texels inside another thing, for example where two bars cross, and those of the walls above the vault.
+    The first thing that a texel sees shows its back, or nothing is above it although it is in the room."""
     tree = BVHTree.FromPolygons(position.tolist(), index[kind == 0].tolist())
     out = np.zeros(used.shape, bool)
+    low, high = np.array(room["plan"]) + [[-0.01], [0.01]]
     for y, x in np.argwhere(used):
         way = Vector(normals[y, x])
         _, n, _, _ = tree.ray_cast(Vector(places[y, x]) + way * 2e-4, way, 3)
         out[y, x] = n is not None and n.dot(way) > 1e-3
+        if (low < places[y, x, :2]).all() and (places[y, x, :2] < high).all():
+            out[y, x] |= tree.ray_cast(Vector(places[y, x]) + way * 0.002 + Vector((0, 0, 2e-4)), Vector((0, 0, 1)))[0] is None
     return out
 
 
 def soft(light):
     top = light.max(-1, keepdims=True)
-    return light / np.sqrt(1 + (top / MOST) ** 2)
+    light = light / np.sqrt(1 + (top / MOST) ** 2)
+    return light * (1 - PALE) + PALE * (light @ [0.3, 0.6, 0.1])[..., None]
+
+
+def alike(places, normals, dx, dy):
+    """The texels whose neighbour lies close by on the same surface."""
+    return (((shifted(places, dx, dy) - places) ** 2).sum(2) < 0.2**2) & ((shifted(normals, dx, dy) * normals).sum(2) > 0.9)
+
+
+def around(bad, places, normals, steps=2):
+    """Also the texels beside bad ones on the same surface, because a part of each of them can be inside another thing."""
+    for _ in range(steps):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            bad = bad | (shifted(bad, dx, dy) & alike(places, normals, dx, dy))
+    return bad
+
+
+def filled(light, steps=12):
+    """Corners inside another thing are black, and the triangles beside them would be dark. They get the light of the next corners."""
+    edges = np.concatenate([index[:, [0, 1]], index[:, [1, 2]], index[:, [2, 0]]])
+    edges = np.concatenate([edges, edges[:, ::-1]])
+    lit = light.max(1) > LEAST
+    for _ in range(steps):
+        a, b = edges[~lit[edges[:, 0]] & lit[edges[:, 1]]].T
+        total, count = np.zeros_like(light), np.zeros(len(light))
+        np.add.at(total, a, light[b])
+        np.add.at(count, a, 1)
+        new = count > 0
+        light = np.where(new[:, None], total / np.maximum(count, 1)[:, None], light)
+        lit |= new
+    return light
 
 
 def smooth(light, places, normals, used, step, reach):
@@ -176,38 +222,61 @@ def smooth(light, places, normals, used, step, reach):
     return np.where(used[..., None], total / np.maximum(weight, 1e-6)[..., None], 0)
 
 
-def spread(light, used, steps=10):
-    """Gives light to the texels beside the used ones, because the page mixes neighbours."""
+def nearest(light, wanted, known, places, normals):
+    """Gives the wanted texels the light of the known one that is nearest in the room and faces the same way."""
+    at = np.argwhere(known)
+    tree = KDTree(len(at))
+    for i, (y, x) in enumerate(at):
+        tree.insert(places[y, x], i)
+    tree.balance()
+    for y, x in np.argwhere(wanted):
+        for _, i, _ in tree.find_n(places[y, x], 60):
+            if normals[tuple(at[i])] @ normals[y, x] > 0.9:
+                light[y, x] = light[tuple(at[i])]
+                break
+        else:
+            wanted[y, x] = False
+    return light, wanted
+
+
+def spread(light, used, steps=10, near=lambda dx, dy: True):
+    """Gives light to the texels beside the used ones, because the page mixes neighbours. Returns the light and the texels that have it."""
     for _ in range(steps):
         total, count = np.zeros_like(light), np.zeros(used.shape, np.float32)
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
-            u = shifted(used, dx, dy)
+            u = shifted(used, dx, dy) & near(dx, dy)
             total += shifted(light, dx, dy) * u[..., None]
             count += u
         new = ~used & (count > 0)
         light = np.where(new[..., None], total / np.maximum(count, 1)[..., None], light)
         used = used | new
-    return light
+    return light, used
 
 
 places, facing = picture(1, "POSITION"), picture(1, "NORMAL", normal_space="OBJECT")
 used = places[..., 3] > 0.5
 places, facing = places[..., :3], facing[..., :3] * 2 - 1
 start = time.time()
-used &= ~hidden(places, facing, used)
+bad = hidden(places, facing, used)
 print(f"hidden texels: {time.time() - start:.0f} s, {used.mean():.0%} of the texture is used", flush=True)
 light = picture(samples)[..., :3]
-used &= light.max(2) > LEAST
+bad = used & (bad | (light.max(2) < LEAST))
+good = used & ~around(bad, places, facing)
+# The texels beside bad ones get the light of good ones on their surface. Those of a narrow surface have no good ones, and keep their own light.
+light, repaired = spread(light, good, 4, lambda dx, dy: alike(places, facing, dx, dy) & used)
+known = used & (repaired | ~bad)
+light, found = nearest(light, used & ~known, known, places, facing)
+used = known | found
 for step, reach in ((1, 0.09), (2, 0.18)):
     light = smooth(light, places, facing, used, step, reach)
 light = soft(light)
-spread(light, used).astype(np.float32).tofile(work / "texture.bin")
+spread(light, used)[0].astype(np.float32).tofile(work / "texture.bin")
 
 result = things.data.color_attributes.new("result", "FLOAT_COLOR", "POINT")
 things.data.color_attributes.active_color = result
 run(corner_samples, target="VERTEX_COLORS")
 corners = np.empty(len(position) * 4, np.float32)
 things.data.color_attributes["result"].data.foreach_get("color", corners)
-corners = soft(corners.reshape(-1, 4)[:, :3])
+corners = soft(filled(corners.reshape(-1, 4)[:, :3])).astype(np.float32)
 corners.tofile(work / "corners.bin")
 print("DONE mean", light[used].mean(0), corners.mean(0))

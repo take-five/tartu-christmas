@@ -235,7 +235,7 @@ def slice_of(kind):
 
 
 MODELS = {
-    "chair": chair, "stool": stool, "table": lambda: table(0.36, "#5a3a24"), "bigTable": lambda: table(0.55, "#4a3424"), "cone": cone, "paper": paper,
+    "chair": chair, "stool": stool, "table": lambda: table(0.36, "#74492b"), "bigTable": lambda: table(0.55, "#5e432e"), "cone": cone, "paper": paper,
     "Croissant": croissant, "Mandli-šokolaadi croissant": lambda: croissant(True), "Itaalia ahvileib": monkey, "Kardemonisai": knot,
     "Moonirull": lambda: swirl(CHOCOLATE * 0.7), "Kaneelirull": lambda: swirl(linear("#7a3d16"), 2.1), "Šokolaadisai": glazed, "Cruffin": cruffin,
     "green": lambda: slice_of("green"), "salmon": lambda: slice_of("salmon"),

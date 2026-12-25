@@ -73,5 +73,6 @@ const lamps = room.lamps.map((lamp) => {
   const { at, power, colour, shade } = { ...LAMP, ...lamp }
   return { at: [...at, lampHeight(room, lamp)], power, colour: rgb(colour), shade }
 })
-await write('room.json', JSON.stringify({ name, own, mark, side: SIDE, brightest: BRIGHTEST, kind: KIND, lamps }))
+const plan = [Math.min, Math.max].map((most) => [0, 1].map((k) => most(...room.plan.map((p) => p[k]))))
+await write('room.json', JSON.stringify({ name, own, mark, plan, side: SIDE, brightest: BRIGHTEST, kind: KIND, lamps }))
 console.log(`${name}: ${own} corners in the mesh and ${count - own} in ${kinds.length} kinds of pieces, ${flats.length} parts on the texture, ${density.toFixed(0)} texels for each metre`)
