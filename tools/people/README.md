@@ -70,6 +70,7 @@ Fields of `people.json`:
 - `coat`, `hatcolour`, `scarf`, `trousers`, `boots`, `gloves`: colours. The cloth is grey in the files, and the page gives other colours to most people.
 - `fit`: corrections of the coat. `sleeve` is the length of the sleeve, `shx` the place of the shoulder, `wide` the width, `collar` the height of the collar.
 - `bootz`: the height of the boots in metres. `legkeep`: how much of the leg stays under the coat. More hides gaps, and less hides trousers that come through the cloth.
+- `wedge`: a sole as wide as the shoe takes the place of a high heel, because nobody wears those in the snow. `skirt`: the height of the lower edge of a skirt under the coat, in metres. The skirt then moves like the coat.
 - `nohair`, `haircut`, `fringe`, `balding`, `blond`, `sharp`: corrections of the hair. `hairs` gives the natural colours, see `manifest.py`.
 - `girth`, `size`, `headshape`: a wider body, a smaller person, another form of the head.
 

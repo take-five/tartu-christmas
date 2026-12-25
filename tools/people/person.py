@@ -232,7 +232,23 @@ for i,v in enumerate(coat.data.vertices):
     t=(abs(x)-Sc[0]*.8)/(Sc[0]*.5);t=max(0,min(1,t));t=t*t*(3-2*t)
     far=max(0,min(1,(rad*1.5-pr.length)/(rad*.4)));t*=far;sl[i]=t
     w=T.lerp(Q,t);v.co=(g*w.x,w.y,w.z)
-coat.data.update();CV=[v.co.copy() for v in coat.data.vertices];hem=min(v.z for v in CV)
+coat.data.update()
+def single_layer():
+    'below the belt a coat keeps only its outer cloth. A lining or a second flap comes through it when the legs move. Near the hem it stays, further inside.'
+    global sl
+    t=BVHTree.FromPolygons([v.co for v in coat.data.vertices],[tuple(p.vertices) for p in coat.data.polygons])
+    out=lambda q:Vector((q.x,q.y-yc,0)).normalized();hidden=lambda q:t.ray_cast(q+out(q)*.0008,out(q),.03)[0] is not None
+    low=min(v.co.z for v in coat.data.vertices)+.05
+    b=bmesh.new();b.from_mesh(coat.data);b.verts.ensure_lookup_table();own=b.verts.layers.int.new('own')
+    for v in b.verts:v[own]=v.index
+    skirt=lambda v:v.co.z<pel.z+.08 and sl[v.index]<.2
+    kill=[f for f in b.faces if all(skirt(v) and v.co.z>low for v in f.verts) and all(hidden(q) for q in [v.co.lerp(f.calc_center_median(),.1) for v in f.verts]+[f.calc_center_median()])]
+    under=[v for v in b.verts if skirt(v) and (hidden(v.co) or v.normal.dot(out(v.co))<-.3)]
+    print('LAYER',len(kill),'of',len(b.faces),'moved',len(under))
+    for v in under:v.co-=out(v.co)*.016
+    bmesh.ops.delete(b,geom=kill,context='FACES');sl=np.array([sl[v[own]] for v in b.verts]);b.verts.layers.int.remove(own);b.to_mesh(coat.data);b.free()
+single_layer()
+CV=[v.co.copy() for v in coat.data.vertices];hem=min(v.z for v in CV)
 # ---------- hidden body and visible neck
 body_bvh=BVHTree.FromPolygons([Vector(p) for p in P],polys)
 cp=[tuple(p.vertices) for p in coat.data.polygons];cb=BVHTree.FromPolygons(CV,cp)
@@ -379,15 +395,24 @@ if scarfs:
         if o.name.startswith(('loop','tail')):bmesh.ops.recalc_face_normals(b,faces=b.faces)
         b.to_mesh(o.data);b.free();bind(o,ws)
 # ---------- coat weights
+def swing(v):
+    'cloth between the legs moves with both of them, or it tears open in front'
+    low=max(0,min(1,(pel.z+.03-v.z)/max(.12,pel.z-hem)));side=max(0,min(1,.5+v.x/.22));a=min(1,low*1.7)*.93
+    return {'Bip01 Pelvis':1-a,'Bip01 L Thigh':a*side,'Bip01 R Thigh':a*(1-side)}
 ws=[]
 for i,v in enumerate(CV):
     low=max(0,min(1,(pel.z+.03-v.z)/max(.12,pel.z-hem)))
     if sl[i]>.35:ws.append(near(v,6,'Calf|Foot|Toe|Head|Thigh|Pelvis' if v.z>pel.z+.08 else 'Calf|Foot|Toe|Head|Thigh|Pelvis|Spine'))
     elif low<=0:ws.append(near(v,8,'Calf|Foot|Toe|Finger|Head|Forearm|Hand'+('' if abs(v.x)>S.x*.75 and v.z>S.z-.2 else '|UpperArm')))
     else:
-        side=max(0,min(1,.5+v.x/.13));side=side*side*(3-2*side);a=min(1,low*1.7)*.93
-        ws.append({'Bip01 Pelvis':1-a,'Bip01 L Thigh':a*side,'Bip01 R Thigh':a*(1-side)})
+        ws.append(swing(v))
 bind(coat,ws)
+if C.get('skirt'):   # the skirt under the coat moves like the coat
+    for i in range(len(P)):
+        if C['skirt']<P[i][2]<pel.z and legw[i]+wsum_p[i]>.5:
+            for g in list(mesh.data.vertices[i].groups):mesh.vertex_groups[g.group].remove([i])
+            for n,x in swing(Vector(P[i])).items():mesh.vertex_groups[n].add([i],x,'REPLACE')
+            P[i][:2]=np.array([0,yc])+(P[i][:2]-np.array([0,yc]))*.94;mesh.data.vertices[i].co=mw.inverted()@Vector(P[i])
 # ---------- hat
 if C.get('hat'):
     # The beanie of Rocketbox Delivery_Male_01, see hatextract.py. All heads of a group have the same eye position,
@@ -487,6 +512,39 @@ for i in range(len(P)):
             h_=cb.ray_cast(c,d.normalized(),.006)
             if h_[0]:c=c-d.normalized()*.006
             mesh.data.vertices[i].co=mw.inverted()@c
+# winter boots instead of high heels: a sole as wide as the shoe takes the place of the thin heel
+if C.get('wedge'):
+    link=list(range(len(P)))
+    def end(k):
+        while link[k]!=k:k=link[k]
+        return k
+    for i,p in enumerate(polys):
+        if kind[i]=='body':
+            for j in p[1:]:link[end(j)]=end(p[0])
+    # trousers that hang over the shoe are a piece of their own and end higher
+    lowest={}
+    for i in range(len(P)):lowest[end(i)]=min(lowest.get(end(i),9),P[i][2])
+    soles=[]
+    for g in(1,-1):
+        own={i for i in range(len(P)) if P[i][0]*g>0 and legw[i]>.5 and P[i][2]<.2 and lowest[end(i)]<.012};Q=P[[i for i in own if P[i][2]<.1]]
+        shoe_=BVHTree.FromPolygons([Vector(q) for q in P],[p for p in polys if all(j in own for j in p)]);cast=lambda q,d:shoe_.ray_cast(Vector(q),Vector(d))[0]
+        x0,y0=Q[:,:2].min(0);x1,y1=Q[:,:2].max(0);xs=np.linspace(x0,x1,15)
+        arch=[(y,min([h.z for x in xs for h in[cast((x,y,-.05),(0,0,1))] if h] or [0])) for y in np.linspace(y0+(y1-y0)*.3,y1-(y1-y0)*.05,30)]
+        top_=max(z for _,z in arch);ball=min(y for y,z in arch if z>.01)-.01
+        tops=[];n_=9;back=max(h.y for x in xs for h in[cast((x,y1+.2,top_+.01),(0,-1,0))] if h)
+        # wide trousers hide the shoe, so the thin heel and the ball limit the sole
+        heel=Q[(Q[:,2]<.01)&(Q[:,1]>ball+.03)];back=min(back,heel[:,1].max()+.02);mid=heel[:,0].mean()
+        for k in range(n_):
+            y=ball+(back-.006-ball)*k/(n_-1);z=max(.006,min([h.z for x in xs[4:11] for h in[cast((x,y,-.05),(0,0,1))] if h and h.z>.012] or [top_])) if k<n_-2 else top_
+            lo,hi=[cast((((x0+x1)/2+q*.2),y,z+.01),(-q,0,0)) for q in(-1,1)]
+            if lo and hi and hi.x-lo.x>.015:tops.append((max(lo.x+.002,mid-.034),min(hi.x-.002,mid+.034),y,z+.012))
+        print('WEDGE',g,'height',round(top_,3),'length',round(back-ball,3),'rows',len(tops))
+        vv=[q for a_,b_,y,z in tops for q in((a_,y,z),(b_,y,z),(a_,y,0),(b_,y,0))];ff=[]
+        for k in range(len(tops)-1):
+            c=4*k;ff+=[(c,c+4,c+6,c+2),(c+1,c+3,c+7,c+5),(c+2,c+6,c+7,c+3)]
+        c=4*(len(tops)-1);ff+=[(0,2,3,1),(c,c+1,c+3,c+2)]
+        soles.append((vv,ff))
+        faces_del|={i for i,p in enumerate(polys) if all(j in own and P[j][2]<top_-.008 and P[j][1]>ball+(back-ball)*.55 for j in p)}
 # ---------- one atlas for the head and the hair. It holds only the islands that are still in use.
 live=[i for i in range(len(polys)) if i not in faces_del];par={}
 def root(a):
@@ -539,6 +597,13 @@ for k in mats:mesh.data.materials.append(mats[k])
 for p in mesh.data.polygons:p.material_index=list(mats).index(part[p.index]) if part[p.index] in mats else 0
 b=bmesh.new();b.from_mesh(mesh.data);b.faces.ensure_lookup_table();bmesh.ops.delete(b,geom=[b.faces[i] for i in faces_del],context='FACES');b.to_mesh(mesh.data);b.free()
 for a_ in list(mesh.data.color_attributes):mesh.data.color_attributes.remove(a_)
+if C.get('wedge'):
+    # one point of the shoe gives the colour of the sole
+    spot=np.mean([LU[i][0] for i in range(len(polys)) if part[i]=='shoes' and P[list(polys[i])][:,2].max()<.05],0)
+    for vv,ff in soles:
+        o=newmesh('sole',vv,ff,[tuple(spot)]*len(vv));onemat(o,mats['shoes'])
+        for p in o.data.polygons:p.use_smooth=False
+        bind(o,[near(Vector(v),4,'Toe|Thigh') for v in vv])
 for o in parts:
     for u in o.data.uv_layers:u.name='UVMap'
     for a_ in list(o.data.color_attributes):o.data.color_attributes.remove(a_)
