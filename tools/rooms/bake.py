@@ -18,13 +18,15 @@ room = json.loads((work / "room.json").read_text())
 samples, side, corner_samples = [int(n) for n in numbers] + [320, room["side"], 256][len(numbers):]
 
 # Watts for each unit of power in the description of the room. They make the room about as bright as its lamps did before.
-WATTS = {"cone": 6.6, "spot": 12.0, "paper": 16.0, None: 7.0}
+WATTS = {"cone": 6.6, "spot": 12.0, "paper": 16.0, "disc": 3.2, None: 7.0}
 # Things close to a lamp stay below this light. The page would show them as white spots.
 MOST = 2.0
 # Darker texels are those where two surfaces lie in one plane.
 LEAST = 0.012
 # The page lets lamps with a shade throw a part of their light to all sides. A large weak lamp below each of them does the same here.
 FILL = 0.2
+# A disc is wide and close to a wall, and most of its light in the room comes back from that wall.
+DISC_FILL = 0.8
 # Eyes get used to orange light, and the light of the lamps on the page is not made warmer by the walls.
 PALE = 0.04
 # The share of white in the light of the lamps. The walls make it warm again.
@@ -101,22 +103,25 @@ if (kind == 1).any():
 
 for k, lamp in enumerate(room["lamps"]):
     shade, (x, y, z) = lamp.get("shade"), lamp["at"]
-    data = bpy.data.lights.new(f"lamp{k}", "SPOT" if shade == "spot" else "POINT")
+    data = bpy.data.lights.new(f"lamp{k}", {"spot": "SPOT", "disc": "AREA"}.get(shade, "POINT"))
     data.energy = lamp["power"] * WATTS[shade]
     data.color = [v * (1 - WHITE) + WHITE for v in lamp["colour"]]
     # The light of the paper shade comes from all of it. The cone of a lamp keeps its light in, because it is part of the mesh.
-    data.shadow_soft_size = {"paper": 0.2, "spot": 0.04}.get(shade, 0.035)
+    if shade == "disc":
+        data.shape, data.size = "DISK", 0.39
+    else:
+        data.shadow_soft_size = {"paper": 0.2, "spot": 0.04}.get(shade, 0.035)
     if shade == "spot":
         data.spot_size, data.spot_blend = math.radians(130), 0.7
     o = bpy.data.objects.new(data.name, data)
-    o.location = (x, y, z + (0.05 if shade != "spot" else -0.01))
+    o.location = (x, y, z + {"spot": -0.01, "disc": -0.01}.get(shade, 0.05))
     scene.collection.objects.link(o)
 
-    if shade in ("spot", "cone"):
+    if shade in ("spot", "cone", "disc"):
         wide = bpy.data.lights.new(f"fill{k}", "POINT")
-        wide.energy, wide.color, wide.shadow_soft_size = data.energy * FILL, data.color, 0.3
+        wide.energy, wide.color, wide.shadow_soft_size = data.energy * (DISC_FILL if shade == "disc" else FILL), data.color, 0.3
         below = bpy.data.objects.new(wide.name, wide)
-        below.location = (x, y, z - (0.4 if shade == "cone" else 0.12))
+        below.location = (x, y, z - (0.12 if shade == "spot" else 0.4))
         scene.collection.objects.link(below)
 
 bpy.context.view_layer.objects.active = things

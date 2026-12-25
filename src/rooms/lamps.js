@@ -1,16 +1,18 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { placed } from './models.js'
-import { put } from './shapes.js'
+import { leg, put } from './shapes.js'
 
 /** What a lamp has when the room does not say it. The reach is in metres. */
 export const LAMP = { power: 7, reach: 9, colour: '#ffc988' }
 /** Lamps with these shades shine down. */
-export const DOWNWARD = new Set(['spot', 'cone'])
+export const DOWNWARD = new Set(['spot', 'cone', 'disc'])
 /** Colours above 1 are light, as in the tiles far away. */
 const BULB = [5, 3.8, 2.4]
 const INSIDE = [1.5, 1.2, 0.75]
 const [PAPER, FOLD] = [[1.62, 1.22, 0.8], [1.44, 1.1, 0.7]]
+/** The lower side of a white disc is a large and soft lamp. */
+const GLOW = [2.5, 2.1, 1.6]
 const CORD = rgb('#1c1a18')
 const BRASS = rgb('#b08a45')
 const RIBS = 32
@@ -18,13 +20,21 @@ const RIBS = 32
 /** Metres above the floor. */
 export const lampHeight = (room, { y }) => y ?? Math.min(2.2, room.height - 0.45)
 
-/** `shade` is 'paper', 'cone', 'spot' or nothing. The cord goes up to the height `top`. */
+/** `shade` is 'paper', 'cone', 'spot', 'disc' or nothing. A disc has an arm to the wall behind it. The cord goes up to the height `top`. */
 export function drawLamp(builder, f, y, shade, top) {
   const at = (geometry, height, colour) => put(builder, f, geometry, [0, height, 0], colour)
   if (shade === 'spot') {
     // It hangs on the rail of a `track`.
     at(new THREE.CylinderGeometry(0.035, 0.035, 0.17, 12), y + 0.09, CORD)
     return at(new THREE.CylinderGeometry(0.028, 0.028, 0.004, 12), y, BULB)
+  }
+  if (shade === 'disc') {
+    if (!placed(builder, f, 'disc', [0, y, 0])) {
+      at(new THREE.CylinderGeometry(0.03, 0.23, 0.03, 24), y + 0.017, rgb('#e6e3dc'))
+      leg(builder, f, [0, y + 0.03, 0], [0, y + 0.26, -0.1], 0.009, CORD)
+      leg(builder, f, [0, y + 0.26, -0.1], [0, y + 0.2, -0.45], 0.009, CORD)
+    }
+    return at(new THREE.CylinderGeometry(0.195, 0.195, 0.004, 32), y, GLOW)
   }
   builder.box(f, -0.004, 0.004, y + 0.1, top, -0.004, 0.004, CORD, { back: true })
   if (shade === 'paper') {

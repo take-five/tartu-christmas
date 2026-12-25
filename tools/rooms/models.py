@@ -1,6 +1,6 @@
-"""Makes public/rooms/models.glb.gz: a chair, a stool, tables, lamps and pastries.
+"""Makes public/rooms/models.glb.gz: chairs, stools, tables, lamps and the goods of the cafes.
 Usage: blender -b --factory-startup -P models.py -- <file.glb.gz>
-The forms are from the photos of Cruffin that GUESSES.md names. The sizes are those of src/rooms/cafe.js and bakery.js, because people sit on the chairs."""
+The forms are from the photos of Cruffin and Karlova Kohv that GUESSES.md names. The sizes are those of src/rooms/cafe.js, bakery.js and roastery.js, because people sit on the chairs."""
 import gzip
 import math
 import pathlib
@@ -233,12 +233,96 @@ def slice_of(kind):
         fish = band if fish is None else fish + band
     return bread + cheese.move(y=0.049) + fish + leaves(4, 0.026, 0.067, 0.009)
 
+PALE_OAK, OAK_TOP = "#d9ae78", "#cf9c62"
+
+
+def square_stool(h, w=0.34):
+    """A stool of light oak with a flat square seat and four straight legs that lean out."""
+    out = board(w, w, 0.02, edge(h - 0.034, h, 0.006, 2), OAK_TOP, WOOD, (3, 3))
+    lean = lambda y: 0.022 * (1 - y / h)
+    at = w / 2 - 0.045
+    for s in (-1, 1):
+        for d in (-1, 1):
+            post = slab(rounded(0.036, 0.036, 0.005, 2), [(0.004, 0), (0, 0.004), (0, h * 0.35), (0, h * 0.7), (0, h - 0.033)], PALE_OAK, WOOD, ())
+            post.uv = np.column_stack([post.places[:, 0] + post.places[:, 2], post.places[:, 1]])
+            out += post.bend(lambda x, y, z, s=s, d=d: (x + s * (at + lean(y)), y, z + d * (at + lean(y))))
+        # Rungs join the legs below the seat and near the floor, at different heights on the two pairs of sides.
+        for y, along in ((h - 0.075, False), (h - 0.075, True), (h * 0.34, False), (h * 0.42, True)):
+            long = 2 * (at + lean(y))
+            rung = slab(rounded(long, 0.018, 0.004, 2), [(0, y - 0.017), (0, y + 0.017)], PALE_OAK, WOOD, ())
+            rung.uv = np.column_stack([rung.places[:, 2] + rung.places[:, 1], rung.places[:, 0]])
+            out += rung.move(d=s * (at + lean(y))).turn(90 if along else 0)
+    return out
+
+
+def oak_table(w=0.66, h=0.74):
+    """A square table of oak with round edges. The board has a net, because cups and a candle throw shadows on it."""
+    out = board(w, w, 0.02, edge(h - 0.034, h, 0.007), OAK_TOP, WOOD, (8, 8))
+    at = w / 2 - 0.05
+    for s in (-1, 1):
+        for d in (-1, 1):
+            post = slab(rounded(0.045, 0.045, 0.006, 2), [(0.004, 0), (0, 0.004), (0, h * 0.35), (0, h * 0.7), (0, h - 0.033)], PALE_OAK, WOOD, ())
+            post.uv = np.column_stack([post.places[:, 0] + post.places[:, 2], post.places[:, 1]])
+            out += post.move(s * at, 0, d * at)
+        for along in (False, True):
+            rail = slab(rounded(2 * at, 0.02, 0.004, 2), [(0, h - 0.1), (0, h - 0.034)], PALE_OAK, WOOD, ())
+            rail.uv = np.column_stack([rail.places[:, 2] + rail.places[:, 1], rail.places[:, 0]])
+            out += rail.move(d=s * at).turn(90 if along else 0)
+    return out
+
+
+def disc():
+    """A flat white lamp on a thin bent arm. The arm goes to the wall behind it. The light below it is part of the room."""
+    shade = lathe([(0.197, 0.003), (0.226, 0.0), (0.231, 0.003), (0.229, 0.007), (0.17, 0.018), (0.09, 0.028), (0.035, 0.034), (0.018, 0.045), (0.004, 0.046)], "#ece9e2", 48)
+    turns = np.linspace(0, math.pi, 13)
+    bow = [(-0.075 + 0.075 * math.cos(t), 0.2 + 0.075 * math.sin(t), 0) for t in turns]
+    line = [(0, 0.04, 0), (0, 0.12, 0), *bow, (-0.165, 0.172, 0), (-0.2, 0.154, 0), (-0.26, 0.15, 0), (-0.46, 0.15, 0)]
+    plate = lathe([(0.04, 0), (0.04, 0.012), (0.036, 0.018), (0.002, 0.018)], "#6d7072", 20).turn(90, "s").move(0, 0.15, -0.475)
+    return shade + sweep(line, 0.0085, "#6d7072", 8).turn(-90) + plate
+
+
+def bag():
+    """A white paper bag of coffee with a flat folded top."""
+    layers = [(0.006, 0), (0, 0.006), (0, 0.06), (0, 0.12), (0, 0.17), (0.001, 0.21), (0.001, 0.235), (0.001, 0.252), (0.003, 0.262), (0.003, 0.27)]
+    out = slab(rounded(0.132, 0.078, 0.014, 3), layers, "#e6e1d6", PLAIN, (0.5,))
+    # It gets thin towards the fold, and the paper has soft creases.
+    out.bend(lambda s, y, d: (s + 0.0015 * np.sin(y * 70), y, d * (1 - 0.86 * np.clip((y - 0.14) / 0.09, 0, 1) ** 1.3) + 0.0018 * np.sin(s * 85 + y * 40) * (y > 0.01)))
+    y = out.places[:, 1]
+    out.colour = mix(out.colour, out.colour * 0.78, (np.abs(y - 0.235) < 0.003) * 1.0)
+    return out
+
+
+def muffin():
+    """A dark muffin in a paper cup with folds, with pieces of chocolate on it."""
+    sides = 36
+    paper_cup = lathe([(0.004, 0), (0.026, 0), (0.0265, 0.002), (0.031, 0.02), (0.036, 0.04)], "#5a3a26", sides)
+    fold = 1 + 0.035 * (np.arange(len(paper_cup.places)) % 2 * 2 - 1) * (paper_cup.places[:, 1] > 0.001)
+    paper_cup.places[:, 0] *= fold
+    paper_cup.places[:, 2] *= fold
+    top, r, a = dome(0.088, 0.036, 0.088, lambda r, a: np.sqrt(np.clip(1 - r**2.6, 0, 1)) * (1 + 0.07 * np.sin(a * 3 + r * 6)), linear("#4a2817"), 8, 26, CRUST)
+    top.colour = mix(linear("#53301c"), linear("#2e170d"), 0.5 + 0.5 * np.sin(a * 5 + r * 14))
+    return paper_cup + top.move(y=0.036) + crumbs(8, 0.026, 0.066, 0.009, [CHOCOLATE, CHOCOLATE * 1.8])
+
+
+def sandwich():
+    """Two slices of dark bread with a filling, in a band of brown paper."""
+    out = None
+    for low, high, inset, colour in ((0, 0.018, 0, "#a06a3c"), (0.018, 0.024, -0.003, "#5c7d33"), (0.024, 0.032, 0.001, "#e3c98a"), (0.032, 0.038, -0.002, "#c4574a"), (0.038, 0.043, -0.003, "#6a8a3a"), (0.043, 0.061, 0, "#a06a3c")):
+        r = min(0.004, (high - low) / 2)
+        part = slab(rounded(0.112, 0.082, 0.01, 3), [(inset + r, low), (inset, low + r), (inset, high - r), (inset + r, high)], colour, CRUST, (0.5,) if high > 0.06 or low == 0 else ())
+        part.bend(lambda s, y, d, k=low: (s, y + (0.0015 * np.sin(s * 160 + k * 900) if 0.01 < k < 0.042 else 0), d))
+        out = part if out is None else out + part
+    band = slab(rounded(0.05, 0.088, 0.008, 3), [(0.002, -0.0005), (0, 0.002), (0, 0.06), (0.002, 0.0635)], "#c2a17a", PLAIN, (0.5,))
+    return out + band.move(y=0.0006)
+
+
 
 MODELS = {
     "chair": chair, "stool": stool, "table": lambda: table(0.36, "#74492b"), "bigTable": lambda: table(0.55, "#5e432e"), "cone": cone, "paper": paper,
     "Croissant": croissant, "Mandli-šokolaadi croissant": lambda: croissant(True), "Itaalia ahvileib": monkey, "Kardemonisai": knot,
     "Moonirull": lambda: swirl(CHOCOLATE * 0.7), "Kaneelirull": lambda: swirl(linear("#7a3d16"), 2.1), "Šokolaadisai": glazed, "Cruffin": cruffin,
     "green": lambda: slice_of("green"), "salmon": lambda: slice_of("salmon"),
+    "oakStool": lambda: square_stool(0.645), "lowStool": lambda: square_stool(0.465), "oakTable": oak_table, "disc": disc, "bag": bag, "muffin": muffin, "sandwich": sandwich,
 }
 
 if __name__ == "__main__":

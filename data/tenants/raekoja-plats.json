@@ -1,7 +1,7 @@
 {
   "about": "Who is on the ground floor of each house on Raekoja plats, read on 2026-12-25. A house without a number of its own street has the street in its name. A date is null when the source has none. People read this file. The page takes the kinds from `behind` in data/fronts.",
   "tenants": [
-    {"house": "1", "name": "Karlova Kohv", "kind": "cafe", "source": "https://karlovakohv.ee/cafes", "date": null, "note": "The room has a pink wall behind an oak counter and a blue coffee machine: https://tartu.postimees.ee/8008244 (2024-04-26). No source shows which windows belong to it."},
+    {"house": "1", "name": "Karlova Kohv", "kind": "cafe", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17", "note": "https://karlovakohv.ee/cafes gives its opening hours, read on 2026-12-25. The room has a pink wall behind an oak counter and a blue coffee machine: https://tartu.postimees.ee/8008244 (2024-04-26). No source shows which windows belong to it."},
     {"house": "1", "name": "TACORA", "kind": "restaurant", "source": "https://sevensons.ee/kohad/tacora/", "date": null, "note": "No source shows which windows belong to it."},
     {"house": "1", "name": "Blood Milk Water", "kind": "bar", "source": "https://sevensons.ee/en/places/blood-milk-water/", "date": null, "note": "Three symbols above the door and no name. No source shows which windows belong to it."},
     {"house": "1a", "name": "Raekoja apteek", "kind": "pharmacy", "source": "https://tartukorraldab.ee/tartu-sumin/sumina-ala/", "date": "2026-08-17"},

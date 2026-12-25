@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { BAKERY } from './bakery.js'
 import { CAFE } from './cafe.js'
+import { ROASTERY } from './roastery.js'
 import { box, disc, lump, plot, post, put } from './shapes.js'
 
 const WOOD = '#7a5233'
@@ -16,6 +17,7 @@ const SPARK = [3.4, 2.4, 1.2]
 const KINDS = {
   ...CAFE,
   ...BAKERY,
+  ...ROASTERY,
   bench: {
     draw(builder, f, { w, colour = '#5b3a34' }) {
       box(builder, f, 0, w, 0, 0.45, -0.28, 0.25, rgb(colour))

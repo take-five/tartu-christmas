@@ -1,7 +1,8 @@
 import { boxOf } from '../geo/Lookup.js'
-import { distanceToSegment, edge, inside } from '../geo/polygon.js'
+import { distanceToSegment, edge, inside, offset } from '../geo/polygon.js'
 import * as MODULES from '../landmarks/index.js'
 import { SITES } from '../landmarks/sites.js'
+import { ROOMS } from '../rooms/list.js'
 
 // The deck of a landmark is sampled this often, which keeps a curved deck within 1 cm.
 const DECK_SAMPLES = 32
@@ -32,7 +33,7 @@ function deckAt(site, item) {
 
 /**
  * Takes the hand-made landmarks out of the map. The result has `landmarks`, the map without
- * the items they replace, the ids of those items as `replaced`, `footprints`, which are the outlines that they cover, `floors` to walk on, and `obstacles` for the visitors of the square. `terrain` has no decks yet.
+ * the items they replace, the ids of those items as `replaced`, `footprints`, which are the outlines that they cover, `floors` to walk on, `cellars`, the outlines of rooms that need a hole in the ground, and `obstacles` for the visitors of the square. `terrain` has no decks yet.
  */
 export function withLandmarks(map, terrain) {
   const [buildings, decks, points] = ['buildings', 'decks', 'statues'].map((kind) => new Map(map[kind].map((item) => [item.id, item])))
@@ -58,7 +59,8 @@ export function withLandmarks(map, terrain) {
     footprints,
     obstacles: landmarks.flatMap((site) => site.module.obstacles?.(site) ?? []),
     grades: landmarks.flatMap((site) => site.module.grades?.(site) ?? []),
-    cellars: landmarks.flatMap((site) => site.module.cellars?.(site) ?? []),
+    // The glass of the shops in a hall stands a little outside its outline.
+    cellars: ROOMS.filter((room) => room.isSunk).map(({ ring }) => offset(ring, 0.15)),
     floors: landmarks.flatMap((site) => site.module.floors?.(site) ?? []),
     roads: landmarks.reduce((roads, { module }) => module.roads?.(roads) ?? roads, map.roads),
     buildings: left(map.buildings),
