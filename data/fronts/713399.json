@@ -1,0 +1,32 @@
+{
+  "id": 713399,
+  "address": "Puiestee 94",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1465630990527489 (roadexplorer001, CC BY-SA 4.0, 2022-05-04)", "left": "https://www.mapillary.com/app/?pKey=474974210811069 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#bbac8b",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#a89a7b",
+  "frame": "#6d3d37",
+  "pipe": "#4d3f39",
+  "roof": {"cover": "tin", "colour": "#8f3f39"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 14.1,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.8, "plinth": {"to": 0.5, "colour": "#7b7466", "surface": "plaster"}, "cornice": {"h": 0.45, "d": 0.4, "colour": "#6f6455"}, "windows": [{"x": [1.5, 3.8], "y": 1.05, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "flat"}, {"x": [1.5, 3.8], "y": 4.45, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "flat"}], "pipes": [0.1]},
+        {"from": 4.8, "to": 8.7, "plinth": {"to": 0.5, "colour": "#7b7466", "surface": "plaster"}, "windows": [{"x": [6.75], "y": 3.45, "w": 0.85, "h": 2.75, "panes": "six", "surround": "flat"}], "doors": [{"x": 6.75, "y": 0.2, "w": 1.5, "h": 2.25, "colour": "#8b4340", "surround": "flat"}], "painting": [{"colour": "#a89a7b", "points": [[7.09, 7.15], [7.04, 7.32], [6.92, 7.44], [6.75, 7.49], [6.58, 7.44], [6.46, 7.32], [6.41, 7.15], [6.46, 6.98], [6.58, 6.86], [6.75, 6.81], [6.92, 6.86], [7.04, 6.98]]}, {"colour": "#3a3632", "points": [[6.99, 7.15], [6.96, 7.27], [6.87, 7.36], [6.75, 7.39], [6.63, 7.36], [6.54, 7.27], [6.51, 7.15], [6.54, 7.03], [6.63, 6.94], [6.75, 6.91], [6.87, 6.94], [6.96, 7.03]]}]},
+        {"from": 8.7, "to": 14.1, "plinth": {"to": 0.5, "colour": "#7b7466", "surface": "plaster"}, "cornice": {"h": 0.45, "d": 0.4, "colour": "#6f6455"}, "windows": [{"x": [10.0, 12.6], "y": 1.05, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "flat"}, {"x": [10.0, 12.6], "y": 4.45, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "flat"}], "pipes": [14.0]}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 9.7,
+      "source": "front",
+      "colour": "#666c70",
+      "plinth": {"to": 0.5, "colour": "#7b7466", "surface": "plaster"},
+      "windows": []
+    }
+  ]
+}

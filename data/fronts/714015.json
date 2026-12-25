@@ -1,0 +1,30 @@
+{
+  "id": 714015,
+  "address": "Puiestee 90",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=683766722880282 (roadexplorer001, CC BY-SA 4.0, 2022-05-04)", "left": "https://www.mapillary.com/app/?pKey=934772000779101 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#8f865c",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#a49b72",
+  "frame": "#eceae3",
+  "pipe": "#6b4a42",
+  "roof": {"cover": "tin", "colour": "#83463f"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 14.0,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.1, "plinth": {"to": 0.45, "colour": "#6f6a55", "surface": "plaster"}, "windows": [{"x": [1.8], "y": 0.75, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "sill"}]},
+        {"from": 4.1, "to": 8.1, "plinth": {"to": 0.45, "colour": "#6f6a55", "surface": "plaster"}, "windows": [{"x": [6.1], "y": 4.3, "w": 1.1, "h": 1.2, "panes": "pair", "surround": "sill"}], "doors": [{"x": 5.9, "y": 0.2, "w": 1.0, "h": 2.0, "colour": "#5b5145", "surround": "none"}]},
+        {"from": 8.1, "to": 14.0, "plinth": {"to": 0.45, "colour": "#6f6a55", "surface": "plaster"}, "windows": [{"x": [8.8, 12.1], "y": 0.75, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "sill"}], "pipes": [13.9]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 8.3,
+      "source": "front",
+      "parts": [{"from": 0, "to": 8.3, "plinth": {"to": 0.45, "colour": "#6f6a55", "surface": "plaster"}, "windows": [{"x": [2.3, 6.0], "y": 0.8, "w": 1.1, "h": 1.35, "panes": "pair", "surround": "sill", "source": "guess"}], "painting": [{"colour": "#eceae3", "points": [[3.65, 4.0], [4.75, 4.0], [4.75, 5.25], [3.65, 5.25]]}, {"colour": "#4a545c", "points": [[3.73, 4.08], [4.16, 4.08], [4.16, 5.17], [3.73, 5.17]]}, {"colour": "#4a545c", "points": [[4.24, 4.08], [4.67, 4.08], [4.67, 5.17], [4.24, 5.17]]}]}]
+    }
+  ]
+}

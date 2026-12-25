@@ -1,0 +1,52 @@
+{
+  "id": 713937,
+  "address": "Puiestee 81",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=809905553278635 (richlv, CC BY-SA 4.0, 2019-04-21)", "front2": "https://www.mapillary.com/app/?pKey=970253160385854 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#dcb068",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#e0dbcf",
+  "frame": "#eceae3",
+  "pipe": "#8e3d33",
+  "roof": {"cover": "tin", "colour": "#9c3f3f"},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 14.3,
+      "source": "front",
+      "plinth": {"to": 1.0, "colour": "#8d8678", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#d8cdb4"},
+      "pilasters": {"x": [0.72, 13.54], "w": 1.4, "d": 0.06, "colour": "#e0dbcf", "to": 11.3, "from": 1.0},
+      "windows": [
+        {"x": [3.5, 7.15, 10.8], "y": 1.75, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat"},
+        {"x": [3.5, 7.15, 10.8], "y": 5.1, "w": 1.2, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [3.5, 10.8], "y": 8.4, "w": 1.2, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [7.15], "y": 7.75, "w": 1.2, "h": 2.3, "panes": "door", "surround": "sill"}
+      ],
+      "balconies": [{"x": 7.15, "y": 7.5, "w": 2.9, "d": 1.0, "colour": "#4b4744"}]
+    },
+    {
+      "ringPoint": 10,
+      "length": 37.9,
+      "source": "front",
+      "plinth": {"to": 1.0, "colour": "#8d8678", "surface": "plaster"},
+      "cornice": {"h": 0.7, "d": 0.45, "colour": "#d8cdb4"},
+      "pilasters": {"x": [0.72, 37.15], "w": 1.4, "d": 0.06, "colour": "#e0dbcf", "to": 11.3, "from": 1.0},
+      "windows": [
+        {"x": [5.4, 13.5, 17.5, 21.5, 25.5, 33.6], "y": 1.25, "w": 1.6, "h": 2.1, "panes": "shop", "surround": "flat", "arch": 0.35, "kind": "sash"},
+        {"x": [5.4, 9.5, 13.5, 17.5, 21.5, 25.5, 29.5, 33.6], "y": 5.1, "w": 1.2, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [5.4, 9.5, 13.5, 17.5, 21.5, 25.5, 29.5, 33.6], "y": 8.4, "w": 1.2, "h": 1.65, "panes": "cross", "surround": "sill"}
+      ],
+      "doors": [
+        {"x": 9.5, "y": 0.5, "w": 1.5, "h": 2.6, "colour": "#a7a6a2", "arch": 0.35, "surround": "flat"},
+        {"x": 29.5, "y": 0.5, "w": 1.5, "h": 2.6, "colour": "#a7a6a2", "arch": 0.35, "surround": "flat"}
+      ],
+      "panels": [
+        {"x": [9.5, 29.5], "y": 4.55, "w": 2.3, "h": 0.4, "d": 0.45, "colour": "#e0dbcf", "surface": "plaster"},
+        {"x": [9.5, 29.5], "y": 7.85, "w": 2.3, "h": 0.4, "d": 0.45, "colour": "#e0dbcf", "surface": "plaster"}
+      ],
+      "gable": {"x": 29.5, "w": 4.2, "rise": 2.2},
+      "pipes": [19.4, 35.9]
+    }
+  ]
+}

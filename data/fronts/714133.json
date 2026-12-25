@@ -1,0 +1,44 @@
+{
+  "id": 714133,
+  "address": "Puiestee 75",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=132645055489572 (richlv, CC BY-SA 4.0, 2019-04-21)", "left": "https://www.mapillary.com/app/?pKey=2721736021412827 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#bd7550",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#6a4f38",
+  "frame": "#eceae3",
+  "pipe": "#a9adb0",
+  "roof": {"cover": "sheet", "colour": "#6f6a64"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 17.1,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 3.8, "colour": "#7b6443", "surface": "plaster", "plinth": {"to": 0.45, "colour": "#7d776b", "surface": "plaster"}, "windows": [{"x": [0.95, 2.6], "y": 4.15, "w": 0.95, "h": 1.1, "panes": "pair", "surround": "boards"}, {"x": [2.6], "y": 1.35, "w": 1.0, "h": 1.3, "panes": "pair", "surround": "boards"}], "panels": [{"x": [0.95], "y": 1.35, "w": 1.0, "h": 1.3, "d": 0.03, "colour": "#6a5638", "surface": "plaster"}], "pipes": [0.1]},
+        {"from": 3.8, "to": 17.1, "colour": "#7b6443", "surface": "boards", "plinth": {"to": 0.45, "colour": "#7d776b", "surface": "plaster"}, "windows": [{"x": [4.8, 8.15, 11.35, 14.7], "y": 4.15, "w": 0.95, "h": 1.1, "panes": "pair", "surround": "boards"}, {"x": [8.3, 11.5, 14.9], "y": 1.35, "w": 1.0, "h": 1.3, "panes": "pair", "surround": "boards"}], "doors": [{"x": 4.9, "y": 0.2, "w": 1.25, "h": 2.3, "colour": "#66674c", "light": 0.35, "surround": "boards"}], "pilasters": {"x": [3.95, 6.05], "w": 0.18, "d": 0.04, "colour": "#6a4f38", "to": 5.9}, "pipes": [9.8]}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 8.1,
+      "source": "guess",
+      "colour": "#7b6443",
+      "surface": "boards",
+      "plinth": {"to": 0.45, "colour": "#7d776b", "surface": "plaster"},
+      "windows": []
+    },
+    {
+      "ringPoint": 0,
+      "length": 11.2,
+      "source": "guess",
+      "colour": "#7b6443",
+      "surface": "boards",
+      "plinth": {"to": 0.45, "colour": "#7d776b", "surface": "plaster"},
+      "windows": [
+        {"x": [2.5, 8.5], "y": 1.35, "w": 1.0, "h": 1.3, "panes": "pair", "surround": "boards"},
+        {"x": [2.5, 5.5, 8.5], "y": 4.15, "w": 0.95, "h": 1.1, "panes": "pair", "surround": "boards"}
+      ]
+    }
+  ]
+}
