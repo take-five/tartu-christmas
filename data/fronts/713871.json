@@ -1,0 +1,37 @@
+{
+  "id": 713871,
+  "address": "Kalevi and Lina, timber house",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=338014011046725 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "far": "https://www.mapillary.com/app/?pKey=660841761575163 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#6d6154",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#4b443c",
+  "frame": "#8b8a80",
+  "pipe": "#6d7274",
+  "roof": {"cover": "sheet", "colour": "#4d4c4b"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 16.6,
+      "source": "front",
+      "plinth": {"to": 1.35, "colour": "#77736b", "surface": "plaster"},
+      "windows": [
+        {"x": [1.9, 3.9], "y": 5.35, "w": 0.85, "h": 1.45, "panes": "pair", "surround": "boards", "frame": "#e6e6e2"},
+        {"x": [6.4, 9.4, 13.3], "y": 5.35, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [1.9, 3.9, 9.5, 13.4], "y": 2.2, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 6.4, "y": 1.2, "w": 1.25, "h": 2.75, "colour": "#5d4f44", "light": 0.45}],
+      "pipes": [16.3]
+    },
+    {
+      "ringPoint": 0,
+      "length": 9.4,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 2.6, "windows": [{"x": [1.9], "y": 5.35, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}, {"x": [1.9], "y": 2.1, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"}]},
+        {"from": 2.6, "to": 6.8, "windows": [{"x": [4.7], "y": 5.35, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}, {"x": [4.7], "y": 2.1, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [3.8, 5.6], "y": 7.9, "w": 0.8, "h": 1.0, "panes": "cross", "surround": "boards"}]},
+        {"from": 6.8, "to": 9.4, "windows": [{"x": [7.5], "y": 5.35, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}, {"x": [7.5], "y": 2.1, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"}]}
+      ]
+    }
+  ]
+}

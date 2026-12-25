@@ -1,0 +1,57 @@
+{
+  "id": 644195,
+  "address": "Tähe, weathered timber house",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1520918171584325 (richlv, CC BY-SA 4.0, 2019-04-21)", "south": "https://www.mapillary.com/app/?pKey=255675249639479 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#8b866b",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6d5f49",
+  "frame": "#e4e4da",
+  "pipe": "#6d7274",
+  "roof": {"cover": "sheet", "colour": "#4d4e4f"},
+  "walls": [
+    {
+      "ringPoint": 11,
+      "length": 7.5,
+      "source": "front",
+      "windows": [
+        {"x": [1.5, 5.05, 6.75], "y": 1.4, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "boards", "trim": "#8fbb88"},
+        {"x": [1.5, 5.05, 6.75], "y": 5.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}
+      ],
+      "bands": [{"y": 3.95, "h": 0.22, "d": 0.06, "colour": "#6d5f49"}]
+    },
+    {
+      "ringPoint": 9,
+      "length": 3.6,
+      "source": "front",
+      "windows": [
+        {"x": [1.8], "y": 5.1, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "boards"},
+        {"x": [1.8], "y": 8.3, "w": 0.9, "h": 1.1, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 1.8, "y": 0.65, "w": 1.3, "h": 2.8, "colour": "#8fbb88", "light": 0.55, "steps": 2}],
+      "bands": [{"y": 3.95, "h": 0.22, "d": 0.06, "colour": "#6d5f49"}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 9.7,
+      "source": "front",
+      "windows": [
+        {"x": [1.95], "y": 1.4, "w": 0.75, "h": 1.8, "panes": "cross", "surround": "boards", "trim": "#8fbb88"},
+        {"x": [1.95], "y": 5.0, "w": 0.75, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [4.2, 7.4], "y": 1.4, "w": 1.15, "h": 1.8, "panes": "cross", "surround": "boards", "trim": "#8fbb88"},
+        {"x": [4.2, 7.4], "y": 5.0, "w": 1.15, "h": 1.75, "panes": "cross", "surround": "boards"}
+      ],
+      "bands": [{"y": 3.95, "h": 0.22, "d": 0.06, "colour": "#6d5f49"}]
+    },
+    {
+      "ringPoint": 12,
+      "length": 12.6,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 4.6, "windows": [{"x": [2.4], "y": 1.4, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}, {"x": [2.4], "y": 5.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}]},
+        {"from": 4.6, "to": 8.0, "windows": [{"x": [6.3], "y": 1.4, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}, {"x": [6.3], "y": 5.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}, {"x": [5.5, 7.1], "y": 8.2, "w": 0.8, "h": 1.2, "panes": "cross", "surround": "boards"}]},
+        {"from": 8.0, "to": 12.6, "windows": [{"x": [10.2], "y": 1.4, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}, {"x": [10.2], "y": 5.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}]}
+      ]
+    }
+  ]
+}

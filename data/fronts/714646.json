@@ -1,0 +1,46 @@
+{
+  "id": 714646,
+  "address": "Tähe and Õnne, green timber house",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=140155611464069 (richlv, CC BY-SA 4.0, 2019-04-21)", "south": "https://www.mapillary.com/app/?pKey=1097788937376181 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#b7bfad",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#dcd7ae",
+  "frame": "#f3f3ec",
+  "pipe": "#a8adaf",
+  "roof": {"cover": "sheet", "colour": "#8b9294"},
+  "walls": [
+    {
+      "ringPoint": 11,
+      "length": 13.0,
+      "source": "south",
+      "parts": [
+        {"from": 0, "to": 4.3, "zones": [{"to": 0.5, "colour": "#8d8778", "surface": "granite"}, {"to": 1.1, "colour": "#a3ab9a", "surface": "uprightBoards"}, {"to": 3.8, "colour": "#b7bfad", "surface": "boards"}, {"to": 4.5, "colour": "#a9b1a0", "surface": "uprightBoards"}, {"to": 12, "colour": "#b7bfad", "surface": "boards"}], "bands": [{"y": 1.1, "h": 0.08, "d": 0.06, "colour": "#6b2f2c"}, {"y": 3.75, "h": 0.08, "d": 0.06, "colour": "#7d8576"}, {"y": 4.5, "h": 0.08, "d": 0.06, "colour": "#7d8576"}, {"y": 7.0, "h": 0.1, "d": 0.06, "colour": "#7d8576"}], "windows": [{"x": [2.0], "y": 4.7, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [2.0], "y": 1.3, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}]},
+        {"from": 4.3, "to": 8.0, "zones": [{"to": 0.5, "colour": "#8d8778", "surface": "granite"}, {"to": 1.1, "colour": "#a3ab9a", "surface": "uprightBoards"}, {"to": 3.8, "colour": "#b7bfad", "surface": "boards"}, {"to": 4.5, "colour": "#a9b1a0", "surface": "uprightBoards"}, {"to": 12, "colour": "#b7bfad", "surface": "boards"}], "bands": [{"y": 1.1, "h": 0.08, "d": 0.06, "colour": "#6b2f2c"}, {"y": 3.75, "h": 0.08, "d": 0.06, "colour": "#7d8576"}, {"y": 4.5, "h": 0.08, "d": 0.06, "colour": "#7d8576"}, {"y": 7.0, "h": 0.1, "d": 0.06, "colour": "#7d8576"}], "windows": [{"x": [5.75], "y": 4.7, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [5.05, 7.3], "y": 7.7, "w": 0.85, "h": 1.3, "panes": "cross", "surround": "boards"}], "doors": [{"x": 5.85, "y": 0.3, "w": 1.3, "h": 2.7, "colour": "#a9bcbc", "light": 0.5, "surround": "boards"}]},
+        {"from": 8.0, "to": 13.0, "zones": [{"to": 0.5, "colour": "#8d8778", "surface": "granite"}, {"to": 1.1, "colour": "#a3ab9a", "surface": "uprightBoards"}, {"to": 3.8, "colour": "#b7bfad", "surface": "boards"}, {"to": 4.5, "colour": "#a9b1a0", "surface": "uprightBoards"}, {"to": 12, "colour": "#b7bfad", "surface": "boards"}], "bands": [{"y": 1.1, "h": 0.08, "d": 0.06, "colour": "#6b2f2c"}, {"y": 3.75, "h": 0.08, "d": 0.06, "colour": "#7d8576"}, {"y": 4.5, "h": 0.08, "d": 0.06, "colour": "#7d8576"}, {"y": 7.0, "h": 0.1, "d": 0.06, "colour": "#7d8576"}], "windows": [{"x": [8.65, 10.85], "y": 4.7, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [8.65, 10.9], "y": 1.3, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 18.7,
+      "source": "street",
+      "zones": [
+        {"to": 0.5, "colour": "#8d8778", "surface": "granite"},
+        {"to": 1.1, "colour": "#a3ab9a", "surface": "uprightBoards"},
+        {"to": 3.8, "colour": "#b7bfad", "surface": "boards"},
+        {"to": 4.5, "colour": "#a9b1a0", "surface": "uprightBoards"},
+        {"to": 12, "colour": "#b7bfad", "surface": "boards"}
+      ],
+      "bands": [
+        {"y": 1.1, "h": 0.08, "d": 0.06, "colour": "#6b2f2c"},
+        {"y": 3.75, "h": 0.08, "d": 0.06, "colour": "#7d8576"},
+        {"y": 4.5, "h": 0.08, "d": 0.06, "colour": "#7d8576"}
+      ],
+      "windows": [
+        {"x": [1.7, 3.2, 5.7, 7.6, 9.4, 11.3, 13.4, 15.4, 17.2], "y": 4.7, "w": 1.0, "h": 1.45, "panes": "cross", "surround": "boards"},
+        {"x": [1.6, 3.2, 7.6, 9.5, 11.5, 13.6, 15.4, 17.2], "y": 1.3, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 5.75, "y": 0.4, "w": 1.2, "h": 2.65, "colour": "#c3cbb9", "light": 0.5}]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": 715266,
+  "address": "Kalevi, light timber house",
+  "sources": {"south": "https://www.mapillary.com/app/?pKey=300748461811906 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "spring": "https://www.mapillary.com/app/?pKey=509099024231784 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#c5c4b5",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#8d9383",
+  "frame": "#f0f0ec",
+  "pipe": "#9fa3a0",
+  "roof": {"cover": "sheet", "colour": "#6f665c"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 12.2,
+      "source": "south",
+      "parts": [
+        {"from": 0, "to": 3.3, "plinth": {"to": 2.0, "colour": "#c5c3ba", "surface": "plaster"}, "windows": [{"x": [2.75], "y": 1.2, "w": 0.95, "h": 0.7, "panes": "pair", "surround": "none"}]},
+        {"from": 3.3, "to": 6.8, "plinth": {"to": 2.0, "colour": "#c5c3ba", "surface": "plaster"}, "windows": [{"x": [5.05], "y": 6.45, "w": 1.0, "h": 1.05, "panes": "low", "surround": "boards"}, {"x": [5.95], "y": 3.1, "w": 1.05, "h": 1.35, "panes": "low", "surround": "boards"}]},
+        {"from": 6.8, "to": 12.2, "plinth": {"to": 2.0, "colour": "#c5c3ba", "surface": "plaster"}, "windows": [{"x": [10.0], "y": 3.1, "w": 1.05, "h": 1.35, "panes": "low", "surround": "boards"}]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.1,
+      "source": "south",
+      "plinth": {"to": 2.0, "colour": "#c5c3ba", "surface": "plaster"},
+      "windows": [{"x": [1.4, 3.6, 6.0, 8.4], "y": 3.0, "w": 1.0, "h": 1.35, "panes": "low", "surround": "boards"}]
+    }
+  ]
+}

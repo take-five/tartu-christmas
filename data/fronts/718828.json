@@ -1,0 +1,72 @@
+{
+  "id": 718828,
+  "address": "Kalevi, flats opposite the timber houses",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=148103950889006 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "north": "https://www.mapillary.com/app/?pKey=300748461811906 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "spring": "https://www.mapillary.com/app/?pKey=509099024231784 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#ab8f58",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#7d6a45",
+  "frame": "#f1f1ee",
+  "pipe": "#d8d6cf",
+  "roof": {"cover": "sheet", "colour": "#6c6d6e"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 31.4,
+      "source": "front",
+      "zones": [{"to": 4.0, "colour": "#93503d", "surface": "plaster"}],
+      "windows": [
+        {"x": [3.4, 7.2, 10.8, 14.3, 18.0], "y": 5.6, "w": 2.0, "h": 1.45, "panes": "triple", "surround": "sill"},
+        {"x": [3.4, 7.2, 10.8, 14.3, 18.0], "y": 9.1, "w": 2.0, "h": 1.45, "panes": "triple", "surround": "sill"},
+        {"x": [3.4, 7.2, 10.8, 14.3, 18.0], "y": 12.75, "w": 2.0, "h": 1.45, "panes": "triple", "surround": "sill"},
+        {"x": [25.9, 28.7], "y": 5.6, "w": 1.7, "h": 1.45, "panes": "triple", "surround": "sill"},
+        {"x": [25.9, 28.7], "y": 9.1, "w": 1.7, "h": 1.45, "panes": "triple", "surround": "sill"},
+        {"x": [25.9, 28.7], "y": 12.75, "w": 1.7, "h": 1.45, "panes": "triple", "surround": "sill"},
+        {"x": [22.0], "y": 5.5, "w": 0.95, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [22.0], "y": 7.7, "w": 0.95, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [22.0], "y": 9.9, "w": 0.95, "h": 1.8, "panes": "low", "surround": "none"},
+        {"x": [22.0], "y": 13.0, "w": 0.95, "h": 1.2, "panes": "pair", "surround": "none"},
+        {"x": [3.4, 7.2, 10.8, 14.2, 18.2], "y": 2.2, "w": 1.6, "h": 1.45, "panes": "pair", "surround": "sill"},
+        {"x": [25.7, 29.1], "y": 1.75, "w": 1.6, "h": 1.8, "panes": "shop", "surround": "none", "kind": "shop", "behind": "office"}
+      ],
+      "panels": [
+        {"x": [21.1], "y": 5.0, "w": 0.7, "h": 6.9, "d": 0.12, "colour": "#e9e5da", "surface": "plaster"},
+        {"x": [22.95], "y": 5.0, "w": 0.7, "h": 6.9, "d": 0.12, "colour": "#e9e5da", "surface": "plaster"}
+      ],
+      "bands": [{"y": 11.95, "h": 0.25, "d": 0.45, "colour": "#c9b88c"}],
+      "cornice": {"h": 0.3, "d": 0.5, "colour": "#d8d2c0"},
+      "doors": [
+        {"x": 21.4, "y": 1.9, "w": 1.5, "h": 2.0, "colour": "#c9ccc9", "light": 0.5, "steps": 2},
+        {"x": 27.35, "y": 1.7, "w": 0.95, "h": 2.2, "colour": "#55402f", "steps": 2}
+      ],
+      "canopies": [{"x": 22.4, "y": 4.05, "w": 4.6, "d": 1.2, "colour": "#6b4233"}],
+      "pipes": [19.9]
+    },
+    {
+      "ringPoint": 2,
+      "length": 12.0,
+      "source": "guess",
+      "zones": [{"to": 4.0, "colour": "#93503d", "surface": "plaster"}],
+      "bands": [{"y": 11.95, "h": 0.25, "d": 0.45, "colour": "#c9b88c"}],
+      "cornice": {"h": 0.3, "d": 0.5, "colour": "#d8d2c0"},
+      "windows": [
+        {"x": [4, 8], "y": 5.6, "w": 1.3, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4, 8], "y": 9.1, "w": 1.3, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4, 8], "y": 12.75, "w": 1.3, "h": 1.4, "panes": "pair", "surround": "sill"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 12.1,
+      "source": "guess",
+      "zones": [{"to": 4.0, "colour": "#93503d", "surface": "plaster"}],
+      "bands": [{"y": 11.95, "h": 0.25, "d": 0.45, "colour": "#c9b88c"}],
+      "cornice": {"h": 0.3, "d": 0.5, "colour": "#d8d2c0"},
+      "windows": [
+        {"x": [4, 8], "y": 5.6, "w": 1.3, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4, 8], "y": 9.1, "w": 1.3, "h": 1.4, "panes": "pair", "surround": "sill"},
+        {"x": [4, 8], "y": 12.75, "w": 1.3, "h": 1.4, "panes": "pair", "surround": "sill"}
+      ]
+    }
+  ]
+}

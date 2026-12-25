@@ -1,0 +1,43 @@
+{
+  "id": 722576,
+  "address": "Tähe and Kesk, brown timber house",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=277121480774385 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#9f6d49",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#7a4f34",
+  "frame": "#f1efe8",
+  "pipe": "#8d9294",
+  "roof": {"cover": "sheet", "colour": "#7d8182"},
+  "walls": [
+    {
+      "ringPoint": 11,
+      "length": 23.0,
+      "source": "front",
+      "plinth": {"to": 0.95, "colour": "#8d887d", "surface": "granite"},
+      "windows": [
+        {"x": [1.4, 2.95, 4.6, 6.9], "y": 4.5, "w": 1.1, "h": 1.25, "panes": "triple", "surround": "boards"},
+        {"x": [9.15, 11.1, 13.2, 16.8, 19.8], "y": 4.5, "w": 0.9, "h": 1.3, "panes": "cross", "surround": "boards"},
+        {"x": [9.5, 11.5, 13.4, 19.8], "y": 1.75, "w": 1.25, "h": 1.5, "panes": "pair", "surround": "boards", "frame": "#6a4631"},
+        {"x": [3.7], "y": 1.7, "w": 2.4, "h": 1.55, "panes": "pair", "surround": "flat", "kind": "shop", "frame": "#6a4631"}
+      ],
+      "doors": [
+        {"x": 1.3, "y": 1.1, "w": 0.95, "h": 2.15, "colour": "#b8703a", "kind": "glass", "light": 0.4, "steps": 3},
+        {"x": 6.95, "y": 1.1, "w": 1.2, "h": 2.15, "colour": "#6a4631", "light": 0.4, "steps": 3},
+        {"x": 17.0, "y": 1.1, "w": 1.1, "h": 2.15, "colour": "#6a4631", "light": 0.4, "steps": 3}
+      ],
+      "canopies": [{"x": 1.35, "y": 3.4, "w": 1.7, "d": 0.9, "rise": 0.3, "colour": "#26272a"}]
+    },
+    {
+      "ringPoint": 12,
+      "length": 16.3,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 6.3, "plinth": {"to": 0.95, "colour": "#8d887d", "surface": "granite"}, "windows": [{"x": [1.8, 4.2], "y": 1.6, "w": 1.1, "h": 1.45, "panes": "cross", "surround": "boards"}]},
+        {"from": 6.3, "to": 9.6, "plinth": {"to": 0.95, "colour": "#8d887d", "surface": "granite"}, "windows": [{"x": [7.8], "y": 1.7, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}, {"x": [7.8], "y": 4.4, "w": 1.0, "h": 1.4, "panes": "cross", "surround": "boards"}]},
+        {"from": 9.6, "to": 13.0, "plinth": {"to": 0.95, "colour": "#8d887d", "surface": "granite"}, "windows": [{"x": [11.3], "y": 1.7, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}, {"x": [11.3], "y": 4.4, "w": 1.0, "h": 1.4, "panes": "cross", "surround": "boards"}, {"x": [10.6, 12.0], "y": 6.9, "w": 0.75, "h": 1.0, "panes": "cross", "surround": "boards"}]},
+        {"from": 13.0, "to": 16.3, "plinth": {"to": 0.95, "colour": "#8d887d", "surface": "granite"}, "windows": [{"x": [14.7], "y": 1.7, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}, {"x": [14.7], "y": 4.4, "w": 1.0, "h": 1.4, "panes": "cross", "surround": "boards"}]}
+      ]
+    }
+  ]
+}

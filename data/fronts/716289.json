@@ -1,0 +1,35 @@
+{
+  "id": 716289,
+  "address": "Tähe 47",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=2588407274801124 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#96d6e0",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#eef1ec",
+  "frame": "#f6f7f4",
+  "pipe": "#cfd4d4",
+  "roof": {"cover": "sheet", "colour": "#a9aeae"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 19.3,
+      "source": "front",
+      "plinth": {"to": 0.45, "colour": "#8f8d87", "surface": "plaster"},
+      "windows": [
+        {"x": [1.8, 3.7, 6.4, 9.45, 12.6, 15.2, 17.0], "y": 4.4, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"},
+        {"x": [1.9, 3.8, 6.5, 12.7, 15.3, 17.2], "y": 1.1, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 9.6, "y": 0.35, "w": 1.5, "h": 2.55, "colour": "#1f9a86", "light": 0.5}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 11.7,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.0, "plinth": {"to": 0.45, "colour": "#8f8d87", "surface": "plaster"}},
+        {"from": 4.0, "to": 7.7, "plinth": {"to": 0.45, "colour": "#8f8d87", "surface": "plaster"}, "windows": [{"x": [4.8, 6.9], "y": 1.1, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [4.8, 6.9], "y": 4.4, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [5.0, 6.7], "y": 7.9, "w": 0.85, "h": 1.25, "panes": "cross", "surround": "boards"}]},
+        {"from": 7.7, "to": 11.7, "plinth": {"to": 0.45, "colour": "#8f8d87", "surface": "plaster"}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": 717530,
+  "address": "Tähe, art shop",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=3098722443682294 (richlv, CC BY-SA 4.0, 2019-04-21)", "south": "https://www.mapillary.com/app/?pKey=4083286955073369 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#cb9549",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#8d5f2b",
+  "frame": "#f3f1ea",
+  "pipe": "#6d7274",
+  "roof": {"cover": "sheet", "colour": "#4f5051"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 22.5,
+      "source": "front",
+      "windows": [
+        {"x": [2.2, 6.4], "y": 3.95, "w": 1.5, "h": 1.4, "panes": "triple", "surround": "boards"},
+        {"x": [9.65, 12.8, 16.2], "y": 3.95, "w": 1.05, "h": 1.4, "panes": "cross", "surround": "boards"},
+        {"x": [19.6], "y": 3.95, "w": 1.55, "h": 1.4, "panes": "triple", "surround": "boards"},
+        {"x": [1.4], "y": 0.55, "w": 2.0, "h": 1.95, "panes": "shop", "surround": "flat", "kind": "shop"},
+        {"x": [6.1], "y": 0.55, "w": 2.0, "h": 1.95, "panes": "shop", "surround": "flat", "kind": "shop"},
+        {"x": [10.2], "y": 0.55, "w": 2.0, "h": 1.95, "panes": "shop", "surround": "flat", "kind": "shop"},
+        {"x": [16.2], "y": 0.95, "w": 1.1, "h": 1.6, "panes": "cross", "surround": "boards"},
+        {"x": [20.6], "y": 0.95, "w": 1.2, "h": 1.6, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [
+        {"x": 3.35, "y": 0.35, "w": 1.15, "h": 2.2, "colour": "#2356b8", "light": 0.4},
+        {"x": 13.4, "y": 0.35, "w": 1.1, "h": 2.2, "colour": "#5d402a", "light": 0.4},
+        {"x": 18.4, "y": 0.35, "w": 1.1, "h": 2.2, "colour": "#5d402a", "light": 0.4}
+      ],
+      "signs": [{"text": "KUNSTIPOOD", "x": 8.1, "y": 2.75, "w": 6.4, "h": 0.85, "glow": "#1f4fb4"}]
+    }
+  ]
+}

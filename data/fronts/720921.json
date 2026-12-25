@@ -1,0 +1,44 @@
+{
+  "id": 720921,
+  "address": "Tähe 22",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=508264006971990 (richlv, CC BY-SA 4.0, 2019-04-21)", "north": "https://www.mapillary.com/app/?pKey=312612833828150 (richlv, CC BY-SA 4.0, 2019-04-21)", "spring": "https://www.mapillary.com/app/?pKey=746950610088383 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#4f4844",
+  "surface": "roughcast",
+  "sideSurface": "brick",
+  "trim": "#3a3634",
+  "frame": "#eeeeea",
+  "pipe": "#5b5a58",
+  "roof": {"cover": "sheet", "colour": "#55585a"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 19.9,
+      "source": "front",
+      "zones": [{"to": 4.0, "colour": "#66615a", "surface": "plaster"}],
+      "windows": [
+        {"x": [2.0, 5.0, 8.0, 11.0, 14.0, 17.2], "y": 5.6, "w": 1.45, "h": 1.55, "panes": "triple", "surround": "sill"},
+        {"x": [2.0, 5.0, 8.0, 11.0, 14.0, 17.2], "y": 9.0, "w": 1.45, "h": 1.45, "panes": "triple", "surround": "sill"},
+        {"x": [2.0, 5.0, 8.0, 11.0, 14.0, 17.2], "y": 12.2, "w": 1.45, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [2.2], "y": 1.0, "w": 2.5, "h": 2.4, "panes": "wideShop", "surround": "flat", "kind": "shop", "trim": "#8d887c"},
+        {"x": [6.9], "y": 1.0, "w": 1.1, "h": 2.4, "panes": "shop", "surround": "flat", "kind": "shop", "trim": "#8d887c"},
+        {"x": [12.0], "y": 1.0, "w": 2.9, "h": 2.4, "panes": "wideShop", "surround": "flat", "kind": "shop", "trim": "#8d887c"},
+        {"x": [17.3], "y": 1.0, "w": 2.4, "h": 2.4, "panes": "wideShop", "surround": "flat", "kind": "shop", "trim": "#8d887c"}
+      ],
+      "doors": [
+        {"x": 4.9, "y": 0.45, "w": 1.3, "h": 2.9, "colour": "#2c2a29", "light": 0.6},
+        {"x": 8.9, "y": 0.4, "w": 1.3, "h": 2.9, "colour": "#2c2a29", "light": 0.6},
+        {"x": 15.2, "y": 0.5, "w": 1.0, "h": 2.9, "colour": "#26282a", "kind": "glass", "light": 0.6}
+      ],
+      "bands": [{"y": 4.05, "h": 0.18, "d": 0.12, "colour": "#7a756a"}],
+      "cornice": {"h": 0.25, "d": 0.5, "colour": "#3a3634"}
+    },
+    {
+      "ringPoint": 5,
+      "length": 12.3,
+      "source": "front",
+      "colour": "#8a4f3e",
+      "surface": "brick",
+      "windows": []
+    }
+  ]
+}

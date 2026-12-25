@@ -1,0 +1,26 @@
+{
+  "id": 710469,
+  "address": "Tähe, red-brown timber house",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1368781363515349 (richlv, CC BY-SA 4.0, 2019-04-21)", "south": "https://www.mapillary.com/app/?pKey=465665094699138 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#8b4431",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#74382a",
+  "frame": "#f3f1ea",
+  "pipe": "#a8adaf",
+  "roof": {"cover": "sheet", "colour": "#85898a"},
+  "walls": [
+    {
+      "ringPoint": 11,
+      "length": 29.8,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 7.0, "plinth": {"to": 0.45, "colour": "#8f8c86", "surface": "plaster"}, "windows": [{"x": [1.4, 3.8, 6.0], "y": 4.5, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [1.4, 3.8, 6.0], "y": 1.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}]},
+        {"from": 7.0, "to": 10.4, "plinth": {"to": 0.45, "colour": "#8f8c86", "surface": "plaster"}, "windows": [{"x": [9.0], "y": 4.5, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [8.7], "y": 7.7, "w": 0.95, "h": 1.25, "panes": "cross", "surround": "boards"}], "doors": [{"x": 9.0, "y": 0.35, "w": 1.4, "h": 2.5, "colour": "#5a3a2c", "light": 0.5}]},
+        {"from": 10.4, "to": 18.7, "plinth": {"to": 0.45, "colour": "#8f8c86", "surface": "plaster"}, "windows": [{"x": [12.3, 14.7, 16.8], "y": 4.5, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [12.3, 14.8, 16.8], "y": 1.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}], "pipes": [15.7]},
+        {"from": 18.7, "to": 21.3, "plinth": {"to": 0.45, "colour": "#8f8c86", "surface": "plaster"}, "windows": [{"x": [19.6], "y": 4.5, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [19.4], "y": 1.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}, {"x": [20.0], "y": 7.7, "w": 0.95, "h": 1.3, "panes": "cross", "surround": "boards"}]},
+        {"from": 21.3, "to": 29.8, "plinth": {"to": 0.45, "colour": "#8f8c86", "surface": "plaster"}, "windows": [{"x": [22.2, 24.2, 26.65, 28.6], "y": 4.5, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [24.2, 26.7, 28.6], "y": 1.1, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}], "doors": [{"x": 22.1, "y": 0.35, "w": 1.2, "h": 2.5, "colour": "#5a3a2c", "light": 0.5}]}
+      ]
+    }
+  ]
+}
