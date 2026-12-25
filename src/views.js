@@ -31,7 +31,7 @@ const PLACES = {
     { name: 'Atlantis', from: [265, -4.69, -28], to: [296, 0, -23] },
     { name: 'Ülejõe park', from: [230, -2.6, -200], to: [236, -1.5, -300] },
     { name: 'Botaanikaaed', from: [-52, -2.08, -566], to: [-36, -4.4, -577.5] },
-    { name: 'Kolm Venda', from: [757, -3.87, -231], to: [726, 3, -203] },
+    { name: 'Kolm Venda', from: [748, -4.25, -224], to: [726, 3, -203] },
     { name: 'Delta centre', from: [101.6, -0.48, -616.7], to: [134, 4.5, -603] },
     { name: 'Over the city', from: [215, 46, -122], to: [-20, 2, -10] },
   ],
