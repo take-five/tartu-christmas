@@ -106,7 +106,9 @@ export class Picture {
     if (this.isBare) this.glow.empty(renderer)
   }
 
-  draw(t, dt) {
+  /** `inHall` is true while the player is in a mall. */
+  draw(t, dt, inHall = false) {
+    this.glow.move(inHall, dt)
     for (const { uniforms } of this.points) uniforms.time.value = t
     this.last.uniforms.time.value = t % 10
     this.composer.render(dt)

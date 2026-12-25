@@ -11,5 +11,6 @@ Blender 5.2 renders the pictures. The people come from the work folder of `tools
 
 - `scenes.py` says what stands in each picture. `things.py` has the goods that we draw ourselves, and `studio.py` the models, the light and the camera.
 - Things must not touch the left and right edge of a display, because the picture repeats there. The pictures of clothes and seats have three places each, and the page picks every place alone. Nothing may reach into the next place.
+- The guests who sit behind a table have a picture of their own, `seats-*-behind`, because the page shows them 0.45 m farther away than the table.
 - `pack.py` writes the two files in `public/tex` in the order of `src/city/facade/shopCells.json`.
 - `shops.mjs` writes `src/data/shops.json` from OpenStreetMap.

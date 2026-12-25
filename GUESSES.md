@@ -36,7 +36,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Raekoja plats 12 and 14: a list of August 2026 still has Pierre. It closed on 4 October 2026, and its rooms are dark. The red awnings can be gone too
 - Raekoja plats 20: Bepe behind the two windows to the square is a guess
 - Shop windows elsewhere: the kind of the shop is from OpenStreetMap, and the goods are inventions. A shop that OpenStreetMap does not have shows gifts and has no word on its sign
-- Shop windows of the shopping centres: the kind follows the name above the window. Windows without a name show usual shops of a shopping centre, in random order. The goods, the rooms of the offices and which offices are dark are inventions
+- Shop windows of the shopping centres: the kind follows the name above the window. Windows without a name show usual shops of a shopping centre, in random order. Shops for tools, pets, vapes and the household show the same shelves with boxes. The goods, the rooms of the offices and which offices are dark are inventions
 - Hotel Soho, Rüütli 9: a restaurant behind the windows of the ground floor is a guess
 - Raekoja plats 4: most of the ground floor is from a picture of the design from 2024. A photo of April 2026 confirms the colours, the wide entrance and the opening beside it, and hides the rest
 - Raekoja plats 8, 10 and 12, and Küüni 1, 2, 3 and 5: the newest state is from photos of 25 December 2026 taken on the spot. They show the ground floors on one side only. The menus, the pictures on the round signs of Pahad Poisid and the coats of arms on the city flags are left out or simpler

@@ -56,7 +56,7 @@ const PORTAL = { low: 3.5, top: 4.1, reach: 1.9, to: 54.6 }
  * rooms/kvartal.js has the places of the doors.
  */
 const ENTRANCES = [
-  { from: 9.2, to: 16.9, burger: true, above: 'restaurant', beside: [9.7, 11, 'restaurant'] },
+  { from: 9.2, to: 16.9, burger: true, above: 'restaurant', beside: [9.7, 11, 'fast'] },
   { from: 75.2, to: 84, above: 'beauty', beside: [80.4, 83.2, 'empty'] },
 ]
 /** Above this height an entrance has the same wall at each place. */

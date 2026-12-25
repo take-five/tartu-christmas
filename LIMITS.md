@@ -156,7 +156,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
 - Raekoja plats 14: the hairdresser has no sign, because no source shows one
 - Raekoja plats: only the terraces of the houses 10 and 12 have tables, because the other sides are not in the photos of December 2026
-- Shop windows: the goods and the guests are flat pictures at three depths, and guests do not move. Nine tables with eight different people serve all cafés and restaurants, in another order in each room. The clothes in shop windows change only their colours, and all halls have the same two people on a bench
+- Shop windows: the goods and the guests are flat pictures at three depths, and guests do not move. Nine tables with eight different people serve all cafés and restaurants, in another order in each room, and fast food has three more tables. The guest behind a table is farther away than the table, but each person is still a flat picture. A pizza place shows the same boards with burgers as the other fast food. The clothes in shop windows change only their colours, and all halls have the same two people on a bench
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows
 - Lõunakeskus: no stairs to the west deck and no cars on either deck. The rear and east walls were not compared with photos. The long zebra crossings before its car park are missing, because the map does not have them
