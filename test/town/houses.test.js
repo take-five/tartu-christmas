@@ -4,6 +4,8 @@ import { createContext } from '../../src/tiles/buildTile.js'
 import { lifted } from '../../src/tiles/lifted.js'
 import { CHUNK, SIDE } from '../../src/town/Chunk.js'
 import { addTown } from '../../src/town/addTown.js'
+import { FACADES } from '../../src/town/facades.js'
+import { storeysOf } from '../../src/town/house.js'
 import { index, loadTown } from './town.js'
 
 test('every house of a chunk stands in one of its tiles', () => {
@@ -28,4 +30,12 @@ test('a house of the town with a description shows the described windows', () =>
   }
   const front = (windows) => ({ 713950: { id: 713950, walls: [{ ringPoint: 10, windows }] } })
   assert.equal(panes(front([{ x: [2, 6, 9], y: 2, w: 1, h: 1.7 }])) - panes(front([])), 3)
+})
+
+test('a narrow high shop has storeys above its glass, and a hall has none', () => {
+  const [SHOP, OFFICE] = [FACADES[6], FACADES[8]]
+  assert.deepEqual(storeysOf(SHOP, 12, 600), { floors: 3, ground: 4.5, upper: 3.75 })
+  assert.deepEqual(storeysOf(SHOP, 12, 4000), { floors: 1, ground: 12, upper: 0 })
+  assert.deepEqual(storeysOf(SHOP, 5, 600), { floors: 1, ground: 5, upper: 0 })
+  assert.deepEqual(storeysOf(OFFICE, 14, 600), { floors: 4, ground: 3.5, upper: 3.5 })
 })

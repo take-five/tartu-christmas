@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { wallOf } from '../city/facade.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { courtWalls, measuredRoof, wallTop } from '../geo/measuredRoof.js'
-import { edge, inside, offset, simplify } from '../geo/polygon.js'
+import { area, edge, inside, offset, simplify } from '../geo/polygon.js'
 import { ROOF, SURFACE, surfaceValue } from '../city/wallSurfaces.js'
 import { holesOf, splitAt, topsBetween } from '../passages/cut.js'
 import { addPassage, measuredPassages } from '../passages/passages.js'
@@ -18,8 +18,23 @@ const DOORS = ['#5a3522', '#33463d', '#4a2a22', '#3a4350'].map(rgb)
 /** Red roofs are clay tiles. */
 const tiled = ([r, g]) => r > 2 * g
 const LOWEST_WALL = 2.1
+/** A shop on a smaller plan than this has offices or flats above it when it is high. A supermarket is wider. In square metres. */
+const HALL = 1000
+/** Height of the ground floor of a shop with storeys above it. */
+const SHOP_FLOOR = 4.5
+const FLOOR_ABOVE = 3.5
+const UPSTAIRS = { w: 1.8, h: 1.7, sill: 0.85 }
 /** Layers in front of a wall, in metres. Near layers can be thin. From afar the depth buffer needs more distance. */
 const GAP = { near: 0.02, far: 0.06 }
+
+/** The number of storeys of a wall up to `eave` metres, the height of the lowest one and of each other one. `area` is the plan of the house. */
+export function storeysOf(look, eave, area) {
+  const above = Math.round((eave - SHOP_FLOOR) / FLOOR_ABOVE)
+  if (look.shop && area < HALL && above > 0) return { floors: 1 + above, ground: SHOP_FLOOR, upper: (eave - SHOP_FLOOR) / above }
+  if (look.one) return { floors: 1, ground: eave, upper: 0 }
+  const floors = Math.max(1, Math.round(eave / look.storey))
+  return { floors, ground: eave / floors, upper: eave / floors }
+}
 
 /** True where a neighbour covers most of a wall. */
 function isShared(ring, i, others) {
@@ -53,6 +68,7 @@ export function addHouse(ctx, { id, type, height, step = 0, ring: outline, roof:
   const roof = measured && measuredRoof(measured())
   const longest = Math.max(...walls.map((w) => w.length))
   const neighbours = others.filter((o) => o.id !== id)
+  const plan = Math.abs(area(ring))
 
   const topsOf = (wall) => (roof ? wallTop(roof, wall) : [{ s0: 0, s1: wall.length, y0: height, y1: height }])
   const passages = measuredPassages(planned, ring, ground, (i) => Math.min(...topsOf(walls[i]).flatMap((t) => [t.y0, t.y1])))
@@ -72,7 +88,7 @@ export function addHouse(ctx, { id, type, height, step = 0, ring: outline, roof:
     for (const { s0, s1, hole } of splitAt(wall.length, holes)) if (!hole) plinth(ctx, wall, ground, s0, s1)
     const eave = tops.reduce((low, t) => Math.min(low, t.y0, t.y1), Infinity)
     if (roof && near) eaves(ctx, wall, tops, paint)
-    const front = { wall, out, eave, i, holes, long: wall.length > 0.7 * longest }
+    const front = { wall, out, eave, plan, i, holes, long: wall.length > 0.7 * longest }
     if (look.blank) {
       if (front.long && eave > 1.9 && wall.length > 2.6 && !holes.length) gate(ctx, front, paint, gap, Math.min(2.6, wall.length - 0.6), Math.min(2.2, eave - 0.2))
       return
@@ -155,12 +171,10 @@ function seams(ctx, { wall, out, eave }, { bay, storey }) {
   for (let k = 1; k < columns; k++) ctx.plaster.poly(quad(wall, (k * wall.length) / columns - 0.02, (k * wall.length) / columns + 0.02, 0, eave, 0.008), out, SEAM)
 }
 
-function openings(ctx, { wall, out, eave, long, holes }, look, paint, { near, gap, random, ground }) {
-  const floors = look.one ? 1 : Math.max(1, Math.round(eave / look.storey))
-  const storey = eave / floors
+function openings(ctx, { wall, out, eave, plan, long, holes }, look, paint, { near, gap, random, ground }) {
+  const { floors, ground: lowest, upper } = storeysOf(look, eave, plan)
   const bays = Math.max(1, Math.round(wall.length / look.bay))
   const step = wall.length / bays
-  const w = Math.min(look.w, step * 0.72)
   const shift = Math.floor(random() * 3)
   const seed = random()
   const entry = look.entries ? Math.max(3, Math.round(look.entries / step)) : Infinity
@@ -173,8 +187,12 @@ function openings(ctx, { wall, out, eave, long, holes }, look, paint, { near, ga
     for (let floor = 0; floor < floors; floor++) {
       // The ground can be higher here than at the base of the house. A shop has its glass above it.
       const lift = look.shop && floor === 0 ? soilAt(wall, s, ground) : 0
-      const y = floor * storey + lift + Math.min(look.sill, storey * 0.4)
-      const h = Math.min(look.h, storey * 0.72, eave - y - 0.25)
+      const storey = floor ? upper : lowest
+      // The glass of a shop is higher and wider than the windows above it.
+      const size = look.shop && floor ? UPSTAIRS : look
+      const y = (floor && lowest + (floor - 1) * upper) + lift + Math.min(size.sill, storey * 0.4)
+      const h = Math.min(size.h, storey * 0.72, (floor < floors - 1 ? lowest + floor * upper : eave) - y - 0.25)
+      const w = Math.min(size.w, step * 0.72)
       const light = random() < look.lit ? random.range(0.35, 1) : 0.015
       // The window material shows goods behind the glass when the light is below 0.
       const on = look.shop && floor === 0 ? -light : light
@@ -208,7 +226,9 @@ function openings(ctx, { wall, out, eave, long, holes }, look, paint, { near, ga
   }
   if (look.shop && front && eave > 3.4) {
     const [a, b] = [wall.length * 0.38, wall.length * 0.62]
-    ctx.paint.box(wall, a, Math.min(b, a + 9), eave - 1.2, eave - 0.25, 0, 0.27, paint.accent)
+    // The name stands above the glass, so below the windows of the next storey.
+    const top = floors > 1 ? lowest : eave
+    ctx.paint.box(wall, a, Math.min(b, a + 9), top - 1.2, top - 0.25, 0, 0.27, paint.accent)
   }
 }
 

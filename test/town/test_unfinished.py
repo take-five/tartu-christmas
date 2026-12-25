@@ -82,7 +82,7 @@ class Slope:
 
 class Look(unittest.TestCase):
     def test_an_ambulance_station_has_no_shop_windows(self):
-        house = dict(id=7, use=10, plan=box(0, 0, 20, 30), base=0, top=11, tags={'building': 'commercial'})
+        house = dict(id=7, use=10, plan=box(0, 0, 20, 30), base=0, top=5, tags={'building': 'commercial'})
         self.assertEqual(kinds.kind(house, False), kinds.SHOP)
         house['tags']['emergency'] = 'ambulance_station'
         self.assertEqual(kinds.kind(house, False), kinds.PUBLIC)

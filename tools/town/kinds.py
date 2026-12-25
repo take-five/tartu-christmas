@@ -25,10 +25,19 @@ DISTRICTS = [
 ]
 ANNELINN = _district((58.3835, 26.748), (58.3830, 26.775), (58.3720, 26.792), (58.3620, 26.785), (58.3640, 26.758), (58.3735, 26.742))
 ELSEWHERE = 0.3
+# The map calls office houses, shops and halls `commercial`. No photo shows an office house as wide as this, and a supermarket at Sõbra 41 has 3,700 m².
+WIDEST_OFFICE = 3000
+LOWEST_OFFICE = 6
 SHOPS = {'retail', 'commercial', 'supermarket', 'mall', 'kiosk'}
 WORKS = {'industrial', 'warehouse', 'hangar', 'silo', 'manufacture', 'farm_auxiliary', 'barn'}
 SMALL = {'garage', 'garages', 'shed', 'carport', 'service', 'hut'}
 PUBLIC_USE = {'school', 'kindergarten', 'university', 'college', 'hospital', 'public', 'civic', 'government', 'office', 'sports_centre', 'train_station', 'dormitory', 'hotel'}
+
+
+def is_office(tags, area, height):
+    levels = tags.get('building:levels', '')
+    storeys = int(levels) if levels.isdigit() else 0
+    return tags.get('building') == 'commercial' and not tags.get('shop') and height > LOWEST_OFFICE and (area < WIDEST_OFFICE or storeys > 2)
 
 
 def kind(h, is_flat):
@@ -39,6 +48,8 @@ def kind(h, is_flat):
     if use in SMALL or (h['use'] == 20 and area < 130) or area < 28 or height < 2.6:
         return SHED
     if h['tags'].get('emergency') == 'ambulance_station':
+        return PUBLIC
+    if is_office(h['tags'], area, height):
         return PUBLIC
     if use in SHOPS or h['tags'].get('shop'):
         return SHOP
