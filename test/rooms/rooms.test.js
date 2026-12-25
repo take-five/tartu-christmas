@@ -529,7 +529,7 @@ test('a passer-by comes in, orders, sits down without coat and hat and goes back
     const p = visits.person
     if (!p) continue
     assert.equal(p, passer)
-    assert.equal(visits.colliders.length, room.frame.local(p.x, p.z)[1] >= 1 ? 1 : 0)
+    assert.equal(visits.colliders.length, room.frame.local(p.x, p.z)[1] >= -1.6 ? 1 : 0)
     const isSitting = p.motion.clip === p.acts.sit
     if (p.inside) seen.inside++
     if (isSitting) seen.sat++
@@ -561,6 +561,56 @@ test('nobody changes the clothes while the player looks', async () => {
   for (let i = 0; i < 30 * 300 && visits.person; i++) step()
   assert.equal(visits.person, null)
 })
+
+for (const name of ['cruffin', 'karlova']) {
+  /** A player at `from`, and a visitor who has come so far that `until` is true. `at.nearest` is how near the two come to each other. */
+  const meeting = async (from, until) => {
+    const made = await comingIn(name)
+    const one = CASES.find((c) => c.room.name === name)
+    const { w } = visitor(one, from)
+    const { collidersAround } = w.world
+    const { visits, crowd, room } = made
+    w.world.collidersAround = (x, z) => [...visits.colliders, ...peopleColliders(room), ...collidersAround(x, z)]
+    const depth = () => (visits.person ? room.frame.local(visits.person.x, visits.person.z)[1] : -9)
+    const gap = () => (visits.person && depth() > -1.6 ? Math.hypot(visits.person.x - w.x, visits.person.z - w.z) : Infinity)
+    const at = { nearest: Infinity }
+    const step = (goal) => {
+      w.held.clear()
+      if (goal && Math.hypot(goal[0] - w.x, goal[1] - w.z) > 0.3) {
+        w.held.add('KeyW')
+        w.yaw = Math.atan2(w.x - goal[0], w.z - goal[1])
+      }
+      visits.update(1 / 30, w, crowd)
+      w.update(1 / 30)
+      at.nearest = Math.min(at.nearest, gap())
+    }
+    for (let i = 0; i < 30 * 300 && !until(depth(), visits); i++) step(null)
+    assert.ok(until(depth(), visits), 'the visitor came to the door')
+    return { ...made, w, step, at, depth, spot: one.at }
+  }
+
+  test(`${name}: a player who goes out meets a visitor in the doorway, does not walk through and gets out`, async () => {
+    const { w, step, at, room, spot, visits } = await meeting(2.6, (v) => v > -0.9)
+    for (let i = 0; i < 30 * 25 && room.frame.local(w.x, w.z)[1] > -2; i++) step(spot(-2.6))
+    assert.ok(room.frame.local(w.x, w.z)[1] <= -2, `${room.frame.local(w.x, w.z)}`)
+    assert.ok(at.nearest > 0.45, `${at.nearest}`)
+    for (let i = 0; i < 30 * 60 && !(visits.person.inside && visits.steps[0].act === 'talk'); i++) step(room.frame.at(-4, -6))
+    assert.equal(visits.steps[0].act, 'talk', 'the visitor comes in after that')
+  })
+
+  test(`${name}: a player who comes in meets a visitor who goes out, does not walk through and gets in`, async () => {
+    let wasInside = false
+    const { w, step, at, room, spot, visits } = await meeting(-4, (v, { person, steps }) => {
+      wasInside ||= Boolean(person?.inside) && steps[0]?.act === 'talk'
+      return wasInside && v < 0.9 && v > 0
+    })
+    for (let i = 0; i < 30 * 30 && room.frame.local(w.x, w.z)[1] < 2; i++) step(spot(2.6))
+    assert.ok(room.frame.local(w.x, w.z)[1] >= 2, `${room.frame.local(w.x, w.z)}`)
+    assert.ok(at.nearest > 0.45, `${at.nearest}`)
+    for (let i = 0; i < 30 * 90 && visits.person; i++) step(room.frame.at(...room.visits.order.at.map((v, k) => v - (k ? 1.2 : 0))))
+    assert.equal(visits.person, null, 'the visitor leaves after that')
+  })
+}
 
 test('only the room near the player stays in memory', () => {
   const [cruffin, karlova, tasku] = ['cruffin', 'karlova', 'tasku'].map((name) => ROOMS.find((room) => room.name === name))

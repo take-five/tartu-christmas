@@ -22,6 +22,10 @@ const CLIMB = 10
 const PATIENCE = 1
 /** The places in front of the door and behind it. */
 const [BEFORE, BEHIND] = [-1.1, 1.1]
+/** The doorway has room for one person. A visitor who makes way for the player comes back when the player is this far from the way through the door, in metres. */
+const CLEAR = 1
+/** The distance from the player on the way around them, in metres. */
+const ASIDE = 0.9
 const isIn = ([, v]) => v > BEHIND - 0.3
 
 /**
@@ -50,9 +54,9 @@ export class Visits {
     return this.person ? [this.person] : []
   }
 
-  /** The visitor as an obstacle for the player. In the doorway it is none, because it has room for one person and both would wait. */
+  /** The visitor as an obstacle for the player, also in front of the door. Like all people on the street, it is none farther out. */
   get colliders() {
-    return this.people.filter(({ x, z }) => this.room.frame.local(x, z)[1] >= 1).map(({ x, z }) => ({ x, z, r: 0.25 }))
+    return this.people.filter(({ x, z }) => this.room.frame.local(x, z)[1] >= BEFORE - 0.5).map(({ x, z }) => ({ x, z, r: 0.25 }))
   }
 
   /** `crowd` is the result of loadPeople(). Nobody comes in who has the face of one of the `others` in the room. */
@@ -72,7 +76,7 @@ export class Visits {
       act = 'walk'
       if (this.#isBlocked(player, x, z)) {
         act = 'idle'
-        if ((this.blocked += dt) > PATIENCE) this.#goAround(player)
+        if ((this.blocked += dt) > PATIENCE) this.#giveWay(player)
       }
       else if (stepTo(p, { x, z }, (p.character.clips[p.acts.walk].speed || 1.2) * p.scale * PACE, dt)) steps.shift()
     } else if (step.slide) {
@@ -144,9 +148,44 @@ export class Visits {
     return way.map((place) => ({ to: this.#at(...place), place }))
   }
 
+  /** The player stands in the way. */
+  #giveWay(player) {
+    this.blocked = 0
+    const { person, steps, room } = this
+    const from = room.frame.local(person.x, person.z)
+    const [{ to, place, isBack }] = steps
+    if (from[1] < BEFORE - 0.1) this.#stepAside(player, to)
+    else if (place && !isBack) {
+      if (isIn(from) && isIn(place)) this.#goAround(player)
+      else this.#stepBack(isIn(place))
+    }
+  }
+
+  /** Around a player who stands on the street, on the side where the visitor is already. */
+  #stepAside({ x, z }, [tx, tz]) {
+    const { person: p, steps } = this
+    const far = Math.hypot(tx - p.x, tz - p.z)
+    const [dx, dz] = [(tx - p.x) / far, (tz - p.z) / far]
+    const side = (p.x - x) * dz - (p.z - z) * dx < 0 ? -1 : 1
+    const beside = (ahead) => ({ to: [x + dx * ahead + dz * side * ASIDE, z + dz * ahead - dx * side * ASIDE] })
+    steps.unshift(beside(-ASIDE), beside(ASIDE))
+  }
+
+  /** Out of the doorway to the side that the visitor comes from, so that the player can pass, and then the same way again. */
+  #stepBack(isComing) {
+    const { steps, room } = this
+    const { u } = room.doors[0]
+    const inside = [u, BEHIND]
+    const way = isComing ? [] : [inside, ...(this.find(inside, room.visits.order.at) ?? [])]
+    const back = isComing ? [{ to: this.#joint(), isBack: true }] : this.#go(way).map((step) => ({ ...step, isBack: true }))
+    const again = isComing ? this.#go([[u, BEFORE], inside]) : this.#go([...way].reverse())
+    const isFree = () => distanceToSegment(this.player.x, this.player.z, this.#at(u, BEFORE - 0.5), this.#at(u, BEHIND + 0.7)) > CLEAR
+    while (isComing && steps[0].place && steps[0].place[1] <= BEHIND) steps.shift()
+    steps.unshift(...back, { until: isFree, act: 'idle' }, ...again)
+  }
+
   /** A new way in the room when the player stands in the way. Without one the visitor waits. */
   #goAround({ x, z }) {
-    this.blocked = 0
     const { person: p, steps, room } = this
     const until = steps.findIndex(({ place }) => !place || !isIn(place))
     const from = room.frame.local(p.x, p.z)
