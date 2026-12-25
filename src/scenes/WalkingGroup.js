@@ -26,6 +26,8 @@ const EARLY = 4.5
 const [ASIDE, STEP_ASIDE] = [1.4, 1]
 /** Seconds until people pass others with less room, and that room in metres. */
 const [PATIENCE, SQUEEZED] = [4, 0.42]
+/** After this time in front of another walking group a group makes room: it walks in close pairs on the right side of the way. In seconds, and metres between two people of a pair. */
+const [MAKES_ROOM, CLOSE] = [1.5, 0.55]
 /** Seconds after which a blocked group does not get free by itself, for example when three groups meet at a narrow place. */
 const STUCK = 45
 /** Share of the height difference that a person climbs in one second. */
@@ -65,6 +67,7 @@ export class WalkingGroup {
   #waited = 0
   #entered = null
   #blocked = 0
+  #makesRoom = false
   isHeld = false
 
   constructor({ pace, isTied = false, isStiff = false, members, story }, route, { walk, random, s = 0, world }) {
@@ -151,10 +154,13 @@ export class WalkingGroup {
       free = Math.min(free, p.free)
     }
     this.#blocked = free < 0.2 && !waits ? this.#blocked + dt : Math.max(0, this.#blocked - dt * 0.5)
+    // Only another group does the same. Around somebody who stands on the right side, people have to step aside.
+    if (!this.#blocked) this.#makesRoom = false
+    else if (this.#blocked > MAKES_ROOM && this.members.some(({ meets }) => meets)) this.#makesRoom = true
     // The group waits for the person who can not walk on.
     const before = this.s
     if (!waits) this.s = Math.min(this.line.length, this.s + this.pace * free * dt)
-    for (const p of this.members) this.#step(p, dt, (this.s - before) / dt || 0)
+    for (const p of this.members) this.#step(p, dt, (this.s - before) / dt || 0, near)
   }
 
   /** The place of a person in the group: metres behind its front, and metres to the right. It changes slowly with the room of the path. */
@@ -164,6 +170,7 @@ export class WalkingGroup {
     let [lag, side] = [p.back, p.side]
     if (!this.isTied && room < PAIR) [lag, side] = [p.order * FILE, 0]
     else if (!this.isTied && (room < WIDE || KERB.has(kind))) [lag, side] = [Math.floor(p.order / 2) * ROW + (p.order % 2) * 0.2, p.order % 2 ? BESIDE : -BESIDE]
+    if (this.#makesRoom && !this.isTied && room >= CLOSE) [lag, side] = [Math.floor(p.order / 2) * ROW + (p.order % 2) * 0.2, right - (p.order % 2 ? 0 : CLOSE)]
     p.lag = towards(p.lag ?? lag, lag, SHIFT * dt)
     p.across = towards(p.across ?? side, side, SHIFT * dt)
   }
@@ -188,7 +195,7 @@ export class WalkingGroup {
     return { ...at, x: at.x - at.dz * aside, z: at.z + at.dx * aside }
   }
 
-  #step(p, dt, speed) {
+  #step(p, dt, speed, near) {
     this.#findPlace(p, dt)
     const drift = this.isTied ? 0 : Math.sin(this.#time * p.rhythm * 0.7 + p.phase * 2) * DRIFT
     const [front] = this.members
@@ -204,6 +211,7 @@ export class WalkingGroup {
     p.z += Math.cos(course.heading) * step
     // The hind legs of an animal follow its fore legs, as a trailer follows a car.
     if (p.animal) p.heading += (step / LENGTH) * Math.sin(course.heading - p.heading)
+    if (pace < STANDS && this.#makesRoom) this.#stepAside(p, dt, near)
     if (step && !this.isTied) this.#keepApart(p, dt)
     const moved = Math.hypot(p.x - from.x, p.z - from.z)
     const here = this.line.at(p.s)
@@ -215,6 +223,18 @@ export class WalkingGroup {
     if (p.animal) return this.#lead(p, dt)
     play(p.motion, p.acts[p.speed > STANDS ? 'walk' : 'idle'])
     advance(p.motion, p.character.clips, dt, moved / p.scale)
+  }
+
+  /** Somebody who can not walk on goes sideways to their place, but not nearer to a person who is close already. */
+  #stepAside(p, dt, near) {
+    const at = this.#point(p, p.s)
+    const across = (at.z - p.z) * at.dx - (at.x - p.x) * at.dz
+    const step = clamp(across, -STEP_ASIDE * 0.6 * dt, STEP_ASIDE * 0.6 * dt)
+    const [x, z] = [p.x - at.dz * step, p.z + at.dx * step]
+    const away = (q, x, z) => Math.hypot(q.x - x, q.z - z)
+    // The people of one group may stand closer together.
+    if ([...near(p), ...this.members].some((q) => q !== p && away(q, x, z) < (q.group === this ? SQUEEZED : BODY) && away(q, x, z) < away(q, p.x, p.z))) return
+    Object.assign(p, { x, z })
   }
 
   #stand(p, dt) {
@@ -322,7 +342,7 @@ export class WalkingGroup {
     const [dx, dz] = [Math.sin(p.heading), Math.cos(p.heading)]
     if (covered(p.x + dx, p.z + dz)) return 0
     const { free, aside } = this.#inFront(p, player, near)
-    if (!this.isTied) p.dodge = this.#dodged(p.dodge, aside, dt)
+    if (!this.isTied) p.dodge = this.#dodged(p.dodge, this.#makesRoom ? 0 : aside, dt)
     return free
   }
 
@@ -332,6 +352,7 @@ export class WalkingGroup {
     const body = this.#blocked > PATIENCE ? SQUEEZED : BODY
     let free = 1
     let side = 0
+    p.meets = false
     for (const q of [player, ...near(p)]) {
       if (q.group === this) continue
       const [dx, dz] = [q.x - p.x, q.z - p.z]
@@ -339,7 +360,9 @@ export class WalkingGroup {
       const right = dz * fx - dx * fz
       if (front <= 0 || front > NOTICE || Math.abs(right) > BODY + 0.1) continue
       side = right > 0 ? -1 : 1
-      if (Math.abs(right) < body) free = Math.min(free, clamp((Math.hypot(dx, dz) - body - 0.1) / 0.7, 0, 1))
+      if (Math.abs(right) >= body) continue
+      free = Math.min(free, clamp((Math.hypot(dx, dz) - body - 0.1) / 0.7, 0, 1))
+      if (q.group instanceof WalkingGroup) p.meets = true
     }
     // Somebody who has begun to pass on one side does not change to the other one.
     p.aside = side ? p.aside || side : 0
