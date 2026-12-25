@@ -11,6 +11,7 @@ import { movePeople, peopleOf } from '../../src/rooms/guests.js'
 import '../../src/rooms/mall/pieces.js'
 import '../../src/rooms/mall/kvartalPieces.js'
 import '../../src/rooms/mall/taskuPieces.js'
+import '../../src/rooms/mall/eedenPieces.js'
 import { placeOn } from '../../src/rooms/mall/walkers.js'
 import { carried, hallColliders } from '../../src/rooms/mall/storeys.js'
 import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
@@ -36,7 +37,7 @@ import { loadTown } from '../town/town.js'
 
 addTestRoom()
 /** Each room with a free place in front of its door and one deeper inside. */
-const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] } }
+const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] }, eeden: { door: 3.4, deep: [3.9, 14] } }
 const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   const house = city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house)
@@ -241,7 +242,7 @@ test('a large room is near while the player is in it, and its nearest door count
   assert.ok(Math.abs(room.distanceTo(...spot(47.3, -3)) - 3) < 1e-6)
 })
 
-for (const name of ['kaubamaja', 'kvartal', 'tasku']) test(`${name}: people walk through the hall and stay clear of things and walls`, () => {
+for (const name of ['kaubamaja', 'kvartal', 'tasku', 'eeden']) test(`${name}: people walk through the hall and stay clear of things and walls`, () => {
   const { room, spot } = CASES.find((c) => c.room.name === name)
   const free = clearOf([...furnitureColliders(room), ...hallColliders(room, 0)], 0.25)
   const isFloor = (place, y) => room.heightsAt(...spot(...place)).some((h) => Math.abs(h - y) < 1e-6)
@@ -392,6 +393,43 @@ test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and ba
   assert.equal(w.floor, ground(w.x, w.z))
   visit([-13.9, 151.2], [-20.6, 122], [-22.3, 110], [-22, 92], [-13, 89.8], [-12.5, 64], [-12.4, 26.5], [-5, 28], [8, 28.6], [21.5, 28.4], [34, 25.5], [42.6, 24.4], [43.2, 17], [47, 14.4], [60, 14.8], [66, 14.3])
   assert.equal(w.floor, ground(w.x, w.z))
+})
+
+test('in Eeden the player goes up one escalator and down the other, and out through each entrance', () => {
+  const one = CASES.find((c) => c.room.name === 'eeden')
+  const { room, ground, spot } = one
+  const floor = room.floorAt(ground)
+  const { w } = visitor(one, -4)
+  const { update } = w
+  w.update = (dt) => {
+    update.call(w, dt)
+    const place = room.frame.local(w.x, w.z)
+    const way = carried(room, place, w.floor - floor, dt)
+    if (way) [w.x, w.z] = spot(place[0] + way[0], place[1] + way[1])
+  }
+  const visit = (...places) => {
+    for (const place of places) assert.equal(go(w, ...spot(...place), 60), true, `${place} from ${room.frame.local(w.x, w.z)}`)
+  }
+  const isOn = (k) => assert.ok(Math.abs(w.floor - floor - room.hall.storeys[k].y) < 0.05, `${w.floor - floor}`)
+  const isOut = () => assert.equal(w.floor, ground(w.x, w.z))
+  const [first, second] = room.hall.escalators
+  const lane = ({ at, along: [s, c] }, side, far) => [at[0] + s * far + c * side, at[1] + c * far - s * side]
+  visit([3.4, 2.5], [4.2, 16], lane(first, 0.75, -1), lane(first, 0.75, first.run + 1))
+  isOn(1)
+  // The railing around the opening above the entrance holds a person.
+  visit([4, 30.2], [5.2, 27])
+  assert.equal(go(w, ...spot(3.8, 24), 5), false)
+  isOn(1)
+  visit([5.2, 27], [4, 30.2])
+  // Along the shops to the hall with the glass roof, and down there.
+  visit([3, 32], [2.4, 69.8], [-3, 71], [-20, 70.8], [-33, 72], lane(second, -0.75, second.run + 1.5), lane(second, -0.75, -1))
+  isOn(0)
+  visit([-49.6, 71], [-63.8, 71.6], [-72, 70.6], [-78, 67.4], [-84.6, 67.2])
+  isOut()
+  visit([-78, 67.4], [-72, 70.6], [-63.8, 71.6], [-49.6, 73.4], [-37, 75.6], [-12, 78.4], [3.8, 79.6], [6.5, 83.5], [14.3, 96.2], [17.4, 104], [17.3, 112], [17.35, 117.6])
+  isOut()
+  visit([17.35, 112], [17.4, 104], [14.3, 96.2], [6.5, 83.5], [3.8, 79.6], [2.2, 72], [3.6, 33], [4.2, 16], [3.4, 2.5], [3.4, -4])
+  isOut()
 })
 
 test('without rooms near, the floors are those of the city', () => {

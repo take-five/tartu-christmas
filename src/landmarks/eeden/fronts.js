@@ -4,7 +4,7 @@ import { poster } from '../parts/shapes.js'
 import { BAY, HIGH_WEST_WALL, PYLON, ROOF_SIGN, SCREEN_WALLS, SKYLIGHT, WALLS, Y } from './plan.js'
 import { bird, bush, conifer, deer, elephant, fan, giraffe, heron, monkey, palm, parrot, roundTree, shrubPalm, tree } from './pictures.js'
 import { coop, eeden, name, names, red } from './signs.js'
-import { BLACK, DARK, STEEL, board, glassDoor, glazing, golden, metalDoor, ribbed } from './walls.js'
+import { BLACK, DARK, STEEL, board, glassDoor, glazing, golden, metalDoor, opened, ribbed } from './walls.js'
 
 // All places along the walls are in metres from the left end, and were measured in photos.
 
@@ -12,9 +12,19 @@ import { BLACK, DARK, STEEL, board, glassDoor, glazing, golden, metalDoor, ribbe
 export function entrance(c) {
   const w = WALLS.tower
   const L = w.length
-  ribbed(c, w, 0, L, Y.foot, Y.main, BLACK)
-  glazing(c, w, [0.7, L - 0.15], [Y.floor + 0.1, -2.3, -0.4, 0.9, 3.4, 5, Y.main - 0.2], { bay: 1.15, lit: [1, 0.8, 0.8, 0.8, 0.5, 0], levels: [0.5, 0.85], run: 6, behind: ['hall'], street: true })
-  glassDoor(c, w, { x: 3.4, w: 2.2, y: -2.45 })
+  const [left, right] = [0.7, L - 0.15]
+  const front = (rows) => (s0, s1, y0, y1) => {
+    ribbed(c, w, s0, s1, y0, y1, BLACK)
+    const [from, to] = [Math.max(s0, left), Math.min(s1, right)]
+    const inside = [y0, ...rows.filter((y) => y > y0 + 0.2 && y < y1 - 0.2), y1]
+    if (to - from > 0.3) glazing(c, w, [from + 0.04, to - 0.04], inside, { bay: 1.15, lit: 0 })
+  }
+  // The windows and doors of both floors are real openings, and the glass between them is dark, because edges of floors and walls are behind it.
+  opened(c, w, [0, L, Y.foot, -0.4], front([-2.3]))
+  front([])(0, L, -0.4, 0.9)
+  opened(c, w, [0, L, 0.9, 3.4], front([]), { isUpper: true })
+  ribbed(c, w, 0, L, 3.4, Y.main, BLACK)
+  glazing(c, w, [left, right], [3.4, 5, Y.main - 0.2], { bay: 1.15, lit: 0 })
   for (const x of [1.5, 5.5]) poster(c.ctx, w, { s0: x - 0.5, s1: x + 0.5, y0: Y.floor + 0.15, y1: -2.5, d: 0.1, depth: 0.05, picture: 'ball' })
   eeden(c, w, { s: L / 2 + 0.2, y: 4.6, width: 5.4, d: 0.15 })
   c.lamp(w, L / 2, 3, 26, 11)
@@ -44,9 +54,9 @@ export function north(c) {
   for (const y of c.near ? [0.7, 2.9] : []) board(c, w, 3.1, 18.6, y - 0.04, y + 0.04, STEEL, 0.09)
   red(c, w, 'H&M', { s: 10, y: 1.2, height: 1.1, lean: 0.2, far: true, lift: 0.14 })
   red(c, w, 'H&M', { s: 5.2, y: -4.2, height: 1.1, lean: 0.2, lift: 0.06 })
-  glazing(c, w, [7.8, 12.8], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.9, 1], run: 8, behind: ['clothes'], street: true })
+  glazing(c, w, [7.8, 12.8], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.9, 1], run: 8, behind: ['phones'], street: true })
   glazing(c, w, [13.5, 18.5], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.8, 1], run: 8, behind: ['clothes'], street: true })
-  glassDoor(c, w, { x: 10.3, w: 2.2, y: -2.5, kind: 'clothes' })
+  glassDoor(c, w, { x: 10.3, w: 2.2, y: -2.5, kind: 'phones' })
   glassDoor(c, w, { x: 16, w: 2, y: -2.5, kind: 'clothes' })
   red(c, w, 'H&M', { s: 16, y: -2.2, height: 0.55, lean: 0.2, lift: 0.14 })
   const door = { x: 35.6, w: 3.6, y: -2.3, leaves: 3, kind: 'grocery' }
@@ -62,8 +72,15 @@ export function north(c) {
 
 export function northWest(c) {
   const { corner, high, slot, apollo } = WALLS
-  ribbed(c, corner, 0, corner.length, Y.foot, Y.main, BLACK)
-  for (const [x0, x1, kind] of [[0.1, 5, 'clothes'], [5, corner.length - 0.1, 'pub']]) glazing(c, corner, [x0, x1], [Y.floor + 0.1, -2.7, -0.7, 0.2, 2.5, 4.8, Y.main - 0.2], { bay: 1, lit: [1, 0.9, 0.6, 0.6, 0.6, 0], levels: [0.6, 0.9], run: 9, behind: [kind], street: true })
+  opened(c, corner, [0, corner.length, Y.foot, Y.main], (s0, s1, y0, y1) => ribbed(c, corner, s0, s1, y0, y1, BLACK), { isUpper: true })
+  const glazed = { bay: 1, levels: [0.6, 0.9], run: 9 }
+  const upper = [0.5, 3.6]
+  for (const [x0, x1, kind] of [[0.1, 5, 'clothes'], [5, corner.length - 0.1, 'pub']]) {
+    glazing(c, corner, [x0, x1], [Y.floor + 0.1, -2.7, -0.7, upper[0]], { ...glazed, lit: [1, 0.9, 0.6], behind: [kind], street: true })
+    // On floor 2 the passage to the cinema ends at this glass.
+    opened(c, corner, [x0, x1, ...upper], (s0, s1, y0, y1) => s1 - s0 > 0.2 && y1 - y0 > 0.1 && glazing(c, corner, [s0 + 0.04, s1 - 0.04], [y0, y1], { ...glazed, lit: 0.6, behind: ['hall'] }), { isUpper: true })
+    glazing(c, corner, [x0, x1], [upper[1], Y.main - 0.2], { ...glazed, lit: 0 })
+  }
   glassDoor(c, corner, { x: 2.7, w: 1.7, y: -2.75, kind: 'clothes' })
   glassDoor(c, corner, { x: 7, w: 2.8, y: -2.75, leaves: 3, kind: 'pub' })
   names(c, corner, [[2.9, -2.1, 'SPORTLAND', 0.45], [2.9, -2.5, 'OUTLET', 0.26], [7, -2.3, "O'LEARYS", 0.55]], { lift: 0.14 })
@@ -106,10 +123,9 @@ export function west(c) {
   red(c, w, 'APOTHEKA', { s: 27, y: upper, height: 0.65 })
 
   // Offices above and doors below, beside the bay.
-  ribbed(c, w, 24.3, BAY.from, Y.foot, Y.main, BLACK)
+  opened(c, w, [24.3, BAY.from, Y.foot, Y.main], (s0, s1, y0, y1) => ribbed(c, w, s0, s1, y0, y1, BLACK))
   ribbed(c, w, BAY.from, 31.9, BAY.top, Y.main, BLACK)
   for (const rows of [[0.1, 3.2], [4, 6.6]]) glazing(c, w, [24.4, 31.8], rows, { bay: 0.93, lit: 0.5, run: 3 })
-  for (const x of [25.45, 27.1]) glassDoor(c, w, { x, w: 1.5, y: -2.7 })
   ribbed(c, w, 31.9, BAY.to, BAY.top, Y.main, DARK)
   ribbed(c, w, BAY.to, w.length, Y.foot, Y.main, DARK)
   coop(c, w, { s: 40.8, y: 4.35, height: 2.7, d: 0.12 })
@@ -132,6 +148,13 @@ export function west(c) {
     c.lamp(w, s, -2.5, 14, 8, 3.4)
   }
   for (const s of [2.5, 11.6, 22.7, 26.3]) c.lamp(w, s, 2, 8, 7)
+}
+
+/** The dark wall to the car park house, with one door opposite to it. */
+export function south(c) {
+  const w = WALLS.south
+  opened(c, w, [0, w.length, Y.foot, Y.main], (s0, s1, y0, y1) => ribbed(c, w, s0, s1, y0, y1, DARK), { colour: DARK })
+  c.lamp(w, 38.4, 2.2, 12, 8)
 }
 
 /** The long low front with shop names above golden panels, and its end with a gate. */

@@ -4,8 +4,9 @@ import { rgb } from '../../geo/MeshBuilder.js'
 import { area, offset } from '../../geo/polygon.js'
 import { shopSeed } from '../../city/facade/shopKinds.js'
 import { face, joined, roomLights } from '../parts/building.js'
+import { openFront } from '../kvartal/entrances.js'
 import { glass, leftToRight as wall } from '../parts/frames.js'
-import { BLOCKS, Y } from './plan.js'
+import { BLOCKS, GROUND, Y } from './plan.js'
 import { holes } from './pictures.js'
 
 export const GOLD = rgb('#b3946b')
@@ -21,6 +22,11 @@ export function ribbed({ ctx }, w, x0, x1, y0, y1, colour, d = 0) {
   ctx.plaster.surface = RIBS
   face(ctx.plaster, w, x0, x1, y0, y1, colour, d)
 }
+/** The part [x0, x1, y0, y1] of a wall with the doors and windows of the hall in it. `draw` makes the wall around them. */
+export function opened({ ctx, rooms, ground, near }, w, part, draw, options) {
+  openFront(ctx, w, part, draw, { rooms, ring: GROUND, ground, far: !near, colour: BLACK, ...options })
+}
+
 /** A smooth surface, for boards and doors. */
 export function board({ ctx }, w, x0, x1, y0, y1, colour, d) {
   ctx.metal.box(w, x0, x1, y0, y1, 0, d, colour)

@@ -1,5 +1,7 @@
 import { rng } from '../random.js'
-import { entrance, low, north, northWest, pylon, roofs, west } from './eeden/fronts.js'
+import { hollowed } from '../rooms/hollow.js'
+import { roomsOf } from '../rooms/list.js'
+import { entrance, low, north, northWest, pylon, roofs, south, west } from './eeden/fronts.js'
 import { GROUND, PYLON } from './eeden/plan.js'
 import { blocks } from './eeden/walls.js'
 
@@ -13,20 +15,23 @@ export const keepOut = () => [[[px - 2.5, pz - 2.5], [px + 2.5, pz - 2.5], [px +
 
 export function build(ctx, site) {
   const { ground, far } = site
+  const rooms = roomsOf(ids[0])
   const c = {
-    ctx, ground, near: !far, random: rng(site.id),
+    ctx, ground, rooms, near: !far, random: rng(site.id),
     /** Light in front of a wall, `high` metres above the ground. */
     lamp(wall, s, d, power, reach, high = 3) {
       const [x, , z] = wall.at(s, 0, d)
       ctx.field.add(x, ground(x, z) + high, z, '#ffe2b4', power, reach)
     },
   }
-  ctx.colliders.push({ ring: GROUND })
+  // `hollowed` needs the other direction of the outline.
+  ctx.colliders.push({ ring: GROUND, hollow: hollowed([GROUND.toReversed()], rooms) })
   blocks(c)
   entrance(c)
   north(c)
   northWest(c)
   west(c)
+  south(c)
   low(c)
   roofs(c)
   pylon(c)
