@@ -16,6 +16,6 @@ Needs Blender 5.2 and `cwebp`. The work folder is outside the project.
 - A model keeps the place and the size of its simple form, because the obstacles and the seats of the guests are those of the simple forms. A test compares both.
 - `export.mjs` writes the same mesh that the page draws. `charts.mjs` puts its flat and large parts on the texture. All smaller parts get their light at their corners.
 - `bake.py` takes about three minutes with 6 threads. `32 1024 32` is enough for a first look.
-- `WATTS`, `FILL`, `STRIP` and `STREET` in `bake.py` set how bright the lamps are. They are chosen by eye, so that the room is about as bright as with its lamps.
+- `WATTS`, `FILL`, `STRIP` and `STREET` in `bake.py` set how bright the lamps are. They are chosen by eye, so that the room is about as bright as with its lamps. `DISC_SOFT` keeps the wall behind a disc lamp from turning white.
 - Places inside another thing are black in Blender. `bake.py` gives them the light of places beside them, because they would be dark specks where two bars meet.
 - People and moving doors are not in the light. They throw no shadow on the furniture.
