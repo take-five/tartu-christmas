@@ -8,6 +8,7 @@ import { movePeople, peopleColliders, peopleOf } from './guests.js'
 import { leavesOf } from './leaf.js'
 import { ROOMS } from './list.js'
 import { roomField, roomMaterial } from './material.js'
+import { wordSheet } from './words.js'
 import { drawLeaf, drawPanes, drawShell } from './shell.js'
 
 /** The page prepares a room at this distance in metres, draws it at the next one, and keeps it up to the last one. */
@@ -22,10 +23,10 @@ class RoomModel {
   group = new THREE.Group()
   isReady = false
 
-  constructor(room, floor, field, pane) {
+  constructor(room, floor, field, pane, words) {
     Object.assign(this, { room, floor, doors: room.doors.map((opening) => new Door(opening)), furniture: [...furnitureColliders(room), ...peopleColliders(room)] })
     this.field = roomField(field, room, floor)
-    const material = roomMaterial(this.field)
+    const material = roomMaterial(this.field, words)
     const mesh = (builder, of, options) => {
       const made = builder.mesh(of, options)
       made.layers.enable(INDOORS)
@@ -110,10 +111,16 @@ export class Rooms {
       this.pause = PAUSE
       this.#choose(player)
     }
-    if (crowd) crowd.indoors = this.shown ? (this.shown.people ??= peopleOf(this.shown.room, this.shown.floor, crowd.cast)) : []
-    if (!this.shown) return void (this.inside = null)
-    movePeople(this.shown.people ?? [], dt)
+    if (!this.shown) {
+      if (crowd) crowd.indoors = []
+      return void (this.inside = null)
+    }
     const { room, doors, floor } = this.shown
+    if (crowd) {
+      this.shown.people ??= peopleOf(room, floor, crowd.cast)
+      crowd.indoors = this.shown.people
+    }
+    movePeople(this.shown.people ?? [], dt)
     const onFoot = !player.seat && !player.free && Math.abs(player.floor - floor) < 3
     for (const door of doors) door.update(dt, onFoot ? player : null)
     this.shown.hang()
@@ -129,7 +136,9 @@ export class Rooms {
     const model = this.models.get(room)
     const wanted = model?.isReady && distance < (this.shown === model ? KEEP : SHOW) ? model : null
     if (this.shown !== wanted) {
-      if (this.shown) this.#exchange(this.shown, false)
+      if (this.shown) {
+        this.#exchange(this.shown, false)
+      }
       this.shown = wanted
     }
     if (wanted) this.#exchange(wanted, true)
@@ -138,8 +147,10 @@ export class Rooms {
   async #prepare(room) {
     // The ground of the town is exact only when its file is there.
     if (!this.#fronts(room).length) return
-    const model = new RoomModel(room, room.floorAt(this.city.terrain.ground), this.field, this.pane)
+    const { ground } = this.city.terrain
+    const model = new RoomModel(room, room.floorAt(ground), this.field, this.pane, wordSheet())
     this.models.set(room, model)
+    this.renderer.initTexture(wordSheet())
     await compile(this.renderer, model.group, this.camera, this.scene)
     const { meshes, group } = model
     for (const mesh of meshes) Object.assign(mesh, { visible: false, frustumCulled: false })

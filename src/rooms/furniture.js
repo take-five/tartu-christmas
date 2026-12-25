@@ -221,5 +221,12 @@ export const drawFurniture = (builder, room, floor) => {
   for (const piece of room.furniture) kindOf(piece).draw(builder, room.stand(piece.at, piece.turn ?? 0, floor), piece)
 }
 
+/** The pieces that keep light from the floor: { shape, low, high }, with the obstacle and two heights above the floor. */
+export const blocksOf = (room) => room.furniture.filter((piece) => kindOf(piece).collider).map((piece) => {
+  const { collider, block } = kindOf(piece)
+  const [low, high] = block ?? [0, piece.h ?? 1]
+  return { shape: collider(room.stand(piece.at, piece.turn ?? 0, 0), piece), low, high }
+})
+
 /** Pieces on a wall or on a counter are not obstacles. */
 export const furnitureColliders = (room) => room.furniture.filter((piece) => kindOf(piece).collider).map((piece) => kindOf(piece).collider(room.stand(piece.at, piece.turn ?? 0, 0), piece))
