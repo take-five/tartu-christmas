@@ -1,0 +1,42 @@
+{
+  "id": 30222601,
+  "address": "Kroonuaia 9",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=4067867959938074 (richlv, CC BY-SA 4.0, 2018-04-30)", "side": "https://www.mapillary.com/app/?pKey=1108476479645224 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#8a4634",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#ab7a3e",
+  "frame": "#e9e7df",
+  "pipe": "#b9bcbd",
+  "roof": {"cover": "tin", "colour": "#878d8f", "source": "front"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 12.0,
+      "source": "front",
+      "windows": [
+        {"x": [1.6, 3.75, 5.95, 8.3, 10.4], "y": 4.95, "w": 1.1, "h": 1.8, "panes": "low", "surround": "boards"},
+        {"x": [1.5, 3.6, 8.15, 10.25], "y": 1.55, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 5.85, "y": 0.6, "w": 1.35, "h": 2.7, "light": 0.6, "colour": "#b0584e", "surround": "boards"}],
+      "bands": [{"y": 4.0, "h": 0.2, "d": 0.12, "colour": "#6f3a2c"}],
+      "plinth": {"to": 0.9, "colour": "#9d9382", "surface": "limestone"},
+      "cornice": {"h": 0.15, "d": 0.5, "colour": "#6f3a2c"},
+      "pipes": [0.15]
+    },
+    {
+      "ringPoint": 2,
+      "length": 10.1,
+      "source": "side",
+      "windows": [{"x": [2.7], "y": 1.6, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}],
+      "plinth": {"to": 0.9, "colour": "#9d9382", "surface": "limestone"}
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.2,
+      "source": "guess",
+      "windows": [],
+      "plinth": {"to": 0.9, "colour": "#9d9382", "surface": "limestone"}
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": 30221754,
+  "address": "Kroonuaia 22",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=746187599380278 (richlv, CC BY-SA 4.0, 2018-04-30)", "far": "https://www.mapillary.com/app/?pKey=489676222452217 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#a07d43",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#643630",
+  "frame": "#dedccf",
+  "pipe": "#8d8a80",
+  "roof": {"cover": "sheet", "colour": "#57524c", "source": "front"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 20.3,
+      "source": "front",
+      "windows": [
+        {"x": [3.3, 6.3, 9.6, 13.0, 16.2, 18.8], "y": 6.4, "w": 1.15, "h": 1.8, "panes": "cross", "surround": "boards"},
+        {"x": [3.3, 6.3, 9.6, 16.2, 18.8], "y": 3.1, "w": 1.2, "h": 1.95, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 13.0, "y": 1.55, "w": 1.35, "h": 2.95, "light": 0.8, "colour": "#5b4334", "surround": "boards", "hood": "flat", "steps": 2}],
+      "bands": [{"y": 5.65, "h": 0.2, "d": 0.1, "colour": "#a07d43"}],
+      "plinth": {"to": 2.1, "colour": "#7d7468", "surface": "granite"},
+      "cornice": {"h": 0.15, "d": 0.6, "colour": "#4d4334"},
+      "pipes": [0.15, 10.9, 17.6]
+    },
+    {
+      "ringPoint": 6,
+      "length": 12.7,
+      "source": "front",
+      "windows": [],
+      "plinth": {"to": 2.1, "colour": "#7d7468", "surface": "granite"}
+    },
+    {
+      "ringPoint": 0,
+      "length": 13.3,
+      "source": "far",
+      "windows": [],
+      "plinth": {"to": 2.1, "colour": "#7d7468", "surface": "granite"}
+    }
+  ]
+}

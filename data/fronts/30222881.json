@@ -1,0 +1,47 @@
+{
+  "id": 30222881,
+  "address": "Kroonuaia 15",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=526143591867260 (richlv, CC BY-SA 4.0, 2018-04-30)", "gable": "https://www.mapillary.com/app/?pKey=760884371244337 (richlv, CC BY-SA 4.0, 2018-04-30)", "near": "https://www.mapillary.com/app/?pKey=741699549841338 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#7d7b72",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#65544c",
+  "frame": "#dcdad2",
+  "pipe": "#b9bcbd",
+  "roof": {"cover": "sheet", "colour": "#5a5651", "source": "gable"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 13.6,
+      "source": "front",
+      "windows": [
+        {"x": [1.6, 4.25, 6.95, 9.45, 11.8], "y": 6.05, "w": 1.15, "h": 1.95, "panes": "low", "surround": "boards"},
+        {"x": [1.45, 4.2, 9.35, 11.7], "y": 1.7, "w": 1.15, "h": 2.1, "panes": "low", "surround": "boards", "hood": "flat"}
+      ],
+      "doors": [{"x": 6.85, "y": 0.6, "w": 1.5, "h": 3.15, "light": 0.8, "colour": "#6b4436", "surround": "boards", "hood": "flat"}],
+      "bands": [{"y": 4.9, "h": 0.2, "d": 0.14, "colour": "#66635b"}],
+      "plinth": {"to": 1.1, "colour": "#96918a", "surface": "peeling"},
+      "cornice": {"h": 0.15, "d": 0.5, "colour": "#5e5b54"},
+      "pipes": [0.2]
+    },
+    {
+      "ringPoint": 8,
+      "length": 10.6,
+      "source": "gable",
+      "parts": [
+        {"from": 0, "to": 3.75, "windows": [{"x": [2.8], "y": 5.95, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [3.05], "y": 2.4, "w": 1.0, "h": 1.65, "panes": "pair", "surround": "boards", "frame": "#6a5548"}], "plinth": {"to": 1.1, "colour": "#96918a", "surface": "peeling"}},
+        {"from": 3.75, "to": 4.95, "windows": [{"x": [4.35], "y": 9.35, "w": 0.9, "h": 1.1, "panes": "pair", "surround": "boards"}], "plinth": {"to": 1.1, "colour": "#96918a", "surface": "peeling"}},
+        {"from": 4.95, "to": 5.95, "windows": [{"x": [5.45], "y": 11.4, "w": 0.7, "h": 0.1, "panes": "pair", "surround": "none", "arch": true, "frame": "#6a5548"}], "plinth": {"to": 1.1, "colour": "#96918a", "surface": "peeling"}},
+        {"from": 5.95, "to": 7.1, "windows": [{"x": [6.5], "y": 9.35, "w": 0.9, "h": 1.1, "panes": "pair", "surround": "boards"}], "plinth": {"to": 1.1, "colour": "#96918a", "surface": "peeling"}},
+        {"from": 7.1, "to": 10.6, "windows": [], "plinth": {"to": 1.1, "colour": "#96918a", "surface": "peeling"}}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 10.6,
+      "source": "guess",
+      "windows": [],
+      "plinth": {"to": 1.1, "colour": "#96918a", "surface": "peeling"}
+    }
+  ]
+}
