@@ -9,6 +9,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
    - The sounds were not tried in Safari or on a phone
    - The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
    - The light level was measured only on a Mac with a slower processor setting. The user tried a real Android tablet before the work on loading: mostly 30 pictures per second, and 18 to 21 between parts of the city. A test after that work is missing
+   - With `?light`, the level for tablets, the shader of rooms with light from Blender does not compile (`radiance` is not declared). Cruffin and Karlova Kohv are probably not drawn there
 2. Cars wait about a minute on average at Narva mnt and Puiestee, and up to 6 minutes, because cars that turn left share a lane with cars that go straight on. Near the museum at (727, -1882) one car waited 4 minutes. Around Kalda tee about 28 % fewer cars were counted after the last change, and the reason is not known
 3. The user has to listen to the new hooves (in or beside the carriage on Raekoja plats, on stone and on snow) and to the new carols near the glass houses of the market. Also walk from the square into Küüni, from (25, 8) to (25, 30), where the houses must make the market music quieter. In Cruffin and Karlova Kohv the talk of the guests must sound natural, and the square must be quiet. Nobody has heard them in the page yet
 
@@ -26,7 +27,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 4. Pauses while the page loads
    - The first key press builds all sounds in one step, which stops the page for about 97 ms on a device 4 times slower than the Mac
    - Loading a new part of the city adds up to 6 ms to one picture on a slow device, mostly from light. Smaller steps were not worth the extra code
-   - The page uses 843 MB in Cruffin of graphics memory, and our limit is 900 MB. Each new mall and cafe uses a part of the rest
+   - The page uses up to 748 MB of graphics memory (in Cruffin), and our limit is 900 MB. A tighter sheet of shop windows could save about 25 MB more. Each new mall and cafe uses a part of the rest
    - Late pictures after a jump were repaired, but this was proven only with a slowed processor and not on a real tablet
 5. Flicker: some surfaces share a plane
    - About 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
