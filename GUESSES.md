@@ -58,3 +58,5 @@ No photo or map confirms these details. They need a source and not repair work.
 - Lõunakeskus: the Christmas tree, light cables, yellow lamps on the roof edges and the picture on the screen, because no photo from December was found. The order of the orange and dark panels, the exact places of lamps and some shop names, the rear and east walls, the doors on the south deck, the barrier at the west ramp, the yellow entry board and the red flags
 - Well-known houses: the lower windows of Genialistide Klubi, the windows of Ülikooli 18b and of the house 279366517, the front of the yard house at Jaani 4, the sides and a part of the back of Zeppelin, and the shop windows of Hotel Soho
 - Shops with a plan below 1000 m²: 4.5 m for the ground floor and about 3.5 m for each storey above
+- Car parks: lanes of 6 m, spaces of 2.6 x 5 m at right angles to the lane, and the amount of snow
+- Lõunakeskus: the places and sizes of the snow piles and banks, and the edges of the cleared paving

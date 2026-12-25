@@ -43,6 +43,7 @@
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
 - Well-known houses in the centre: Tampere Maja, Elektriteater, Zeppelin, Genialistide Klubi, Jakobi 2, Munga 12, Ülikooli 6, 18a and 18b, the signs of Hotel Soho and Hotel Barclay, and the wall with arches at the corner of Ülikooli and Gildi
 - 28 office houses outside the centre have several storeys, where they had one very high one. 58 small high shops have a shop floor and normal storeys above
+- Car parks in the whole city have mostly bare lanes, thin snow between the cars and partly visible lines. Places outside the centre no longer keep white ground when the page asks for a tile too early
 - Lõunakeskus with its orange walls, round roof, entrances, signs, car park decks, cinema and sign post at the ring road, from photos of 2024 to 2026. It is in the Go to menu again
 - Raatuse street from the crossing with Pikk to number 82: 14 houses, pavements, lamps, fences, a hedge and signs from photos. Street files now work outside the centre too
 - Santa's beard lies on the coat, the bride and the groom hold hands, the couple at the tree looks at the phone together, and the reins of the carriage run through the hands of the driver
@@ -254,7 +255,7 @@ Details that no source confirms are in `GUESSES.md`.
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows
 - Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
-- Lõunakeskus: no stairs to the west deck and no cars on either deck. The rear and east walls were not compared with photos. Behind the cinema the page needs 15 more draw calls than before the model, and the reason is not known
+- Lõunakeskus: no stairs to the west deck and no cars on either deck. The rear and east walls were not compared with photos. The long zebra crossings before its car park are missing, because the map does not have them
 - Raatuse street: the row of parked cars on the even side is missing, because the mapped footway runs where they stand. The gate between 47 and 49 is a closed panel without a door. The steel railing and the plants on the roof of 61 and a blue shop sign at 68 are missing
 - Houses outside the centre that have a description have no window frames on the walls without one, mostly to yards. Nobody looked at the 13 houses outside Raatuse street
 - Atlantis: the evening photo of the signs has no date. One name beside the stairs could not be read and is missing. The service yard and the lights of the street side are guesses
