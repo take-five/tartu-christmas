@@ -62,3 +62,33 @@ No photo or map confirms these details. They need a source and not repair work.
 - Lõunakeskus: the places and sizes of the snow piles and banks, and the edges of the cleared paving
 - Buses leave before their time when a car waits behind them. Real buses wait for the timetable
 - Where two streets join, each one keeps its own lane. The map does not say this
+- Riia 20 to 22b: the place of each window and balcony, the canopies, the wall lamps and the yard side of Riia 20 are guesses. The terraces of 20a and 22 are read from an aerial photo and are less exact than the others
+- Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
+- Swedbank: the yard side and the end of the front to Soola street are guesses. The stairs in the hall are flat shapes on the glass, and the doors do not open
+- Circle K: the back and the far end of the shop, the name on the south-east side of the canopy and the flagpoles without flags are guesses. The shop cannot be entered
+- The times and the pitch of the bell of Jaani kirik are guesses. The recording is from a church in France
+- The phases of the traffic lights are guesses, and all left turns share the green light with the traffic from the front. There are no turning arrows
+- The numbers of cars per street are guesses from the kind of street. Parked cars stand where there is room, because the map has few marked places
+- The places of the rails and poles inside the bus come from a photo of a Scania city bus in Poland, because no photo of the inside of a Tartu bus was found. The rails have gaps before the displays
+- The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
+- The front of Kvartal to Riia street follows a photo of about 2020. The curtains of light there are a guess from Turu street
+- The yard side of Tasku and its side to Soola street are guesses. Only the heights and the canopy there are from the survey data
+- Song festival stage: all lamps are guesses, the photos show the place by day. The control house and the lower rooms are simple, and the banners of sponsors are left out
+- AHHAA: the strength and colour of the lamps, the lamp posts, the picture on the screen and the positions of the flags are guesses. The way down to the car park ends after 5 m, because the ground of the town has no slope there
+- Aparaaditehas: the painting is a free drawing in the manner of the real one. The positions of names, tables, trees of light and wall lamps, the lit name over the gate, and the names RAAMATUD and KOHVIK are guesses. The outer walls to the neighbours are plain
+- The paving of data/streets has colours by eye. Most photos of Rüütli and Küüni are from 2018 and 2019, so later repairs can be missing
+- The widths of the strips in Rüütli are right within about 0.5 m. North of Munga street they are guesses
+- The lamps on cables in Rüütli and northern Küüni hang at guessed places. The photos show the kind of lamp, and only some of the places
+- Road markings outside Turu street are calculated from the map and the lanes of the traffic. The lengths of solid lines, the places of arrows, and stripes at crossings with lights and no marking tag are guesses
+- Ice fishers: the place, the people and the shape of the ice are guesses. They do not catch fish, and they do not react to the player
+- Küüni 4: only aerial photos were used. The shops and the door to Küüni street and the shop windows below the awnings are guesses, because trees hide them
+- Rüütli 22: the survey has a hole in the roof. The heights of the floors, the door and the ground floor come from an aerial photo and are partly guesses
+- Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
+- Atlantis: the evening photo of the signs has no date. One name beside the stairs could not be read and is missing. The service yard and the lights of the street side are guesses
+- Statues: the small lamps on the ground before them are invented. Without them bronze is almost black in the evening
+- Hesburger: no photo shows its sides to the river and to the north, and their windows are guesses. Aerial photos of 2024 show the VR pavilion. Nobody checked that it still stands in 2026
+- Hotel Lydia: the yard side, the door of the pink wing and the kinds of flags are guesses. The wide path below the steps, where the windows of the lowest floor are free, is missing, because the ground model has a slope there
+- Riia 4: the windows towards the yard, the second red box on the roof and the pictures on the screen are guesses. The steps at the corner of the café and its summer terrace are missing
+- Bus station: few photos show the side of the platforms, so its walls and board are guesses. The coaches do not drive, and the platforms have no numbers
+- The folk dress follows pictures and texts of Tartu-Maarja, Nõo and South Estonia on rahvaroivad.ee. The jacket below the wrap and the details of the patterns are guesses
+- Horse carriage: the route, the price and the colours

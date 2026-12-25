@@ -1,0 +1,128 @@
+# Limits
+
+We know these limits and accept them for now. Repair one when you work on the same place. Work that has a turn is in `TODO.md`, and details without a source are in `GUESSES.md`.
+
+## Drawing and devices
+- Flicker: thin fence bars and branches far away change when the player walks. The edge of the shadow area and the switch between near and far tiles were not checked
+- Paju 2 is visible only up to about 400 m, because the fog hides everything behind the third tile
+- Heat was measured in Chrome without a window. The temperature and the use of power in Firefox on the laptop were not measured
+- With the battery saver the blue garlands glow less, because the smallest lights are smaller than the drawn pixels
+- Light level: districts beyond about 260 m are lost in the fog from the air. The draw calls are above the aim of half, because distant tiles and people need one call for each kind. A long bus ride on this level was not checked
+- On the light level the pictures for saving have the low resolution of the screen, about 340 x 450 pixels at the lowest step
+- Trees on the light level change a little at 60 m from the player
+- Some houses still have holes smaller than 1.2 m²
+- Kerbs are a soft line on the ground
+- Snow beside the bridge walls has sharp edges
+- The heat check gives wrong values when other programs use the graphics chip, because it reads the power of the whole computer. Compare two builds in turns before you name a cause
+
+## Sounds
+- Kassitoome: the children have no voices, because no free recording was looked for. The sound of the sleds is calculated
+- The voices of the murmur read sentences aloud, because free recordings of Estonian talk were not found
+- The bus engine is a recording of a small diesel lorry at a lower pitch, and the doors are calculated
+- The ice of the rink sounds like wood. Other people and skaters have no steps
+
+## Traffic and buses
+- At 14 of the 409 bus stops nobody waits or gets on and off, because there is no free way to the doors. The same is true for a bus that stops far behind another one
+- The far model of a bus shows no passengers. They appear with the near model at 55 m
+- Passengers do not hold the rails, and the hands of those who sit do not move
+- A bus that is early waits at its stop for the time of the timetable, up to 7 minutes at Kesklinn II. The bus of the player does not wait and runs ahead of the timetable, and a bus in front of it leaves early too
+- Night lines 21, 22 and 31R are missing, because parts of them are outside the map
+- Buses touch two trees and two pieces of railing on Sõpruse bridge. The steepest road is 18 % on line 7
+- Some stop signs stand up to 9 m from the front door of the bus
+- With people on the streets, one bus waited 152 seconds at Riia and Turu. The reason is not known
+- At a fork of three lanes into two streets, two lanes become one. A repair helped at Kalda tee and made the queues at Lõunakeskus longer, and it was left out
+- Where the map has a cycleway or a pavement inside a street, as at Raekoja plats near (149, -47), people walk on the street without looking, and slow cars touch them. This is about 1 % of the places where a path meets a lane
+- Cars don't change lanes between crossings. Nobody parks or drives away
+- Some narrow streets have no traffic, because a car would touch a house there
+- From the back row, a tall person in the aisle hides the display while they walk past. No passenger stands during the ride
+- Turu street has four lanes in places, and the traffic and the road markings have at most three in one direction
+- At 29 lights cars stop on or next to the crossing or another street, and these places have no stop line
+- Some arrows allow a turn that the map does not have, because the cars of the page drive that way
+- The triangles of a give-way line are missing
+
+## People and scenes
+- Horse carriage: it has one horse and iron wheels in every weather, and no sleigh for deep snow. Tartu had both in other years
+- Santa: the beard stands out over the edge of the collar when somebody looks from the side
+- Kassitoome: a child who meets the player on the way up stops until the player moves, and does not walk around
+- People turn round where a path of the map ends, and nobody goes into a house
+- At a red light other people push a person over the line of the kerb at times, by up to 0.6 m
+- The eight children have only four faces, and their bodies have the proportions of older children
+- The picture sheet with the clothes is full. A 33rd person needs a higher sheet and a new build of all 32 people, see `tools/people/README.md`
+- Snowman family: it adds about 100,000 triangles and 7 draw calls near it. The candles at Jaani kirik light only the people who carry them, not the snow or the walls
+- Choir: it has one song, in English, because no free Estonian recording was found. It adds 13 draw calls near it. An open mouth is a dark shape, because the faces have no jaw
+- Violinist: a falling coin has no sound
+- Snowball fight: the place before the anatomical theatre is darker than the other two
+- The orange lamp of the tractor lights the ground, but not the walls, the trees and the people beside it
+- The caretaker stays at one place, and the cleared strip does not grow. The shovel has no sound
+- Two of the folk dress men have hair in the form of their knitted hat, because their models have no head below it. It looks like combed short hair from 2 m on, but it has no loose strands
+- The people of the walking groups don't turn their heads or move their hands while they talk, because there is no recording of that
+- No shopper drops a parcel, because there is no recording of a person who bends down
+
+## Map data and sources
+- The low part between the houses of Riia 18 is 7 m high in our data and 4 m in the surface model. Houses that only the map has get a default height
+- Ropka tee 29 is 1.8 m high in our data, but an aerial photo shows a hall there. No second source gives its height
+- The licence of the Estonian Building Registry was not found at the source, and the ministry names no licence for the open bus data. `THIRD_PARTY.md` says this for both, and offers to remove the registry data on request
+- Evidence sheets: walls in narrow yards and behind trees have no useful picture, and the ground floor is often in shadow. Signs, ornaments and window frames cannot be read from the aerial photos
+- Sauna, Taara puiestee, Väike-Turu, Hermanni and Hezeli have no street sign, because no suitable house stands beside them
+- Landmarks other than Kaluri 2 and Riia 4, and houses outside the centre, have no street signs
+- No fences or playgrounds outside the centre
+- Sõpruse bridge has some doubled railings
+- Pedestrian tunnels below embankments cannot be walked
+
+## Houses and places
+- Vanemuise kontserdimaja: the thujas, the ramp at the back and the stone pier at the driveway are missing. The paving in front has a hard straight edge to the snow
+- Heino Eller music school: the paving of the courtyard has one colour, but the real one has two. The bicycles are missing
+- Tasku has no text "moe- ja vabaajakeskus" below its roof sign
+- Leaning House: the windows of the ground floor are empty fields, and photos show framed posters there
+- Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
+- Turu street has no street sign in the centre, because its only sign was on the plain house at the place of Swedbank
+- Circle K: the asphalt shows few reflections, and the posters and the banner show plain shapes. The map had a lane through the pumps, and its new place between them is a guess
+- The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h
+- The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
+- Some small or unclear names on Kvartal are missing. The rooms behind its white windows are flat pictures
+- The outside stairs beside Plasku cannot be climbed
+- Snow lies high against the wall inside the shed of Püssirohukelder, because the ground model has a bank there
+- The playground on Toome hill shows its state of 2024. The aerial photo shows a new one
+- A lantern next to that playground is not in the aerial photo of 2024
+- Maarja kirik shows its state of May 2026, with the old roof and plaster of the hall. Change it when the new roof is built
+- The signpost at the river end of Raekoja plats has no names, and its place is right within about 3 m
+- The letters in the granite line of Küüni, the steel poster walls at its south end and the traffic signs of the three streets are missing
+- The benches of Küüni come from photos of 2018. More benches can stand there today
+- A hedge is a plain box with snow on it
+- Yards and passages of the three streets have no description yet, because no street photo shows them
+- Goods and rooms behind shop windows look simple up close, and the shop word does not always match the goods
+- The pattern on the glass of Eesti Rahva Muuseum is computed and is not the real cornflower pattern. The clear panes and the hall behind them are simple, and their places are guesses
+- The manor ruin at Raadi has windows at even distances. The real ones differ, and old photos cover some of them
+- The white pavilion, the distillery ruin and the lawn paths in Raadi park are missing
+- The stairs on the Raadi tower cannot be climbed
+- Rüütli 8: the real corner is cut off and has the door. Here the door is beside a sharp corner. The diamond panes in the top lights are missing, and the text on the hanging sign is small
+- Ülikooli 15: the garlands are simple
+- Kompanii and Gildi streets: the concrete posts of the fence at Gildi 2, the cars parked along both streets, the road signs and the letters "OTTO KABER" are missing. Four buildings in the yards and a shed have no description
+- Genialistide Klubi: the frame for posters at the gate is missing, and its fronts need a photo from the street. Zeppelin: the steel frame and the stairs at the entrance are missing. Hotel Barclay: the letters of the real sign stand upright one below the other
+- Raekoja plats 2 has no sign, because no source shows what is in the house now
+- Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses
+- Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
+- Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
+- Rüütli 9: the places of the two pipes are read from a slanted photo. The survey roof has a hole above the middle of the wall to the other side
+- Rüütli 11: the steps to the doors and the lamps on the wall are missing
+- Rüütli 13: the slope with the windows of the mansard floor is missing, because the survey has a flat roof edge there. The dormers stand for it
+- Rüütli 15: the tower has no iron railing, and the steep red slope is missing for the same reason
+- Rüütli 18: no sign, because GAMBRINUS is known only from 2022 and the business register does not have it. The gate beside the yard wall is missing
+- Küüni 7: the tower on the right is a copy of the left one, and the glass front between them is hidden behind sunshades in all photos
+- Town hall: the ground at the steps is 16 % brighter than before, the crest on the flag of Tartu is missing, and so is the red panel without a window on the back wall
+- Raekoja plats 2: it shows its state of 2012. In April 2026 the house stood behind scaffolding and had a new tile roof with copper dormers. The ground floor to the south-west is a guess
+- Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
+- Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
+- Raekoja plats 12 and 14: no signs, because Pierre closed in October 2026 and a new restaurant is planned there
+- Raekoja plats 14: the name on the shop is from 2012
+- Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
+- The walls to the yards on Raekoja plats have random windows
+- Lõunakeskus: no stairs to the west deck and no cars on either deck. The rear and east walls were not compared with photos. The long zebra crossings before its car park are missing, because the map does not have them
+- Raatuse street: the row of parked cars on the even side is missing, because the mapped footway runs where they stand. The gate between 47 and 49 is a closed panel without a door. The steel railing and the plants on the roof of 61 and a blue shop sign at 68 are missing
+- Houses outside the centre that have a description have no window frames on the walls without one, mostly to yards. Nobody looked at the 13 houses outside Raatuse street
+- The new steps to the river beside Kaarsild on the east bank, which opened in 2023, were not compared with our model
+- Tartu Linnamuuseum: the round corner with half columns is square, the ornate piece above the door is a plain stepped wall, and the flags and the two name plates at the door are missing. The heights of the yard wall and the gate are guesses
+- Statues: the faces are only roughly like the real ones, and folds in the clothes are simple. The weakest are the weapons at the foot of Barclay de Tolly, the coats of Kreutzwald and Pirogov, and the portrait of Skytte
+- The statues of Karl Menning, Friedebert Tuglas and Juri Lotman, and the bronze pig, are still simple shapes
+- Lossi 3: the measured roof has gaps between its parts, which are visible from above only. The low annex at its east end is only a roof on the wall
+- The four low steps in the park beside Lossi 3 rise only 0.26 m, and the ground covers half of them. They look like a grey patch on the snow
