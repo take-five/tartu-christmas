@@ -11,8 +11,12 @@ const MB = 1e6
 for (const room of MALLS) test(`${room.name}: each storey of the hall has its own meshes, and all are small in memory`, async () => {
   const parts = await hallParts(room, 0)
   const last = room.hall.storeys.length - 1
-  const lowest = room.hall.storeys[0].y
-  room.hall.storeys.forEach((_, k) => assert.ok(parts.some(({ from, to, solid, goods }) => from === k && to === k && solid.index.length > 0 && goods.index.length > 0), `storey ${k}`))
+  const { lowest } = room
+  room.hall.storeys.forEach(({ sides }, k) => {
+    const own = parts.filter(({ from, to }) => from === k && to === k)
+    assert.ok(own.some(({ solid }) => solid.index.length > 0), `storey ${k}`)
+    assert.equal(own.some(({ goods }) => goods.index.length > 0), sides.some(({ kind }) => kind), `goods of storey ${k}`)
+  })
   assert.ok(parts.some(({ glass }) => glass.index.length > 0))
   let bytes = 0
   for (const { from, to, solid, glass, goods } of parts) {

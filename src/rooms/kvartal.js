@@ -1,5 +1,5 @@
 import { ceilingLamps } from './mall/lamps.js'
-import { holesIn, ringOf } from './mall/storeys.js'
+import { holesAbove, ringOf } from './mall/storeys.js'
 
 /**
  * Shopping centre Kvartal. The rooms, the doors, the openings, the escalators and the levels are from the plans of the
@@ -8,8 +8,11 @@ import { holesIn, ringOf } from './mall/storeys.js'
  * GUESSES.md has what they do not show.
  *
  * The house calls its floors 0, 1 and 2. Floor 0 lies a metre below Turu street, and floor 1 is level with Aleksandri street.
+ * Above floor 2 is a car park, and the escalator to V Spa on floor 4 goes past it. More of the car park is below floor 0.
  */
-const [HEIGHT, FIRST, SECOND, TOP] = [4.2, 4.8, 9.6, 23.4]
+const [HEIGHT, FIRST, SECOND, SPA, TOP] = [4.2, 4.8, 9.6, 17.51, 23.4]
+/** The moving walkway goes this far down to the car park. */
+const DOWN = -3.3
 /** The doors to Turu street near Riia street and near Soola street, and the door to Riia street, above floor 0. */
 const [NORTH, SOUTH, RIIA] = [1.1, 1.1, 1.5]
 
@@ -41,8 +44,9 @@ const GROUND_SIDES = [
   { from: [44.52, 29.2], name: 'TIARE LILLEPOOD', kind: 'flowers', sign: GREEN },
   { from: [49.2, 33.99], name: 'JUUSTUKUNINGAD', kind: 'grocery', sign: '#b8862b' },
   { from: [49.2, 38.4], name: 'INSTRUMENTARIUM', kind: 'optics', sign: RED },
-  { from: [49.2, 41.88] },
-  { from: [49.2, 51.27], isExit: true },
+  // Sokisahtel, and the passage to the car park behind it.
+  { from: [49.2, 41.88] }, { from: [49.2, 47.2] }, { from: [45.4, 47.2] }, { from: [45.4, 51.1] }, { from: [49.2, 51.1] },
+  { from: [49.2, 51.4] }, { from: [30.2, 51.4] }, { from: [30.2, 54.45] }, { from: [49.2, 54.45] },
   { from: [49.2, 54.65] },
   { from: [34.4, 54.65] },
   { from: [34.4, 58.03] },
@@ -123,6 +127,15 @@ const SECOND_SIDES = [
 /** The shop in the middle of the upper floor. Its sides go the other way round, because the hall is outside them. */
 const PEPCO = [[49.2, 37.84], [49.2, 57.75], [32.05, 57.75], [32.05, 37.84]].map((from) => ({ from, name: 'PEPCO', kind: 'clothes', sign: '#1d4f9c', height: 0.4 }))
 
+/** The desk of the spa stands beside the end of the escalator, and the doors to its changing rooms are on the left. The lifts of the house stop here too. */
+const SPA_SIDES = [
+  { from: [52.75, 44.2] }, { from: [49.4, 44.2] }, { from: [49.4, 57.4] }, { from: [41.05, 57.4] },
+  { from: [41.05, 62.91] }, { from: [65.6, 62.91] }, { from: [65.6, 57.4] }, { from: [57.3, 57.4] }, { from: [57.3, 54.9] }, { from: [52.75, 54.9] },
+]
+
+/** The moving walkway: its upper end, its length, and the parts at both ends that are flat. */
+const WALKWAY = { at: [48.7, 52.93], run: 16, flat: 1.2 }
+
 /** A passage that goes up from the hall to a door, and the level part behind the door. */
 const slope = (rise, from, to, ring, landing) => [ring, landing].map((r) => ({ ring: r, from, to, rise }))
 const SLOPES = [
@@ -135,29 +148,34 @@ const SLOPES = [
   ...slope(RIIA, [35.9, 21.41], [35.9, 4.69],
     [[35.9, 21.41], [35.9, 4.69], [32.43, 4.69], [32.43, 21.41]],
     [[35.9, 4.69], [35.9, 2.44], [32.43, 2.44], [32.43, 4.69]]),
+  ...slope(DOWN, [WALKWAY.at[0] - WALKWAY.flat, WALKWAY.at[1]], [WALKWAY.at[0] - WALKWAY.run + WALKWAY.flat, WALKWAY.at[1]],
+    [[47.5, 51.4], [33.9, 51.4], [33.9, 54.45], [47.5, 54.45]],
+    [[33.9, 51.4], [30.2, 51.4], [30.2, 54.45], [33.9, 54.45]]),
 ]
 /** The first floor without its slopes. */
 const FLAT = [
-  [35.9, 21.41], [32.43, 21.41], [23.81, 21.41], [22.21, 21.41], [16.47, 27.41], [18.28, 29.2], [40.49, 29.2], [44.52, 29.2], [49.2, 33.99], [49.2, 54.65], [34.4, 54.65], [34.4, 58.03], [27.18, 61.78], [30.08, 67.98],
+  [35.9, 21.41], [32.43, 21.41], [23.81, 21.41], [22.21, 21.41], [16.47, 27.41], [18.28, 29.2], [40.49, 29.2], [44.52, 29.2], [49.2, 33.99], [49.2, 47.2], [45.4, 47.2], [45.4, 51.1], [49.2, 51.1], [49.2, 51.4], [47.5, 51.4], [47.5, 54.45], [49.2, 54.45], [49.2, 54.65], [34.4, 54.65], [34.4, 58.03], [27.18, 61.78], [30.08, 67.98],
   [40.21, 62.91], [74.04, 62.91], [74.04, 58.22], [60.17, 58.22], [57.17, 55.12], [57.17, 43.19], [56.04, 43.19], [56.04, 15.77], [52.3, 15.77], [49.58, 21.41],
 ]
 
 const HALL = {
   look: 'white',
   top: TOP,
-  /** The glass roof is a tall white shaft above the opening of floor 2. */
-  skylight: { at: [49.7, 38.4, 59.3, 54.5], eaves: 7.6 },
+  /** The glass roof is a tall white shaft above the opening of floor 2, beside the escalator to the spa. */
+  skylight: { at: [52.9, 38.4, 59.3, 54.5], storey: 2, eaves: 7.6 },
   openings: [
     { storeys: [1], ring: [[53.42, 41.88], [49.48, 41.88], [49.48, 54.65], [53.42, 54.65]] },
     { storeys: [1], ring: [[13.78, 17], [8.06, 17], [8.06, 18.87], [17.60, 27.87], [21.22, 24.00]] },
     { storeys: [1], ring: [[19.80, 65.72], [7.97, 71.7], [9.65, 75.1], [21.48, 69.02]] },
     { storeys: [2], ring: [[59.42, 38.22], [52.95, 38.22], [52.95, 41.88], [49.48, 41.88], [49.48, 54.65], [59.42, 54.65]] },
     { storeys: [2], ring: [[48.83, 33.99], [32.43, 33.99], [32.43, 37.65], [48.83, 37.65]] },
+    { storeys: [3], ring: [[52.6, 44.35], [49.55, 44.35], [49.55, 57.9], [52.6, 57.9]] },
   ],
   storeys: [
     { y: 0, sides: GROUND_SIDES, slopes: SLOPES, flat: FLAT },
     { y: FIRST, sides: FIRST_SIDES },
     { y: SECOND, sides: SECOND_SIDES, islands: [PEPCO] },
+    { y: SPA, sides: SPA_SIDES },
   ],
   /** The hall at Aleksandri street is two floors high. */
   shafts: [{
@@ -168,15 +186,17 @@ const HALL = {
     ],
   }],
   escalators: [
-    { storey: 0, at: [51.08, 41.88], run: 12.76 },
+    { storey: 0, at: [51.08, 41.88], run: 12.76, isOpenBelow: true },
     { storey: 1, at: [51.08, 41.88], run: 12.76 },
+    { storey: 2, at: [51.08, 41.88], run: 16, isOpenBelow: true },
+    { storey: 0, at: WALKWAY.at, turn: -90, run: WALKWAY.run, rise: DOWN },
     { storey: 0, at: [10.03, 18.59], turn: 46.9, run: 11.9 },
     { storey: 0, at: [10.78, 72.39], turn: 117, run: 11.1 },
   ],
 }
 
 const LAMP = { y: 3.95, power: 4.4, reach: 9, colour: '#fff1e0' }
-const lampsOf = (k) => ceilingLamps(ringOf(HALL.storeys[k].sides), [...holesIn(HALL, k + 1), ...(HALL.storeys[k].islands ?? []).map(ringOf), ...HALL.shafts.filter(({ storey }) => storey === k).map(({ sides }) => ringOf(sides))], HALL.storeys[k].y, LAMP)
+const lampsOf = (k) => ceilingLamps(ringOf(HALL.storeys[k].sides), [...holesAbove(HALL, k), ...(HALL.storeys[k].islands ?? []).map(ringOf), ...HALL.shafts.filter(({ storey }) => storey === k).map(({ sides }) => ringOf(sides))], HALL.storeys[k].y, LAMP)
 
 const bench = (at, turn = 0, storey = 0, w = 2.4) => ({ kind: 'slatBench', at, turn, storey, w })
 const olive = (at, storey = 0) => ({ kind: 'oliveTree', at, storey })
@@ -219,6 +239,9 @@ export const KVARTAL = {
     { kind: 'carousel', at: [26.71, 25.35] },
     bench([42.17, 25.35]), bench([37.49, 25.35]), olive([39.83, 25.35]), { kind: 'bin', at: [43.96, 25.35] }, bench([31.21, 60.75], 26), lampPost([32.99, 59.34]), lampPost([48.27, 25.35]),
     { kind: 'liftDoors', at: [61.67, 62.91], w: 6.4 },
+    { kind: 'sockShop', at: [52.53, 41.88], turn: -90, text: 'SOKISAHTEL' }, { kind: 'sockWall', at: [45.4, 49.15], turn: -90, w: 3.6, n: 0 }, { kind: 'sockWall', at: [47.3, 47.2], turn: 180, w: 3.4, n: 1 }, { kind: 'sockWall', at: [47.3, 51.1], w: 3.4, n: 2 },
+    { kind: 'sockCorner', at: [52.6, 45.7], turn: -90 },
+    { kind: 'slopedCeiling', at: [48.4, 52.93], turn: 90, w: 3.05, run: 18.2, y: 4.15, rise: DOWN }, { kind: 'closedDoor', at: [30.2, 52.93], turn: -90, text: 'PARKLA' },
     // Floor 1.
     { kind: 'lampColumn', storey: 1, tall: true, at: [91.19, 21.13], h: 8.6, globes: [2.7, 6.6] },
     ...[[57.45, 37.84], [57.45, 46.29], [57.45, 54.65]].map((at) => ({ kind: 'lampColumn', storey: 1, tall: true, at, h: 9, globes: [2.7, 7.4] })),
@@ -238,11 +261,17 @@ export const KVARTAL = {
     { kind: 'kiosk', storey: 2, at: [55.48, 35.68], w: 6.4, d: 2.4, text: 'RENTALIER', colour: '#7a5a78' },
     bench([60.82, 44.13], 90, 2), olive([60.82, 46.2], 2), bench([60.82, 48.26], 90, 2), { kind: 'bin', storey: 2, at: [60.82, 50.14] }, lampPost([29.05, 44.13], 2), olive([29.05, 59.15], 2),
     { kind: 'liftDoors', storey: 2, at: [61.39, 62.91], w: 6.4 },
+    // The lobby of the spa.
+    { kind: 'closedDoor', storey: 3, at: [41.05, 60.2], turn: -90, text: 'V SPA' },
+    { kind: 'liftDoors', storey: 3, at: [61.39, 62.91], w: 6.4 }, { kind: 'desk', storey: 3, at: [55, 56.2], turn: 180, w: 3.2, text: 'V SPA' }, olive([42.2, 58.4], 3), bench([47, 57.8], 180, 3),
     { kind: 'lightDrop', tall: true, at: [56.14, 46.38], w: 5, d: 13, y: 21, low: 9 },
     { kind: 'lightDrop', tall: true, at: [40.67, 35.77], w: 13, d: 2.6, y: 13.8, low: 11.4 },
   ],
   lamps: [
     ...lampsOf(0), ...lampsOf(1), ...lampsOf(2),
+    ...[[43.5, 60.2], [48, 60.2], [52.5, 60.2], [57, 60.2], [61, 60.2], [64.6, 60.2], [55, 56.4], [51.1, 56.5], [51.1, 51]].map((at) => ({ ...LAMP, at, y: SPA + LAMP.y, power: 11 })),
+    // The passage to the car park.
+    ...[[41, 0.9], [36.5, 0], [32, -0.6]].map(([u, y]) => ({ at: [u, 52.93], y, power: 5, reach: 8, colour: '#fff1e0' })),
     // The two halls that are higher than one floor.
     ...[[58.11, 40.38], [53.42, 43.19], [58.11, 46.48], [51.08, 48.36], [58.11, 52.58], [52.48, 53.05]].map((at) => ({ at, y: 16, power: 12, reach: 11 })),
     ...[[96.53, 16.9], [91.85, 19.72], [86.22, 23.47]].map((at) => ({ at, y: 12.6, power: 9, reach: 9 })),
@@ -260,7 +289,7 @@ export const KVARTAL = {
     { at: [55.9, 50.23], turn: 90, act: 'idle' }, { storey: 1, at: [79.94, 26.38], turn: 25.3, act: 'idle' }, { storey: 1, at: [59.79, 42.25], turn: 90, act: 'idle' }, { storey: 1, at: [58.58, 58.22], turn: 0, act: 'idle' },
   ],
   walkers: [
-    ...[0, 17, 36, 52, 75, 98, 121].map((far) => ({ far, way: [[4.69, 12.21], [9.18, 11.46], [21.37, 22.35], [45.92, 22.91], [54.26, 28.17], [54.26, 53.52], [53.14, 53.52], [53.14, 29.58], [45.92, 27.79], [22.96, 27.79], [20.71, 23.85], [8.81, 12.39]] })),
+    ...[0, 17, 36, 52, 75, 98, 121].map((far) => ({ far, way: [[4.69, 12.21], [9.18, 11.46], [21.37, 22.35], [45.92, 22.91], [54.55, 28.17], [54.55, 53.52], [53.95, 53.52], [53.95, 29.58], [45.92, 27.79], [22.96, 27.79], [20.71, 23.85], [8.81, 12.39]] })),
     ...[4, 27, 48, 73, 101].map((far) => ({ far, way: [[2.34, 74.37], [10.22, 75.12], [29.15, 65.73], [38.43, 60.28], [70.29, 59.91], [70.29, 61.22], [45.92, 61.41], [39.36, 61.78], [29.8, 67.04], [10.87, 76.43], [2.34, 77.18]] })),
     ...[3, 25].map((far) => ({ far, way: [[34.86, 3.57], [34.86, 23.47], [33.46, 23.47], [33.46, 3.57]] })),
     ...[2, 21, 44, 63, 90, 117].map((far) => ({ storey: 1, far, way: [[92.6, 7.7], [92.6, 15.49], [82.01, 22.72], [74.51, 26.38], [61.57, 32.49], [28.12, 32.49], [28.12, 37.09], [48.27, 37.09], [60.92, 35.87], [64.95, 36.43], [74.51, 32.68], [82.01, 29.01], [88.57, 25.82], [89.03, 19.72], [95.41, 15.96], [95.41, 7.7]] })),

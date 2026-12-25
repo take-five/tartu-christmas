@@ -1,5 +1,5 @@
 import { ceilingLamps } from './mall/lamps.js'
-import { holesIn, ringOf, turned } from './mall/storeys.js'
+import { holesAbove, ringOf, turned } from './mall/storeys.js'
 
 /**
  * Shopping centre Eeden. The names, the shapes of the shops, the entrances and the places of the escalators and lifts are from the
@@ -87,7 +87,7 @@ const HALL = {
 }
 
 const LAMP = { y: 3.5, power: 9, reach: 10, colour: '#ffeeda' }
-const lampsOf = (k) => ceilingLamps(ringOf(HALL.storeys[k].sides), holesIn(HALL, k + 1), HALL.storeys[k].y, LAMP)
+const lampsOf = (k) => ceilingLamps(ringOf(HALL.storeys[k].sides), holesAbove(HALL, k), HALL.storeys[k].y, LAMP)
 
 /** The glass front at the corner. The room is measured from it. */
 const TOWER = [[1649.1, 724], [1645.9, 718.2]]

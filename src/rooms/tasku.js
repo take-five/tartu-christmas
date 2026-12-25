@@ -1,5 +1,5 @@
 import { ceilingLamps } from './mall/lamps.js'
-import { holesIn, outlinesOf, ringOf } from './mall/storeys.js'
+import { holesAbove, outlinesOf, ringOf } from './mall/storeys.js'
 
 /**
  * Shopping centre Tasku. The names, the shapes of the shops and the places of the escalators and lifts are from the map of the
@@ -102,7 +102,7 @@ const HALL = {
 }
 
 const LAMP = { y: 3.6, power: 5.2, reach: 9, colour: '#fff3e6' }
-const lampsOf = (k) => outlinesOf(HALL.storeys[k]).flatMap((sides) => ceilingLamps(ringOf(sides), holesIn(HALL, k + 1), HALL.storeys[k].y, LAMP))
+const lampsOf = (k) => outlinesOf(HALL.storeys[k]).flatMap((sides) => ceilingLamps(ringOf(sides), holesAbove(HALL, k), HALL.storeys[k].y, LAMP))
 
 const column = (at, storey = 0, options = {}) => ({ kind: 'roundColumn', storey, at, ...options })
 const bench = (at, turn = 0, storey = 0, w = 2.2) => ({ kind: 'slatBench', at, turn, storey, w })

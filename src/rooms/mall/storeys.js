@@ -13,8 +13,8 @@ export const ringOf = (sides) => sides.map(({ from }) => from)
 export const outlinesOf = ({ sides, annexes = [] }) => [sides, ...annexes]
 const edgesOf = (ring) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]])
 
-/** The glass roof: `at` is its place [u0, v0, u1, v1], `turn` turns it as in `turned`, and `eaves` is its lower edge in metres above the last ceiling. A hall with `skylight: null` has none. */
-export const skylightOf = (hall) => (hall.skylight === null ? null : { at: hall.openings[0], eaves: 0.5, ...hall.skylight })
+/** The glass roof: `at` is its place [u0, v0, u1, v1], `turn` turns it as in `turned`, `storey` is the one that it stands on, the last one if there is no other, and `eaves` is its lower edge in metres above the ceiling there. A hall with `skylight: null` has none. */
+export const skylightOf = (hall) => (hall.skylight === null ? null : { at: hall.openings[0], storey: hall.storeys.length - 1, eaves: 0.5, ...hall.skylight })
 
 /** The corners of a hole go clockwise from above, as those of a room do. */
 const hole = (box) => rectangle(box).reverse()
@@ -26,10 +26,15 @@ export function turned(box, turn = 0) {
   return hole(box).map(([p, q]) => [p * c + q * s, q * c - p * s])
 }
 
-/** The holes in the floor `k`. The number after the last floor stands for its ceiling, which has the glass roof. */
+/** The holes in the floor `k`. */
 export function holesIn(hall, k) {
-  if (k === hall.storeys.length) return hall.skylight === null ? [] : [turned(skylightOf(hall).at, skylightOf(hall).turn)]
   return hall.openings.flatMap((o) => (Array.isArray(o) ? (k ? [hole(o)] : []) : o.storeys.includes(k) ? [o.ring] : []))
+}
+
+/** The holes in the ceiling of the storey `k`: those of the next floor, and the shaft of the glass roof. */
+export function holesAbove(hall, k) {
+  const roof = skylightOf(hall)
+  return [...(k + 1 < hall.storeys.length ? holesIn(hall, k + 1) : []), ...(roof?.storey === k ? [turned(roof.at, roof.turn)] : [])]
 }
 
 /** How far a sloping part of a floor lies above the rest of the floor at [u, v], and 0 beside it. */
@@ -136,14 +141,14 @@ export function hallColliders(room, floor) {
     return [...solid, ...rails].map(([a, b]) => line(a, b, limits))
   })
   const steps = escalators.flatMap((e) => {
-    const sides = (d0, d1, low) => [-HALF_WIDTH, ...(e.isStairs ? [] : [0]), HALF_WIDTH].map((s) => line(beside(e, s, d0), beside(e, s, d1), { y0: floor + e.y + low - BELOW, y1: floor + e.y + e.rise + ABOVE }))
+    const sides = (d0, d1, low) => [-HALF_WIDTH, ...(e.isStairs ? [] : [0]), HALF_WIDTH].map((s) => line(beside(e, s, d0), beside(e, s, d1), { y0: floor + e.y + low - BELOW, y1: floor + e.y + Math.max(0, e.rise) + ABOVE }))
     const across = (d, y1) => line(beside(e, -HALF_WIDTH, d), beside(e, HALF_WIDTH, d), { y1 })
     if (e.isOpenBelow) {
       const d = clearFrom(e)
       return [...sides(0, d, 0), ...sides(d, e.run, heightAt(e, d)), { ...across(d, floor + e.y + 1), y0: floor + e.y - BELOW }]
     }
     // Nobody walks into the space below the upper end.
-    return [...sides(0, e.run, 0), ...(e.storey ? [] : [{ ...across(e.run, floor + e.y + ABOVE), y0: floor + e.y - BELOW }])]
+    return [...sides(0, e.run, Math.min(0, e.rise)), ...(e.storey ? [] : [{ ...across(e.run, floor + e.y + ABOVE), y0: floor + e.y - BELOW }])]
   })
   return [...walls, ...steps]
 }

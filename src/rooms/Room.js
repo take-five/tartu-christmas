@@ -85,9 +85,11 @@ export class Room {
     return this.covers(x, z) && up > this.lowest - STOREY && up < (this.hall?.top ?? STOREY)
   }
 
-  /** The height of the lowest storey above the floor at the first door. It is below 0 in a hall with a floor under that one. */
+  /** The height of the lowest place above the floor at the first door. It is below 0 in a hall with a floor or a passage under that one. */
   get lowest() {
-    return this.hall?.storeys[0].y ?? 0
+    if (!this.hall) return 0
+    const [{ y, slopes = [] }] = this.hall.storeys
+    return y + Math.min(0, ...slopes.map(({ rise }) => rise))
   }
 
   /** The heights above the floor on which a person can stand at a place in the room. */

@@ -426,6 +426,47 @@ test('in Kvartal the player goes from Turu street up to floor 2 and out to Aleks
   assert.equal(w.floor, ground(w.x, w.z))
 })
 
+test('in Kvartal the player rides past Sokisahtel down to the closed doors of the car park and back', () => {
+  const { room, w, spot, visit, isOn, isAt } = shopper('kvartal')
+  const walkway = room.hall.escalators.find(({ rise }) => rise < 0)
+  const [down, up] = [0.75, -0.75].map((side) => placesOn(walkway, side))
+  visit([4.7, 12.5], [9.2, 11.8], [21.4, 22.4], [45.9, 23], [54.2, 28.2], [54.2, 49])
+  isOn(0)
+  // The shop is closed, also from the side of the passage.
+  for (const place of [[50.8, 49.5], [54.2, 46], [51, 49.5]]) {
+    assert.equal(go(w, ...spot(...place), 5), place[0] > 54, `${place}`)
+    if (place[0] > 54) visit([54.2, 53], [51, 53])
+  }
+  visit([50, 53], down(-0.6), down(walkway.run + 1))
+  isAt(walkway.rise)
+  assert.ok(room.holds(w.x, w.floor, w.z, () => w.floor - walkway.rise - room.rise))
+  assert.equal(go(w, ...spot(29, 52.9), 5), false)
+  isAt(walkway.rise)
+  visit(up(walkway.run + 1), up(-0.8), [51, 53], [54.2, 53])
+  isOn(0)
+})
+
+test('in Kvartal the player rides from floor 2 past the car park to the lobby of the spa and back', () => {
+  const { room, w, city, ground, spot, visit, isOn } = shopper('kvartal')
+  const [first, second, third] = room.hall.escalators.filter(({ turn }) => turn === 0)
+  visit([4.7, 12.5], [9.2, 11.8], [21.4, 22.4], [45.9, 23], [54.2, 28.2], [51.8, 39.5])
+  visit(placesOn(first, 0.75)(-1), placesOn(first, 0.75)(first.run + 1.2), [54.4, 56], [54.4, 37], [51.8, 39.8])
+  isOn(1)
+  // On floor 2 the way back to the front goes round the opening and the stand of Rentalier.
+  visit(placesOn(second, 0.75)(-1), placesOn(second, 0.75)(second.run + 1.2), [60.6, 56], [60.6, 33], [50.9, 33], [51.8, 39.8])
+  isOn(2)
+  visit(placesOn(third, 0.75)(-1), placesOn(third, 0.75)(third.run + 1))
+  isOn(3)
+  // The desk, the doors to the changing rooms and the lifts end the way.
+  visit([55, 58.6], [62, 60.4], [44, 60.4])
+  assert.equal(go(w, ...spot(39.5, 60.4), 5), false)
+  assert.equal(go(w, ...spot(55, 55.5), 5), false)
+  isOn(3)
+  visit([50.3, 60], placesOn(third, -0.75)(third.run + 1), placesOn(third, -0.75)(-1))
+  isOn(2)
+  assert.ok(w.floor > ground(w.x, w.z) && city.terrain.walk(w.x, w.z, w.floor) === w.floor)
+})
+
 test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and back out', () => {
   const one = CASES.find((c) => c.room.name === 'tasku')
   const { room, ground, spot } = one

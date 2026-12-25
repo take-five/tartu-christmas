@@ -11,7 +11,7 @@ import './taskuPieces.js'
 import './eedenPieces.js'
 import { spark, tuft } from './pieces.js'
 import { drawShopFront } from './shopFront.js'
-import { heightOn, holesIn, outlinesOf, railParts, ringOf, riseAt, skylightOf, waysIn } from './storeys.js'
+import { heightOn, holesAbove, holesIn, outlinesOf, railParts, ringOf, riseAt, skylightOf, waysIn } from './storeys.js'
 import { COVER } from './surfaces.js'
 import { drawConcreteEdge, drawNightGlass, drawWireRail } from './taskuEdges.js'
 
@@ -57,7 +57,7 @@ function* drawHall(partOf, room, floor) {
     outlines.map(ringOf).forEach((ring, i) => sheet(solid, room, i ? ring : flat ?? ring, within(ring, [...inFloor, ...blocks]), base, 1, look.floor.colour))
     for (const slope of slopes) sheet(solid, room, slope.ring, [], (place) => base + heightOn(slope, place), 1, look.floor.colour)
     solid.surface = look.ceiling.cover
-    const inCeiling = [...holesIn(hall, k + 1), ...shafts.filter((shaft) => shaft.storey === k).map(ringOfShaft), ...blocks]
+    const inCeiling = [...holesAbove(hall, k), ...shafts.filter((shaft) => shaft.storey === k).map(ringOfShaft), ...blocks]
     for (const ring of outlines.map(ringOf)) sheet(solid, room, ring, within(ring, inCeiling), ceiling, -1, look.ceiling.colour)
     solid.surface = COVER.plain
     for (const [a, b, side] of [...outlines, ...islands].flatMap(sidesOf)) {
@@ -80,8 +80,8 @@ function* drawHall(partOf, room, floor) {
   }
   const roof = skylightOf(hall)
   const last = storeys.length - 1
-  if (roof) drawSkylight(partOf(last).solid, room, roof, floor + storeys[last].y + storeys[last].height, floor + top)
-  for (const e of escalators) (e.isStairs ? drawStairs : drawEscalator)(partOf(e.storey, e.storey + 1), room.stand(e.at, 180 + e.turn, floor + e.y), e, e.body ?? look.escalator)
+  if (roof) drawSkylight(partOf(roof.storey).solid, room, roof, floor + storeys[roof.storey].y + storeys[roof.storey].height, floor + top)
+  for (const e of escalators) (e.isStairs ? drawStairs : drawEscalator)(partOf(e.storey, e.storey + (e.rise > 0 ? 1 : 0)), room.stand(e.at, 180 + e.turn, floor + e.y), e, e.body ?? look.escalator)
   for (const piece of room.furniture) {
     yield
     const { storey = 0, tall } = piece

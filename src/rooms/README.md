@@ -60,14 +60,14 @@ A room with a `hall` has shops around it and can have several floors. `kaubamaja
 - A side with no `kind` is a stone wall. One with a `kind` but no `name` is a window. `isExit` makes closed doors, `isStreet` marks the wall with the doors of the room, and `isNight` is a high window with the evening behind it.
 - The kinds of shops are in `src/city/facade/shopKinds.js`. Their pictures are those of the windows on the street.
 - All floors must lie within the `plan`.
-- An opening can also be `{ storeys: [1], ring }`, a polygon in the floors with these numbers. The `ring` goes clockwise. `skylight: { at: [u0, v0, u1, v1], eaves }` then gives the place of the glass roof. `skylight: null` is a hall without one. With `turn` the box is in axes that are turned like an escalator with this `turn`, and `bars` is the number of its beams less one.
+- An opening can also be `{ storeys: [1], ring }`, a polygon in the floors with these numbers. The `ring` goes clockwise. `skylight: { at: [u0, v0, u1, v1], eaves }` then gives the place of the glass roof. With `storey` it stands on the ceiling of that storey and not of the last one. `skylight: null` is a hall without one. With `turn` the box is in axes that are turned like an escalator with this `turn`, and `bars` is the number of its beams less one.
 - `turn` of an escalator turns its way up. With 0 it goes up along `v`. `isOpenBelow` lets people walk below its high part, and `body` is the colour of its lower side.
 - `isStairs: true` makes fixed stairs in place of an escalator. They carry nobody.
 - `annexes` of a storey are the outlines of parts that no passage connects with the rest of it, for example a landing. Each one is a list like `sides`.
 - `islands` of a storey are shops that stand free in the hall. Their sides go the other way round.
 - The first door is on the storey with `y: 0`. Storeys below it come first in the list and have a negative `y`, and such a room is `isSunk`. `height` of a storey is for one with another ceiling than the room.
 - The page draws only the storeys that the player can see. `hallParts` makes a mesh for each storey, and `storeysSeen` in `mall/sight.js` looks through the holes in the floors.
-- `slopes: [{ ring, from, to, rise }]` of a storey are passages that go up to a door. `flat` is the outline of the floor without them.
+- `slopes: [{ ring, from, to, rise }]` of a storey are passages that go up to a door, or down with a negative `rise`. An escalator with a negative `rise` goes down such a passage and stays on its storey. `flat` is the outline of the floor without them.
 - `shafts: [{ storey, top, sides }]` are parts of a hall that are higher than one floor.
 - `look` is the name of the colours and surfaces in `mall/looks.js`: `warm` for Kaubamaja, `white` for Kvartal, `raw` for Tasku and `garden` for Eeden. With `raw` an opening has an edge of concrete and a railing of wires.
 - `tone` of a side is one of the wall colours in the `tones` of its look. `box` is the colour of a lit box behind the name of a shop, in a look where the name stands above the glass.
