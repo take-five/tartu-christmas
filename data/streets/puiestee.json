@@ -1,0 +1,35 @@
+{
+  "name": "Puiestee",
+  "sources": {
+    "068491": "Mapillary 1150744922068491, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "689418": "Mapillary 137671161689418, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "806259": "Mapillary 482451492806259, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "065652": "Mapillary 493893425065652, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "746631": "Mapillary 495226651746631, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "302768": "Mapillary 505462627302768, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "213783": "Mapillary 915632979213783, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "737345": "Mapillary 917789905737345, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "973938": "Mapillary 967630893973938, 2019-04-21, by richlv, CC BY-SA 4.0"
+  },
+  "lines": {},
+  "fences": [
+    {"line": [[458.3, -996.7], [490, -974.8], [512.8, -959.5], [530, -948.3]], "height": 1.4, "material": "boards", "colour": "#6a4f3b", "source": "068491"},
+    {"line": [[546, -942], [553.3, -937.2]], "height": 1.4, "material": "boards", "colour": "#98938b", "source": "213783"},
+    {"line": [[553.3, -937.2], [570, -925.6]], "height": 1.3, "material": "boards", "colour": "#98938b", "source": "065652"},
+    {"line": [[447.1, -985.4], [440.3, -989.9]], "height": 2, "material": "boards", "colour": "#4d4239", "source": "068491"},
+    {"line": [[457, -978.9], [462.5, -975.3]], "height": 1.8, "material": "boards", "colour": "#78736b", "source": "068491"},
+    {"line": [[467.2, -971.9], [469.3, -970.1]], "height": 2.2, "material": "boards", "colour": "#4d4239", "gate": true, "source": "689418"},
+    {"line": [[500.5, -949.1], [503.5, -946.8]], "height": 1.4, "material": "boards", "colour": "#4d4239", "gate": true, "source": "213783"},
+    {"line": [[503.5, -946.8], [506.4, -944.5]], "height": 1.4, "material": "boards", "colour": "#4d4239", "source": "213783"},
+    {"line": [[533.4, -926.5], [534.5, -925.8]], "height": 1.6, "material": "boards", "colour": "#3f7873", "gate": true, "source": "746631"},
+    {"line": [[538.5, -923.1], [545.8, -918.5]], "height": 1.6, "material": "boards", "colour": "#7b7062", "source": "746631"},
+    {"line": [[580, -896], [602, -880.6]], "height": 1.9, "material": "boards", "colour": "#6d2f29", "source": "973938"},
+    {"line": [[587.8, -910.9], [590.3, -910.1]], "height": 2.2, "material": "boards", "colour": "#8a2f26", "gate": true, "source": "302768"},
+    {"line": [[661.2, -840.4], [665.1, -835.3]], "height": 2.2, "material": "boards", "colour": "#4d4239", "source": "737345"},
+    {"line": [[678.4, -828.7], [680.2, -827.5]], "height": 1.6, "material": "boards", "colour": "#4d4239", "gate": true, "source": "806259"},
+    {"line": [[680.2, -827.5], [695, -818]], "height": 1.4, "material": "boards", "colour": "#98938b", "source": "806259"}
+  ],
+  "hedges": [
+    {"line": [[530.8, -948], [545.8, -942]], "height": 1.2, "colour": "#8d7660", "source": "213783"}
+  ]
+}

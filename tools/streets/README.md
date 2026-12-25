@@ -1,7 +1,7 @@
 # Describe a street
 
 One file `data/streets/<name>.json` describes the space between the houses of one street or square: paving, swept parts, hedges, lamps and street furniture. `src/city/streets/` draws it.
-A street can lie anywhere in the city. `gone`, `leafy` and `cleared` work in the detailed centre only, because the data of the town has no walls and fences.
+A street can lie anywhere in the city. `gone`, `leafy` and `cleared` work in the detailed centre only.
 A street without a file keeps the paving that `src/city/surfaces.js` takes from the map, and lamp posts at equal distances.
 
 ## Steps
@@ -23,6 +23,7 @@ A street without a file keeps the paving that `src/city/surfaces.js` takes from 
 
        node tools/town/traffic.mjs <map>
        node tools/town/parkCars.mjs <map>
+       node tools/town/barriers.mjs <map>
        node tools/build-paths.mjs
        node tools/town/markings.mjs <map>
 
@@ -47,7 +48,7 @@ A street without a file keeps the paving that `src/city/surfaces.js` takes from 
 - `swept`: strips where people walk and the snow is gone. `bare` is the share without snow. Leave some snow at the feet of the houses.
 - `lampsKnown`: outlines where the file has all lamps. The page adds no lamp post of its own there. Lamps on a wall belong into `data/fronts`.
 - `hedges`: `line` and `height`, and a `colour` for an evergreen one. A hedge has a gap where a mapped path crosses it.
-- `fences`: `line`, `height` and `material`, which is `bars`, `wood` or `panel`. A `panel` is a closed wall of sheets or concrete. Boards and panels can have a `colour`. A fence has a gap where a mapped way crosses it.
+- `fences`: `line`, `height` and `material`. `boards` and `planks` are a closed fence of upright or flat boards, `mesh` is wire on posts, `rods` are thin iron bars, and `panel` is a closed wall of sheets or concrete. `bars` and `wood` have a full box for each bar or board. They cost about four times more, so use them in the centre only. Each material can have a `colour`. With `gate: true` the fence is one gate between two higher posts. A fence has a gap where a mapped way crosses it. `tools/town/barriers.mjs` leaves out a fence of the map within 1.6 m of a described one.
 - `walls`: a plastered wall with one level top, between two places. `arches` are holes with iron bars, `piers` stand out a little, and `gate` is a gate of boards. With `arch: true` the gate has a round top above its height `h`, and the wall goes on above it. Every `x` is in metres from the first place, and `y` and all heights are above the lowest ground beside the wall.
 - `gone`: a place `at` on each wall or fence of the map that newer photos no longer show.
 - `trees`: more trees than the map has, each with `height` and `crown` in metres, and `conifer` for a spruce. The page moves a trunk off a path.
