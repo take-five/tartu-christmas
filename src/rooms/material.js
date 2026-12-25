@@ -41,24 +41,30 @@ const PARS = /* glsl */ `
  * light the street. A material made with this field works in the room, and beyond its walls it has the light of the city.
  */
 export function roomField(field, room, floor) {
-  if (room.lamps.length > MOST_LAMPS) throw new Error(`The room ${room.name} has more than ${MOST_LAMPS} lamps`)
-  const [lamps, colours] = [[], []]
-  for (let i = 0; i < MOST_LAMPS; i++) {
-    const lamp = room.lamps[i]
-    const { at, power = POWER, reach = REACH, colour = COLOUR } = lamp ?? { at: [0, 0], power: 0 }
-    const [x, z] = room.frame.at(...at)
-    lamps.push(new THREE.Vector4(x, floor + (lamp ? lampHeight(room, lamp) : 0) - 0.1, z, reach))
-    const c = new THREE.Color(colour)
-    colours.push(new THREE.Vector3(c.r, c.g, c.b).multiplyScalar(power))
-  }
-  const [low, high] = [Math.min, Math.max].map((most) => [0, 1].map((k) => most(...room.plan.map((p) => p[k]))))
+  const placed = placedLamps(room, floor)
+  if (placed.length > MOST_LAMPS) throw new Error(`The room ${room.name} has more than ${MOST_LAMPS} lamps`)
+  const all = Array.from({ length: MOST_LAMPS }, (_, i) => placed[i] ?? { x: 0, y: 0, z: 0, reach: REACH, colour: [0, 0, 0] })
   const uniforms = {
     ...field.uniforms,
-    roomLamps: { value: lamps }, roomColours: { value: colours },
+    roomLamps: { value: all.map(({ x, y, z, reach }) => new THREE.Vector4(x, y, z, reach)) },
+    roomColours: { value: all.map(({ colour }) => new THREE.Vector3(...colour)) },
     roomFrame: { value: new THREE.Vector4(...room.frame.origin, ...room.frame.right) },
-    roomBox: { value: new THREE.Vector4(low[0] - BESIDE, low[1] - BESIDE, high[0] + BESIDE, high[1] + BESIDE) },
+    roomBox: { value: boxInRoom(room) },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
+}
+
+/** The lamps on the map as { x, y, z, reach, colour }, with their power in the colour. */
+export const placedLamps = (room, floor) => room.lamps.map((lamp) => {
+  const { at, power = POWER, reach = REACH, colour = COLOUR } = lamp
+  const [x, z] = room.frame.at(...at)
+  return { x, y: floor + lampHeight(room, lamp) - 0.1, z, reach, colour: new THREE.Color(colour).toArray().map((v) => v * power) }
+})
+
+/** The part of the frame of the room that has its light: from, to. */
+export function boxInRoom({ plan }) {
+  const [low, high] = [Math.min, Math.max].map((most) => [0, 1].map((k) => most(...plan.map((p) => p[k]))))
+  return new THREE.Vector4(low[0] - BESIDE, low[1] - BESIDE, high[0] + BESIDE, high[1] + BESIDE)
 }
 
 /** The surface of everything in a room but the glass. All rooms share its shader. */

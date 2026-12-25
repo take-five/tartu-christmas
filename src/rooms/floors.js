@@ -7,7 +7,8 @@ export const withRoomFloors = (walk, ground) => (x, z, fromY) => {
   const y = walk(x, z, fromY)
   for (const room of ROOMS) if (room.covers(x, z)) {
     const floor = room.floorAt(ground)
-    if (floor > y && floor <= fromY + STEP_UP) return floor
+    const reached = room.heightsAt(x, z).map((up) => floor + up).filter((h) => h > y && h <= fromY + STEP_UP)
+    if (reached.length) return Math.max(...reached)
   }
   return y
 }

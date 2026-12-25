@@ -11,22 +11,22 @@ const [LOAF, CRUST, SUGAR, PAPER] = ['#b06a30', '#7d4520', '#efe6da', '#e4ddd0']
 const SPARK = [3.4, 2.4, 1.2]
 
 /** A box in the frame `f` of a piece, with its middle at `s`, and its back and front at `d0` and `d1`. */
-const box = (builder, f, s, w, y0, y1, d0, d1, colour, topColour = colour) => builder.box(f, s - w / 2, s + w / 2, y0, y1, d0, d1, colour, { back: true, topColour })
+export const box = (builder, f, s, w, y0, y1, d0, d1, colour, topColour = colour) => builder.box(f, s - w / 2, s + w / 2, y0, y1, d0, d1, colour, { back: true, topColour })
 
-const plot = (f, w, d0, d1) => {
+export const plot = (f, w, d0, d1) => {
   const ring = [[-w / 2, d0], [w / 2, d0], [w / 2, d1], [-w / 2, d1]].map(([s, d]) => {
     const [x, , z] = f.at(s, 0, d)
     return [x, z]
   })
   return { ring: area(ring) > 0 ? ring : ring.reverse() }
 }
-const post = (f, r) => {
+export const post = (f, r) => {
   const [x, , z] = f.at(0, 0, 0)
   return { x, z, r }
 }
-const put = (builder, f, geometry, [s, y, d], colour) => builder.add(geometry, new THREE.Matrix4().setPosition(...f.at(s, y, d)), colour)
-const disc = (builder, f, r, y0, y1, colour, s = 0, d = 0) => put(builder, f, new THREE.CylinderGeometry(r, r, y1 - y0, r < 0.1 ? 8 : ROUND), [s, (y0 + y1) / 2, d], colour)
-const lump = (builder, f, [w, h], at, colour) => put(builder, f, new THREE.SphereGeometry(1, 8, 5).scale(w, h, w), at, colour)
+export const put = (builder, f, geometry, [s, y, d], colour) => builder.add(geometry, new THREE.Matrix4().setPosition(...f.at(s, y, d)), colour)
+export const disc = (builder, f, r, y0, y1, colour, s = 0, d = 0) => put(builder, f, new THREE.CylinderGeometry(r, r, y1 - y0, r < 0.1 ? 8 : ROUND), [s, (y0 + y1) / 2, d], colour)
+export const lump = (builder, f, [w, h], at, colour) => put(builder, f, new THREE.SphereGeometry(1, 8, 5).scale(w, h, w), at, colour)
 
 /**
  * The pieces by their kind. `draw(builder, f, piece)` uses the frame from Room.stand, with the front of the piece at larger
@@ -212,14 +212,20 @@ const KINDS = {
   },
 }
 
+/** Adds the pieces of a folder of its own, for example mall/pieces.js. */
+export const addKinds = (kinds) => void Object.assign(KINDS, kinds)
+
 function kindOf({ kind }) {
   if (!KINDS[kind]) throw new Error(`There is no furniture of the kind ${kind}`)
   return KINDS[kind]
 }
 
-export const drawFurniture = (builder, room, floor) => {
-  for (const piece of room.furniture) kindOf(piece).draw(builder, room.stand(piece.at, piece.turn ?? 0, floor), piece)
+export const drawFurniture = (builder, room, floor, pieces = room.furniture) => {
+  for (const piece of pieces) kindOf(piece).draw(builder, room.stand(piece.at, piece.turn ?? 0, floor + room.levelOf(piece)), piece)
 }
 
-/** Pieces on a wall or on a counter are not obstacles. */
-export const furnitureColliders = (room) => room.furniture.filter((piece) => kindOf(piece).collider).map((piece) => kindOf(piece).collider(room.stand(piece.at, piece.turn ?? 0, 0), piece))
+/** Pieces on a wall or on a counter are not obstacles. In a hall with several floors a piece is one only on its own floor, unless it is `tall`. */
+export const furnitureColliders = (room, floor = 0) => room.furniture.filter((piece) => kindOf(piece).collider).map((piece) => ({
+  ...kindOf(piece).collider(room.stand(piece.at, piece.turn ?? 0, 0), piece),
+  ...(room.hall && !piece.tall ? room.limitsOf(piece, floor) : {}),
+}))

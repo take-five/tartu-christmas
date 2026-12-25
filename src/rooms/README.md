@@ -29,4 +29,23 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - Only the player comes in. People and the dog use the closed outline.
 - The lamps are not in the light field of the city, because it has no walls. A material for things in a room is made with `roomField`.
 
+## A hall of a mall
+
+A room with a `hall` has shops around it and can have several floors. `kaubamaja.js` is the first one, and its parts are in `mall/`.
+
+    hall: {
+      top: 16.6,                                  // the highest point of the glass roof above the floor
+      openings: [[41.6, 29.4, 48.6, 36.8]],       // holes in the upper floors, [u0, v0, u1, v1]. The first one gets the glass roof
+      storeys: [{ y: 0, sides: [{ from: [41, 0.5], name: 'SPRINGFIELD', kind: 'clothes', board: '#1c1a19', sign: '#ffffff' }] }],
+      escalators: [{ storey: 0, at: [45.3, 39.2], run: 10.8, rise: 5.07 }], // the foot, and they go up along v
+    },
+    walkers: [{ way: [[47, 4], [47, 24], [43, 24]], far: 0, storey: 0 }],
+
+- Each side goes from its `from` to the `from` of the next one, clockwise from above. The `plan` of the room has the same corners as the first floor.
+- A side with no `kind` is a stone wall. One with a `kind` but no `name` is a window. `isExit` makes closed doors, and `isStreet` marks the wall with the doors of the room.
+- The kinds of shops are in `src/city/facade/shopKinds.js`. Their pictures are those of the windows on the street.
+- An upper floor must lie within the first one.
+- The light of the lamps is computed once for a grid of points, so a hall can have hundreds of them. `ceilingLamps` puts them at the panels that `mall/surfaces.js` draws.
+- `storey` puts a piece, a guest or a walker on an upper floor. A piece that is `tall` is an obstacle on all floors.
+
 `npm run dev` with `?room` in the address has a test room in a house at -391, 1874.

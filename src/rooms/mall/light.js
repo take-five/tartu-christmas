@@ -1,0 +1,89 @@
+import * as THREE from 'three'
+import { FIELD_PARS } from '../../light/LightField.js'
+import { inSteps } from '../../render/loading.js'
+import { boxInRoom, placedLamps } from '../material.js'
+
+/** Metres between two points of the grid along the wall, up and into the house. */
+const CELL = [1.4, 1.3, 1.4]
+/** A lamp hangs below a ceiling and gives no light to the floor above it, which starts this many metres higher. */
+const ABOVE = 0.7
+
+/** The light of all lamps { x, y, z, reach, colour } at one place, as the shader of a small room adds it: the colour, and a direction that is shorter where the light comes from all sides. */
+export function lightAt(lamps, [x, y, z]) {
+  const [colour, dir] = [[0, 0, 0], [0, 0, 0]]
+  let sum = 1e-5
+  for (const lamp of lamps) {
+    if (y > lamp.y + ABOVE) continue
+    const to = [lamp.x - x, lamp.y - y, lamp.z - z]
+    const d2 = to[0] ** 2 + to[1] ** 2 + to[2] ** 2
+    const fade = 1 - d2 / lamp.reach ** 2
+    if (fade <= 0) continue
+    const a = fade ** 2 / (d2 + 0.8)
+    const w = (0.3 * lamp.colour[0] + 0.6 * lamp.colour[1] + 0.1 * lamp.colour[2]) * a
+    const k = w / Math.sqrt(d2 + 1e-4)
+    for (let i = 0; i < 3; i++) {
+      colour[i] += lamp.colour[i] * a
+      dir[i] += to[i] * k
+    }
+    sum += w
+  }
+  return [colour, dir.map((v) => v / sum)]
+}
+
+const PARS = /* glsl */ `
+  ${FIELD_PARS.replace('FieldLight fieldAt(', 'FieldLight cityAt(')}
+  uniform highp sampler3D hallColour, hallDir;
+  /** The left end of the front wall and the direction along it, and the hall in that frame: from, to. */
+  uniform vec4 roomFrame, roomBox;
+  /** The lowest point of the grid, its height, the ceiling of the first floor and the time in seconds. */
+  uniform vec4 hallHeights;
+  /** Metres from one floor to the next. */
+  uniform float hallStorey;
+  /** The large opening in the ceiling: from, to. */
+  uniform vec4 hallOpening;
+  vec2 hallPlace( vec3 p ) {
+    vec2 off = p.xz - roomFrame.xy;
+    return vec2( dot( off, roomFrame.zw ), dot( off, vec2( roomFrame.w, - roomFrame.z ) ) );
+  }
+  FieldLight fieldAt( vec3 p ) {
+    vec2 at = hallPlace( p );
+    if ( any( lessThan( at, roomBox.xy ) ) || any( greaterThan( at, roomBox.zw ) ) ) return cityAt( p );
+    vec2 share = ( at - roomBox.xy ) / ( roomBox.zw - roomBox.xy );
+    vec3 cell = vec3( share.x, ( p.y - hallHeights.x ) / hallHeights.y, share.y );
+    return FieldLight( textureLod( hallColour, cell, 0.0 ).rgb, textureLod( hallDir, cell, 0.0 ).xyz );
+  }
+`
+
+const half = THREE.DataUtils.toHalfFloat
+
+/**
+ * The light of a hall with more lamps than a shader can add one by one. It is computed once for a grid of points, so
+ * a lamp costs nothing in a picture. It has the same form as roomField().
+ */
+export async function hallField(field, room, floor) {
+  const box = boxInRoom(room)
+  const low = floor - 0.2
+  const extent = [box.z - box.x, room.hall.top + 0.4, box.w - box.y]
+  const [nu, ny, nv] = extent.map((size, i) => Math.ceil(size / CELL[i]))
+  const lamps = placedLamps(room, floor)
+  const [colour, dir] = [0, 1].map(() => new Uint16Array(nu * ny * nv * 4))
+  function* fill() {
+    for (let v = 0, i = 0; v < nv; v++, yield) for (let y = 0; y < ny; y++) for (let u = 0; u < nu; u++, i += 4) {
+      const [x, z] = room.frame.at(box.x + ((u + 0.5) / nu) * extent[0], box.y + ((v + 0.5) / nv) * extent[2])
+      const [c, d] = lightAt(lamps, [x, low + ((y + 0.5) / ny) * extent[1], z])
+      for (let n = 0; n < 3; n++) [colour[i + n], dir[i + n]] = [half(c[n]), half(d[n])]
+    }
+  }
+  await inSteps(fill())
+  const texture = (data) => Object.assign(new THREE.Data3DTexture(data, nu, ny, nv), { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, needsUpdate: true })
+  const uniforms = {
+    ...field.uniforms,
+    hallColour: { value: texture(colour) }, hallDir: { value: texture(dir) },
+    roomFrame: { value: new THREE.Vector4(...room.frame.origin, ...room.frame.right) },
+    roomBox: { value: box },
+    hallHeights: { value: new THREE.Vector4(low, extent[1], floor + room.height, 0) },
+    hallStorey: { value: room.hall.storeys[1].y },
+    hallOpening: { value: new THREE.Vector4(...room.hall.openings[0]) },
+  }
+  return Object.assign(Object.create(field), { uniforms, pars: PARS })
+}

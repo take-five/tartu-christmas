@@ -44,7 +44,7 @@ function walls(builder, room, y0, y1) {
 }
 
 /** The sides of a doorway or window, from the street to the room. */
-function reveal(builder, room, { sides: [left, right], frame: { right: r }, y, h, door }, floor) {
+export function reveal(builder, room, { sides: [left, right], frame: { right: r }, y, h, door }, floor) {
   const colour = rgb(room.colours.frame)
   const [low, high] = [floor + y, floor + y + h]
   for (const [side, sign] of [[left, 1], [right, -1]]) {

@@ -92,7 +92,7 @@ async function start() {
   let ambient = null
   const tiles = new Tiles({ gl: renderer.getContext(), scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain, slice: quality.slice, wear: quality.wear })
   tiles.open(map, fronts, streets, heights, town, markings, hasTestRoom)
-  const rooms = new Rooms({ scene, camera, renderer, field, tiles, city, pane: materials.pane, shadow })
+  const rooms = new Rooms({ scene, camera, renderer, field, tiles, city, materials, shadow })
   // Without this light in the picture three.js would use other shaders.
   shadow.light.layers.enable(1)
 
