@@ -92,12 +92,6 @@
 - The town hall front from measured photos: walls, door, shell, tower and clock, six steps, six flagpoles, two wall flags, and two iron lamps with six lanterns each
 - Jumps to a new place and Santa's coat no longer stop the picture, because the work is done in small steps. Late pictures: 4 of 129 jumps, before 85 of 86, and none on the measured route
 
-## Plan (agreed on 24.12.2026)
-
-At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
-
-- Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
 - Landmarks outside the old town with their real look, and a shortcut to each one:
