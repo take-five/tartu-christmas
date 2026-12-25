@@ -25,7 +25,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The ice of the rink sounds like wood. Other people and skaters have no steps
 
 ## Rooms
-- Cruffin and Karlova Kohv: only seven characters can be without a hat, because the other models have no hair below it. Passers-by who come in keep their hats and coats for this reason. The hands of those who sit do not hold their cups
+- Cruffin and Karlova Kohv: 19 of the 24 adults have a body without a coat and a hat. A visitor who sits down takes them off, or puts them on again, only while the player looks away, because nobody shows that motion. While the player looks, the visitor keeps sitting. Until then a visitor keeps the hat and the coat, as do guests who take their cup outside. The hands of those who sit do not hold their cups. The aprons are thin cloth without folds
 - Only one passer-by at a time goes into Cruffin or Karlova Kohv, and the dog does not. In the doorway the player can walk through this person. The other guests are at their places when the player comes, and stay there
 - The light of Cruffin and of Karlova Kohv is computed once. People and open doors throw no shadow in it
 - Karlova Kohv: the glass case on the counter has only the edges of its glass, and the mirrors of the coffee machine show painted bands. The white walls are yellower and darker than in the photos

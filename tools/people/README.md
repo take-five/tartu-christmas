@@ -34,6 +34,16 @@ Two builds of one person are not always equal. Blender removes triangles of some
 
 `sheet.mjs` copies the pictures of people who were not built from the published sheet. Each publication saves these pictures with loss once more. Build all people when the loss becomes visible.
 
+## People in rooms
+
+A coat has several layers of cloth. When the page made it thinner to serve as a shirt, the layers came through each other. For this reason a person in a room has a second file, `<id>-in.glb.gz`. It has the body of the avatar in its own clothes and with its own hair, and no coat, hat or scarf.
+
+`indoors` in `people.json` asks for such a file. With the value `"apron"` it also has an apron, which the page shows only on the staff. `build.sh` makes these files too. This makes them alone, in about 5 s for each person. It needs only the bodies:
+
+    tools/people/indoors.sh <work folder> w10 m11
+
+Copy the files to `public/people/`. After a change of `indoors`, run `python3 -I tools/people/manifest.py <work folder>` and copy the manifest too. The sheet of clothes does not change. `reference/work/people-indoors` in the main copy of the repository has the bodies of 22 adults.
+
 ## Files
 
 | File | Work |
@@ -45,6 +55,7 @@ Two builds of one person are not always equal. Blender removes triangles of some
 | `motions.py`, `packMotions.mjs` | Cut the recordings to loops, and make the skating motion |
 | `hold.py` | Finds the place of the cup in the hand, in the drinking pose |
 | `person.py`, with `avatar.py` and `accessories.py` | Fits the coat to the body, and adds hat, scarf, bags and cup |
+| `indoors.py`, `indoors.sh` | Make the people without a coat and a hat |
 | `pack.mjs`, with `cells.mjs` | Joins the parts to one mesh, makes three levels of detail and compresses |
 | `sheet.mjs`, `manifest.py` | Write the sheet of clothes and the list for the page |
 

@@ -35,7 +35,8 @@ export async function unpacked(buffer) {
 
 /**
  * Reads manifest.json: { sheet, first, characters }. `characters` are complete from the start for everything
- * but drawing. `arrivals` gives them one by one when they can be drawn. The files of the first ones are
+ * but drawing. `arrivals` gives them one by one when they can be drawn. `twins` maps an id to the same person
+ * without a coat and a hat, and `complete(twin)` gets the file of a twin after all arrivals. The files of the first ones are
  * fetched before all others, so that the first people come early.
  * `pause()` runs between small steps of work, so that the page can draw frames while people load.
  */
@@ -56,23 +57,25 @@ export async function loadCharacters(field, { folder = './people/', pause } = {}
   const rest = fetchFor(characters.slice(first))
   // The loop below reports the error, and until then nobody waits for it.
   rest.catch(() => {})
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  const parse = async (buffer) => loader.parseAsync(await unpacked(await buffer), folder)
+  const animations = new Map()
+  const rigs = new Map()
 
   async function* arrivals() {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    const parse = async (name) => loader.parseAsync(await unpacked(await files.get(name)), folder)
-    const animations = new Map()
-    const rigs = new Map()
     for (const [i, character] of characters.entries()) {
       if (i === first) await rest
       const { file, animations: moves } = character
-      if (!animations.has(moves)) animations.set(moves, (await parse(moves)).animations)
-      const { scene } = await parse(file)
+      if (!animations.has(moves)) animations.set(moves, (await parse(files.get(moves))).animations)
+      const { scene } = await parse(files.get(file))
       files.delete(file)
       await pause?.()
       yield await complete(character, scene, animations.get(moves), field, { rigs, sheet, pause })
     }
   }
-  return { characters, first, arrivals: arrivals() }
+  const twins = new Map(entries.filter(({ indoors }) => indoors).map((entry) => [entry.id, { ...describe(entry), isTwin: true }]))
+  const completeTwin = async (twin) => complete(twin, (await parse(read(twin.indoors))).scene, animations.get(twin.animations), field, { rigs, sheet, pause })
+  return { characters, first, arrivals: arrivals(), twins, complete: completeTwin }
 }
 
 /** All cloth is grey in one image, and people bring the colours. One byte per pixel is enough for that. */

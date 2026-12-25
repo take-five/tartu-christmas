@@ -159,6 +159,7 @@ export class Rooms {
       this.pause = PAUSE
       this.#choose(player)
     }
+    if (crowd) for (const model of this.models.values()) this.#invite(model, crowd)
     if (!this.shown) {
       if (crowd) crowd.indoors = []
       return void (this.inside = null)
@@ -166,8 +167,7 @@ export class Rooms {
     const { shown } = this
     const { room, doors, floor, visits } = shown
     if (crowd) {
-      this.shown.people ??= peopleOf(room, floor, crowd.cast)
-      visits?.update(dt, player, crowd.pool, this.shown.people)
+      visits?.update(dt, player, crowd, shown.people)
       const people = [...this.shown.people, ...(visits?.people ?? [])]
       // Nobody on the street sees the floors without a door or a window.
       crowd.indoors = this.inside ? people : people.filter(({ y }) => shown.viewsFrom(y).length)
@@ -179,6 +179,16 @@ export class Rooms {
     this.shown.hang()
     this.inside = onFoot && room.holds(player.x, player.floor, player.z, this.city.terrain.ground) ? this.shown : null
     if (this.inside && room.hall) this.#ride(dt, player)
+  }
+
+  /** The files of the guests arrive before the player does. */
+  #invite(model, { cast, wardrobe }) {
+    if (!model?.isReady || model.people) return
+    model.people = peopleOf(model.room, model.floor, cast, wardrobe)
+    model.leave = () => {
+      for (const { outdoors, character } of model.people) if (outdoors) wardrobe.giveBack(character)
+      model.visits?.leave()
+    }
   }
 
   /** The steps of an escalator carry the player along. */
@@ -211,6 +221,7 @@ export class Rooms {
   #forget(room) {
     const model = this.models.get(room)
     this.scene.remove(model.group)
+    model.leave?.()
     model.dispose(this.materials, this.field)
     this.models.delete(room)
   }

@@ -28,13 +28,13 @@ for(const id of process.argv.slice(3)){
     if(!n)throw Error('no head');for(let i=0;i<h.n;i++){const d=[0,1,2].map(k=>h.pos[i*3+k]-c[k]/n),l=Math.hypot(...d)||1;for(let k=0;k<3;k++)h.nrm[i*3+k]=d[k]/l}
     if(id==='w7')console.log('HEAD',c.map(v=>(v/n).toFixed(2)))}
   if(me.dropextra)for(const k of me.dropextra)delete src[k]
-  const BODY=['skin','hair','trousers','shoes','gloves'];const body=join(BODY.filter(k=>src[k]).map(k=>src[k])),cloth=['coat','scarf','hat'].filter(k=>src[k]).map(k=>[k,src[k]]),extra=[...EXTRA].filter(k=>src[k]).map(k=>[k,src[k]])
-  const cnt=m=>m.idx.length/3,rest=cloth.reduce((s,[,m])=>s+cnt(m),0);const main=[['body',cnt(body)+rest>11900?simplify(body,11900-rest,.01):body],...cloth]
+  const BODY=['skin','hair','trousers','shoes','gloves'];const body=join(BODY.filter(k=>src[k]).map(k=>src[k])),cloth=['coat','scarf','hat','apron'].filter(k=>src[k]).map(k=>[k,src[k]]),extra=[...EXTRA].filter(k=>src[k]).map(k=>[k,src[k]])
+  const cnt=m=>m.idx.length/3,rest=cloth.reduce((s,[,m])=>s+cnt(m),0);const most=id.endsWith('-in')?7500:11900,main=[['body',cnt(body)+rest>most?simplify(body,most-rest,.01):body],...cloth]
   const levels=[join([...main,...extra].map(x=>x[1]))]
-  for(const [T,X,err,w] of [[3000,.35,.12,{body:1.25,coat:.95,scarf:.55,hat:1.3}],[1000,.09,1,{body:1.25,coat:.95,scarf:.55,hat:1.7}]]){const den=main.reduce((s,[k,m])=>s+cnt(m)*w[k],0);levels.push(join([...main.map(([k,m])=>simplify(m,Math.max(40,T*cnt(m)*w[k]/den),err)),...extra.map(([k,m])=>simplify(m,Math.max(k==='cup'?12:30,cnt(m)*X),err))]))}
+  for(const [T,X,err,w] of [[3000,.35,.12,{body:1.25,coat:.95,scarf:.55,hat:1.3,apron:1}],[1000,.09,1,{body:1.25,coat:.95,scarf:.55,hat:1.7,apron:1}]]){const den=main.reduce((s,[k,m])=>s+cnt(m)*w[k],0);levels.push(join([...main.map(([k,m])=>simplify(m,Math.max(40,T*cnt(m)*w[k]/den),err)),...extra.map(([k,m])=>simplify(m,Math.max(k==='cup'?12:30,cnt(m)*X),err))]))}
   // textures: the images of the clothes go into the shared sheet, see sheet2.mjs
   fs.mkdirSync(`${B}/tiles`,{recursive:true})
-  for(const [k,[c,n]] of Object.entries(img)){const t=k==='coat'?'coat-'+cfg[id].garment:['trousers','shoes','gloves'].includes(k)?'legs-'+id:k==='skin'||k==='hair'?null:k;if(t){fs.writeFileSync(`${B}/tiles/${t}_c.png`,c);if(n)fs.writeFileSync(`${B}/tiles/${t}_n.png`,n)}}
+  for(const [k,[c,n]] of Object.entries(img)){const t=k==='coat'?'coat-'+cfg[id].garment:['trousers','shoes','gloves'].includes(k)?'legs-'+id:k==='skin'||k==='hair'?null:k;if(t&&c){fs.writeFileSync(`${B}/tiles/${t}_c.png`,c);if(n)fs.writeFileSync(`${B}/tiles/${t}_n.png`,n)}}
   const [hc,hn]=img.skin,{width,height}=await sharp(hc).metadata(),W=Math.round(width/2),H=Math.round(height/2)
   const rgb=await sharp(hc).removeAlpha().resize(W,H).raw().toBuffer(),al=await sharp(hc).ensureAlpha().extractChannel(3).resize(W,H).raw().toBuffer()
   const color=await sharp(rgb,{raw:{width:W,height:H,channels:3}}).joinChannel(al,{raw:{width:W,height:H,channels:1}}).webp({quality:90,alphaQuality:85,smartSubsample:true,exact:true,effort:6}).toBuffer()

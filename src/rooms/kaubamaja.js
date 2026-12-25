@@ -149,7 +149,7 @@ export const KAUBAMAJA = {
     { storey: 2, at: [44.8, 19.6], turn: 0, seat: 0.45, act: 'sit' }, { storey: 2, at: [49.6, 33.6], turn: 90, act: 'idle' },
   ],
   staff: [
-    { at: [42.3, 49.5], turn: 90, act: 'serve', look: { coat: '#2a2a2e', apron: false } }, { at: [45.6, 54.6], turn: 0, act: 'idle', look: { coat: '#2a2a2e', apron: false } },
+    { at: [42.3, 49.5], turn: 90, act: 'serve', look: { apron: false } }, { at: [45.6, 54.6], turn: 0, act: 'idle', look: { apron: false } },
   ],
   walkers: [
     ...[0, 13, 31, 47, 62, 83, 104].map((far) => ({ far, way: [[47.6, 4], [47.8, 24], [50, 31.8], [51.2, 38], [51, 51.8], [45, 51.9], [39.3, 51.6], [39.1, 30], [39.2, 24.5], [42.7, 13.5], [42.9, 4]] })),

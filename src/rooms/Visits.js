@@ -4,7 +4,7 @@ import { advance, play } from '../people/playback.js'
 import { turn } from '../people/turn.js'
 import { stepTo } from '../passengers/moves.js'
 import { rng } from '../random.js'
-import { sittingAt } from './guests.js'
+import { sittingAt, undress, wrapUp } from './guests.js'
 import { waysIn } from './ways.js'
 
 /** Seconds until the first visitor and between two visitors, at the counter, and on a chair. */
@@ -22,6 +22,10 @@ const CLIMB = 10
 const PATIENCE = 1
 /** The places in front of the door and behind it. */
 const [BEFORE, BEHIND] = [-1.1, 1.1]
+/** The doorway has room for one person. A visitor who makes way for the player comes back when the player is this far from the way through the door, in metres. */
+const CLEAR = 1
+/** The distance from the player on the way around them, in metres. */
+const ASIDE = 0.9
 const isIn = ([, v]) => v > BEHIND - 0.3
 
 /**
@@ -32,7 +36,9 @@ const isIn = ([, v]) => v > BEHIND - 0.3
 export class Visits {
   /** The visitor, or null. */
   person = null
-  /** What the visitor does next: { to } is a place on the map, { wait, act, heading }, { slide, time } or { run }. */
+  /** The visitor without coat and hat, see people/Wardrobe.js, or null. */
+  twin = null
+  /** What the visitor does next: { to } is a place on the map, { wait, act, heading }, { until, act }, { slide, time } or { run }. */
   steps = []
   path = null
   blocked = 0
@@ -48,14 +54,14 @@ export class Visits {
     return this.person ? [this.person] : []
   }
 
-  /** The visitor as an obstacle for the player. In the doorway it is none, because it has room for one person and both would wait. */
+  /** The visitor as an obstacle for the player, also in front of the door. Like all people on the street, it is none farther out. */
   get colliders() {
-    return this.people.filter(({ x, z }) => this.room.frame.local(x, z)[1] >= 1).map(({ x, z }) => ({ x, z, r: 0.25 }))
+    return this.people.filter(({ x, z }) => this.room.frame.local(x, z)[1] >= BEFORE - 0.5).map(({ x, z }) => ({ x, z, r: 0.25 }))
   }
 
-  /** `pool` has the people on the paths, see PathPool. Nobody comes in who has the face of one of the `others` in the room. */
-  update(dt, player, pool, others = []) {
-    this.pool = pool
+  /** `crowd` is the result of loadPeople(). Nobody comes in who has the face of one of the `others` in the room. */
+  update(dt, player, crowd, others = []) {
+    Object.assign(this, { pool: crowd.pool, wardrobe: crowd.wardrobe, player, sees: (p) => crowd.drawing.sees(p.x, p.y, p.z) })
     if (!this.person) return this.#invite(dt, others)
     const { person: p, steps } = this
     const from = { x: p.x, z: p.z }
@@ -70,7 +76,7 @@ export class Visits {
       act = 'walk'
       if (this.#isBlocked(player, x, z)) {
         act = 'idle'
-        if ((this.blocked += dt) > PATIENCE) this.#goAround(player)
+        if ((this.blocked += dt) > PATIENCE) this.#giveWay(player)
       }
       else if (stepTo(p, { x, z }, (p.character.clips[p.acts.walk].speed || 1.2) * p.scale * PACE, dt)) steps.shift()
     } else if (step.slide) {
@@ -81,8 +87,9 @@ export class Visits {
       if ((step.time -= dt) <= 0) steps.shift()
     } else {
       act = step.act
-      turn(p, step.heading, dt)
-      if ((step.wait -= dt) <= 0) steps.shift()
+      turn(p, step.heading ?? p.heading, dt)
+      if (step.isWarm) this.#change(true)
+      if (step.until ? step.until() : (step.wait -= dt) <= 0) steps.shift()
     }
     if (act !== 'sit' && !step.slide) {
       p.floor = this.walk(p.x, p.z, p.floor)
@@ -96,6 +103,22 @@ export class Visits {
   /** The page does not draw the room any more. A visitor on the street goes on as a passer-by, and one in the room stays there. */
   close() {
     if (this.person && !this.person.inside) this.#release()
+  }
+
+  /** The room leaves the memory. */
+  leave() {
+    if (this.twin) this.wardrobe.giveBack(this.twin)
+    this.twin = null
+  }
+
+  /** Takes the coat and the hat off or puts them on, while the player does not look. Returns whether the visitor is dressed like that. */
+  #change(isWarm) {
+    const { person: p, twin } = this
+    if (Boolean(p.outdoors) === isWarm) return true
+    if (this.sees(p) || !twin || (isWarm && !twin.isReady)) return false
+    if (isWarm) undress(p, twin)
+    else wrapUp(p)
+    return true
   }
 
   #at = (u, v) => this.room.frame.at(u, v)
@@ -125,9 +148,44 @@ export class Visits {
     return way.map((place) => ({ to: this.#at(...place), place }))
   }
 
+  /** The player stands in the way. */
+  #giveWay(player) {
+    this.blocked = 0
+    const { person, steps, room } = this
+    const from = room.frame.local(person.x, person.z)
+    const [{ to, place, isBack }] = steps
+    if (from[1] < BEFORE - 0.1) this.#stepAside(player, to)
+    else if (place && !isBack) {
+      if (isIn(from) && isIn(place)) this.#goAround(player)
+      else this.#stepBack(isIn(place))
+    }
+  }
+
+  /** Around a player who stands on the street, on the side where the visitor is already. */
+  #stepAside({ x, z }, [tx, tz]) {
+    const { person: p, steps } = this
+    const far = Math.hypot(tx - p.x, tz - p.z)
+    const [dx, dz] = [(tx - p.x) / far, (tz - p.z) / far]
+    const side = (p.x - x) * dz - (p.z - z) * dx < 0 ? -1 : 1
+    const beside = (ahead) => ({ to: [x + dx * ahead + dz * side * ASIDE, z + dz * ahead - dx * side * ASIDE] })
+    steps.unshift(beside(-ASIDE), beside(ASIDE))
+  }
+
+  /** Out of the doorway to the side that the visitor comes from, so that the player can pass, and then the same way again. */
+  #stepBack(isComing) {
+    const { steps, room } = this
+    const { u } = room.doors[0]
+    const inside = [u, BEHIND]
+    const way = isComing ? [] : [inside, ...(this.find(inside, room.visits.order.at) ?? [])]
+    const back = isComing ? [{ to: this.#joint(), isBack: true }] : this.#go(way).map((step) => ({ ...step, isBack: true }))
+    const again = isComing ? this.#go([[u, BEFORE], inside]) : this.#go([...way].reverse())
+    const isFree = () => distanceToSegment(this.player.x, this.player.z, this.#at(u, BEFORE - 0.5), this.#at(u, BEHIND + 0.7)) > CLEAR
+    while (isComing && steps[0].place && steps[0].place[1] <= BEHIND) steps.shift()
+    steps.unshift(...back, { until: isFree, act: 'idle' }, ...again)
+  }
+
   /** A new way in the room when the player stands in the way. Without one the visitor waits. */
   #goAround({ x, z }) {
-    this.blocked = 0
     const { person: p, steps, room } = this
     const until = steps.findIndex(({ place }) => !place || !isIn(place))
     const from = room.frame.local(p.x, p.z)
@@ -146,13 +204,13 @@ export class Visits {
     if (this.version !== network.version) Object.assign(this, { version: network.version, path: nearestPath(network, this.#at(u, BEFORE), JOIN) })
     if (!this.path) return
     const place = this.#joint()
-    const person = pool.people.find((p) => p.character.age !== 'child' && !others.some((q) => q.character === p.character) && !p.partner && !p.street && !p.waits && Math.hypot(p.x - place[0], p.z - place[1]) < PASSING)
+    const person = pool.people.find((p) => p.character.age !== 'child' && !others.some((q) => q.character.id === p.character.id) && !p.partner && !p.street && !p.waits && Math.hypot(p.x - place[0], p.z - place[1]) < PASSING)
     const order = room.visits.order
     const way = person && this.find([u, BEHIND], order.at)
     if (!way) return
     pool.people = pool.people.filter((p) => p !== person)
     Object.assign(person, { isGuest: true, pause: 0 })
-    this.person = person
+    Object.assign(this, { person, twin: this.wardrobe.take(person.character) })
     this.steps = [
       ...this.#go([[u, BEFORE], [u, BEHIND], ...way]),
       { wait: this.random.range(...ORDER), act: 'talk', heading: this.#heading(order.turn) },
@@ -181,7 +239,8 @@ export class Visits {
       ...this.#go(way),
       { run: () => { p.act = 'sit' } },
       { slide: { x, z, y: sittingAt(p, this.floor, seat.seat), heading }, time: SIT, act: 'sit' },
-      { wait: random.range(...STAY), act: 'sit', heading },
+      { wait: random.range(...STAY), act: 'sit', heading, isWarm: true },
+      { until: () => this.#change(false), act: 'sit', heading },
       { slide: { x: up[0], z: up[1], y: this.floor, heading }, time: SIT, act: 'idle' },
       { run: () => this.#leave(way.at(-1)) },
     ]
@@ -193,6 +252,7 @@ export class Visits {
   }
 
   #release() {
+    this.leave()
     const { person: p, path, pool } = this
     Object.assign(p, { isGuest: false, inside: false, light: null, slope: null, floor: p.y })
     pool.strollers.adopt(p, path.edge, path.s, path.side || (this.random() < 0.5 ? 1 : -1))

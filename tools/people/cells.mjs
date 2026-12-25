@@ -1,5 +1,5 @@
 // Where each cloth image lies in the shared sheet of 2048 x 3072 pixels.
-export const PARTS=['skin','hair','trousers','shoes','gloves','coat','hat','scarf','pack','bag','cup']
+export const PARTS=['skin','hair','trousers','shoes','gloves','coat','hat','scarf','pack','bag','cup','apron']
 export const SHEET=[2048,3072]
 import fs from 'fs'
 const cfg=JSON.parse(fs.readFileSync(new URL('./people.json',import.meta.url)));export const ids=Object.keys(cfg)

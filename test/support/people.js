@@ -3,6 +3,7 @@ import { gunzipSync } from 'node:zlib'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { complete, describe } from '../../src/people/characters.js'
+import { Wardrobe } from '../../src/people/Wardrobe.js'
 import { LightField } from '../../src/light/LightField.js'
 
 const folder = new URL('../../public/people/', import.meta.url)
@@ -31,13 +32,20 @@ async function parse(name) {
   return loader.parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.length), '')
 }
 
+/** A wardrobe whose files are there at once. Nothing is drawn, so nothing is freed. */
+export const wardrobeOf = (people) => new Wardrobe({ twins: new Map(people.filter(({ indoors }) => indoors).map((c) => [c.id, { ...c, isTwin: true }])), load: async () => {}, remove: () => {} })
+
 /** The real characters with these ids, or all of them, with their baked clips. */
-export async function loadPeople(...ids) {
+export const loadPeople = (...ids) => load(ids, (entry) => entry.file)
+/** The same people without their coats and hats. */
+export const loadTwins = (...ids) => load(ids, (entry) => entry.indoors)
+
+async function load(ids, fileOf) {
   const [rigs, moves, field] = [new Map(), new Map(), new LightField()]
   const found = []
-  for (const entry of characters.filter(({ id }) => !ids.length || ids.includes(id))) {
+  for (const entry of characters.filter((c) => fileOf(c) && (!ids.length || ids.includes(c.id)))) {
     if (!moves.has(entry.animations)) moves.set(entry.animations, (await parse(entry.animations)).animations)
-    const { scene } = await parse(entry.file)
+    const { scene } = await parse(fileOf(entry))
     found.push(await complete(describe(entry), scene, moves.get(entry.animations), field, { rigs }))
   }
   return found
