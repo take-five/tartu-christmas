@@ -31,7 +31,7 @@ const PLACES = {
     { name: 'Atlantis', from: [265, -4.69, -28], to: [296, 0, -23] },
     { name: 'Ülejõe park', from: [230, -2.6, -200], to: [236, -1.5, -300] },
     { name: 'Botaanikaaed', from: [-52, -2.08, -566], to: [-36, -4.4, -577.5] },
-    { name: 'Kolm Venda', from: [757, -3.87, -231], to: [726, 3, -203] },
+    { name: 'Kolm Venda', from: [748, -4.25, -224], to: [726, 3, -203] },
     { name: 'Delta centre', from: [101.6, -0.48, -616.7], to: [134, 4.5, -603] },
     { name: 'Over the city', from: [215, 46, -122], to: [-20, 2, -10] },
   ],
@@ -45,6 +45,7 @@ const PLACES = {
   'Museums and culture': [
     { name: 'Vanemuine theatre', from: [160, 9.5, 377], to: [117, 16, 412] },
     { name: 'Vanemuise kontserdimaja', from: [92, 10.7, 347], to: [80, 18, 390] },
+    { name: 'Kirjandusmuuseum', from: [-292.5, 24.48, 654], to: [-302, 28, 682] },
     { name: 'AHHAA', from: [645.5, -3.4, 344.5], to: [676, 1.8, 380] },
     { name: 'Eesti Rahva Muuseum', from: [1165, 17.6, -1691.5], to: [1276, 23.5, -1692] },
     { name: 'Tartu Linnamuuseum', from: [351, -2.76, -206], to: [372, 1.5, -210] },
@@ -57,6 +58,7 @@ const PLACES = {
     { name: 'Kvartal', from: [359.1, -2.1, 232], to: [346, 4, 331] },
     { name: 'Tasku', from: [395, -2.3, 235], to: [440, 5, 235] },
     { name: 'Lõunakeskus', from: [-2628.1, 37.35, 2318.7], to: [-2650.5, 40.5, 2376.2] },
+    { name: 'Eeden', from: [1672, -3.25, 699], to: [1648, 0.6, 722] },
     { name: 'Aparaaditehas', from: [-362, 21.4, 1089.5], to: [-399, 24.6, 1041] },
     { name: 'Hotel Tartu', from: [612.3, -3.2, 266.5], to: [621.3, 4, 295] },
     { name: 'Pallas Art Hotel', from: [292, 0.9, 344], to: [279.5, 9.7, 366] },
@@ -65,6 +67,7 @@ const PLACES = {
   ],
   'Districts and travel': [
     { name: 'Railway station', from: [-896, 25.6, 678], to: [-915.5, 29, 700] },
+    { name: 'Water tower', from: [-350, 25.42, 616], to: [-355, 41, 592] },
     { name: 'Bus station', from: [592, -2.8, 228], to: [574, -1.6, 224] },
     { name: 'Supilinn', from: [-462.5, -3.9, -671], to: [-496, -2, -689.5] },
     { name: 'Karlova', from: [497, 2.8, 761], to: [494.5, 4, 790] },
