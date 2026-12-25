@@ -12,6 +12,7 @@ const BLACK = rgb('#191a1c')
 const STEEL = rgb('#9a9fa3')
 const WHITE = rgb('#dfe2e4')
 const STONE = rgb('#8b8882')
+const CONCRETE = rgb('#9a9488')
 const LAMP_GREY = rgb('#6f767b')
 const WARM = [2.1, 1.45, 0.75]
 
@@ -153,6 +154,23 @@ export const FURNITURE = {
     ctx.metal.add(POT, move(x, y, z), rgb('#4a4d50'))
     if (size) smallSpruce(ctx, x, y + 0.3, z, size, rng(Math.round(x * 10)))
     else ctx.fabric.add(HEATHER, move(x, y + 0.5, z), rgb('#5a3440'))
+  } },
+  /** A white pot as high as a table, with a small spruce. */
+  whitePot: { r: 0.55, build: (ctx, { x, y, z, near }) => {
+    ctx.plaster.add(new THREE.CylinderGeometry(0.52, 0.36, 1.05, near ? 16 : 6), move(x, y + 0.5, z), rgb('#dcdcd8'))
+    smallSpruce(ctx, x, y + 0.95, z, 1.5, rng(Math.round(x * 10)))
+  } },
+  /** A concrete slope to a door, with a rail. It goes up to the left of a viewer. `size` is its length. */
+  ramp: { own: true, r: ({ size = 9 }) => size / 2, build: (ctx, { y, frame, near }, { size = 9 }) => {
+    const [half, flat, high, wide] = [size / 2, size / 2 - 1.8, 0.75, 0.65]
+    const top = (s) => Math.min(1, Math.max(0, (half - s) / (half + flat))) * high
+    const side = (d, sign) => ctx.plaster.poly([[-half, -0.5], [half, -0.5], [half, 0], [-flat, high], [-half, high]].map(([s, up]) => frame.at(s, up, d)), [frame.n[0] * sign, 0, frame.n[1] * sign], CONCRETE)
+    side(wide, 1)
+    for (const [a, b] of [[-half, -flat], [-flat, half]]) ctx.plaster.poly([frame.at(a, top(a), wide), frame.at(b, top(b), wide), frame.at(b, top(b), -wide), frame.at(a, top(a), -wide)], [0, 1, 0], CONCRETE)
+    ctx.plaster.poly([[wide, -0.5], [-wide, -0.5], [-wide, high], [wide, high]].map(([d, up]) => frame.at(-half, up, d)), [-frame.r[0], 0, -frame.r[1]], CONCRETE)
+    for (const up of near ? [0.55, 0.9] : [0.9]) for (const [a, b] of [[-half, -flat], [-flat, half - 0.3]]) rod(ctx.metal, frame.at(a, top(a) + up, wide - 0.1), frame.at(b, top(b) + up, wide - 0.1), 0.025, STEEL)
+    for (let s = -half; near && s < half; s += 1.4) rod(ctx.metal, frame.at(s, top(s), wide - 0.1), frame.at(s, top(s) + 0.9, wide - 0.1), 0.022, STEEL)
+    block(ctx, frame, y, -half, half, -wide, wide)
   } },
   /** The white shelters on the square before Kaubamaja: a roof of beams, a wall of slats and concrete benches. The slats are on the right of a viewer. */
   pergola: { own: true, r: 2.6, build: (ctx, { y, frame: { at, r, n }, near }) => {

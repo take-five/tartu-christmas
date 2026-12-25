@@ -1,8 +1,7 @@
 {
   "name": "Uueturu",
   "sources": {
-    "today": "two photos of 25 December 2026 taken on the spot",
-    "osm": "OpenStreetMap, extract of 2026-12, ODbL"
+    "today": "two photos of 25 December 2026 taken on the spot"
   },
   "lines": {
     "front": [[206.0, 243.0], [260.4, 304.3]],
