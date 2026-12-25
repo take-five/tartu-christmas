@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { wallOf } from '../src/city/facade.js'
-import { inside } from '../src/geo/polygon.js'
+import { edge, inside } from '../src/geo/polygon.js'
 import * as kvartal from '../src/landmarks/kvartal.js'
 import { SHOPS } from '../src/landmarks/kvartal/letters.js'
 import { widthOf } from '../src/landmarks/parts/lettering.js'
+import { roomsOf } from '../src/rooms/list.js'
 import * as top from '../src/landmarks/kvartal/topFloors.js'
 import * as front from '../src/landmarks/kvartal/turuFront.js'
 import { loadCity } from './centre.js'
@@ -86,4 +87,14 @@ test('people walk along the front to Turu street below the canopies and entrance
     const [x, , z] = turu.at(s, 0, d)
     assert.ok(y > site.ground(x, z) + 2.4, `${name} at ${s.toFixed(1)}, ${y.toFixed(1)}, ${d.toFixed(1)}`)
   }
+})
+
+test('the ground of the town does not come into the shop windows of the low hall', () => {
+  const { cuttings } = loadCity().terrain
+  const [room] = roomsOf(kvartal.ids[0])
+  room.ring.forEach((a, i) => {
+    const { normal: n } = edge(room.ring, i)
+    const b = room.ring[(i + 1) % room.ring.length]
+    for (const side of [-0.1, 0.1]) assert.ok(cuttings.near((a[0] + b[0]) / 2 + n[0] * side, (a[1] + b[1]) / 2 + n[1] * side, 0), `side ${i}`)
+  })
 })

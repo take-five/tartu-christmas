@@ -9,6 +9,7 @@ import { lettering } from '../parts/lettering.js'
 import { disc, recessed } from '../parts/shapes.js'
 import { fringe, lightCurtain } from './fairyLights.js'
 import { COOP, SHOPS } from './letters.js'
+import { openFront } from './entrances.js'
 import { BLACK, FINISH, FRAME, MIRROR, NAME, ROOF, STEEL, STRIP, WHITE, framed, shell } from './look.js'
 
 // The front to Turu street, measured in an evening photo of 2026. All places are metres from the corner with Riia street,
@@ -50,7 +51,16 @@ const MIDDLE_WINDOWS = [
 export const CANOPIES = [[0.2, 9], [17, 30.2], [57, 75], [84.2, 88.6]]
 const CANOPY = { low: -0.6, top: -0.2, reach: 2.2 }
 const PORTAL = { low: 3.5, top: 4.1, reach: 1.9, to: 54.6 }
-const ENTRANCES = [{ from: 9.2, to: 16.9, burger: true }, { from: 75.2, to: 84 }]
+/**
+ * The entrances. `above` is the shop on the upper floor, and `beside` has the windows beside the doors: from, to and the kind.
+ * rooms/kvartal.js has the places of the doors.
+ */
+const ENTRANCES = [
+  { from: 9.2, to: 16.9, burger: true, above: 'restaurant', beside: [9.7, 11, 'restaurant'] },
+  { from: 75.2, to: 84, above: 'beauty', beside: [80.4, 83.2, 'empty'] },
+]
+/** Above this height an entrance has the same wall at each place. */
+const DOORS = -1.3
 const CURTAINS = [2.6, 17.2, 30, 55.4, 65.8, 72.5, 86.2]
 /** Windows and doors at the pavement: from, to and the kind of the shop, which follows from the name above it. No name shows what is behind the last one. */
 const SHOP_WINDOWS = [[1, 3, 'beauty'], [5.4, 7, 'beauty'], [25.8, 27.6, 'office'], [28.4, 29.2, 'office'], [57, 59.2, 'clothes'], [60, 60.6, 'clothes'], [63.3, 65.1, 'office'], [71.8, 74.6, 'office'], [85, 87.2, 'gifts']]
@@ -85,7 +95,7 @@ export const SIGNS = [
 ]
 
 /** `turu` is the frame of the whole front, and `ground` the height of the soil. */
-export function turuFront(ctx, turu, { far, ground, random }) {
+export function turuFront(ctx, turu, { far, ground, random, room }) {
   const out = [turu.n[0], 0, turu.n[1]]
   const [up, down] = [[0, 1, 0], [0, -1, 0]]
   const along = (sign) => [turu.r[0] * sign, 0, turu.r[1] * sign]
@@ -99,7 +109,7 @@ export function turuFront(ctx, turu, { far, ground, random }) {
   }
 
   for (const { from, to, finish, windows: list, ...body } of HOUSES) {
-    shell(ctx, turu, from, to, { ...FINISH[finish], ...body, low: FLOOR - 0.5, far, inner: [from, to].some((s) => s === MIDDLE.from || s === MIDDLE.to) ? MIDDLE.back : 0.5 })
+    shell(ctx, turu, from, to, { ...FINISH[finish], ...body, low: FLOOR - 0.5, far, gap: ENTRANCES.map((e) => ({ ...e, top: DOORS })).find((e) => e.from < to && e.to > from), inner: [from, to].some((s) => s === MIDDLE.from || s === MIDDLE.to) ? MIDDLE.back : 0.5 })
     windows(turu, list, body.out)
   }
   middle()
@@ -126,10 +136,10 @@ export function turuFront(ctx, turu, { far, ground, random }) {
     windows(wall, MIDDLE_WINDOWS, 0)
     const [a, b] = [from + 0.3, to - 0.3]
     const red = 37.6
-    // The upper hall is the clothes shop H&M, and the lower one the food shop Coop.
+    // H&M has both floors here on the map of the house.
     halls(wall, [red, b, 0.1, 3.4], 'clothes', 0.04)
     face(ctx.glow, wall, a, red, 0.1, 3.4, SHOP_RED, 0.04)
-    halls(wall, [a, b, soil(42, -1) + 0.1, -1], 'grocery', 0.04)
+    halls(wall, [a, b, soil(42, -1) + 0.1, -1], 'clothes', 0.04)
     if (!far) for (const [y0, y1] of [[0.1, 3.4], [FLOOR, -1]]) {
       const bays = 15
       for (let k = 0; k <= bays; k++) ctx.metal.box(wall, a + ((b - a) * k) / bays - 0.03, a + ((b - a) * k) / bays + 0.03, y0, y1, 0, 0.14, FRAME)
@@ -156,7 +166,7 @@ export function turuFront(ctx, turu, { far, ground, random }) {
     fringe(ctx, turu, from, to, top, reach + 0.04, random)
   }
 
-  function entrance({ from, to, burger }) {
+  function entrance({ from, to, burger, above, beside: [left, right, kind] }) {
     const [low, top, reach, side] = [3.8, 5, 2, 0.35]
     const foot = -0.75
     ctx.plaster.box(turu, from, to, low, top, 0, reach, BLACK, { topColour: SNOW })
@@ -169,10 +179,11 @@ export function turuFront(ctx, turu, { far, ground, random }) {
     quad(ctx.glow, [[from + side, low - 0.01, 0.1], [to - side, low - 0.01, 0.1], [to - side, low - 0.01, reach], [from + side, low - 0.01, reach]], down, PINK)
     const [a, b] = [from + side, to - side]
     const [at, base] = [0.36, soil((from + to) / 2)]
-    ctx.plaster.box(turu, a, b, FLOOR - 0.5, low, 0, at, BLACK)
-    halls(turu, [a, b, 0.15, low - 0.1], 'clothes', at + 0.01)
+    ctx.plaster.box(turu, a, b, DOORS, low, 0, at, BLACK)
+    openFront(ctx, turu, [from, to, FLOOR - 0.5, DOORS], (s0, s1, y0, y1) => face(ctx.plaster, turu, s0, s1, y0, y1, BLACK), room)
+    halls(turu, [a, b, 0.15, low - 0.1], above, at + 0.01)
     const m = (a + b) / 2
-    for (const [p, q] of [[a + 0.3, a + 1.6], [m - 1.4, m + 1.4], [b - 1.6, b - 0.3]]) pane(ctx, turu, p, q, base + 0.05, -1.3, shopSeed('grocery', random(), true), LIT, at + 0.01)
+    pane(ctx, turu, left, right, base + 0.05, DOORS - 0.3, shopSeed(kind, random()), LIT, 0.02)
     if (burger) face(ctx.glow, turu, m - 1.75, m + 1.75, 0.78, 1.48, SHOP_RED, at + 0.08)
     if (!far) for (let k = 0; k <= 6; k++) ctx.metal.box(turu, a + ((b - a) * k) / 6 - 0.03, a + ((b - a) * k) / 6 + 0.03, 0.15, low, at, at + 0.06, FRAME)
     fringe(ctx, turu, from, to, top, reach + 0.04, random)

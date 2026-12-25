@@ -26,21 +26,27 @@ export const NAME = [0.8, 0.8, 0.79]
 export const STRIP = [2.4, 2.4, 2.3]
 export const RED = [1.3, 0.03, 0.02]
 
-/** One of the narrow houses, with its two sides and the back of its parapet. */
-export function shell(ctx, wall, s0, s1, { colour, surface, seams, top, out, low, far, inner = 0.5 }) {
+/** One of the narrow houses, with its two sides and the back of its parapet. `gap` is { from, to, top }, the place of an entrance. */
+export function shell(ctx, wall, s0, s1, { colour, surface, seams, top, out, low, far, inner = 0.5, gap }) {
   ctx.plaster.surface = surfaceValue(surface, 0.4)
-  face(ctx.plaster, wall, s0, s1, low, top, colour, out)
+  // Below the end of a gap the entrance has its own wall.
+  const foot = (s) => (gap && s > gap.from - 0.01 && s < gap.to - 0.01 ? gap.top : low)
+  const cuts = [s0, ...(gap ? [gap.from, gap.to].filter((s) => s > s0 && s < s1) : []), s1]
+  cuts.slice(1).forEach((s, i) => face(ctx.plaster, wall, cuts[i], s, foot(cuts[i]), top, colour, out))
   for (const [s, sign] of [[s0, -1], [s1, 1]]) {
-    const side = (at, d0, d1) => ctx.plaster.poly([wall.at(at, low, d0), wall.at(at, low, d1), wall.at(at, top, d1), wall.at(at, top, d0)], [wall.r[0] * sign, 0, wall.r[1] * sign], colour)
+    const y = foot(s - sign * 0.02)
+    const side = (at, d0, d1) => ctx.plaster.poly([wall.at(at, y, d0), wall.at(at, y, d1), wall.at(at, top, d1), wall.at(at, top, d0)], [wall.r[0] * sign, 0, wall.r[1] * sign], colour)
     // At a corner the part behind the front lies in the plane of the next wall.
     side(s - sign * 0.01, -inner, 0)
     if (out > 0) side(s, 0, out)
   }
+  // The thickness of the wall beside an entrance.
+  if (gap && out > 0) for (const [s, sign] of [[gap.from, 1], [gap.to, -1]]) if (s > s0 && s < s1) ctx.plaster.poly([wall.at(s, low, 0), wall.at(s, low, out), wall.at(s, gap.top, out), wall.at(s, gap.top, 0)], [wall.r[0] * sign, 0, wall.r[1] * sign], colour)
   face(ctx.plaster, { ...wall, n: wall.n.map((v) => -v) }, s0, s1, ROOF - 0.5, top, colour, -0.5)
   ctx.plaster.surface = 0
   ctx.metal.box(wall, s0 - 0.03, s1 + 0.03, top, top + 0.09, -0.55, out + 0.06, FRAME)
   ctx.snow.poly([[s0, -0.5], [s1, -0.5], [s1, out], [s0, out]].map(([s, d]) => wall.at(s, top + 0.1, d)), [0, 1, 0], SNOW)
-  if (seams && !far) for (let s = s0 + 0.494; s < s1 - 0.1; s += 0.5) ctx.plaster.box(wall, s, s + 0.03, low, top, out, out + 0.035, colour)
+  if (seams && !far) for (let s = s0 + 0.494; s < s1 - 0.1; s += 0.5) ctx.plaster.box(wall, s, s + 0.03, foot(s), top, out, out + 0.035, colour)
 }
 
 /** Window with a dark frame. Wide windows have a bar in the middle. */
