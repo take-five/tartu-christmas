@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { createWaterMaterial } from './city/ground.js'
 import { BRIGHT, SHEET, TEXT_V, drawLabels } from './city/facade/labels.js'
+import { createHedgeMaterial } from './city/fences/hedge/material.js'
 import { WALL, loadWalls } from './city/walls.js'
 import { createBrickMaterial } from './landmarks/brick.js'
 import { createPrintedGlass } from './landmarks/printedGlass.js'
@@ -157,7 +158,7 @@ export async function createMaterials(field, anisotropy, labels, wallTexture) {
   const glow = new THREE.MeshBasicMaterial({ vertexColors: true })
 
   const materials = { tex, samplers, walls, plaster, roof, snow, wood, paint, metal, fabric, glow, window: windowMaterial(field, tex), pane: paneMaterial(field), bulbs: createBulbMaterial() }
-  return { ...materials, water: createWaterMaterial(field, materials), brick: createBrickMaterial(field, materials), printed: createPrintedGlass(field) }
+  return { ...materials, water: createWaterMaterial(field, materials), brick: createBrickMaterial(field, materials), printed: createPrintedGlass(field), hedge: createHedgeMaterial(field, anisotropy) }
 }
 
 /** Clear glass for pavilions and lanterns. */

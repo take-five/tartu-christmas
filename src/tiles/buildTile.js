@@ -22,12 +22,12 @@ import { ROOF } from '../city/wallSurfaces.js'
 import { TILE } from './grid.js'
 import { lifted } from './lifted.js'
 
-export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick', 'printed']
+export const SOLID = ['plaster', 'roof', 'snow', 'wood', 'paint', 'metal', 'fabric', 'glow', 'pane', 'brick', 'printed', 'hedge']
 // A distant tile has fewer draw calls when small parts share the snow material, which is plain apart from a
 // small relief. That material takes a vertex colour above 1 as light, and lamp glass has such colours.
 const [SNOW, ROOF_SNOW, SLICK_SNOW] = [[0.78, 0.82, 0.9], 0.72, 0.35]
-const SURFACED = ['plaster', 'roof']
-const MERGED = ['wood', 'metal', 'fabric', 'paint', 'glow']
+const SURFACED = ['plaster', 'roof', 'hedge']
+const MERGED = ['wood', 'metal', 'fabric', 'paint', 'glow', 'hedge']
 
 /** Parts of a wall that stand out by less than this are flat in a plain tile, in metres. */
 const THIN = 0.12

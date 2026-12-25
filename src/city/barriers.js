@@ -2,7 +2,7 @@ import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { boxOf } from '../geo/Lookup.js'
 import { edge } from '../geo/polygon.js'
 import { boardPanel } from './fences/boards.js'
-import { hedgePanel } from './fences/hedge.js'
+import { hedgePanel } from './fences/hedge/panel.js'
 import { guardPanel, meshPanel, rodPanel } from './fences/open.js'
 import { addGardenWall } from './gardenWall.js'
 import { roadWidth } from './roads.js'
@@ -92,7 +92,7 @@ export function addBarrier(ctx, barrier, city, near) {
     if (!near && !inFarTiles) continue
     for (const panel of panels) {
       const { a, b, frame, drop } = panel
-      if (kind === 'hedge' && near) hedgePanel(ctx, panel, { tall, colour: own ?? HEDGE, half: thick / 2 })
+      if (kind === 'hedge' && near) hedgePanel(ctx, panel, { tall, colour: own ?? HEDGE, half: thick / 2, ground: city.terrain.ground })
       else if (thick) {
         const half = thick / 2
         const [builder, colour] = kind === 'hedge' ? [ctx.fabric, own ?? HEDGE] : [ctx.plaster, own ?? (/brick/.test(material ?? '') || kind === 'city_wall' ? BRICK : STONE)]
