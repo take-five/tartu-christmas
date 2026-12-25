@@ -25,7 +25,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The ice of the rink sounds like wood. Other people and skaters have no steps
 
 ## Rooms
-- Cruffin, Karlova Kohv and Werner: 19 of the 24 adults have a body without a coat and a hat. A visitor who sits down takes them off, or puts them on again, only while the player looks away, because nobody shows that motion. While the player looks, the visitor keeps sitting. Until then a visitor keeps the hat and the coat, as do guests who take their cup outside. The hands of those who sit do not hold their cups. The aprons are thin cloth without folds
+- Cruffin, Karlova Kohv and Werner: 19 of the 24 adults have a body without a coat and a hat. A visitor who sits down takes them off, or puts them on again, only while the player looks away, because nobody shows that motion. While the player looks, the visitor keeps sitting. Until then a visitor keeps the hat and the coat, as do guests who take their cup outside. The aprons are thin cloth without folds
 - Only one passer-by at a time goes into Cruffin, Karlova Kohv or Werner, and the dog does not. In the doorway the player can walk through this person. The other guests are at their places when the player comes, and stay there
 - The light of Cruffin, Karlova Kohv and Werner is computed once. People and open doors throw no shadow in it
 - Karlova Kohv: the glass case on the counter has only the edges of its glass, and the mirrors of the coffee machine show painted bands. The white walls are yellower and darker than in the photos
@@ -73,7 +73,6 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Faces: the mouth opens and closes while somebody talks, but it does not form the sounds. The eyes move, and the lids do not move with them. Brows do not move. When, how long and how wide people talk and smile are guesses. The pictures of the faces are too small for a view from less than 1 m, and the edge between painted hair and skin is hard
 - Eyes blink only up to 9 m from the player. The closed lid is a patch of skin colour with a dark edge
 - People who turn on the spot make the steps of a slow walk, because there is no recording of a turn. Their feet slide a little
-- Nobody at a table eats or lifts the cup, because there is no recording of that. Where a chair is far from the table, the hands of the guest are in the air before its edge
 - While a walking group talks, the hands of the speaker move by a calculation with three gestures. Everybody makes the same three
 - No shopper drops a parcel, because there is no recording of a person who bends down
 
@@ -210,9 +209,9 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Raekoja plats 14: the hairdresser has no sign, because no source shows one
 - Raekoja plats: only the terraces of the houses 10 and 12 have tables, because the other sides are not in the photos of December 2026
 - Cafés, pubs, restaurants and burger places have real tables and guests behind the glass only at the four places that are nearest to the player, within 24 m, and at one place on a phone. The page forgets them at 30 m. The other places show flat pictures of nine tables with eight people who do not move, so other people sit there when the player comes near. The change takes 0.8 s. 12 of the 93 places in and around the centre keep the flat pictures, because the house has no space behind its windows or the ground there is too high
-- Guests at the tables of the cafes and behind the glass drink and eat with three calculated movements of 5 s: a sip, a bite and a gesture with both hands. Everybody makes the same three, always with the right hand. The cup stays full and the cake stays whole. All cups and glasses are 9 cm high and beer comes in the same size, because one movement has to fit all of them
+- Guests at the tables of the cafes and behind the glass drink and eat with three calculated movements of 5 s: a sip, a bite and a gesture with both hands. Everybody makes the same three, always with the right hand. Men talk with half-closed fists. The mouth opens for the cup and the fork, but nobody chews. The cup stays full and the cake stays whole. All cups and glasses are 9 cm high and beer comes in the same size, because one movement has to fit all of them
 - The guests on the stools at the window of Cruffin and in the halls of the malls do not eat or drink
-- Guests who sit together open the mouth as if they talk. Behind the glass nobody comes or goes. All chairs and tables have the light of one kind of lamp and no shadow except a soft spot on the floor. The far wall with the counter and the waiters, the bottles in the window and the barrels are still flat pictures
+- Behind the glass nobody comes or goes. All chairs and tables have the light of one kind of lamp and no shadow except a soft spot on the floor. The far wall with the counter and the waiters, the bottles in the window and the barrels are still flat pictures
 - Shop windows: the goods are flat pictures at three depths. All kebab places have the same room, and so do all wok places. A pizza place has a baker and free tables, and no guests. The clothes in shop windows change only their colours, and all halls have the same two people on a bench
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows
