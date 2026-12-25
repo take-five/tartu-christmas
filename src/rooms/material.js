@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { FIELD_PARS, lit } from '../light/LightField.js'
+import { BAKED } from './baked.js'
 import { COVER } from './covers.js'
 import { DOWNWARD, LAMP, lampHeight } from './lamps.js'
 
@@ -42,7 +43,7 @@ const PARS = /* glsl */ `
  * The light of the lamps of one room in place of the field of the city. The field has no walls, so lamps in it would also
  * light the street. A material made with this field works in the room, and beyond its walls it has the light of the city.
  */
-export function roomField(field, room, floor) {
+export function roomField(field, room, floor, light = null) {
   const placed = placedLamps(room, floor)
   if (placed.length > MOST_LAMPS) throw new Error(`The room ${room.name} has more than ${MOST_LAMPS} lamps`)
   const all = Array.from({ length: MOST_LAMPS }, (_, i) => placed[i] ?? { x: 0, y: 0, z: 0, reach: LAMP.reach, colour: [0, 0, 0] })
@@ -52,6 +53,7 @@ export function roomField(field, room, floor) {
     roomColours: { value: all.map(({ colour }) => new THREE.Vector3(...colour)) },
     roomFrame: { value: new THREE.Vector4(...room.frame.origin, ...room.frame.right) },
     roomBox: { value: boxInRoom(room) },
+    roomLight: { value: light?.texture ?? null },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }
@@ -71,11 +73,14 @@ export function boxInRoom({ plan }) {
 
 /** The surface of everything in a room but the glass. All rooms share its shader. */
 export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), field, {
-  vertexPars: 'attribute vec2 surf;\nvarying vec2 vM;\nvarying float vCover;',
-  vertex: 'vM = uv; vCover = surf.x;',
-  pars: 'varying vec2 vM;\nvarying float vCover;',
+  vertexPars: 'attribute vec2 surf;\nattribute vec4 light;\nvarying vec2 vM;\nvarying vec2 vSurf;\nvarying vec4 vLight;',
+  vertex: 'vM = uv; vSurf = surf; vLight = light;',
+  pars: `varying vec2 vM;\nvarying vec2 vSurf;\nvarying vec4 vLight;\n${BAKED}`,
+  baked: 'bakedAt( vLight )',
   surface: /* glsl */ `
-    int cover = int( vCover + 0.5 );
+    int cover = int( vSurf.x + 0.5 );
+    // The computed light has these shadows already.
+    if ( vLight.w > 0.75 ) diffuseColor.rgb *= 1.0 - vSurf.y;
     if ( cover == ${COVER.boards} ) {
       vec2 board = vec2( vM.x / 0.14, vM.y / 2.1 );
       board.y += hash21( vec2( floor( board.x ), 3.0 ) );

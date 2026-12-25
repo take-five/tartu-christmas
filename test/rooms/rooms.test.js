@@ -353,7 +353,7 @@ test('the corners of a room and the floor below its furniture are darker', () =>
     let best = { gap: Infinity }
     for (let i = 0; i < builder.position.length; i += 3) if (builder.position[i + 1] === 0 && builder.surf[(i / 3) * 2] === 1) {
       const gap = Math.hypot(builder.position[i] - x, builder.position[i + 2] - z)
-      if (gap < best.gap) best = { gap, light: builder.color[i] }
+      if (gap < best.gap) best = { gap, light: 1 - builder.surf[(i / 3) * 2 + 1] }
     }
     return best.light
   }

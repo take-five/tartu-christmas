@@ -32,7 +32,8 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - A door is at least 0.9 m wide, because the player needs 0.7 m.
 - A landmark with its own obstacles adds `hollow: hollowed([ring], roomsOf(id))` to the collider with its outline `ring`. It also has to leave the wall open, and draw `measuredOpenings` with `addOpening`.
 - Lamps with the shade `cone` or `spot` shine down. `paper` and a lamp without a shade shine to all sides.
-- `shade.js` makes corners and the floor near furniture darker once, in the colours of the corners of the mesh. It costs nothing in each picture. A hall does not use it.
+- `shade.js` makes corners and the floor near furniture darker once, at the corners of the mesh. It costs nothing in each picture. A hall does not use it.
+- `isBaked: true` lights the room with the files that `tools/rooms` made in Blender, in place of the lamps and `shade.js`. After a change of the room they have to be made again. When a file is missing or takes longer than 4 seconds, the lamps light the room.
 - A guest who `isWarm` has no coat and no hat. The staff have aprons, and `who` is the character of one of them. Only the characters in `BAREHEADED` in `guests.js` have hair on the whole head.
 - With `visits`, one passer-by after another comes in, goes to the place `order`, sits down on one of the free `seats` or leaves with a cup, and goes back to the street. `Visits.js` works only while the room is drawn.
 - `write` in `shapes.js` puts a word on a menu or a card, with the letters of `landmarks/parts/glyphs.js`. The signs in a hall use the same letters.

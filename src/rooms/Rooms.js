@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { MeshBuilder } from '../geo/MeshBuilder.js'
 import { compile, warmUp } from '../render/loading.js'
+import { lightCorners, lightOf } from './baked.js'
 import { Door } from './Door.js'
 import { GLASS } from './front.js'
 import { furnitureColliders } from './furniture.js'
@@ -29,8 +30,8 @@ class RoomModel {
   group = new THREE.Group()
   isReady = false
 
-  /** `hall` has the parts of a hall, which take longer to make. */
-  constructor(room, floor, field, { pane, window: goodsMaterial }, hall) {
+  /** `hall` has the parts of a hall, which take longer to make. `light` is that of baked.js or null. */
+  constructor(room, floor, field, { pane, window: goodsMaterial }, hall, light) {
     Object.assign(this, { room, floor, doors: room.doors.map((opening) => new Door(opening)), furniture: [...furnitureColliders(room, floor), ...peopleColliders(room, floor), ...(room.hall ? hallColliders(room, floor) : [])] })
     this.field = field
     const material = (room.hall ? hallMaterial : roomMaterial)(this.field)
@@ -56,6 +57,7 @@ class RoomModel {
       } else drawShell(solid, room, floor)
       drawPanes(solid, glass, room, floor)
     }, hall))
+    if (light) lightCorners(this.group.children[0].geometry, light)
     this.leaves = this.doors.flatMap((door) => leavesOf(door.opening).map(([s0, s1], k) => {
       const leaf = new THREE.Group()
       add(leaf, ...build((solid, glass) => drawLeaf(solid, glass, door.opening, k)))
@@ -190,8 +192,9 @@ export class Rooms {
     const { ground, walk } = this.city.terrain
     const floor = room.floorAt(ground)
     const hall = room.hall && await hallParts(room, floor)
-    const field = await (room.hall ? hallField : roomField)(this.field, room, floor)
-    const model = new RoomModel(room, floor, field, this.materials, hall)
+    const light = await lightOf(room)
+    const field = await (room.hall ? hallField : roomField)(this.field, room, floor, light)
+    const model = new RoomModel(room, floor, field, this.materials, hall, light)
     if (room.visits) model.visits = new Visits({ room, floor, colliders: model.furniture, walk })
     this.models.set(room, model)
     await compile(this.renderer, model.group, this.camera, this.scene)
