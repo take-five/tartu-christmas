@@ -153,6 +153,30 @@ test('a group walks around a person who stands on the right side of the way', ()
   assert.ok(walkers.s > 60, `the group is at ${walkers.s.toFixed(1)} m`)
 })
 
+test('a group passes a player who stands still at a narrow place', () => {
+  // The middle of the way is 0.8 m wide for the first group, and the player stands in it.
+  for (const [id, way, isBack, at, aside] of [['folkDress', 0, false, 66, 0], ['folkDress', 0, false, 86, 0.5], ['folkDress', 0, true, 442, -0.5], ['dogWalker', 2, false, 280, 0], ['dogWalker', 2, true, 84, 0]]) {
+    const group = GROUPS.find((g) => g.id === id)
+    const legs = group.ways[way]
+    const walkers = start(group, isBack ? reversed(legs) : legs)
+    const { x, z, dx, dz } = walkers.line.at(at)
+    const player = { x: x - dz * aside, z: z + dx * aside }
+    const name = `${id} at ${x.toFixed()}, ${z.toFixed()}`
+    assert.ok(free(player.x, player.z, walkers.line.at(at).y + 0.3), `${name}: the player can not stand there`)
+    walkers.s = at - 5
+    walkers.place()
+    let t = 0
+    for (; t < 60 && walkers.s < at + walkers.size + 3; t += 0.1) {
+      walkers.update(0.1, { player })
+      for (const p of walkers.members) {
+        assert.ok(between(p, player) > 0.37, `${name}: ${between(p, player).toFixed(2)} m from the player`)
+        assert.ok(free(p.x, p.z, p.y + 0.3), `${name}: a person is in an obstacle`)
+      }
+    }
+    assert.ok(t < 40, `${name}: the group is blocked`)
+  }
+})
+
 test('people do not slide: the clip moves by the distance on the ground', () => {
   const group = GROUPS.find(({ id }) => id === 'students')
   const walkers = start(group, group.ways[0])
