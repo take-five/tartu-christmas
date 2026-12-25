@@ -14,7 +14,7 @@ export class Performance {
    */
   constructor(name, place, { random, first, pause, mayStart = () => true }) {
     const { seconds, step, loud, notes } = pieces[name]
-    Object.assign(this, place, { file: `music/${name}.m4a`, seconds, step, digits: loud, notes, random, pause, mayStart, left: random.range(...first) })
+    Object.assign(this, place, { file: `music/${name}.mp4`, seconds, step, digits: loud, notes, random, pause, mayStart, left: random.range(...first) })
   }
 
   update(dt) {

@@ -1,6 +1,6 @@
 """Builds the recordings of the street scenes: python -I pieces.py <folder with the recordings> <repository>
 
-Writes public/music/<name>.m4a and src/scenes/music/pieces.json. The recordings and their licences are in sources.md.
+Writes public/music/<name>.mp4 and src/scenes/music/pieces.json. The recordings and their licences are in sources.md.
 decode.mjs makes the .s16 files. macOS is needed, because `afconvert` writes the AAC files.
 pieces.json has the length in seconds, the loudness in steps of 0.2 s as digits from 0 to 9, and the times of the notes.
 The hands and the mouths of the people move with these numbers, so the browser does not have to measure the music.
@@ -82,7 +82,7 @@ for name, piece in PIECES.items():
     x = trimmed(np.fromfile(source / piece['file'], '<i2').reshape(-1, 2).mean(1) / 32768)
     # The pieces get one loudness, and the scenes set how loud each one is in the city.
     x *= min(10 ** (-18 / 20) / np.sqrt(np.mean(x**2)), 0.89 / np.abs(x).max())
-    output = root / 'public/music' / f'{name}.m4a'
+    output = root / 'public/music' / f'{name}.mp4'
     encode(x, piece['bits'], output)
     index[name] = {'seconds': round(len(x) / RATE, 2), 'step': STEP, 'loud': loudness(x), 'notes': notes(x, piece['gap'])}
     rms = 20 * np.log10(np.sqrt(np.mean(x**2)))
