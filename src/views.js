@@ -12,8 +12,8 @@ const at = (u, v, y) => {
 const PLACES = {
   'Raekoja plats': [
     { name: 'From the river', from: at(118, 0.5, -1.65), to: at(20, 0, 6.3) },
-    { name: 'Christmas tree', from: at(47, 0.6, -0.21), to: at(25, 0, 6.6) },
-    { name: 'Market', from: at(82.5, -0.3, -0.92), to: at(50, -0.6, 0.4) },
+    { name: 'Christmas tree', from: at(93, 2.4, -1.15), to: at(70.5, -1, 5.4) },
+    { name: 'Market', from: at(49, -3.4, -0.23), to: at(27, 8.6, 1.9) },
     { name: 'Ice rink', from: at(5.5, 7.5, 0.77), to: at(-22, -2.5, 4.3) },
     { name: 'Leaning House', from: [112, -1.65, -43], to: [107.5, 3.2, -62] },
     { name: 'Above the roofs', from: at(92, 13, 25), to: at(-2, -2, 2) },

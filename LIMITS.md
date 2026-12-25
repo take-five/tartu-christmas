@@ -83,6 +83,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Vanemuise kontserdimaja: the thujas, the ramp at the back and the stone pier at the driveway are missing. The paving in front has a hard straight edge to the snow
 - Heino Eller music school: the paving of the courtyard has one colour, but the real one has two. The bicycles are missing
 - Tasku has no text "moe- ja vabaajakeskus" below its roof sign
+- Leaning House: the posters in the two cases are our own, and the text on the small plates is missing
 - Leaning House: the windows of the ground floor are empty fields, and photos show framed posters there
 - Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
 - Turu street has no street sign in the centre, because its only sign was on the plain house at the place of Swedbank
@@ -127,9 +128,8 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Raekoja plats 4: the wide entrance is plain glass, without the arched wooden doors in the middle
 - Raekoja plats 6: the round corner is narrower than the real one, and its balcony is smaller. The north end of the wall to Küüni street is a guess
 - Raekoja plats 9: the scrolls on top of the pilasters are plain blocks
-- Raekoja plats 12: Kathmandu has no sign, because no source shows it
 - Raekoja plats 14: the hairdresser has no sign, because no source shows one
-- Raekoja plats: no terraces with tables. The only winter photo (3 December 2025) shows the terrace of Pierre, which has closed
+- Raekoja plats: only the terraces of the houses 10 and 12 have tables, because the other sides are not in the photos of December 2026
 - Shop windows: the goods and the guests are flat pictures at three depths, and guests do not move. Nine tables with eight different people serve all cafés and restaurants, in another order in each room. The clothes in shop windows change only their colours, and all halls have the same two people on a bench
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows

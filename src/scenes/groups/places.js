@@ -20,12 +20,12 @@ export const RAATUSE = [246, -98]
 
 const overSquare = (points, room) => ({ line: points.map(([u, v]) => place(u, v)), room })
 
-/** From Rüütli to Küüni, between the rink and the tree. */
+/** From Rüütli to Küüni, between the rink and the market. */
 export const RUUTLI_TO_KUUNI = overSquare([[1.5, -18.5], [7, -15], [13.6, -11.2], [14.8, -5], [14.4, 5], [13, 13], [10.6, 20]], 1.4)
-/** From Rüütli to the river, behind the stalls. */
-export const RUUTLI_TO_RIVER = overSquare([[1.5, -18.5], [7, -12.4], [40, -10.9], [100, -8.6], [131, -6]], 1)
-export const TREE_TO_RUUTLI = overSquare([[27, -10.2], [16, -10.2], [7, -14.6], [1.5, -18.5]], 1.8)
-export const TREE_TO_KUUNI = overSquare([[27, -10], [17, -9.6], [14.8, -5], [14.4, 5], [13, 13], [10.6, 20]], 1.8)
+/** From Rüütli to the river, along the north side of the market. */
+export const RUUTLI_TO_RIVER = overSquare([[1.5, -18.5], [7, -12.4], [40, -9.4], [52, -6.9], [63, -7.1], [76, -8.2], [100, -8.6], [131, -6]], 1)
+export const TREE_TO_RUUTLI = overSquare([[62, -6.3], [52, -5.4], [30, -8], [16, -10.2], [7, -14.6], [1.5, -18.5]], 1.8)
+export const TREE_TO_KUUNI = overSquare([[62, -6.1], [52, -5.2], [30, -7.6], [17, -9.2], [14.8, -5], [14.4, 5], [13, 13], [10.6, 20]], 1.8)
 
 /** The whole of Rüütli from north to south. Two things stand in the middle of the street near number 14, and the path of the map ends there. */
 export const DOWN_RUUTLI = [

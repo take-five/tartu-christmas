@@ -75,8 +75,8 @@ test('the music of the market fades behind the corner of Küüni street', () => 
   const speakers = SPEAKERS.map(({ u, v }) => place(u, v)).map(([x, z]) => ({ x, y: ground(x, z) + SPEAKER_HEIGHT, z }))
   const music = (z, walls) => {
     const ear = { x: 25, y: ground(25, z) + 1.68, z, yaw: 0 }
-    // The third speaker is the nearest one.
-    const { gain, cutoff } = speakersHeard(walls ? new Walls(city).around(ear, 0) : ear, speakers)[2]
+    // The first speaker is on the glass house before Küüni 2, whose corner hides it.
+    const { gain, cutoff } = speakersHeard(walls ? new Walls(city).around(ear, 0) : ear, speakers)[0]
     return { level: 20 * Math.log10(gain), cutoff }
   }
   const [square, corner, street] = [5, 20, 30].map((z) => ({ open: music(z, false), covered: music(z, true) }))

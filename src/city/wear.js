@@ -1,6 +1,6 @@
 import { boxOf } from '../geo/Lookup.js'
 import { TILE } from '../tiles/grid.js'
-import { FOUNTAIN, PAVILIONS, STALLS, TREE, place } from '../square/layout.js'
+import { FOUNTAIN, GARLANDS, GLASS_HOUSES, GLASS_ROOM, SEAT_STEPS, TREE, place } from '../square/layout.js'
 import { tileBox } from './City.js'
 import { clearedWidth, isAisle, isCarPark } from './carParks.js'
 import { inOldTown } from './oldTown.js'
@@ -14,9 +14,9 @@ export const WEAR_SPAN = TILE + 2 * WEAR_BORDER
 
 // Where people walk on the square: points in (u, v), width, wear.
 const SQUARE_WALKS = [
-  [[[44, -0.4], [84, -0.4]], 5, 95],
-  [[[-32, 0], [-28, -13], [0, -13], [18, -9], [40, -1], [84, -0.5], [120, -1]], 3, 80],
-  [[[-28, 13], [0, 13.5], [18, 9], [34, 2]], 3, 70],
+  [[[36, -0.6], [60, -0.6], [66, -6.6], [78, -6.4], [84, -0.4]], 4, 95],
+  [[[-32, 0], [-28, -13], [0, -13], [18, -9], [40, -1], [60, 0.5], [67, 5.4], [78, 4.8], [84, -0.5], [120, -1]], 3, 80],
+  [[[-28, 13], [0, 13.5], [14, 9], [20, 3], [34, 2]], 3, 70],
   [[[-34, -16], [30, -15.5], [110, -11]], 2.5, 60],
   [[[4, 0], [18, 0]], 4, 60],
 ]
@@ -160,8 +160,10 @@ function drawUse(c, px, city, tx, tz, near) {
   shade(city.buildingLookup.near(box), 200, 0.9)
   shade([disc(TREE.u, TREE.v, TREE.radius)], 210, 1.2)
   shade([disc(FOUNTAIN.u, FOUNTAIN.v, FOUNTAIN.radius)], 190, 0.5)
-  shade(STALLS.map((s) => disc(s.u, s.v, 1.7)), 170, 0.5)
-  shade(PAVILIONS.map((p) => disc(p.u, p.v, 2)), 90, 0.5)
+  shade([...GLASS_HOUSES, GLASS_ROOM, SEAT_STEPS].map(({ u, v, front: [du, dv], length, width }) => ({
+    ring: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, d]) => place(u + (dv * s * length + du * d * width) / 2, v + (dv * d * width - du * s * length) / 2)),
+  })), 150, 0.5)
+  shade([disc(GARLANDS.u, GARLANDS.v, GARLANDS.radius)], 90, 0.5)
 }
 
 /** The map of one tile as pixels: wear, contact shadow, and two channels for the kind of ground. */

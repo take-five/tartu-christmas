@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { aimBenches } from '../src/city/benches.js'
-import { PAVILIONS, RINK, STALLS, locate } from '../src/square/layout.js'
+import { GARLANDS, GLASS_HOUSES, GLASS_ROOM, RINK, SEAT_STEPS, TREE, locate } from '../src/square/layout.js'
 import { loadCity } from './centre.js'
 
 const city = loadCity()
@@ -39,6 +39,6 @@ test('the square has only its real benches, and none in the market', () => {
   assert.equal(square.length, 16)
   for (const [u, v] of square) {
     assert.ok(((u - RINK.u) / (RINK.ru + 1)) ** 2 + ((v - RINK.v) / (RINK.rv + 1)) ** 2 > 1)
-    for (const p of [...STALLS, ...PAVILIONS]) assert.ok(Math.hypot(u - p.u, v - p.v) > 2.5)
+    for (const p of [...GLASS_HOUSES, GLASS_ROOM, SEAT_STEPS, GARLANDS, TREE]) assert.ok(Math.hypot(u - p.u, v - p.v) > (p.radius ?? 1.5) + 0.8, `bench at ${u}, ${v}`)
   }
 })

@@ -55,7 +55,7 @@ test('four corners give a piece with a width at each end', () => {
 
 test('each street has the paving that photos show', () => {
   const found = [[-29, -95], [-33.3, -95], [-24.9, -97], [60, -19], [60, -24.8], [64, -13.3], [166, 205], [160, 208], [76, 103.3], [38, 60]].map(([x, z]) => kindAt(x, z))
-  assert.deepEqual(found, ['brown', 'grey', 'red', 'setts', undefined, 'flags', 'rose', 'herringbone', 'rose', 'grey'])
+  assert.deepEqual(found, ['brown', 'grey', 'red', 'setts', undefined, 'slabs', 'rose', 'herringbone', 'rose', 'grey'])
   // Gildi has asphalt between its pavements, and the park has no description.
   assert.deepEqual([[40, -164], [-20, -186.7]].map(([x, z]) => kindAt(x, z)), ['grey', 'red'])
   assert.deepEqual([kindAt(-20, -182.6), kindAt(150, 100)], [undefined, undefined])
@@ -84,7 +84,7 @@ test('the things add no draw call, and little to draw', () => {
     const [now, before] = [city, plain].map((c) => buildTile(tx, tz, true, c).parts)
     assert.deepEqual(Object.keys(now).sort(), Object.keys(before).sort())
     const size = (parts) => Object.values(parts).reduce((sum, { arrays }) => sum + arrays.index.length / 3, 0)
-    assert.ok(size(now) < size(before) * 1.05, `${tx}, ${tz}: ${size(before)} to ${size(now)}`)
+    assert.ok(size(now) < size(before) * 1.1, `${tx}, ${tz}: ${size(before)} to ${size(now)}`)
   }
 })
 

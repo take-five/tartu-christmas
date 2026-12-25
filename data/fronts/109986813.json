@@ -2,6 +2,7 @@
   "id": 109986813,
   "address": "Raekoja plats 12",
   "sources": {
+    "today": "photo of 25 December 2026 taken on the spot",
     "front": "https://commons.wikimedia.org/wiki/File:Elamu_Tartus_Raekoja_pl._12.JPG (Nileve, CC BY-SA 3.0 ee, 2012-09-30)",
     "square": "https://commons.wikimedia.org/wiki/File:Tartu_Landmarks_04.jpg (Scotch Mist, CC BY-SA 4.0, 2019-06-04)",
     "newest": "https://commons.wikimedia.org/wiki/File:Euroopa_kultuuripealinn_Tartu_2024,_Tartuff_filmifestival,_publiku_ootel.jpg (Hei1972, CC BY-SA 4.0, 2024-08-08)"
@@ -35,6 +36,7 @@
       "plinth": {"to": 1.1, "colour": "#b9b3a2", "surface": "plaster"},
       "bands": [{"y": 4.9, "h": 0.25, "d": 0.15}, {"y": 13.1, "h": 0.4, "d": 0.06}],
       "dormers": [{"kind": "arch", "x": [7.8], "w": 0.95, "h": 0.6, "back": 2.2}],
+      "signs": [{"text": "KATHMANDU", "kind": "hanging", "x": 3.45, "y": 3.3, "w": 0.75, "h": 0.6, "colour": "#a32028", "source": "today"}, {"text": "MENU", "x": 6.3, "y": 1.7, "w": 0.55, "h": 0.8, "colour": "#e8e6df", "source": "today"}],
       "pipes": [0.12]
     },
     {
@@ -55,7 +57,8 @@
       "courses": [{"from": 1.25, "to": 4.8, "step": 0.5}],
       "pilasters": {"x": [0.71, 3.75, 6.75, 9.62], "w": 0.9, "d": 0.18, "from": 5.15, "to": 13.2, "capital": "#b9b5a8"},
       "gable": {"x": 5.17, "w": 10.2, "rise": 2.6, "lunette": 0.9},
-      "balconies": [{"x": 5.17, "y": 5.05, "w": 9.8, "d": 1.1, "colour": "#85888a"}],
+      "balconies": [{"x": 5.17, "y": 5.05, "w": 9.8, "d": 1.1, "colour": "#85888a", "greens": true, "source": "today"}],
+      "flags": [{"x": 0.75, "y": 6.2, "colours": ["#2a6fc0", "#16171a", "#eef0f2"], "source": "today"}, {"x": 9.6, "y": 6.2, "colours": ["#2a6fc0", "#16171a", "#eef0f2"], "source": "today"}],
       "plinth": {"to": 0.9, "colour": "#b9b3a2", "surface": "plaster"},
       "bands": [{"y": 13.1, "h": 0.4, "d": 0.06}]
     },

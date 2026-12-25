@@ -2,6 +2,7 @@
   "id": 30232375,
   "address": "Küüni 1",
   "sources": {
+    "today": "photo of 25 December 2026 taken on the spot",
     "photo": "https://commons.wikimedia.org/wiki/File:Raekoja_plats_3,_Tartu_2.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)",
     "street": "https://commons.wikimedia.org/wiki/File:Raekoja_plats_3,_Tartu_1.JPG (Kyng, Public domain, 2012-09-29)",
     "air": "aerial photos of 2022, 2023 and 2024 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"
@@ -44,8 +45,8 @@
         {"x": [3, 6.6, 11, 25.2, 29.2, 33], "y": 10, "w": 1.25, "h": 1.4, "panes": "cross", "surround": "none", "apron": "panel"},
         {"x": [13.9, 17.3, 20.5], "y": 10, "w": 1.25, "h": 1.4, "panes": "cross", "surround": "none"}
       ],
-      "passages": [{"x": 17.2, "y": -0.7, "w": 2.9, "h": 1.35, "arch": true}],
-      "plinth": {"to": 0.5, "colour": "#9a9ca2"},
+      "passages": [{"x": 17.2, "y": -0.7, "w": 2.9, "h": 2.5, "arch": 0.6, "source": "today"}],
+      "plinth": {"to": 1.05, "colour": "#8593ab", "surface": "plaster", "source": "today"},
       "bands": [{"y": 4.5, "h": 0.22, "d": 0.1}],
       "cornice": {"h": 0.65, "d": 0.5},
       "pipes": [12.4, 23.0],

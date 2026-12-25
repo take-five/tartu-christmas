@@ -19,17 +19,19 @@ const [WIDTH, LENGTH] = [1.05, 1.65]
 
 /**
  * A flag that hangs without wind. `hoist(t)` is a point of the edge on its pole, from the top at t = 0. The cloth falls away from there
- * towards `side`, and its folds go along `across`.
+ * towards `side`, and its folds go along `across`. The colours are bands from the top, or from the pole when they are `upright`.
  */
-export function flag(ctx, hoist, side, across, colours, columns) {
+export function flag(ctx, hoist, side, across, colours, columns, upright = false) {
   const point = (u, t) => {
     const [x, y, z] = hoist(t)
     const [out, fold] = [0.42 * u ** 0.6 * (1 - 0.35 * t), 0.09 * Math.sin(u * 11 + t * 2) * u]
     return [x + side[0] * out + across[0] * fold, y - LENGTH * 0.72 * u ** 1.3, z + side[1] * out + across[1] * fold]
   }
+  const parts = upright ? Math.max(1, Math.round(columns / colours.length)) : columns
   colours.forEach((hex, band) => {
-    for (let k = 0; k < columns; k++) {
-      const [u0, u1, t0, t1] = [k / columns, (k + 1) / columns, band / colours.length, (band + 1) / colours.length]
+    const [from, to] = [band / colours.length, (band + 1) / colours.length]
+    for (let k = 0; k < parts; k++) {
+      const [u0, u1, t0, t1] = upright ? [from + ((to - from) * k) / parts, from + ((to - from) * (k + 1)) / parts, 0, 1] : [k / parts, (k + 1) / parts, from, to]
       const turn = Math.cos(((u0 + u1) / 2) * 11) * 0.7
       const n = [across[0] - side[0] * turn, 0, across[1] - side[1] * turn]
       const l = Math.hypot(...n)
