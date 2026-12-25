@@ -86,3 +86,9 @@ test('with a reversed depth the shadow map also compares the other way round', (
   }
   assert.deepEqual([near(false), near(true)], [-1, 1])
 })
+
+test('without a map no redraw waits, because rooms leave the city out of the picture only while none does', () => {
+  const shadow = new PlayerShadow(false, 0)
+  shadow.redraw()
+  assert.equal(draw(shadow, 0, 0, 0), false)
+})
