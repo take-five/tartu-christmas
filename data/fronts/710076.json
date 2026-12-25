@@ -1,0 +1,39 @@
+{
+  "id": 710076,
+  "address": "Roosi 77",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=333226822081725 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#dca043",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#a08a62",
+  "frame": "#efeee9",
+  "pipe": "#8f8a80",
+  "roof": {"cover": "tin", "colour": "#7c3a37"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 15.4,
+      "source": "front",
+      "plinth": {"to": 0.5, "colour": "#8f6b45", "surface": "plaster"},
+      "windows": [
+        {"x": [1.1, 4.2, 7.2, 10.0, 13.6], "y": 4.6, "w": 1.15, "h": 1.4, "panes": "cross", "surround": "sill"},
+        {"x": [1.1, 4.2, 10.0, 13.6], "y": 1.4, "w": 1.15, "h": 1.4, "panes": "cross", "surround": "sill"}
+      ],
+      "doors": [{"x": 7.3, "y": 0.3, "w": 1.1, "h": 2.3, "colour": "#5b3d2c"}],
+      "canopies": [{"x": 7.3, "y": 2.75, "w": 2.2, "d": 1.1, "rise": 0.5, "colour": "#6b3a34"}],
+      "pipes": [15.25],
+      "bands": [{"y": 6.9, "h": 0.25, "d": 0.3, "colour": "#7c3a37"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 10.5,
+      "source": "front",
+      "windows": [
+        {"x": [1.65, 8.9], "y": 4.6, "w": 1.15, "h": 1.4, "panes": "cross", "surround": "sill"},
+        {"x": [1.65, 8.9], "y": 1.35, "w": 1.15, "h": 1.4, "panes": "cross", "surround": "sill"}
+      ],
+      "panels": [{"x": [2.95, 6.7], "y": 5.7, "w": 0.9, "h": 0.75, "d": 0.4, "colour": "#b9b9b4", "surface": "plaster"}],
+      "bands": [{"y": 6.9, "h": 0.25, "d": 0.3, "colour": "#7c3a37"}]
+    }
+  ]
+}

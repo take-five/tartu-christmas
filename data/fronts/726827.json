@@ -1,0 +1,35 @@
+{
+  "id": 726827,
+  "address": "Roosi 48",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=581140590092323 (jorrarro, CC BY-SA 4.0, 2022-04-03)", "side": "https://www.mapillary.com/app/?pKey=113643921203719 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#a5bf9b",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#879c80",
+  "frame": "#ecefec",
+  "pipe": "#8aa590",
+  "roof": {"cover": "tin", "colour": "#8d979b"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 8.5,
+      "source": "front",
+      "windows": [
+        {"x": [2.1, 5.9], "y": 3.7, "w": 1.05, "h": 1.3, "panes": "pair", "surround": "boards"},
+        {"x": [2.1, 5.9], "y": 0.9, "w": 1.05, "h": 1.3, "panes": "pair", "surround": "boards"}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 11.6,
+      "source": "side",
+      "windows": [
+        {"x": [2.6, 5.9, 9.3], "y": 3.7, "w": 1.05, "h": 1.3, "panes": "pair", "surround": "boards"},
+        {"x": [9.3], "y": 0.95, "w": 1.05, "h": 1.3, "panes": "pair", "surround": "boards"},
+        {"x": [2.6], "y": 0.95, "w": 1.05, "h": 1.3, "panes": "pair", "surround": "boards", "source": "guess"}
+      ],
+      "doors": [{"x": 5.7, "y": 0.45, "w": 1.1, "h": 2.1, "colour": "#dfe3df", "source": "guess"}],
+      "canopies": [{"x": 5.7, "y": 2.65, "w": 2.9, "d": 1.1, "rise": 0.35, "colour": "#7e8b8c"}]
+    }
+  ]
+}

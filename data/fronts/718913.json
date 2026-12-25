@@ -1,0 +1,43 @@
+{
+  "id": 718913,
+  "address": "Roosi 40",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1051271595586499 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "front2": "https://www.mapillary.com/app/?pKey=3149619155357019 (jorrarro, CC BY-SA 4.0, 2022-04-03)", "side": "https://www.mapillary.com/app/?pKey=406089438037548 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#e2cb82",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#743f2b",
+  "frame": "#eceae3",
+  "pipe": "#7d4430",
+  "roof": {"cover": "tile", "colour": "#60403c"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 15.6,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 2.6, "pipes": [0.1], "windows": [{"x": [1.9], "y": 4.4, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [1.9], "y": 1.25, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}]},
+        {"from": 2.6, "to": 7.0, "windows": [{"x": [5.0], "y": 4.4, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [5.0], "y": 1.25, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}], "painting": [{"colour": "#eceae3", "points": [[4.3, 8.2], [5.3, 8.2], [5.3, 9.6], [4.3, 9.6]]}, {"colour": "#4a545c", "points": [[4.38, 8.28], [4.76, 8.28], [4.76, 9.52], [4.38, 9.52]]}, {"colour": "#4a545c", "points": [[4.84, 8.28], [5.22, 8.28], [5.22, 9.52], [4.84, 9.52]]}], "bands": [{"y": 7.3, "h": 0.18, "d": 0.35, "colour": "#743f2b"}]},
+        {"from": 7.0, "to": 9.2, "windows": [{"x": [8.2], "y": 4.4, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}], "doors": [{"x": 8.0, "y": 0.45, "w": 1.45, "h": 2.3, "colour": "#8f2f2d"}], "canopies": [{"x": 8.05, "y": 2.95, "w": 2.05, "d": 1.1, "rise": 0.2, "colour": "#5a3230"}]},
+        {"from": 9.2, "to": 13.4, "windows": [{"x": [11.1], "y": 4.4, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [11.1], "y": 1.25, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}], "painting": [{"colour": "#eceae3", "points": [[10.8, 8.2], [11.8, 8.2], [11.8, 9.6], [10.8, 9.6]]}, {"colour": "#4a545c", "points": [[10.88, 8.28], [11.26, 8.28], [11.26, 9.52], [10.88, 9.52]]}, {"colour": "#4a545c", "points": [[11.34, 8.28], [11.72, 8.28], [11.72, 9.52], [11.34, 9.52]]}], "bands": [{"y": 7.3, "h": 0.18, "d": 0.35, "colour": "#743f2b"}]},
+        {"from": 13.4, "to": 15.6, "windows": [{"x": [14.0], "y": 4.4, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [14.0], "y": 1.25, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}], "pipes": [15.45]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 9.6,
+      "source": "side",
+      "windows": [
+        {"x": [4.2], "y": 5.0, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"},
+        {"x": [2.0], "y": 1.4, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#eceae3", "points": [[3.25, 8.5], [4.35, 8.5], [4.35, 9.9], [3.25, 9.9]]},
+        {"colour": "#4a545c", "points": [[3.33, 8.58], [3.76, 8.58], [3.76, 9.82], [3.33, 9.82]]},
+        {"colour": "#4a545c", "points": [[3.84, 8.58], [4.27, 8.58], [4.27, 9.82], [3.84, 9.82]]},
+        {"colour": "#eceae3", "points": [[5.45, 8.5], [6.55, 8.5], [6.55, 9.9], [5.45, 9.9]]},
+        {"colour": "#4a545c", "points": [[5.53, 8.58], [5.96, 8.58], [5.96, 9.82], [5.53, 9.82]]},
+        {"colour": "#4a545c", "points": [[6.04, 8.58], [6.47, 8.58], [6.47, 9.82], [6.04, 9.82]]}
+      ]
+    }
+  ]
+}

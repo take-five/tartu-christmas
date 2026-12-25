@@ -1,0 +1,36 @@
+{
+  "id": 711903,
+  "address": "Roosi 79",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1387073905120921 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#b3b086",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#cfcaa8",
+  "frame": "#e6e3d6",
+  "pipe": "#77705f",
+  "roof": {"cover": "sheet", "colour": "#61554e"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 8.4,
+      "source": "front",
+      "windows": [],
+      "bands": [{"y": 2.85, "h": 0.18, "d": 0.12, "colour": "#cfcaa8"}],
+      "painting": [
+        {"colour": "#d8d4bf", "points": [[3.0, 3.95], [4.8, 3.95], [4.8, 5.1], [3.0, 5.1]]},
+        {"colour": "#4a545c", "points": [[3.08, 4.03], [3.86, 4.03], [3.86, 5.02], [3.08, 5.02]]},
+        {"colour": "#4a545c", "points": [[3.94, 4.03], [4.72, 4.03], [4.72, 5.02], [3.94, 5.02]]}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 12.4,
+      "source": "front",
+      "windows": [
+        {"x": [9.0], "y": 0.95, "w": 1.1, "h": 1.35, "panes": "cross", "surround": "boards"},
+        {"x": [1.5, 6.4], "y": 0.95, "w": 1.1, "h": 1.35, "panes": "cross", "surround": "boards", "source": "guess"}
+      ],
+      "doors": [{"x": 4.1, "y": 0.2, "w": 0.95, "h": 2.0, "colour": "#98956f"}]
+    }
+  ]
+}

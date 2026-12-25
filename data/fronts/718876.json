@@ -1,0 +1,44 @@
+{
+  "id": 718876,
+  "address": "Roosi 73",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=2786805478288459 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#5d5249",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#453c35",
+  "frame": "#e4e1d8",
+  "pipe": "#8f8f8c",
+  "roof": {"cover": "sheet", "colour": "#5a5550"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 15.8,
+      "source": "front",
+      "windows": [
+        {"x": [2.35, 5.3, 10.9, 13.7], "y": 4.75, "w": 0.9, "h": 1.5, "panes": "pair", "surround": "boards"},
+        {"x": [10.9, 13.7], "y": 1.65, "w": 0.9, "h": 1.5, "panes": "pair", "surround": "boards"},
+        {"x": [2.35, 5.3], "y": 1.65, "w": 0.9, "h": 1.5, "panes": "pair", "surround": "boards", "source": "guess"},
+        {"x": [8.15], "y": 4.1, "w": 0.5, "h": 2.15, "panes": "one", "surround": "boards"},
+        {"x": [7.1, 9.2], "y": 5.65, "w": 0.35, "h": 0.45, "panes": "one", "surround": "boards"}
+      ],
+      "doors": [{"x": 8.1, "y": 0.45, "w": 1.1, "h": 2.2, "colour": "#4a3a30", "source": "guess"}],
+      "canopies": [{"x": 8.0, "y": 3.0, "w": 2.7, "d": 1.1, "rise": 0.55, "colour": "#8a857c"}],
+      "pipes": [15.7]
+    },
+    {
+      "ringPoint": 3,
+      "length": 10.2,
+      "source": "front",
+      "windows": [
+        {"x": [2.25, 6.75], "y": 4.65, "w": 0.9, "h": 1.5, "panes": "pair", "surround": "boards"},
+        {"x": [2.25, 6.75], "y": 1.75, "w": 0.9, "h": 1.5, "panes": "pair", "surround": "boards"}
+      ],
+      "bands": [{"y": 6.55, "h": 0.12, "d": 0.08, "colour": "#453c35"}],
+      "painting": [
+        {"colour": "#e4e1d8", "points": [[4.0, 7.75], [5.4, 7.75], [5.4, 9.25], [4.0, 9.25]]},
+        {"colour": "#4a545c", "points": [[4.08, 7.83], [4.66, 7.83], [4.66, 9.17], [4.08, 9.17]]},
+        {"colour": "#4a545c", "points": [[4.74, 7.83], [5.32, 7.83], [5.32, 9.17], [4.74, 9.17]]}
+      ]
+    }
+  ]
+}
