@@ -1,0 +1,39 @@
+{
+  "name": "Lai",
+  "sources": {
+    "north": "Mapillary 8176878065752946, 2024-08-17, by jorrarro, CC BY-SA 4.0",
+    "corner": "Mapillary 728561799344816 and 346020138435530, 2024-03-02, by ESTmapper1001, CC BY-SA 4.0",
+    "south": "Mapillary 1064934068097598 and 1109689160159781, 2024-03-02, by ESTmapper1001, CC BY-SA 4.0",
+    "gate": "https://commons.wikimedia.org/wiki/File:Tartu_(35357622626).jpg, 2017-06-15, by Sergei Gussev, CC BY 2.0"
+  },
+  "lines": {
+    "road": [[-299.5, -292], [-276.8, -319.6], [-253.3, -342], [-245.8, -346.5], [-232.1, -353.7], [-192.1, -370.7], [-121.5, -394.8]],
+    "wall": [[-299.5, -292], [-276.8, -319.6], [-260, -335.6]],
+    "church": [[-299.5, -292], [-276.8, -319.6], [-253.3, -342], [-245.8, -346.5], [-236.5, -351.4]],
+    "odd": [[-223, -357.6], [-192.1, -370.7], [-123.5, -394.1]],
+    "even": [[-245.8, -346.5], [-232.1, -353.7], [-192.1, -370.7], [-121.5, -394.8]]
+  },
+  "paving": [
+    {"kind": "asphalt", "line": "road", "from": -3.4, "to": 3.6, "source": "south"},
+    {"kind": "asphalt", "line": "wall", "from": -6.6, "to": -3.55, "source": "north"},
+    {"kind": "granite", "line": "wall", "from": -3.55, "to": -3.4, "source": "north"},
+    {"kind": "granite", "line": "church", "from": 3.6, "to": 3.75, "source": "corner"},
+    {"kind": "grey", "line": "church", "from": 3.75, "to": 6.4, "source": "corner"},
+    {"kind": "granite", "line": "even", "from": -3.55, "to": -3.4, "source": "south"},
+    {"kind": "grey", "line": "even", "from": -5.7, "to": -3.55, "source": "south"},
+    {"kind": "granite", "line": "odd", "from": 3.6, "to": 3.75, "source": "south"},
+    {"kind": "brown", "line": "odd", "from": 3.75, "to": 6.4, "source": "south"}
+  ],
+  "swept": [
+    {"line": "road", "from": -3, "to": 3.2, "bare": 0.7, "source": "guess"},
+    {"line": "church", "from": 4, "to": 5.8, "bare": 0.6, "source": "guess"},
+    {"line": "even", "from": -5.3, "to": -3.8, "bare": 0.6, "source": "guess"},
+    {"line": "odd", "from": 4, "to": 5.8, "bare": 0.6, "source": "guess"}
+  ],
+  "walls": [
+    {
+      "line": [[-244.86, -338.3], [-247.7, -336.15]], "height": 3.8, "colour": "#d3c598", "source": "gate",
+      "gate": {"x": 2.15, "w": 2.3, "h": 2, "arch": true, "colour": "#3a322c"}
+    }
+  ]
+}
