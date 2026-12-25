@@ -105,6 +105,7 @@
 Details that no source confirms are in `GUESSES.md`.
 
 - Touchpad in Firefox: the cause of the lost control is not known. The user has to test on their laptop and send `tartu.controls()` if it comes back
+- Horse carriage: the sound of the hooves is very unnatural, as the user reported on 25.12.2026. `src/sound/Carriage.js` calculates it from a click and two tones. Try real recordings of single steps on stone and on snow, with a licence that allows them here, and several variants
 - Horse carriage: the route, the price and the colours are guesses. People step aside late, and once in 48 test rounds a person stood 0.1 m from a wheel
 - Horse carriage: the driver covers about 22 % of the right half of the view, because the driver sits in front of the passengers
 - Horse carriage: it has one horse and iron wheels in every weather, and no sleigh for deep snow. Tartu had both in other years
