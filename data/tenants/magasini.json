@@ -2,6 +2,7 @@
   "about": "Who is in the houses of Magasini street that data/fronts describes, read on 2026-12-25. People read this file. The page takes the kinds from `behind` in data/fronts.",
   "tenants": [
     {"house": "1", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."},
+    {"house": "1a", "name": null, "kind": null, "source": "https://www.mapillary.com/app/?pKey=1802730533243033", "date": "2018-04-30", "note": "An old kiosk of boards beside the church. Its windows are closed with panels."},
     {"house": "3", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source. Genialistide Klubi is in Magasini 5, the house in the yard behind it."},
     {"house": "12", "name": null, "kind": null, "source": "https://www.inforegister.ee/80117880-TARTU-LINN-MAGASINI-TN-12-KORTERIUHISTU/", "date": "read on 2026-12-25", "note": "Flats."},
     {"house": "12a", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."}

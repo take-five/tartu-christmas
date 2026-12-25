@@ -1,7 +1,7 @@
 {
   "id": 30233906,
   "address": "Magasini 12",
-  "sources": {"near": "https://www.mapillary.com/app/?pKey=740654323267563 (richlv, CC BY-SA 4.0, 2018-04-30)", "street": "https://www.mapillary.com/app/?pKey=308032820857568 (richlv, CC BY-SA 4.0, 2018-04-30)", "2025": "https://commons.wikimedia.org/wiki/File:Grafiti_Tartus_Magasini_tn_12_2025.jpg (Tauno Erik, CC BY 4.0, 2025-08-20)"},
+  "sources": {"near": "https://www.mapillary.com/app/?pKey=740654323267563 (richlv, CC BY-SA 4.0, 2018-04-30)", "street": "https://www.mapillary.com/app/?pKey=308032820857568 (richlv, CC BY-SA 4.0, 2018-04-30)", "2025": "https://commons.wikimedia.org/wiki/File:Grafiti_Tartus_Magasini_tn_12_2025.jpg (Tauno Erik, CC BY 4.0, 2025-08-20)", "lai": "https://www.mapillary.com/app/?pKey=1586277712168768 (ESTmapper1001, CC BY-SA 4.0, 2024-03-02)", "gable": "https://www.mapillary.com/app/?pKey=2198281593850001 (jorrarro, CC BY-SA 4.0, 2024-05-05)"},
   "colour": "#cfc48f",
   "surface": "plaster",
   "sideSurface": "plaster",
@@ -24,6 +24,58 @@
       "ringPoint": 11,
       "length": 5.0,
       "source": "street"
+    },
+    {
+      "ringPoint": 3,
+      "length": 8.6,
+      "source": "gable",
+      "windows": [],
+      "zones": [{"to": 9.9, "colour": "#c9bf8c"}],
+      "panels": [{"x": [1.75], "y": 0.2, "w": 2.6, "h": 9.3, "d": 0.03, "colour": "#b98a72"}],
+      "cornice": {"h": 0.5, "d": 0.55, "colour": "#e4e1d3"},
+      "pipes": [0.3]
+    },
+    {
+      "ringPoint": 5,
+      "length": 4.9,
+      "source": "lai",
+      "windows": [
+        {"x": [2.6], "y": 0.7, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "flat", "frame": "#4c2f27", "source": "guess"},
+        {"x": [2.6], "y": 3.95, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "flat", "frame": "#7a4630", "source": "guess"},
+        {"x": [2.6], "y": 7.5, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "flat", "frame": "#7a4630"},
+        {"x": [1.8], "y": 9.55, "w": 0.45, "h": 0.4, "panes": "one", "surround": "none"}
+      ],
+      "bands": [{"y": 3.1, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}, {"y": 6.75, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}],
+      "courses": [{"from": 3.4, "to": 6.7, "step": 0.55}],
+      "cornice": {"h": 0.5, "d": 0.55, "colour": "#e4e1d3"},
+      "plinth": {"to": 0.15, "colour": "#8f8a78", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 7,
+      "length": 5.7,
+      "source": "guess",
+      "windows": [],
+      "bands": [{"y": 6.75, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}],
+      "cornice": {"h": 0.5, "d": 0.55, "colour": "#e4e1d3"},
+      "pipes": [0.4]
+    },
+    {
+      "ringPoint": 9,
+      "length": 4.3,
+      "source": "lai",
+      "windows": [
+        {"x": [2.15], "y": 0.7, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "flat", "frame": "#4c2f27", "source": "guess"},
+        {"x": [2.15], "y": 3.95, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "flat", "frame": "#7a4630", "source": "guess"},
+        {"x": [2.15], "y": 7.5, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "flat", "frame": "#7a4630"}
+      ],
+      "bands": [
+        {"y": 3.1, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"},
+        {"y": 6.75, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"},
+        {"y": 9.35, "h": 0.1, "d": 0.08, "colour": "#e4e1d3"}
+      ],
+      "courses": [{"from": 3.4, "to": 6.7, "step": 0.55}],
+      "cornice": {"h": 0.5, "d": 0.55, "colour": "#e4e1d3"},
+      "plinth": {"to": 0.15, "colour": "#8f8a78", "surface": "plaster"}
     }
   ]
 }

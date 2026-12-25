@@ -6,6 +6,7 @@
     "south": "Mapillary 1064934068097598 and 1109689160159781, 2024-03-02, by ESTmapper1001, CC BY-SA 4.0",
     "gate": "https://commons.wikimedia.org/wiki/File:Tartu_(35357622626).jpg, 2017-06-15, by Sergei Gussev, CC BY 2.0",
     "garden": "Mapillary 702141828666716, 1136482204023688 and 420320423857511, 2024-03-02, by ESTmapper1001, CC BY-SA 4.0",
+    "yard": "Mapillary 1586277712168768, 1849926592114646 and 1094600161691919, 2024-03-02, by ESTmapper1001, and 2198281593850001, 2024-05-05, by jorrarro, CC BY-SA 4.0",
     "boards": "Mapillary 939048087801760, 2024-03-02, by ESTmapper1001, CC BY-SA 4.0"
   },
   "lines": {
@@ -46,14 +47,19 @@
     {"line": "theatre", "from": 4.4, "to": 6.2, "bare": 0.6, "source": "guess"},
     {"line": "new", "from": 4.4, "to": 6.4, "bare": 0.6, "source": "guess"}
   ],
-  "gone": [{"at": [-276.1, -309.2], "source": "boards"}],
+  "gone": [{"at": [-276.1, -309.2], "source": "boards"}, {"at": [-92.3, -397.9], "source": "yard"}, {"at": [-79, -402.5], "source": "yard"}],
   "fences": [
-    {"line": [[-257.9, -327.8], [-276.1, -309.2], [-301.5, -279.3]], "height": 1.3, "material": "wood", "colour": "#4a3a36", "source": "boards"}
+    {"line": [[-257.9, -327.8], [-276.1, -309.2], [-301.5, -279.3]], "height": 1.3, "material": "wood", "colour": "#4a3a36", "source": "boards"},
+    {"line": [[-81.3, -401.7], [-72.6, -404.8], [-70.7, -399.9]], "height": 1.6, "material": "bars", "source": "yard"}
   ],
   "walls": [
     {
       "line": [[-244.86, -338.3], [-247.7, -336.15]], "height": 3.8, "colour": "#d3c598", "source": "gate",
       "gate": {"x": 2.15, "w": 2.3, "h": 2, "arch": true, "colour": "#3a322c"}
+    },
+    {
+      "line": [[-98.1, -395.6], [-81.3, -401.7]], "height": 3.3, "colour": "#d9ab98", "source": "yard",
+      "gate": {"x": 2.9, "w": 4.2, "h": 2.8, "colour": "#a39a68"}
     }
   ]
 }
