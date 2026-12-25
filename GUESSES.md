@@ -76,6 +76,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Tiigi 1, 3 and 5: the photos are from 2012 to 2024. The windows of Tiigi 1 and the yard side of Tiigi 3 are from aerial photos, and their sizes can be off by 0.3 m. Guesses are the yard doors of Tiigi 1, the west entrance of Tiigi 3 behind a tree, and the walls of Tiigi 5 to the south, the west and the north-east. The colours of Tiigi 5 are from 2012
 - Pepleri 3, 8 and 10: the glazing of the yard windows, the doors under the stair windows and the entrance door in the street gable of Pepleri 8 are guesses. The aerial photos show only their places.
 - Akadeemia 4: the wall between the entrance and the yard has no windows here, and that is a guess. No photo shows it from the front.
+- Vabaduse pst 14: the windows of the low rear wing are guesses. The windows of the other yard walls come from aerial photos with little detail.
 - Ülikooli 15: the sign "ANTONIUS HOTELL" was there in 2022. We have no later photo of it
 - Kaluri 2: two names on the front cannot be read in the evening photo, and plain blocks stand for their letters. The back towards Hotel Tartu is partly a guess
 - McDonald's: the end away from Turu street and the place of the menu board are guesses

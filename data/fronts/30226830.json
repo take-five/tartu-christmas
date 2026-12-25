@@ -1,0 +1,73 @@
+{
+  "id": 30226830,
+  "address": "Vabaduse pst 14",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=972353211161818 (ESTmapper1001, CC BY-SA 4.0, 2024-03-17)", "near": "https://www.mapillary.com/app/?pKey=1053029796418172 (jorrarro, CC BY-SA 4.0, 2024-08-17)", "north": "https://www.mapillary.com/app/?pKey=779775249930351 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8091009 (2024-04-27), 8095262 (2024-04-27), 7207042 (2023-05-10), 8091766 (2024-04-27), 7202427 (2023-05-10), for looking at only"},
+  "colour": "#a1867a",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#77594e",
+  "frame": "#3f2b26",
+  "pipe": "#77594e",
+  "roof": {"cover": "tin", "colour": "#8fa3ab", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 26.6,
+      "source": "street",
+      "parts": [
+        {"from": 0, "to": 9.0, "out": 0.2, "zones": [{"to": 5.3, "colour": "#868370", "surface": "plaster"}], "plinth": {"to": 1.35, "colour": "#a09a88", "surface": "granite", "cellar": {"x": [2.8, 6.3], "y": 0.65, "w": 1.1, "h": 0.32}}, "windows": [{"x": [2.8, 6.3], "y": 2.25, "w": 1.15, "h": 2.15, "panes": "cross", "surround": "key", "arch": 0.18, "trim": "#8c7468", "apron": "panel"}, {"x": [2.8, 6.3], "y": 6.5, "w": 1.1, "h": 2.05, "panes": "cross", "surround": "ears", "hood": "tri", "trim": "#8c7468"}], "bands": [{"y": 5.3, "h": 0.35, "d": 0.2, "colour": "#77594e"}, {"y": 6.15, "h": 0.18, "d": 0.12, "colour": "#77594e"}], "courses": [{"from": 1.45, "to": 5.2, "step": 0.48, "colour": "#6c6958"}], "cornice": {"h": 0.55, "d": 0.65, "colour": "#77594e", "dentils": true}, "quoins": ["left", "right"], "pilasters": {"x": [0.45, 8.55], "w": 0.4, "d": 0.1, "colour": "#a89a76", "from": 6.35, "to": 9.6}, "panels": [{"x": [2.8, 6.3], "y": 5.75, "w": 1.2, "h": 0.35, "d": 0.04, "colour": "#a89a76"}], "attics": [{"kind": "wall", "x": 4.55, "w": 4.2, "h": 0.85, "colour": "#a1867a"}]},
+        {"from": 9.0, "to": 18.68, "zones": [{"to": 5.3, "colour": "#868370", "surface": "plaster"}], "plinth": {"to": 1.35, "colour": "#a09a88", "surface": "granite", "cellar": {"x": [10.2, 12.6, 15.1, 17.5], "y": 0.65, "w": 1.1, "h": 0.32}}, "windows": [{"x": [10.2, 12.6, 15.1, 17.5], "y": 2.25, "w": 1.15, "h": 2.15, "panes": "cross", "surround": "key", "arch": 0.18, "trim": "#8c7468", "apron": "panel"}, {"x": [10.2, 12.6, 15.1, 17.5], "y": 6.5, "w": 1.1, "h": 2.05, "panes": "cross", "surround": "ears", "hood": "tri", "trim": "#8c7468"}], "bands": [{"y": 5.3, "h": 0.35, "d": 0.2, "colour": "#77594e"}, {"y": 6.15, "h": 0.18, "d": 0.12, "colour": "#77594e"}], "courses": [{"from": 1.45, "to": 5.2, "step": 0.48, "colour": "#6c6958"}], "cornice": {"h": 0.55, "d": 0.65, "colour": "#77594e", "dentils": true}, "panels": [{"x": [10.2], "y": 5.75, "w": 1.2, "h": 0.35, "d": 0.04, "colour": "#a89a76"}], "balconies": [{"x": 14.95, "y": 5.75, "w": 7.0, "d": 1.2, "colour": "#5d3a31"}], "dormers": [{"kind": "arch", "x": [10.2, 12.7, 15.1, 17.4], "w": 1.15, "h": 1.15, "y": 10.65, "back": 0.5, "colour": "#8fa3ab"}], "pipes": [9.2, 18.5]},
+        {"from": 18.68, "to": 26.6, "out": 0.2, "zones": [{"to": 5.3, "colour": "#868370", "surface": "plaster"}], "plinth": {"to": 1.35, "colour": "#a09a88", "surface": "granite", "cellar": {"x": [24.4], "y": 0.65, "w": 1.1, "h": 0.32}}, "windows": [{"x": [24.4], "y": 2.25, "w": 1.15, "h": 2.15, "panes": "cross", "surround": "key", "arch": 0.18, "trim": "#8c7468", "apron": "panel"}, {"x": [21.6, 24.4], "y": 6.5, "w": 1.1, "h": 2.05, "panes": "cross", "surround": "ears", "hood": "tri", "trim": "#8c7468"}, {"x": [21.6, 24.4], "y": 10.8, "w": 0.95, "h": 1.7, "panes": "cross", "surround": "ears", "arch": true, "hood": "tri", "trim": "#8c7468"}], "doors": [{"x": 21.6, "y": 0.75, "w": 1.35, "h": 3.5, "arch": 0.18, "light": 0.8, "colour": "#7a6258", "surround": "key", "trim": "#8c7468"}], "bands": [{"y": 5.3, "h": 0.35, "d": 0.2, "colour": "#77594e"}, {"y": 6.15, "h": 0.18, "d": 0.12, "colour": "#77594e"}, {"y": 10.35, "h": 0.25, "d": 0.2, "colour": "#77594e"}], "courses": [{"from": 1.45, "to": 5.2, "step": 0.48, "colour": "#6c6958"}], "cornice": {"h": 0.55, "d": 0.65, "colour": "#77594e", "dentils": true}, "quoins": ["left", "right"], "pilasters": {"x": [19.15, 26.15], "w": 0.4, "d": 0.1, "colour": "#a89a76", "from": 6.35, "to": 9.6}, "panels": [{"x": [21.6, 24.4], "y": 5.75, "w": 1.2, "h": 0.35, "d": 0.04, "colour": "#a89a76"}], "attics": [{"kind": "wall", "x": 22.65, "w": 4.4, "h": 0.9, "colour": "#a1867a"}]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 13.5,
+      "source": "air",
+      "windows": [
+        {"x": [6.9], "y": 3.0, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"},
+        {"x": [6.9], "y": 7.3, "w": 1.05, "h": 2.0, "panes": "cross", "surround": "none"},
+        {"x": [6.9], "y": 11.2, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"}
+      ],
+      "plinth": {"to": 1.0, "colour": "#a09a88", "surface": "granite"}
+    },
+    {
+      "ringPoint": 4,
+      "length": 13.4,
+      "source": "air",
+      "windows": [
+        {"x": [5.7, 8.4], "y": 2.6, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"},
+        {"x": [5.7, 8.4], "y": 6.5, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"}
+      ],
+      "plinth": {"to": 1.0, "colour": "#a09a88", "surface": "granite"}
+    },
+    {
+      "ringPoint": 11,
+      "length": 6.7,
+      "source": "air",
+      "windows": [{"x": [1.2, 3.3], "y": 6.7, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"}],
+      "zones": []
+    },
+    {
+      "ringPoint": 5,
+      "length": 5.4,
+      "source": "air",
+      "windows": [{"x": [2.4], "y": 6.4, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"}],
+      "zones": []
+    },
+    {
+      "ringPoint": 13,
+      "length": 6.7,
+      "source": "guess",
+      "windows": [{"x": [1.6, 4.6], "y": 2.0, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "none"}],
+      "zones": []
+    },
+    {
+      "ringPoint": 0,
+      "length": 4.2,
+      "source": "air",
+      "windows": [{"x": [3.3], "y": 6.5, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "none"}],
+      "zones": []
+    }
+  ]
+}
