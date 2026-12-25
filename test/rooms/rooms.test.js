@@ -548,6 +548,17 @@ test('in Tasku the player goes up the stairs from the main hall, through CCC to 
   isOn(0)
 })
 
+test('in the pub of Tasku somebody stands behind the bar, and guests sit at the tables', () => {
+  const { room } = CASES.find((c) => c.room.name === 'tasku')
+  const inPub = ({ storey, at: [u, v] }) => storey === 1 && u > 50.6 && v > 36.8
+  const bar = room.furniture.find(({ kind }) => kind === 'pubBar')
+  assert.ok(room.staff.filter(inPub).some(({ at: [u, v] }) => Math.abs(u - bar.at[0]) < bar.w / 2 && v > bar.at[1] - 1.3 && v < bar.at[1] - 0.4))
+  const seats = room.furniture.filter((piece) => inPub(piece) && ['pubTable', 'leatherBooth', 'barStool'].includes(piece.kind))
+  const guests = room.guests.filter((guest) => inPub(guest) && guest.seat)
+  assert.ok(guests.length >= 6)
+  for (const { at } of guests) assert.ok(seats.some((piece) => Math.hypot(piece.at[0] - at[0], piece.at[1] - at[1]) < 1.2), `${at}`)
+})
+
 test('in Tasku the player goes up to the gallery, to the closed doors of the hotel and back', () => {
   const { w, city, floor, spot, visit, isOn } = shopper('tasku')
   visit([-12.5, 2], [-9, 3], [-9, 14], [-9, 24], [-12.4, 26.5], [-12.5, 64], [-13, 89.8], [-22, 92], [-22.3, 110], [-20.6, 122], [-14, 148.6], [-8, 147.4], [-6, 146.9], [6.6, 146.9])

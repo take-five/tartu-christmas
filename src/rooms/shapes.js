@@ -37,6 +37,15 @@ export function leg(builder, f, [s0, y0, d0], [s1, y1, d1], thick, colour) {
   put(builder, f, new THREE.CylinderGeometry(thick, thick * 0.75, way.length(), 6).applyMatrix4(turn), [(s0 + s1) / 2, (y0 + y1) / 2, (d0 + d1) / 2], colour)
 }
 
+/** A leaf or a small branch as a thin pyramid with its middle at the origin. It has 4 points, and a cone of three.js with 3 sides has 8, which counts in plants with hundreds of leaves. */
+export function leaf(r, h) {
+  const corners = [0, 1, 2].map((k) => [Math.sin((k * Math.PI * 2) / 3), Math.cos((k * Math.PI * 2) / 3)])
+  const shape = new THREE.BufferGeometry()
+  shape.setAttribute('position', new THREE.Float32BufferAttribute([0, h / 2, 0, ...corners.flatMap(([x, z]) => [x * r, -h / 2, z * r])], 3))
+  shape.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, ...corners.flatMap(([x, z]) => [x, r / h, z])], 3))
+  return shape.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 1])
+}
+
 /** A printed word on a line of the height `h`. `s` is the left end of the line for the reader, and a word longer than `long` is narrower. */
 export function write(builder, f, word, [s, y, d], h, long) {
   const width = Math.min(widthOf(word) * h * 0.5, long)

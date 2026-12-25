@@ -51,14 +51,17 @@ const FIRST_SIDES = [
   shop([23.5, 14.7], 'CHANGE', 'clothes', PINK), shop([16.2, 15], 'MANGO', 'clothes', WHITE, 0.36), pane([-3.7, 16.6], 'clothes'), pane([-6.1, 15.9], 'clothes'),
   wall([-7.1, 14.9]), shop([-7.6, 13.2], 'MANGO', 'clothes'), wall([-7.6, 5.1]), wall([1.9, 5.1]), wall([1.9, 0.5]),
 ]
+/** The pub is the part of floor 2 from here to the right. */
+const PUB = 50.6
+const red = (from) => ({ from, tone: 'red' })
 const SECOND_SIDES = [
   wall([-2, 8.3]), wall([-9.4, 6.9]),
   pane([-16.4, 6.9], 'restaurant'), pane([-17.1, 8.3], 'restaurant'), pane([-17.7, 10.4], 'restaurant'), shop([-18, 13.5], 'DA VINCI', 'restaurant', YELLOW), pane([-18.45, 20.8], 'restaurant'),
   pane([-18.4, 27.5], 'books'), shop([-12.5, 28.2], 'RAHVA RAAMAT', 'books'),
   shop([-9.2, 33.9], 'BROWBAR', 'beauty'), shop([-1.3, 35.9], 'D PÄIKE', 'beauty', YELLOW, 0.36), shop([10.2, 39], 'DUGLAS', 'hair'), shop([15.3, 40.6], 'KOLLIDE', 'gifts', BLUE),
   shop([20.5, 41.6], 'CCC', 'bags', ORANGE, 0.4),
-  // The way to the pub goes through this shop.
-  wall([31.7, 37.3]), wall([31.7, 47.4]), { from: [51.9, 47.4], tone: 'red' }, { from: [51.9, 51.6], tone: 'red' }, { from: [63.1, 51.6], tone: 'red' }, wall([63.1, 47.4]), wall([63.1, 36.8]), wall([36, 36.8]), pane([35.44, 35.87], 'bags'),
+  // The way to the pub goes through this shop. The pub starts at the railing of logs.
+  wall([31.7, 37.3]), wall([31.7, 47.4]), red([51.9, 47.4]), red([51.9, 51.6]), red([63.1, 51.6]), red([63.1, 47.4]), red([63.1, 36.8]), wall([PUB, 36.8]), wall([36, 36.8]), pane([35.44, 35.87], 'bags'),
   shop([38.5, 34.7], 'NEW YORKER', 'clothes', RED, 0.4), shop([38.5, 18], 'NEW YORKER', 'clothes', RED),
   pane([30.5, 11.8], 'clothes'), pane([20.9, 13.2], 'empty'), pane([6.8, 15.2], 'empty'), wall([-0.5, 13.6]), wall([-1.8, 11.8]),
 ]
@@ -102,7 +105,9 @@ const HALL = {
 }
 
 const LAMP = { y: 3.6, power: 5.2, reach: 9, colour: '#fff3e6' }
-const lampsOf = (k) => outlinesOf(HALL.storeys[k]).flatMap((sides) => ceilingLamps(ringOf(sides), holesAbove(HALL, k), HALL.storeys[k].y, LAMP))
+/** The pub has a dark ceiling and lamps of its own. */
+const PUB_RING = [[PUB, 36.8], [63.1, 36.8], [63.1, 51.6], [PUB, 51.6]]
+const lampsOf = (k) => outlinesOf(HALL.storeys[k]).flatMap((sides) => ceilingLamps(ringOf(sides), [...holesAbove(HALL, k), ...(k === 1 ? [PUB_RING] : [])], HALL.storeys[k].y, LAMP))
 
 const column = (at, storey = 0, options = {}) => ({ kind: 'roundColumn', storey, at, ...options })
 const bench = (at, turn = 0, storey = 0, w = 2.2) => ({ kind: 'slatBench', at, turn, storey, w })
@@ -128,6 +133,13 @@ const window = (u, w, wall = TURU) => ({ wall, u, w, h: 2.35, y: 0.1 })
 const HIGH = [
   [TURU, [1.75, 5, 8.25], 3], [[[432.18, 235.52], [429.73, 238.2]], [1.815], 3.2], [[[437.49, 230.07], [432.18, 235.52]], [1.98, 5.62], 3.4], [[[429.73, 238.2], [427.98, 240.76]], [1.55], 2.6],
 ].flatMap(([wall, places, w]) => places.map((u) => ({ wall, u, w, h: 3.5, y: FOURTH + 0.12, panes: 'pair' })))
+
+/** The places in the pub: round tables, booths at the wall, and a lamp above each. */
+const PUB_TABLES = [{ at: [53.9, 42.3], meals: 3 }, { at: [60.4, 42], meals: 2 }, { at: [60.7, 46.7], meals: 0 }]
+const PUB_BOOTHS = [{ at: [53.6, 36.83], meals: 2 }, { at: [56.8, 36.83], meals: 0 }, { at: [60, 36.83], meals: 1 }]
+const PUB_LIGHTS = [...PUB_TABLES.map(({ at }) => at), ...PUB_BOOTHS.map(({ at: [u, v] }) => [u, v + 0.8]), [57.2, 45.6]]
+/** Somebody at a round table, who looks at its middle. */
+const atTable = ({ at: [u, v] }, turn, options) => ({ storey: 1, at: [u + 0.8 * Math.sin((turn * Math.PI) / 180), v + 0.8 * Math.cos((turn * Math.PI) / 180)], turn, seat: 0.46, act: 'sit', isWarm: true, ...options })
 
 export const TASKU = {
   name: 'tasku',
@@ -195,9 +207,17 @@ export const TASKU = {
     { kind: 'steelLift', storey: 1, at: [-7.4, 7.25], turn: 180 - 10.7 },
     hearts([16, 24], 1, 20, 9, 30, { drop: 2.6 }), hearts([-3, 30], 1, 8, 4, 8, { drop: 0.9 }), hearts([28, 36], 1, 12, 3, 9, { drop: 0.9 }),
     // The shop on the way to the pub, and the front of the pub.
-    ...[34.4, 38.4, 42.4, 46.4].map((u, n) => ({ kind: 'shoeRack', storey: 1, at: [u, 47.4], w: 3.6, n })), ...[41, 46, 51, 56].map((u, n) => ({ kind: 'shoeRack', storey: 1, at: [u, 36.8], turn: 180, w: 3.6, n: n + 4 })),
-    ...[[37.5, 42.6], [42.5, 42.6], [47.5, 42.6]].map((at, n) => ({ kind: 'shoeTable', storey: 1, at, w: 2.8, n })), { kind: 'desk', storey: 1, at: [61.6, 41.4], turn: 90, text: 'CCC' },
+    ...[34.4, 38.4, 42.4, 46.4].map((u, n) => ({ kind: 'shoeRack', storey: 1, at: [u, 47.4], w: 3.6, n })), ...[41, 46].map((u, n) => ({ kind: 'shoeRack', storey: 1, at: [u, 36.8], turn: 180, w: 3.6, n: n + 4 })),
+    ...[[37.5, 42.6], [42.5, 42.6], [47.5, 42.6]].map((at, n) => ({ kind: 'shoeTable', storey: 1, at, w: 2.8, n })), { kind: 'desk', storey: 1, at: [50.1, 42.1], turn: 90, w: 2.2, text: 'CCC' },
     { kind: 'pubBar', storey: 1, at: [58.2, 51.6], w: 6.4, words: ['RÄNDURI', 'PUBI'] }, { kind: 'pergola', storey: 1, at: [53.2, 49.5], w: 2.4, d: 3.8 },
+    { kind: 'barGoods', storey: 1, at: [58.2, 51.6], w: 6.4 },
+    { kind: 'pubRoom', storey: 1, at: [56.85, 42.1], w: 12.5, d: 10.6, h: HEIGHT }, { kind: 'pubRoom', storey: 1, at: [57.5, 49.5], w: 11.2, d: 4.2, h: HEIGHT },
+    { kind: 'pubPanel', storey: 1, at: [56.85, 36.8], turn: 180, w: 12.5 }, { kind: 'pubPanel', storey: 1, at: [63.1, 42.6], turn: 90, w: 11.6, cloths: [-3.4, 0.6, 3.6] },
+    { kind: 'logGate', storey: 1, at: [PUB, 44.8], turn: 90, w: 2.8, text: 'Võru Ränduri pubi 75 km' }, { kind: 'logRail', storey: 1, at: [PUB, 42.1], turn: 90, w: 2.6 }, { kind: 'logRail', storey: 1, at: [PUB, 46.75], turn: 90, w: 1 },
+    ...PUB_TABLES.map(({ at, meals }) => ({ kind: 'pubTable', storey: 1, at, meals })), ...PUB_BOOTHS.map(({ at, meals }) => ({ kind: 'leatherBooth', storey: 1, at, turn: 180, meals })),
+    ...[56, 59.2, 60.1].map((u) => ({ kind: 'barStool', storey: 1, at: [u, 49.2] })), ...[[55.6, 42.1], [58.5, 47.9]].map((at) => ({ kind: 'logPost', storey: 1, at, h: HEIGHT - 0.04 })),
+    ...PUB_LIGHTS.map((at) => ({ kind: 'amberLamp', storey: 1, at, y: 2.15, top: HEIGHT - 0.2 })),
+    { kind: 'dracaena', storey: 1, at: [51.3, 37.4] }, { kind: 'dracaena', storey: 1, at: [55.1, 44.1] }, { kind: 'dracaena', storey: 1, at: [62.4, 50.9] }, { kind: 'silverTree', storey: 1, at: [62.1, 44.5] },
     // The landing of the stairs to the gallery.
     { kind: 'steelLift', at: [-9.6, 145.35], turn: 180 }, { kind: 'steelLift', storey: 1, at: [7.2, 145.3], turn: 180 }, { kind: 'closedDoor', storey: 1, at: [9.2, 151.6], turn: 90, text: 'PARKLA' },
     // Floor 4.
@@ -207,6 +227,7 @@ export const TASKU = {
     hearts([-10, 30], 2, 5, 6, 8, { drop: 0.8 }), hearts([-7.6, 48], 2, 3.4, 16, 12, { drop: 0.8 }), hearts([-5.5, 12], 2, 5, 9, 9, { drop: 0.8 }),
   ],
   lamps: [
+    ...PUB_LIGHTS.map((at) => ({ at, y: SECOND + 2.1, power: 5, reach: 7.5, colour: '#ffc07c' })), { at: [58.2, 49.3], y: SECOND + 3, power: 5, reach: 6, colour: '#ffc07a' },
     ...lampsOf(0), ...lampsOf(1), ...lampsOf(2),
     // The shaft of the long escalator through floor 3.
     ...[[-13, 16], [-14.6, 21]].map((at) => ({ at, y: 11.6, power: 7, reach: 8, colour: '#fff3e6' })),
@@ -222,9 +243,11 @@ export const TASKU = {
     { at: [-21.5, 116.4], turn: 98, seat: 0.45, act: 'sit' }, { at: [-17.2, 137.2], turn: 107, seat: 0.45, act: 'sit' }, { at: [-23.4, 122.7], turn: 97, act: 'idle' }, { at: [-20.4, 107], turn: 80, act: 'talk' }, { at: [-21.2, 107.1], turn: -100, act: 'talk' }, { at: [-24.6, 98], turn: 95, act: 'idle' }, { at: [-15.6, 135.2], turn: -73, act: 'idle' },
     { storey: 1, at: [1.4, 22.3], turn: 90, seat: 0.45, act: 'sit' }, { storey: 1, at: [12, 32.6], turn: 15, seat: 0.45, act: 'sit' }, { storey: 1, at: [35.2, 22.4], turn: -90, seat: 0.45, act: 'sit' },
     { storey: 1, at: [18.5, 32.6], turn: 90, act: 'talk' }, { storey: 1, at: [19.4, 32.6], turn: -90, act: 'talk' }, { storey: 1, at: [-7.8, 23], turn: -90, act: 'drink' },
+    atTable(PUB_TABLES[0], 0), atTable(PUB_TABLES[0], 90), atTable(PUB_TABLES[1], 180), atTable(PUB_TABLES[1], 0),
+    ...[[52.83, 37.6, -90], [54.37, 37.6, 90], [59.23, 37.6, -90]].map(([u, v, turn]) => ({ storey: 1, at: [u, v], turn, seat: 0.46, act: 'sit', isWarm: true })), { storey: 1, at: [60.1, 49.1], turn: 180, seat: 0.75, act: 'sit', isWarm: true }, { storey: 1, at: [58.6, 49], turn: 200, act: 'drink', isWarm: true },
     { storey: 2, at: [-21.8, 16.4], turn: 90, seat: 0.45, act: 'sit' }, { storey: 2, at: [-15.2, 2], turn: 0, act: 'idle' }, { storey: 2, at: [-8.1, 33.2], turn: 98, seat: 0.45, act: 'sit' }, { storey: 2, at: [-5.8, 50], turn: 98, seat: 0.45, act: 'sit' }, { storey: 2, at: [-11, 28.4], turn: 60, act: 'talk' }, { storey: 2, at: [-10.2, 28.9], turn: -120, act: 'talk' }, { storey: 2, at: [-8, 41.6], turn: 98, act: 'idle' },
   ],
-  staff: [{ at: [-7.6, 80.4], turn: 90, act: 'idle' }, { at: [-10.7, 18.4], act: 'idle' }, { storey: 1, at: [-6, 22.4], turn: 90, act: 'idle' }],
+  staff: [{ at: [-7.6, 80.4], turn: 90, act: 'idle' }, { at: [-10.7, 18.4], act: 'idle' }, { storey: 1, at: [-6, 22.4], turn: 90, act: 'idle' }, { storey: 1, at: [57.4, 50.8], act: 'serve' }, { storey: 1, at: [58.9, 42.9], turn: -60, act: 'idle' }],
   walkers: [
     ...[0, 14, 31, 47, 63, 82, 98].map((far) => ({ far, way: [[-9.4, 2.2], [-9.2, 14.8], [-7, 18.8], [4, 17.6], [28, 17.6], [36.6, 23], [36.6, 27], [31, 31.6], [21.5, 28.4], [11, 27], [8.2, 29.2], [0, 28.7], [-5, 28.1], [-9, 22], [-8.6, 15.2], [-8.8, 4.2]] })),
     ...[3, 22, 44, 66, 80].map((far) => ({ far, way: [[-12.6, 26.6], [-12.7, 28.8], [-12.6, 60.8], [-9.6, 60.8], [-9.5, 31], [-6.5, 27.8], [3.6, 27.9], [3.6, 26.4], [-6.6, 26.4]] })),
