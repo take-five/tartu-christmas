@@ -446,6 +446,17 @@ test('in Kvartal the player rides past Sokisahtel down to the closed doors of th
   isOn(0)
 })
 
+test('in the lobby of the spa somebody stands behind the desk, and guests sit in the chairs', () => {
+  const { room } = CASES.find((c) => c.room.name === 'kvartal')
+  const inLobby = ({ storey }) => storey === 3
+  const desk = room.furniture.find((piece) => inLobby(piece) && piece.kind === 'desk')
+  assert.ok(room.staff.filter(inLobby).some(({ at: [u, v] }) => Math.abs(u - desk.at[0]) < desk.w / 2 && v < desk.at[1] - 0.4))
+  const chairs = room.furniture.filter((piece) => inLobby(piece) && piece.kind === 'spaChair')
+  const seated = room.guests.filter((guest) => inLobby(guest) && guest.seat)
+  assert.ok(seated.length >= 2)
+  for (const { at } of seated) assert.ok(chairs.some((chair) => Math.hypot(chair.at[0] - at[0], chair.at[1] - at[1]) < 0.3), `${at}`)
+})
+
 test('in Kvartal the player rides from floor 2 past the car park to the lobby of the spa and back', () => {
   const { room, w, city, ground, spot, visit, isOn } = shopper('kvartal')
   const [first, second, third] = room.hall.escalators.filter(({ turn }) => turn === 0)
@@ -546,6 +557,17 @@ test('in Tasku the player goes up the stairs from the main hall, through CCC to 
   // Below the high end of the stairs.
   visit([24, 20], [22, 27], [27, 31], [31, 31], [33.5, 27])
   isOn(0)
+})
+
+test('in the pub of Tasku somebody stands behind the bar, and guests sit at the tables', () => {
+  const { room } = CASES.find((c) => c.room.name === 'tasku')
+  const inPub = ({ storey, at: [u, v] }) => storey === 1 && u > 50.6 && v > 36.8
+  const bar = room.furniture.find(({ kind }) => kind === 'pubBar')
+  assert.ok(room.staff.filter(inPub).some(({ at: [u, v] }) => Math.abs(u - bar.at[0]) < bar.w / 2 && v > bar.at[1] - 1.3 && v < bar.at[1] - 0.4))
+  const seats = room.furniture.filter((piece) => inPub(piece) && ['pubTable', 'leatherBooth', 'barStool'].includes(piece.kind))
+  const guests = room.guests.filter((guest) => inPub(guest) && guest.seat)
+  assert.ok(guests.length >= 6)
+  for (const { at } of guests) assert.ok(seats.some((piece) => Math.hypot(piece.at[0] - at[0], piece.at[1] - at[1]) < 1.2), `${at}`)
 })
 
 test('in Tasku the player goes up to the gallery, to the closed doors of the hotel and back', () => {

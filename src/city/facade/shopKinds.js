@@ -38,6 +38,8 @@ const KINDS = {
   goods: { fronts: [], middle: 'grocery', back: 'grocery', light: '#fff6e6', floor: '#a4a49e', board: '#b9b4a8', words: [] },
   /** The kinds before this one keep their places, because the shader knows some of them by number. */
   pizza: { fronts: [], middle: 'pizza', back: 'pizza', light: '#ffe2b8', floor: '#7a5c44', board: '#2f5238', words: [] },
+  kebab: { fronts: [], middle: 'kebab', back: 'kebab', light: '#ffeace', floor: '#85807a', board: '#33373a', words: [] },
+  wok: { fronts: [], middle: 'wok', back: 'wok', light: '#ffe2bc', floor: '#5f5750', board: '#26282a', words: [] },
 }
 
 /** Places in the picture of seats, as the first one and their number. Each room has them in another order, see shopView.js. */

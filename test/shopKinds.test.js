@@ -42,7 +42,7 @@ test('no two pictures share a cell of their sheet, and the table names only pict
     const [column, row] = roomCell(name)
     for (const k of [1, 2]) assert.equal(CELLS.rooms[(row + k) * 4 + column], name)
   }
-  assert.match(kindTable(), /const vec4 ROOMS\[ 29 \]/)
+  assert.match(kindTable(), /const vec4 ROOMS\[ 31 \]/)
   for (const file of ['shop_fronts', 'shop_rooms']) assert.ok(existsSync(new URL(`../public/tex/${file}.avif`, import.meta.url)))
 })
 
@@ -72,24 +72,28 @@ test('a window has the kind of the nearest shop in its own house', () => {
 test('a fast food place shows its own food and not the wine of a restaurant', () => {
   const kinds = (list) => list.map(([name, cuisine, amenity = 'fast_food']) => kindOf({ name, cuisine, amenity }))
   // Names and tags of OpenStreetMap in Tartu.
-  const fast = [['Has Kebab', 'kebab'], ['Kebab stop', 'kebab'], ['Hesburger', 'burger'], ["McDonald's", 'burger'], ['KFC', 'chicken'], ['Sirius Aardla', 'burger;pizza'], ['12 tooli', 'burger;kebab'], ['Kuum Koer'], ['Wok Stop', 'asian']]
+  const fast = [['Hesburger', 'burger'], ["McDonald's", 'burger'], ['KFC', 'chicken'], ['Sirius Aardla', 'burger;pizza'], ['12 tooli', 'burger;kebab'], ['Kuum Koer']]
   assert.deepEqual(new Set(kinds(fast)), new Set(['fast']))
   const pizza = [['Pappa Pizza', 'pizza'], ['Tartu Ujula Pizzakiosk', 'pizza'], ['Pizzaministeerium', 'pizza'], ['Dodo Pizza', 'pizza', 'restaurant'], ['Ihamaru pizza', undefined, 'restaurant'], ['Sirius pitsakohvik', 'pizza', 'restaurant']]
   assert.deepEqual(new Set(kinds(pizza)), new Set(['pizza']))
+  const kebab = [['Has Kebab', 'kebab'], ['Kebab stop', 'kebab'], ['Kebab corner', 'kebab'], ['kebab&wok', 'kebab']]
+  assert.deepEqual(new Set(kinds(kebab)), new Set(['kebab']))
+  const wok = [['Wok Stop', 'asian'], ['China Box', 'chinese;asian', 'cafe']]
+  assert.deepEqual(new Set(kinds(wok)), new Set(['wok']))
   const sushi = [['Sushi King', 'sushi', 'restaurant'], ['MySushi', 'asian', 'restaurant'], ['Eva Sushi', 'sushi', 'restaurant']]
   assert.deepEqual(new Set(kinds(sushi)), new Set(['sushi']))
   const cafes = [['Samelini kohvik'], ['Kohvik Paragrahv'], ['Delta kohvik', 'salad;dessert;regional'], ['Blender', 'smoothie']]
   assert.deepEqual(new Set(kinds(cafes)), new Set(['cafe']))
-  // These have pizza too, but they are restaurants with tables and a bar.
-  assert.deepEqual(kinds([['Taverna', 'pizza;italian;grill', 'restaurant'], ['Kolm Tilli', 'pizza;fusion', 'restaurant'], ['Werner', undefined, 'restaurant']]), ['restaurant', 'restaurant', 'restaurant'])
+  // These have pizza, kebab or noodles too, but they are restaurants with tables and a bar.
+  assert.deepEqual(kinds([['Taverna', 'pizza;italian;grill', 'restaurant'], ['Kolm Tilli', 'pizza;fusion', 'restaurant'], ['Werner', undefined, 'restaurant'], ['Balkan', 'kebab', 'restaurant'], ['Vaga Mama', 'asian', 'restaurant']]), Array(5).fill('restaurant'))
   const count = (kind) => SHOPS.filter((shop) => shop[2] === kind).length
-  assert.ok(count('fast') > 20 && count('pizza') > 10 && count('sushi') > 4)
+  assert.ok(count('fast') > 15 && count('pizza') > 10 && count('sushi') > 4 && count('kebab') > 5 && count('wok') > 1)
 })
 
-test('cosmetics and pizza have rooms of their own', () => {
+test('cosmetics, pizza, kebab and wok have rooms of their own', () => {
   const rooms = [...kindTable().match(/ROOMS\[ \d+ \] = .*/)[0].matchAll(/vec4\( ([^)]*) \)/g)].map(([, list]) => list.split(', ').map(Number))
   const at = (kind) => rooms[SHOP_KINDS.indexOf(kind) + 1]
-  for (const kind of ['beauty', 'pizza']) assert.deepEqual(at(kind), [...roomCell(`middle-${kind}`), ...roomCell(`back-${kind}`)])
+  for (const kind of ['beauty', 'pizza', 'kebab', 'wok']) assert.deepEqual(at(kind), [...roomCell(`middle-${kind}`), ...roomCell(`back-${kind}`)])
   assert.equal(kindOf({ shop: 'chemist', name: 'Tradehouse' }), 'beauty')
   assert.equal(kindOf({ amenity: 'pharmacy' }), 'pharmacy')
   assert.equal(kindOf({ highway: 'residential' }), undefined)

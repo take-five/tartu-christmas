@@ -17,6 +17,8 @@ export function kindOf({ shop, amenity, name = '', cuisine = '' }) {
   const [first] = cuisine.split(';')
   if (/pizza|pitsa/i.test(name) || (kind === 'fast' && first === 'pizza')) return 'pizza'
   if (/sushi/i.test(name)) return 'sushi'
+  if (kind === 'fast' && (/kebab/i.test(name) || first === 'kebab')) return 'kebab'
+  if (kind === 'fast' ? /wok/i.test(name) || ['asian', 'chinese'].includes(first) : kind === 'cafe' && first === 'chinese') return 'wok'
   // Some cafés and juice bars have the tag of fast food, and no burgers.
   if (kind === 'fast' && (/kohvik/i.test(name) || first === 'smoothie')) return 'cafe'
   return kind

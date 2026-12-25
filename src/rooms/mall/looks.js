@@ -16,6 +16,7 @@ const WHITE = {
   floor: { cover: COVER.planks, colour: '#a89d92' },
   ceiling: { cover: COVER.folds, colour: '#d9d8d5' },
   slab: '#ecebe8', rail: '#a58a4c', escalator: '#ecebe8', isGreen: false, panel: '#b3a78f', panelEdge: '#8f846e',
+  tones: { plum: '#5a3a46', cream: '#d8cbb4' },
   front: {
     wall: '#d6d3cc', wallCover: COVER.plain, foot: '#1c1c1c', band: '#dcdcda', bandCover: COVER.mesh, strip: [1.25, 1.2, 1.1],
     post: '#1b1c1d', postCover: COVER.plain, sill: '#a58a4c', sillHeight: 0.16, sillFront: 0, pane: 2.7, isBoard: false,
