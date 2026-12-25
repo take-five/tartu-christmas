@@ -73,3 +73,11 @@ test('every clip ends in the pose it starts with', async () => {
   const { row, frames } = bake.clips.idle
   for (let i = 0; i < frames; i++) assert.ok(gap(read(bake, row + i, 2), read(bake, row + i + 1, 2)) < 0.24)
 })
+
+test('a device with small textures gets fewer frames, and clips keep their length', async () => {
+  const { root, bones, inverses } = rig()
+  const [full, small] = [await bakeClips(root, bones, inverses, [swing, drift]), await bakeClips(root, bones, inverses, [swing, drift], { tallest: 50 })]
+  assert.ok(full.height > 50)
+  assert.ok(small.height <= 50 && small.height > 35, `${small.height} rows`)
+  for (const [name, { duration }] of Object.entries(full.clips)) assert.ok(Math.abs(small.clips[name].duration - duration) < 0.15, name)
+})

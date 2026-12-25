@@ -15,13 +15,17 @@ const FLOATS = 12
  * people without a skeleton on the CPU. A row is a frame. Three texels are the
  * top rows of one bone matrix. Each clip has one more row that repeats its start.
  * `pause()` runs between clips and lets the page draw a frame. A clip with `shape` is a move from moves/index.js, and one with `cycles` repeats its base that often.
+ * `tallest` is the most rows that the device can hold. With too many frames, all clips get fewer frames per second.
  */
-export async function bakeClips(root, bones, inverses, clips, { pause = () => {}, rates = RATES } = {}) {
+export async function bakeClips(root, bones, inverses, clips, { pause = () => {}, rates = RATES, tallest = Infinity } = {}) {
   const width = bones.length * 3
   const index = {}
   const rows = []
+  const rateOf = (clip) => clip.fps ?? (clip.name.startsWith('walk') ? rates.walk : clip.duration > LONG ? rates.long ?? rates.others : rates.others)
+  // Each clip can have two more rows: one from rounding and one that repeats its start.
+  const share = Math.min(1, (tallest - 2 * clips.length) / clips.reduce((sum, clip) => sum + clip.duration * rateOf(clip), 0))
   for (const clip of clips) {
-    const fps = clip.fps ?? (clip.name.startsWith('walk') ? rates.walk : clip.duration > LONG ? rates.long ?? rates.others : rates.others)
+    const fps = rateOf(clip) * share
     const frames = closeLoop(sample(root, bones, inverses, clip, fps), Math.round(SEAM * fps))
     index[clip.name] = { row: rows.length, frames: frames.length - 1, duration: (frames.length - 1) / fps }
     rows.push(...frames)
