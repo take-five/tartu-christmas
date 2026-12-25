@@ -11,6 +11,15 @@ Put the files into one folder and pass it to `build.py`. WAV copies are made wit
 Mozilla Common Voice needs an account, so it is not used.
 The kannel, the noise and the doors are made in build.py.
 
+# Recordings for hooves.py
+
+| File in the folder | Source | Licence |
+| --- | --- | --- |
+| `fs182504.mp3` | Horse Clip Clopping Downhill (stereo) by swiftoid, https://freesound.org/s/182504/. This is the preview in high quality, because the original needs an account | CC0 |
+| `1854.flac` | Horse Walking on a Path by Joseph Sardin, https://bigsoundbank.com/horse-walking-on-a-path-s1854.html | CC0 |
+
+No free recording of a single horse in snow was found. The page plays the low thud from the path together with the steps of a person in snow.
+
 # Recordings for pieces.py
 
 `node tools/sound/decode.mjs <recording> <folder>/<name>.s16` decodes a recording, and `pieces.py <folder> <repository>` makes the files of the page.

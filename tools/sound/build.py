@@ -1,12 +1,8 @@
 """Builds public/sound.bin: python -I build.py <folder with the recordings> <output file>
 
-The recordings and their licences are in sources.md. macOS is needed, because `afconvert` writes the AAC files.
-The file starts with the length of a JSON list as uint32. The list has the place of each sound after it.
+The recordings and their licences are in sources.md.
 """
-import json
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -16,12 +12,8 @@ import soundfile
 from scipy.signal import resample_poly
 
 from murmur import murmur
+from pack import even, loop, row, strikes, write
 from synth import RATE, band, doors, kannel, pink
-
-# A decoder can shift the sound by some milliseconds. A loop has this much of itself on both sides, and stays correct.
-SPARE = 0.15
-# Quiet time before each short sound, for the same reason.
-LEAD = 0.05
 
 source, output = Path(sys.argv[1]), Path(sys.argv[2])
 
@@ -58,19 +50,6 @@ def tame(x, crest=6):
     return limit * np.tanh(x / limit)
 
 
-def strikes(x, starts, length, before=0.008):
-    """Single sounds of a recording at the same loudness."""
-    out = []
-    for s in starts:
-        a = int((s - before) * RATE)
-        y = x[a : a + int(length * RATE)].copy()
-        fade = int(0.12 * RATE)
-        y[:80] *= np.linspace(0, 1, 80)
-        y[-fade:] *= np.linspace(1, 0, fade) ** 2
-        out.append(y)
-    return out
-
-
 def onsets(x, count, gap=0.45):
     size = RATE // 100
     e = np.sqrt(np.convolve(x**2, np.ones(size) / size, 'same'))
@@ -103,32 +82,6 @@ def snow(count, length):
     return [strikes(x, [s], length)[0] for _, x, s in sorted(out, key=lambda o: o[0])[:count]]
 
 
-def even(parts, decibels, peak=0.85):
-    """The same loudness for all parts, but no peak above the limit."""
-    out = []
-    for x in parts:
-        n = min(len(x), int(0.2 * RATE))
-        y = x * (10 ** (decibels / 20) / np.sqrt(np.mean(x[:n] ** 2)))
-        out.append(y * min(1, peak / abs(y).max()))
-    return out
-
-
-def loop(name, x, bits):
-    spare = int(SPARE * RATE)
-    return dict(name=name, loop=[SPARE, SPARE + len(x) / RATE], bits=bits, x=np.concatenate([x[-spare:], x, x[:spare]]))
-
-
-def row(name, parts, bits, **more):
-    """Short sounds in one file, one every `every` seconds."""
-    length = max(len(p) for p in parts) / RATE
-    every = round(length + 2 * LEAD, 3)
-    x = np.zeros(int(len(parts) * every * RATE) + RATE // 10)
-    for k, p in enumerate(parts):
-        at = int((k * every + LEAD) * RATE)
-        x[at : at + len(p)] = p
-    return dict(name=name, row=dict(count=len(parts), every=every, lead=LEAD, length=length), bits=bits, x=x, **more)
-
-
 NOTES = list(range(43, 84, 4))
 
 voices, tracks = murmur(source / 'fleurs', 22, 26, 7)
@@ -158,18 +111,4 @@ def dominance(tracks):
 
 
 print(f'loudest voice against all others: {dominance(tracks):.1f} dB and {dominance(few_tracks):.1f} dB')
-index, data = [], b''
-with tempfile.TemporaryDirectory() as folder:
-    for sound in sounds:
-        x, bits = sound.pop('x'), sound.pop('bits')
-        wav, aac = Path(folder) / 'x.wav', Path(folder) / 'x.m4a'
-        soundfile.write(wav, x, RATE, subtype='FLOAT')
-        subprocess.run(['afconvert', '-f', 'm4af', '-d', 'aac', '-b', str(bits), '-q', '127', '-s', '0', wav, aac], check=True)
-        packed = aac.read_bytes()
-        index.append({**sound, 'at': len(data), 'size': len(packed)})
-        data += packed
-        rms = 20 * np.log10(np.sqrt(np.mean(x**2)))
-        print(f"{sound['name']:8} {len(x) / RATE:5.1f} s {len(packed) / 1000:6.1f} kB  rms {rms:5.1f} dB  peak {abs(x).max():.2f}")
-head = json.dumps(index).encode()
-output.write_bytes(np.uint32(len(head)).tobytes() + head + data)
-print(f'{output}: {output.stat().st_size / 1000:.0f} kB')
+write(sounds, output)

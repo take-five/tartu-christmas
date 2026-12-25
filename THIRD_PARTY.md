@@ -29,6 +29,8 @@ The derived map data is available under the ODbL 1.0. The files are in this repo
 | Voices | `public/sound.bin` | FLEURS, Google, https://huggingface.co/datasets/google/fleurs, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: cut and mixed |
 | Steps on concrete and wood, engine, water, bell | `public/sound.bin` | Joseph Sardin, BigSoundBank, https://bigsoundbank.com/licenses.html, CC0 |
 | Steps on snow | `public/sound.bin` | Corsica_S, https://opengameart.org/content/42-snow-and-gravel-footsteps, CC0 |
+| Steps of the horse on stone | `public/hooves.bin` | "Horse Clip Clopping Downhill (stereo)" by swiftoid, https://freesound.org/s/182504/, CC0 |
+| Steps of the horse in snow | `public/hooves.bin` | "Horse Walking on a Path" by Joseph Sardin, BigSoundBank, https://bigsoundbank.com/horse-walking-on-a-path-s1854.html, CC0 |
 | Song of the choir | `public/music/rose.mp4` | "Lo, How a Rose E'er Blooming" by Michael Praetorius (1609), English words by Theodore Baker (1894), sung by The U.S. Army Chorus of The United States Army Band "Pershing's Own" on "Christmas with the Chorus", https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Lo_How_a_Rose.ogg, public domain as a work of the US federal government. Changed: one channel, silence at the ends removed, new loudness, compressed |
 | Piece of the street musician | `public/music/bourree.mp4` | J. S. Bach, Partita No. 1 in B minor, BWV 1002, "Tempo di Borea", played by John Garner, https://musopen.org/music/13574-violin-partita-no-1-bwv-1002/, CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Changed: one channel, silence at the ends removed, new loudness, compressed |
 
