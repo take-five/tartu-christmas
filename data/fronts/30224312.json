@@ -1,0 +1,55 @@
+{
+  "id": 30224312,
+  "address": "Vabaduse pst 4",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=219856397131024 (marekontheroad, CC BY-SA 4.0, 2022-12-01)", "newest": "https://www.mapillary.com/app/?pKey=1574677309984942 (ESTmapper1001, CC BY-SA 4.0, 2024-03-17)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8091775 (2024-04-27), 8091832 (2024-04-27), 7206256 (2023-05-10), for looking at only"},
+  "empty": true,
+  "colour": "#a9c0d2",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#d9d3b4",
+  "frame": "#c9c295",
+  "pipe": "#5d6468",
+  "roof": {"cover": "tin", "colour": "#8d9396", "eave": 5.4, "slope": 0.25, "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 11.5,
+      "source": "street",
+      "windows": [{"x": [3.95, 7.55], "y": 1.0, "w": 1.05, "h": 1.9, "arch": true, "panes": "low", "surround": "wide", "frame": "#c9c295", "trim": "#d9d3b4"}],
+      "doors": [{"x": 5.75, "y": 0.15, "w": 1.05, "h": 2.95, "arch": true, "colour": "#a59a5c", "surround": "wide", "trim": "#d9d3b4"}],
+      "panels": [{"x": [2.2, 5.75, 9.3], "y": 4.55, "w": 0.25, "h": 0.25, "d": 0.02, "colour": "#8f9295"}],
+      "cornice": {"h": 0.35, "d": 0.35, "colour": "#d6d2bd"},
+      "plinth": {"to": 0.4, "colour": "#8f9698", "surface": "plaster"},
+      "pilasters": {"x": [0.2, 11.3], "w": 0.35, "d": 0.05, "colour": "#d3d3c6"},
+      "pipes": [11.1]
+    },
+    {
+      "ringPoint": 0,
+      "length": 11.5,
+      "source": "air",
+      "windows": [{"x": [3.95, 7.55], "y": 1.0, "w": 1.05, "h": 1.9, "arch": true, "panes": "low", "surround": "wide", "frame": "#c9c295", "trim": "#d9d3b4"}],
+      "doors": [{"x": 5.75, "y": 0.15, "w": 1.05, "h": 2.95, "arch": true, "colour": "#a59a5c", "surround": "wide", "trim": "#d9d3b4"}],
+      "panels": [{"x": [2.2, 5.75, 9.3], "y": 4.55, "w": 0.25, "h": 0.25, "d": 0.02, "colour": "#8f9295"}],
+      "cornice": {"h": 0.35, "d": 0.35, "colour": "#d6d2bd"},
+      "plinth": {"to": 0.4, "colour": "#8f9698", "surface": "plaster"},
+      "pilasters": {"x": [0.2, 11.3], "w": 0.35, "d": 0.05, "colour": "#d3d3c6"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 11.5,
+      "source": "air",
+      "windows": [{"x": [3.95, 7.55], "y": 1.0, "w": 1.05, "h": 1.9, "arch": true, "panes": "low", "surround": "wide", "frame": "#c9c295", "trim": "#d9d3b4"}],
+      "doors": [{"x": 5.75, "y": 0.15, "w": 1.05, "h": 2.95, "arch": true, "colour": "#a59a5c", "surround": "wide", "trim": "#d9d3b4"}],
+      "panels": [{"x": [2.2, 5.75, 9.3], "y": 4.55, "w": 0.25, "h": 0.25, "d": 0.02, "colour": "#8f9295"}],
+      "cornice": {"h": 0.35, "d": 0.35, "colour": "#d6d2bd"},
+      "plinth": {"to": 0.4, "colour": "#8f9698", "surface": "plaster"},
+      "pilasters": {"x": [0.2, 11.3], "w": 0.35, "d": 0.05, "colour": "#d3d3c6"}
+    },
+    {
+      "ringPoint": 2,
+      "length": 11.5,
+      "source": "guess",
+      "windows": []
+    }
+  ]
+}

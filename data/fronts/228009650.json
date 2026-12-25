@@ -1,0 +1,62 @@
+{
+  "id": 228009650,
+  "address": "Magasini 1a",
+  "sources": {"yard": "https://www.mapillary.com/app/?pKey=1802730533243033 (richlv, CC BY-SA 4.0, 2018-04-30)", "street": "https://www.mapillary.com/app/?pKey=966310464115096 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "empty": true,
+  "colour": "#d5d8d2",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#9cc4a8",
+  "frame": "#9cc4a8",
+  "pipe": "#8d9094",
+  "roof": {"cover": "tin", "colour": "#6f9080", "eave": 2.75, "slope": 0.55, "source": "yard", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 2.9,
+      "source": "yard",
+      "windows": [],
+      "panels": [
+        {"x": [0.8], "y": 1.15, "w": 1.0, "h": 1.15, "d": 0.04, "colour": "#e2e4df"},
+        {"x": [2.05], "y": 1.15, "w": 1.0, "h": 1.15, "d": 0.04, "colour": "#e2e4df"}
+      ],
+      "bands": [{"y": 1.0, "h": 0.07, "d": 0.06, "colour": "#9cc4a8"}],
+      "pilasters": {"x": [0.08, 2.8], "w": 0.14, "d": 0.05, "colour": "#9cc4a8"},
+      "cornice": {"h": 0.45, "d": 0.3, "colour": "#c9ccc6"},
+      "plinth": {"to": 0.12, "colour": "#9cc4a8", "surface": "boards"}
+    },
+    {
+      "ringPoint": 1,
+      "length": 2.3,
+      "source": "guess",
+      "windows": [],
+      "panels": [{"x": [1.15], "y": 1.15, "w": 1.5, "h": 1.15, "d": 0.04, "colour": "#e2e4df"}],
+      "bands": [{"y": 1.0, "h": 0.07, "d": 0.06, "colour": "#9cc4a8"}],
+      "pilasters": {"x": [0.08, 2.1999999999999997], "w": 0.14, "d": 0.05, "colour": "#9cc4a8"},
+      "cornice": {"h": 0.45, "d": 0.3, "colour": "#c9ccc6"},
+      "plinth": {"to": 0.12, "colour": "#9cc4a8", "surface": "boards"}
+    },
+    {
+      "ringPoint": 2,
+      "length": 2.9,
+      "source": "street",
+      "windows": [],
+      "panels": [{"x": [1.45], "y": 1.15, "w": 1.9, "h": 1.15, "d": 0.04, "colour": "#e2e4df"}],
+      "bands": [{"y": 1.0, "h": 0.07, "d": 0.06, "colour": "#9cc4a8"}],
+      "pilasters": {"x": [0.08, 2.8], "w": 0.14, "d": 0.05, "colour": "#9cc4a8"},
+      "cornice": {"h": 0.45, "d": 0.3, "colour": "#c9ccc6"},
+      "plinth": {"to": 0.12, "colour": "#9cc4a8", "surface": "boards"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 2.4,
+      "source": "street",
+      "windows": [],
+      "panels": [{"x": [1.2], "y": 1.15, "w": 1.6, "h": 1.15, "d": 0.04, "colour": "#e2e4df"}],
+      "bands": [{"y": 1.0, "h": 0.07, "d": 0.06, "colour": "#9cc4a8"}],
+      "pilasters": {"x": [0.08, 2.3], "w": 0.14, "d": 0.05, "colour": "#9cc4a8"},
+      "cornice": {"h": 0.45, "d": 0.3, "colour": "#c9ccc6"},
+      "plinth": {"to": 0.12, "colour": "#9cc4a8", "surface": "boards"}
+    }
+  ]
+}

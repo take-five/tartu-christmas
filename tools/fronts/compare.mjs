@@ -8,13 +8,12 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
-import { inside } from '../../src/geo/polygon.js'
 import { cropAround, nearOf } from './camera.js'
 import { loadCity, measureHouse, readFronts } from './houses.mjs'
+import { EYE, streetView } from './streetView.mjs'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const PANEL = 900
-const EYE = 1.68
 /** Above this height the fog of the page hides the town. */
 const AIR = 60
 
@@ -29,20 +28,6 @@ async function readCamera(path) {
 function cornersOf(house) {
   const eave = Math.max(...house.walls.flatMap((w) => w.eaves.filter((y) => y < 60)), 6)
   return house.walls.flatMap(({ left: [x, z], soil }) => [[x, house.base + soil, z], [x, house.base + eave + 4, z]])
-}
-
-/** A place on the street in front of the longest described street wall, and the point to look at. */
-function streetView(city, house, front) {
-  const described = new Set(front?.walls?.map((w) => w.ringPoint))
-  const walls = house.walls.map((w) => ({ ...w, score: w.length * (w.street ? 4 : 1) * (described.has(w.ringPoint) ? 4 : 1) })).filter((w) => !w.shared)
-  const { left, right, normal, length, eaves } = walls.toSorted((a, b) => b.score - a.score)[0]
-  const middle = left.map((v, i) => (v + right[i]) / 2)
-  const spot = (d, along) => middle.map((v, i) => v + normal[i] * d + ((right[i] - left[i]) / length) * along)
-  const free = (d) => [0.25, 0.5, 0.75, 1, 1.1].every((k) => city.buildings.every((b) => !inside(b.ring, ...spot(d * k, 0))))
-  const distance = [16, 13, 10, 8, 6, 4].find(free) ?? 3
-  const [x, z] = spot(distance, Math.min(5, length / 4))
-  const up = Math.min(eaves[0] === 60 ? 8 : eaves[0], 14) * 0.45
-  return { from: [x, city.terrain.ground(x, z) + EYE, z], to: [middle[0], house.base + up, middle[1]] }
 }
 
 const png = async (page, clip) => `data:image/png;base64,${(await page.screenshot({ clip })).toString('base64')}`

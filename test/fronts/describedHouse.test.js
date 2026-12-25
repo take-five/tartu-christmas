@@ -114,6 +114,20 @@ test('no text of a sign is mirrored', () => {
   }
 })
 
+test('a stacked sign has its letters below each other in front of a column', () => {
+  const sign = { text: 'AB C', kind: 'stacked', x: 5, y: 1, w: 0.5, h: 4, out: 0.3, colour: '#ffffff', ink: '#ff0000' }
+  const pilasters = { x: [5], w: 0.75, d: 0.25 }
+  const { paint, plaster } = build(south({ signs: [sign], pilasters })).builders
+  const red = points(paint).filter((_, i) => paint.color[i * 3] > paint.color[i * 3 + 1] + 0.5)
+  // A, B and C have a quarter of the banner each, and the space between B and C stays empty.
+  const levels = [0, 1, 2, 3].map((k) => red.filter(([, y]) => y > 4.94 - (k + 1) * 0.94 && y < 4.94 - k * 0.94).length)
+  assert.deepEqual(levels.map((n) => n > 0), [true, true, false, true])
+  assert.ok(red.every(([x]) => x > 504.75 && x < 505.25))
+  const column = Math.max(...points(plaster).filter(([x, y]) => Math.abs(x - 505) < 0.4 && y > 1 && y < 5).map(([, , z]) => z))
+  assert.ok(Math.min(...red.map(([, , z]) => z)) > column)
+  assert.deepEqual(textsOf([south({ signs: [sign] })]), [])
+})
+
 test('the file sets the eave and the chimneys of a roof without survey data', () => {
   const at = [506, 505]
   const ctx = build({ roof: { eave: 5, chimneys: [{ at, h: 1.5, colour: '#ffffff' }] } })

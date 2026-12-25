@@ -52,7 +52,8 @@ const FACE = {
   canopies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 5), 'd!': true, rise: number(0.1, 3), posts: yes, colour, 'colour!': true }),
   pipes: listOf(X),
   // `glow` is the colour of letters that shine, and without a `colour` they have no board. A `round` sign has one word on each line, and a `lit` one shines.
-  signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging', 'round', 'roundHanging']), turned: yes, x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, glow: colour, lit: yes }),
+  // A `stacked` one is a banner with upright letters of the colour `ink` below each other, `out` metres in front of the wall.
+  signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging', 'round', 'roundHanging', 'stacked']), turned: yes, x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, glow: colour, lit: yes, ink: colour, out: number(0, 1) }),
   // `y` is the foot of the pole. The colours are bands from the top, or from the pole when `upright`. A `text` such as "W&R|WILLY" has its large line first.
   flags: listOf({ x: X, 'x!': true, y: Y, 'y!': true, colours: listOf(colour), 'colours!': true, upright: yes, text }),
   lamps: listOf({ x: X, 'x!': true, y: Y, 'y!': true }),
@@ -141,6 +142,7 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
     const half = hangs(sign) ? 0 : w / 2
     within(`signs[${i}]`, [x - half, x + half, y, y + h], eave + 1)
     if (!sign.colour && !sign.glow) problems.push(`${path}.signs[${i}] needs a colour or a glow`)
+    if (sign.kind === 'stacked' && !(sign.colour && sign.ink)) problems.push(`${path}.signs[${i}] needs a colour and an ink`)
   }
   for (const [i, { x, y }] of (wall.flags ?? []).entries()) within(`flags[${i}]`, [x, x, y, y])
   for (const [i, { x, w, y }] of (wall.balconies ?? []).entries()) within(`balconies[${i}]`, [x - w / 2, x + w / 2, y, y])

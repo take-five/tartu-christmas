@@ -1,0 +1,110 @@
+{
+  "id": 30235065,
+  "address": "Vabaduse pst 2",
+  "sources": {"corner": "https://commons.wikimedia.org/wiki/File:Tartu_asv2022-04_img18_Town_Hall_Square.jpg (A.Savin, FAL, 2022-04-18)", "front": "https://commons.wikimedia.org/wiki/File:Tartu_Town_Hall_Place_towards_Kaarsild_2015.jpg (Cayambe, CC BY-SA 4.0, 2015-09-06)", "street": "https://www.mapillary.com/app/?pKey=1080862915877498 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8091832 (2024-04-27), 8091775 (2024-04-27), 8095286 (2024-04-27), 7202491 (2023-05-10), for looking at only"},
+  "colour": "#e0d6b4",
+  "surface": "plaster",
+  "trim": "#eceae4",
+  "frame": "#6b2f27",
+  "pipe": "#dcd8cd",
+  "roof": {"cover": "tile", "colour": "#8d5040", "eave": 15.8, "slope": 0.7, "source": "street", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 21.6,
+      "source": "corner",
+      "windows": [
+        {"x": [3.4, 6.7, 10.05, 13.4, 16.7, 20.4], "y": 12.3, "w": 1.0, "h": 1.4, "panes": "pair", "surround": "flat"},
+        {"x": [3.4, 6.7, 13.4, 16.7], "y": 8.9, "w": 1.05, "h": 1.75, "panes": "pair", "surround": "flat", "hood": "flat"},
+        {"x": [20.4], "y": 8.9, "w": 1.05, "h": 1.75, "panes": "pair", "surround": "flat", "hood": "tri"},
+        {"x": [3.4, 6.7, 13.4, 16.7, 20.4], "y": 5.7, "w": 1.05, "h": 1.7, "panes": "pair", "surround": "flat"},
+        {"x": [10.05], "y": 5.7, "w": 1.05, "h": 5.0, "panes": "six", "surround": "none"},
+        {"x": [3.4, 6.7, 13.4, 16.7], "y": 2.1, "w": 1.05, "h": 2.0, "panes": "pair", "surround": "none", "behind": "office"}
+      ],
+      "panels": [{"x": [3.4, 6.7, 13.4, 16.7], "y": 7.85, "w": 0.85, "h": 0.65}, {"x": [10.05], "y": 11.1, "w": 3.2, "h": 0.6, "d": 0.5}],
+      "pilasters": {"x": [9.0, 11.1], "w": 0.65, "d": 0.35, "from": 5.1, "to": 11.1},
+      "zones": [{"to": 4.7, "colour": "#cbb98c"}],
+      "plinth": {"to": 1.1, "colour": "#77706a", "surface": "plaster"},
+      "bands": [{"y": 4.6, "h": 0.35, "d": 0.2}],
+      "cornice": {"h": 1.3, "d": 0.7, "dentils": true},
+      "courses": [{"from": 1.5, "to": 4.5, "step": 0.5}],
+      "doors": [{"x": 10.05, "y": 0.35, "w": 1.4, "h": 2.9, "colour": "#8a4a30", "surround": "wide"}],
+      "passages": [{"x": 20.2, "y": 0.05, "w": 2.4, "h": 4.1}],
+      "dormers": [{"kind": "arch", "x": [10.05], "y": 15.8, "w": 2.4, "h": 2.7, "back": 0.1}],
+      "pipes": [0.35, 11.9],
+      "attics": [{"kind": "rail", "x": 11.2, "y": 15.8, "w": 20.4, "h": 0.8}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 3.7,
+      "source": "corner",
+      "windows": [
+        {"x": [1.85], "y": 12.2, "w": 1.7, "h": 1.5, "panes": "pair", "surround": "flat"},
+        {"x": [1.85], "y": 8.9, "w": 1.7, "h": 1.9, "panes": "pair", "surround": "flat", "hood": "tri"},
+        {"x": [1.85], "y": 5.7, "w": 1.7, "h": 1.75, "panes": "pair", "surround": "wide"},
+        {"x": [1.85], "y": 2.0, "w": 1.7, "h": 2.0, "panes": "pair", "surround": "none", "behind": "office"}
+      ],
+      "balconies": [{"x": 1.85, "y": 8.0, "w": 3.0, "d": 0.5, "parapet": "#eceae4"}],
+      "zones": [{"to": 4.7, "colour": "#cbb98c"}],
+      "plinth": {"to": 1.1, "colour": "#77706a", "surface": "plaster"},
+      "bands": [{"y": 4.6, "h": 0.35, "d": 0.2}],
+      "cornice": {"h": 1.3, "d": 0.7, "dentils": true},
+      "courses": [{"from": 1.5, "to": 4.5, "step": 0.5}],
+      "tower": {"x": 1.85, "y": 15.8, "back": 0.2, "w": 5.2, "d": 5.2, "h": 3.0, "roof": 0.6, "top": 0.8, "colour": "#e0d6b4", "cover": "#8f979c", "source": "air"}
+    },
+    {
+      "ringPoint": 8,
+      "length": 30.8,
+      "source": "air",
+      "windows": [
+        {"x": {"from": 2.1, "to": 28.3, "count": 9}, "y": 12.3, "w": 1.05, "h": 1.4, "panes": "pair", "surround": "flat"},
+        {"x": {"from": 2.1, "to": 28.3, "count": 9}, "y": 8.9, "w": 1.05, "h": 1.75, "panes": "pair", "surround": "flat", "hood": "flat"},
+        {"x": {"from": 2.1, "to": 28.3, "count": 9}, "y": 5.7, "w": 1.05, "h": 1.7, "panes": "pair", "surround": "flat"},
+        {"x": [2.1, 5.4, 8.65, 15.2, 18.5, 21.75, 25.0, 28.3], "y": 2.1, "w": 1.05, "h": 2.0, "panes": "pair", "surround": "none", "behind": "office"}
+      ],
+      "panels": [{"x": {"from": 2.1, "to": 28.3, "count": 9}, "y": 7.85, "w": 0.85, "h": 0.65}],
+      "zones": [{"to": 4.7, "colour": "#cbb98c"}],
+      "plinth": {"to": 1.1, "colour": "#77706a", "surface": "plaster"},
+      "bands": [{"y": 4.6, "h": 0.35, "d": 0.2}],
+      "cornice": {"h": 1.3, "d": 0.7, "dentils": true},
+      "courses": [{"from": 1.5, "to": 4.5, "step": 0.5}],
+      "doors": [{"x": 11.9, "y": 0.0, "w": 1.3, "h": 2.9, "colour": "#8a4a30", "surround": "wide"}],
+      "pipes": [0.3, 30.4]
+    },
+    {
+      "ringPoint": 3,
+      "length": 19.5,
+      "source": "air",
+      "windows": [
+        {"x": [2.6, 5.8, 12.2, 15.5], "y": 12.2, "w": 1.05, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [2.6, 5.8, 12.2, 15.5], "y": 8.9, "w": 1.05, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [2.6, 5.8, 12.2, 15.5], "y": 5.7, "w": 1.05, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [2.6, 5.8, 12.2, 15.5], "y": 2.2, "w": 1.05, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [9.0], "y": 10.6, "w": 1.6, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [9.0], "y": 7.3, "w": 1.6, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [9.0], "y": 4.0, "w": 1.6, "h": 1.7, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [{"x": 9.0, "y": 0.6, "w": 1.3, "h": 2.3, "colour": "#6b4a38"}],
+      "cornice": {"h": 0.5, "d": 0.5}
+    },
+    {
+      "ringPoint": 4,
+      "length": 12.8,
+      "source": "air",
+      "windows": [
+        {"x": [1.6, 5.4, 8.8], "y": 12.3, "w": 1.05, "h": 1.3, "panes": "pair", "surround": "none"},
+        {"x": [1.6, 5.4, 8.8], "y": 9.1, "w": 1.05, "h": 1.5, "panes": "pair", "surround": "none"},
+        {"x": [1.6, 5.4, 8.8], "y": 5.9, "w": 1.05, "h": 1.6, "panes": "pair", "surround": "none"},
+        {"x": [5.4, 8.8], "y": 2.3, "w": 1.05, "h": 1.6, "panes": "pair", "surround": "none"}
+      ],
+      "passages": [{"x": 1.9, "y": 0.3, "w": 2.9, "h": 3.8}],
+      "cornice": {"h": 0.5, "d": 0.5}
+    },
+    {
+      "ringPoint": 2,
+      "length": 4.8,
+      "source": "air",
+      "windows": []
+    }
+  ]
+}
