@@ -9,14 +9,14 @@ The order is by effect on a visitor, then by the number of visitors who notice i
    - The sounds were not tried in Safari or on a phone
    - The touch controls were tried only in Chrome with simulated touches, not on a real tablet or phone, and not in Safari
    - The light level was measured only on a Mac with a slower processor setting. The user tried a real Android tablet before the work on loading: mostly 30 pictures per second, and 18 to 21 between parts of the city. A test after that work is missing
-2. Cars block each other for up to 27 minutes in front of the museum at (701, -1747), because the lanes of the two directions overlap. Long queues also stay at Narva mnt and Puiestee, and at Kalda tee (1485, 726)
+2. Cars wait about a minute on average at Narva mnt and Puiestee, and up to 6 minutes, because cars that turn left share a lane with cars that go straight on. Near the museum at (727, -1882) one car waited 4 minutes. Around Kalda tee about 28 % fewer cars were counted after the last change, and the reason is not known
 3. The user has to listen to the new hooves (in or beside the carriage on Raekoja plats, on stone and on snow) and to the new carols near the market cabins. Also walk from the square into Küüni, from (25, 8) to (25, 30), where the houses must make the market music quieter. Nobody has heard them in the page yet
 
 ## 2. High value: visible in the main places
 1. Shop windows, malls and offices look generic up close, and this breaks the immersion as soon as the player comes near. The user reported it on 25.12.2026. One shader in `src/city/facade/glass.js` draws the rooms behind the glass of shops and offices, and the malls have their own simple rooms. The goods often do not match the shop. Start with the shops on the main walking streets, then the malls (Tasku, Kvartal, Lõunakeskus), then the offices
 2. The ground floors of Raekoja plats must be close to reality, house by house, with the real shops and cafes, their signs, windows and terraces. The user asked for it on 25.12.2026. Record the date of each source, because the tenants change
 3. The player can walk into cafes. The user asked for it on 25.12.2026. Start with one real cafe on Raekoja plats: a door that opens, a room with a counter, tables and guests, warm light and quieter sounds from the square. The room must cost no work while the player is far from it. Then add more cafes with the same parts
-4. Cars touch another vehicle 2 to 3 times in an hour of simulated traffic in the centre, for example on Vabaduse puiestee near (128, -110). A few cars pass a red light
+4. Vehicles touch about once in three hours of simulated traffic in the centre, for example at (473, 327)
 5. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
 
 ## 3. Medium: larger work
