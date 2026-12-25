@@ -43,7 +43,10 @@ No photo or map confirms these details. They need a source and not repair work.
 - Statues: no photo was found of Faehlmann and none from near of Tubin, and Schmidt was not compared with one. For this reason the pillar of Faehlmann and the direction of Tubin are guesses. The Latin text for Gustav II Adolf and the colours in lamp light are guesses too
 - Ülikooli 16: its lamps and the light on the painting are guesses
 - Ülikooli street, south part: the photos are from 2017. The paving stones between the town hall and Vallikraavi come from OpenStreetMap, but the photos show asphalt
-- Ülikooli street: the strips without snow, three globe lamps, the ground floor and door of Küütri 1 and the gable of Küütri 2 are guesses
+- Ülikooli street: the strips without snow, three globe lamps, the ground floor and door of the wall of Küütri 1 towards Ülikooli and the gable of Küütri 2 are guesses
+- Küütri street: the photos are from 2012 to 2018. The ground floor windows of Küütri 2 west of the gate, two windows of Küütri 3 and the strips without snow are guesses. No photo shows the present signs of Pazzo, München, Wassup and Sofiko, and their look and place are guesses. The sign ATHENA on Küütri 1 is only on a photo of 2018, and we left it out
+- Pepleri 34, the metal house beside the grey house on Riia: the photos show the side of Riia, and the windows on the side of Pepleri are a guess. The slats are straight rows, and the real mesh has shifted pieces. The furniture shop has a hall with benches behind its glass
+- Lutsu street: Lutsu 7, 14 and the wall with the gate beside Lutsu 14 are from photos of 2012. The heights of Lutsu 7 come from one photo. Most windows of Lutsu 14 to the yard and the strips without snow are guesses. The road has rows of cut stones, and the real one has round cobbles
 - Ülikooli 15: the sign "ANTONIUS HOTELL" was there in 2022. We have no later photo of it
 - Kaluri 2: two names on the front cannot be read in the evening photo, and plain blocks stand for their letters. The back towards Hotel Tartu is partly a guess
 - McDonald's: the end away from Turu street and the place of the menu board are guesses

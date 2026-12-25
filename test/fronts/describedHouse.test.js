@@ -164,6 +164,27 @@ test('joints cross the wall beside the openings, near the player only', () => {
   assert.deepEqual([joints(true), joints(false)], [16, 0])
 })
 
+test('painted stripes run up the wall and leave the openings free, near the player only', () => {
+  const front = (stripes) => south({ colour: '#aa8888', doors: [{ x: 6, y: 0, w: 2, h: 2.5 }], stripes })
+  const striped = (level) => build(front([{ from: 1, to: 5, x0: 0.5, x1: 11.5, step: 2, w: 0.4, colour: '#00ff00' }]), { near: level })
+  // Six stripes stand at 0.7, 2.7, 4.7, 6.7, 8.7 and 10.7 m. The one at 6.7 m goes on above the door only.
+  assert.equal(count(striped(true)) - count(build(front([]))), 12)
+  assert.equal(count(striped(false)), count(build(front([]), { near: false })))
+  const { position, color } = striped(true).builders.plaster
+  const green = Array.from({ length: position.length / 3 }, (_, i) => i).filter((i) => color[i * 3 + 1] > 0.9 && color[i * 3] < 0.1).map((i) => position.slice(i * 3, i * 3 + 2))
+  assert.equal(green.length, 24)
+  assert.deepEqual(green.filter(([x, y]) => x > 505 && x < 507 && y < 2.5), [])
+})
+
+test('metal slats go across the wall in front of the windows, near the player only', () => {
+  const front = (slats) => south({ windows: [{ x: [6], y: 2, w: 2, h: 1.5 }], slats })
+  const covered = (level) => build(front([{ from: 1, to: 5, step: 0.5, h: 0.1, d: 0.2, colour: '#00ff00' }]), { near: level })
+  // The rows start at 1, 1.5, ... and 4.5 m.
+  assert.equal(count(covered(true)) - count(build(front([]))), 16)
+  assert.equal(count(covered(false)), count(build(front([]), { near: false })))
+  assert.equal(points(covered(true).builders.plaster).filter(([, y, z]) => y > 1.9 && y < 3.4 && Math.abs(z - 510.2) < 1e-3).length, 12)
+})
+
 test('a column is round and stands between the heights of the file', () => {
   both((level) => {
     const column = (more) => points(build({ ...south({ pilasters: [{ x: [6], w: 0.6, d: 0.1, from: 3, to: 7, colour: '#00ff00', ...more }] }) }, { near: level }).builders.plaster).filter(([x, y, z]) => Math.abs(x - 506) < 0.5 && y > 2.9 && y < 7.1 && z > 510.09)

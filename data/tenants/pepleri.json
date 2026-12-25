@@ -1,0 +1,7 @@
+{
+  "about": "Who is on the ground floor of Pepleri 34, at the corner of Riia, read on 2026-12-25. A date is null when the source has none. People read this file. The page takes the kinds from `behind` in data/fronts.",
+  "tenants": [
+    {"house": "34", "name": "Dsk.ee mööblisalong", "kind": "hall", "source": "OpenStreetMap", "date": null, "note": "A furniture shop on the side of Riia. We have no room with furniture, and the page shows a hall with benches. No photo shows its sign, and the page has none."},
+    {"house": "34", "name": "Brandland for Second Hand", "kind": "clothes", "source": "OpenStreetMap", "date": null, "note": "Second-hand clothes, on the side of Pepleri. No photo shows its sign, and the page has none."}
+  ]
+}
