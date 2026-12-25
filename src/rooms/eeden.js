@@ -30,7 +30,7 @@ const FIRST_SIDES = [
   shop([-13.1, 72.7], 'EVELIN KOSMEETIKA', 'beauty', WHITE, '#b0306a', 'tan'), shop([-19.1, 72.1], 'ROMA GOLD', 'jewellery', GOLD, WHITE, 'tan'), shop([-23.5, 71.5], 'KAMEE EHE', 'jewellery', GOLD, BLACK, 'tan'),
   shop([-28.6, 69.8], 'HANDYMANN', 'goods', YELLOW, BLACK, 'tan'), shop([-35.1, 63], 'LOODUSE ABI', 'pharmacy', WHITE, GREEN, 'tan'), pane([-38, 61], 'gifts', 'tan'), shop([-40.9, 60.2], 'KOLLERI', 'gifts', WHITE, RED, 'tan'),
   shop([-41.1, 56.9], 'COOP MAKSIMARKET', 'grocery', WHITE, '#0f6fb8', 'tan', 0.4), wall([-62.4, 45.1], 'tan'),
-  shop([-62.9, 44.8], 'CHOPSTICKS', 'sushi', WHITE, RED, 'tan'), pane([-65.4, 49.1], 'sushi', 'tan'), shop([-67.8, 51.8], 'HESBURGER', 'fast', RED, WHITE, 'tan', 0.4),
+  shop([-62.9, 44.8], 'CHOPSTICKS', 'wok', WHITE, RED, 'tan'), pane([-65.4, 49.1], 'wok', 'tan'), shop([-67.8, 51.8], 'HESBURGER', 'fast', RED, WHITE, 'tan', 0.4),
   wall([-67.8, 61.5], 'tan'), wall([-71.4, 61.3], 'tan'), wall([-71.5, 65], 'tan'), street([-80.13, 64.7]),
   pane([-80.47, 74.6], 'hall', 'tan'), wall([-77.5, 74.95], 'tan'), shop([-76.9, 75], 'VASULA LIHAPOOD', 'grocery', WHITE, '#a3242c', 'tan'), wall([-70.8, 75.4], 'tan'),
   shop([-70.1, 75.4], 'APOTHEKA', 'pharmacy', RED, WHITE, 'tan'), wall([-60.4, 75.4], 'tan'), shop([-59.8, 76.1], 'JYSK', 'gifts', WHITE, '#1f3f8f', 'tan', 0.45), shop([-46, 77.8], 'PULLOVERI POOD', 'clothes', WHITE, '#7a2436', 'tan'), wall([-42.1, 78.3], 'tan'),
@@ -57,7 +57,7 @@ const SECOND_SIDES = [
   { from: [-80.2, 68.9], isExit: true },
   shop([-80.4, 74.8], 'NTREND', 'gifts', WHITE, NAVY), pane([-69.4, 75.4], 'gifts'), pane([-65.4, 78.3], 'gifts'), pane([-60.4, 76.2], 'gifts'), shop([-56.7, 82.1], 'NTREND', 'gifts', WHITE, NAVY), pane([-51.8, 79], 'gifts'),
   shop([-47.5, 83.1], 'KARUPOEG PUHH', 'toys', RED, YELLOW), pane([-43, 79.9], 'toys'), shop([-38.9, 83.4], 'DENIM DREAM', 'clothes', WHITE, BLACK), pane([-35.1, 79.9], 'clothes'),
-  pane([-30.4, 82.6], 'empty'), pane([-20.7, 71.7], 'empty'), wall([-5.3, 72.9]), shop([-0.7, 73], 'CHI', 'sushi', WHITE, RED, 'dark'), shop([19.4, 73.9], 'APOLLO KINO', 'hall', ORANGE, undefined, 'dark', 0.42),
+  pane([-30.4, 82.6], 'empty'), pane([-20.7, 71.7], 'empty'), wall([-5.3, 72.9]), shop([-0.7, 73], 'CHI', 'wok', WHITE, RED, 'dark'), shop([19.4, 73.9], 'APOLLO KINO', 'hall', ORANGE, undefined, 'dark', 0.42),
   street([44.35, 74.5]), shop([44.4, 70.1], 'DEICHMANN', 'bags', GREEN, undefined, undefined, 0.42), pane([4.5, 68.7], 'bags'), shop([5.1, 57], 'RADEMAR OUTLET', 'clothes', GREEN, undefined, undefined, 0.42), wall([7.1, 1.5]),
 ]
 

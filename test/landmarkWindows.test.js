@@ -38,10 +38,11 @@ test('nobody lives behind the street windows of shops, halls and offices', () =>
 test('the windows of Kaubamaja show the shops that the map has there', () => {
   const windows = streetWindows(KAUBAMAJA)
   const near = (x, z) => windows.toSorted((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0].kind
-  assert.equal(near(273.2, 295.5), 'fast')
+  assert.equal(near(273.2, 295.5), 'wok')
+  assert.equal(near(312.1, 263.7), 'kebab')
   // The plan of the house has Springfield and Telia beside the doors to Küüni street.
   const { at } = ROOMS.find(({ house }) => house === KAUBAMAJA).frame
-  assert.deepEqual([10, 18, 35, 60].map((u) => near(...at(u, 0))), ['cafe', 'phones', 'clothes', 'fast'])
+  assert.deepEqual([10, 18, 35, 60].map((u) => near(...at(u, 0))), ['cafe', 'phones', 'clothes', 'wok'])
   assert.equal(near(298.4, 271), 'pharmacy')
   assert.equal(near(228.3, 255.3), 'cafe')
   assert.ok(new Set(windows.map(({ kind }) => kind)).size >= 4)

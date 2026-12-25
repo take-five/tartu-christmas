@@ -37,7 +37,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Raekoja plats 11: which windows belong to Moniik and which to the bookshop Krisostomus is a guess
 - Raekoja plats 12 and 14: a list of August 2026 still has Pierre. It closed on 4 October 2026, and its rooms are dark. The red awnings can be gone too
 - Raekoja plats 20: Bepe behind the two windows to the square is a guess
-- Shop windows elsewhere: the kind of the shop is from OpenStreetMap, and the goods are inventions. A shop that OpenStreetMap does not have shows gifts and has no word on its sign
+- Shop windows elsewhere: the kind of the shop is from OpenStreetMap, and the goods are inventions. A shop that OpenStreetMap does not have shows gifts and has no word on its sign. The rooms of the kebab and wok places, with their grills, stoves, counters and guests, are inventions of the right kind, because no photo of the real ones was used
 - The opening hours at 17 shop doors are from OpenStreetMap. That each of these doors belongs to that shop is a guess, from the nearest shop on the map or the name above the door. The look of the sheet is an invention
 - Shop windows of the shopping centres: the kind follows the name above the window. Windows without a name show usual shops of a shopping centre, in random order. Shops for tools, pets, vapes and the household show the same shelves with boxes. The goods, the rooms of the offices and which offices are dark are inventions
 - Hotel Soho, Rüütli 9: a restaurant behind the windows of the ground floor is a guess
