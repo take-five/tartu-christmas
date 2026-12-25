@@ -1,0 +1,77 @@
+{
+  "id": 30234766,
+  "address": "Tiigi 13",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=2193962450765938 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "street": "https://www.mapillary.com/app/?pKey=679962923298099 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "west": "https://www.mapillary.com/app/?pKey=2934577630114086 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#e5dfa6",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#cfcbaa",
+  "frame": "#f4f4f1",
+  "pipe": "#8f9698",
+  "roof": {"cover": "tin", "colour": "#6a6d6e"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 36.1,
+      "source": "front",
+      "plinth": {"to": 2.3, "colour": "#7c8084", "surface": "plaster"},
+      "windows": [
+        {"x": [4.7], "y": 3.3, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [4.7], "y": 6.1, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [4.7], "y": 8.8, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [4.7], "y": 11.5, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [7.7, 10.4, 13.2, 16.0, 18.8, 21.6, 24.4, 27.2, 30.0, 32.8], "y": 3.3, "w": 1.4, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [7.7, 10.4, 13.2, 16.0, 18.8, 21.6, 24.4, 27.2, 30.0, 32.8], "y": 6.1, "w": 1.4, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [7.7, 10.4, 13.2, 16.0, 18.8, 21.6, 24.4, 27.2, 30.0, 32.8], "y": 8.8, "w": 1.4, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [7.7, 10.4, 13.2, 16.0, 18.8, 21.6, 24.4, 27.2, 30.0, 32.8], "y": 11.5, "w": 1.4, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [4.7, 7.7, 10.4, 13.2, 16.0, 18.8, 21.6, 24.4, 27.2, 30.0, 32.8], "y": 0.75, "w": 1.4, "h": 1.1, "panes": "pair", "surround": "none"}
+      ],
+      "panels": [
+        {"x": [7.7], "y": 4.699999999999999, "w": 1.4, "h": 1.3, "d": 0.03, "colour": "#f0edcb", "surface": "plaster"},
+        {"x": [7.7], "y": 7.5, "w": 1.4, "h": 1.3, "d": 0.03, "colour": "#f0edcb", "surface": "plaster"},
+        {"x": [7.7], "y": 10.200000000000001, "w": 1.4, "h": 1.3, "d": 0.03, "colour": "#f0edcb", "surface": "plaster"}
+      ],
+      "pipes": [0.4]
+    },
+    {
+      "ringPoint": 7,
+      "length": 36.1,
+      "source": "west",
+      "plinth": {"to": 2.3, "colour": "#7c8084", "surface": "plaster"},
+      "windows": [
+        {"x": [31.6], "y": 3.3, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [31.6], "y": 6.1, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [31.6], "y": 8.8, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [31.6], "y": 11.5, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [3.0, 5.4, 7.8, 10.2, 12.4, 14.6, 16.9, 19.1, 21.5, 24.0, 26.5, 29.0], "y": 3.3, "w": 1.4, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [3.0, 5.4, 7.8, 10.2, 12.4, 14.6, 16.9, 19.1, 21.5, 24.0, 26.5, 29.0], "y": 6.1, "w": 1.4, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [3.0, 5.4, 7.8, 10.2, 12.4, 14.6, 16.9, 19.1, 21.5, 24.0, 26.5, 29.0], "y": 8.8, "w": 1.4, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [3.0, 5.4, 7.8, 10.2, 12.4, 14.6, 16.9, 19.1, 21.5, 24.0, 26.5, 29.0], "y": 11.5, "w": 1.4, "h": 1.35, "panes": "pair", "surround": "sill"}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 12.2,
+      "source": "west",
+      "plinth": {"to": 2.3, "colour": "#7c8084", "surface": "plaster"},
+      "windows": [
+        {"x": [3.8, 7.7], "y": 3.3, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [3.8, 7.7], "y": 6.1, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [3.8, 7.7], "y": 8.8, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [3.8, 7.7], "y": 11.5, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 12.2,
+      "source": "guess",
+      "plinth": {"to": 2.3, "colour": "#7c8084", "surface": "plaster"},
+      "windows": [
+        {"x": [4.5, 8.4], "y": 3.3, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 8.4], "y": 6.1, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 8.4], "y": 8.8, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [4.5, 8.4], "y": 11.5, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"}
+      ]
+    }
+  ]
+}
