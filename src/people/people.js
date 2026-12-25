@@ -53,7 +53,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   const files = new PathFiles({ network, town: city.town, terrain: city.terrain, read: readPaths })
   // The paths arrive while the characters load.
   files.follow(camera.position.x, camera.position.z)
-  const { characters, first, arrivals, twins, complete } = await loadCharacters(field, { pause })
+  const { characters, first, arrivals, twins, complete } = await loadCharacters(field, { pause, tallest: renderer.capabilities.maxTextureSize })
   const group = new THREE.Group()
   const drawing = new PeopleRenderer(group, { capacity: CAPACITY, detailed: quality.detailedPeople, middle: quality.plainPeople })
   const skates = new Skates(group, field)

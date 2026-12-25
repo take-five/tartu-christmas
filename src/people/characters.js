@@ -41,8 +41,9 @@ export async function unpacked(buffer) {
  * without a coat and a hat, and `complete(twin)` gets the file of a twin after all arrivals. The files of the first ones are
  * fetched before all others, so that the first people come early.
  * `pause()` runs between small steps of work, so that the page can draw frames while people load.
+ * `tallest` is the largest side of a texture on this device.
  */
-export async function loadCharacters(field, { folder = './people/', pause } = {}) {
+export async function loadCharacters(field, { folder = './people/', pause, tallest } = {}) {
   const read = async (file, as = 'arrayBuffer') => {
     const response = await fetch(folder + file)
     if (!response.ok) throw new Error(`${folder}${file} is missing (${response.status})`)
@@ -72,11 +73,11 @@ export async function loadCharacters(field, { folder = './people/', pause } = {}
       const { scene } = await parse(files.get(file))
       files.delete(file)
       await pause?.()
-      yield await complete(character, scene, animations.get(moves), field, { rigs, sheet, pause })
+      yield await complete(character, scene, animations.get(moves), field, { rigs, sheet, pause, tallest })
     }
   }
   const twins = new Map(entries.filter(({ indoors }) => indoors).map((entry) => [entry.id, { ...describe(entry), isTwin: true }]))
-  const completeTwin = async (twin) => complete(twin, (await parse(read(twin.indoors))).scene, animations.get(twin.animations), field, { rigs, sheet, pause })
+  const completeTwin = async (twin) => complete(twin, (await parse(read(twin.indoors))).scene, animations.get(twin.animations), field, { rigs, sheet, pause, tallest })
   return { characters, first, arrivals: arrivals(), twins, complete: completeTwin }
 }
 
@@ -91,7 +92,7 @@ async function readSheet({ colour, normal }, read) {
 }
 
 /** Adds the drawable part to a character. `rigs` keeps the baked clips for the next characters with the same skeleton. */
-export async function complete(character, scene, animations, field, { rigs = new Map(), sheet, pause } = {}) {
+export async function complete(character, scene, animations, field, { rigs = new Map(), sheet, pause, tallest } = {}) {
   scene.updateMatrixWorld(true)
   const meshes = []
   scene.traverse((o) => { if (o.isSkinnedMesh) meshes.push(o) })
@@ -107,7 +108,7 @@ export async function complete(character, scene, animations, field, { rigs = new
     })
     const moves = [...movesFrom(animations, character), ...held]
     const played = [...animations.filter(({ name }) => character.clips[name]), ...moves]
-    const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, { pause })
+    const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, { pause, tallest })
     rigs.set(key, { bake, texture: boneTexture(bake) })
   }
   const { bake, texture } = rigs.get(key)
