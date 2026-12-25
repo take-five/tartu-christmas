@@ -1,0 +1,29 @@
+{
+  "id": 5694266,
+  "address": "Herne 50a",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=295506168845427 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "front2": "https://www.mapillary.com/app/?pKey=1117483438656764 (jorrarro, CC BY-SA 4.0, 2021-09-25)"},
+  "colour": "#38433d",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#7a2f35",
+  "frame": "#6f5b57",
+  "pipe": "#4a4644",
+  "roof": {"cover": "tile", "colour": "#6b5d58"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 7.2,
+      "source": "front",
+      "plinth": {"to": 0.35, "colour": "#4c524d", "surface": "plaster"},
+      "windows": [{"x": [1.6, 5.25], "y": 1.0, "w": 1.25, "h": 1.5, "panes": "cross", "surround": "boards"}],
+      "painting": [
+        {"colour": "#7a2f35", "points": [[1.1, 3.75], [2.4, 3.75], [2.4, 5.1], [1.1, 5.1]]},
+        {"colour": "#4a545c", "points": [[1.18, 3.83], [1.71, 3.83], [1.71, 5.02], [1.18, 5.02]]},
+        {"colour": "#4a545c", "points": [[1.79, 3.83], [2.32, 3.83], [2.32, 5.02], [1.79, 5.02]]},
+        {"colour": "#7a2f35", "points": [[4.55, 3.75], [5.85, 3.75], [5.85, 5.1], [4.55, 5.1]]},
+        {"colour": "#4a545c", "points": [[4.63, 3.83], [5.16, 3.83], [5.16, 5.02], [4.63, 5.02]]},
+        {"colour": "#4a545c", "points": [[5.24, 3.83], [5.77, 3.83], [5.77, 5.02], [5.24, 5.02]]}
+      ]
+    }
+  ]
+}

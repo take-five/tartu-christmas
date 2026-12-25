@@ -1,0 +1,26 @@
+{
+  "id": 728256,
+  "address": "Marja 22",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1143129896095137 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "front2": "https://www.mapillary.com/app/?pKey=380209900361109 (jorrarro, CC BY-SA 4.0, 2021-09-25)"},
+  "colour": "#75583a",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#5a432c",
+  "frame": "#eceae3",
+  "pipe": "#4a4644",
+  "roof": {"cover": "sheet", "colour": "#55504c"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 13.9,
+      "source": "front",
+      "plinth": {"to": 0.5, "colour": "#8a5242", "surface": "brick"},
+      "windows": [
+        {"x": [1.9, 4.5, 7.1, 9.7, 12.2], "y": 5.0, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards"},
+        {"x": [1.9, 4.5, 9.7, 12.2], "y": 1.65, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 7.15, "y": 0.35, "w": 1.3, "h": 2.5, "colour": "#a07f58", "surround": "boards"}],
+      "canopies": [{"x": 7.15, "y": 3.3, "w": 2.6, "d": 1.1, "rise": 0.6, "colour": "#7d8588"}]
+    }
+  ]
+}
