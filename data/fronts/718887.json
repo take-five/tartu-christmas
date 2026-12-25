@@ -1,0 +1,37 @@
+{
+  "id": 718887,
+  "address": "Roosi 45, timber house with a cross gable",
+  "sources": {"jaama": "https://www.mapillary.com/app/?pKey=127820106639415 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "corner": "https://www.mapillary.com/app/?pKey=174965008379956 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "roosi": "https://www.mapillary.com/app/?pKey=1143613343167229 (jorrarro, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#806a47",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#8b8070",
+  "frame": "#ebe8df",
+  "pipe": "#6a6256",
+  "roof": {"cover": "tin", "colour": "#4b484a"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 15.5,
+      "source": "jaama",
+      "parts": [
+        {"from": 0, "to": 4.2, "plinth": {"to": 2.1, "colour": "#5f574b", "surface": "plaster"}, "windows": [{"x": [1.6], "y": 3.0, "w": 0.75, "h": 1.5, "panes": "cross", "surround": "boards"}]},
+        {"from": 4.2, "to": 11.4, "plinth": {"to": 2.1, "colour": "#5f574b", "surface": "plaster"}, "windows": [{"x": [6.3, 9.0], "y": 2.95, "w": 1.15, "h": 1.5, "panes": "cross", "surround": "boards"}, {"x": [6.3, 9.0], "y": 6.1, "w": 1.1, "h": 1.1, "panes": "one", "surround": "boards"}], "bands": [{"y": 7.62, "h": 0.12, "d": 0.12}]},
+        {"from": 11.4, "to": 15.5, "plinth": {"to": 2.1, "colour": "#5f574b", "surface": "plaster"}, "windows": [{"x": [13.2], "y": 3.05, "w": 1.1, "h": 1.5, "panes": "one", "surround": "boards"}]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 8.4,
+      "source": "corner",
+      "plinth": {"to": 1.75, "colour": "#5f574b", "surface": "plaster"},
+      "windows": [{"x": [2.9, 5.6], "y": 2.7, "w": 1.0, "h": 1.6, "panes": "cross", "surround": "boards"}],
+      "painting": [
+        {"colour": "#efeee8", "points": [[3.65, 6.3], [4.75, 6.3], [4.75, 7.7], [3.65, 7.7]]},
+        {"colour": "#4a545c", "points": [[3.73, 6.38], [4.16, 6.38], [4.16, 7.62], [3.73, 7.62]]},
+        {"colour": "#4a545c", "points": [[4.24, 6.38], [4.67, 6.38], [4.67, 7.62], [4.24, 7.62]]}
+      ],
+      "bands": [{"y": 5.4, "h": 0.12, "d": 0.1}]
+    }
+  ]
+}

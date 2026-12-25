@@ -1,0 +1,61 @@
+{
+  "id": 643932,
+  "address": "Jaama 31",
+  "sources": {"roosi": "https://www.mapillary.com/app/?pKey=647257913425487 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "corner": "https://www.mapillary.com/app/?pKey=1225090154904954 (jorrarro, CC BY-SA 4.0, 2022-08-13)"},
+  "colour": "#75593f",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#5a3a30",
+  "frame": "#f0eee8",
+  "pipe": "#d8d6d0",
+  "roof": {"cover": "tin", "colour": "#7e8a90"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 16.4,
+      "source": "roosi",
+      "windows": [
+        {"x": [1.3, 4.5, 7.6, 9.9, 13.2], "y": 6.9, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "boards"},
+        {"x": [1.3, 4.5, 7.4, 9.7, 13.1], "y": 3.6, "w": 1.1, "h": 1.7, "panes": "cross", "surround": "boards"}
+      ],
+      "bands": [{"y": 6.0, "h": 0.12, "d": 0.1, "colour": "#b9aea0"}],
+      "pipes": [16.1],
+      "plinth": {"to": 2.65, "colour": "#857d6f", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 0,
+      "length": 2.9,
+      "source": "corner",
+      "windows": [
+        {"x": [1.45], "y": 3.3, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "boards"},
+        {"x": [1.46], "y": 6.5, "w": 2.45, "h": 1.95, "panes": "triple", "surround": "flat"}
+      ],
+      "bands": [{"y": 6.0, "h": 0.3, "d": 0.25, "colour": "#5f4a38"}],
+      "plinth": {"to": 2.65, "colour": "#857d6f", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 4,
+      "length": 14.0,
+      "source": "corner",
+      "windows": [
+        {"x": [1.8], "y": 6.9, "w": 1.5, "h": 1.6, "panes": "triple", "surround": "boards"},
+        {"x": [4.4, 7.5, 10.0, 12.5], "y": 6.9, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"},
+        {"x": [4.3, 7.5, 10.0, 12.5], "y": 3.6, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 1.3, "y": 2.55, "w": 1.1, "h": 2.4, "colour": "#5d3f34", "light": 0.4}],
+      "bands": [{"y": 6.0, "h": 0.12, "d": 0.1, "colour": "#b9aea0"}],
+      "pipes": [11.4],
+      "plinth": {"to": 2.65, "colour": "#857d6f", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 2,
+      "length": 12.2,
+      "source": "guess",
+      "windows": [
+        {"x": [3.3, 8.6], "y": 3.6, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "boards"},
+        {"x": [3.3, 8.6], "y": 6.9, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}
+      ],
+      "eave": 9.2
+    }
+  ]
+}

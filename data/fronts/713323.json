@@ -1,0 +1,36 @@
+{
+  "id": 713323,
+  "address": "Roosi 53",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1036455983680331 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "near": "https://www.mapillary.com/app/?pKey=861701481460761 (jorrarro, CC BY-SA 4.0, 2022-08-13)"},
+  "colour": "#a58f64",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6d3431",
+  "frame": "#f0ede4",
+  "pipe": "#6b6459",
+  "roof": {"cover": "tin", "colour": "#5a5550"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 12.7,
+      "source": "front",
+      "plinth": {"to": 1.4, "colour": "#8f8674", "surface": "plaster"},
+      "windows": [
+        {"x": [1.5, 3.8, 6.3, 8.8, 11.1], "y": 5.35, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"},
+        {"x": [1.4, 3.6, 8.5, 10.8], "y": 2.35, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 6.0, "y": 0.75, "w": 1.5, "h": 3.2, "colour": "#a48f6c", "light": 0.7, "steps": 3}],
+      "bands": [{"y": 4.3, "h": 0.1, "d": 0.08, "colour": "#6f5f45"}],
+      "pipes": [0.15, 12.5]
+    },
+    {
+      "ringPoint": 6,
+      "length": 8.4,
+      "source": "guess",
+      "windows": [
+        {"x": [2.0], "y": 2.35, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "boards"},
+        {"x": [2.0], "y": 5.35, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "boards"}
+      ]
+    }
+  ]
+}

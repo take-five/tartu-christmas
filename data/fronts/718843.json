@@ -1,0 +1,36 @@
+{
+  "id": 718843,
+  "address": "Puiestee 69",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=831801850784528 (richlv, CC BY-SA 4.0, 2019-04-21)", "gable": "https://www.mapillary.com/app/?pKey=917789905737345 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#7f5932",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#5a3a28",
+  "frame": "#eeece6",
+  "pipe": "#4b4038",
+  "roof": {"cover": "sheet", "colour": "#7b766d"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 15.1,
+      "source": "front",
+      "plinth": {"to": 0.6, "colour": "#7c746a", "surface": "plaster"},
+      "windows": [
+        {"x": [2.1, 4.1, 7.6, 10.3, 13.1], "y": 3.85, "w": 0.98, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [2.1, 4.1, 13.1], "y": 0.95, "w": 1.0, "h": 1.6, "panes": "cross", "surround": "boards"},
+        {"x": [7.6], "y": 0.95, "w": 1.0, "h": 1.6, "panes": "cross", "surround": "boards", "shutters": "#8a6a35"}
+      ],
+      "doors": [{"x": 10.0, "y": 0.3, "w": 1.1, "h": 2.5, "colour": "#5d4326", "light": 0.5}],
+      "bands": [{"y": 2.95, "h": 0.12, "d": 0.07}],
+      "pipes": [14.8]
+    },
+    {
+      "ringPoint": 1,
+      "length": 11.0,
+      "source": "gable",
+      "colour": "#e2d3b8",
+      "surface": "limestone",
+      "windows": []
+    }
+  ]
+}

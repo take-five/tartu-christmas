@@ -1,0 +1,33 @@
+{
+  "id": 714583,
+  "address": "Roosi 33",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=5781769381856789 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "left": "https://www.mapillary.com/app/?pKey=513494360709989 (jorrarro, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#7b6045",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6d352e",
+  "frame": "#eeebe4",
+  "pipe": "#6e4636",
+  "roof": {"cover": "tin", "colour": "#6b5a50"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 16.5,
+      "source": "front",
+      "plinth": {"to": 1.0, "colour": "#6f655b", "surface": "plaster"},
+      "windows": [
+        {"x": [2.4, 5.5, 8.5, 11.5, 14.6], "y": 5.05, "w": 0.98, "h": 1.7, "panes": "cross", "surround": "boards"},
+        {"x": [2.4, 5.5, 8.6, 11.6, 14.6], "y": 1.65, "w": 1.0, "h": 1.7, "panes": "cross", "surround": "boards"}
+      ],
+      "bands": [{"y": 4.05, "h": 0.14, "d": 0.08, "colour": "#6f4a35"}],
+      "pipes": [0.35, 7.1]
+    },
+    {
+      "ringPoint": 4,
+      "length": 11.0,
+      "source": "left",
+      "plinth": {"to": 0.8, "colour": "#6f655b", "surface": "plaster"},
+      "windows": []
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": 715872,
+  "address": "Roosi 39",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=144035024988769 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "gable": "https://www.mapillary.com/app/?pKey=1114477212755889 (jorrarro, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#7d7466",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#74302c",
+  "frame": "#efede6",
+  "pipe": "#5b5048",
+  "roof": {"cover": "tin", "colour": "#5d5a56"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 22.7,
+      "source": "front",
+      "plinth": {"to": 1.0, "colour": "#6d675d", "surface": "plaster"},
+      "windows": [
+        {"x": [1.7, 4.3, 9.9, 12.35, 14.9, 20.6], "y": 4.95, "w": 0.95, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [7.25, 17.7], "y": 4.95, "w": 1.6, "h": 1.5, "panes": "triple", "surround": "boards"},
+        {"x": [4.2, 9.8, 12.4, 15.1, 20.6], "y": 1.55, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "boards"},
+        {"x": [7.1, 17.9], "y": 1.55, "w": 1.75, "h": 1.85, "panes": "triple", "surround": "boards"}
+      ],
+      "doors": [{"x": 1.6, "y": 0.75, "w": 1.05, "h": 2.6, "colour": "#5a4238"}],
+      "bands": [{"y": 4.0, "h": 0.1, "d": 0.06}],
+      "pipes": [10.95, 22.4]
+    },
+    {
+      "ringPoint": 5,
+      "length": 12.0,
+      "source": "gable",
+      "plinth": {"to": 0.9, "colour": "#6d675d", "surface": "plaster"},
+      "windows": [
+        {"x": [3.35, 9.05], "y": 1.4, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "boards"},
+        {"x": [3.3, 9.0], "y": 5.15, "w": 1.1, "h": 1.5, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#efeee8", "points": [[5.2, 8.2], [6.2, 8.2], [6.2, 9.45], [5.2, 9.45]]},
+        {"colour": "#4a545c", "points": [[5.28, 8.28], [5.66, 8.28], [5.66, 9.37], [5.28, 9.37]]},
+        {"colour": "#4a545c", "points": [[5.74, 8.28], [6.12, 8.28], [6.12, 9.37], [5.74, 9.37]]}
+      ]
+    }
+  ]
+}

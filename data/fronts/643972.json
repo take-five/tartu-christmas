@@ -1,0 +1,32 @@
+{
+  "id": 643972,
+  "address": "Roosi, modern house with an open garage beside Roosi 26",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1719488455083678 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "street": "https://www.mapillary.com/app/?pKey=784123679385540 (jorrarro, CC BY-SA 4.0, 2022-08-13)"},
+  "colour": "#a19c8a",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#efeee9",
+  "frame": "#efeee9",
+  "pipe": "#6c6d6a",
+  "roof": {"cover": "tin", "colour": "#6e6f6c"},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 11.2,
+      "source": "front",
+      "zones": [{"to": 3.4, "colour": "#aaa694"}, {"to": 8.4, "colour": "#8f8b7e"}],
+      "windows": [{"x": [2.95, 5.65, 8.35], "y": 5.65, "w": 1.9, "h": 0.5, "panes": "one", "surround": "flat"}]
+    },
+    {
+      "ringPoint": 8,
+      "length": 6.5,
+      "source": "front",
+      "windows": [
+        {"x": [1.05], "y": 4.85, "w": 0.5, "h": 2.0, "panes": "one", "surround": "flat"},
+        {"x": [3.9], "y": 4.95, "w": 1.7, "h": 1.25, "panes": "pair", "surround": "flat"}
+      ],
+      "passages": [{"x": 2.7, "w": 4.8, "h": 2.6, "y": 0.4}],
+      "panels": [{"x": [3.1], "y": 3.05, "w": 6.0, "h": 0.65, "d": 0.05, "colour": "#b9b5a6", "surface": "boards"}]
+    }
+  ]
+}

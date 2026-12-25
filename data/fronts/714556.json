@@ -1,0 +1,42 @@
+{
+  "id": 714556,
+  "address": "Puiestee 71",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=2983241668631513 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#d9c0ae",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#4b3b35",
+  "frame": "#f3f1ea",
+  "pipe": "#8a3a38",
+  "roof": {"cover": "sheet", "colour": "#a63d3c"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 9.7,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.1, "plinth": {"to": 0.7, "colour": "#6f6a64", "surface": "plaster"}, "windows": [{"x": [3.25], "y": 1.65, "w": 1.6, "h": 1.6, "panes": "triple", "surround": "boards"}]},
+        {"from": 4.1, "to": 6.2, "plinth": {"to": 0.7, "colour": "#6f6a64", "surface": "plaster"}, "windows": [{"x": [5.15], "y": 5.0, "w": 1.4, "h": 1.3, "panes": "pair", "surround": "boards"}]},
+        {"from": 6.2, "to": 9.7, "plinth": {"to": 0.7, "colour": "#6f6a64", "surface": "plaster"}, "windows": [{"x": [7.6], "y": 1.65, "w": 1.6, "h": 1.6, "panes": "triple", "surround": "boards"}]}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 7.7,
+      "source": "front",
+      "colour": "#f0e6d2",
+      "painting": [
+        {"colour": "#efeee8", "points": [[3.6, 5.0], [5.2, 5.0], [5.2, 6.25], [3.6, 6.25]]},
+        {"colour": "#4a545c", "points": [[3.68, 5.08], [4.36, 5.08], [4.36, 6.17], [3.68, 6.17]]},
+        {"colour": "#4a545c", "points": [[4.44, 5.08], [5.12, 5.08], [5.12, 6.17], [4.44, 6.17]]}
+      ]
+    },
+    {
+      "ringPoint": 7,
+      "length": 4.5,
+      "source": "guess",
+      "plinth": {"to": 0.7, "colour": "#6f6a64", "surface": "plaster"},
+      "windows": [{"x": [2.2], "y": 1.65, "w": 1.5, "h": 1.4, "panes": "pair", "surround": "boards"}]
+    }
+  ]
+}
