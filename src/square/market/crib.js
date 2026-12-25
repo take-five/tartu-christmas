@@ -6,6 +6,7 @@ import { CRIB, CRIB_BOX } from '../layout.js'
 import { beam, floorUnder, outline, propFrame } from '../propFrame.js'
 
 const WHITE = rgb('#dcdfdf')
+const SNOW = rgb('#c9d2e0')
 const WOOD = rgb('#8d5c33')
 const [L, W] = [0.48, 0.38]
 const [DESK, EAVE, TOP] = [0.82, 1.42, 1.88]
@@ -37,6 +38,8 @@ function stand(ctx, f) {
     bar([L, 0.05, d], [0, DESK, d], 0.022)
   }
   ctx.wood.box(f, -L - 0.07, L + 0.07, DESK, DESK + 0.05, -W - 0.07, W + 0.07, WOOD, { back: true })
+  // The case stands on the board, and snow lies on the rim around it.
+  for (const [s0, s1, d0, d1] of [[-L - 0.06, L + 0.06, W + 0.01, W + 0.06], [-L - 0.06, -L - 0.01, -W, W], [L + 0.01, L + 0.06, -W, W]]) ctx.snow.box(f, s0, s1, DESK + 0.05, DESK + 0.075, d0, d1, SNOW, { back: true })
 }
 
 /** A case with a white roof that falls to its glass front. */
@@ -51,7 +54,10 @@ function box(ctx, f, y, eave, top) {
   const up = [(n[0] * (top - eave)) / fall, (W + 0.05) / fall, (n[1] * (top - eave)) / fall]
   ctx.paint.poly([f.at(-L - 0.03, eave, W + 0.03), f.at(L + 0.03, eave, W + 0.03), f.at(L + 0.03, top, -0.05), f.at(-L - 0.03, top, -0.05)], up, WHITE)
   ctx.paint.poly([f.at(-L, top, -W), f.at(L, top, -W), f.at(L, top, -0.05), f.at(-L, top, -0.05)], [0, 1, 0], WHITE)
-  ctx.snow.poly([f.at(-L, top + 0.03, -W), f.at(L, top + 0.03, -W), f.at(L, top + 0.03, -0.05), f.at(-L, top + 0.03, -0.05)], [0, 1, 0], rgb('#c9d2e0'))
+  ctx.snow.poly([f.at(-L, top + 0.03, -W), f.at(L, top + 0.03, -W), f.at(L, top + 0.03, -0.05), f.at(-L, top + 0.03, -0.05)], [0, 1, 0], SNOW)
+  // The front of the roof is steep, and snow stays on its upper part.
+  const down = (q) => [top + (eave - top) * q + 0.02, -0.05 + (W + 0.08) * q + 0.015]
+  ctx.snow.poly([f.at(-L, ...down(0.45)), f.at(L, ...down(0.45)), f.at(L, ...down(0)), f.at(-L, ...down(0))], up, SNOW)
   ctx.pane.poly([f.at(-L, y, W), f.at(L, y, W), f.at(L, eave, W), f.at(-L, eave, W)], [n[0], 0, n[1]], [1, 1, 1])
 }
 

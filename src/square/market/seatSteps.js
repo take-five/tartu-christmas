@@ -6,6 +6,7 @@ import { FOOT, beam, floorUnder, outline, propFrame } from '../propFrame.js'
 import { spruceRope } from '../../geo/spruce.js'
 
 const WHITE = rgb('#d9dcdc')
+const SNOW = rgb('#c9d2e0')
 const [STEPS, TOP, HEIGHT] = [9, 2.27, 2.55]
 
 export function addSeatSteps(ctx, ground) {
@@ -17,6 +18,10 @@ export function addSeatSteps(ctx, ground) {
     for (let k = 0; k < STEPS; k++) {
       const [y0, y1] = [(k / STEPS) * TOP, ((k + 1) / STEPS) * TOP]
       ctx.wood.box(f, -L + 0.06, L - 0.06, k ? y0 : FOOT, y1, -W + 0.05, W - 0.05 - (k / STEPS) * (2 * W - 0.4), rgb(k % 2 ? '#3b2a26' : '#443130'), { back: true })
+      // People sit in the middle, and the snow stays at both ends. The highest step is all white.
+      const front = W - 0.05 - (k / STEPS) * (2 * W - 0.4)
+      const behind = k === STEPS - 1 ? -W + 0.05 : front - (2 * W - 0.4) / STEPS
+      for (const [a, b] of k === STEPS - 1 ? [[-L + 0.06, L - 0.06]] : [[-L + 0.06, -L + 0.42], [L - 0.5, L - 0.06]]) ctx.snow.box(f, a, b, y1, y1 + 0.04, behind, front - 0.02, SNOW, { back: true })
     }
     for (const s of [-L, L]) {
       for (const d of [-W, W]) bar([s, FOOT, d], [s, HEIGHT, d])

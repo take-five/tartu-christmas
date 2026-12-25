@@ -8,6 +8,7 @@ import { FOOT, beam, rod } from '../propFrame.js'
 import { smallSpruce, spruceRope } from '../../geo/spruce.js'
 
 const BLACK = rgb('#14161a')
+const SNOW = rgb('#c9d2e0')
 const POSTS = 8
 const RING = 5.6
 /** Radius and height of a bent rod of the dome, as a part of the radius of the pavilion. */
@@ -27,6 +28,9 @@ export function addGarlandPavilion(ctx, ground) {
     const at = (y) => new THREE.Matrix4().makeTranslation(x, y, z)
     ctx.wood.add(new THREE.CylinderGeometry(radius + 0.1, radius + 0.1, 0.1 - FOOT, 32), at((0.1 + FOOT) / 2 - 0.02), rgb('#4a3423'))
     ctx.fabric.add(new THREE.CircleGeometry(radius - 0.02, 32).rotateX(-Math.PI / 2), at(0.09), rgb('#6e4c30'))
+    // Snow falls through the open dome. It stays between the trees, and feet mix it with the wood chips near the posts.
+    const edge = (k) => { const a = (k / 72) * Math.PI * 2; return on(a, radius * (0.68 + 0.06 * Math.sin(a * 3 + 1) + 0.035 * Math.sin(a * 7) + 0.015 * Math.sin(a * 17)), 0.095) }
+    for (let k = 0; k < 72; k++) ctx.snow.poly([on(0, 0, 0.13), edge(k), edge(k + 1)], [0, 1, 0], SNOW)
     for (let k = 0; k < POSTS; k++) {
       const [a, next] = [post(k), post(k + 1)]
       beam(ctx.metal, on(a, radius, FOOT), on(a, radius, RING), 0.055, BLACK)
@@ -39,7 +43,7 @@ export function addGarlandPavilion(ctx, ground) {
     dome(ctx, on, at)
     greenery(ctx, on, random)
     for (const [a, r, height] of TREES) { const [px, , pz] = on(a, r); smallSpruce(ctx, px, 0.05, pz, height, random) }
-    for (const [a, r] of STUMPS) { const [px, , pz] = on(a, r); ctx.wood.add(new THREE.CylinderGeometry(0.19, 0.21, 0.42, 10), new THREE.Matrix4().makeTranslation(px, 0.3, pz), rgb('#7d5a38')) }
+    for (const [a, r] of STUMPS) { const [px, , pz] = on(a, r); ctx.wood.add(new THREE.CylinderGeometry(0.19, 0.21, 0.42, 10), new THREE.Matrix4().makeTranslation(px, 0.3, pz), rgb('#7d5a38')); ctx.snow.add(new THREE.CylinderGeometry(0.16, 0.19, 0.05, 10), new THREE.Matrix4().makeTranslation(px, 0.535, pz), SNOW) }
     for (let k = 0; k < 6; k++) ctx.field.add(...on((k / 6) * Math.PI * 2, radius * 0.8, 3.1), '#ffb566', 6, 9)
   })
   for (let k = 0; k < POSTS; k++) { const [px, , pz] = on(post(k), radius); ctx.colliders.push({ x: px, z: pz, r: 0.14 }) }
@@ -56,6 +60,7 @@ function dome(ctx, on, at) {
     if (k % 2) ctx.bulbs.line(points, 0.35, WARM, 0.014, 0.2)
   }
   ctx.metal.add(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 16), at(8.06), BLACK)
+  ctx.snow.add(new THREE.CylinderGeometry(0.4, 0.45, 0.06, 16), at(8.15), SNOW)
 }
 
 /** The green ring, the strands that hang from it, and the white balls below them. */

@@ -7,11 +7,10 @@ import { lettering } from './parts/lettering.js'
 import { spot } from './playEquipment.js'
 
 // The playground that moved from Keskpark to Uueturu park in October 2026. The places of the swings, the carousel, the
-// tower and the slide are from OpenStreetMap. The shapes and colours are from photos of the city and of 25 December 2026.
+// tower and the slide are from OpenStreetMap. Its soft ground lies under the snow, see data/streets/uueturu.json. The shapes and colours are from photos of the city and of 25 December 2026.
 export const ids = [14379080207]
 
 const LIGHT_GREEN = rgb('#6fb08c')
-const DARK_GREEN = rgb('#357a60')
 const BLUE = rgb('#2b7cd0')
 const WOOD = rgb('#a9642f')
 const DARK = rgb('#23272a')
@@ -26,10 +25,6 @@ const BARK = rgb('#5a4635')
 const CUT = rgb('#c09a68')
 const BULB = [2.6, 1.8, 0.95]
 
-const EDGE = [[207.6, 302.4], [207.2, 308], [210, 312.2], [213.6, 316.9], [217, 319.4], [222.4, 318.6], [228.6, 313.8], [230.3, 309.4], [227.6, 304], [223.8, 300.4], [217.2, 299.2], [211.4, 300]]
-const MIDDLE = [217.6, 309]
-/** The blue way through the playground, from the entrance to the way out at the shops. */
-const WAY = [[213.4, 317.2], [214.8, 314.4], [217, 312], [219.4, 309.9], [220.8, 307], [223.2, 304], [226.6, 302.4]]
 const FENCES = [[[208.6, 301.2], [207.3, 303], [207, 308], [209.8, 312.3], [211.9, 315.2]], [[215.6, 318.7], [217.2, 319.7], [222.6, 318.9], [228.8, 314]]]
 const POLES = [[207.9, 300.8], [214.9, 310.9], [222.4, 310.9], [228.9, 304]]
 const TOWER = { at: [218.3, 316.2], angle: Math.atan2(-4.4, 7.9) }
@@ -47,7 +42,6 @@ function walked(line, step) {
 export function build(ctx, site) {
   const near = !site.far
   const c = { ctx, near, ground: site.ground, spot: ([x, z], angle = 0) => spot(ctx, site, x, z, angle) }
-  floor(c)
   FENCES.forEach((line) => fence(c, line))
   swings(c.spot([209.2, 305.4], -1.33), [['basket', -1.35], ['seat', 1.35]])
   swings(c.spot([211.7, 312.2], 0.95), [['seat', -0.7], ['seat', 0.7]])
@@ -63,30 +57,6 @@ export function build(ctx, site) {
   lights(c)
 }
 
-/** Soft ground in two greens with a blue way. It follows the slope of the park. People keep it free of snow. */
-function floor({ ctx, near, ground }) {
-  const on = ([x, z], lift) => [x, ground(x, z) + lift, z]
-  const rim = walked([...EDGE, EDGE[0]], near ? 1.2 : 4).slice(1)
-  const rings = near ? 7 : 3
-  const point = (k, ring) => rim[k % rim.length].map((v, a) => MIDDLE[a] + ((v - MIDDLE[a]) * ring) / rings)
-  rim.forEach((_, k) => {
-    for (let ring = 1; ring <= rings; ring++) {
-      const corners = [point(k, ring - 1), point(k, ring), point(k + 1, ring), point(k + 1, ring - 1)].map((p) => on(p, 0.05))
-      slope(ctx.plaster, corners.slice(ring === 1 ? 1 : 0), LIGHT_GREEN)
-    }
-  })
-  const line = walked(WAY, near ? 0.7 : 2.5)
-  const side = (i) => {
-    const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]]
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
-    return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]
-  }
-  for (const [half, wave, lift, colour] of [[2, 0.6, 0.065, DARK_GREEN], [1.05, 0.2, 0.08, BLUE]]) for (let i = 1; i < line.length; i++) {
-    const at = (j, sign) => on(line[j].map((v, a) => v + side(j)[a] * sign * (half + wave * Math.sin(j * 0.55 + sign))), lift)
-    slope(ctx.plaster, [at(i - 1, -1), at(i, -1), at(i, 1), at(i - 1, 1)], colour)
-  }
-}
-
 /** White boards with an upper edge that goes up and down like a wave. */
 function fence({ ctx, near, ground }, line) {
   const boards = walked(line, near ? 0.15 : 0.9)
@@ -100,7 +70,9 @@ function fence({ ctx, near, ground }, line) {
     const face = (d, sign) => ctx.paint.poly([[0, 0], [wide, 0], [wide, high(i)], [0, high(i)]].map(([s, h]) => [px + r[0] * s + n[0] * d, y + h, pz + r[1] * s + n[1] * d]), [n[0] * sign, 0, n[1] * sign], WHITE)
     face(0.02, 1)
     face(-0.02, -1)
-    if (near) ctx.paint.poly([[0, 0.02], [wide, 0.02], [wide, -0.02], [0, -0.02]].map(([s, d]) => [px + r[0] * s + n[0] * d, y + high(i), pz + r[1] * s + n[1] * d]), [0, 1, 0], WHITE)
+    const cap = (points, normal) => ctx.snow.poly(points.map(([s, h, d]) => [px + r[0] * s + n[0] * d, y + high(i) + h, pz + r[1] * s + n[1] * d]), normal, SNOW)
+    cap([[0, 0.035, 0.025], [wide, 0.035, 0.025], [wide, 0.035, -0.025], [0, 0.035, -0.025]], [0, 1, 0])
+    for (const d of near ? [0.025, -0.025] : []) cap([[0, 0, d], [wide, 0, d], [wide, 0.035, d], [0, 0.035, d]], [n[0] * Math.sign(d), 0, n[1] * Math.sign(d)])
   })
   line.slice(1).forEach((to, i) => ctx.colliders.push({ from: line[i], to, r: 0.08, y1: ground(...to) + 2.5 }))
 }
@@ -116,7 +88,7 @@ function swings(k, seats) {
     k.round(s, t, 0.12)
   }
   block(ctx.metal, f, [-half - 0.1, half + 0.1], [-0.07, 0.07], [high - 0.06, high + 0.08], DARK)
-  block(ctx.snow, f, [-half - 0.1, half + 0.1], [-0.06, 0.06], [high + 0.08, high + 0.11], SNOW)
+  block(ctx.snow, f, [-half - 0.1, half + 0.1], [-0.07, 0.07], [high + 0.08, high + 0.13], SNOW)
   for (const [kind, s] of seats) {
     const wide = kind === 'basket' ? 0.55 : 0.22
     if (near) for (const e of [-1, 1]) for (const t of kind === 'basket' ? [-0.38, 0.38] : [0]) bar(ctx.metal, [s + e * wide * 0.75, t, 0.5], [s + e * 0.28, 0, high], 0.012, BLACK, 3)
@@ -135,7 +107,13 @@ function pyramid({ ctx, f }, s, half, y, high, colour) {
   const [a, b, d, e] = [[-half, -half], [half, -half], [half, half], [-half, half]].map(([p, t]) => f.at(s + p, t, y))
   for (const [p, q] of [[a, b], [b, d], [d, e], [e, a]]) slope(ctx.paint, [p, q, f.at(s, 0, y + high)], colour)
   slope(ctx.paint, [a, b, d, e], colour, -1)
-  slope(ctx.snow, [f.at(s - half * 0.5, half * 0.5, y + high * 0.52), f.at(s + half * 0.5, half * 0.5, y + high * 0.52), f.at(s, 0, y + high + 0.02)], SNOW)
+  // The snow ends a little before the edge of the roof and is thick there.
+  const [out, low] = [half * 0.93, y + high * 0.07]
+  const [i, j, k, l] = [[-out, -out], [out, -out], [out, out], [-out, out]].map(([p, t]) => [s + p, t])
+  for (const [p, q] of [[i, j], [j, k], [k, l], [l, i]]) {
+    slope(ctx.snow, [f.at(...p, low + 0.06), f.at(...q, low + 0.06), f.at(s, 0, y + high + 0.07)], SNOW)
+    ctx.snow.poly([f.at(...p, low), f.at(...q, low), f.at(...q, low + 0.06), f.at(...p, low + 0.06)], f.direction((p[0] + q[0]) / 2 - s, (p[1] + q[1]) / 2), SNOW)
+  }
 }
 
 /** Two towers with roofs, bridges between them, and a high platform with a green slide that turns around its post. */
@@ -166,6 +144,12 @@ function tower(k) {
     for (const t of [-0.5, 0.5]) for (const up of [0.4, 0.85]) bar(ctx.fabric, [s0, t, y0 + up], [s1, t, y1 + up], 0.02, up > 0.5 ? RED : BLACK, 4)
     if (near) for (const t of [-0.5, 0.5]) for (let i = 1; i < 8; i++) bar(ctx.fabric, [s0 + ((s1 - s0) * i) / 8, t, y0], [s0 + ((s1 - s0) * i) / 8, t, y0 + 0.9], 0.01, BLACK, 3)
   }
+  // The last platform has no roof. On the bridges, feet wear the snow off in the middle.
+  const lies = (s0, s1, t0, t1, y) => block(ctx.snow, f, [s0, s1], [t0, t1], [y, y + 0.05], SNOW)
+  lies(6.2 - h, 6.2 + h, -h, h, 1.9)
+  for (const t of [-h, h]) lies(6.2 - h, 6.2 + h, t - 0.05, t + 0.05, 2.85)
+  for (const s of [6.2 - h, 6.2 + h]) for (const t of [-h, h]) lies(s - 0.07, s + 0.07, t - 0.07, t + 0.07, 2.95)
+  for (const [s0, s1, y] of [[h, 3.1 - h, 1.46], [3.1 + h, 6.2 - h, 1.69]]) for (const side of [-1, 1]) lies(s0, s1, side * 0.35 - 0.1, side * 0.35 + 0.1, y)
   // Slanted boards with ropes lead up to the first tower.
   for (const t of [-0.55, 0.55]) bar(ctx.wood, [-h, t, deck], [-h - 1.5, t, -0.1], 0.055, WOOD)
   for (let i = 1; i < (near ? 6 : 3); i++) {
@@ -198,12 +182,25 @@ function spiral({ ctx, near, f, bar, round }, s, top) {
 }
 
 /** A green hill with blue holds for climbing. */
-function mound({ ctx, near, lay, round }) {
+function mound({ ctx, near, f, lay, round }) {
   const [r, high] = [1.9, 0.95]
   lay(ctx.plaster, new THREE.SphereGeometry(1, near ? 20 : 8, near ? 6 : 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(r, high, r), [0, 0, -0.08], LIGHT_GREEN)
+  // Children climb it from all sides, so the snow stays on its upper part, and its edge is uneven.
+  const [around, up] = near ? [28, 5] : [10, 2]
+  const at = (i, k) => {
+    const turn = (i / around) * Math.PI * 2
+    const share = k / up
+    const tilt = share * (1.12 + 0.16 * Math.sin(turn * 3 + 1) + 0.1 * Math.sin(turn * 7))
+    // The edge goes a little into the hill.
+    const lift = 1.045 - 0.06 * share ** 3
+    return f.at(Math.cos(turn) * Math.sin(tilt) * r * lift, Math.sin(turn) * Math.sin(tilt) * r * lift, Math.cos(tilt) * high * lift - 0.08)
+  }
+  for (let i = 0; i < around; i++) for (let k = 0; k < up; k++) {
+    slope(ctx.snow, k ? [at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)] : [at(0, 0), at(i, 1), at(i + 1, 1)], SNOW)
+  }
   const random = rng(5)
   for (let i = 0; i < 9 && near; i++) {
-    const [turn, tilt] = [i * 0.7, random.range(0.35, 1)]
+    const [turn, tilt] = [i * 0.7, random.range(0.7, 1.35)]
     lay(ctx.paint, new THREE.SphereGeometry(0.13, 7, 4), [Math.cos(turn) * Math.sin(tilt) * r, Math.sin(turn) * Math.sin(tilt) * r, Math.cos(tilt) * high - 0.08], BLUE)
   }
   round(0, 0, r * 0.8)
@@ -227,7 +224,7 @@ function umbrella({ ctx, near, f, bar, lay, round }) {
     const [s, t] = [Math.cos(turn) * reach, Math.sin(turn) * reach]
     bar(ctx.metal, [0, 0, y - 0.6], [s, t, y], 0.035, BLACK, 4)
     lay(ctx.paint, new THREE.CylinderGeometry(0.58, 0.58, 0.05, near ? 18 : 8), [s, t, y + 0.03], colour)
-    lay(ctx.snow, new THREE.CircleGeometry(0.5, near ? 18 : 8).rotateX(-Math.PI / 2), [s, t, y + 0.065], SNOW)
+    lay(ctx.snow, new THREE.CylinderGeometry(0.5, 0.56, 0.06, near ? 18 : 8), [s, t, y + 0.085], SNOW)
   }
   round(0, 0, 0.12)
 }
@@ -238,6 +235,7 @@ function drumPanel(k) {
   for (const s of [-0.5, 0.5]) k.post(ctx.wood, s, 0, 1.35, 0.06, WOOD)
   for (const t of [-0.03, 0.03]) k.plate([[-0.45, 0.35], [0.45, 0.35], [0.45, 1.25], [-0.45, 1.25]], t, rgb('#2f7f6b'))
   if (near) for (const t of [-0.05, 0.05]) lay(ctx.paint, new THREE.TorusGeometry(0.26, 0.05, 4, 16), [0, t, 0.8], PALE_GREEN)
+  block(ctx.snow, k.f, [-0.57, 0.57], [-0.06, 0.06], [1.35, 1.39], SNOW)
   k.solid(-0.56, 0.56, -0.08, 0.08)
 }
 
@@ -253,6 +251,8 @@ function redBench(k) {
   if (near) for (const s of [-0.8, 0.8]) block(ctx.metal, f, [s - 0.03, s + 0.03], [-0.25, 0.22], [-0.05, 0.42], DARK)
   for (const t of [-0.17, 0, 0.17]) block(ctx.wood, f, [-0.95, 0.95], [t - 0.07, t + 0.07], [0.42, 0.46], rgb('#8f3527'))
   for (const y of [0.55, 0.72]) block(ctx.wood, f, [-0.95, 0.95], [-0.29, -0.25], [y, y + 0.12], rgb('#8f3527'))
+  block(ctx.snow, f, [-0.94, 0.94], [-0.24, 0.23], [0.46, 0.52], SNOW)
+  block(ctx.snow, f, [-0.94, 0.94], [-0.3, -0.24], [0.84, 0.88], SNOW)
   k.solid(-0.95, 0.95, -0.3, 0.25)
 }
 
@@ -280,7 +280,7 @@ function nature(c) {
   for (const [x, z, high] of [[231.6, 314.2, 0.35], [232.4, 313.3, 0.25], [226, 317, 0.3]]) {
     const k = c.spot([x, z])
     k.lay(ctx.wood, new THREE.CylinderGeometry(0.24, 0.27, high, wood), [0, 0, high / 2], BARK)
-    k.lay(ctx.wood, new THREE.CircleGeometry(0.24, wood).rotateX(-Math.PI / 2), [0, 0, high + 0.005], CUT)
+    k.lay(ctx.snow, new THREE.CylinderGeometry(0.21, 0.24, 0.06, wood), [0, 0, high + 0.03], SNOW)
     k.round(0, 0, 0.26)
   }
   const channel = c.spot([229.4, 315.2], 0.9)
@@ -293,7 +293,7 @@ function lights(c) {
     const k = c.spot(at)
     k.bar(c.ctx.metal, [0, 0, -0.1], [0, 0, 6.6], 0.065, BLACK)
     k.round(0, 0, 0.12)
-    c.ctx.field.add(...k.f.at(0, 0, 5), '#ffe0b4', 95, 21)
+    c.ctx.field.add(...k.f.at(0, 0, 5), '#ffe0b4', 40, 21)
     return k.f.at(0, 0, 6.5)
   })
   for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 0]]) {

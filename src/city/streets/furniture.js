@@ -46,8 +46,12 @@ function chair(ctx, frame, s, d, turn, colour) {
     ctx.metal.box(own, a - 0.03, a + 0.03, 0.62, 0.65, -0.22, 0.24, colour, { back: true })
   }
   ctx.metal.box(own, -0.23, 0.23, 0.42, 0.46, -0.22, 0.22, colour, { back: true })
+  lies(ctx, own, -0.21, 0.21, 0.46, -0.2, 0.2, 0.04)
   for (const h of [0.56, 0.68, 0.8]) ctx.metal.box(own, -0.23, 0.23, h, h + 0.07, -0.235, -0.205, colour, { back: true })
 }
+
+/** Snow on a flat top. */
+const lies = (ctx, frame, s0, s1, y, d0, d1, high = 0.05) => ctx.snow.box(frame, s0, s1, y, y + high, d0, d1, SNOW, { back: true })
 
 /** Text that lies on the ground, read by a person who looks to the opposite of `facing`. */
 function onGround(ctx, frame, text, width, height, d, colour) {
@@ -65,7 +69,12 @@ export const FURNITURE = {
       for (const d of [b - 0.36, b - 0.16, b + 0.04]) ctx.metal.box(frame, -a - 0.1, a + 0.1, 0.36, 0.46, d - 0.09, d + 0.09, DARK_WOOD, { back: true })
       for (const s of [a - 0.36, a - 0.16, a + 0.04]) ctx.metal.box(frame, s - 0.09, s + 0.09, 0.36, 0.46, -b, b - 0.47, DARK_WOOD, { back: true })
       ctx.snow.box(frame, -a + 0.08, a - 0.47, 0.18, 0.24, -b + 0.08, b - 0.47, SNOW)
-      ctx.snow.box(frame, -a, a * 0.4, 0.46, 0.5, b - 0.42, b + 0.08, SNOW, { back: true })
+      lies(ctx, frame, -a, a * 0.4, 0.46, b - 0.42, b + 0.08, 0.04)
+      lies(ctx, frame, a - 0.42, a + 0.08, 0.46, -b + 0.05, b - 0.5, 0.04)
+      lies(ctx, frame, -a, a, 0.3, -b, -b + 0.08, 0.04)
+      lies(ctx, frame, -a, -a + 0.08, 0.3, -b, b - 0.45, 0.04)
+    } else {
+      ctx.snow.box(frame, -a, a, 0, 0.3, -b, b, SNOW)
     }
     block(ctx, frame, y, -a - 0.1, a + 0.1, -b, b + 0.13)
   } },
@@ -87,6 +96,11 @@ export const FURNITURE = {
       tube(-a, a, up, up, k, k)
       tube(k, k, up, up, -a, a)
     }
+    for (const k of [-a, a]) {
+      lies(ctx, frame, -a, a, h + 0.03, k - 0.03, k + 0.03, 0.04)
+      lies(ctx, frame, k - 0.03, k + 0.03, h + 0.03, -a, a, 0.04)
+    }
+    lies(ctx, frame, -0.5, 0.5, 2.2, -0.05, 0.05, 0.03)
     for (const side of [1, -1]) {
       ctx.fabric.box(frame, -0.5, 0.5, 0.25, 2.2, side * 0.02, side * 0.05, BLACK, { back: true })
       if (near) for (const [line, w] of [[1.95, 0.5], [0.8, 0.7], [0.65, 0.55], [0.5, 0.62]]) {
@@ -113,13 +127,19 @@ export const FURNITURE = {
   } },
   /** Letters of steel tubes that hold bicycles. */
   letterRack: { own: true, r: ({ text }) => text.length * 0.42, build: (ctx, { y, frame, near }, { text }) => {
-    if (near) lettering(ctx.metal, { ...frame, at: (s, up, d) => frame.at(s, up, d) }, text, { s: 0, y: 0, height: 0.95, width: text.length * 0.8, weight: 0.08, d: -0.025, depth: 0.05, colour: STEEL, back: true })
+    const form = { s: 0, height: 0.95, width: text.length * 0.8, weight: 0.08, back: true }
+    if (near) {
+      lettering(ctx.metal, frame, text, { ...form, y: 0, d: -0.05, depth: 0.1, colour: STEEL })
+      // The same letters a little higher and thinner show only above the steel, where snow can lie.
+      lettering(ctx.snow, frame, text, { ...form, y: 0.03, d: -0.045, depth: 0.09, colour: SNOW })
+    }
     block(ctx, frame, y, -text.length * 0.4, text.length * 0.4, -0.2, 0.2)
   } },
   /** A low screen around a terrace. With `colours`, it has their upright bands and an oval sign. */
   terraceScreen: { own: true, r: 0.9, build: (ctx, { y, frame, near }, { colours = ['#17181a'] }) => {
     const w = 1.7 / colours.length
     colours.forEach((hex, i) => ctx.fabric.box(frame, i * w - 0.85, (i + 1) * w - 0.85, 0.1, 0.92, -0.02, 0.02, rgb(hex), { back: true }))
+    lies(ctx, frame, -0.87, 0.87, 0.92, -0.03, 0.03, 0.035)
     if (near) {
       for (const s of [-0.87, 0.87]) ctx.metal.box(frame, s - 0.02, s + 0.02, 0, 1, -0.02, 0.02, BLACK, { back: true })
       if (colours.length > 1) for (const side of [1, -1]) ctx.fabric.poly(Array.from({ length: 16 }, (_, i) => frame.at(Math.cos((i / 8) * Math.PI) * 0.4, 0.5 + Math.sin((i / 8) * Math.PI) * 0.27, side * 0.026)), [frame.n[0] * side, 0, frame.n[1] * side], rgb('#1b211d'))
@@ -142,6 +162,7 @@ export const FURNITURE = {
   chalkBoard: { r: 0.35, build: (ctx, { frame, near }) => {
     if (!near) return
     ctx.fabric.box(frame, -0.32, 0.32, 0.12, 1.05, -0.03, 0.03, BLACK, { back: true })
+    lies(ctx, frame, -0.36, 0.36, 1.1, -0.04, 0.04, 0.03)
     for (const s of [-0.34, 0.34]) ctx.metal.box(frame, s - 0.025, s + 0.025, 0, 1.1, -0.04, 0.04, rgb('#6b4a30'), { back: true })
     for (const [h, w] of [[0.88, 0.2], [0.7, 0.26], [0.55, 0.22], [0.4, 0.26]]) ctx.fabric.box(frame, -w, w, h, h + 0.035, 0.03, 0.034, WHITE)
   } },
@@ -158,6 +179,7 @@ export const FURNITURE = {
   /** A white pot as high as a table, with a small spruce. */
   whitePot: { r: 0.55, build: (ctx, { x, y, z, near }) => {
     ctx.plaster.add(new THREE.CylinderGeometry(0.52, 0.36, 1.05, near ? 16 : 6), move(x, y + 0.5, z), rgb('#dcdcd8'))
+    ctx.snow.add(new THREE.CylinderGeometry(0.42, 0.5, 0.07, near ? 16 : 6), move(x, y + 1.05, z), SNOW)
     smallSpruce(ctx, x, y + 0.95, z, 1.5, rng(Math.round(x * 10)))
   } },
   /** A concrete slope to a door, with a rail. It goes up to the left of a viewer. `size` is its length. */
@@ -243,6 +265,7 @@ export const FURNITURE = {
   infoBoard: { own: true, r: 0.7, build: (ctx, { y, frame, near }) => {
     for (const s of [-0.6, 0.6]) ctx.metal.box(frame, s - 0.04, s + 0.04, 0, 2.3, -0.04, 0.04, BLACK, { back: true })
     ctx.metal.box(frame, -0.6, 0.6, 1, 2.25, -0.03, 0.03, BLACK, { back: true })
+    lies(ctx, frame, -0.64, 0.64, 2.3, -0.04, 0.04, 0.04)
     if (near) for (const side of [1, -1]) for (let i = 0; i < 8; i++) {
       const [s, up] = [0.15 + ((i * 5) % 4) * 0.08, 2.05 - i * 0.12]
       ctx.paint.poly([[-0.5, 0], [s, 0], [s, 0.04], [-0.5, 0.04]].map(([a, h]) => frame.at(a * side, up + h, side * 0.035)), [frame.n[0] * side, 0, frame.n[1] * side], WHITE)
@@ -255,6 +278,9 @@ export const FURNITURE = {
     const half = new THREE.SphereGeometry(1, near ? 16 : 6, near ? 6 : 3, 0, Math.PI, 0, Math.PI / 2)
     ctx.plaster.add(half, move(x, y - 0.03, z).multiply(turn).multiply(new THREE.Matrix4().makeRotationY(Math.PI)).scale(new THREE.Vector3(0.95, 0.82, 0.55)), rgb('#55534d'))
     ctx.plaster.box(frame, -0.95, 0.95, 0.3, 0.42, -0.02, 0.5, rgb('#605e57'), { back: true })
+    lies(ctx, frame, -0.92, 0.92, 0.42, 0.1, 0.48)
+    // Snow on the upper part of the round back.
+    ctx.snow.add(half, move(x, y + 0.02, z).multiply(turn).multiply(new THREE.Matrix4().makeRotationY(Math.PI)).scale(new THREE.Vector3(0.72, 0.82, 0.46)), SNOW)
     ctx.plaster.poly(Array.from({ length: 13 }, (_, i) => frame.at(Math.cos((i / 12) * Math.PI) * 0.95, Math.sin((i / 12) * Math.PI) * 0.8, 0)), [frame.n[0], 0, frame.n[1]], rgb('#4b4944'))
     if (!near) return
     for (const s of [-0.75, 0.75]) ctx.plaster.box(frame, s - 0.16, s + 0.16, 0, 0.3, 0, 0.45, rgb('#55534d'))
