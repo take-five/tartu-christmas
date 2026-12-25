@@ -39,3 +39,15 @@ test('one-way streets have no lanes against their direction, and speeds keep to 
   assert.ok(streets.list.filter((s) => !s.back).length > 500)
   for (const street of streets.list) for (const lane of streets.lanes(street.id)) assert.ok(Math.max(...lane.line.speed) <= street.speed + 1e-3)
 })
+
+test('two streets that become one street with enough lanes keep a lane each, and the left one goes to the left', () => {
+  // The second street comes from the left side.
+  const joined = new Streets({
+    streets: [[[0, 0, 1000, 0], 37, 1, 0, 50, 5, 5, -1, 0], [[0, -300, 1000, 300], 37, 1, 0, 50, 5, 5, -1, 0], [[1000, 0, 1000, 0], 74, 2, 0, 50, 5, 5, 0, -1]],
+    turns: [[1, 3, 2, 3]],
+  })
+  assert.deepEqual(joined.junction(0).ways.map((w) => [w.from.street.id, w.to.index]), [[1, 0], [2, 1]])
+  // The ring road at Lõunakeskus.
+  const { ways } = streets.junction(streets.list.find(({ points: [[x, z]] }) => Math.hypot(x + 2389.7, z - 2582.7) < 3).a)
+  assert.deepEqual(ways.map((w) => w.to.index).toSorted(), [0, 1])
+})

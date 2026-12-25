@@ -149,9 +149,20 @@ export class Streets {
         if (side < 0) add(into.at(-1), out.at(-1), side)
       }
       into.forEach((lane, k) => ahead.forEach(({ out }, i) => {
-        if (ahead.length === 1) add(lane, out[Math.min(k, out.length - 1)], 0)
+        if (ahead.length === 1) add(lane, out[Math.min(k + besideOf(into, out), out.length - 1)], 0)
         else if (into.length === 1 || i === Math.round((k * (ahead.length - 1)) / (into.length - 1))) add(lane, out[i ? out.length - 1 : 0], 0)
       }))
+    }
+    /** Streets that become one street keep their lanes, when it has enough of them. This is the number of lanes on the right side of `into`. */
+    function besideOf(into, out) {
+      const [ox, oz] = out[0].line.direction(0)
+      const joins = [...outs].filter(([, list]) => list.some((o) => o.out === out && !o.side)).map(([lanes]) => {
+        const { x, z } = lanes[0].line
+        return { lanes, right: x.at(-1) * -oz + z.at(-1) * ox }
+      })
+      if (joins.reduce((sum, { lanes }) => sum + lanes.length, 0) > out.length) return 0
+      const { right } = joins.find(({ lanes }) => lanes === into)
+      return joins.reduce((sum, j) => sum + (j.right > right ? j.lanes.length : 0), 0)
     }
     // A lane without a way of its own takes the way of the lane beside it.
     for (const lane of [...from.keys()].flatMap((lane) => this.lanes(lane.id))) if (!from.has(lane)) {
