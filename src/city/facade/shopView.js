@@ -57,7 +57,7 @@ export const SHOP_VIEW = /* glsl */ `
     vec3 light = LIGHTS[ kind ] * on;
 
     float deep = 4.2 + 1.3 * pick.y;
-    float tx = ( ( d.x < 0.0 ? - wide : wide ) - p.x ) / ( abs( d.x ) < 1e-4 ? 1e-4 : d.x );
+    float tx = ( ( d.x < 0.0 ? - wide : wide ) - p.x ) / ( abs( d.x ) < 1e-4 ? ( d.x < 0.0 ? - 1e-4 : 1e-4 ) : d.x );
     float ty = ( ( d.y < 0.0 ? ground : top ) - p.y ) / ( abs( d.y ) < 1e-4 ? ( d.y < 0.0 ? - 1e-4 : 1e-4 ) : d.y );
     float tz = deep / d.z;
     float t = min( tx, min( ty, tz ) );
