@@ -4,6 +4,7 @@ import { lit } from '../light/LightField.js'
 import { contactMaterial } from '../people/material.js'
 import { COVER } from '../rooms/covers.js'
 import { disc, lathe, lump } from '../rooms/shapes.js'
+import { TOPS } from './layout.js'
 
 /** The shadows of people outdoors are a little blue, which one sees on a dark red floor. */
 function shadowMaterial() {
@@ -14,8 +15,7 @@ function shadowMaterial() {
 
 /** The most pieces of one kind in all open rooms. */
 const CAPACITY = 64
-/** The height of each table. The things on it are made for the first one. In metres. */
-const TOPS = { table: 0.76, oakTable: 0.74, cafeTable: 0.75 }
+/** The things on a table are made for this one. */
 const TOP = TOPS.table
 const CHAIRS = ['chair', 'shellChair', 'velvetChair']
 /** The wood and the cloth of a place are a little lighter or darker than those of the next one. */
@@ -23,7 +23,7 @@ const TINTS = ['#ffffff', '#d9cfc4', '#b9a899', '#cfc6c9']
 /** The diameters of the soft shadows below a table and a chair. */
 const [WIDE, NARROW] = [1.1, 0.75]
 
-const [WHITE, WAX, BEER, FOAM, WINE, CLEAR, CREAM, GREEN, BROWN, RED] = ['#e6e0d5', '#e9dcc0', '#b8701c', '#efe6d2', '#4d0d16', '#8f979b', '#ead9c0', '#5f7a3a', '#7a4526', '#a33a24'].map(rgb)
+const [WAX, CLEAR] = ['#e9dcc0', '#8f979b'].map(rgb)
 /** Colours above 1 are light. */
 const FLAME = [4.5, 2.6, 1]
 /** The frame of a thing at the origin. */
@@ -34,28 +34,6 @@ const THINGS = {
     lathe(b, HERE, [[0.028, 0], [0.032, 0.012], [0.036, 0.07], [0.033, 0.07], [0.029, 0.014], [0, 0.012]], [0, TOP, 0], CLEAR, 14)
     disc(b, HERE, 0.026, TOP + 0.012, TOP + 0.045, WAX)
     lump(b, HERE, [0.006, 0.014], [0, TOP + 0.06, 0], FLAME)
-  },
-  cup(b) {
-    lathe(b, HERE, [[0.03, 0], [0.075, 0.012], [0.072, 0.014], [0, 0.006]], [0, TOP, 0], WHITE, 20)
-    lathe(b, HERE, [[0.024, 0.008], [0.036, 0.03], [0.041, 0.068], [0.037, 0.068], [0.034, 0.055]], [0, TOP, 0], WHITE, 16)
-    disc(b, HERE, 0.035, TOP + 0.05, TOP + 0.056, BROWN)
-  },
-  cake(b) {
-    lathe(b, HERE, [[0.05, 0], [0.095, 0.012], [0.092, 0.015], [0, 0.007]], [0, TOP, 0], WHITE, 22)
-    b.box(HERE, -0.045, 0.045, TOP + 0.008, TOP + 0.045, -0.03, 0.03, BROWN, { back: true })
-    b.box(HERE, -0.045, 0.045, TOP + 0.045, TOP + 0.062, -0.03, 0.03, CREAM, { back: true })
-  },
-  plate(b) {
-    lathe(b, HERE, [[0.07, 0], [0.13, 0.016], [0.127, 0.02], [0.08, 0.008], [0, 0.008]], [0, TOP, 0], WHITE, 26)
-    for (const [w, h, at, colour] of [[0.045, 0.018, [-0.03, 0.02], BROWN], [0.03, 0.016, [0.045, 0.03], GREEN], [0.032, 0.015, [0.03, -0.04], RED], [0.026, 0.014, [-0.035, -0.045], CREAM]]) lump(b, HERE, [w, h], [at[0], TOP + 0.018, at[1]], colour)
-  },
-  wine(b) {
-    lathe(b, HERE, [[0.034, 0], [0.034, 0.003], [0.004, 0.008], [0.004, 0.085], [0.03, 0.115], [0.037, 0.145], [0.03, 0.2]], [0, TOP, 0], CLEAR, 16)
-    lathe(b, HERE, [[0, 0.092], [0.029, 0.116], [0.038, 0.146], [0, 0.147]], [0, TOP, 0], WINE, 16)
-  },
-  beer(b) {
-    lathe(b, HERE, [[0, 0], [0.032, 0], [0.041, 0.15], [0, 0.15]], [0, TOP, 0], BEER, 16)
-    lathe(b, HERE, [[0.041, 0.148], [0.043, 0.172], [0.03, 0.18], [0, 0.18]], [0, TOP, 0], FOAM, 16)
   },
 }
 
