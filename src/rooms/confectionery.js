@@ -222,25 +222,23 @@ export const CONFECTIONERY = {
       }
     },
   },
-  /** A mirror in a gilt frame with cut corners. The room in it is a soft picture. */
+  /** A mirror in a gilt frame with cut corners. It shows a pale surface and not the room. */
   cutMirror: {
     draw(builder, f, { w = 0.46, h = 0.62, y }) {
-      const ring = (k, d) => {
-        const [a, b, c] = [w / 2 - k, h / 2 - k, 0.09]
-        return [[-a + c, -b], [a - c, -b], [a - c, -b + c * 0.6], [a, -b + c], [a, b - c], [a - c, b - c * 0.6], [a - c, b], [-a + c, b], [-a + c, b - c * 0.6], [-a, b - c], [-a, -b + c], [-a + c, -b + c * 0.6]].map(([s, up]) => f.at(s, y + h / 2 + up, d))
+      const ring = (k) => {
+        const [a, b, c] = [w / 2 - k, h / 2 - k, 0.1 - k * 0.4]
+        return [[-a + c, -b], [a - c, -b], [a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c]]
       }
+      const at = (points, d) => points.map(([s, up]) => f.at(s, y + h / 2 + up, d))
       const n = [f.n[0], 0, f.n[1]]
-      builder.concave(ring(0, 0.03), n, GILT)
-      const [out, wall] = [ring(0, 0.03), ring(0, 0)]
-      out.forEach((p, i) => {
-        const j = (i + 1) % out.length
-        const [dx, dy, dz] = [0, 1, 2].map((k) => (p[k] + out[j][k]) / 2 - f.at(0, y + h / 2, 0.03)[k])
-        const long = Math.hypot(dx, dy, dz)
-        builder.poly([wall[i], wall[j], out[j], p], [dx / long, dy / long, dz / long], DARK_GILT)
+      const outer = ring(0)
+      for (const [k, d, c] of [[0, 0.03, DARK_GILT], [0.008, 0.032, GILT], [0.03, 0.034, DARK_GILT], [0.034, 0.036, rgb('#a39a88')]]) builder.poly(at(ring(k), d), n, c)
+      outer.forEach((p, i) => {
+        const q = outer[(i + 1) % outer.length]
+        const long = Math.hypot(q[0] - p[0], q[1] - p[1])
+        const [ns, ny] = [(q[1] - p[1]) / long, (p[0] - q[0]) / long]
+        builder.poly([...at([p, q], 0), ...at([q, p], 0.03)], [f.r[0] * ns, ny, f.r[1] * ns], DARK_GILT)
       })
-      builder.concave(ring(0.028, 0.034), n, rgb('#a39a88'))
-      // The dark lower part of the room.
-      builder.poly([[-w / 2 + 0.13, 0.05], [w / 2 - 0.13, 0.05], [w / 2 - 0.13, h * 0.4], [-w / 2 + 0.13, h * 0.4]].map(([s, up]) => f.at(s, y + up, 0.038)), n, rgb('#6f6858'))
     },
   },
   /** A landscape in a wide gilt frame: a field, low hills with a farm, and a sky. It copies no painting. */

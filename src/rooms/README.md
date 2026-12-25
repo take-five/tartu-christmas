@@ -26,6 +26,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - An opening in another wall has its own `wall`, and its `u` counts along that one. A room can have several doors.
 - `slides: true` makes a door of two glass leaves, as in a mall. `solid: true` makes a painted leaf without glass.
 - `colours.back` is the colour of the wall opposite the front wall, if it is not that of the others.
+- `colours.dado` is the colour of the lowest metre of the walls. With `null` the walls are one piece, because the computed light of two pieces shows a faint line between them.
 - With `turn: 0` a piece or a person looks at the street. Degrees go clockwise from above.
 - The floor must be above the ground of the whole plan. It can be 0.5 m above the street, or higher with steps.
 - A room with `isSunk` lies lower than the street, or lower than the ground that the survey has below its house. The ground gets a hole there.

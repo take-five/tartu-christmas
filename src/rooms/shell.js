@@ -29,12 +29,13 @@ function walls(builder, room, y0, y1) {
     const isBack = into[0] * normal[0] + into[1] * normal[1] > 0.99
     const own = (isBack && room.colours.back) || room.colours.wall
     const [wall, dado] = [own, room.colours.dado ?? own].map(rgb)
+    const split = y0 + (room.colours.dado === null ? 0 : DADO)
     const holes = room.openings.filter(({ sides }) => sides[0].in.i === i).map(({ sides, y, h }) => {
       const [s0, s1] = sides.map((s) => s.in.t * length).sort((p, q) => p - q)
       return { s0, s1, y0: y0 + y, y1: y0 + y + h }
     })
     const piece = (s0, s1, from, to) => {
-      for (const [low, high, colour] of [[from, Math.min(to, y0 + DADO), dado], [Math.max(from, y0 + DADO), to, wall]]) {
+      for (const [low, high, colour] of [[from, Math.min(to, split), dado], [Math.max(from, split), to, wall]]) {
         const [w, h] = [s1 - s0, high - low]
         if (h > 0.001) sheet(builder, Math.ceil(w / NET), Math.ceil(h / NET), { at: (i, j) => at(s0 + w * i, low + h * j), uv: (i, j) => [s0 + w * i, low + h * j - y0], n: inwards }, colour)
       }

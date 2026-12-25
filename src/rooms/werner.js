@@ -43,7 +43,7 @@ export const WERNER = {
   height: HEIGHT,
   doors: [{ u: 21.1, w: 1.2, h: 3.1, double: true, transom: 2.36, colour: '#5d4a45' }],
   windows: WINDOWS.map((u) => ({ u, y: 0.63, w: 1.35, h: 2.5, panes: 'low' })),
-  colours: { floor: '#8a5f3e', wall: WALLS, ceiling: '#d8d0c0', frame: '#e2dccf', bars: '#ebe9e2' },
+  colours: { floor: '#8a5f3e', wall: WALLS, dado: null, ceiling: '#d8d0c0', frame: '#e2dccf', bars: '#ebe9e2' },
   flooring: 'herringbone',
   furniture: [
     block(LEFT, WALL, HALL, BACK), block(HALL, WALL, SIDE, WALL + THICK), block(MIDDLE + WAY / 2, WALL, RIGHT, WALL + THICK),
