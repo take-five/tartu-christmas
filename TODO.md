@@ -22,7 +22,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 ## 3. Medium: larger work
 1. Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. This is the main direction, and it goes on beside groups 1 and 2. Raekoja plats, Rüütli, Küüni, Ülikooli, Kompanii, Gildi and a part of Raatuse are described
 2. The player can walk around inside the biggest malls. The user asked for it on 25.12.2026, in this order: Kaubamaja, Kvartal, Tasku, later Eeden, and much later Lõunakeskus. Do it after the first cafe, and use the same doors, rooms and loading. Start with the ground floor and the main hall of Kaubamaja, with shop fronts along the way, people and Christmas decoration. Then add the other floors with escalators. The inside must cost no work while the player is outside, and the city must cost little while the player is inside.
-3. 11 places in the centre and 125 in the town stay blocked for the player, mostly ways that end in houses. `tools/ways/check.mjs` lists them. The passages of 12 houses were tested but not looked at
+3. 30 places in the town stay blocked for the player: 13 at houses, 5 at water (2 missing piers and a river path), 3 at AHHAA, 3 railings, 3 parked cars, 2 steps and 1 bus stop. `tools/ways/check.mjs` lists them. Nobody looked at 6 of the 8 new passages at Mõisavahe
 4. Pauses while the page loads
    - The first key press builds all sounds in one step, which stops the page for about 97 ms on a device 4 times slower than the Mac
    - Loading a new part of the city adds up to 6 ms to one picture on a slow device, mostly from light. Smaller steps were not worth the extra code
