@@ -4,6 +4,7 @@ import json, os, sys
 import bmesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from avatar import *
+import hairline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 work, pid = sys.argv[sys.argv.index('--') + 1:][:2]
@@ -23,7 +24,7 @@ SIZES = {'head': (1024, 1024), 'body': (1024, 1024), 'hair': (1024, 256)}
 uvs = mesh.data.uv_layers[0].data
 
 def picture(suffix, size):
-    found = [f for f in sorted(glob.glob(f"{work}/rb-{person['avatar']}/*.tga")) if f.endswith(suffix + '.tga')]
+    found = [f for f in sorted(glob.glob(f"{work}/rb-{person['avatar']}/*.tga")) if f.endswith(suffix + '.tga') and 'glasses' not in f]
     if not found: return None
     image = bpy.data.images.load(found[0]); image.scale(*size)
     pixels = np.empty(size[0] * size[1] * 4, np.float32); image.pixels.foreach_get(pixels)
@@ -41,7 +42,9 @@ for kind in ('head', 'body', 'hair'):
     if kind == 'hair':  # the colour of the strands goes on where they are transparent, or they get a dark edge
         solid = colour[..., 3] > .1
         colour[~solid, :3] = colour[solid][:, :3].mean(0)
-    else: colour[..., 3] = 1  # a lower number marks painted hair, see src/people/material.js
+    else: colour[..., 3] = 1
+    # A lower number marks painted hair, see src/people/material.js. Here the hair keeps its own colour, and the mark gives it its shine.
+    if kind == 'head': colour[..., 3] -= .5 * hairline.recolour(colour, person)[1]
     rows.append((kind, corners, at, low, colour[low:high], normal[low:high])); at += high - low
 for kind, corners, start, low, colour, _ in rows:
     for l in corners:

@@ -55,6 +55,7 @@ Copy the files to `public/people/`. After a change of `indoors`, run `python3 -I
 | `motions.py`, `packMotions.mjs` | Cut the recordings to loops, and make the skating motion |
 | `hold.py` | Finds the place of the cup in the hand, in the drinking pose |
 | `person.py`, with `avatar.py` and `accessories.py` | Fits the coat to the body, and adds hat, scarf, bags and cup |
+| `hairline.py` | Separates the painted hair of a head from the skin, so that the page can give it another colour. Its test is `test/people/test_hairline.py` |
 | `indoors.py`, `indoors.sh` | Make the people without a coat and a hat |
 | `pack.mjs`, with `cells.mjs` | Joins the parts to one mesh, makes three levels of detail and compresses |
 | `sheet.mjs`, `manifest.py` | Write the sheet of clothes and the list for the page |
@@ -82,7 +83,8 @@ Fields of `people.json`:
 - `fit`: corrections of the coat. `sleeve` is the length of the sleeve, `shx` the place of the shoulder, `wide` the width, `collar` the height of the collar.
 - `bootz`: the height of the boots in metres. `legkeep`: how much of the leg stays under the coat. More hides gaps, and less hides trousers that come through the cloth.
 - `wedge`: a sole as wide as the shoe takes the place of a high heel, because nobody wears those in the snow. `skirt`: the height of the lower edge of a skirt under the coat, in metres. The skirt then moves like the coat.
-- `nohair`, `haircut`, `fringe`, `balding`, `blond`, `sharp`: corrections of the hair. `hairs` gives the natural colours, see `manifest.py`.
+- `nohair`, `haircut`: hair to leave out, and hair to move. `hairs` gives the natural colours, see `manifest.py`.
+- `fringe`, `hairlow`, `hairends`, `balding`, `blond`: help for `hairline.py` where the colours alone do not tell hair from skin. The first three are heights in the picture of the head, from 0 below to 1 above. Hair on the forehead reaches down to `fringe`, hair beside the face to `hairlow`, and all below the ears down to `hairends` is hair. `blond` compares the hue, because fair hair is as light as skin.
 - `girth`, `size`, `headshape`: a wider body, a smaller person, another form of the head.
 
 ## Add a coat
