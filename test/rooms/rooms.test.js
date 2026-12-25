@@ -10,6 +10,7 @@ import { furnitureColliders } from '../../src/rooms/furniture.js'
 import { movePeople, peopleOf } from '../../src/rooms/guests.js'
 import '../../src/rooms/mall/pieces.js'
 import '../../src/rooms/mall/kvartalPieces.js'
+import '../../src/rooms/mall/taskuPieces.js'
 import { placeOn } from '../../src/rooms/mall/walkers.js'
 import { carried, hallColliders } from '../../src/rooms/mall/storeys.js'
 import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
@@ -35,7 +36,7 @@ import { loadTown } from '../town/town.js'
 
 addTestRoom()
 /** Each room with a free place in front of its door and one deeper inside. */
-const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] } }
+const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] } }
 const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   const house = city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house)
@@ -209,7 +210,7 @@ test('a large room is near while the player is in it, and its nearest door count
   assert.ok(Math.abs(room.distanceTo(...spot(47.3, -3)) - 3) < 1e-6)
 })
 
-for (const name of ['kaubamaja', 'kvartal']) test(`${name}: people walk through the hall and stay clear of things and walls`, () => {
+for (const name of ['kaubamaja', 'kvartal', 'tasku']) test(`${name}: people walk through the hall and stay clear of things and walls`, () => {
   const { room, spot } = CASES.find((c) => c.room.name === name)
   const free = clearOf([...furnitureColliders(room), ...hallColliders(room, 0)], 0.25)
   const isFloor = (place, y) => room.heightsAt(...spot(...place)).some((h) => Math.abs(h - y) < 1e-6)
@@ -308,6 +309,46 @@ test('in Kvartal the player goes from Turu street up to floor 2 and out to Aleks
   visit([middle.at[0] - 0.75, middle.at[1] + middle.run + 1.8], [middle.at[0] - 0.75, middle.at[1] - 1.2])
   isOn(1)
   visit([56, 33.5], [61.6, 32.5], [74.5, 26.4], [82, 22.7], [92.6, 15.5], [92.6, 9], [97.5, 8], [97.5, 5.2], [97.5, 1])
+  assert.equal(w.floor, ground(w.x, w.z))
+})
+
+test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and back out', () => {
+  const one = CASES.find((c) => c.room.name === 'tasku')
+  const { room, ground, spot } = one
+  const floor = room.floorAt(ground)
+  const { w } = visitor(one, -4)
+  const { update } = w
+  w.update = (dt) => {
+    update.call(w, dt)
+    const place = room.frame.local(w.x, w.z)
+    const way = carried(room, place, w.floor - floor, dt)
+    if (way) [w.x, w.z] = spot(place[0] + way[0], place[1] + way[1])
+  }
+  const visit = (...places) => {
+    for (const place of places) assert.equal(go(w, ...spot(...place), 40), true, `${place} from ${room.frame.local(w.x, w.z)}`)
+  }
+  const isOn = (k) => assert.ok(Math.abs(w.floor - floor - room.hall.storeys[k].y) < 0.05, `${w.floor - floor}`)
+  const [first, second] = room.hall.escalators
+  // The lane at `side` metres to the right of the middle, `far` metres from the foot.
+  const lane = ({ at, along: [s, c] }, side, far) => [at[0] + s * far + c * side, at[1] + c * far - s * side]
+  visit([-12.5, 2], lane(first, 0.75, -1), lane(first, 0.75, first.run + 1))
+  isOn(1)
+  // Below the high part of the long escalator, and round to its foot.
+  visit([-13.5, 21], [-8.5, 19], [-8, 9], lane(second, 0.75, -1.2), lane(second, 0.75, second.run + 1.2))
+  isOn(2)
+  // The railing around the escalator holds a person.
+  visit([-10.5, 24.5], [-9.6, 18])
+  assert.equal(go(w, ...spot(...lane(second, 0, 8)), 5), false)
+  isOn(2)
+  visit([-10.5, 24.5], [-12.5, 28], lane(second, -0.75, second.run + 1), lane(second, -0.75, -1))
+  isOn(1)
+  // The railing around the opening above the main hall.
+  visit([-8, 9], [-6, 17], [3.6, 17])
+  assert.equal(go(w, ...spot(10, 22), 5), false)
+  isOn(1)
+  visit([4.7, 16.2], [-6, 17], [-8.5, 19], [-13.5, 21], lane(first, -0.75, first.run + 1), lane(first, -0.75, -1))
+  isOn(0)
+  visit([-12.5, 2], [-12.5, -3])
   assert.equal(w.floor, ground(w.x, w.z))
 })
 

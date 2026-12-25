@@ -6,10 +6,12 @@ import { drawEscalator } from './escalator.js'
 import { bar, sheet, sideFrame } from './frames.js'
 import { looksOf } from './looks.js'
 import './kvartalPieces.js'
+import './taskuPieces.js'
 import { spark, tuft } from './pieces.js'
 import { drawShopFront } from './shopFront.js'
 import { heightOn, holesIn, railParts, ringOf, riseAt, skylightOf, waysIn } from './storeys.js'
 import { COVER } from './surfaces.js'
+import { drawConcreteEdge, drawNightGlass, drawWireRail } from './taskuEdges.js'
 
 const [NIGHT, WHITE] = ['#0a0f1c', '#d8d8d4'].map(rgb)
 const [RED, GOLD] = ['#b0282a', '#c9a24a'].map(rgb)
@@ -49,6 +51,7 @@ function* drawHall(parts, room, floor) {
       const f = sideFrame(room, a, b, base + up)
       // The street front of the room is glass, and shell.js draws it.
       if (side.isStreet) drawStreetSide(solid, room, f, y + up, room.height - up, look)
+      else if (side.isNight) drawNightGlass(solid, f, room.height)
       else drawShopFront(parts, f, side, room.height - up, look.front)
       yield
     }
@@ -61,9 +64,9 @@ function* drawHall(parts, room, floor) {
     drawShaft(solid, room, shaft, floor, look)
     yield
   }
-  const { at, eaves } = skylightOf(hall)
-  drawSkylight(solid, room, at, floor + storeys.at(-1).y + room.height, eaves, floor + top)
-  for (const e of escalators) drawEscalator(parts, room.stand(e.at, 180 + e.turn, floor + e.y), e, look.escalator)
+  const roof = skylightOf(hall)
+  if (roof) drawSkylight(solid, room, roof.at, floor + storeys.at(-1).y + room.height, roof.eaves, floor + top)
+  for (const e of escalators) drawEscalator(parts, room.stand(e.at, 180 + e.turn, floor + e.y), e, e.body ?? look.escalator)
   for (const piece of room.furniture) {
     yield
     drawFurniture(solid, room, floor, [piece])
@@ -89,7 +92,7 @@ function drawStreetSide(solid, room, f, y, height, look) {
   }).sort((p, q) => p[0] - q[0])
   let s = 0
   const n = [f.n[0], 0, f.n[1]]
-  const quad = (s0, s1, y0, y1) => s1 - s0 > 0.001 && y1 - y0 > 0.001 && solid.poly([f.at(s0, y0), f.at(s1, y0), f.at(s1, y1), f.at(s0, y1)], n, look.front.wall)
+  const quad = (s0, s1, y0, y1) => s1 - s0 > 0.001 && y1 - y0 > 0.001 && solid.poly([f.at(s0, y0), f.at(s1, y0), f.at(s1, y1), f.at(s0, y1)], n, look.front.street ?? look.front.wall)
   solid.surface = look.front.wallCover
   for (const [a, b, low, high] of at) {
     quad(s, a, 0, height)
@@ -106,6 +109,11 @@ function drawEdge({ solid, glass }, room, corners, base, ceiling, k, look) {
   corners.forEach((a, i) => {
     const b = corners[(i + 1) % corners.length]
     const f = sideFrame(room, a, b, base)
+    if (look.isRaw) {
+      drawConcreteEdge(solid, f, ceiling - base, look.slab)
+      for (const [s0, s1] of railParts(f.length, waysIn(room, k, a, b))) drawWireRail(solid, f, s0, s1, RAIL, look.rail)
+      return
+    }
     solid.poly([f.at(0, ceiling - base), f.at(f.length, ceiling - base), f.at(f.length, 0), f.at(0, 0)], [f.n[0], 0, f.n[1]], look.slab)
     for (const [s0, s1] of railParts(f.length, waysIn(room, k, a, b))) {
       glass.poly([f.at(s0, 0.08, -0.06), f.at(s1, 0.08, -0.06), f.at(s1, RAIL - 0.06, -0.06), f.at(s0, RAIL - 0.06, -0.06)], [f.n[0], 0, f.n[1]], [1, 1, 1])

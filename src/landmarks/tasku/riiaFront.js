@@ -8,6 +8,7 @@ import { ROUNDED } from '../parts/glyphs.js'
 import { lettering } from '../parts/lettering.js'
 import { disc } from '../parts/shapes.js'
 import { MULLION, SKY, blueGlass, hall } from './hall.js'
+import { openFront } from '../kvartal/entrances.js'
 import { ENTRANCE, GLASS, HALL_EDGES, ROOF } from './plan.js'
 
 /** Heights above the ground: the street floor, the galleries of the hall, and the office floor below the roof edge. */
@@ -25,7 +26,7 @@ const FUR = [0.95, 0.95, 0.98]
 const PALE = [1.1, 1.1, 1.1]
 
 /** The long glass front that bends around the corner of Riia street. */
-export function riiaFront(ctx, ring, { base, far, random }) {
+export function riiaFront(ctx, ring, { base, low, far, random, rooms, ground }) {
   const walls = ring.map((_, i) => wallOf(ring, i))
   for (const i of [ENTRANCE, ...GLASS]) front(walls[i], i)
   hall(ctx, ring, { base, floors: GALLERIES, random, far })
@@ -42,7 +43,13 @@ export function riiaFront(ctx, ring, { base, far, random }) {
 
   function front(wall, i) {
     const L = wall.length
-    blueGlass(ctx, wall, { y0: base + 0.2, y1: base + STREET, floors: 2, spandrel: 0.12, lit: 0.95, levels: [0.7, 1], run: 5, random, far, behind: MALL })
+    const street = (s0, s1, y0, floors) => blueGlass(ctx, wall, { s0, s1, y0, y1: base + STREET, floors, spandrel: 0.12, lit: 0.95, levels: [0.7, 1], run: 5, random, far, behind: MALL })
+    if (i === ENTRANCE) openFront(ctx, wall, [0, L, low - 0.4, base + STREET], (s0, s1, y0) => {
+      if (y0 > base + 0.2) return street(s0, s1, y0, 1)
+      face(ctx.plaster, wall, s0, s1, y0, base + 0.2, STEEL)
+      street(s0, s1, base + 0.2, 2)
+    }, { rooms, ring, ground, far, colour: STEEL })
+    else street(0, L, base + 0.2, 2)
     if (!HALL_EDGES.includes(i)) blueGlass(ctx, wall, { y0: base + STREET, y1: base + HALL, floors: 4, spandrel: 0.45, lit: 0.45, levels: [0.35, 0.7], run: 7, behind: 'office', random, far })
     face(ctx.glow, wall, 0, L, base + HALL, base + OFFICE, SKY)
     blueGlass(ctx, wall, { y0: base + OFFICE, y1: base + EDGE, floors: 1, spandrel: 0, lit: 0.45, levels: [0.45, 0.8], run: 4, random, far, behind: 'office' })

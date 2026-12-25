@@ -1,5 +1,5 @@
 import { closestOnSegment, inside } from '../../geo/polygon.js'
-import { HALF_WIDTH, heightAt } from './escalator.js'
+import { HALF_WIDTH, clearFrom, heightAt } from './escalator.js'
 import { rectangle } from './frames.js'
 
 /** An obstacle of one floor goes from a little below it to this high above it, in metres. */
@@ -11,15 +11,15 @@ const RAIL = 0.08
 export const ringOf = (sides) => sides.map(({ from }) => from)
 const edgesOf = (ring) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]])
 
-/** The glass roof: `at` is its place [u0, v0, u1, v1], and `eaves` its lower edge in metres above the last ceiling. */
-export const skylightOf = (hall) => ({ at: hall.openings[0], eaves: 0.5, ...hall.skylight })
+/** The glass roof: `at` is its place [u0, v0, u1, v1], and `eaves` its lower edge in metres above the last ceiling. A hall with `skylight: null` has none. */
+export const skylightOf = (hall) => (hall.skylight === null ? null : { at: hall.openings[0], eaves: 0.5, ...hall.skylight })
 
 /** The corners of a hole go clockwise from above, as those of a room do. */
 const hole = (box) => rectangle(box).reverse()
 
 /** The holes in the floor `k`. The number after the last floor stands for its ceiling, which has the glass roof. */
 export function holesIn(hall, k) {
-  if (k === hall.storeys.length) return [hole(skylightOf(hall).at)]
+  if (k === hall.storeys.length) return hall.skylight === null ? [] : [hole(skylightOf(hall).at)]
   return hall.openings.flatMap((o) => (Array.isArray(o) ? (k ? [hole(o)] : []) : o.storeys.includes(k) ? [o.ring] : []))
 }
 
@@ -120,10 +120,15 @@ export function hallColliders(room, floor) {
     })
     return [...solid, ...rails].map(([a, b]) => line(a, b, limits))
   })
-  const steps = escalators.flatMap((e) => [
-    ...[-HALF_WIDTH, 0, HALF_WIDTH].map((s) => line(beside(e, s, 0), beside(e, s, e.run), { y0: floor + e.y - BELOW, y1: floor + e.y + e.rise + ABOVE })),
+  const steps = escalators.flatMap((e) => {
+    const sides = (d0, d1, low) => [-HALF_WIDTH, 0, HALF_WIDTH].map((s) => line(beside(e, s, d0), beside(e, s, d1), { y0: floor + e.y + low - BELOW, y1: floor + e.y + e.rise + ABOVE }))
+    const across = (d, y1) => line(beside(e, -HALF_WIDTH, d), beside(e, HALF_WIDTH, d), { y1 })
+    if (e.isOpenBelow) {
+      const d = clearFrom(e)
+      return [...sides(0, d, 0), ...sides(d, e.run, heightAt(e, d)), { ...across(d, floor + e.y + 1), y0: floor + e.y - BELOW }]
+    }
     // Nobody walks into the space below the upper end.
-    ...(e.storey ? [] : [line(beside(e, -HALF_WIDTH, e.run), beside(e, HALF_WIDTH, e.run), { y1: floor + ABOVE })]),
-  ])
+    return [...sides(0, e.run, 0), ...(e.storey ? [] : [across(e.run, floor + ABOVE)])]
+  })
   return [...walls, ...steps]
 }

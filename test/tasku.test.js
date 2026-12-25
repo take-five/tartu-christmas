@@ -40,7 +40,7 @@ test('the panel wall faces Turu street and the other front faces Soola street', 
 test('Tasku stays inside its triangle share and below the measured roof', () => {
   const { near } = checkLandmark(tasku, site, { top: base + 29.6, outside: 3.75, budget: 45000 })
   assert.ok(near.ctx.bulbs.position.length / 3 < 6500, `${near.ctx.bulbs.position.length / 3} lamps`)
-  assert.deepEqual(near.ctx.colliders, [{ ring: site.ring }], 'people walk below the canopy')
+  assert.deepEqual(near.ctx.colliders.map(({ ring }) => ring), [site.ring], 'people walk below the canopy')
 })
 
 test('the roofs of different heights cover the outline', () => {
