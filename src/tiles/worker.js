@@ -6,6 +6,7 @@ import { addTestRoom } from '../rooms/list.js'
 import { detailedModel } from '../statues/detailedModel.js'
 import { joinTown } from '../town/wholeCity.js'
 import { buildTile } from './buildTile.js'
+import { packed } from './pack.js'
 
 const FAR_WEAR = 192
 let city
@@ -28,6 +29,7 @@ self.onmessage = ({ data }) => {
   if (data.drop) return city.town.drop(data.drop)
   const { tx, tz, near, job } = data
   const tile = buildTile(tx, tz, near, city, plain)
+  for (const part of Object.values(tile.parts)) part.arrays = packed(part.arrays)
   const wear = wearMap(near ? nearWear : FAR_WEAR, city, tx, tz, near)
   const marks = city.markings.map(tx, tz)
   const buffers = Object.values(tile.parts).flatMap(({ arrays }) => Object.values(arrays).map((a) => a.buffer))

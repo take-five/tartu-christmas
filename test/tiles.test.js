@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { isDeepStrictEqual } from 'node:util'
 import { pavingOf } from '../src/city/streets/paving.js'
 import { Markings } from '../src/city/markings/Markings.js'
 import { buildTile } from '../src/tiles/buildTile.js'
+import { packed } from '../src/tiles/pack.js'
 import { centreTile, tilesAround, tilesWithin } from '../src/tiles/grid.js'
 import { groundMesh } from '../src/city/groundMesh.js'
 import { distanceToSegment, inside } from '../src/geo/polygon.js'
@@ -112,7 +114,7 @@ test('no lamp is in a building, in the river or in the market', () => {
   }
 })
 
-test('the worker sends what the builder returns', async () => {
+test('the worker sends what the builder returns, with packed meshes', async () => {
   const sent = []
   const canvas = { getContext: () => new Proxy({}, { get: (_, name) => (name === 'getImageData' ? () => ({ data: new Uint8ClampedArray(8) }) : () => {}), set: () => true }) }
   Object.assign(globalThis, { self: { postMessage: (data) => sent.push(structuredClone(data)) }, OffscreenCanvas: function () { return canvas } })
@@ -122,6 +124,9 @@ test('the worker sends what the builder returns', async () => {
   self.onmessage({ data: { map: read('city.json').toString(), fronts: read('fronts.json').toString(), streets: read('streets.json').toString(), heights: heights.buffer.slice(heights.byteOffset, heights.byteOffset + heights.byteLength), markings: read('town/markings.json').toString() } })
   self.onmessage({ data: { tx: 0, tz: -1, near: true, job: 5 } })
   city.markings = new Markings(JSON.parse(read('town/markings.json')), pavingOf(city.streets))
-  assert.deepEqual(sent, [structuredClone({ job: 5, wear: new Uint8Array(8), marks: city.markings.map(0, -1), ...buildTile(0, -1, true, city) })])
+  const tile = buildTile(0, -1, true, city)
+  for (const part of Object.values(tile.parts)) part.arrays = packed(part.arrays)
+  // Without this message the test prints the difference of millions of numbers, which took 20 GB of memory.
+  assert.ok(isDeepStrictEqual(sent, [structuredClone({ job: 5, wear: new Uint8Array(8), marks: city.markings.map(0, -1), ...tile })]), 'The worker sent another tile')
   assert.ok(sent[0].marks.length > 0)
 })

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Upload } from '../../src/tiles/Upload.js'
+import { packed } from '../../src/tiles/pack.js'
 import { createCard } from './card.js'
 
 const part = () => ({ arrays: { position: Float32Array.from({ length: 300 }, (_, i) => i / 7), win: Float32Array.from({ length: 400 }, (_, i) => i), index: Uint32Array.from({ length: 150 }, (_, i) => i % 100) }, sphere: [1, 2, 3, 4] })
@@ -48,6 +49,22 @@ test('a mesh that is given up leaves nothing on the card', () => {
   upload.send(1500)
   assert.equal(upload.isDone, false)
   assert.equal(card.live.size, 2)
+  upload.dispose()
+  assert.equal(card.live.size, 0)
+})
+
+test('a packed mesh tells three.js the types of its numbers, and leaves nothing on the card', () => {
+  const card = createCard()
+  const corners = (size) => new Float32Array(100 * size).fill(0.5)
+  const upload = new Upload(card, { arrays: packed({ position: corners(3), normal: corners(3), color: corners(3), index: new Uint32Array(150) }), sphere: [0, 0, 0, 1] })
+  upload.send(Infinity)
+  const { attributes: { position, normal, color }, index } = upload.geometry
+  const seen = ({ type, itemSize, elementSize, count, normalized }) => [type, itemSize, elementSize, count, normalized]
+  assert.deepEqual(seen(position), [card.FLOAT, 3, 4, 100, false])
+  assert.deepEqual(seen(normal), [card.INT_2_10_10_10_REV, 4, 1, 100, true])
+  assert.deepEqual(seen(index), [card.UNSIGNED_SHORT, 1, 2, 150, false])
+  assert.deepEqual([color.itemSize, color.offset, color.count, color.data.type, color.data.stride], [3, 0, 100, card.HALF_FLOAT, 4])
+  assert.equal(card.live.size, 4)
   upload.dispose()
   assert.equal(card.live.size, 0)
 })
