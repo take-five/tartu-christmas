@@ -1,0 +1,29 @@
+{
+  "id": 30233906,
+  "address": "Magasini 12",
+  "sources": {"near": "https://www.mapillary.com/app/?pKey=740654323267563 (richlv, CC BY-SA 4.0, 2018-04-30)", "street": "https://www.mapillary.com/app/?pKey=308032820857568 (richlv, CC BY-SA 4.0, 2018-04-30)", "2025": "https://commons.wikimedia.org/wiki/File:Grafiti_Tartus_Magasini_tn_12_2025.jpg (Tauno Erik, CC BY 4.0, 2025-08-20)"},
+  "colour": "#cfc48f",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#e4e1d3",
+  "frame": "#7a4630",
+  "pipe": "#b9bfb4",
+  "roof": {"cover": "tin", "colour": "#7f868a", "eave": 10.7, "slope": 0.35, "source": "street"},
+  "walls": [
+    {
+      "ringPoint": 10,
+      "length": 21.4,
+      "source": "near",
+      "parts": [
+        {"from": 0, "to": 6.9, "windows": [{"x": [2.1, 4.75], "y": 0.7, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "flat", "frame": "#4c2f27"}, {"x": [2.1, 4.75], "y": 3.95, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "wide", "hood": "flat", "frame": "#7a4630"}, {"x": [2.1, 4.75], "y": 7.5, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "flat", "hood": "flat", "frame": "#c9c4b8"}], "bands": [{"y": 3.1, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}, {"y": 6.75, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}], "courses": [{"from": 0.3, "to": 3.0, "step": 0.45}, {"from": 3.4, "to": 6.7, "step": 0.55}], "cornice": {"h": 0.5, "d": 0.55, "colour": "#e4e1d3"}, "plinth": {"to": 0.15, "colour": "#8f8a78", "surface": "plaster"}, "pilasters": {"x": [0.45, 6.45], "w": 0.5, "d": 0.12, "from": 7.05, "to": 9.9, "colour": "#e4e1d3"}, "quoins": ["left", "right"], "pipes": [0.12]},
+        {"from": 6.9, "to": 14.5, "windows": [{"x": [8.4, 13.05], "y": 0.7, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "flat", "frame": "#4c2f27"}, {"x": [8.4, 10.7, 13.05], "y": 3.95, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "wide", "hood": "flat", "frame": "#7a4630"}, {"x": [8.4, 10.7, 13.05], "y": 7.5, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "flat", "hood": "flat", "frame": "#c9c4b8"}], "bands": [{"y": 3.1, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}, {"y": 6.75, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}], "courses": [{"from": 0.3, "to": 3.0, "step": 0.45}, {"from": 3.4, "to": 6.7, "step": 0.55}], "cornice": {"h": 0.5, "d": 0.55, "colour": "#e4e1d3"}, "plinth": {"to": 0.15, "colour": "#8f8a78", "surface": "plaster"}, "doors": [{"x": 10.7, "y": -0.75, "w": 1.35, "h": 2.9, "arch": 0.3, "kind": "panel", "colour": "#b58a9b", "light": 0.8, "surround": "wide"}], "pipes": [7.1, 14.3]},
+        {"from": 14.5, "to": 21.4, "source": "street", "windows": [{"x": [16.65, 19.3], "y": 0.7, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "flat", "frame": "#4c2f27"}, {"x": [16.65, 19.3], "y": 3.95, "w": 1.05, "h": 1.85, "panes": "cross", "surround": "wide", "hood": "flat", "frame": "#7a4630"}, {"x": [16.65, 19.3], "y": 7.5, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "flat", "hood": "flat", "frame": "#c9c4b8"}], "bands": [{"y": 3.1, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}, {"y": 6.75, "h": 0.25, "d": 0.2, "colour": "#e4e1d3"}], "courses": [{"from": 0.3, "to": 3.0, "step": 0.45}, {"from": 3.4, "to": 6.7, "step": 0.55}], "cornice": {"h": 0.5, "d": 0.55, "colour": "#e4e1d3"}, "plinth": {"to": 0.15, "colour": "#8f8a78", "surface": "plaster"}, "pilasters": {"x": [14.95, 20.95], "w": 0.5, "d": 0.12, "from": 7.05, "to": 9.9, "colour": "#e4e1d3"}, "quoins": ["left", "right"]}
+      ]
+    },
+    {
+      "ringPoint": 11,
+      "length": 5.0,
+      "source": "street"
+    }
+  ]
+}
