@@ -1,6 +1,6 @@
 import { Lookup, boxOf } from '../geo/Lookup.js'
 import { withSteps, withoutCovered } from '../geo/overlaps.js'
-import { area, distanceToSegment } from '../geo/polygon.js'
+import { area, distanceToSegment, inside } from '../geo/polygon.js'
 import { createTerrain } from '../geo/terrain.js'
 import { FOUNTAIN, place } from '../square/layout.js'
 import { iceFloor } from '../iceFishing/sheet.js'
@@ -66,16 +66,17 @@ export class City {
     /** The places of the street names and of the names on shop signs on the text sheet. */
     this.labels = packNames(signTexts(this.roads), textsOf(Object.values(fronts)))
     this.lamps = placeLamps({ ...this, lamps: [...quayLamps(this.terrain.banks), ...map.lamps, ...this.streets.flatMap((s) => (s.lamps ?? []).map(({ at: [x, z], kind = 'park', facing = 90 }) => ({ x, z, kind, facing: [Math.sin((facing * Math.PI) / 180), -Math.cos((facing * Math.PI) / 180)], described: true })))] })
-    this.benches = aimBenches(map.benches.filter(apart), this.roads)
+    /** The trees and benches of the map inside an outline. */
+    this.plantedIn = (ring) => [...map.trees.filter(([x, z]) => inside(ring, x, z)), ...map.benches.filter(({ x, z }) => inside(ring, x, z))]
+    const cleared = new Set(this.streets.flatMap((s) => (s.cleared ?? []).flatMap(({ ring }) => this.plantedIn(ring))))
+    const stands = (item) => !cleared.has(item)
+    this.benches = aimBenches(map.benches.filter((b) => apart(b) && stands(b)), this.roads)
     const spruces = map.trees.filter((t) => t[4])
     /** The spruce of the map within 1.5 m of a place. */
     this.spruceAt = ([x, z]) => spruces.find((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
     const leafy = new Set(this.streets.flatMap((s) => (s.leafy ?? []).map(({ at }) => this.spruceAt(at))))
-    /** The tree of the map within 1.5 m of a place. */
-    this.mapTreeAt = ([x, z]) => map.trees.find((t) => Math.hypot(t[0] - x, t[1] - z) < 1.5)
-    const felled = new Set(this.streets.flatMap((s) => (s.felled ?? []).map(({ at }) => this.mapTreeAt(at))))
     this.trees = placeTrunks({ ...this, trees: [
-      ...map.trees.filter((t) => !felled.has(t)).map((t) => (leafy.has(t) ? [...t.slice(0, 4), 0] : t)),
+      ...map.trees.filter(stands).map((t) => (leafy.has(t) ? [...t.slice(0, 4), 0] : t)),
       ...this.streets.flatMap((s) => (s.trees ?? []).map(({ at: [x, z], height, crown, conifer }) => [x, z, height, crown, conifer ? 1 : 0])),
     ] })
     this.quayPieces = quayPieces(this.terrain.banks)

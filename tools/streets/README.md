@@ -1,7 +1,7 @@
 # Describe a street
 
 One file `data/streets/<name>.json` describes the space between the houses of one street or square: paving, swept parts, hedges, lamps and street furniture. `src/city/streets/` draws it.
-A street can lie anywhere in the city. `gone`, `leafy` and `felled` work in the detailed centre only, because the data of the town has no walls and fences.
+A street can lie anywhere in the city. `gone`, `leafy` and `cleared` work in the detailed centre only, because the data of the town has no walls and fences.
 A street without a file keeps the paving that `src/city/surfaces.js` takes from the map, and lamp posts at equal distances.
 
 ## Steps
@@ -53,7 +53,7 @@ A street without a file keeps the paving that `src/city/surfaces.js` takes from 
 - `trees`: more trees than the map has, each with `height` and `crown` in metres, and `conifer` for a spruce. The page moves a trunk off a path.
 - `lamps`: lamps on posts. `kind` is `park`, `mast` or `lantern`, and a `mast` has its arm to `facing`.
 - `leafy`: trees that the map has as spruces, and that have leaves on photos.
-- `felled`: trees of the map that photos no longer show.
+- `cleared`: outlines in which the trees and benches of the map are gone, because photos no longer show them.
 - `things`: each has a `kind` and a place `at`. The list is in `src/city/streets/things.js`. A `bicycleStand` has `count` hoops, and `at` is the middle of the row. It faces the wall or away from it. A `cableLamp` hangs in the middle between the walls at `at` and `to`, at the height `y`. A `chainPost` has a chain to the next post at `to`, and `base` is the height of the wall below it. A `roadSign` has the names of its plates in `sign`. A `bush`, a `thuja`, a `willow` and a `boulder` have their height in `size`. A `cabinet` can have a `size` and a `colour`. A `groundText` and a `letterRack` have their letters in `text`. A `terraceScreen` has its upright bands in `colours`.
 
 Steps at a door belong to the door in `data/fronts`. Mapped benches, walls and fences are already on the page.

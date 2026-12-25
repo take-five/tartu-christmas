@@ -45,8 +45,8 @@
   "hedges": [
     {"line": [[61.2, 97.2], [86.6, 124.6]], "height": 0.8, "source": "ortho"}
   ],
-  "felled": [
-    {"at": [25.9,7.6], "source": "today"}
+  "cleared": [
+    {"ring": [[25, 6.8], [26.8, 6.8], [26.8, 8.4], [25, 8.4]], "source": "today"}
   ],
   "trees": [
     {"at": [31.8,21.3], "height": 8.5, "crown": 4, "source": "today"}

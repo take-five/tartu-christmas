@@ -89,7 +89,7 @@ export const FURNITURE = {
     for (const side of [1, -1]) {
       ctx.fabric.box(frame, -0.5, 0.5, 0.25, 2.2, side * 0.02, side * 0.05, BLACK, { back: true })
       if (near) for (const [line, w] of [[1.95, 0.5], [0.8, 0.7], [0.65, 0.55], [0.5, 0.62]]) {
-        const [s0, s1] = side > 0 ? [0.42 - w, 0.42] : [-0.42, w - 0.42]
+        const [s0, s1] = side > 0 ? [-0.42, w - 0.42] : [0.42 - w, 0.42]
         ctx.fabric.poly([frame.at(s0, line, side * 0.055), frame.at(s1, line, side * 0.055), frame.at(s1, line + 0.07, side * 0.055), frame.at(s0, line + 0.07, side * 0.055)], [frame.n[0] * side, 0, frame.n[1] * side], rgb(colour))
       }
     }
@@ -118,7 +118,7 @@ export const FURNITURE = {
   /** A low screen around a terrace. With `colours`, it has their upright bands and an oval sign. */
   terraceScreen: { own: true, r: 0.9, build: (ctx, { y, frame, near }, { colours = ['#17181a'] }) => {
     const w = 1.7 / colours.length
-    colours.forEach((hex, i) => ctx.fabric.box(frame, 0.85 - (i + 1) * w, 0.85 - i * w, 0.1, 0.92, -0.02, 0.02, rgb(hex), { back: true }))
+    colours.forEach((hex, i) => ctx.fabric.box(frame, i * w - 0.85, (i + 1) * w - 0.85, 0.1, 0.92, -0.02, 0.02, rgb(hex), { back: true }))
     if (near) {
       for (const s of [-0.87, 0.87]) ctx.metal.box(frame, s - 0.02, s + 0.02, 0, 1, -0.02, 0.02, BLACK, { back: true })
       if (colours.length > 1) for (const side of [1, -1]) ctx.fabric.poly(Array.from({ length: 16 }, (_, i) => frame.at(Math.cos((i / 8) * Math.PI) * 0.4, 0.5 + Math.sin((i / 8) * Math.PI) * 0.27, side * 0.026)), [frame.n[0] * side, 0, frame.n[1] * side], rgb('#1b211d'))
@@ -155,12 +155,13 @@ export const FURNITURE = {
     else ctx.fabric.add(HEATHER, move(x, y + 0.5, z), rgb('#5a3440'))
   } },
   /** The white shelters on the square before Kaubamaja: a roof of beams, a wall of slats and concrete benches. The slats are on the right of a viewer. */
-  pergola: { own: true, r: 2.6, build: (ctx, { x, y, z, frame, near }) => {
+  pergola: { own: true, r: 2.6, build: (ctx, { y, frame: { at, r, n }, near }) => {
+    // Counted to the left of a viewer from here on.
+    const frame = { r: r.map((v) => -v), n, at: (s, up, d) => at(-s, up, d) }
     const h = 2.75
     const [a, b] = [2.1, 1.2]
     const box = (...p) => ctx.paint.box(frame, ...p, WHITE, { back: true })
     ctx.plaster.box(frame, -a - 0.2, a + 0.2, 0, 0.06, -b - 0.2, b + 0.2, STONE)
-    // The right of a viewer has the smaller `s`.
     for (const s of [0.9, 1.75]) for (const d of [-b, b]) box(s - 0.08, s + 0.08, 0, h, d - 0.08, d + 0.08)
     for (const d of [-b, b]) box(-a, a, h - 0.05, h + 0.12, d - 0.05, d + 0.05)
     const beams = near ? 11 : 5
@@ -191,7 +192,7 @@ export const FURNITURE = {
   sortingBins: { own: true, r: 0.8, build: (ctx, { y, frame, near }) => {
     ctx.metal.box(frame, -0.75, 0.75, 0, 1.05, -0.3, 0.3, rgb('#1b2628'), { back: true })
     if (near) for (const [i, hex] of ['#d8b92c', '#d8b92c', '#4fb6a0'].entries()) {
-      const s = 0.5 - i * 0.5
+      const s = i * 0.5 - 0.5
       ctx.metal.poly(Array.from({ length: 10 }, (_, k) => frame.at(s + Math.cos((k / 5) * Math.PI) * 0.08, 0.8 + Math.sin((k / 5) * Math.PI) * 0.08, 0.305)), [frame.n[0], 0, frame.n[1]], rgb(hex))
       ctx.paint.box(frame, s - 0.12, s + 0.12, 0.62, 0.65, 0.3, 0.304, WHITE)
     }
@@ -211,6 +212,24 @@ export const FURNITURE = {
       const [lx, ly, lz] = frame.at(s, 6.6, 0)
       ctx.field.add(lx, ly, lz, '#ffe2bd', 42, 24)
     }
+  } },
+  /** A triangle of lit rods beside a lamp post, as a flat Christmas tree. */
+  litTriangle: { r: 0, build: (ctx, { frame }) => {
+    const [half, low, high] = [1.15, 2.9, 6.3]
+    const at = (q, side) => frame.at(-0.35 - half + side * half * (1 - q), low + (high - low) * q, 0)
+    const lines = [[at(0, -1), at(0, 1)], [at(0, -1), at(1, 0)], [at(0, 1), at(1, 0)]]
+    for (let i = 0; i < 4; i++) lines.push([at(i / 4, i % 2 ? 1 : -1), at((i + 1) / 4, i % 2 ? -1 : 1)], [at((i + 1) / 4, -1), at((i + 1) / 4, 1)])
+    for (const [a, b] of lines.slice(0, -1)) rod(ctx.glow, a, b, 0.022, WARM)
+  } },
+  /** A black board on two posts with lines of white text that are too small to read. */
+  infoBoard: { own: true, r: 0.7, build: (ctx, { y, frame, near }) => {
+    for (const s of [-0.6, 0.6]) ctx.metal.box(frame, s - 0.04, s + 0.04, 0, 2.3, -0.04, 0.04, BLACK, { back: true })
+    ctx.metal.box(frame, -0.6, 0.6, 1, 2.25, -0.03, 0.03, BLACK, { back: true })
+    if (near) for (const side of [1, -1]) for (let i = 0; i < 8; i++) {
+      const [s, up] = [0.15 + ((i * 5) % 4) * 0.08, 2.05 - i * 0.12]
+      ctx.paint.poly([[-0.5, 0], [s, 0], [s, 0.04], [-0.5, 0.04]].map(([a, h]) => frame.at(a * side, up + h, side * 0.035)), [frame.n[0] * side, 0, frame.n[1] * side], WHITE)
+    }
+    block(ctx, frame, y, -0.65, 0.65, -0.08, 0.08)
   } },
   /** A round block of stone with a seat cut into it. */
   stoneSeat: { r: 0.95, build: (ctx, { x, y, z, frame, near }) => {

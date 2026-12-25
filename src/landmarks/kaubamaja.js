@@ -36,6 +36,7 @@ const PAVING = rgb('#b4b1ad')
 const HALO = [1.35, 1.12, 0.75]
 const RIM = [1.7, 1.05, 0.32]
 const LAMP = [4, 3.8, 3.4]
+const STAR = [3, 1.7, 0.6]
 
 // Storeys and boxes on the roof, from the 3D building model.
 const UPPER = [
@@ -113,9 +114,20 @@ export function build(ctx, site) {
       const [x, , z] = side.at(s, 0, -0.75)
       columnAt(ctx.plaster, [x, ground(x, z) - 0.3, z], SOFFIT, 0.36, WHITE, far ? 5 : 14)
       ctx.colliders.push({ x, z, r: 0.42 })
+      if (i === 3) starChain(side, s, ground(x, z), k)
       // The lamps in the roof light the walls. The shops light the pavement.
       if (k % 2 === 0) ctx.field.add(...side.at(s, 10, -1.6), '#f6f2ff', i === 0 ? 20 : 32, 17)
       if (k % 2) ctx.field.add(...side.at(s, ground(x, z) + 2.4, -2.5), '#ffe2bd', 15, 13)
+    }
+  }
+
+  /** Christmas lights on a column: two strings down its street side, with a star at their end. */
+  function starChain(side, s, floor, k) {
+    const end = floor + 4.6 - (k % 3) * 0.7
+    for (const [ds, step] of [[-0.12, 0.17], [0.12, 0.23]]) ctx.bulbs.line([side.at(s + ds, SOFFIT - 0.2, -0.36), side.at(s + ds, end, -0.36)], step, STAR, 0.04)
+    for (let a = 0; a < 8; a++) {
+      const [ds, dy] = [Math.cos((a / 4) * Math.PI), Math.sin((a / 4) * Math.PI)].map((v) => v * (a % 2 ? 0.28 : 0.45))
+      ctx.bulbs.line([side.at(s, end, -0.33), side.at(s + ds, end + dy, -0.33)], 0.1, STAR, 0.04)
     }
   }
 
