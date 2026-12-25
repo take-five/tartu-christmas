@@ -82,6 +82,16 @@ test('two people who talk do not speak at the same time', () => {
   assert.ok(first > 0 && second > 0)
 })
 
+test('somebody who sits alone does not talk, and guests at one table do', () => {
+  const [a, b] = [someone('sit', { inside: true, isGuest: true }), someone('sit', { z: 1, inside: true, isGuest: true })]
+  const most = (people) => {
+    const attention = new Attention()
+    return Math.max(...times(60, () => (attention.update(people, FAR, DT), a.gaze.face.jaw)))
+  }
+  assert.equal(most([a]), 0)
+  assert.ok(most([a, b]) > 0.3)
+})
+
 test('only the speaker of a group opens the mouth', () => {
   const group = { members: [] }
   const [a, b] = [someone('talk', { group }), someone('talk', { group, z: 1 })]

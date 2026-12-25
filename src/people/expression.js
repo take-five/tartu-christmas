@@ -13,7 +13,7 @@ const [SPEAKS, SILENT] = [[1.6, 5], [0.7, 3]]
 /** Seconds of one syllable. */
 const SYLLABLE = [0.13, 0.27]
 const TALKS = /^(talk|walk-talk|dine|sit)/
-/** People at a table also eat and drink. */
+/** People at a table also eat and drink, and nobody talks alone on a seat. */
 const SOMETIMES = /^(dine|sit)/
 
 const random = rng(4711)
@@ -23,9 +23,9 @@ export const createExpression = () => ({ yaw: 0, pitch: 0, jaw: 0, smile: 0, jum
 
 /**
  * `ahead` { yaw, pitch } is what is left between the head and the thing that somebody looks at. `isMeeting` is true for a look at a person,
- * `isListener` for somebody in a group with another speaker, and `hears()` tells whether a companion is speaking.
+ * `isListener` for somebody in a group with another speaker, `hears()` tells whether a companion is speaking, and `hasCompany()` whether there is one.
  */
-export function express(face, { clip, ahead, isMeeting, isListener = false, hears }, dt) {
+export function express(face, { clip, ahead, isMeeting, isListener = false, hears, hasCompany }, dt) {
   face.jump -= dt
   if (face.jump < 0) {
     face.jump = random.range(...JUMPS)
@@ -39,7 +39,7 @@ export function express(face, { clip, ahead, isMeeting, isListener = false, hear
   face.phrase -= dt
   if (isListener || !TALKS.test(clip)) face.isSpeaking = false
   else if (face.phrase < 0) {
-    face.isSpeaking = !face.isSpeaking && !hears() && (!SOMETIMES.test(clip) || random() < 0.5)
+    face.isSpeaking = !face.isSpeaking && !hears() && (!SOMETIMES.test(clip) || (hasCompany() && random() < 0.5))
     face.phrase = random.range(...(face.isSpeaking ? SPEAKS : SILENT))
   }
   face.syllable += dt / face.length

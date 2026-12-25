@@ -100,7 +100,8 @@ export class Attention {
       const { speaker } = p.group ?? {}
       const isMeeting = gaze.target === 'player' || Boolean(gaze.target?.character)
       const hears = () => near.some((q) => q.gaze?.face?.isSpeaking && isWith(p, q))
-      express((gaze.face ??= createExpression()), { clip, ahead: { yaw: yaw - gaze.yaw + past, pitch: pitch - gaze.pitch }, isMeeting, isListener: Boolean(speaker) && speaker !== p, hears }, dt)
+      const hasCompany = () => near.some((q) => isWith(p, q))
+      express((gaze.face ??= createExpression()), { clip, ahead: { yaw: yaw - gaze.yaw + past, pitch: pitch - gaze.pitch }, isMeeting, isListener: Boolean(speaker) && speaker !== p, hears, hasCompany }, dt)
     } else gaze.face = null
 
     gaze.open -= dt
