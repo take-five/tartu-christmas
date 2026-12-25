@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { addBarrier, openParts } from '../../src/city/barriers.js'
+import { METRES, SIDE, hedgePicture } from '../../src/city/fences/hedge/picture.js'
 import { boxOf } from '../../src/geo/Lookup.js'
 import { distanceToSegment, inside } from '../../src/geo/polygon.js'
 import { buildTile, createContext } from '../../src/tiles/buildTile.js'
@@ -52,9 +53,9 @@ test('a fence of the town is an obstacle with a name, and a far tile has no more
 })
 
 const flat = { terrain: { ground: () => 0 }, roadLookup: { near: () => [] } }
-const draw = (barrier, near) => {
+const draw = (barrier, near, city = flat) => {
   const ctx = createContext({ merged: !near })
-  addBarrier(ctx, { kind: 'fence', line: [[0, 0], [4.8, 0]], height: 1.6, ...barrier }, flat, near)
+  addBarrier(ctx, { kind: 'fence', line: [[0, 0], [4.8, 0]], height: 1.6, ...barrier }, city, near)
   const count = (name) => ctx.builders[name]?.index.length / 3
   return { ctx, count, top: Math.max(...ctx.builders.snow.position.filter((_, i) => i % 3 === 1)) }
 }
@@ -77,8 +78,41 @@ test('thin wires and rods are not in far tiles, where they would flicker', () =>
   for (const material of ['mesh', 'rods']) assert.equal(draw({ material }, false).count('snow'), 0)
 })
 
-test('a hedge near the player is not a box: twigs of its colour stand out of it, and the snow on it is uneven', () => {
+test('a hedge near the player is not a box: tips of twigs stand above an uneven body, and the snow on it is uneven', () => {
   const { ctx } = draw({ kind: 'hedge', colour: '#2f4a35' }, true)
-  assert.ok(ctx.builders.fabric.index.length / 3 > 80)
+  const { position, surf } = ctx.builders.hedge
+  const corners = Array.from({ length: position.length / 3 }, (_, i) => ({ at: position.slice(i * 3, i * 3 + 3), layer: surf[i * 2], up: surf[i * 2 + 1] }))
+  const heights = (list) => new Set(list.map(({ at }) => at[1].toFixed(2))).size
+  const [body, tips] = [corners.filter((c) => c.up <= 1), corners.filter((c) => c.up === 2)]
+  assert.ok(heights(body) > 12 && heights(tips) > 4)
+  assert.ok(Math.min(...tips.map((c) => c.at[1])) > 1.5)
+  assert.ok(corners.every((c) => c.layer === 1), 'needles')
   assert.ok(new Set(ctx.builders.snow.position.filter((_, i) => i % 3 === 1).map((y) => y.toFixed(2))).size > 6)
+  assert.equal(ctx.builders.fabric.index.length, 0)
+})
+
+test('the top of a hedge on a slope has no steps between its panels', () => {
+  const { ctx } = draw({ kind: 'hedge' }, true, { ...flat, terrain: { ground: (x) => x * 0.2 } })
+  const { position, surf } = ctx.builders.hedge
+  const tops = new Map()
+  for (let i = 0; i * 3 < position.length; i++) if (surf[i * 2 + 1] === 2) tops.set(position[i * 3].toFixed(2), [...(tops.get(position[i * 3].toFixed(2)) ?? []), position[i * 3 + 1]])
+  for (const [x, heights] of tops) assert.ok(Math.max(...heights) - Math.min(...heights) < 1e-6, `a step at ${x}`)
+})
+
+test('the picture of a hedge is dense, has light and dark parts, and repeats without a seam', () => {
+  const bytes = hedgePicture()
+  const at = (layer, x, y, c) => bytes[((layer * SIDE + y) * SIDE + x) * 4 + c]
+  const mean = (list) => list.reduce((sum, v) => sum + v, 0) / list.length
+  const all = [...Array(SIDE).keys()]
+  ;[[0.5, 0.8], [0.8, 0.98]].forEach(([low, high], layer) => {
+    const some = all.flatMap((y) => all.filter((x) => (x + y) % 7 === 0).map((x) => [x, y]))
+    const cover = mean(some.map(([x, y]) => at(layer, x, y, 3) / 255))
+    assert.ok(cover > low && cover < high, `layer ${layer} covers ${cover}`)
+    const light = some.filter(([x, y]) => at(layer, x, y, 3) > 200).map(([x, y]) => at(layer, x, y, 0)).sort((a, b) => a - b)
+    assert.ok(light[Math.floor(light.length * 0.9)] > 2 * light[Math.floor(light.length * 0.1)], 'light and dark twigs')
+    const jump = (x) => mean(all.map((y) => Math.abs(at(layer, x, y, 0) - at(layer, (x + 1) % SIDE, y, 0))))
+    const usual = mean(all.filter((x) => x < SIDE - 1).map(jump))
+    assert.ok(jump(SIDE - 1) < usual * 1.4, `a seam of ${jump(SIDE - 1)} against ${usual}`)
+  })
+  assert.ok(METRES < 1)
 })

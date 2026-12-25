@@ -79,10 +79,11 @@ test('Rüütli has no lamp posts, because its lamps hang on walls and cables', (
   assert.ok(city.things.filter((t) => t.kind === 'cableLamp').length > 8 && lights.length)
 })
 
-test('the things add no draw call, and little to draw', () => {
+test('the things add no draw call except one for a hedge, and little to draw', () => {
   for (const [tx, tz] of [[-1, -1], [0, 0], [1, 1], [0, -1]]) {
     const [now, before] = [city, plain].map((c) => buildTile(tx, tz, true, c).parts)
-    assert.deepEqual(Object.keys(now).sort(), Object.keys(before).sort())
+    const hedge = city.of('barriers', tx, tz).some((b) => b.kind === 'hedge') ? ['hedge'] : []
+    assert.deepEqual(Object.keys(now).sort(), [...new Set([...Object.keys(before), ...hedge])].sort())
     const size = (parts) => Object.values(parts).reduce((sum, { arrays }) => sum + arrays.index.length / 3, 0)
     assert.ok(size(now) < size(before) * 1.1, `${tx}, ${tz}: ${size(before)} to ${size(now)}`)
   }
