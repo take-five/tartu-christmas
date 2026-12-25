@@ -1,5 +1,5 @@
 // Corrects single places in public/town where a way of the real town was closed: piers that the map data did not bring,
-// and a path in the river.
+// ground that fills an underpass, and a path in the river.
 // The places are from the map and the aerial photos. A second run changes nothing. Run it after levelRoads.mjs and parkCars.mjs.
 // Usage: node tools/ways/corrections.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -24,10 +24,15 @@ const PATHS = [
   { from: [[1504, 2591.8], [1526.7, 2573]], to: [[1514, 2600], [1527, 2586], [1548, 2568], [1568, 2549.1]] },
 ]
 /** Cycleways below a road bridge, from one side of the road to the other. */
-const UNDERPASSES = []
+const UNDERPASSES = [
+  [[3459, 756.2], [3483.5, 754.8]],
+  [[3154.5, 1540.6], [3131, 1525.6]],
+]
 /** The road beside the bridge keeps its height when only this much ground to both sides of the cycleway goes down. */
 const HALF = 4
 const BESIDE = 5.7
+/** The bridge at the second underpass ends 1.5 m later than on the map, because the lower ground beside it left a gap in the road. */
+const LONGER = { id: 568600351, end: [3137.4, 1541.1], height: 0.33 }
 /** Stops that the tool for the street edge moved onto a footway, and their places on the map. */
 const STOPS = {}
 /** Cars that stood at the end of a drive. */
@@ -73,6 +78,12 @@ for (const [cx, cz] of index.chunks) {
   const grid = Array.from(unpack(data.heights, NODES, NODES), (y) => Math.round(y / UNIT))
   const lower = grid.map((h, i) => Math.min(h, Math.round(belowBridge(x0 + ((i % NODES) - 1) * STEP, z0 + (Math.floor(i / NODES) - 1) * STEP) / UNIT)))
   if (!same(grid, lower)) data.heights = packHeights(lower, NODES)
+  // openRails.mjs opened a railing here, because the ground was as high as the bridge.
+  for (const deck of data.decks ?? []) if (deck.id === 618323724) delete deck.noRail
+  for (const deck of data.decks ?? []) if (deck.id === LONGER.id) {
+    deck.line.splice(-2, 2, ...packed([LONGER.end]))
+    deck.heights.splice(-1, 1, LONGER.height * 100)
+  }
 
   for (const stop of data.stops ?? []) if (STOPS[stop[0]]) stop.splice(2, 2, ...packed([STOPS[stop[0]]]))
 
