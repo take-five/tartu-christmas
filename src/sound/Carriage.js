@@ -1,7 +1,7 @@
 import { rng } from '../random.js'
 import { Channel, another, approach, playOne, startLoop } from './Channel.js'
 import { hear } from './ear.js'
-import { decode, unpack } from './pack.js'
+import { decode, fetchSound, unpack } from './pack.js'
 
 /** The size of the sound and how far it is heard, in metres. */
 const [NEAR, REACH] = [2.5, 80]
@@ -100,9 +100,7 @@ export class Carriage {
     // This stays, so a missing file is not asked for again.
     this.#isLoading = true
     try {
-      const response = await fetch('./hooves.bin')
-      if (!response.ok) throw new Error(`hooves.bin is missing (${response.status})`)
-      const hooves = await decode(this.context, unpack(await response.arrayBuffer()))
+      const hooves = await decode(this.context, unpack(await fetchSound('hooves.bin')))
       this.#hooves = hooves.set('snow', this.sounds.get('snow'))
     } catch (error) {
       console.warn('The horse has no steps:', error)

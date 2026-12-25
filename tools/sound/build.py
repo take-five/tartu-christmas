@@ -13,7 +13,7 @@ from scipy.signal import resample_poly
 
 from murmur import murmur
 from pack import even, loop, row, strikes, write
-from synth import RATE, band, doors, kannel, pink
+from synth import RATE, band, doors, pink
 
 source, output = Path(sys.argv[1]), Path(sys.argv[2])
 
@@ -82,8 +82,6 @@ def snow(count, length):
     return [strikes(x, [s], length)[0] for _, x, s in sorted(out, key=lambda o: o[0])[:count]]
 
 
-NOTES = list(range(43, 84, 4))
-
 voices, tracks = murmur(source / 'fleurs', 22, 26, 7)
 fewer, few_tracks = murmur(source / 'fleurs', 17, 18, 11)
 sounds = [
@@ -97,7 +95,6 @@ sounds = [
     loop('noise', level(pink(7 * RATE), -20), 40000),
     row('bell', even([band(strikes(read('3446.wav'), [0.09], 7.2)[0], 90)], -14, 0.8), 40000),
     row('doors', even([doors(False), doors(True)], -18), 40000),
-    row('kannel', even([kannel(n, 2.7) for n in NOTES], -17), 40000, notes=NOTES),
 ]
 
 

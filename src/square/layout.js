@@ -36,6 +36,11 @@ export const STALLS = [
   { u: 69, v: 5.0, side: -1, kind: 'cabin', stripe: '#2f5a44', goods: 'mugs' },
   { u: 75, v: 4.8, side: -1, kind: 'tent', stripe: '#a3262a', goods: 'jars' },
 ]
+/** Half of the width and of the depth of a stall. */
+export const STALL = { W: 1.75, D: 1.15 }
+/** A small loudspeaker hangs on the right front post of each cabin: { u, v, side }, and its height above the floor. */
+export const SPEAKERS = STALLS.filter(({ kind }) => kind === 'cabin').map(({ u, v, side }) => ({ u: u + side * (STALL.W + 0.12), v: v + side * STALL.D, side }))
+export const SPEAKER_HEIGHT = 1.9
 
 /** The lamps before the town hall are in city/townHall/plan.js. */
 export const LANTERNS = [

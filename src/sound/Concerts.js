@@ -1,5 +1,6 @@
 import { Channel } from './Channel.js'
 import { hear } from './ear.js'
+import { fetchSound } from './pack.js'
 
 /** A recording is loaded this many metres before the player can hear it. */
 export const LOAD = 40
@@ -62,9 +63,7 @@ export class Concerts {
   async #load(voice, file) {
     voice.isLoading = true
     try {
-      const response = await fetch(`./${file}`)
-      if (!response.ok) throw new Error(`${file} is missing (${response.status})`)
-      voice.buffer = await this.context.decodeAudioData(await response.arrayBuffer())
+      voice.buffer = await this.context.decodeAudioData(await fetchSound(file))
       voice.isLoading = false
     } catch (error) {
       // `isLoading` stays, so this scene does not ask again.

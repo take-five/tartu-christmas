@@ -4,7 +4,7 @@ import { ICE, WARM, WHITE } from '../light/Bulbs.js'
 import { lantern } from '../city/lampPosts.js'
 import { rng } from '../random.js'
 import { lifted } from '../tiles/lifted.js'
-import { FOUNTAIN, LANTERNS, PAVILIONS, STALLS, heading, place } from './layout.js'
+import { FOUNTAIN, LANTERNS, PAVILIONS, SPEAKER_HEIGHT, STALL, STALLS, heading, place } from './layout.js'
 import { rinkFloor } from './rink.js'
 
 const SNOW = rgb('#c9d2e0')
@@ -125,7 +125,7 @@ function pavilion(ctx, p, f) {
 }
 
 export function addStalls(ctx, ground) {
-  const [W, D] = [1.75, 1.15]
+  const { W, D } = STALL
   STALLS.forEach((stall, i) => {
     const f = propFrame(stall.u, stall.v, 0, stall.side)
     const random = rng(100 + i)
@@ -137,7 +137,10 @@ export function addStalls(ctx, ground) {
 
 function stallOn(ctx, stall, f, W, D, random) {
   if (stall.kind === 'tent') tentTop(ctx, f, W, D, rgb(stall.stripe))
-  else cabinTop(ctx, f, W, D, rgb(stall.stripe))
+  else {
+    cabinTop(ctx, f, W, D, rgb(stall.stripe))
+    speaker(ctx, f, W + 0.12, D)
+  }
   ctx.wood.box(f, -W, W, FOOT, 0.95, D - 0.35, D - 0.3, rgb('#8a623c'), { back: true })
   ctx.wood.box(f, -W - 0.06, W + 0.06, 0.95, 1.01, D - 0.75, D - 0.18, rgb('#b08455'), { back: true })
   ctx.wood.box(f, -W + 0.1, W - 0.1, 1.35, 1.39, -D + 0.1, -D + 0.45, rgb('#8a623c'), { back: true })
@@ -158,6 +161,18 @@ function stallOn(ctx, stall, f, W, D, random) {
 }
 
 const post = (ctx, f, s, d, h, colour) => ctx.wood.box(f, s - 0.05, s + 0.05, FOOT, h, d - 0.05, d + 0.05, colour, { back: true })
+
+/** A small loudspeaker on a bracket, with its two round cones to the front. The music of the market comes from here, see src/sound/Music.js. */
+function speaker(ctx, f, s, d) {
+  const y = SPEAKER_HEIGHT
+  ctx.metal.box(f, s - 0.14, s, y - 0.02, y + 0.02, d - 0.1, d - 0.06, IRON, { back: true })
+  ctx.paint.box(f, s - 0.09, s + 0.09, y - 0.15, y + 0.15, d - 0.15, d, rgb('#d5d3cc'), { back: true })
+  const forward = new THREE.Matrix4().makeRotationY(f.angle).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))
+  for (const [up, r] of [[-0.05, 0.07], [0.085, 0.035]]) {
+    ctx.metal.add(new THREE.CylinderGeometry(r, r, 0.012, 14), forward.clone().setPosition(...f.at(s, y + up, d + 0.004)), IRON)
+    ctx.metal.add(new THREE.SphereGeometry(r * 0.4, 8, 5), at(...f.at(s, y + up, d + 0.004)), rgb('#55595c'))
+  }
+}
 
 /** Striped canvas tent with a pyramid roof and a scalloped edge. */
 function tentTop(ctx, f, W, D, stripe) {

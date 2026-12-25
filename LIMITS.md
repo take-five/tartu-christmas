@@ -20,6 +20,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The voices of the murmur read sentences aloud, because free recordings of Estonian talk were not found
 - The bus engine is a recording of a small diesel lorry at a lower pitch, and the doors are calculated
 - Horse carriage: no free recording of a single horse in snow was found. A step in snow is a hoof on a soft path together with the step of a person in snow. The wheels and the small bells are calculated
+- Market: the speakers play two songs in English, sung by the choir that also sings at the town hall. For other free recordings of carols the person who made the arrangement is not named, or they are played by a computer
 - The ice of the rink sounds like wood. Other people and skaters have no steps
 
 ## Traffic and buses
