@@ -1,0 +1,31 @@
+{
+  "id": 713660,
+  "address": "Võru 30A",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1524573761214950 (richlv, CC BY-SA 4.0, 2018-04-30)", "north": "https://www.mapillary.com/app/?pKey=303322454779674 (richlv, CC BY-SA 4.0, 2018-04-30)", "spring": "https://www.mapillary.com/app/?pKey=763168841515064 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#dcdedd",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#cfd2d2",
+  "frame": "#efefec",
+  "pipe": "#a8adaf",
+  "roof": {"cover": "sheet", "colour": "#a9adab"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 24.3,
+      "source": "front",
+      "windows": [{"x": [6.9, 9.75, 16.2, 18.9, 21.7], "y": 1.2, "w": 1.25, "h": 1.65, "panes": "one", "surround": "none"}],
+      "doors": [{"x": 13.7, "y": 0.65, "w": 1.0, "h": 2.15, "colour": "#c4c8c9"}],
+      "bands": [{"y": 3.35, "h": 0.3, "d": 0.12, "colour": "#e6e8e7"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 9.5,
+      "source": "north",
+      "windows": [{"x": [3.7], "y": 1.1, "w": 0.75, "h": 1.75, "panes": "one", "surround": "none"}],
+      "doors": [{"x": 6.7, "y": 0.7, "w": 0.95, "h": 2.3, "colour": "#4c4b50"}],
+      "canopies": [{"x": 6.7, "y": 3.15, "w": 1.4, "d": 0.8, "rise": 0.2, "colour": "#9aa0a1"}],
+      "bands": []
+    }
+  ]
+}

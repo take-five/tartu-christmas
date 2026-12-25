@@ -1,0 +1,36 @@
+{
+  "id": 715285,
+  "address": "Võru 42",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=484496116752580 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "winter": "https://www.mapillary.com/app/?pKey=5735597693199905 (black, CC BY-SA 4.0, 2022-02-26)"},
+  "colour": "#a08250",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#5f5140",
+  "frame": "#eceee9",
+  "pipe": "#5b5148",
+  "roof": {"cover": "sheet", "colour": "#4a4643"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 12.2,
+      "source": "front",
+      "zones": [{"to": 2.95, "colour": "#93866b", "surface": "boards"}],
+      "windows": [
+        {"x": [1.5, 4.2, 6.5, 8.4, 10.7], "y": 3.95, "w": 1.0, "h": 1.45, "panes": "cross", "surround": "sill"},
+        {"x": [1.4, 4.1, 8.4, 10.6], "y": 1.15, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "flat"}
+      ],
+      "doors": [{"x": 6.45, "y": 0.65, "w": 1.05, "h": 2.1, "colour": "#5a4a3b", "light": 0.3}],
+      "dormers": [
+        {"kind": "box", "x": [2.2], "w": 2.2, "h": 1.6, "back": 0.75, "colour": "#5d4c3c"},
+        {"kind": "box", "x": [9.1], "w": 2.9, "h": 1.75, "back": 0.75, "colour": "#5d4c3c"}
+      ]
+    },
+    {
+      "ringPoint": 7,
+      "length": 9.2,
+      "source": "winter",
+      "colour": "#5a4838",
+      "windows": []
+    }
+  ]
+}

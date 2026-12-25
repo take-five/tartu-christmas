@@ -1,0 +1,49 @@
+{
+  "id": 716186,
+  "address": "Võru 38",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=518723443252691 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "south": "https://www.mapillary.com/app/?pKey=1249313248807946 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "winter": "https://www.mapillary.com/app/?pKey=5735597693199905 (black, CC BY-SA 4.0, 2022-02-26)"},
+  "colour": "#6d5542",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#5a4433",
+  "frame": "#eceee9",
+  "pipe": "#8d9294",
+  "roof": {"cover": "sheet", "colour": "#4d4b4a"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 14.2,
+      "source": "front",
+      "plinth": {"to": 0.5, "colour": "#77736a", "surface": "granite"},
+      "windows": [
+        {"x": [2.4, 5.5, 8.7, 12.1], "y": 4.3, "w": 0.95, "h": 1.45, "panes": "cross", "surround": "sill"},
+        {"x": [8.7, 11.1], "y": 1.3, "w": 0.95, "h": 1.45, "panes": "cross", "surround": "boards"},
+        {"x": [2.5], "y": 1.3, "w": 0.95, "h": 1.45, "panes": "one", "surround": "boards", "kind": "blind"}
+      ],
+      "doors": [
+        {"x": 5.5, "y": 0.5, "w": 1.05, "h": 2.45, "colour": "#6f5b49", "light": 0.4},
+        {"x": 12.9, "y": 0.5, "w": 0.95, "h": 2.45, "colour": "#6f5b49", "light": 0.4}
+      ],
+      "pipes": [0.35]
+    },
+    {
+      "ringPoint": 6,
+      "length": 8.4,
+      "source": "front",
+      "plinth": {"to": 0.5, "colour": "#77736a", "surface": "granite"},
+      "windows": [],
+      "painting": [
+        {"colour": "#5a4433", "points": [[3.6, 7.1], [4.9, 7.1], [4.9, 8.3], [3.6, 8.3]]},
+        {"colour": "#8a8a80", "points": [[3.75, 7.25], [4.2, 7.25], [4.2, 8.15], [3.75, 8.15]]},
+        {"colour": "#8a8a80", "points": [[4.3, 7.25], [4.75, 7.25], [4.75, 8.15], [4.3, 8.15]]}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 8.4,
+      "source": "winter",
+      "plinth": {"to": 0.5, "colour": "#77736a", "surface": "granite"},
+      "windows": []
+    }
+  ]
+}

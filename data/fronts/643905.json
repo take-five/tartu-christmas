@@ -1,0 +1,49 @@
+{
+  "id": 643905,
+  "address": "Võru 50",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=721480905704384 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "north": "https://www.mapillary.com/app/?pKey=947541119251931 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "west": "https://www.mapillary.com/app/?pKey=484496116752580 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#b9b7b0",
+  "surface": "paintedBrick",
+  "sideSurface": "paintedBrick",
+  "trim": "#a5a39b",
+  "frame": "#eceeec",
+  "pipe": "#8d9294",
+  "roof": {"cover": "sheet", "colour": "#6d7072"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 29.2,
+      "source": "front",
+      "zones": [{"to": 5.0, "colour": "#a49c8a", "surface": "plaster"}],
+      "windows": [
+        {"x": [2.0, 4.45, 6.9, 9.4, 11.9, 14.6, 17.2, 19.7, 22.2, 24.7, 27.2], "y": 10.0, "w": 1.25, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [2.0, 4.45, 6.9, 9.4, 11.9, 14.6, 17.2, 19.7, 22.2, 24.7, 27.2], "y": 6.75, "w": 1.25, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [2.0, 4.45, 6.9, 9.4, 11.9, 14.6, 17.2, 19.7, 22.2, 24.7, 27.2], "y": 3.3, "w": 1.15, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [2.0, 4.45, 6.9, 9.4, 14.6, 17.2, 22.2, 24.7, 27.2], "y": 0.95, "w": 1.15, "h": 1.4, "panes": "side", "surround": "none"}
+      ],
+      "doors": [
+        {"x": 11.9, "y": 0.55, "w": 1.2, "h": 2.2, "colour": "#3f3f40", "kind": "glass", "light": 0.5},
+        {"x": 19.7, "y": 0.55, "w": 1.2, "h": 2.2, "colour": "#3f3f40", "kind": "glass", "light": 0.5}
+      ],
+      "pilasters": {"x": [0.3, 3.2, 5.7, 8.15, 10.65, 13.25, 15.9, 18.45, 20.95, 23.45, 25.95, 28.9], "w": 0.35, "d": 0.15, "colour": "#aaa89f", "from": 5.1, "to": 12.4},
+      "panels": [
+        {"x": [2.0, 4.45, 6.9, 9.4, 11.9, 14.6, 17.2, 19.7, 22.2, 24.7, 27.2], "y": 9.0, "w": 1.3, "h": 0.5, "d": 0.06, "colour": "#a29f96"},
+        {"x": [2.0, 4.45, 6.9, 9.4, 11.9, 14.6, 17.2, 19.7, 22.2, 24.7, 27.2], "y": 5.75, "w": 1.3, "h": 0.4, "d": 0.06, "colour": "#a29f96"}
+      ],
+      "bands": [{"y": 4.95, "h": 0.2, "d": 0.18, "colour": "#a8a498"}, {"y": 12.35, "h": 0.25, "d": 0.3, "colour": "#6f6d69"}],
+      "canopies": [{"x": 19.7, "y": 2.95, "w": 3.4, "d": 1.0, "rise": 0.1, "colour": "#3a3b3d"}],
+      "signs": [{"text": "TELLIHINKALI", "kind": "board", "x": 6.9, "y": 2.58, "w": 2.6, "h": 0.5, "colour": "#2f2f31", "source": "guess"}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 10.0,
+      "source": "north",
+      "windows": [
+        {"x": [3.4, 5.9], "y": 11.0, "w": 1.9, "h": 1.35, "panes": "side", "surround": "none"},
+        {"x": [6.1], "y": 7.9, "w": 1.35, "h": 1.6, "panes": "side", "surround": "none"},
+        {"x": [6.0], "y": 4.5, "w": 1.6, "h": 1.3, "panes": "triple", "surround": "none"},
+        {"x": [6.0], "y": 1.1, "w": 1.6, "h": 1.7, "panes": "triple", "surround": "none"}
+      ]
+    }
+  ]
+}
