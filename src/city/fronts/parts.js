@@ -21,10 +21,17 @@ export function swag(ctx, wall, o, colour) {
   }
 }
 
-/** A slab with an iron railing on two consoles. `y` is the floor of the balcony. */
-export function balcony(ctx, wall, { s, y, w, d }, colour, near) {
+/**
+ * A slab with an iron railing on two consoles, or with a closed `parapet` of this colour. `y` is the floor of the balcony.
+ * A parapet of frosted glass is opaque, because clear glass would need one more draw call.
+ */
+export function balcony(ctx, wall, { s, y, w, d, parapet }, colour, near) {
   const [l, r] = [s - w / 2, s + w / 2]
   ctx.plaster.box(wall, l, r, y - 0.22, y, 0, d, colour)
+  if (parapet) {
+    for (const [a, b, d0] of [[l, r, d - 0.05], [l, l + 0.05, 0], [r - 0.05, r, 0]]) ctx.paint.box(wall, a, b, y, y + 1.05, d0, d, rgb(parapet), { back: true })
+    return
+  }
   if (!near) return
   ctx.snow.box(wall, l + 0.05, r - 0.05, y, y + 0.05, 0.05, d - 0.05, SNOW)
   for (const side of [l + 0.35, r - 0.35]) {

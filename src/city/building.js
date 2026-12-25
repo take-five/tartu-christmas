@@ -121,8 +121,9 @@ function mainEave(walls, eaves) {
  * for near parts only, such as chimneys, must come last.
  * `signs` are street signs from `City.signsOf`. `building.front` is the description from data/fronts, if there is one,
  * and `texts` has the places of its real names on the text sheet.
+ * With `plainRest`, a wall without a description has no frames and trims, because in the town it looks at a yard.
  */
-export function addBuilding(ctx, building, { buildings, roads, near, signs = [], texts, ground = () => 0 }) {
+export function addBuilding(ctx, building, { buildings, roads, near, signs = [], texts, plainRest = false, ground = () => 0 }) {
   const random = rng(building.id)
   const others = buildings.filter((b) => b.id !== building.id)
   const mapped = simplify(building.ring)
@@ -189,7 +190,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
     // Its own random values, so that a new window on one wall does not change the other walls.
     const own = rng(building.id + 101 * (i + 1))
     const street = style.dark ? null : streetInFront(edge(ring, i), { roads, buildings: others })
-    const lit = (shop) => (own() < (shop ? 0.88 : 0.5) ? (shop ? 1.15 : own.range(0.35, 1)) : 0.015)
+    const lit = (shop) => (style.dark ? 0 : own() < (shop ? 0.88 : 0.5) ? (shop ? 1.15 : own.range(0.35, 1)) : 0.015)
     const look = { wall: wallColour, trim, frame, plinth, door: style.door, surround: style.surround, panes: style.panes, seed: style.seed, skin, pipe, texts, roof: rgb(style.roof), roofSkin: surfaceValue(style.roofKind, style.seed) }
     const { taken, doors, top, plinthTop } = addDescribedWall(ctx, wall, front, { near, usual: style.eave, tops: tops?.[i], look, roofAt: roof ? roof.height : simpleRoof(ring, free, style).height, ground, random: own, lit, holes: holesOf(wall, i, passages) })
     if (street && !front.lamps) facadeLights(ctx, wall, style.groundTop, street.light, style, own)
@@ -272,7 +273,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
           const [x, , z] = wall.at(s, 0, 1.5)
           ctx.field.add(x, Math.max(0, soil) + 1.5, z, '#ffb060', 1.9, 6)
         }
-        if (!near) continue
+        if (!near || plainRest) continue
         taken.push(outline(o, { shop: shop && shops, shutters: style.shutters && level === 0, hood: style.known && level === 1, deep: !style.known && /boards|ears/.test(style.surround) }))
         ctx.plaster.surface = skin.trim
         if (isDoor) {
@@ -309,7 +310,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
     if (free !== undefined) return
     if (lamps) facadeLights(ctx, wall, groundTop, front.light, style, random)
     base(ctx, wall, plinthTop, doors, plinth, skin.plinth, near)
-    if (!near) return
+    if (!near || plainRest) return
 
     for (let s = step * 0.5; s < wall.length; s += step * 2) {
       if (plinthTop > 0.45 && !doors.some(([a, b]) => s > a - 0.5 && s < b + 0.5)) cellarWindow(ctx, wall, s, plinthTop - 0.36, 0.55, 0.24, 0.09)

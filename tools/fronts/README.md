@@ -53,6 +53,8 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 - Windows and doors can have an `awning`. A door has one stone step, and `steps` gives it more. A door without `steps` that is more than 2 m above the ground opens to a balcony and gets no step.
 - Above a wall: `attics` (a piece of wall or a stone railing on the cornice), `dormers` (`box`, `arch`, `eye` or `tri`, with `back` metres behind the wall), `mansard` (the steep part of a roof from `eave` up to the edge of the measured roof, only with a measured roof. `to` gives its upper edge where the measured roof has a hole).
 - In front of a wall: `bays` (a bay with slanted sides that hangs on the wall), `canopies` (a slab, or a small gable roof with a `rise`, with or without `posts`), and `columns` under a balcony. A `gable` can have a `lunette` or an `oval` window, and a `curved` one has a round upper edge.
+- `balconies` have an iron railing. A `parapet` colour gives them a closed front instead, for concrete or frosted glass.
+- `"empty": true` on the house keeps all its windows dark.
 - `mural` is the painting of the university on Ülikooli 16, from `src/city/fronts/mural.js`. Windows in it stay free.
 - `tower`: one more storey above the eave with a steep roof. `d` is its depth, `h` the height of the storey, `roof` the height of the roof, and `top` the width of its flat top as a share of `w`. On a cut corner, `y` and `back` set the foot of the tower and its distance behind the wall.
 - `turret`: a round turret at a corner under a cone of tin. It hangs from `y` to `y + h`, and `back` is the distance of its middle behind the wall. `floors` gives the rows of windows, and `console` the height of the part below that becomes narrower.

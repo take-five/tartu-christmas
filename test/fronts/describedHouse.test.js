@@ -8,11 +8,11 @@ import { createContext } from '../../src/tiles/buildTile.js'
 const ring = [[500, 500], [512, 500], [512, 510], [500, 510]]
 const [SOUTH, SOUTH_EDGE] = [3, 2]
 const roads = [{ kind: 'pedestrian', line: [[450, 516], [560, 516]] }]
-function build(front, { near = true, signs = [] } = {}) {
+function build(front, { near = true, signs = [], plainRest } = {}) {
   const ctx = createContext()
   const building = { id: 12, levels: 2, street: 'Uus', number: '1', ring, front: front && { id: 12, roof: { eave: 8 }, ...front } }
   const texts = packNames([], ['KOHVIK']).signs
-  addBuilding(ctx, building, { buildings: [building], roads, near, signs, texts })
+  addBuilding(ctx, building, { buildings: [building], roads, near, signs, texts, plainRest })
   return ctx
 }
 const south = (walls) => ({ walls: [{ ringPoint: SOUTH, ...walls }] })
@@ -55,6 +55,15 @@ test('a wall without an entry keeps its look when another wall gets one', () => 
   assert.ok(some.length > 0)
   // The light and the place of a window come from one row of random values.
   assert.equal(others(build(south({ windows: [] }))).length, some.length)
+})
+
+test('in the town a wall without an entry has windows but no frames', () => {
+  const front = south({ windows: [{ x: [2], y: 1, w: 1, h: 2 }] })
+  const [full, bare] = [false, true].map((plainRest) => build(front, { plainRest }))
+  assert.equal(bare.builders.window.index.length, full.builders.window.index.length)
+  const behind = (ctx) => points(ctx.builders.paint).filter(([, , z]) => z < 509).length
+  assert.ok(behind(full) > 100)
+  assert.equal(behind(bare), 0)
 })
 
 test('a passage is open, and no glass or door closes it', () => {
@@ -317,6 +326,23 @@ test('a canopy and the columns of a balcony stand in front of the wall', () => {
     assert.ok(post.some(([x]) => x < 503) && post.some(([x]) => x > 503))
     for (const x of [508, 510]) assert.ok(points(builders.plaster).some((p) => Math.abs(p[0] - x) < 0.35 && p[1] < 0.5 && p[2] > 511), `column at ${x}`)
   })
+})
+
+test('a parapet closes the front of a balcony near and far', () => {
+  both((level) => {
+    const { builders } = build(south({ balconies: [{ x: 6, y: 4, w: 4, d: 1.5, parapet: '#9fc4bb' }] }), { near: level })
+    const front = points(builders.paint).filter(([, y, z]) => y > 4.9 && z > 511.4)
+    assert.deepEqual([Math.min(...front.map(([x]) => x)), Math.max(...front.map(([x]) => x))], [504, 508])
+  })
+})
+
+test('an empty house has no light in any window', () => {
+  const windows = [{ x: { from: 1, to: 11, count: 6 }, y: 1, w: 1, h: 2 }, { x: { from: 1, to: 11, count: 6 }, y: 5, w: 1, h: 2 }]
+  const lights = (front) => build(front).builders.window.win.filter((_, i) => i % 4 === 3)
+  assert.ok(lights(south({ windows })).some((v) => v > 0.1))
+  const dark = lights({ empty: true, ...south({ windows }) })
+  assert.ok(dark.length > 0)
+  assert.deepEqual(dark.filter((v) => v > 0.02), [])
 })
 
 test('a painting covers the wall between its openings', () => {

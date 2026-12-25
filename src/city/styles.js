@@ -54,7 +54,7 @@ export function styleOf(building, random, eave) {
     levels,
     known: Boolean(main),
   }
-  if (building.front) return { ...style, blank: false }
+  if (building.front) return { ...style, blank: false, dark: Boolean(building.front.empty) }
   if (RUIN.has(building.kind)) return { ...style, ...BRICK, dark: true, groundKind: 'window' }
   // Sheds and garages have walls and one door.
   if (SMALL.has(building.kind) || (levels === 1 && style.eave < 2.8)) return { ...style, levels: 1, blank: true, groundKind: 'window' }

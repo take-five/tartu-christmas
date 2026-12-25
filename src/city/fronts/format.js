@@ -36,7 +36,7 @@ const FACE = {
   gable: { x: X, 'x!': true, w: SIZE, 'w!': true, rise: SIZE, 'rise!': true, lunette: SIZE, oval: SIZE, curved: yes },
   // A painting on the wall. `x` is its middle, and openings stay free.
   mural: { x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true },
-  balconies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 3), 'd!': true, colour, columns: listOf(X) }),
+  balconies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 3), 'd!': true, colour, parapet: colour, columns: listOf(X) }),
   // A bay hangs on the wall from `y` to `y + h`. A tower is one more storey above the eave, under a steep roof of the height `roof`.
   // On a cut corner it can be wider than the wall,
   // and then it starts at `y`, `back` metres behind the wall.
@@ -62,7 +62,7 @@ const FACE = {
 const WALL = {
   // The index of the left end of the wall in the ring of public/city.json. The evidence sheets have the same number.
   ringPoint: number(0, 500), 'ringPoint!': true,
-  length: SIZE, 'length!': true,
+  length: number(0.05, 200), 'length!': true,
   ...FACE,
   // Parts from left to right that fill the wall. All `x` count from the left end of the whole wall.
   parts: listOf({ from: X, 'from!': true, to: X, 'to!': true, out: number(0, 3), ...FACE }),
@@ -71,6 +71,7 @@ const HOUSE = {
   id: number(1, 1e12), 'id!': true,
   address: text, 'address!': true,
   sources: { any: text },
+  empty: yes,
   colour, surface, trim: colour, frame: colour, pipe: colour,
   roof: { cover: oneOf(Object.keys(ROOF)), colour, eave: number(2, 40), slope: number(0.02, 4), rise: number(0.1, 15), chimneys: listOf({ at: place, 'at!': true, w: SIZE, h: SIZE, 'h!': true, colour }) },
   walls: listOf(WALL),

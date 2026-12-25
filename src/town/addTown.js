@@ -24,7 +24,7 @@ export function addTown(ctx, { town, terrain, fronts = {}, labels }, tx, tz, nea
     const scene = { near, others: chunk.buildingLookup.near(boxOf(ring, REACH)), ground: (x, z) => terrain.ground(x, z) - base }
     const front = fronts[house.id]
     // Without roads the house gets no lamps on its walls. The streets of the town have their own lamps.
-    if (front) lifted(ctx, base, () => addBuilding(ctx, { ...house, roof: house.roof?.(), front }, { ...scene, buildings: scene.others, roads: [], texts: labels.signs }))
+    if (front) lifted(ctx, base, () => addBuilding(ctx, { ...house, roof: house.roof?.(), front }, { ...scene, buildings: scene.others, roads: [], plainRest: true, texts: labels.signs }))
     else lifted(ctx, base, () => addHouse(ctx, house, scene))
   }
   for (const part of of('decks')) addDeckPart(ctx, part, terrain, near)
