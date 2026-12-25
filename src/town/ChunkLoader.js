@@ -80,9 +80,10 @@ export class ChunkLoader {
       await pause()
       const data = JSON.parse(text)
       await pause()
-      await inSteps(this.town.adding(cx, cz, data), STEP_MS)
-      await pause()
+      // The page asks for tiles when its own copy is complete. The worker must have the chunk then, or it builds them without roads.
       this.post({ chunk: [cx, cz], text })
+      await pause()
+      await inSteps(this.town.adding(cx, cz, data), STEP_MS)
       this.failed.delete(key)
     } catch (error) {
       console.warn(`A part of the city could not be loaded and stays empty: ${error.message}`)

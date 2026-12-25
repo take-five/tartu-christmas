@@ -65,6 +65,19 @@ test('the loader fetches near chunks first, tells the worker, and drops far ones
   assert.equal(posted.filter((m) => m.drop).length, asked.length)
 })
 
+test('the worker has a chunk before the page may ask for its tiles', async () => {
+  const [town, posted, early] = [new Town(index), [], []]
+  const loader = new ChunkLoader({ town, fetchText: async (name) => JSON.stringify(read(name.slice(0, -5))), post: (m) => posted.push(m.chunk.join()) })
+  loader.wanted = []
+  const { set } = town.chunks
+  town.chunks.set = (key, chunk) => {
+    if (!posted.includes(key)) early.push(key)
+    return set.call(town.chunks, key, chunk)
+  }
+  await loader.fetch(1, 1, '1,1')
+  assert.deepEqual([posted, early], [['1,1'], []])
+})
+
 test('a chunk is read in small steps, and the town has it only when it is complete', () => {
   const [town, direct] = [new Town(index), new Town(index)]
   const steps = town.adding(0, 1, read('0_1'))
