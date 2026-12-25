@@ -1,0 +1,33 @@
+{
+  "id": 718221,
+  "address": "Roosi 32b",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1395449224310817 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "front2": "https://www.mapillary.com/app/?pKey=538524941003834 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#998c76",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#7f776a",
+  "frame": "#f1f1ee",
+  "pipe": "#4f4b47",
+  "roof": {"cover": "tin", "colour": "#74454a"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 11.8,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 7.5, "plinth": {"to": 0.95, "colour": "#8a7a66", "surface": "plaster", "cellar": {"x": [5.0, 6.2], "y": 0.4, "w": 0.8, "h": 0.4}}, "windows": [{"x": [1.4, 5.8], "y": 2.15, "w": 1.45, "h": 1.15, "panes": "pair", "surround": "flat"}, {"x": [1.4, 5.8], "y": 5.05, "w": 1.45, "h": 1.15, "panes": "pair", "surround": "flat"}], "pipes": [0.1]},
+        {"from": 7.5, "to": 11.8, "plinth": {"to": 0.95, "colour": "#8a7a66", "surface": "plaster"}, "windows": [{"x": [10.0], "y": 3.45, "w": 0.75, "h": 3.2, "panes": "one", "surround": "flat"}], "doors": [{"x": 9.9, "y": 0.3, "w": 1.1, "h": 2.35, "colour": "#4b3f38"}], "canopies": [{"x": 9.9, "y": 2.9, "w": 2.6, "d": 0.9, "rise": 0.12, "colour": "#6b645a"}]}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 11.9,
+      "source": "front2",
+      "plinth": {"to": 0.95, "colour": "#8a7a66", "surface": "plaster"},
+      "windows": [
+        {"x": [10.5], "y": 2.15, "w": 1.45, "h": 1.15, "panes": "pair", "surround": "flat"},
+        {"x": [10.5], "y": 5.05, "w": 1.45, "h": 1.15, "panes": "pair", "surround": "flat"}
+      ]
+    }
+  ]
+}

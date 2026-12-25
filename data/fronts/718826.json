@@ -1,0 +1,31 @@
+{
+  "id": 718826,
+  "address": "Roosi 59",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=789290028974794 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "front2": "https://www.mapillary.com/app/?pKey=304067131895934 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#dddbd2",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#96938c",
+  "frame": "#8f8d88",
+  "pipe": "#55565a",
+  "roof": {"cover": "sheet", "colour": "#4c4b4d"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 12.2,
+      "source": "front",
+      "plinth": {"to": 0.95, "colour": "#77787a", "cellar": {"x": [2.4, 7.8, 10.3], "y": 0.4, "w": 0.8, "h": 0.45}, "surface": "plaster"},
+      "windows": [{"x": [2.4, 7.8, 10.3], "y": 1.75, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}],
+      "doors": [{"x": 5.2, "y": 0.25, "w": 1.35, "h": 2.75, "colour": "#38332f", "arch": 0.55, "surround": "flat", "trim": "#96938c"}],
+      "canopies": [{"x": 5.1, "y": 3.05, "w": 2.4, "d": 0.9, "rise": 0.12, "colour": "#45403c"}],
+      "pipes": [0.15]
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.1,
+      "source": "front2",
+      "plinth": {"to": 0.95, "colour": "#77787a", "surface": "plaster"},
+      "windows": []
+    }
+  ]
+}

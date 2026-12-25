@@ -1,0 +1,38 @@
+{
+  "id": 712624,
+  "address": "Roosi 32",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=3215558248681977 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#dcc489",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#dcc489",
+  "frame": "#4a3029",
+  "pipe": "#7d3a36",
+  "roof": {"cover": "tin", "colour": "#93474c"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 12.7,
+      "source": "front",
+      "windows": [
+        {"x": [1.6, 7.6], "y": 1.4, "w": 1.8, "h": 1.3, "panes": "triple", "surround": "none"},
+        {"x": [10.8], "y": 1.4, "w": 1.4, "h": 1.3, "panes": "pair", "surround": "none", "source": "guess"}
+      ],
+      "doors": [{"x": 4.9, "y": 0.25, "w": 1.1, "h": 2.2, "colour": "#5a3a30", "source": "guess"}],
+      "canopies": [{"x": 4.8, "y": 2.75, "w": 3.0, "d": 1.0, "rise": 0.45, "colour": "#93474c"}],
+      "pipes": [0.15]
+    },
+    {
+      "ringPoint": 8,
+      "length": 3.2,
+      "source": "front",
+      "windows": [{"x": [1.6], "y": 1.3, "w": 2.0, "h": 1.1, "panes": "triple", "surround": "none"}]
+    },
+    {
+      "ringPoint": 9,
+      "length": 3.7,
+      "source": "front",
+      "windows": [{"x": [1.8], "y": 1.3, "w": 2.6, "h": 1.1, "panes": "triple", "surround": "none"}]
+    }
+  ]
+}
