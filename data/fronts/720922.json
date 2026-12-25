@@ -1,0 +1,43 @@
+{
+  "id": 720922,
+  "address": "Tähe, grey shop house with a red roof",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1362857967420166 (richlv, CC BY-SA 4.0, 2019-04-21)", "south": "https://www.mapillary.com/app/?pKey=746950610088383 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "north": "https://www.mapillary.com/app/?pKey=126288156682880 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)"},
+  "colour": "#98917f",
+  "surface": "roughcast",
+  "sideSurface": "brick",
+  "trim": "#c6c0ae",
+  "frame": "#e4e2d8",
+  "pipe": "#6d7274",
+  "roof": {"cover": "tile", "colour": "#a4472f"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 14.7,
+      "source": "front",
+      "zones": [{"to": 0.75, "colour": "#77736a", "surface": "plaster"}],
+      "windows": [
+        {"x": [4.9], "y": 0.95, "w": 1.1, "h": 2.4, "panes": "one", "surround": "flat", "kind": "shop"},
+        {"x": [7.2], "y": 0.95, "w": 2.0, "h": 2.4, "panes": "wideShop", "surround": "flat", "kind": "shop"},
+        {"x": [9.5], "y": 0.95, "w": 1.1, "h": 2.4, "panes": "one", "surround": "flat", "kind": "shop"},
+        {"x": [7.2], "y": 4.55, "w": 2.6, "h": 1.75, "panes": "triple", "surround": "flat"},
+        {"x": [1.8], "y": 4.5, "w": 1.5, "h": 1.7, "panes": "pair", "surround": "flat"}
+      ],
+      "doors": [
+        {"x": 1.8, "y": 0.5, "w": 1.1, "h": 2.4, "colour": "#4a3f38", "light": 0.5},
+        {"x": 12.9, "y": 0.5, "w": 1.2, "h": 2.5, "colour": "#4a3f38", "light": 0.5},
+        {"x": 12.9, "y": 3.95, "w": 1.0, "h": 2.2, "colour": "#e4e2d8", "light": 0.5}
+      ],
+      "balconies": [{"x": 12.9, "y": 3.9, "w": 2.7, "d": 1.1, "colour": "#2b2c2e"}],
+      "bands": [{"y": 3.55, "h": 0.25, "d": 0.12, "colour": "#c6c0ae"}],
+      "pilasters": {"x": [3.75, 6.0, 8.45, 10.65, 11.6], "w": 0.3, "d": 0.1, "from": 0.75, "to": 3.55, "colour": "#c6c0ae"}
+    },
+    {
+      "ringPoint": 7,
+      "length": 10.8,
+      "source": "north",
+      "colour": "#7f4638",
+      "surface": "brick",
+      "windows": []
+    }
+  ]
+}

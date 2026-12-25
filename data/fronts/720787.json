@@ -1,0 +1,25 @@
+{
+  "id": 720787,
+  "address": "Tähe, cream shop house",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=309243427329025 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#e2d2a9",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#efece0",
+  "frame": "#f3f2ec",
+  "pipe": "#8d9294",
+  "roof": {"cover": "sheet", "colour": "#85898a"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 23.7,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.4, "plinth": {"to": 0.55, "colour": "#8f8b82", "surface": "plaster"}, "windows": [{"x": [1.9], "y": 1.0, "w": 2.35, "h": 2.0, "panes": "shop", "surround": "flat", "kind": "shop"}], "dormers": [{"kind": "box", "x": [1.2, 3.1], "y": 4.0, "w": 1.35, "h": 1.9, "back": 0.9, "colour": "#e2d2a9"}]},
+        {"from": 4.4, "to": 9.7, "plinth": {"to": 0.55, "colour": "#8f8b82", "surface": "plaster"}, "windows": [{"x": [5.65], "y": 1.0, "w": 2.2, "h": 2.05, "panes": "shop", "surround": "flat", "kind": "shop"}, {"x": [6.0, 7.8], "y": 4.55, "w": 0.8, "h": 1.65, "panes": "cross", "surround": "boards"}], "doors": [{"x": 8.2, "y": 0.45, "w": 1.3, "h": 2.5, "colour": "#ecebe4", "light": 0.5}]},
+        {"from": 9.7, "to": 17.0, "plinth": {"to": 0.55, "colour": "#8f8b82", "surface": "plaster"}, "windows": [{"x": [11.95], "y": 0.85, "w": 2.3, "h": 2.05, "panes": "shop", "surround": "flat", "kind": "shop"}, {"x": [15.4], "y": 0.85, "w": 2.1, "h": 2.05, "panes": "shop", "surround": "flat", "kind": "shop"}], "dormers": [{"kind": "box", "x": [10.7, 12.4, 14.1, 15.8], "y": 4.0, "w": 1.35, "h": 1.9, "back": 0.9, "colour": "#e2d2a9"}]},
+        {"from": 17.0, "to": 23.7, "plinth": {"to": 0.55, "colour": "#8f8b82", "surface": "plaster"}, "windows": [{"x": [18.4], "y": 1.0, "w": 1.3, "h": 1.6, "panes": "pair", "surround": "boards"}, {"x": [21.3], "y": 0.95, "w": 1.8, "h": 1.7, "panes": "shop", "surround": "flat", "kind": "shop"}, {"x": [18.4], "y": 4.3, "w": 0.95, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [21.3], "y": 4.3, "w": 1.35, "h": 1.55, "panes": "pair", "surround": "boards"}]}
+      ]
+    }
+  ]
+}
