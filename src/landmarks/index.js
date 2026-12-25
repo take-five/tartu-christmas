@@ -10,6 +10,7 @@
  * numbers of the houses in public/town, and `keepOut` clears trees and lamps.
  */
 export * as townHall from '../city/townHall.js'
+export * as aleksandriChurch from './aleksandriChurch.js'
 export * as anatomicalTheatre from './anatomicalTheatre.js'
 export * as angelsBridge from './angelsBridge.js'
 export * as atlantis from './atlantis.js'

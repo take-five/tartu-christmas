@@ -41,6 +41,7 @@ const PLACES = {
     { name: 'Pauluse kirik', from: [-357.6, 21.9, 975.4], to: [-388, 35, 938] },
     { name: 'Peetri kirik', from: [326, 11.9, -1070], to: [346.6, 28, -1123] },
     { name: 'Püha Georgi kirik', from: [258, -1.7, -757.5], to: [277, 4.5, -774] },
+    { name: 'Aleksandri kirik', from: [328, 13.75, 1779], to: [350, 24, 1761] },
   ],
   'Museums and culture': [
     { name: 'Vanemuine theatre', from: [160, 9.5, 377], to: [117, 16, 412] },
