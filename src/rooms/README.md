@@ -18,9 +18,9 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
       vault: { spring: 2.25, arches: [[3.55, 4.15]] }, // optional: height of its lower ends, and brick arches from v to v
       furniture: [{ kind: 'table', at: [5, 1.5], turn: 0 }], // kinds are in furniture.js
       lamps: [{ at: [6, 5.2], y: 2.1, power: 7, reach: 9, colour: '#ffc988', shade: 'cone' }], // at most 8
-      guests: [{ at: [4.35, 1.5], turn: -90, seat: 0.47, act: 'sit', isWarm: true }],
+      guests: [{ at: [4.35, 1.5], turn: -90, seat: 0.47, act: 'sit', isWarm: true, meal: ['cup', 'cake'] }],
       staff: [{ at: [6, 6.1], turn: 0, act: 'serve', who: 'w5' }],
-      visits: { order: { at: [6, 4.4], turn: 180 }, seats: [{ at: [5.65, 1.5], turn: 90, seat: 0.47 }] },
+      visits: { meal: ['cup'], order: { at: [6, 4.4], turn: 180 }, seats: [{ at: [5.65, 1.5], turn: 90, seat: 0.47 }] },
     })
 
 - An opening in another wall has its own `wall`, and its `u` counts along that one. A room can have several doors.
@@ -40,6 +40,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - `shade.js` makes corners and the floor near furniture darker once, at the corners of the mesh. It costs nothing in each picture. A hall does not use it.
 - `isBaked: true` lights the room with the files that `tools/rooms` made in Blender, in place of the lamps and `shade.js`. Its furniture has the forms of `public/rooms/models.glb.gz`. After a change of the room they have to be made again. Such a room does not use `shade.js`. When a file is missing or takes longer than 4 seconds, the lamps light the room and the furniture has simple forms.
 - A guest who `isWarm` has no coat and no hat. The staff have aprons, and `who` is the character of one of them. People with `indoors` in `public/people/manifest.json` have a second body for this, and those with `apron` can be staff. `people/Wardrobe.js` gets the files when the page prepares the room, and frees the memory with the room.
+- A guest with a `meal` eats and drinks. The names of the things are in `people/tableware/things.js`. They stand 0.47 and 0.51 m before the middle of the chair, so the edge of the table must be 0.26 to 0.35 m away from there. `table` is the height of the table when it is not 0.76 m. The table itself has no cups then. `people/dining.js` chooses the moments, and `people/moves/dining.js` has the movements.
 - With `visits`, one passer-by after another comes in, goes to the place `order`, sits down on one of the free `seats` or leaves with a cup, and goes back to the street. The visitor is an obstacle for the player, also in the doorway. When the player stands in the doorway, the visitor steps back and waits. `Visits.js` works only while the room is drawn.
 - `write` in `shapes.js` puts a word on a menu or a card, with the letters of `landmarks/parts/glyphs.js`. The signs in a hall use the same letters.
 - The dog and all other people use the closed outline of the house.

@@ -7,8 +7,11 @@ import { linger } from '../../src/people/linger.js'
 import { BITE, SIP } from '../../src/people/moves/dining.js'
 import { advance, createMotion } from '../../src/people/playback.js'
 import { rng } from '../../src/random.js'
+import { Cast } from '../../src/people/cast.js'
 import { PLACES, TABLE, VESSEL } from '../../src/people/tableware/holding.js'
 import { CUP, FORK, thingAt } from '../../src/people/tableware/Tableware.js'
+import { ROOMS } from '../../src/rooms/list.js'
+import { movePeople, peopleOf } from '../../src/rooms/guests.js'
 import { loadPeople, loadTwins, wardrobeOf } from '../support/people.js'
 
 const adults = await loadTwins('w1', 'm1')
@@ -116,6 +119,29 @@ test('people at a table mostly sit and talk, and take a sip or a bite every 15 t
     const gaps = starts.slice(1).map(([t], i) => t - starts[i][0])
     assert.ok(gaps.every((gap) => gap > 14.5 && gap < 42), `${gaps.map((v) => v.toFixed(0))}`)
     assert.equal(new Set(starts.map(([, move]) => move)).size, 2)
+  }
+})
+
+test('the guests of the cafes have their own things, which do not stand in each other', async () => {
+  const people = await loadPeople()
+  for (const room of ROOMS.filter(({ guests }) => guests.some(({ meal }) => meal))) {
+    const cast = new Cast(people, rng(5))
+    const all = peopleOf(room, 2, cast, wardrobeOf(people)).filter(({ meal }) => meal)
+    assert.equal(all.length, room.guests.filter(({ meal }) => meal).length, room.name)
+    const spots = all.flatMap((p) => p.meal.things.map(({ dish }) => {
+      const [x, z] = dish ? PLACES.plate : PLACES.vessel
+      const [s, c] = [Math.sin(p.heading), Math.cos(p.heading)]
+      return { r: dish ? 0.095 : 0.074, at: [p.x + (x * p.width * c + z * s) * p.scale, p.z + (z * c - x * p.width * s) * p.scale] }
+    }))
+    for (const [i, a] of spots.entries()) for (const b of spots.slice(0, i)) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) > a.r + b.r, `${room.name} ${i}`)
+    for (const { at, r } of spots) {
+      const place = room.frame.local(...at)
+      const table = room.furniture.find((piece) => /table/i.test(piece.kind) && Math.hypot(piece.at[0] - place[0], piece.at[1] - place[1]) < 0.6)
+      const [u, v] = [place[0] - table.at[0], place[1] - table.at[1]]
+      if (table.kind === 'table') assert.ok(Math.hypot(u, v) + r < (table.r ?? 0.36) + 0.01, `${room.name} ${place}`)
+      else assert.ok(Math.max(Math.abs(u), Math.abs(v)) + r < (table.side ?? 0.66) / 2 + 0.01, `${room.name} ${place}`)
+    }
+    for (let k = 0; k < 60; k++) movePeople(all, DT, room.frame, { x: 0, z: 0, floor: 0 })
   }
 })
 

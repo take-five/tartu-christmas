@@ -704,7 +704,7 @@ test('a visitor finds a way from the door to the counter and to each free seat',
 
 const FAR = { x: 1e3, z: 1e3 }
 /** Somebody who comes into a cafe from a path in front of it. `isSeen` tells whether the player looks at them. */
-async function comingIn(name, isSeen = () => false) {
+async function comingIn(name, isSeen = () => false, seed = 11) {
   const { room, ground, city, door } = CASES.find((c) => c.room.name === name)
   const furniture = [...furnitureColliders(room), ...peopleColliders(room)]
   const [character] = await loadPeople('w1')
@@ -714,7 +714,7 @@ async function comingIn(name, isSeen = () => false) {
   const pool = { strollers, people: [] }
   const wardrobe = wardrobeOf([character])
   const crowd = { pool, wardrobe, drawing: { sees: () => isSeen() } }
-  const visits = new Visits({ room, floor: room.floorAt(ground), colliders: furniture, walk: city.terrain.walk, random: rng(11) })
+  const visits = new Visits({ room, floor: room.floorAt(ground), colliders: furniture, walk: city.terrain.walk, random: rng(seed) })
   visits.update(10, FAR, crowd)
   const [x, z] = room.frame.at(door - 1.3, -3)
   const passer = Object.assign(strollers.create(new Cast([character], random).choose({ x, z }), network.edges[0], door + 10))
@@ -734,7 +734,7 @@ test('a passer-by comes in, orders, sits down without coat and hat and goes back
     if (!p) continue
     assert.equal(p, passer)
     assert.equal(visits.colliders.length, room.frame.local(p.x, p.z)[1] >= -1.6 ? 1 : 0)
-    const isSitting = p.character.acts.sit.includes(p.motion.clip)
+    const isSitting = ['sit', 'dine', 'sip', 'bite'].some((act) => p.character.acts[act]?.includes(p.motion.clip))
     if (p.inside) seen.inside++
     if (isSitting) seen.sat++
     if (p.act === 'drink') seen.cup++
@@ -750,6 +750,24 @@ test('a passer-by comes in, orders, sits down without coat and hat and goes back
   assert.equal(passer.inside, false)
   assert.equal(passer.character, character)
   assert.ok(room.frame.local(passer.x, passer.z)[1] < -2)
+})
+
+test('a visitor has a cup on the table only while sitting there', async () => {
+  // Each free seat in Karlova Kohv is at a table.
+  const { crowd, visits } = await comingIn('karlova', () => false, 3)
+  const seen = { meal: 0, other: 0 }
+  for (let i = 0; i < 30 * 400 && (i < 60 || visits.person); i++) {
+    visits.update(1 / 30, FAR, crowd)
+    await null
+    if (!visits.person) continue
+    const { meal, steps, motion } = { ...visits.person, steps: visits.steps }
+    if (meal) seen.meal++
+    else seen.other++
+    if (meal) assert.ok(steps[0].act !== 'walk' && !steps[0].to)
+    if (/^(dine|sip)/.test(motion.clip) && motion.fade === 1) assert.ok(meal || steps[0].slide)
+  }
+  assert.ok(seen.meal > 30 * 20 && seen.other > 30 * 10, JSON.stringify(seen))
+  assert.equal(visits.person, null)
 })
 
 test('nobody changes the clothes while the player looks', async () => {

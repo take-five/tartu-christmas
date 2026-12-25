@@ -31,7 +31,7 @@ const block = (u0, v0, u1, v1, colour = WALLS) => ({ kind: 'pier', at: [(u0 + u1
 const drop = (u0, v0, u1, v1, y0, colour = WHITE) => ({ kind: 'beam', at: [(u0 + u1) / 2, (v0 + v1) / 2], w: u1 - u0, thick: v1 - v0, y0, y1: HEIGHT - 0.002, colour })
 const seat = (kind, u, v, turn) => ({ kind, at: [u, v], turn })
 /** A round table with a chair on its left and on its right. */
-const round = (u, v, cups) => [{ kind: 'table', r: 0.4, top: 'oakRound', at: [u, v], cups }, seat('bentChair', u - 0.66, v, -90), seat('bentChair', u + 0.66, v, 90)]
+const round = (u, v) => [{ kind: 'table', r: 0.4, top: 'oakRound', at: [u, v] }, seat('bentChair', u - 0.66, v, -90), seat('bentChair', u + 0.66, v, 90)]
 /** The small tables beside the stairs leave a way for two people along the counter. */
 const ASIDE = 20.35
 
@@ -78,7 +78,7 @@ export const WERNER = {
     { kind: 'redDoor', at: [14.5, RED_WALL] },
     { kind: 'carvedShelf', at: [15.65, RED_WALL], y: 1.95 }, { kind: 'hearts', at: [15.65, RED_WALL], y: 1.45 },
     { kind: 'photographs', at: [LEFT, 2.6], turn: -90, y: 1.3, w: 0.6, h: 0.85 },
-    ...round(14.35, 1.55, 2), ...round(16.65, 1.55, 1), ...round(18.95, 1.55, 2), ...round(14.45, 3.75, 0),
+    ...round(14.35, 1.55), ...round(16.65, 1.55), ...round(18.95, 1.55), ...round(14.45, 3.75),
     ...WINDOWS.flatMap((u) => [
       { kind: 'radiator', at: [u, STREET], turn: 180, w: 1.1, h: 0.38 },
       { kind: 'lightStrings', at: [u, 0.4], turn: 180, w: 1.2, y: 3.08, h: 1.9 },
@@ -92,11 +92,11 @@ export const WERNER = {
     { kind: 'hooks', at: [PIER_LEFT, 6.3], turn: 90, w: 0.56, y: 1.85, colour: '#191817', coats: ['newspapers', 'coatGreen'] },
     { kind: 'mirrorCabinet', at: [PIER_LEFT, 6.98], turn: 90 },
     { kind: 'leafMenu', at: [20.38, BACK], w: 0.62, h: 1.35, y: 1.15, rows: ['Werner', null, 'Omlett', 'Supp', 'Salat', 'Pasta', 'Juustupirukas', null, 'Koogid', 'Pirukad', 'Kohv', 'Tee'] },
-    { kind: 'table', r: 0.36, top: 'oakSmall', at: [ASIDE, 8.2], cups: 1 }, seat('shellChair', ASIDE, 7.58, 180), seat('shellChair', ASIDE, 8.82, 0),
+    { kind: 'table', r: 0.36, top: 'oakSmall', at: [ASIDE, 8.2] }, seat('shellChair', ASIDE, 7.58, 180), seat('shellChair', ASIDE, 8.82, 0),
     { kind: 'table', r: 0.36, top: 'oakSmall', at: [ASIDE, 9.75] }, seat('shellChair', ASIDE, 10.37, 0),
 
     // The room behind.
-    { kind: 'cafeTable', at: [18.8, 13.3], cups: 2, slice: true, twig: true }, seat('leatherChair', 18.1, 13.3, -90), seat('leatherChair', 19.5, 13.3, 90),
+    { kind: 'cafeTable', at: [18.8, 13.3], twig: true }, seat('leatherChair', 18.1, 13.3, -90), seat('leatherChair', 19.5, 13.3, 90),
     { kind: 'cafeTable', at: [21.1, 12.1], twig: true }, seat('leatherChair', 21.1, 11.4, 180), seat('leatherChair', 21.1, 12.8, 0),
     { kind: 'fields', at: [19.75, END], w: 3.9, y: 0.35, h: 2.75 }, { kind: 'fields', at: [RIGHT, 12.58], turn: 90, w: 3.2, y: 0.35, h: 2.75 }, { kind: 'fields', at: [ROOM, 12.58], turn: -90, w: 3.2, y: 0.35, h: 2.75 },
     { kind: 'landscape', at: [19.75, END], w: 1.1, h: 0.8, y: 1.3 },
@@ -109,10 +109,10 @@ export const WERNER = {
     { at: [19.75, END - 0.16], ...SCONCE, y: 2.35, power: 14 },
   ],
   guests: [
-    { at: [13.69, 1.55], turn: -90, ...SIT, isWarm: true }, { at: [15.01, 1.55], turn: 90, ...SIT, isWarm: true },
-    { at: [18.29, 1.55], turn: -90, ...SIT, isWarm: true },
-    { at: [ASIDE, 8.82], turn: 0, ...SIT, isWarm: true },
-    { at: [18.1, 13.3], turn: -90, ...SIT, isWarm: true }, { at: [19.5, 13.3], turn: 90, ...SIT, isWarm: true },
+    { at: [13.69, 1.55], turn: -90, ...SIT, isWarm: true, meal: ['cup'] }, { at: [15.01, 1.55], turn: 90, ...SIT, isWarm: true, meal: ['cup', 'cake'] },
+    { at: [18.29, 1.55], turn: -90, ...SIT, isWarm: true, meal: ['cup'] },
+    { at: [ASIDE, 8.82], turn: 0, ...SIT, isWarm: true, meal: ['cup'] },
+    { at: [18.1, 13.3], turn: -90, ...SIT, isWarm: true, table: 0.75, meal: ['cup'] }, { at: [19.5, 13.3], turn: 90, ...SIT, isWarm: true, table: 0.75, meal: ['blackCup', 'cake'] },
   ],
   staff: [
     { at: [17.05, TILL], turn: -90, act: 'serve', who: 'w12' },
@@ -120,6 +120,7 @@ export const WERNER = {
     { at: [17.02, 7.7], turn: 90, act: 'serve', who: 'm6' },
   ],
   visits: {
+    meal: ['cup'],
     order: { at: [18.75, TILL], turn: 90 },
     seats: [{ at: [17.31, 1.55], turn: 90, ...SEAT }, { at: [15.99, 1.55], turn: -90, ...SEAT }, { at: [ASIDE, 7.58], turn: 180, ...SEAT }, { at: [21.1, 11.4], turn: 180, ...SEAT }],
   },
