@@ -13,7 +13,6 @@ No photo or map confirms these details. They need a source and not repair work.
 - The sides of Kvartal towards Soola and Aleksandri street and its courtyards are guesses, and so are the windows of its new floors above Riia street
 - The backs of Hotel Tartu and Vanemuise kontserdimaja are guesses, because no photo shows them
 - The rooms behind the shop windows of Tasku, its shop dummies and the hall behind the blue glass are simple guesses. A small sign at the end of the canopy is missing, because it can't be read in the photo
-- The walls of Lõunakeskus are guesses
 - The choir ends of Peetri kirik, Püha Georgi kirik and Pauluse kirik are guesses, and so is the garden side of Pauluse kirik
 - The floodlight of the churches is a guess, except the orange light on the tower of Pauluse kirik, which is from a photo of 2008
 - The south end of the railway station, the middle of the island roof and the places of the platform lamps are guesses
@@ -56,3 +55,4 @@ No photo or map confirms these details. They need a source and not repair work.
 - Raatuse 64: the whole front, because no photo was found. The storeys follow the height of 18 m on the map
 - Corner of Raatuse and Pikk: a plain hoarding of 2.2 m. The newest aerial photo shows a building site
 - Raatuse street: the side walls of 49, 51 and 57, the side windows of 60, the street wall of Pikk 24, the even rows of windows at 22, the share of cleared pavement, two crossing signs, and the fence between 51 and 55. Raatuse 55 is still an empty house here, with a simple roof
+- Lõunakeskus: the Christmas tree, light cables, yellow lamps on the roof edges and the picture on the screen, because no photo from December was found. The order of the orange and dark panels, the exact places of lamps and some shop names, the rear and east walls, the doors on the south deck, the barrier at the west ramp, the yellow entry board and the red flags

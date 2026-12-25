@@ -41,6 +41,7 @@
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
+- Lõunakeskus with its orange walls, round roof, entrances, signs, car park decks, cinema and sign post at the ring road, from photos of 2024 to 2026. It is in the Go to menu again
 - Raatuse street from the crossing with Pikk to number 82: 14 houses, pavements, lamps, fences, a hedge and signs from photos. Street files now work outside the centre too
 - Santa's beard lies on the coat, the bride and the groom hold hands, the couple at the tree looks at the phone together, and the reins of the carriage run through the hands of the driver
 - A family that builds a snowman in one of three parks. The snowman stays for the rest of the visit. People with candles and lanterns who walk into Jaani kirik when its bell rings
@@ -92,13 +93,12 @@
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Office houses with one high storey
+- Round 4: waiting times at Riia and Turu. Well-known houses in the centre. Office houses with one high storey
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
 - Landmarks outside the old town with their real look, and a shortcut to each one:
-  - Model Lõunakeskus (Ringtee 75), then put it back in the Go to menu. Its houses are 712317 (east part) and 734876 (west part). The ground is at 33 to 35 m. Commons has `Lõunakeskus.jpg` (view from the car park: orange wall, round roof, glass entrance with the Rimi sign on its roof). Mapillary has more than 1,000 pictures from 2023 to 2026, mostly from the ring road. A tall sign post with names of shops stands at the ring road
-  - Every building in the "Go to" menu must look close to reality. All are compared with photos, and the weak ones are in Known defects. Lõunakeskus is not in the menu until it has a model
+  - Every building in the "Go to" menu must look close to reality. All are compared with photos, and the weak ones are in Known defects.
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for the places under "later". They get one together with their model
 - More well-known buildings in the centre should look like the real ones, with their real facades and signs:
@@ -254,6 +254,7 @@ Details that no source confirms are in `GUESSES.md`.
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows
 - Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
+- Lõunakeskus: no stairs to the west deck and no cars on either deck. The rear and east walls were not compared with photos. Behind the cinema the page needs 15 more draw calls than before the model, and the reason is not known
 - Raatuse street: the row of parked cars on the even side is missing, because the mapped footway runs where they stand. The gate between 47 and 49 is a closed panel without a door. The steel railing and the plants on the roof of 61 and a blue shop sign at 68 are missing
 - Houses outside the centre that have a description have no window frames on the walls without one, mostly to yards. Nobody looked at the 13 houses outside Raatuse street
 - Atlantis: the evening photo of the signs has no date. One name beside the stairs could not be read and is missing. The service yard and the lights of the street side are guesses
