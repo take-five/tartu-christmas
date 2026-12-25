@@ -15,11 +15,13 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 
 ## 2. High value: visible in the main places
 1. Shop windows, malls and offices look generic up close, and this breaks the immersion as soon as the player comes near. The user reported it on 25.12.2026. One shader in `src/city/facade/glass.js` draws the rooms behind the glass of shops and offices, and the malls have their own simple rooms. The goods often do not match the shop. Start with the shops on the main walking streets, then the malls (Tasku, Kvartal, Lõunakeskus), then the offices
-2. Horse carriage: the driver covers about 22 % of the right half of the view, because the driver sits in front of the passengers
-3. Horse carriage: people step aside late, and once in 48 test rounds a person stood 0.1 m from a wheel
-4. Walking groups can block each other at a narrow place on Küüni. After 45 seconds such a group leaves, but only while the player does not see it
-5. Cars touch another vehicle 2 to 3 times in an hour of simulated traffic in the centre, for example on Vabaduse puiestee near (128, -110). A few cars pass a red light
-6. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
+2. The ground floors of Raekoja plats must be close to reality, house by house, with the real shops and cafes, their signs, windows and terraces. The user asked for it on 25.12.2026. Record the date of each source, because the tenants change
+3. The player can walk into cafes. The user asked for it on 25.12.2026. Start with one real cafe on Raekoja plats: a door that opens, a room with a counter, tables and guests, warm light and quieter sounds from the square. The room must cost no work while the player is far from it. Then add more cafes with the same parts
+4. Horse carriage: the driver covers about 22 % of the right half of the view, because the driver sits in front of the passengers
+5. Horse carriage: people step aside late, and once in 48 test rounds a person stood 0.1 m from a wheel
+6. Walking groups can block each other at a narrow place on Küüni. After 45 seconds such a group leaves, but only while the player does not see it
+7. Cars touch another vehicle 2 to 3 times in an hour of simulated traffic in the centre, for example on Vabaduse puiestee near (128, -110). A few cars pass a red light
+8. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
 
 ## 3. Medium: larger work
 1. Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. This is the main direction, and it goes on beside groups 1 and 2. Raekoja plats, Rüütli, Küüni, Ülikooli, Kompanii, Gildi and a part of Raatuse are described
