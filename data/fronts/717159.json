@@ -1,0 +1,30 @@
+{
+  "id": 717159,
+  "address": "Roosi 10",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=445918044163069 (jorrarro, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#d9a868",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#5f3430",
+  "frame": "#6a4038",
+  "pipe": "#e8e6e0",
+  "roof": {"cover": "tin", "colour": "#86968f"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 15.8,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 6.7, "windows": [{"x": [1.7, 3.8], "y": 0.95, "w": 1.05, "h": 1.5, "panes": "pair", "surround": "boards"}], "plinth": {"to": 0.45, "colour": "#b89a78", "surface": "plaster"}},
+        {"from": 6.7, "to": 9.8, "windows": [{"x": [8.75], "y": 4.0, "w": 0.85, "h": 1.1, "panes": "pair", "surround": "boards"}], "doors": [{"x": 8.3, "y": 0.3, "w": 1.1, "h": 2.1, "colour": "#6a4a40"}], "canopies": [{"x": 8.3, "y": 2.5, "w": 2.2, "d": 1.1, "rise": 0.3, "colour": "#8a8f8c"}], "plinth": {"to": 0.45, "colour": "#b89a78", "surface": "plaster"}},
+        {"from": 9.8, "to": 15.8, "windows": [{"x": [12.3, 14.2], "y": 0.95, "w": 1.05, "h": 1.5, "panes": "pair", "surround": "boards"}], "plinth": {"to": 0.45, "colour": "#b89a78", "surface": "plaster"}}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 13.1,
+      "source": "guess",
+      "windows": [{"x": [3.0, 6.0, 10.5], "y": 0.95, "w": 1.05, "h": 1.5, "panes": "pair", "surround": "boards"}]
+    }
+  ]
+}

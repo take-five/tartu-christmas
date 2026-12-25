@@ -1,0 +1,41 @@
+{
+  "id": 717955,
+  "address": "Roosi 31",
+  "sources": {"corner": "https://www.mapillary.com/app/?pKey=486844659948138 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "gable": "https://www.mapillary.com/app/?pKey=1118984639014278 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "street": "https://www.mapillary.com/app/?pKey=616410326638240 (jorrarro, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#6b6e60",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#4c4640",
+  "frame": "#eceae4",
+  "pipe": "#55584f",
+  "roof": {"cover": "tin", "colour": "#5f625d"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 18.0,
+      "source": "street",
+      "plinth": {"to": 0.75, "colour": "#4f5049", "surface": "plaster"},
+      "windows": [
+        {"x": [3.1, 6.4, 12.0, 15.3], "y": 1.35, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"},
+        {"x": [3.1, 6.4, 12.0, 15.3], "y": 4.75, "w": 0.95, "h": 1.5, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 9.2, "y": 0.4, "w": 1.05, "h": 2.5, "colour": "#a9a69c"}]
+    },
+    {
+      "ringPoint": 4,
+      "length": 9.4,
+      "source": "gable",
+      "plinth": {"to": 0.75, "colour": "#4f5049", "surface": "plaster"},
+      "windows": [
+        {"x": [3.3, 6.2], "y": 1.4, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"},
+        {"x": [3.2, 6.1], "y": 4.65, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#efeee8", "points": [[3.7, 7.55], [5.2, 7.55], [5.2, 8.9], [3.7, 8.9]]},
+        {"colour": "#4a545c", "points": [[3.78, 7.63], [4.41, 7.63], [4.41, 8.82], [3.78, 8.82]]},
+        {"colour": "#4a545c", "points": [[4.49, 7.63], [5.12, 7.63], [5.12, 8.82], [4.49, 8.82]]}
+      ],
+      "pipes": [9.2]
+    }
+  ]
+}

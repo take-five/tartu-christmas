@@ -1,0 +1,35 @@
+{
+  "id": 720062,
+  "address": "Roosi 43",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=192637123151942 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "side": "https://www.mapillary.com/app/?pKey=1119925268934144 (jorrarro, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#b08038",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6b4a2c",
+  "frame": "#eeebe2",
+  "pipe": "#8d9294",
+  "roof": {"cover": "tin", "colour": "#5b5a57"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 13.9,
+      "source": "front",
+      "plinth": {"to": 2.0, "colour": "#8a8272", "surface": "plaster"},
+      "windows": [
+        {"x": [3.3, 5.7, 8.5, 11.9], "y": 5.45, "w": 1.0, "h": 1.4, "panes": "cross", "surround": "boards"},
+        {"x": [2.4, 4.8, 11.6], "y": 2.6, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 7.7, "y": 1.1, "w": 1.5, "h": 2.7, "colour": "#5c4028", "light": 0.7, "steps": 2}],
+      "canopies": [{"x": 6.7, "y": 4.15, "w": 5.4, "d": 1.2, "rise": 0.45, "colour": "#5a4a3a"}],
+      "pipes": [13.6]
+    },
+    {
+      "ringPoint": 1,
+      "length": 9.8,
+      "source": "side",
+      "colour": "#84695c",
+      "surface": "plaster",
+      "windows": []
+    }
+  ]
+}
