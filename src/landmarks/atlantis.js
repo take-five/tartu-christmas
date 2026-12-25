@@ -54,12 +54,13 @@ export const yard = (site) => rectangle(frameOf(site), SHED.s0, YARD.s1, HALL, Y
 export const keepOut = (site) => [pavilion(site), yard(site)]
 
 export function build(ctx, site) {
-  ctx.colliders.push({ ring: site.ring }, { ring: yard(site) })
   const { far } = site
   const random = rng(ids[0])
   const front = frameOf(site)
   const { base, low } = footing(site)
   const main = rectangle(front, 0, 30.6, 0, HALL)
+  // The map leaves out a corner of the hall, where a player would stand inside it.
+  ctx.colliders.push({ ring: site.ring }, { ring: main }, { ring: yard(site) })
   const [north, river, end] = [wallOf(main, 0), wallOf(main, 3), wallOf(main, 2)]
 
   lattice(ctx, north, base, low, far)

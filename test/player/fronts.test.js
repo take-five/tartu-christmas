@@ -34,6 +34,8 @@ test('a player who walks against a front that stands out does not see through it
     ['Kvartal', [316.9, 325.2], [318.84, 327.47]],
     ['Wilhelm Struve', [-148.6, 412], [-146.13, 410.31]],
     ['Eller school', [-350.07, 400.24], [-348.73, 402.92]],
+    // The map leaves out this corner of the hall.
+    ['Atlantis', [326.1, -36.4], [324.1, -34.2]],
   ]) {
     const w = walker(...from)
     const way = [to[0] - from[0], to[1] - from[1]].map((v, _, all) => v / Math.hypot(...all))
