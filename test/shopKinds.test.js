@@ -34,9 +34,24 @@ test('no two pictures share a cell of their sheet, and the table names only pict
   })
   assert.equal(new Set(taken).size, taken.length)
   assert.ok(taken.every((cell) => Number(cell[2]) < 7))
-  assert.equal(new Set(CELLS.rooms.map((name) => `${roomCell(name)}`)).size, CELLS.rooms.length)
-  assert.match(kindTable(), /const vec4 ROOMS\[ 20 \]/)
+  // The seats are two cells high, and their name stands in the list for both.
+  assert.equal(new Set(CELLS.rooms.map((name) => `${roomCell(name)}`)).size, CELLS.rooms.length - 1)
+  const [column, row] = roomCell('seats')
+  assert.equal(CELLS.rooms[(row + 1) * 4 + column], 'seats')
+  assert.match(kindTable(), /const vec4 ROOMS\[ 21 \]/)
   for (const file of ['shop_fronts', 'shop_rooms']) assert.ok(existsSync(new URL(`../public/tex/${file}.avif`, import.meta.url)))
+})
+
+test('a room has tables or other furniture, and each table is one of the nine in the picture', () => {
+  const values = (name) => [...kindTable().match(new RegExp(`${name}\\[ \\d+ \\] = .*`))[0].matchAll(/vec\d\( ([^)]*) \)/g)].map(([, list]) => list.split(', ').map(Number))
+  const [seats, rooms] = [values('SEATS'), values('ROOMS')]
+  assert.equal(seats.length, SHOP_KINDS.length + 1)
+  const at = (kind) => seats[SHOP_KINDS.indexOf(kind) + 1]
+  assert.deepEqual([at('cafe'), at('restaurant'), at('hall'), at('books')], [[0, 6], [3, 5], [8, 1], [0, 0]])
+  seats.forEach(([first, count], k) => {
+    assert.ok(first + count <= 9)
+    if (count) assert.equal(rooms[k][0], -1)
+  })
 })
 
 test('a window has the kind of the nearest shop in its own house', () => {

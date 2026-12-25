@@ -7,13 +7,15 @@ from things import *
 
 ARMS = [("L UpperArm", "Y", 36), ("R UpperArm", "Y", -36), ("L Forearm", "Y", 6), ("R Forearm", "Y", -6)]
 SEATED = [("L Thigh", "X", -86), ("R Thigh", "X", -82), ("L Calf", "X", 84), ("R Calf", "X", 72), ("L UpperArm", "Y", 38), ("R UpperArm", "Y", -38), ("L UpperArm", "X", -32), ("R UpperArm", "X", -24), ("L Forearm", "X", -52), ("R Forearm", "X", -62), ("L Forearm", "Z", -18), ("R Forearm", "Z", 22), ("Head", "X", 8)]
+RESTING = SEATED[:4] + [("L UpperArm", "Y", 42), ("R UpperArm", "Y", -42), ("L UpperArm", "X", -14), ("R UpperArm", "X", -10), ("L Forearm", "X", -50), ("R Forearm", "X", -46), ("L Forearm", "Z", -34), ("R Forearm", "Z", 38), ("Head", "X", 6)]
 AT_WORK = [("L UpperArm", "Y", 36), ("R UpperArm", "Y", -36), ("L UpperArm", "X", -20), ("R UpperArm", "X", -24), ("L Forearm", "X", -58), ("R Forearm", "X", -64), ("L Forearm", "Z", -25), ("R Forearm", "Z", 25), ("Head", "X", 14)]
+PLACE = 2 / 3
 EXTRAS = ("pack", "bag", "cup")
 WARM = ["#7a2a30", "#2f3d57", "#7a4428", "#c9b79a", "#3f5a48", "#8c8578", "#24262c", "#b98a2e"]
 
 
 def dummy(s, who, coat, trousers="#34363c", scarf=CREAM, hat=True):
-    white = s.paint("#7d766c", 0.4)
+    white = s.paint("#7a766f", 0.5)
     colours = {"skin": white, "gloves": white, "coat": coat, "trousers": trousers, "shoes": "#2a2320", "scarf": scarf, "hat": scarf}
     return s.figure(f"work/{who}.glb", ARMS, colours, hide=EXTRAS + (() if hat else ("hat",)))
 
@@ -27,6 +29,12 @@ def coats(s):
 
 def guest(s, who, pose=SEATED):
     return s.figure(f"rb-{who}/{who}.fbx", pose)
+
+
+def soft_lamps(s):
+    """For shop dummies. A lamp close to their heads makes them white."""
+    s.light(0, -3.2, 2.6, 2.2, 150, "#fff4e6", (0, 0, 0.7))
+    s.light(-2.4, -1.2, 2.2, 0.8, 34, "#ffeeda", (0, 0, 0.9))
 
 
 def lamps(s, reach=1.2, power=60):
@@ -77,22 +85,28 @@ def restaurant(s):
         bauble(s, x, -0.16, 0, 0.034)
 
 
+def standing(s, x, who, coat, legs, scarf, hat=True, turn=0.0):
+    s.turned(x, 0, 0, [(0.001, 0), (0.2, 0), (0.2, 0.012), (0.001, 0.014)], s.paint(STEEL, 0.25, 0.9))
+    s.place(dummy(s, who, coat, legs, scarf, hat=hat), x, 0, 0.014, turn=turn)
+
+
+# Each picture has three places of 0.67 m. The page picks places one by one and changes strong colours, so nothing may reach
+# into the next place, and what must keep its colour has to be nearly grey.
+
 def clothes_a(s):
-    for x, who, coat, legs, scarf in ((-0.66, "w1", "#7a2a30", "#2b2d33", "#d8cbb0"), (0.02, "m1", "#2f3d57", "#4a4d55", "#a3382e"), (0.68, "m7", "#6f4a2c", "#2f3f5a", "#cfc4b0")):
-        s.turned(x, 0, 0, [(0.001, 0), (0.2, 0), (0.2, 0.012), (0.001, 0.014)], s.paint(STEEL, 0.25, 0.9))
-        s.place(dummy(s, who, coat, legs, scarf, hat=who != "m1"), x, 0, 0.014, turn=s.random.uniform(-0.35, 0.35))
-    for x, w, h in ((-0.32, 0.22, 0.16), (0.36, 0.26, 0.12)):
-        gift(s, x, -0.1, 0, w, h)
-    gift(s, 0.37, -0.09, 0.12, 0.17, 0.13)
+    standing(s, -PLACE, "w1", "#7a2a30", "#2b2d33", "#d8cbb0", turn=0.3)
+    standing(s, 0, "m1", "#2f3d57", "#4a4d55", "#a3382e", hat=False, turn=-0.25)
+    standing(s, PLACE, "m7", "#6f4a2c", "#33363c", "#8f8a80", turn=0.15)
 
 
 def clothes_b(s):
-    s.place(dummy(s, "w1", "#c0a27c", "#23252b", "#4d5b46"), -0.62, 0, 0.0, turn=0.3)
-    s.place(dummy(s, "m1", "#3f4a3a", "#26282d", "#c9b58c", hat=False), 0.66, 0, 0.0, turn=-0.25)
-    s.box(0.03, 0.05, 0, 0.42, 0.36, 0.46, s.paint(WHITE, 0.6))
-    folded(s, 0.03, 0.03, 0.46, 5, ["#8c2f36", "#d8cbb0", "#33465c", "#a58a5e"])
-    s.put("vintage_suitcase", 0.05, -0.32, height=0.24)
-    spruce(s, 0.03, 0.4, 0.0, 1.35, 60)
+    standing(s, -PLACE, "w1", "#a5814f", "#23252b", "#4d5b46", turn=-0.4)
+    s.box(0, 0.05, 0, 0.42, 0.36, 0.62, s.paint("#a8a49c", 0.6))
+    folded(s, 0, 0.03, 0.62, 5, ["#8c2f36", "#b8ab92", "#33465c", "#a58a5e"])
+    s.put("vintage_suitcase", 0.0, -0.3, width=0.5)
+    spruce(s, 0, 0.4, 0.62, 0.85, 40, only="_a")
+    for x, who, coat, turn in ((PLACE - 0.14, "c4", "#8f3a3a", 0.3), (PLACE + 0.14, "c1", "#3a5a78", -0.3)):
+        s.place(dummy(s, who, coat, "#33363c", "#9a958a"), x, 0.04 if who == "c4" else -0.06, 0, height=1.22 if who == "c4" else 1.06, turn=turn)
 
 
 def books_a(s):
@@ -384,50 +398,70 @@ def stars(s):
 
 # Furniture of the room, 4.8 m wide
 
-def set_table(s, x, y, r=0.36):
-    s.put("round_wooden_table_01", x, y, height=0.74, width=None)
-    candle(s, x, y - 0.02, 0.74, 0.07, r=0.028)
-    for side in (-1, 1):
-        cup(s, x + side * 0.2, y - 0.1, 0.74)
-
-
-def seat(s, x, y, turn, who=None):
+def seat(s, x, y, turn, who=None, pose=SEATED):
     s.put("dining_chair_02", x, y, height=0.86, turn=turn)
     if who:
-        parts = guest(s, who)
-        s.place(parts, x + 0.16 * math.sin(turn), y - 0.16 * math.cos(turn), 0.02, turn=turn)
+        s.place(guest(s, who, pose), x + 0.16 * math.sin(turn), y - 0.16 * math.cos(turn), 0.0, turn=turn)
 
 
-def cafe_room(s):
-    set_table(s, -1.35, 0)
-    seat(s, -2.02, 0.05, 1.45, "Female_Adult_14")
-    seat(s, -0.68, 0.05, -1.45, "Male_Adult_12")
-    set_table(s, 1.1, 0.15)
-    seat(s, 0.45, 0.2, 1.45)
-    seat(s, 1.78, 0.2, -1.5, "Delivery_Male_01")
-    s.put("croissant", 1.1, 0.0, 0.745, width=0.16)
-    for x in (-1.35, 1.1):
-        pendant(s, x, 0, 1.75, 0.19, "#26302c")
-    s.light(-1.35, 0, 1.7, 0.2, 14, "#ffd9a8", (-1.35, 0, 0))
-    s.light(1.1, 0, 1.7, 0.2, 14, "#ffd9a8", (1.1, 0, 0))
+# Tables for cafés and restaurants, each 1.6 m wide. The page puts them in another order in each room, and turns some around.
+# `aside` sits at the left side, and `behind` looks to the street. None is an empty chair.
+
+def cafe_table(s, x, aside, behind, food=None):
+    table(s, x + 0.12, -0.05, 0.36, top=WOOD)
+    candle(s, x + 0.12, -0.05, 0.74, 0.07, r=0.028)
+    for u in (-0.08, 0.3):
+        cup(s, x + u, -0.2, 0.74)
+    if food:
+        s.put(food, x + 0.12, -0.24, 0.745, width=0.15)
+    seat(s, x - 0.46, 0.0, 1.35, aside)
+    seat(s, x + 0.2, 0.42, -0.12, behind, RESTING)
+    s.light(x + 0.1, -0.5, 1.75, 0.3, 9, "#ffd9a8", (x, 0.1, 0.6))
 
 
-def restaurant_room(s):
-    for x in (-1.3, 1.25):
-        s.box(x, 0, 0.72, 1.0, 0.7, 0.03, s.paint("#efe9dc", 0.9), soft=0.008)
-        s.box(x, 0, 0.45, 0.99, 0.69, 0.28, s.paint("#e9e2d3", 0.9), soft=0.01)
-        s.stick((x, 0, 0), (x, 0, 0.6), 0.04, s.paint(DARK_WOOD))
-        for side in (-1, 1):
-            s.turned(x + side * 0.3, -0.05, 0.75, [(0.001, 0), (0.08, 0.002), (0.13, 0.014), (0.001, 0.006)], s.paint(WHITE, 0.2))
-            goblet(s, x + side * 0.16, 0.1, 0.75, "#5a0f1a")
-        bottle(s, x + 0.03, 0.18, 0.75)
-        candle(s, x, -0.15, 0.75, 0.16, r=0.012)
-        pendant(s, x, 0, 1.7, 0.22, "#6a1f22")
-        s.light(x, 0, 1.65, 0.2, 14, "#ffcf9a", (x, 0, 0))
-    seat(s, -2.08, 0.05, 1.5, "Male_Adult_12")
-    seat(s, -0.52, 0.05, -1.5, "Female_Adult_14")
-    seat(s, 0.46, 0.05, 1.5)
-    seat(s, 2.04, 0.05, -1.5)
+def dinner_table(s, x, aside, behind):
+    s.box(x + 0.14, 0, 0.72, 0.78, 0.62, 0.03, s.paint("#c9c2b4", 0.9), soft=0.008)
+    s.box(x + 0.14, 0, 0.5, 0.77, 0.61, 0.23, s.paint("#c4bcab", 0.9), soft=0.01)
+    s.stick((x + 0.14, 0, 0), (x + 0.14, 0, 0.6), 0.04, s.paint(DARK_WOOD))
+    for u in (-0.08, 0.36):
+        s.turned(x + u, -0.12, 0.75, [(0.001, 0), (0.07, 0.002), (0.11, 0.014), (0.001, 0.006)], s.paint("#c9c5bc", 0.2))
+        goblet(s, x + u, 0.12, 0.75, "#5a0f1a")
+    bottle(s, x + 0.14, 0.2, 0.75)
+    candle(s, x + 0.14, -0.2, 0.75, 0.14, r=0.012)
+    seat(s, x - 0.46, 0.0, 1.35, aside)
+    seat(s, x + 0.22, 0.5, -0.1, behind, RESTING)
+    s.light(x + 0.1, -0.5, 1.75, 0.3, 9, "#ffcf9a", (x, 0.1, 0.6))
+
+
+def bench(s, x):
+    """Two people on a bench of a hall."""
+    s.box(x, 0.1, 0.42, 1.4, 0.42, 0.05, s.paint("#9a6a3c", 0.5))
+    s.box(x, 0.3, 0.6, 1.4, 0.04, 0.3, s.paint("#9a6a3c", 0.5))
+    for u in (-0.55, 0.55):
+        s.box(x + u, 0.1, 0, 0.06, 0.38, 0.42, s.paint("#4a4d50", 0.4))
+    for u, who, turn in ((-0.34, "Male_Adult_06", 0.12), (0.3, "Female_Adult_15", -0.15)):
+        s.place(guest(s, who, RESTING), x + u, 0.0, 0.0, turn=turn)
+
+
+SEAT = 1.6
+
+
+def seats_a(s):
+    cafe_table(s, -SEAT, "Female_Adult_14", "Male_Adult_12")
+    cafe_table(s, 0, "Male_Adult_03", None, "croissant")
+    cafe_table(s, SEAT, "Female_Adult_09", "Female_Adult_04")
+
+
+def seats_b(s):
+    cafe_table(s, -SEAT, "Male_Adult_13", "Female_Adult_15", "carrot_cake")
+    cafe_table(s, 0, None, None)
+    cafe_table(s, SEAT, None, "Delivery_Male_01")
+
+
+def seats_c(s):
+    dinner_table(s, -SEAT, "Female_Adult_04", "Male_Adult_03")
+    dinner_table(s, 0, "Male_Adult_12", "Female_Adult_09")
+    bench(s, SEAT)
 
 
 def clothes_room(s):
@@ -980,9 +1014,10 @@ FRONTS = {
 }
 DUMMIES = {"clothes_a": clothes_a, "clothes_b": clothes_b}
 MIDDLES = {
-    "cafe": cafe_room, "restaurant": restaurant_room, "clothes": clothes_room, "books": books_room, "bakery": bakery_room, "gifts": gifts_room,
+    "clothes": clothes_room, "books": books_room, "bakery": bakery_room, "gifts": gifts_room,
     "flowers": flowers_room, "white": white_room, "hair": hair_room, "wine": wine_room, "grocery": grocery_room, "office": office_room,
 }
+SEATS = {"a": seats_a, "b": seats_b, "c": seats_c}
 BACKS = {
     "cafe": cafe_wall, "bar": bar_wall, "clothes": clothes_wall, "books": books_wall, "bakery": bakery_wall, "gifts": gifts_wall, "flowers": flowers_wall,
     "white": white_wall, "hair": hair_wall, "wine": wine_wall, "grocery": grocery_wall, "office": office_wall, "open_office": open_office_wall, "pub": pub_wall, "cruffin": cruffin_wall, "karlova": karlova_wall,

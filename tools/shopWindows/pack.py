@@ -27,11 +27,22 @@ def spread(picture):
     return out
 
 
+def seats():
+    """Three rows of tables and benches in one picture, the first row at the top."""
+    rows = [Image.open(CELLS / f"seats-{name}.png").convert("RGBA") for name in "abc"]
+    out = Image.new("RGBA", (rows[0].width, rows[0].height * 3))
+    for k, row in enumerate(rows):
+        out.paste(row, (0, k * row.height))
+    return out
+
+
 def sheet(names, find, size, rows, file, quality):
     w, h = size
     image = Image.new("RGBA", (COLUMNS * w, rows * h))
     for k, name in enumerate(names):
-        picture = Image.open(find(name)).convert("RGBA")
+        if name in names[:k]:
+            continue
+        picture = seats() if name == "seats" else Image.open(find(name)).convert("RGBA")
         # A picture of people-high things takes two cells, one above the other.
         tall = picture.width == picture.height
         picture = picture.resize((w, h * 2 if tall else h), Image.LANCZOS)
@@ -49,4 +60,4 @@ def place(names, k, tall):
 
 
 sheet(ORDER["fronts"], lambda n: CELLS / f"{'dummies' if n.startswith('clothes') else 'front'}-{n}.png", (1024, 512), 7, ROOT / "public/tex/shop_fronts.avif", 44)
-sheet(ORDER["rooms"], lambda n: CELLS / f"{n}.png", (768, 384), 7, ROOT / "public/tex/shop_rooms.avif", 44)
+sheet(ORDER["rooms"], lambda n: CELLS / f"{n}.png", (576, 288), 7, ROOT / "public/tex/shop_rooms.avif", 44)

@@ -1,4 +1,4 @@
-import { kindTable } from './shopKinds.js'
+import { kindTable, roomCell } from './shopKinds.js'
 
 // What one sees through the glass of a shop, a café or an office. The view ray meets flat pictures at several depths:
 // decoration at the glass, a display on a board, the furniture and the far wall. tools/shopWindows renders the pictures.
@@ -6,14 +6,39 @@ export const SHOP_VIEW = /* glsl */ `
   uniform sampler2D shopFronts, shopRooms;
   ${kindTable()}
 
-  /** Reads cell ( column, row, height in cells ) of a sheet. \`foot\` is the size of a screen pixel as a share of the width of the cell. */
-  vec4 cellOf( sampler2D sheet, vec3 cell, vec2 uv, float pixels, float foot ) {
+  const vec2 SEATS_AT = vec2( ${roomCell('seats').map((v) => v.toFixed(1)).join(', ')} );
+
+  /** Reads the box ( column, row, width, height ) of a sheet, in cells of \`pixels\` texels. \`foot\` is the size of a screen pixel in widths of a cell. */
+  vec4 cellOf( sampler2D sheet, vec4 cell, vec2 uv, float pixels, float foot ) {
     // The pictures are neighbours, so the smallest copies are not used and the edge keeps a distance.
     float level = clamp( log2( max( foot * pixels, 1e-6 ) ), 0.0, 4.0 );
-    vec2 edge = exp2( level ) * vec2( 0.6, 1.2 / cell.z ) / pixels;
+    vec2 edge = exp2( level ) * vec2( 0.6, 1.2 ) / cell.zw / pixels;
     uv = clamp( uv, edge, 1.0 - edge );
-    return textureLod( sheet, vec2( ( cell.x + uv.x ) / 4.0, 1.0 - ( cell.y + cell.z * ( 1.0 - uv.y ) ) / 7.0 ), level );
+    return textureLod( sheet, vec2( ( cell.x + cell.z * uv.x ) / 4.0, 1.0 - ( cell.y + cell.w * ( 1.0 - uv.y ) ) / 7.0 ), level );
   }
+
+  /**
+   * The place along a row of things that stand \`pitch\` metres apart and are \`wide\` metres wide: ( number, 0 to 1 across it, its middle ).
+   * The gaps differ, and some things are turned around.
+   */
+  vec3 placeIn( float x, float pitch, float wide, float seed ) {
+    float n = floor( x / pitch ), dice = hash21( vec2( n, seed * 57.0 ) );
+    float from = n * pitch + ( pitch - wide ) * dice, u = ( x - from ) / wide;
+    return vec3( n, fract( dice * 37.0 ) < 0.5 ? u : 1.0 - u, from + wide * 0.5 );
+  }
+  /** Which of \`count\` pictures place \`n\` shows. Neighbours differ, and each room has another order. */
+  float pictureOf( float n, float count, float seed ) {
+    return mod( n * ( fract( seed * 29.0 ) < 0.5 ? 1.0 : count - 1.0 ) + floor( fract( seed * 83.0 ) * count ), count );
+  }
+  /** Another dye for clothes. Grey parts such as the faces of shop dummies keep their colour. */
+  vec3 dyed( vec3 c, float turn ) {
+    float grey = dot( c, vec3( 0.333 ) ), top = max( c.r, max( c.g, c.b ) );
+    vec3 k = c - grey, axis = vec3( 0.577 );
+    vec3 other = grey + 0.55 * ( k * cos( turn ) + cross( axis, k ) * sin( turn ) );
+    return mix( c, max( other, 0.0 ), smoothstep( 0.2, 0.4, ( top - min( c.r, min( c.g, c.b ) ) ) / max( top, 1e-3 ) ) );
+  }
+  /** White things under a lamp would glow like the lamp. */
+  vec3 calm( vec3 c ) { return c / ( 1.0 + 0.35 * dot( c, c ) ); }
 
   /** \`at\` is the place on the glass from its middle, \`d\` the direction of the view ( right, up, in ) and \`far\` the distance of the glass, in metres. */
   vec3 shopView( vec2 at, vec3 d, float far, float foot, vec2 size, float seed, float on, vec3 street ) {
@@ -52,7 +77,7 @@ export const SHOP_VIEW = /* glsl */ `
     } else if ( empty ) seen = vec3( 0.42, 0.4, 0.36 );
     else {
       vec2 w = vec2( t == tz ? h.x + wide : h.z + 1.3, h.y - ground );
-      seen = cellOf( shopRooms, vec3( ROOMS[ kind ].zw + ( office && pick.w > 0.5 ? vec2( 1.0, 0.0 ) : vec2( 0.0 ) ), 1.0 ), vec2( fract( w.x / 5.6 + pick.w ), w.y / ( top - ground ) ), 768.0, grow / 5.6 ).rgb;
+      seen = cellOf( shopRooms, vec4( ROOMS[ kind ].zw + ( office && pick.w > 0.5 ? vec2( 1.0, 0.0 ) : vec2( 0.0 ) ), 1.0, 1.0 ), vec2( fract( w.x / 5.6 + pick.w ), w.y / ( top - ground ) ), 576.0, grow / 5.6 ).rgb;
       seen *= t == tz ? 1.0 : 0.7;
     }
     seen *= 1.0 - 0.05 * h.z;
@@ -60,12 +85,24 @@ export const SHOP_VIEW = /* glsl */ `
     // Furniture and guests in the middle of the room.
     vec3 q = p + d * ( 2.3 / d.z );
     if ( ROOMS[ kind ].x >= 0.0 && abs( q.x ) < wide ) {
-      vec4 item = cellOf( shopRooms, vec3( ROOMS[ kind ].xy, 1.0 ), vec2( fract( q.x / 4.8 + pick.y ), ( q.y - ground + 0.12 ) / 2.4 ), 768.0, foot * ( far + 2.3 ) / far / 4.8 );
-      seen = mix( seen, item.rgb, item.a * step( q.y, ground + 2.27 ) );
+      vec4 item = cellOf( shopRooms, vec4( ROOMS[ kind ].xy, 1.0, 1.0 ), vec2( fract( q.x / 4.8 + pick.y ), ( q.y - ground + 0.12 ) / 2.4 ), 576.0, foot * ( far + 2.3 ) / far / 4.8 );
+      seen = mix( seen, calm( item.rgb ), item.a * step( q.y, ground + 2.27 ) );
+    }
+    vec2 seats = SEATS[ kind ];
+    if ( seats.y > 0.0 ) {
+      // Three rows of three tables or benches, each 1.6 m wide and high.
+      vec3 place = placeIn( q.x + pick.y * 40.0, 2.05, 1.6, r );
+      // There is one picture of people on a bench, so most places of a hall stay free.
+      float taken = step( seats.y > 1.5 ? 0.0 : 0.5, hash21( vec2( place.x, r * 11.0 ) ) );
+      // The side walls do not cut through people.
+      taken *= step( abs( place.z - pick.y * 40.0 ), wide - 0.5 );
+      float k = seats.x + pictureOf( place.x, seats.y, r ), v = ( q.y - ground + 0.05 ) / 1.6;
+      vec4 item = cellOf( shopRooms, vec4( SEATS_AT + vec2( mod( k, 3.0 ), 2.0 * floor( k / 3.0 ) ) / 3.0, 1.0 / 3.0, 2.0 / 3.0 ), vec2( place.y, v ), 576.0, foot * ( far + 2.3 ) / far / 4.8 );
+      seen = mix( seen, calm( item.rgb ), item.a * step( abs( place.y - 0.5 ), 0.5 ) * step( v, 1.0 ) * taken );
     }
     seen *= light;
 
-    bool goods = ! door && ! empty && ( office ? pick.z < 0.45 && size.y < 2.4 : kind < 2 || kind > 7 || pick.z > 0.2 );
+    bool goods = ! door && FRONTS[ kind * 3 ].z > 0.0 && ( office ? pick.z < 0.45 && size.y < 2.4 : kind < 2 || kind > 7 || pick.z > 0.2 );
     vec3 spot = light * ( 0.85 + 0.35 * vnoise( vec2( at.x * 1.7, r * 77.0 ) ) ) + street * 0.12;
     if ( goods ) {
       float shelf = office ? 0.3 : 0.8, stands = office ? 0.14 : 0.42;
@@ -75,20 +112,34 @@ export const SHOP_VIEW = /* glsl */ `
       q = vec3( at, 0.0 ) + d * ( stands / d.z );
       bool tall = FRONTS[ kind * 3 ].z > 1.5;
       vec2 tile = tall ? vec2( 2.0 ) : vec2( 2.4, 1.2 );
-      float x = q.x / tile.x + r * 13.0;
-      vec3 cell = FRONTS[ kind * 3 + int( 2.99 * hash21( vec2( floor( x ), r * 91.0 ) ) ) ];
+      float x = q.x / tile.x + r * 13.0, across = fract( x ), dye = 0.0;
+      vec4 cell;
+      vec3 place;
+      if ( tall ) {
+        // The two pictures of clothes have three places each, and every place is chosen alone.
+        place = placeIn( q.x + r * 26.0, 0.76, 0.667, r );
+        float k = pictureOf( place.x, 6.0, r );
+        cell = vec4( FRONTS[ kind * 3 ].xy + vec2( k / 3.0, 0.0 ), 1.0 / 3.0, 2.0 );
+        across = place.y;
+        // Place 4 is the spruce on a stand.
+        if ( k != 4.0 ) dye = 6.283 * hash21( vec2( place.x, r * 23.0 ) );
+      } else {
+        vec3 display = FRONTS[ kind * 3 + int( 2.99 * hash21( vec2( floor( x ), r * 91.0 ) ) ) ];
+        cell = vec4( display.xy, 1.0, display.z );
+      }
       // Shop dummies stand lower behind a small window, so that one sees their heads.
       float base = low + 0.02 - ( tall ? clamp( 2.0 - size.y, 0.0, 0.4 ) : 0.0 );
-      vec2 uv = vec2( fract( x ), ( q.y - base + ( tall ? 0.1 : 0.12 ) ) / tile.y );
+      vec2 uv = vec2( across, ( q.y - base + ( tall ? 0.1 : 0.12 ) ) / tile.y );
       vec4 item = cellOf( shopFronts, cell, uv, 1024.0, foot * ( far + stands ) / far / tile.x );
-      item.a *= step( uv.y, 1.0 );
-      seen = mix( seen, item.rgb * spot * 1.1, item.a );
+      item.a *= step( uv.y, 1.0 ) * step( abs( across - 0.5 ), 0.5 );
+      if ( dye > 0.0 ) item.rgb = dyed( item.rgb, dye );
+      seen = mix( seen, calm( item.rgb * spot * 1.1 ), item.a );
     }
     float deco = fract( r * 211.0 );
     if ( ! door && ! empty && deco < ( office ? 0.15 : 0.62 ) ) {
       q = vec3( at, 0.0 ) + d * ( 0.12 / d.z );
       vec2 uv = vec2( fract( q.x / 2.4 + pick.x ), 1.0 - ( high - q.y ) / 1.2 );
-      vec4 item = cellOf( shopFronts, vec3( deco < 0.4 && ! office ? 0.0 : 1.0, 6.0, 1.0 ), uv, 1024.0, foot * ( far + 0.12 ) / far / 2.4 );
+      vec4 item = cellOf( shopFronts, vec4( deco < 0.4 && ! office ? 0.0 : 1.0, 6.0, 1.0, 1.0 ), uv, 1024.0, foot * ( far + 0.12 ) / far / 2.4 );
       seen = mix( seen, item.rgb * ( spot + 0.25 ), item.a * step( 0.0, uv.y ) * step( uv.y, 1.0 ) );
     }
     if ( office && pick.w < 0.55 ) {

@@ -1,17 +1,17 @@
 import CELLS from './shopCells.json' with { type: 'json' }
 
 /**
- * What stands behind a shop window of each kind: the displays at the glass, the furniture of the room, its far wall,
+ * What stands behind a shop window of each kind: the displays at the glass, the furniture of the room or its `seats`, its far wall,
  * the colours of the light, the floor and the display board, and the words that a sign of this kind can have.
  */
 const KINDS = {
   gifts: { fronts: ['gifts_a', 'gifts_b', 'gifts_c'], middle: 'gifts', back: 'gifts', light: '#ffd9a6', floor: '#7a5434', board: '#8a2a28', words: ['KINGITUSED'] },
-  cafe: { fronts: ['cafe_a', 'cafe_b'], middle: 'cafe', back: 'cafe', light: '#ffcb8c', floor: '#6b4527', board: '#6d4a2e', words: ['KOHVIK'] },
-  restaurant: { fronts: ['restaurant', 'cafe_b'], middle: 'restaurant', back: 'bar', light: '#ffc486', floor: '#54351f', board: '#4a3020', words: ['RESTORAN'] },
-  pub: { fronts: ['restaurant', 'wine_b'], middle: 'cafe', back: 'pub', light: '#ffbd78', floor: '#4a2f1c', board: '#3d281b', words: ['PUBI'] },
+  cafe: { fronts: ['cafe_a', 'cafe_b'], seats: 'cafe', back: 'cafe', light: '#ffcb8c', floor: '#6b4527', board: '#6d4a2e', words: ['KOHVIK'] },
+  restaurant: { fronts: ['restaurant', 'cafe_b'], seats: 'restaurant', back: 'bar', light: '#ffc486', floor: '#54351f', board: '#4a3020', words: ['RESTORAN'] },
+  pub: { fronts: ['restaurant', 'wine_b'], seats: 'cafe', back: 'pub', light: '#ffbd78', floor: '#4a2f1c', board: '#3d281b', words: ['PUBI'] },
   bar: { fronts: ['wine_b', 'restaurant'], middle: 'wine', back: 'bar', light: '#ffb873', floor: '#3f2a1c', board: '#33231a', words: ['BAAR'] },
-  cruffin: { fronts: ['cruffin', 'bakery_a'], middle: 'cafe', back: 'cruffin', light: '#ffd3a0', floor: '#9a7048', board: '#a9794c', words: ['PAGAR'] },
-  karlova: { fronts: ['cafe_b', 'cafe_a'], middle: 'cafe', back: 'karlova', light: '#ffdcb8', floor: '#8a6a4a', board: '#b98c5a', words: ['KOHVIK'] },
+  cruffin: { fronts: ['cruffin', 'bakery_a'], seats: 'cafe', back: 'cruffin', light: '#ffd3a0', floor: '#9a7048', board: '#a9794c', words: ['PAGAR'] },
+  karlova: { fronts: ['cafe_b', 'cafe_a'], seats: 'cafe', back: 'karlova', light: '#ffdcb8', floor: '#8a6a4a', board: '#b98c5a', words: ['KOHVIK'] },
   bakery: { fronts: ['bakery_a', 'bakery_b'], middle: 'bakery', back: 'bakery', light: '#ffd49a', floor: '#8c7358', board: '#a9794c', words: ['PAGAR'] },
   clothes: { fronts: ['clothes_a', 'clothes_b'], middle: 'clothes', back: 'clothes', light: '#ffeeda', floor: '#a08866', board: '#8f8678', words: ['RIIDED'] },
   bags: { fronts: ['bags'], middle: 'clothes', back: 'clothes', light: '#ffeeda', floor: '#8f7a5e', board: '#8f8678', words: [] },
@@ -25,7 +25,12 @@ const KINDS = {
   grocery: { fronts: ['grocery'], middle: 'grocery', back: 'grocery', light: '#fff6e6', floor: '#a4a49e', board: '#b9b4a8', words: ['TOIT'] },
   /** Rooms with no tenant. Nobody has put anything in them. */
   empty: { fronts: [], middle: null, back: null, light: '#ffe0b8', floor: '#6b645a', board: '#6b645a', words: [] },
+  /** A hall with benches, for a bus station or the way into a large house. */
+  hall: { fronts: [], seats: 'bench', back: 'office', light: '#fff2dc', floor: '#8f8d88', board: '#8f8d88', words: [] },
 }
+
+/** Places in the picture of seats, as the first one and their number. Each room has them in another order, see shopView.js. */
+const SEATS = { cafe: [0, 6], restaurant: [3, 5], bench: [8, 1] }
 
 /** Seeds from 0 to 1 are homes and from 1 to 2 offices, and each kind of shop has the next whole number. The rest of the seed varies the room. */
 const FIRST = 2
@@ -77,6 +82,7 @@ export function kindTable() {
     `const int KINDS = ${rows.length};`,
     list('vec3', 'FRONTS', fronts),
     list('vec4', 'ROOMS', rows.map(({ middle, back }) => `vec4( ${[...(middle ? roomCell(`middle-${middle}`) : [-1, 0]), ...(back ? roomCell(`back-${back}`) : [-1, 0])].map(float).join(', ')} )`)),
+    list('vec2', 'SEATS', rows.map(({ seats }) => `vec2( ${(SEATS[seats] ?? [0, 0]).map(float).join(', ')} )`)),
     list('vec3', 'LIGHTS', rows.map(({ light }) => colour(light))),
     list('vec3', 'FLOORS', rows.map(({ floor }) => colour(floor))),
     list('vec3', 'BOARDS', rows.map(({ board }) => colour(board))),
