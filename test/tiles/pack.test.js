@@ -27,8 +27,14 @@ test('a mesh has small indices only when they can name all of its corners', () =
   assert.equal(packed('plaster', { ...corners(65536), index }).index, index)
 })
 
+test('the water on a wall is beside its colour, and the layer with the seed stays exact', () => {
+  const { color, surf } = packed('plaster', { ...corners(2), color: new Float32Array(6), surf: new Float32Array([4.7123, 0.25, 1.05, 1]) })
+  assert.deepEqual(surf, new Float32Array([4.7123, 1.05]))
+  assert.deepEqual([color[3], color[7]].map(DataUtils.fromHalfFloat), [0.25, 1])
+})
+
 test('places and other numbers stay exact', () => {
-  const arrays = { ...corners(3), uv: new Float32Array(6), surf: new Float32Array(6) }
+  const arrays = { ...corners(3), uv: new Float32Array(6), win: new Float32Array(12) }
   assert.deepEqual(packed('plaster', arrays), arrays)
 })
 

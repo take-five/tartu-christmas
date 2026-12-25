@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { SIZE } from '../geo/MeshBuilder.js'
+import { PACKED_SIZE } from './pack.js'
 
 /**
  * Sends the arrays of one mesh to the graphics card in slices, because the walls of one tile can have 7 MB and make a picture
@@ -57,7 +57,7 @@ export class Upload {
     return buffer
   }
 
-  /** The arrays can have the number types of pack.js. */
+  /** The arrays have the number types of pack.js. */
   #add(name, array) {
     const { gl, geometry, buffer } = this
     const of = (type, size, bytes = array.BYTES_PER_ELEMENT, normalized = false) => new THREE.GLBufferAttribute(buffer, type, size, bytes, array.byteLength / bytes / size, normalized)
@@ -67,7 +67,8 @@ export class Upload {
       // For three.js a colour with four numbers is transparent, so it gets three of the four. It takes the kind of the numbers from an array.
       const four = Object.assign(of(gl.HALF_FLOAT, 4), { stride: 4, array: new Uint16Array(0) })
       geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(four, 3, 0))
-    } else geometry.setAttribute(name, of(gl.FLOAT, SIZE[name]))
+      geometry.setAttribute('wet', new THREE.InterleavedBufferAttribute(four, 1, 3))
+    } else geometry.setAttribute(name, of(gl.FLOAT, PACKED_SIZE[name]))
   }
 
   /** Call instead of `geometry.dispose()`. three.js does not know the buffers of a mesh that was not drawn. */
