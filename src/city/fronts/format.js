@@ -49,6 +49,8 @@ const FACE = {
   pipes: listOf(X),
   signs: listOf({ text, 'text!': true, kind: oneOf(['board', 'hanging']), turned: yes, x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, colour, 'colour!': true }),
   lamps: listOf({ x: X, 'x!': true, y: Y, 'y!': true }),
+  // Lamps with a wide light for car parks, on shops and halls.
+  floodlights: listOf({ x: X, 'x!': true, y: Y, 'y!': true }),
   courses: listOf({ from: Y, 'from!': true, to: Y, 'to!': true, step: number(0.2, 3), 'step!': true, colour }),
   panels: listOf({ x: row, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, d: number(0.02, 0.5), colour }),
   statues: listOf({ x: X, 'x!': true, y: Y, 'y!': true, h: number(0.5, 5), 'h!': true, colour }),
@@ -130,6 +132,7 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
   for (const [i, { x, w, y }] of (wall.canopies ?? []).entries()) within(`canopies[${i}]`, [x - w / 2, x + w / 2, y, y])
   if (wall.tower) within('tower', [wall.tower.x, wall.tower.x, real.soil, real.soil])
   for (const [i, { x, y }] of (wall.lamps ?? []).entries()) within(`lamps[${i}]`, [x, x, y, y])
+  for (const [i, { x, y }] of (wall.floodlights ?? []).entries()) within(`floodlights[${i}]`, [x, x, y, y])
   for (const [i, { x, y, h }] of (wall.statues ?? []).entries()) within(`statues[${i}]`, [x, x, y, y + h])
   for (const [i, { y, h }] of (wall.bands ?? []).entries()) within(`bands[${i}]`, [from, from, y, y + h])
   for (const [i, { from: low, to: high }] of (wall.courses ?? []).entries()) within(`courses[${i}]`, [from, from, low, high])

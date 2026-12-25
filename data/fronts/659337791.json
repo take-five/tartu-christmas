@@ -4,6 +4,7 @@
   "sources": {
     "2012": "https://commons.wikimedia.org/wiki/File:Trefneri_gümnaasiumi_hooned_02.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-29)",
     "drive20": "Mapillary 458278935270735, 847431116119568, 482491293048333, 791658435076940 and 299457238384232, 2020-10-09, by jorrarro, CC BY-SA 4.0",
+    "air": "aerial photos of 2022-04-13, 2023-05-10 and 2024-04-27 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)",
     "walk18": "Mapillary 458679785418886 and 1085181405325418, 2018-04-30, by richlv, CC BY-SA 4.0"
   },
   "colour": "#aaa397",
@@ -36,7 +37,7 @@
         {
           "from": 23.8,
           "to": 44.3,
-          "colour": "#9c978b",
+          "colour": "#a8a396",
           "windows": [
             {"x": [25.9, 30.0, 34.1, 38.2, 42.3], "y": 6.7, "w": 1.35, "h": 3.1, "panes": "low", "surround": "none"},
             {"x": [25.9, 29.4, 38.6, 42.3], "y": 3.0, "w": 1.0, "h": 1.6, "panes": "low", "surround": "none"}
@@ -44,7 +45,7 @@
           "passages": [{"x": 34.1, "y": 0.6, "w": 2.7, "h": 2.7, "arch": true}],
           "zones": [
             {"to": 2.0, "colour": "#bdbab3"},
-            {"to": 6.1, "colour": "#8f8b80"}
+            {"to": 6.1, "colour": "#9b968a"}
           ],
           "bands": [
             {"y": 5.8, "h": 0.3, "d": 0.1},
@@ -90,7 +91,7 @@
     {
       "ringPoint": 1,
       "length": 50.7,
-      "source": "guess",
+      "source": "air",
       "parts": [
         {
           "from": 0,
@@ -119,8 +120,9 @@
           "to": 50.7,
           "windows": [
             {"x": {"from": 36.1, "to": 48.7, "count": 5}, "y": 6.6, "w": 1.25, "h": 1.9, "panes": "low", "surround": "flat"},
-            {"x": {"from": 36.1, "to": 48.7, "count": 5}, "y": 2.6, "w": 1.25, "h": 1.8, "panes": "low", "surround": "flat"}
+            {"x": [36.1, 42.6, 45.6, 48.7], "y": 2.6, "w": 1.25, "h": 1.8, "panes": "low", "surround": "flat"}
           ],
+          "passages": [{"x": 39.5, "y": 0.3, "w": 2.6, "h": 2.4, "arch": true}],
           "zones": [{"to": 1.6, "colour": "#bdbab3"}],
           "bands": [{"y": 5.5, "h": 0.3, "d": 0.1}],
           "cornice": {"h": 0.45, "d": 0.35}

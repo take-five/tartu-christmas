@@ -7,7 +7,7 @@ import { sash, shutters, surround } from '../facade/windows.js'
 import { OFFICE } from '../facade/glass.js'
 import { plainSeed } from '../../landmarks/parts/building.js'
 import { ROOF, SURFACE, surfaceValue } from '../wallSurfaces.js'
-import { balcony, swag, wallLamp } from './parts.js'
+import { balcony, floodlight, swag, wallLamp } from './parts.js'
 import { crownOf, riseOf } from '../facade/arch.js'
 import { cells } from './cells.js'
 import { middles, openingsOf } from './format.js'
@@ -226,6 +226,7 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     turret(ctx, wall, { ...t, s: sOf(x) }, { face: paintOf(c, colour), trim, frame, cover: paintOf(cover, look.roof), skin: surfaceValue(ROOF.tin, look.seed), near, room })
   }
   for (const { x, y } of front.lamps ?? []) wallLamp(ctx, wall, sOf(x), y, near)
+  for (const { x, y } of front.floodlights ?? []) floodlight(ctx, wall, sOf(x), y)
   const edges = { top: eave - (front.cornice?.h ?? 0.42), plinthTop: front.plinth?.to ?? -Infinity }
   if (!near) return { taken, doors: [], ...edges }
 

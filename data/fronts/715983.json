@@ -7,7 +7,7 @@
     "web": "zeppelin.ee, seen in 2026-12, with the shops of the centre",
     "osm": "OpenStreetMap, Maxima XX, Benu, Popsport and Home4You, edited there in 2026-03"
   },
-  "colour": "#a3a9ad",
+  "colour": "#b6bcbf",
   "surface": "uprightBoards",
   "trim": "#8b9196",
   "frame": "#4b5156",
@@ -23,11 +23,16 @@
         {"x": {"from": 46, "to": 74, "count": 8}, "y": 3.3, "w": 3.0, "h": 2.7, "kind": "shop"},
         {"x": {"from": 46, "to": 74, "count": 8}, "y": 7.4, "w": 3.0, "h": 2.0, "panes": "triple", "behind": "office"}
       ],
+      "floodlights": [
+        {"x": 7, "y": 9.4},
+        {"x": 25, "y": 9.4},
+        {"x": 83, "y": 8.6}
+      ],
       "doors": [{"x": 78.4, "y": 2.4, "w": 3.4, "h": 2.9, "kind": "glass", "colour": "#33383c"}],
       "canopies": [{"x": 61, "y": 6.4, "w": 32, "d": 2.2, "colour": "#5a6166"}],
       "cornice": {"h": 0.3, "d": 0.12},
       "signs": [
-        {"text": "ZEPPELIN", "kind": "board", "x": 13.5, "y": 3.0, "w": 21, "h": 4.6, "colour": "#a3a9ad"},
+        {"text": "ZEPPELIN", "kind": "board", "x": 16.5, "y": 2.7, "w": 29, "h": 5.6, "colour": "#b6bcbf"},
         {"text": "MAXIMA XX", "kind": "board", "x": 36, "y": 8.6, "w": 9, "h": 1.7, "colour": "#1f4596", "source": "osm"},
         {"text": "HOME4YOU", "kind": "board", "x": 50, "y": 10.2, "w": 6, "h": 1.2, "colour": "#5a2019", "source": "web"},
         {"text": "POPSPORT", "kind": "board", "x": 60, "y": 10.2, "w": 6, "h": 1.2, "colour": "#3b4146", "source": "osm"},
@@ -41,7 +46,11 @@
       "zones": [{"to": 3.2, "colour": "#3d4245", "surface": "plaster"}],
       "windows": [{"x": {"from": 6, "to": 24, "count": 6}, "y": 4.6, "w": 3.0, "h": 5.4, "panes": "wideShop", "behind": "office"}],
       "cornice": {"h": 0.3, "d": 0.12},
-      "signs": [{"text": "ZEPPELIN", "kind": "board", "x": 38, "y": 5.2, "w": 18, "h": 4.0, "colour": "#a3a9ad", "source": "guess"}]
+      "floodlights": [
+        {"x": 31, "y": 10.2},
+        {"x": 45, "y": 10.2}
+      ],
+      "signs": [{"text": "ZEPPELIN", "kind": "board", "x": 38, "y": 5.2, "w": 18, "h": 4.0, "colour": "#b6bcbf", "source": "guess"}]
     },
     {
       "ringPoint": 2,
@@ -61,6 +70,27 @@
         {"from": 33.2, "to": 54.8, "zones": [{"to": 2.0, "colour": "#3d4245", "surface": "plaster"}]},
         {"from": 54.8, "to": 58.9, "zones": [{"to": 2.0, "colour": "#3d4245", "surface": "plaster"}]}
       ]
-    }
+    },
+    {
+      "ringPoint": 3,
+      "length": 33.4,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 10.1, "zones": [{"to": 2.4, "colour": "#3d4245", "surface": "plaster"}]},
+        {
+          "from": 10.1,
+          "to": 33.4,
+          "zones": [{"to": 2.4, "colour": "#3d4245", "surface": "plaster"}],
+          "doors": [
+            {"x": 16, "y": 1.7, "w": 3, "h": 3.2, "colour": "#6d7478"},
+            {"x": 24, "y": 1.7, "w": 3, "h": 3.2, "colour": "#6d7478"}
+          ],
+          "floodlights": [{"x": 20, "y": 6}]
+        }
+      ]
+    },
+    {"ringPoint": 6, "length": 6.9, "source": "guess", "zones": [{"to": 2.4, "colour": "#3d4245", "surface": "plaster"}]},
+    {"ringPoint": 4, "length": 5.3, "source": "guess", "zones": [{"to": 2.4, "colour": "#3d4245", "surface": "plaster"}]},
+    {"ringPoint": 5, "length": 6.2, "source": "guess", "zones": [{"to": 2.4, "colour": "#3d4245", "surface": "plaster"}]}
   ]
 }

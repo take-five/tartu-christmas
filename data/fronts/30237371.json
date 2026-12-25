@@ -1,0 +1,14 @@
+{
+  "id": 30237371,
+  "address": "Ülikooli 18b",
+  "sources": {"air": "aerial photos of 2022-04-13, 2023-05-10 and 2024-04-27 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"},
+  "colour": "#dedcd2",
+  "surface": "plaster",
+  "trim": "#c9cac6",
+  "frame": "#4a4d50",
+  "roof": {"cover": "sheet", "colour": "#c4c3bb", "source": "air"},
+  "walls": [
+    {"ringPoint": 0, "length": 12.6, "source": "guess", "windows": [{"x": [2.6, 6.3, 10.0], "y": 1.4, "w": 1.8, "h": 1.7, "panes": "pair", "surround": "none"}]},
+    {"ringPoint": 1, "length": 11.9, "source": "guess", "windows": [{"x": [3.0, 9.0], "y": 1.4, "w": 1.8, "h": 1.7, "panes": "pair", "surround": "none"}], "doors": [{"x": 6, "y": 0.6, "w": 1.1, "h": 2.2, "colour": "#5c5f60"}]}
+  ]
+}

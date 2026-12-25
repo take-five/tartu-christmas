@@ -1,0 +1,61 @@
+{
+  "id": 30222380,
+  "address": "Ülikooli 6",
+  "sources": {"air": "aerial photos of 2022-04-13, 2023-05-10 and 2024-04-27 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"},
+  "colour": "#d9d9d3",
+  "surface": "plaster",
+  "trim": "#c9cac6",
+  "frame": "#d5d7d6",
+  "roof": {"cover": "sheet", "colour": "#9aa0a3", "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 13.9,
+      "source": "air",
+      "windows": [
+        {"x": [6.1], "y": 15.7, "w": 0.8, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [6.1], "y": 13.0, "w": 0.8, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [6.1], "y": 10.3, "w": 0.8, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [6.1], "y": 7.6, "w": 0.8, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [6.1], "y": 4.9, "w": 0.8, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [9.4], "y": 15.7, "w": 2.4, "h": 1.4, "panes": "triple", "surround": "none"},
+        {"x": [9.4], "y": 13.0, "w": 2.4, "h": 1.4, "panes": "triple", "surround": "none"},
+        {"x": [9.4], "y": 10.3, "w": 2.4, "h": 1.4, "panes": "triple", "surround": "none"},
+        {"x": [9.4], "y": 7.6, "w": 2.4, "h": 1.4, "panes": "triple", "surround": "none"},
+        {"x": [9.4], "y": 4.9, "w": 2.4, "h": 1.4, "panes": "triple", "surround": "none"}
+      ],
+      "cornice": {"h": 0.4, "d": 0.15}
+    },
+    {
+      "ringPoint": 3,
+      "length": 14.0,
+      "source": "air",
+      "windows": [
+        {"x": [6.2, 10.8], "y": 15.7, "w": 1.4, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [6.2, 10.8], "y": 13.0, "w": 1.4, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [6.2, 10.8], "y": 10.3, "w": 1.4, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [6.2, 10.8], "y": 7.6, "w": 1.4, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [6.2, 10.8], "y": 4.9, "w": 1.4, "h": 1.4, "panes": "pair", "surround": "none"}
+      ],
+      "cornice": {"h": 0.4, "d": 0.15}
+    },
+    {
+      "ringPoint": 4,
+      "length": 13.9,
+      "source": "air",
+      "windows": [
+        {"x": [5.9, 8.9, 11.9], "y": 15.7, "w": 2.0, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [5.9, 8.9, 11.9], "y": 13.0, "w": 2.0, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [5.9, 8.9, 11.9], "y": 10.3, "w": 2.0, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [5.9, 8.9, 11.9], "y": 7.6, "w": 2.0, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [5.9, 8.9, 11.9], "y": 4.9, "w": 2.0, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [2.3], "y": 15.7, "w": 0.9, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [2.3], "y": 13.0, "w": 0.9, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [2.3], "y": 10.3, "w": 0.9, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [2.3], "y": 7.6, "w": 0.9, "h": 1.4, "panes": "side", "surround": "none"},
+        {"x": [2.3], "y": 4.9, "w": 0.9, "h": 1.4, "panes": "side", "surround": "none"}
+      ],
+      "cornice": {"h": 0.4, "d": 0.15}
+    }
+  ]
+}

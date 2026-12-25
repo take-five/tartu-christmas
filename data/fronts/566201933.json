@@ -1,0 +1,13 @@
+{
+  "id": 566201933,
+  "address": "Jaani 4",
+  "sources": {"air": "aerial photos of 2022-04-13, 2023-05-10 and 2024-04-27 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"},
+  "colour": "#8f7868",
+  "surface": "boards",
+  "trim": "#c9bda6",
+  "frame": "#d9d6cc",
+  "roof": {"cover": "tin", "colour": "#b9bcbc", "source": "air"},
+  "walls": [
+    {"ringPoint": 1, "length": 14.0, "source": "guess", "doors": [{"x": 7, "y": 0.2, "w": 2.0, "h": 2.1, "colour": "#5c4a3c"}], "windows": [{"x": [2.6, 11.4], "y": 1.1, "w": 0.9, "h": 1.0, "panes": "pair", "surround": "boards"}]}
+  ]
+}

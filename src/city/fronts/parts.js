@@ -65,3 +65,10 @@ export function wallLamp(ctx, wall, s, y, near) {
   bar(ctx.metal, wall, s - 0.06, s + 0.06, y - 0.5, y - 0.1, 0, 0.03, IRON)
   for (const a of [-0.11, 0.09]) for (const d of [d0 + 0.01, d1 - 0.03]) bar(ctx.metal, wall, s + a, s + a + 0.02, y - 0.2, y + 0.2, d, d + 0.025, IRON)
 }
+
+const FLOODLIGHT = [4, 3.6, 2.9]
+/** A lamp with a wide light on the wall of a shop or a hall. The map has almost no lamps on car parks. */
+export function floodlight(ctx, wall, s, y) {
+  ctx.glow.box(wall, s - 0.2, s + 0.2, y - 0.12, y, 0, 0.25, FLOODLIGHT)
+  ctx.field.add(...wall.at(s, y - 0.3, 3.5), '#fff0d8', 40, 24)
+}

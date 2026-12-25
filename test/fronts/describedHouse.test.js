@@ -361,3 +361,11 @@ test('a curved gable has a round upper edge', () => {
   // A straight gable would be 9 m high in the middle between its end and its top.
   assert.ok(top.some(([x, y]) => Math.abs(x - 504) < 0.5 && y > 9.5))
 })
+
+test('a floodlight lights the ground near and far', () => {
+  for (const near of [true, false]) {
+    const [lit, dark] = [[{ x: 5, y: 5 }], []].map((floodlights) => build(south({ floodlights }), { near }))
+    assert.equal(lit.field.lights.length - dark.field.lights.length, 1)
+    assert.ok(lit.builders.glow.index.length > dark.builders.glow.index.length)
+  }
+})

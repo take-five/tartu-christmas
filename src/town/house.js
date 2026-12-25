@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { wallOf } from '../city/facade.js'
+import { floodlight } from '../city/fronts/parts.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { courtWalls, measuredRoof, wallTop } from '../geo/measuredRoof.js'
 import { area, edge, inside, offset, simplify } from '../geo/polygon.js'
@@ -12,7 +13,6 @@ import { FACADES } from './facades.js'
 const SNOW = rgb('#c9d2e0')
 const PLINTH = rgb('#6d6a64')
 const SEAM = rgb('#6f6c66')
-const LAMP = [4, 3.6, 2.9]
 const DARK = rgb('#3a3632')
 const DOORS = ['#5a3522', '#33463d', '#4a2a22', '#3a4350'].map(rgb)
 /** Red roofs are clay tiles. */
@@ -159,8 +159,7 @@ function floodlights(ctx, { wall, eave }) {
   const y = Math.min(eave - 0.4, 5.5)
   for (let k = 0; k < count; k++) {
     const s = ((k + 0.5) * wall.length) / count
-    ctx.glow.box(wall, s - 0.2, s + 0.2, y - 0.12, y, 0, 0.25, LAMP)
-    ctx.field.add(...wall.at(s, y - 0.3, 3.5), '#fff0d8', 40, 24)
+    floodlight(ctx, wall, s, y)
   }
 }
 

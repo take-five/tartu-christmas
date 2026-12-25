@@ -1,0 +1,20 @@
+{
+  "name": "Jakobi",
+  "sources": {
+    "drive22": "Mapillary 981638009458675, 1481625228985016 and 853158699252574, 2022-12-01, by marekontheroad, CC BY-SA 4.0"
+  },
+  "lines": {
+    "house2": [[-133.4, -57.9], [-194, -49.5]]
+  },
+  "paving": [
+    {"kind": "red", "line": "house2", "from": 0.1, "to": 3.2, "source": "drive22"},
+    {"kind": "granite", "line": "house2", "from": 3.2, "to": 3.35, "source": "drive22"}
+  ],
+  "swept": [
+    {"line": "house2", "from": 1.2, "to": 2.9, "bare": 0.6, "source": "guess"}
+  ],
+  "things": [
+    {"kind": "bicycleStand", "at": [-177, -52.6], "facing": 352, "count": 3, "source": "drive22"},
+    {"kind": "bicycleStand", "at": [-190.4, -50.8], "facing": 352, "count": 2, "source": "drive22"}
+  ]
+}

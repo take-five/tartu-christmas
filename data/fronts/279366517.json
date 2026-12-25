@@ -1,0 +1,15 @@
+{
+  "id": 279366517,
+  "address": "Ülikooli 18a",
+  "sources": {"air": "aerial photos of 2022-04-13, 2023-05-10 and 2024-04-27 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)"},
+  "colour": "#dcd6c2",
+  "surface": "plaster",
+  "trim": "#d9d6cc",
+  "frame": "#dcdad0",
+  "roof": {"cover": "sheet", "colour": "#b4b4b0", "eave": 7.4, "slope": 0.05, "source": "guess"},
+  "walls": [
+    {"ringPoint": 3, "length": 6.7, "source": "guess", "windows": [{"x": [1.8, 4.9], "y": 0.9, "w": 1.1, "h": 1.7, "panes": "cross", "surround": "sill"}, {"x": [1.8, 4.9], "y": 4.4, "w": 1.1, "h": 1.7, "panes": "cross", "surround": "sill"}]},
+    {"ringPoint": 1, "length": 2.7, "source": "air"},
+    {"ringPoint": 6, "length": 3.4, "source": "guess"}
+  ]
+}

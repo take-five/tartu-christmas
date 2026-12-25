@@ -47,7 +47,7 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 
 - House: `colour`, `surface`, `trim`, `frame`, `pipe`, `roof`, `walls`, `sources`.
 - `roof`: `cover`, `colour`, `chimneys` with map places. Only a house without a measured roof takes `eave`, `slope` and `rise`.
-- Wall: `windows` (one entry per row, with the places in `x`), `doors`, `passages`, `zones` of colour from below, `plinth`, `bands`, `cornice`, `pilasters`, `quoins`, `gable`, `balconies`, `pipes`, `signs`, `lamps`.
+- Wall: `windows` (one entry per row, with the places in `x`), `doors`, `passages`, `zones` of colour from below, `plinth`, `bands`, `cornice`, `pilasters`, `quoins`, `gable`, `balconies`, `pipes`, `signs`, `lamps`, `floodlights` (wide light for a car park).
 - Ornaments of a wall: `panels` (raised fields), `courses` (joints between large stones, from one height to another), `statues`. A pilaster can have `from` and `to`, a `capital` colour and `round`, and several groups are a list. An arched opening gets a frame when it has a `surround`.
 - `behind: "office"` in a row of windows shows plain rooms with white light. Without it, panes of the kind `shop` show goods.
 - Windows and doors can have an `awning`. A door has one stone step, and `steps` gives it more. A door without `steps` that is more than 2 m above the ground opens to a balcony and gets no step.

@@ -1,0 +1,58 @@
+{
+  "id": 30228206,
+  "address": "Magasini 5",
+  "sources": {
+    "air": "aerial photos of 2022-04-13, 2023-05-10 and 2024-04-27 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)",
+    "osm": "OpenStreetMap, Genialistide Klubi, checked there in 2026-12",
+    "err": "photo of the entrance in an article of err.ee, 2025-11, for looking at only"
+  },
+  "colour": "#d8d3c0",
+  "surface": "plaster",
+  "trim": "#e4e1d6",
+  "frame": "#dcdad0",
+  "roof": {"cover": "sheet", "colour": "#8d8f8f", "source": "air"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 15.1,
+      "source": "air",
+      "parts": [
+        {"from": 0, "to": 4.2},
+        {
+          "from": 4.2,
+          "to": 15.1,
+          "windows": [
+            {"x": [6.7, 9.4, 12.1], "y": 7.6, "w": 1.2, "h": 2.0, "panes": "cross", "surround": "sill"},
+            {"x": [6.7, 9.4, 12.1], "y": 3.6, "w": 1.2, "h": 1.7, "panes": "cross", "surround": "sill", "source": "guess"}
+          ],
+          "plinth": {"to": 2.6, "colour": "#a9a497"},
+          "cornice": {"h": 0.4, "d": 0.35}
+        }
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 19.0,
+      "source": "air",
+      "windows": [
+        {"x": [2.4, 6.0, 10.0, 14.0, 17.2], "y": 7.6, "w": 1.2, "h": 1.8, "panes": "cross", "surround": "sill"},
+        {"x": [2.4, 6.0, 10.0, 17.2], "y": 3.6, "w": 1.2, "h": 1.7, "panes": "cross", "surround": "sill", "source": "guess"}
+      ],
+      "doors": [{"x": 14, "y": 2.1, "w": 1.6, "h": 2.6, "colour": "#5c2a26", "light": 0.5, "source": "guess"}],
+      "plinth": {"to": 2.6, "colour": "#a9a497"},
+      "cornice": {"h": 0.4, "d": 0.35},
+      "lamps": [{"x": 15.6, "y": 4.6}],
+      "signs": [{"text": "GENIALISTIDE KLUBI", "kind": "board", "x": 14, "y": 5.0, "w": 3.4, "h": 0.42, "colour": "#24211f", "source": "osm"}]
+    },
+    {
+      "ringPoint": 8,
+      "length": 10.6,
+      "source": "guess",
+      "windows": [
+        {"x": [1.9, 5.3, 8.7], "y": 6.0, "w": 1.1, "h": 1.6, "panes": "cross", "surround": "sill"},
+        {"x": [1.9, 5.3, 8.7], "y": 3.0, "w": 1.1, "h": 1.5, "panes": "cross", "surround": "sill"}
+      ],
+      "plinth": {"to": 2.6, "colour": "#a9a497"}
+    }
+  ]
+}
