@@ -57,6 +57,7 @@ const PLACES = {
     { name: 'Kvartal', from: [359.1, -2.1, 232], to: [346, 4, 331] },
     { name: 'Tasku', from: [395, -2.3, 235], to: [440, 5, 235] },
     { name: 'Lõunakeskus', from: [-2628.1, 37.35, 2318.7], to: [-2650.5, 40.5, 2376.2] },
+    { name: 'Eeden', from: [1672, -3.25, 699], to: [1648, 0.6, 722] },
     { name: 'Aparaaditehas', from: [-362, 21.4, 1089.5], to: [-399, 24.6, 1041] },
     { name: 'Hotel Tartu', from: [612.3, -3.2, 266.5], to: [621.3, 4, 295] },
     { name: 'Pallas Art Hotel', from: [292, 0.9, 344], to: [279.5, 9.7, 366] },
