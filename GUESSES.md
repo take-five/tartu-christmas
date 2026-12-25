@@ -78,6 +78,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Akadeemia 4: the wall between the entrance and the yard has no windows here, and that is a guess. No photo shows it from the front.
 - Vabaduse pst 14: the windows of the low rear wing are guesses. The windows of the other yard walls come from aerial photos with little detail.
 - Lossi 9, 24, 32 and 34: no street photo shows Lossi 24 from the front, and its windows, door and canopy come from an aerial photo of 2023. The colours of Lossi 24 are from 2009 and 2010. Guesses are the walls of Lossi 9 to the east and the south, the dormers of Lossi 32 to the east, the gates of the flat garage of Lossi 34 and the walls of its small wing.
+- Jakobi 4 and 5: guesses are the back wall and the lowest windows of Jakobi 4 towards the hill, all walls of its shed, and the windows of the low wing of Jakobi 5 on Lutsu street.
 - Ülikooli 15: the sign "ANTONIUS HOTELL" was there in 2022. We have no later photo of it
 - Kaluri 2: two names on the front cannot be read in the evening photo, and plain blocks stand for their letters. The back towards Hotel Tartu is partly a guess
 - McDonald's: the end away from Turu street and the place of the menu board are guesses
