@@ -1,0 +1,61 @@
+{
+  "id": 726357,
+  "address": "Riia 17",
+  "sources": {"left": "https://www.mapillary.com/app/?pKey=185699836740091 (richlv, CC BY-SA 4.0, 2019-04-19)", "middle": "https://www.mapillary.com/app/?pKey=931594120988981 (richlv, CC BY-SA 4.0, 2019-04-19)", "right": "https://www.mapillary.com/app/?pKey=141724304542670 (richlv, CC BY-SA 4.0, 2019-04-19)", "near": "https://www.mapillary.com/app/?pKey=861370111259451 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#b49b70",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#dcc79a",
+  "frame": "#efece4",
+  "pipe": "#8d9294",
+  "roof": {"cover": "tin", "colour": "#6f7173"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 69.6,
+      "source": "middle",
+      "plinth": {"to": 1.2, "colour": "#a99a98", "surface": "plaster"},
+      "windows": [
+        {"x": [5.7, 11.9, 17.7, 20.4, 26.9, 33.3, 39.1, 41.8, 48.3, 54.7, 59.7], "y": 2.2, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [2.9, 14.9, 23.5, 36.3, 44.9, 57.2], "y": 2.2, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [5.7, 11.9, 17.7, 20.4, 26.9, 33.3, 39.1, 41.8, 48.3, 54.7, 59.7, 66.6], "y": 5.0, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [5.7, 11.9, 17.7, 20.4, 26.9, 33.3, 39.1, 41.8, 48.3, 54.7, 59.7, 66.6], "y": 8.0, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [5.7, 11.9, 17.7, 20.4, 26.9, 33.3, 39.1, 41.8, 48.3, 54.7, 59.7, 66.6], "y": 10.9, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [5.7, 11.9, 17.7, 20.4, 26.9, 33.3, 39.1, 41.8, 48.3, 54.7, 59.7, 66.6], "y": 13.8, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [2.9, 14.9, 23.5, 36.3, 44.9, 57.2, 62.8], "y": 5.0, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [2.9, 14.9, 23.5, 36.3, 44.9, 57.2, 62.8], "y": 8.0, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [2.9, 14.9, 23.5, 36.3, 44.9, 57.2, 62.8], "y": 10.9, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [2.9, 14.9, 23.5, 36.3, 44.9, 57.2, 62.8], "y": 13.8, "w": 1.9, "h": 1.35, "panes": "triple", "surround": "sill"}
+      ],
+      "doors": [
+        {"x": 8.7, "y": 0.3, "w": 1.5, "h": 2.4, "colour": "#4a2420", "kind": "glass"},
+        {"x": 30.1, "y": 0.3, "w": 1.5, "h": 2.4, "colour": "#4a2420", "kind": "glass"},
+        {"x": 51.5, "y": 0.3, "w": 1.5, "h": 2.4, "colour": "#4a2420", "kind": "glass"},
+        {"x": 66.3, "y": 0.4, "w": 1.0, "h": 2.2, "colour": "#5a3028"}
+      ],
+      "passages": [{"x": 62.7, "w": 2.9, "h": 4.2, "y": 0.1}],
+      "panels": [
+        {"x": [7.5, 9.9, 28.9, 31.3, 50.3, 52.7], "y": 0.2, "w": 0.6, "h": 2.8, "d": 0.6, "colour": "#6e2a24", "surface": "plaster"},
+        {"x": [8.7, 30.1, 51.5], "y": 3.0, "w": 3.0, "h": 0.6, "d": 0.62, "colour": "#6e2a24", "surface": "plaster"},
+        {"x": [8.7, 30.1, 51.5], "y": 4.0, "w": 1.9, "h": 2.1, "d": 0.04, "colour": "#c4cdcf", "surface": "plaster"},
+        {"x": [8.7, 30.1, 51.5], "y": 6.2, "w": 1.9, "h": 2.1, "d": 0.04, "colour": "#c4cdcf", "surface": "plaster"},
+        {"x": [8.7, 30.1, 51.5], "y": 8.4, "w": 1.9, "h": 2.1, "d": 0.04, "colour": "#c4cdcf", "surface": "plaster"},
+        {"x": [8.7, 30.1, 51.5], "y": 10.6, "w": 1.9, "h": 2.1, "d": 0.04, "colour": "#c4cdcf", "surface": "plaster"},
+        {"x": [8.7, 30.1, 51.5], "y": 12.8, "w": 1.9, "h": 2.1, "d": 0.04, "colour": "#c4cdcf", "surface": "plaster"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 12.7,
+      "source": "guess",
+      "plinth": {"to": 1.2, "colour": "#a99a98", "surface": "plaster"},
+      "windows": [
+        {"x": [6.0, 11.2], "y": 2.2, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [6.0, 11.2], "y": 5.0, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [6.0, 11.2], "y": 8.0, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [6.0, 11.2], "y": 10.9, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [6.0, 11.2], "y": 13.8, "w": 1.25, "h": 1.35, "panes": "pair", "surround": "sill"}
+      ]
+    }
+  ]
+}

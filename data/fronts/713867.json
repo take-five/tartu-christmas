@@ -1,0 +1,52 @@
+{
+  "id": 713867,
+  "address": "Riia 18",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=204139534861613 (richlv, CC BY-SA 4.0, 2019-04-20)", "east": "https://www.mapillary.com/app/?pKey=1121966151643042 (richlv, CC BY-SA 4.0, 2019-04-22)", "west": "https://www.mapillary.com/app/?pKey=5471426686264180 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#c3b494",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#cfc2a6",
+  "frame": "#5a5046",
+  "pipe": "#b9bcba",
+  "roof": {"cover": "tin", "colour": "#7f8c86", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 12,
+      "length": 17.5,
+      "source": "front",
+      "plinth": {"to": 1.7, "colour": "#a79a80", "surface": "plaster"},
+      "windows": [
+        {"x": [1.9, 4.2, 6.4, 8.7, 10.9, 13.2, 15.4], "y": 5.7, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "flat"},
+        {"x": [1.9, 4.2, 6.4, 8.7, 10.9, 13.2, 15.4], "y": 2.1, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "flat"}
+      ]
+    },
+    {
+      "ringPoint": 14,
+      "length": 3.7,
+      "source": "east",
+      "plinth": {"to": 1.7, "colour": "#a79a80", "surface": "plaster"},
+      "windows": [{"x": [1.9], "y": 5.7, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "flat"}],
+      "doors": [{"x": 1.8, "y": 1.2, "w": 1.4, "h": 2.4, "colour": "#4a4036", "surround": "flat"}]
+    },
+    {
+      "ringPoint": 11,
+      "length": 17.7,
+      "source": "west",
+      "plinth": {"to": 1.7, "colour": "#a79a80", "surface": "plaster"},
+      "windows": [
+        {"x": [2.3, 5.2, 8.1, 11.0, 14.0], "y": 5.7, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "flat"},
+        {"x": [2.3, 5.2, 8.1, 11.0, 14.0], "y": 2.1, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "flat"}
+      ]
+    },
+    {
+      "ringPoint": 15,
+      "length": 9.2,
+      "source": "guess",
+      "plinth": {"to": 1.7, "colour": "#a79a80", "surface": "plaster"},
+      "windows": [
+        {"x": [2.0, 6.6], "y": 5.7, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "flat"},
+        {"x": [2.0, 6.6], "y": 2.1, "w": 1.15, "h": 2.0, "panes": "cross", "surround": "flat"}
+      ]
+    }
+  ]
+}

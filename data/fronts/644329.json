@@ -1,0 +1,74 @@
+{
+  "id": 644329,
+  "address": "Riia 23",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1600769036784997 (richlv, CC BY-SA 4.0, 2018-04-30)", "near": "https://www.mapillary.com/app/?pKey=748595275728350 (richlv, CC BY-SA 4.0, 2018-04-30)", "far": "https://www.mapillary.com/app/?pKey=156794159725221 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#cfdfec",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#f4f6f6",
+  "frame": "#2f3136",
+  "pipe": "#4a4d52",
+  "roof": {"cover": "sheet", "colour": "#43464c", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 9.6,
+      "source": "front",
+      "plinth": {"to": 2.0, "colour": "#c9d2d8", "surface": "plaster"},
+      "windows": [
+        {"x": [2.0, 4.5, 6.95], "y": 7.1, "w": 1.55, "h": 2.75, "panes": "low", "surround": "flat", "arch": true},
+        {"x": [2.05, 4.55, 7.0], "y": 2.35, "w": 1.6, "h": 2.45, "panes": "low", "surround": "flat", "arch": 0.3}
+      ],
+      "pilasters": [
+        {"x": [0.45, 3.25, 5.75, 8.9], "w": 0.5, "d": 0.15, "from": 2.0, "to": 5.7, "colour": "#f4f6f6"},
+        {"x": [0.45, 3.25, 5.75, 8.9], "w": 0.5, "d": 0.15, "from": 6.4, "to": 10.6, "colour": "#f4f6f6"}
+      ],
+      "bands": [{"y": 5.85, "h": 0.35, "d": 0.2}, {"y": 6.85, "h": 0.18, "d": 0.16}, {"y": 10.75, "h": 0.2, "d": 0.15}],
+      "cornice": {"h": 0.65, "d": 0.45, "dentils": true},
+      "attics": [{"kind": "wall", "x": 4.8, "w": 9.3, "h": 0.8, "y": 11.7, "colour": "#f4f6f6"}],
+      "gable": {"x": 4.4, "w": 3.0, "rise": 1.5, "oval": 0.35, "curved": true}
+    },
+    {
+      "ringPoint": 15,
+      "length": 37.0,
+      "source": "near",
+      "eave": 9.9,
+      "mansard": {"colour": "#43464c", "cover": "sheet"},
+      "windows": [
+        {"x": [5.1, 8.4, 12.2, 16.0, 19.8, 23.6, 27.4, 31.2, 35.0], "y": 6.0, "w": 2.0, "h": 2.5, "panes": "cross", "surround": "none"},
+        {"x": [6.6, 8.9, 13.0, 16.8, 20.6, 24.4, 28.2, 32.0], "y": 2.2, "w": 2.0, "h": 2.1, "panes": "cross", "surround": "none"},
+        {"x": [2.7], "y": 5.6, "w": 1.2, "h": 2.9, "panes": "pair", "surround": "none"}
+      ],
+      "doors": [{"x": 3.6, "y": 2.0, "w": 2.4, "h": 2.6, "colour": "#2f3136", "kind": "glass", "behind": "hall"}],
+      "balconies": [{"x": 3.6, "y": 5.2, "w": 3.6, "d": 1.2, "colour": "#54585e"}],
+      "bands": [{"y": 5.75, "h": 0.12, "d": 0.06}, {"y": 9.5, "h": 0.3, "d": 0.12}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 6.2,
+      "source": "guess",
+      "windows": [
+        {"x": [3.1], "y": 6.6, "w": 1.1, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [3.1], "y": 2.6, "w": 1.1, "h": 1.8, "panes": "cross", "surround": "flat"}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 5.1,
+      "source": "guess",
+      "windows": [
+        {"x": [2.6], "y": 6.6, "w": 1.1, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [2.6], "y": 2.6, "w": 1.1, "h": 1.8, "panes": "cross", "surround": "flat"}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 7.1,
+      "source": "guess",
+      "windows": [
+        {"x": [2.0, 5.0], "y": 6.6, "w": 1.1, "h": 1.9, "panes": "cross", "surround": "flat"},
+        {"x": [2.0, 5.0], "y": 2.6, "w": 1.1, "h": 1.8, "panes": "cross", "surround": "flat"}
+      ]
+    }
+  ]
+}

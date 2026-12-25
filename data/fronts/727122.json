@@ -1,0 +1,59 @@
+{
+  "id": 727122,
+  "address": "Riia 24",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=2875248486024860 (richlv, CC BY-SA 4.0, 2018-04-30)", "right": "https://www.mapillary.com/app/?pKey=157882739613175 (richlv, CC BY-SA 4.0, 2019-04-22)", "middle": "https://www.mapillary.com/app/?pKey=847822945813643 (richlv, CC BY-SA 4.0, 2018-04-30)", "late": "https://www.mapillary.com/app/?pKey=410485584900873 (ESTmapper1001, CC BY-SA 4.0, 2024-03-03)"},
+  "colour": "#b9b0a5",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#4a423c",
+  "frame": "#4a423c",
+  "pipe": "#3f3a36",
+  "roof": {"cover": "tin", "colour": "#5d5f60"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 42.2,
+      "source": "front",
+      "windows": [
+        {"x": {"from": 1.51, "to": 40.69, "count": 14}, "y": 4.95, "w": 2.89, "h": 1.55, "panes": "triple", "surround": "none", "frame": "#4a423c"},
+        {"x": {"from": 1.51, "to": 40.69, "count": 14}, "y": 8.15, "w": 2.89, "h": 1.55, "panes": "triple", "surround": "none", "frame": "#4a423c"},
+        {"x": {"from": 1.51, "to": 40.69, "count": 14}, "y": 11.35, "w": 2.89, "h": 1.55, "panes": "triple", "surround": "none", "frame": "#4a423c"},
+        {"x": {"from": 1.51, "to": 40.69, "count": 14}, "y": 14.6, "w": 2.89, "h": 1.55, "panes": "triple", "surround": "none", "frame": "#4a423c"},
+        {"x": {"from": 1.2, "to": 34.8, "count": 15}, "y": 0.75, "w": 2.25, "h": 2.75, "panes": "one", "surround": "none", "kind": "shop", "frame": "#4a423c", "behind": "office"},
+        {"x": [37.6, 40.4], "y": 0.75, "w": 2.2, "h": 2.6, "panes": "one", "surround": "none", "kind": "shop", "frame": "#4a423c", "behind": "office"}
+      ],
+      "stripes": [
+        {"from": 6.6, "to": 8.05, "x0": 0.1, "x1": 42.1, "step": 0.3, "w": 0.08, "colour": "#a59c91"},
+        {"from": 9.8, "to": 11.25, "x0": 0.1, "x1": 42.1, "step": 0.3, "w": 0.08, "colour": "#a59c91"},
+        {"from": 13.0, "to": 14.5, "x0": 0.1, "x1": 42.1, "step": 0.3, "w": 0.08, "colour": "#a59c91"},
+        {"from": 16.25, "to": 18.3, "x0": 0.1, "x1": 42.1, "step": 0.3, "w": 0.08, "colour": "#a59c91"}
+      ],
+      "bands": [{"y": 18.35, "h": 0.35, "d": 0.35, "colour": "#3f3a36"}],
+      "panels": [
+        {"x": [10.2], "y": 3.65, "w": 20.2, "h": 1.15, "d": 0.12, "colour": "#1f4f96", "surface": "plaster"},
+        {"x": [28.2], "y": 3.65, "w": 15.8, "h": 1.15, "d": 0.12, "colour": "#2a9a98", "surface": "plaster"},
+        {"x": [39.1], "y": 3.65, "w": 6.0, "h": 1.15, "d": 0.12, "colour": "#e08a2c", "surface": "plaster"}
+      ],
+      "pipes": [15.3, 26.4]
+    },
+    {
+      "ringPoint": 2,
+      "length": 14.0,
+      "source": "guess",
+      "windows": [
+        {"x": {"from": 1.75, "to": 12.25, "count": 4}, "y": 4.95, "w": 3.38, "h": 1.55, "panes": "triple", "surround": "none", "frame": "#4a423c"},
+        {"x": {"from": 1.75, "to": 12.25, "count": 4}, "y": 8.15, "w": 3.38, "h": 1.55, "panes": "triple", "surround": "none", "frame": "#4a423c"},
+        {"x": {"from": 1.75, "to": 12.25, "count": 4}, "y": 11.35, "w": 3.38, "h": 1.55, "panes": "triple", "surround": "none", "frame": "#4a423c"},
+        {"x": {"from": 1.75, "to": 12.25, "count": 4}, "y": 14.6, "w": 3.38, "h": 1.55, "panes": "triple", "surround": "none", "frame": "#4a423c"},
+        {"x": {"from": 1.75, "to": 12.25, "count": 4}, "y": 0.6, "w": 3.2, "h": 2.9, "panes": "triple", "surround": "none", "kind": "shop", "frame": "#4a423c", "behind": "office"}
+      ],
+      "stripes": [
+        {"from": 6.6, "to": 8.05, "x0": 0.1, "x1": 13.9, "step": 0.3, "w": 0.08, "colour": "#a59c91"},
+        {"from": 9.8, "to": 11.25, "x0": 0.1, "x1": 13.9, "step": 0.3, "w": 0.08, "colour": "#a59c91"},
+        {"from": 13.0, "to": 14.5, "x0": 0.1, "x1": 13.9, "step": 0.3, "w": 0.08, "colour": "#a59c91"},
+        {"from": 16.25, "to": 18.3, "x0": 0.1, "x1": 13.9, "step": 0.3, "w": 0.08, "colour": "#a59c91"}
+      ],
+      "bands": [{"y": 18.35, "h": 0.35, "d": 0.35, "colour": "#3f3a36"}]
+    }
+  ]
+}
