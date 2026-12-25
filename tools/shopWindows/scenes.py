@@ -1291,6 +1291,201 @@ def toys_wall(s):
                 at += 0.24
 
 
+COSMETICS = ["#c98a7a", "#e8c9a0", "#7c9a8c", "#b8a0c0", "#efe9e0", "#d77f92", "#2c2a2e", "#8fb0c0"]
+
+
+def flask(s, x, y, z, h, colour, kind):
+    """A bottle, a jar, a tube or a bottle with a pump. None has a name on it."""
+    cap = s.paint(pick(s, [GOLD, WHITE, BLACK]), 0.25, 0.4)
+    body = s.paint(colour, 0.15)
+    if kind == 0:
+        s.box(x, y, z, h * 0.46, h * 0.26, h * 0.72, body)
+        s.turned(x, y, z + h * 0.72, [(0.001, 0), (h * 0.1, 0), (h * 0.1, h * 0.28), (0.001, h * 0.28)], cap)
+    elif kind == 1:
+        s.turned(x, y, z, [(0.001, 0), (h * 0.3, 0), (h * 0.3, h * 0.34), (0.001, h * 0.34)], body)
+        s.turned(x, y, z + h * 0.34, [(h * 0.31, 0), (h * 0.31, h * 0.16), (0.001, h * 0.16)], cap)
+    elif kind == 2:
+        s.turned(x, y, z, [(0.001, 0), (h * 0.14, 0), (h * 0.14, h * 0.18), (0.001, h * 0.18)], cap)
+        s.turned(x, y, z + h * 0.18, [(h * 0.14, 0), (h * 0.17, h * 0.8), (0.001, h * 0.82)], body)
+    else:
+        s.turned(x, y, z, [(0.001, 0), (h * 0.18, 0), (h * 0.18, h * 0.64), (h * 0.06, h * 0.7), (h * 0.06, h * 0.86), (0.001, h * 0.86)], body)
+        s.box(x - h * 0.06, y, z + h * 0.86, h * 0.26, h * 0.08, h * 0.06, cap)
+
+
+def flasks(s, x0, x1, y, z, tall):
+    """Groups of the same product, as such a shop puts them on a shelf."""
+    x = x0
+    while x < x1 - 0.2:
+        colour, kind, h = pick(s, COSMETICS), s.random.randrange(4), tall * s.random.uniform(0.65, 1)
+        for _ in range(3):
+            flask(s, x, y, z, h, colour, kind)
+            x += h * 0.5 + 0.02
+        x += 0.05
+
+
+def lipsticks(s, x, y, z, count):
+    for k in range(count):
+        s.turned(x + 0.034 * k, y, z, [(0.001, 0), (0.011, 0), (0.011, 0.045), (0.001, 0.045)], s.paint(BLACK, 0.25), parts=10)
+        s.turned(x + 0.034 * k, y, z + 0.045, [(0.008, 0), (0.008, 0.028), (0.001, 0.036)], s.paint(["#a3122a", "#c4405a", "#d77f92", "#8a3040", "#c96a50"][k % 5], 0.4), parts=10)
+
+
+def make_up_mirror(s, x, y, z, r):
+    """A round mirror on a foot."""
+    s.stick((x, y, z), (x, y, z + r * 0.8), 0.01, s.paint(GOLD, 0.25, 0.9))
+    s.turned(x, y, z, [(0.001, 0), (r * 0.5, 0), (r * 0.5, 0.012), (0.001, 0.012)], s.paint(GOLD, 0.25, 0.9))
+    for radius, front, paint in ((r, 0, s.paint(GOLD, 0.25, 0.9)), (r * 0.9, 0.012, s.paint("#dfe6ea", 0.08, 0.6))):
+        s.flat(x, y - front, z + r * 1.7, [(radius * math.cos(k * math.pi / 18), radius * math.sin(k * math.pi / 18)) for k in range(36)], paint, 0.012)
+
+
+def beauty_room(s):
+    """Two stands with testers, and a round table with perfume between them."""
+    pale, rose = s.paint("#efe7e0", 0.35), s.paint("#cfa79c", 0.4)
+    for x in (-1.45, 1.45):
+        s.box(x, 0, 0, 1.4, 0.55, 0.82, pale)
+        s.box(x, -0.281, 0.08, 1.3, 0.006, 0.66, rose)
+        s.box(x, 0, 0.82, 1.46, 0.6, 0.03, s.paint(WHITE, 0.2))
+        for step in range(3):
+            y, z = -0.16 + 0.15 * step, 0.85 + 0.09 * step
+            s.box(x, y, 0.85, 1.3, 0.14, 0.09 * step + 0.004, pale)
+            if step == 0:
+                for k in range(3):
+                    lipsticks(s, x - 0.6 + 0.44 * k, y, z + 0.004, 9)
+            else:
+                flasks(s, x - 0.6, x + 0.62, y, z + 0.004, 0.13)
+        make_up_mirror(s, x + 0.42, 0.2, 1.1, 0.15)
+    s.turned(0, 0, 0, [(0.001, 0), (0.24, 0), (0.24, 0.02), (0.03, 0.04), (0.03, 0.88), (0.36, 0.9), (0.36, 0.93), (0.001, 0.93)], s.paint(GOLD, 0.3, 0.7))
+    for x, y, h, c, kind in ((-0.22, -0.05, 0.17, "#e8c9a0", 0), (-0.08, -0.14, 0.13, "#d77f92", 0), (0.06, 0.02, 0.21, "#b8a0c0", 0), (0.2, -0.08, 0.15, "#8fb0c0", 0)):
+        flask(s, x, y, 0.93, h, c, kind)
+
+
+def beauty_wall(s):
+    """Lit shelves with cosmetics, and a mirror with lamps over a table for make-up."""
+    wall(s, "#dcc3ba", floor="#a9a298")
+    pale, rose, lit = s.paint("#f3ece6", 0.4), s.paint("#b98478", 0.5), s.paint("#fff1dc", 0.5, glow=3)
+    rows = (0.42, 0.8, 1.16, 1.52, 1.86)
+    for x in (-1.88, 1.88):
+        s.box(x, 0.2, 0.1, 1.64, 0.03, 2.2, s.paint("#f6e6dc", 0.6, glow=0.18))
+        s.box(x, 0.05, 0.1, 1.64, 0.34, 0.27, rose)
+        shelves(s, x - 0.82, x + 0.82, 0.05, rows, pale, 0.3, top=2.26)
+        s.box(x, -0.05, 2.26, 1.7, 0.5, 0.16, rose)
+        for z in rows:
+            s.box(x, -0.09, z - 0.034, 1.58, 0.012, 0.01, lit, soft=0)
+            flasks(s, x - 0.72, x + 0.76, -0.01, z, 0.2 if z < 1.8 else 0.24)
+    s.box(0, 0.0, 0.72, 1.5, 0.45, 0.05, s.paint(WHITE, 0.2))
+    for x in (-0.68, 0.68):
+        s.box(x, 0.0, 0, 0.08, 0.4, 0.72, pale)
+    s.box(0, 0.18, 0.98, 1.3, 0.04, 1.05, s.paint(GOLD, 0.3, 0.8))
+    s.box(0, 0.15, 1.02, 1.22, 0.02, 0.97, s.paint("#a3aaac", 0.3))
+    lamp = s.paint("#ffe2b4", 0.5, glow=6)
+    for k in range(6):
+        for x in (-0.65, 0.65):
+            s.ball(x, 0.12, 1.06 + 0.178 * k, 0.03, lamp)
+    for k in range(6):
+        s.ball(-0.5 + 0.2 * k, 0.12, 2.03, 0.03, lamp)
+    lipsticks(s, -0.6, -0.12, 0.77, 10)
+    flasks(s, -0.1, 0.35, -0.08, 0.77, 0.17)
+    for k in range(3):
+        s.stick((0.48 + 0.03 * k, -0.1, 0.77), (0.46 + 0.045 * k, -0.1, 0.99), 0.006, s.paint(DARK_WOOD))
+    s.turned(0.51, -0.1, 0.77, [(0.001, 0), (0.05, 0), (0.05, 0.1), (0.001, 0.1)], s.paint("#d8b0a4", 0.3))
+    s.turned(0, -0.5, 0, [(0.001, 0), (0.2, 0), (0.2, 0.02), (0.03, 0.04), (0.03, 0.44), (0.21, 0.45), (0.22, 0.52), (0.001, 0.54)], s.paint("#b98478", 0.7))
+
+
+def pizza(s, x, y, z, r, lean=0.0, slices=0, glow=0.0):
+    """A round pizza that lies, or stands towards the street with `lean`. `slices` eighths are gone."""
+    base = Matrix.Translation((x, y, z)) @ Matrix.Rotation(lean, 4, "X")
+
+    def put(o, u, v, h):
+        o.matrix_world = base @ Matrix.Translation((u, v, h))
+    gone = 2 * math.pi * slices / 8
+
+    def sector(radius):
+        turns = [gone + (2 * math.pi - gone) * k / 40 - math.pi / 2 for k in range(41)]
+        return ([(0, 0)] if slices else []) + [(radius * math.cos(a), radius * math.sin(a)) for a in turns]
+
+    for radius, thick, h, colour in ((r, r * 0.12, r * 0.06, "#c48a48"), (r * 0.87, r * 0.04, r * 0.13, "#b8391c"), (r * 0.8, r * 0.04, r * 0.15, "#ecc25c")):
+        o = s.flat(0, 0, 0, sector(radius), s.paint(colour, 0.7, glow=glow), thick)
+        put(o, 0, 0, h)
+    for _ in range(26):
+        a, q = s.random.uniform(gone + 0.12, 2 * math.pi - 0.12) - math.pi / 2, r * 0.74 * math.sqrt(s.random.uniform(0.03, 1))
+        colour, size = pick(s, [("#a3261c", 0.1), ("#a3261c", 0.1), ("#3f6b30", 0.055), ("#f4ead0", 0.075), ("#2a2622", 0.045)])
+        o = s.turned(0, 0, 0, [(0.001, 0), (r * size, 0), (r * size, r * 0.03), (0.001, r * 0.035)], s.paint(colour, 0.6, glow=glow), parts=12)
+        put(o, q * math.cos(a), q * math.sin(a), r * 0.17)
+
+
+def pizza_box(s, x, y, z, turn=0.0):
+    s.box(x, y, z, 0.34, 0.34, 0.042, s.paint("#c9a274", 0.8), turn, soft=0.002)
+    s.box(x, y, z + 0.0421, 0.2, 0.2, 0.001, s.paint(RED, 0.8), turn, soft=0)
+
+
+def pizza_table(s, x):
+    """A free table with a pizza in an open box. The pizza leans so that one sees it from the street."""
+    s.box(x + 0.14, 0, 0.72, 0.8, 0.62, 0.035, s.paint("#a8743f", 0.45), soft=0.01)
+    s.stick((x + 0.14, 0, 0.02), (x + 0.14, 0, 0.72), 0.035, s.paint(BLACK, 0.4, 0.6))
+    s.box(x + 0.14, 0, 0, 0.46, 0.42, 0.02, s.paint(BLACK, 0.4, 0.6))
+    s.box(x + 0.1, -0.03, 0.755, 0.36, 0.34, 0.03, s.paint("#c9a274", 0.8))
+    s.box(x + 0.1, 0.15, 0.785, 0.36, 0.012, 0.34, s.paint("#8a6238", 0.9), tilt=-0.2)
+    pizza(s, x + 0.1, -0.03, 0.86, 0.165, 0.6, 2)
+    paper_cup(s, x + 0.42, -0.08, 0.755)
+    seat(s, x - 0.46, 0.0, 1.35)
+    seat(s, x + 0.78, 0.0, -1.35)
+
+
+def pizza_room(s):
+    pizza_table(s, -1.45)
+    pizza_table(s, 1.2)
+    s.box(-0.1, 0.1, 0, 0.5, 0.45, 0.8, s.paint("#2f5238", 0.5))
+    s.box(-0.1, 0.1, 0.8, 0.56, 0.5, 0.03, s.paint(PALE_WOOD, 0.5))
+    for k in range(9):
+        pizza_box(s, -0.1, 0.08, 0.83 + 0.043 * k, s.random.uniform(-0.12, 0.12))
+
+
+def pizza_wall(s):
+    """A brick oven with a fire, a counter with pizza behind glass, and lit boards above it."""
+    wall(s, "#e6d8c0", floor="#8a6a50")
+    green, top, steel = s.paint("#2f5238", 0.5), s.paint("#d9c7a4", 0.3), s.paint("#a9acb0", 0.3, 0.8)
+    # The oven stands behind the end of the counter.
+    x0, floor = -1.75, 1.08
+    bricks = [s.paint(c, 0.85) for c in ("#9a5238", "#a65e40", "#8c4832", "#b06a48")]
+    for row in range(17):
+        for k in range(9):
+            u, v = x0 - 0.8 + 0.2 * k + (0.1 if row % 2 else 0), 0.9 + 0.075 * row
+            if math.hypot(u - x0, max(0, v + 0.035 - floor)) > 0.5 and abs(u - x0) < 0.86:
+                s.box(u, 0.12, v, 0.19, 0.2, 0.067, pick(s, bricks))
+    s.box(x0, 0.2, 0.9, 1.74, 0.04, 1.3, s.paint("#c8b69a", 0.9))
+    s.box(x0, 0.17, floor, 0.98, 0.02, 0.5, s.paint("#160c08", 0.9))
+    s.box(x0, 0.1, floor - 0.04, 1.1, 0.3, 0.04, s.paint("#6f6a64", 0.7))
+    for k in range(9):
+        h = 0.1 + 0.05 * (k * 7 % 4)
+        s.turned(x0 - 0.28 + 0.035 * k, 0.14, floor + 0.02, [(0.001, 0), (0.03, h * 0.3), (0.018, h * 0.65), (0.001, h)], s.paint(pick(s, ["#ff8a2a", "#ffb040", "#ff6a1c"]), 0.5, glow=5))
+    pizza(s, x0 + 0.2, 0.08, floor + 0.02, 0.17, 0.35)
+    s.light(x0, -0.05, floor + 0.35, 0.2, 5, "#ff9a4a", (x0, 0.2, floor))
+    # Counter
+    s.box(0, -0.2, 0, 5.0, 0.5, 0.92, green)
+    for k in range(10):
+        s.box(-2.25 + 0.5 * k, -0.455, 0.12, 0.42, 0.012, 0.68, s.paint("#3a6346", 0.5))
+    s.box(0, -0.2, 0.92, 5.1, 0.6, 0.04, top)
+    for x in (0.1, 1.05):
+        s.box(x, -0.2, 0.96, 0.9, 0.42, 0.015, steel)
+        s.box(x, -0.2, 1.3, 0.9, 0.42, 0.015, steel)
+        s.box(x, -0.36, 1.285, 0.86, 0.012, 0.012, s.paint("#ffd9a0", 0.5, glow=5), soft=0)
+        for u in (-0.445, 0.445):
+            s.box(x + u, -0.2, 0.975, 0.012, 0.42, 0.33, steel)
+        for u in (-0.22, 0.22):
+            pizza(s, x + u, -0.2, 1.08, 0.18, 0.75)
+    s.box(-0.62, -0.2, 0.96, 0.06, 0.06, 0.16, s.paint(BLACK, 0.4))
+    s.box(-0.62, -0.22, 1.08, 0.34, 0.03, 0.24, s.paint("#26282c", 0.4), 0.15)
+    for n, x in enumerate((1.9, 2.28)):
+        for k in range(12 - 4 * n):
+            pizza_box(s, x, -0.18, 0.96 + 0.043 * k, s.random.uniform(-0.08, 0.08))
+    s.place(guest(s, "Male_Adult_04", AT_WORK), -0.62, 0.02, 0.0, turn=0.1)
+
+    def food(s, x, y, z, k):
+        pizza(s, x, y + 0.01, z + 0.03, 0.1, math.pi / 2, k, glow=0.25)
+    for k, ground in enumerate(("#23352a", "#5e1712", "#23352a")):
+        menu_screen(s, -0.25 + 1.12 * k, 1.78, 1.06, 0.62, ground, food)
+    s.box(0.87, 0.1, 2.46, 3.4, 0.3, 0.07, green)
+
+
 FRONTS = {
     "cafe_a": cafe_a, "cafe_b": cafe_b, "restaurant": restaurant, "books_a": books_a, "books_b": books_b, "bakery_a": bakery_a, "bakery_b": bakery_b,
     "gifts_a": gifts_a, "gifts_b": gifts_b, "gifts_c": gifts_c, "flowers_a": flowers_a, "flowers_b": flowers_b, "pharmacy": pharmacy, "beauty": beauty,
@@ -1300,10 +1495,11 @@ DUMMIES = {"clothes_a": clothes_a, "clothes_b": clothes_b}
 MIDDLES = {
     "clothes": clothes_room, "books": books_room, "bakery": bakery_room, "gifts": gifts_room,
     "flowers": flowers_room, "white": white_room, "hair": hair_room, "wine": wine_room, "grocery": grocery_room, "office": office_room, "phones": phones_room, "jewellery": jewellery_room,
+    "beauty": beauty_room, "pizza": pizza_room,
 }
 SEATS = {f"{name}{'-behind' if is_behind else ''}": seats_row(name, is_behind) for name in ROWS for is_behind in (False, True)}
 BACKS = {
     "cafe": cafe_wall, "bar": bar_wall, "clothes": clothes_wall, "books": books_wall, "bakery": bakery_wall, "gifts": gifts_wall, "flowers": flowers_wall,
     "white": white_wall, "hair": hair_wall, "wine": wine_wall, "grocery": grocery_wall, "office": office_wall, "open_office": open_office_wall, "pub": pub_wall, "cruffin": cruffin_wall, "karlova": karlova_wall,
-    "fast": fast_wall, "sushi": sushi_wall, "sweets": sweets_wall, "phones": phones_wall, "jewellery": jewellery_wall, "toys": toys_wall,
+    "fast": fast_wall, "sushi": sushi_wall, "sweets": sweets_wall, "phones": phones_wall, "jewellery": jewellery_wall, "toys": toys_wall, "beauty": beauty_wall, "pizza": pizza_wall,
 }

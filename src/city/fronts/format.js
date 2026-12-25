@@ -32,7 +32,7 @@ const FACE = {
   colour, surface,
   zones: listOf({ to: Y, 'to!': true, colour, 'colour!': true, surface }),
   windows: listOf({ x: row, 'x!': true, ...opening, kind: oneOf(['sash', 'shop', 'blind']), panes: oneOf(Object.keys(PANES)), shutters: colour, apron: oneOf(['panel', 'swag']), greens: yes }),
-  doors: listOf({ x: X, 'x!': true, ...opening, kind: oneOf(['panel', 'glass']), colour, light: SIZE, steps: number(1, 8) }),
+  doors: listOf({ x: X, 'x!': true, ...opening, kind: oneOf(['panel', 'glass']), colour, light: SIZE, steps: number(1, 8), hours: listOf(text) }),
   passages: listOf({ x: X, 'x!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, y: Y, 'y!': true, arch }),
   plinth: { to: Y, 'to!': true, colour, surface, cellar: { x: listOf(X), 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true } },
   bands: listOf({ y: Y, 'y!': true, h: SIZE, 'h!': true, d: number(0.02, 0.6), 'd!': true, colour }),
@@ -207,5 +207,10 @@ export function problemsOf(front, house) {
   return problems
 }
 
-/** Every text that the sheet of letters needs, once. */
-export const textsOf = (fronts) => [...new Set(fronts.flatMap(({ walls = [] }) => walls.flatMap((wall) => [wall, ...(wall.parts ?? [])]).flatMap(({ signs = [] }) => signs.filter(isPrinted).map((s) => s.text))))].sort()
+/** Every text that the sheet of letters needs, once: the signs first, and then the opening hours. */
+export function textsOf(fronts) {
+  const faces = fronts.flatMap(({ walls = [] }) => walls.flatMap((wall) => [wall, ...(wall.parts ?? [])]))
+  const signs = faces.flatMap(({ signs = [] }) => signs.filter(isPrinted).map((s) => s.text))
+  const hours = faces.flatMap(({ doors = [] }) => doors.flatMap((door) => door.hours ?? []))
+  return [...new Set([...signs.sort(), ...hours.sort()])]
+}

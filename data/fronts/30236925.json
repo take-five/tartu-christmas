@@ -31,7 +31,7 @@
         {"x": [14.0, 25.6, 30.5], "y": 1.1, "w": 2.6, "h": 2.6, "kind": "shop", "behind": "office", "panes": "one"}
       ],
       "doors": [
-        {"x": 8.3, "y": 0.6, "w": 1.9, "h": 2.8, "kind": "glass", "behind": "cafe", "colour": "#3b3d40", "surround": "none", "steps": 2, "source": "loft"},
+        {"x": 8.3, "y": 0.6, "w": 1.9, "h": 2.8, "kind": "glass", "behind": "cafe", "colour": "#3b3d40", "surround": "none", "steps": 2, "source": "loft", "hours": ["E–R 9–17"]},
         {"x": 20.5, "y": 0.9, "w": 3.2, "h": 2.9, "kind": "glass", "behind": "office", "colour": "#3b3d40", "surround": "none"}
       ],
       "signs": [{"text": "DUO LOFTID", "x": 3.6, "y": 3.75, "w": 3.8, "h": 0.6, "glow": "#f4f4f0", "source": "loft"}]

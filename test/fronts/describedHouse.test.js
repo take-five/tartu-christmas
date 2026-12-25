@@ -15,7 +15,7 @@ const roads = [{ kind: 'pedestrian', line: [[450, 516], [560, 516]] }]
 function build(front, { near = true, signs = [], plainRest } = {}) {
   const ctx = createContext()
   const building = { id: 12, levels: 2, street: 'Uus', number: '1', ring, front: front && { id: 12, roof: { eave: 8 }, ...front } }
-  const texts = packNames([], ['KOHVIK']).signs
+  const texts = packNames([], ['KOHVIK', 'E–R 10–18', 'L 10–16']).signs
   addBuilding(ctx, building, { buildings: [building], roads, near, signs, texts, plainRest })
   return ctx
 }
@@ -462,4 +462,22 @@ test('a flag hangs above the pavement in front of the wall, with upright or leve
     assert.ok(Math.min(...y) > 2.4)
     if (!flag.text) assert.equal(new Set(Array.from({ length: color.length / 3 }, (_, i) => color.slice(i * 3, i * 3 + 3).join())).size, 3)
   }
+})
+
+test('an open shop door has a sheet with its hours at the height of the eyes, one line below the other', () => {
+  const door = { x: 6, y: 0.2, w: 1.6, h: 2.6, kind: 'glass', behind: 'books' }
+  const hours = ['E–R 10–18', 'L 10–16']
+  const shopDoor = (more) => build(south({ doors: [{ ...door, ...more }] }))
+  const [plain, printed] = [shopDoor({}), shopDoor({ hours })]
+  // A line of text is one quad that reads the text sheet. "AVATUD" is on both doors. The house number is beside them.
+  const lines = ({ paint: { position, uv } }) => Array.from({ length: uv.length / 8 }, (_, i) => i).filter((i) => uv[i * 8 + 1] > TEXT_V - 1).map((i) => position.slice(i * 12, i * 12 + 12)).filter(([x]) => Math.abs(x - 506) < 0.8)
+  assert.equal(lines(plain).length, 1)
+  const [, first, second] = lines(printed)
+  assert.equal(lines(printed).length, 3)
+  const [top, low] = [first, second].map((p) => p.filter((_, k) => k % 3 === 1))
+  assert.ok(Math.max(...low) <= Math.min(...top) + 1e-6 && Math.max(...top) < 1.75 && Math.min(...low) > 1.2, `${top} ${low}`)
+  const xs = [first, second].flatMap((p) => p.filter((_, k) => k % 3 === 0))
+  assert.ok(Math.min(...xs) > 505.2 && Math.max(...xs) < 505.9, `${xs}`)
+  // The door of an empty room has none.
+  assert.equal(lines(shopDoor({ hours, behind: 'empty' })).length, 0)
 })

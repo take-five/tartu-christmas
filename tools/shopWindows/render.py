@@ -1,4 +1,4 @@
-"""Renders the pictures of scenes.py to <work folder>/cells. Usage: blender -b --factory-startup -P render.py -- <work folder> <people folder> [name ...]"""
+"""Renders the pictures of scenes.py. Usage: blender -b --factory-startup -P render.py -- <models folder> <people folder> <folder for the pictures> [name ...]"""
 import pathlib
 import sys
 
@@ -6,8 +6,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from scenes import BACKS, DUMMIES, FRONTS, MIDDLES, SEATS, lamps, soft_lamps  # noqa: E402
 from studio import Studio  # noqa: E402
 
-work, people, *names = sys.argv[sys.argv.index("--") + 1:]
-out = pathlib.Path(work) / "cells"
+models, people, out, *names = sys.argv[sys.argv.index("--") + 1:]
 
 # Name of the group: the scenes, width and height in metres, height of the lower edge, pixels, tilt of the camera, clear background.
 GROUPS = {
@@ -21,7 +20,7 @@ for group, (scenes, width, height, low, pixels, tilt, clear) in GROUPS.items():
     for k, (name, build) in enumerate(scenes.items()):
         if names and f"{group}-{name}" not in names:
             continue
-        studio = Studio(pathlib.Path(work) / "ph", people, seed=k * 7 + len(group))
+        studio = Studio(models, people, seed=k * 7 + len(group))
         build(studio)
         if group == "back":
             for x in (-1.8, 0, 1.8):
@@ -30,5 +29,5 @@ for group, (scenes, width, height, low, pixels, tilt, clear) in GROUPS.items():
             soft_lamps(studio)
         else:
             lamps(studio, width * 0.38, {"front": 45, "middle": 110, "seats": 80}[group])
-        studio.picture(out / f"{group}-{name}.png", width, height, low, pixels, tilt, clear, floor=name not in ("garland", "stars"))
+        studio.picture(pathlib.Path(out) / f"{group}-{name}.png", width, height, low, pixels, tilt, clear, floor=name not in ("garland", "stars"))
         print("DONE", group, name, flush=True)

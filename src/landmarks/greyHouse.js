@@ -153,7 +153,7 @@ function corner(c) {
     wall(c, w, 0, L, Y.shops, Y.cap - 0.3, open ? [...TALL.map(([y, h]) => ({ x: L / 2, w: 0.82, y, h })), { x: L / 2, w: 0.7, y: 34.85, h: 0.95 }] : [], { panes: 'one' })
     if (open) arch(c, w, L / 2, 0.7, 35.8)
     if (!open) wall(c, w, 0, L, FOOT, Y.shops, [])
-    else shopFloor(c, w, 0, L, [[L / 2, door ? 0.84 : 0.92, 'restaurant']])
+    else shopFloor(c, w, 0, L, [[L / 2, door ? 0.84 : 0.92, 'cafe']])
     bands(c, w, 0, L, false)
     for (const y of near ? [27.15, 30.7] : []) block(c, w, 0, L, y, y + 0.4, 0.1)
     block(c, w, 0, L, 36.75, Y.cap - 0.3, 0.1)
@@ -231,10 +231,10 @@ export function build(ctx, site) {
     },
   }
   for (const [x0, x1, axes] of BLOCKS) storeys(c, FRONT, x0, x1, axes)
-  shopFloor(c, FRONT, 0, 11.55, [[1.75, 2.05, 'restaurant'], [3.82, 0.85, 'restaurant'], [5.9, 2.1, 'beauty'], [7.95, 0.8, 'beauty'], [10, 2.1, 'beauty']])
+  shopFloor(c, FRONT, 0, 11.55, [[1.75, 2.05, 'cafe'], [3.82, 0.85, 'cafe'], [5.9, 2.1, 'beauty'], [7.95, 0.8, 'beauty'], [10, 2.1, 'beauty']])
   shopFloor(c, FRONT, 15, FRONT.length, [[17.5, 2, 'gifts'], [19.5, 0.76, 'gifts'], [21.1, 0.76, 'gifts'], [23.2, 2, 'gifts'], [25.35, 0.72, 'gifts'], [27.4, 2, 'gifts']])
   storeys(c, RIIA, 0, RIIA.length, [1.6, 3.95, 6.35, 8.7])
-  shopFloor(c, RIIA, 0, RIIA.length, [[1.4, 1.3, 'restaurant'], [4.6, 1.5, 'restaurant'], [6.45, 0.85, 'restaurant'], [8.6, 1.75, 'restaurant']])
+  shopFloor(c, RIIA, 0, RIIA.length, [[1.4, 1.3, 'cafe'], [4.6, 1.5, 'cafe'], [6.45, 0.85, 'cafe'], [8.6, 1.75, 'cafe']])
   stairs(c)
   corner(c)
   awning(c)

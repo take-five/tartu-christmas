@@ -49,7 +49,7 @@
             {"x": [8.75, 11.45], "y": 8.4, "w": 2.3, "h": 2.6, "panes": "cross", "kind": "shop", "surround": "none", "behind": "office"},
             {"x": [11.6], "y": 1.2, "w": 2.2, "h": 3.4, "panes": "wideShop", "kind": "shop", "surround": "none"}
           ],
-          "doors": [{"x": 9, "y": 1.0, "w": 2.4, "h": 2.8, "kind": "glass", "colour": "#59666c"}],
+          "doors": [{"x": 9, "y": 1.0, "w": 2.4, "h": 2.8, "kind": "glass", "colour": "#59666c", "hours": ["E–N 11:30–21", "R–L 11:30–22", "P 11:30–20"]}],
           "canopies": [{"x": 9.3, "y": 6.4, "w": 3.6, "d": 2.4, "colour": "#2f2d2c"}]
         },
         {
