@@ -6,10 +6,12 @@ import { contactMaterial } from './material.js'
 import { rows } from './playback.js'
 
 const CONTACT_RANGE = 90
+/** The layer of things indoors, see rooms/Rooms.js. */
+const INDOORS = 1
 
 /**
  * Draws people: { character, x, y, z, heading, scale, width, look, act, motion }.
- * `lift`, `pitch` and `roll` are optional, see gear/bone.js, and `slope` { y, pitch, roll } is the steep ground below. `inside` people have no shadow on the ground, and `light` is the light of their bus: 'bright' or 'calm'.
+ * `lift`, `pitch` and `roll` are optional, see gear/bone.js, and `slope` { y, pitch, roll } is the steep ground below. `inside` people have no shadow on the ground unless they are a guest of a room, and `light` is the light of their bus: 'bright' or 'calm'.
  * Behaviour modules own those objects. This class only reads them and sets `level`.
  */
 export class PeopleRenderer {
@@ -25,6 +27,7 @@ export class PeopleRenderer {
     this.contacts = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), contactMaterial(), capacity)
     this.contacts.frustumCulled = false
     this.contacts.renderOrder = 1
+    this.contacts.layers.enable(INDOORS)
     scene.add(this.contacts)
   }
 
@@ -54,7 +57,7 @@ export class PeopleRenderer {
     let contacts = 0
     for (const p of drawn) {
       this.batches.get(p.character)[p.level].add(p, placeOf(p, placed))
-      if (p.reach < CONTACT_RANGE && !p.inside) this.contacts.setMatrixAt(contacts++, flatOn(p, flat))
+      if (p.reach < CONTACT_RANGE && (!p.inside || p.isGuest)) this.contacts.setMatrixAt(contacts++, flatOn(p, flat))
     }
     for (const spot of spots) if (camera.position.distanceTo(spot) < CONTACT_RANGE && this.sees(spot.x, spot.y, spot.z)) this.contacts.setMatrixAt(contacts++, flatOn(spot, flat))
     this.contacts.count = contacts
@@ -75,8 +78,7 @@ class Batch {
     this.mesh = new THREE.InstancedMesh(geometry, material, 0)
     this.matrices = this.mesh.instanceMatrix = instanced(capacity, 16)
     this.mesh.receiveShadow = true
-    // The layer of things indoors, see rooms/Rooms.js.
-    this.mesh.layers.enable(1)
+    this.mesh.layers.enable(INDOORS)
     this.mesh.frustumCulled = this.mesh.visible = false
   }
 
