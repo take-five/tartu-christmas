@@ -43,8 +43,8 @@ const CASES = ROOMS.map((room) => {
   // The tile at the middle of a landmark has its obstacles.
   const middleOf = (ring) => [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / ring.length)
   const middle = middleOf(house.ring)
-  const second = city.landmarks.find(({ id }) => id === room.also)
-  const tiles = [house, ...(second ? [second] : [])].map(({ ring }) => tileOf(...middleOf(ring)))
+  const others = city.landmarks.filter(({ id }) => room.also?.includes(id))
+  const tiles = [house, ...others].map(({ ring }) => tileOf(...middleOf(ring)))
   const solid = buildTile(...tileOf(...middle), false, city).colliders.filter(({ hollow }) => hollow)
   // The first door can be in another wall than the one that the plan starts from.
   const { frame } = room.doors[0]
@@ -180,26 +180,32 @@ for (const one of CASES) {
   })
 }
 
-test('the wall between the two houses of Tasku is closed, and its gap opens with the room', () => {
-  const { room, tiles, city, spot } = CASES.find((c) => c.room.name === 'tasku')
-  const [[u0, v], [u1]] = room.crossing
-  const count = { open: 0, closed: 0, beside: 0 }
-  const { into } = room.frame
-  for (const tile of tiles) {
-    const { parts, figures } = buildTile(...tile, true, city)
-    const hits = (u, { arrays }, isKept) => {
-      const [x, z] = spot(u, v - 0.3)
-      const ray = new THREE.Raycaster(new THREE.Vector3(x, room.floorAt(city.terrain.ground) + 1.5, z), new THREE.Vector3(into[0], 0, into[1]), 0, 0.6)
-      const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(arrays.position, 3)).setIndex([...arrays.index.filter(isKept)])
-      return ray.intersectObject(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))).length
-    }
+test('the walls between the houses of Tasku are closed, and their gaps open with the room', () => {
+  const { room, tiles, city } = CASES.find((c) => c.room.name === 'tasku')
+  const parts = [...new Map(tiles.map((tile) => [`${tile}`, tile])).values()].map((tile) => {
+    const { parts: { plaster }, figures } = buildTile(...tile, true, city)
     const spans = figures.filter((f) => f.room === 'tasku').map((f) => f.spans.plaster).filter(Boolean)
     const isFigure = (_, k) => spans.some(([from, size]) => k >= from && k < from + size)
-    count.closed += hits((u0 + u1) / 2, parts.plaster, isFigure)
-    count.open += hits((u0 + u1) / 2, parts.plaster, (i, k) => !isFigure(i, k))
-    count.beside += hits(u1 + 3, parts.plaster, (i, k) => !isFigure(i, k))
-  }
-  assert.deepEqual(count, { open: 0, closed: 2, beside: 2 })
+    return [isFigure, (i, k) => !isFigure(i, k)].map((isKept) => {
+      const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(plaster.arrays.position, 3)).setIndex([...plaster.arrays.index.filter(isKept)])
+      return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+    })
+  })
+  const y = room.floorAt(city.terrain.ground) + 1.5
+  const count = room.crossings.map((gap) => {
+    const [a, b] = gap.map((p) => room.frame.at(...p))
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+    // A short ray through the wall, `s` metres from the first end of the gap.
+    const hits = (s, k) => {
+      const from = new THREE.Vector3(a[0] + way[0] * s - way[1] * 0.3, y, a[1] + way[1] * s + way[0] * 0.3)
+      const ray = new THREE.Raycaster(from, new THREE.Vector3(way[1], 0, -way[0]), 0, 0.6)
+      return parts.reduce((sum, meshes) => sum + ray.intersectObject(meshes[k]).length, 0)
+    }
+    return { open: hits(long / 2, 1), closed: hits(long / 2, 0), beside: hits(long + 3, 1) }
+  })
+  // Each of the two houses has its own wall.
+  assert.deepEqual(count, room.crossings.map(() => ({ open: 0, closed: 2, beside: 2 })))
 })
 
 test('a landmark with its own obstacles opens in the same way, and a door in it that slides leaves the way free', () => {
@@ -375,6 +381,16 @@ test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and ba
   isOn(0)
   // Through the passage and out to the bus station.
   visit([-12.5, 2], [-9, 3], [-9, 14], [-9, 24], [-12.4, 26.5], [-12.5, 64], [-4, 65.8], [12.5, 62.6], [18, 62])
+  assert.equal(w.floor, ground(w.x, w.z))
+  // Back in, past the shops to the part below the tower, and out at Plasku.
+  visit([12.5, 62.6], [-4, 65.8], [-4.4, 88.6], [-13, 89.8], [-21, 90], [-28.6, 84.4], [-28.8, 78])
+  assert.equal(w.floor, ground(w.x, w.z))
+  visit([-28.6, 84.4], [-22, 92], [-22.3, 110], [-20.6, 122], [-14, 150])
+  isOn(0)
+  // Out to the hotel and back, and through the shop House to Soola street.
+  visit([-13.9, 151.2], [-13, 156])
+  assert.equal(w.floor, ground(w.x, w.z))
+  visit([-13.9, 151.2], [-20.6, 122], [-22.3, 110], [-22, 92], [-13, 89.8], [-12.5, 64], [-12.4, 26.5], [-5, 28], [8, 28.6], [21.5, 28.4], [34, 25.5], [42.6, 24.4], [43.2, 17], [47, 14.4], [60, 14.8], [66, 14.3])
   assert.equal(w.floor, ground(w.x, w.z))
 })
 

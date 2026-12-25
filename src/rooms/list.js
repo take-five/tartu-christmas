@@ -13,5 +13,5 @@ export function addTestRoom() {
   if (!ROOMS.some((room) => room.name === TEST_ROOM.name)) ROOMS.push(new Room(TEST_ROOM))
 }
 
-/** A room can go on into a second house, `also`. */
-export const roomsOf = (house) => ROOMS.filter((room) => room.house === house || room.also === house)
+/** A room can go on into other houses, `also`. */
+export const roomsOf = (house) => ROOMS.filter((room) => room.house === house || room.also?.includes(house))

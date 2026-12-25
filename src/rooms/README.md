@@ -31,7 +31,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 - `y` of a door is the height of its sill above the floor of the room. The door can lead to an upper floor of a hall or to a slope.
 - A door is at least 0.9 m wide, because the player needs 0.7 m.
 - A landmark with its own obstacles adds `hollow: hollowed([ring], roomsOf(id))` to the collider with its outline `ring`. It also has to leave the wall open, and draw `measuredOpenings` with `addOpening`.
-- A room can go on into a second house. `also` is the id of that house, and `crossing` is the gap in the wall between both, as two places. Both landmarks draw that wall with `wallAcross`. One of them adds the obstacle around both houses, and the other one has `hollow: []`.
+- A room can go on into other houses. `also` has their ids, and `crossings` are the gaps in the walls between two houses, each as two places. Both landmarks draw that wall with `wallAcross`. One landmark adds the obstacle around all the houses, and the others have `hollow: []`. A wall of a house that stands in the room is a figure, see `asFigure`.
 - Lamps with the shade `cone` or `spot` shine down. `paper` and a lamp without a shade shine to all sides.
 - `shade.js` makes corners and the floor near furniture darker once, in the colours of the corners of the mesh. It costs nothing in each picture. A hall does not use it.
 - A guest who `isWarm` has no coat and no hat. The staff have aprons, and `who` is the character of one of them. Only the characters in `BAREHEADED` in `guests.js` have hair on the whole head.

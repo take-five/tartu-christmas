@@ -1,10 +1,10 @@
-import { MALL } from '../city/facade/shopKinds.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
 import { wallAcross } from '../rooms/front.js'
 import { hollowed } from '../rooms/hollow.js'
 import { roomsOf } from '../rooms/list.js'
+import { openFront } from './kvartal/entrances.js'
 import { curtain, face, flatRoof, footing, punched } from './parts/building.js'
 import { frame, isFrame } from './tasku/frame.js'
 import { BEYOND, BLOCK, CANOPY, ENTRANCE, LINK, ROOF, SOOLA, TERRACE, TURU, innerWalls, isBetween, isEast, masses } from './tasku/plan.js'
@@ -23,7 +23,7 @@ const SOOLA_PANELS = 25.4
 
 export function build(ctx, site) {
   const rooms = roomsOf(ids[0])
-  // The obstacle for the player goes around both houses, and the other house adds none.
+  // The obstacle for the player goes around all houses of the mall, and the other houses add none.
   ctx.colliders.push({ ring: site.ring, hollow: hollowed([[...site.ring.slice(2), ...BEYOND]], rooms) })
   const { far, ring } = site
   const random = rng(ids[0])
@@ -34,8 +34,8 @@ export function build(ctx, site) {
 
   ring.forEach((_, i) => {
     const wall = wallOf(ring, i)
-    // The walls of the frame reach down to the ground, and the front draws the wall below its doors.
-    if (!isFrame(i) && i !== ENTRANCE && !isBetween(i)) face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
+    // The walls of the frame reach down to the ground, and a front with doors draws the wall below them.
+    if (!isFrame(i) && i !== ENTRANCE && i !== SOOLA && !isBetween(i)) face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
     if (isBetween(i)) {
       wallAcross(ctx, wall, rooms, (s0, s1) => face(ctx.plaster, wall, s0, s1, low - 0.4, base + 4.8, STONE))
       windows(wall, ROOF, { y0: base + 4.8, floors: 4 })
@@ -53,8 +53,11 @@ export function build(ctx, site) {
     const L = wall.length
     windows(wall, BLOCK, { s1: SOOLA_PANELS, y0: base + CANOPY.top })
     panels(ctx, wall, { s0: SOOLA_PANELS, s1: L, base, far })
-    foot(ctx, wall, 0, L, low, base, STONE)
-    curtain(ctx, wall, { y0: base + 0.34, y1: base + HEAD, floors: 1, spandrel: 0, bay: 1.96, random, lit: 0.6, levels: [0.5, 1], run: 4, colour: DARK_FRAME, far, behind: MALL })
+    // The map of the house has the clothes shop House along this wall.
+    openFront(ctx, wall, [0, L, low - 0.4, base + HEAD], (s0, s1, y0) => {
+      if (y0 < base) foot(ctx, wall, s0, s1, low, base, STONE)
+      curtain(ctx, wall, { s0, s1, y0: Math.max(y0, base + 0.34), y1: base + HEAD, floors: 1, spandrel: 0, bay: 1.96, random, lit: 0.8, levels: [0.5, 1], run: 4, colour: DARK_FRAME, far, behind: ['clothes'] })
+    }, { rooms, ring, ground: site.ground, far, colour: STONE })
     face(ctx.metal, wall, 0, L, base + HEAD, base + CANOPY.top, DARK_FRAME)
     canopy(ctx, wall, { s0: 0, s1: L + CANOPY.reach, ...place })
   }

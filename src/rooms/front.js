@@ -13,10 +13,13 @@ const DOOR_LIGHT = 1.9
 /** Glass with this light shows a shop from the street, as the other windows of the city do. */
 const SHOP = 1.15
 
+/** An opening this far from the outline of a house is in another house of the same room. */
+const ELSEWHERE = 1
+
 /** The openings of a room in the drawn outline of its house, in the form of passages: each one is a hole from the foot of the wall to `top`. */
 export function measuredOpenings(room, ring, ground) {
   const floor = room.floorAt(ground)
-  return room.openings.map((opening) => {
+  return room.openings.filter(({ middle }) => nearestOn(ring, middle).d < ELSEWHERE).map((opening) => {
     const { i } = nearestOn(ring, opening.middle)
     const [a, b] = [ring[i], ring[(i + 1) % ring.length]]
     const corners = opening.sides.map(({ out }) => nearestOn([a, b], out).at)
@@ -27,8 +30,9 @@ export function measuredOpenings(room, ring, ground) {
 /**
  * The part of a doorway or window that belongs to the street. The tile always has the wall below it and the frame.
  * It also has a picture of the closed front, as a figure that the page leaves out while it draws the room, see Rooms.js.
+ * `foot` is the lower end of the wall below an opening of an upper floor.
  */
-export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left, right] }], top }, { ground, colour, near }) {
+export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left, right] }], top }, { ground, colour, near, foot }) {
   // A wall from data/fronts draws its own openings, see describedWall.js.
   if (room.isDescribed) return
   const w = Math.hypot(right[0] - left[0], right[1] - left[1])
@@ -38,14 +42,14 @@ export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left,
   const quad = (s0, s1, y0, y1, d) => [wall.at(s0, y0, d), wall.at(s1, y0, d), wall.at(s1, y1, d), wall.at(s0, y1, d)]
   const sill = floor + opening.y
   const frame = rgb(room.colours.frame)
-  const low = Math.min(...[left, right].map((p) => ground(...p))) - FOOT
+  const low = foot ?? Math.min(...[left, right].map((p) => ground(...p))) - FOOT
 
   ctx.plaster.surface = surfaceValue(SURFACE.plaster)
   ctx.plaster.poly(quad(0, w, low, sill, 0), out, colour)
   if (near) for (const box of [[-FRAME, 0, sill, top + FRAME], [w, w + FRAME, sill, top + FRAME], [0, w, top, top + FRAME]]) ctx.paint.box(wall, ...box, 0, 0.03, frame)
   if (near && !opening.door) ctx.paint.box(wall, -FRAME, w + FRAME, sill - FRAME, sill, 0, 0.08, frame)
   const [x, , z] = wall.at(w / 2, 0, 1.5)
-  ctx.field.add(x, ground(x, z) + 1.5, z, '#ffb060', 1.9, 6)
+  if (foot === undefined) ctx.field.add(x, ground(x, z) + 1.5, z, '#ffb060', 1.9, 6)
 
   asFigure(ctx, room, wall.at(w / 2, 0), () => {
     const jamb = colour.map((c) => c * 0.8)
@@ -59,14 +63,14 @@ export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left,
 }
 
 /**
- * The wall between two houses with a room in both. `draw(s0, s1)` makes a part of it. The part at the `crossing` of the room
- * is a figure that the page leaves out while it draws the room, in the same way as a closed front.
+ * The wall between two houses with a room in both. `draw(s0, s1)` makes a part of it. The part at one of the `crossings` of the
+ * room is a figure that the page leaves out while it draws the room, in the same way as a closed front.
  */
 export function wallAcross(ctx, wall, rooms, draw) {
   const [x0, y, z0] = wall.at(0, 0)
   let s = 0
-  for (const room of rooms.filter(({ crossing }) => crossing)) {
-    const places = room.crossing.map((p) => room.frame.at(...p)).map(([x, z]) => [(x - x0) * wall.r[0] + (z - z0) * wall.r[1], (x - x0) * wall.n[0] + (z - z0) * wall.n[1]])
+  for (const [room, gap] of rooms.flatMap((room) => (room.crossings ?? []).map((gap) => [room, gap]))) {
+    const places = gap.map((p) => room.frame.at(...p)).map(([x, z]) => [(x - x0) * wall.r[0] + (z - z0) * wall.r[1], (x - x0) * wall.n[0] + (z - z0) * wall.n[1]])
     if (places.some(([along, off]) => Math.abs(off) > 0.3 || along < 0 || along > wall.length)) continue
     const [a, b] = places.map(([along]) => along).sort((p, q) => p - q)
     draw(s, a)

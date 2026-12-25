@@ -43,10 +43,13 @@ test('Tasku stays inside its triangle share and below the measured roof', () => 
   assert.deepEqual(near.ctx.colliders.map(({ ring }) => ring), [site.ring], 'people walk below the canopy')
 })
 
-test('the obstacle of both houses follows their outlines', () => {
-  const middle = city.landmarks.find((l) => l.id === 30237695).ring
-  for (const [x, z] of BEYOND) assert.ok(middle.some((p) => Math.hypot(p[0] - x, p[1] - z) < 0.02), `${x}, ${z}`)
-  assert.equal(BEYOND.length + 4, middle.length)
+test('the obstacle of all houses of the mall follows their outlines', () => {
+  const [low, tall] = [1526348504, 30237695].map((id) => city.landmarks.find((l) => l.id === id).ring)
+  const isIn = (ring, [x, z]) => ring.some((p) => Math.hypot(p[0] - x, p[1] - z) < 0.02)
+  for (const p of BEYOND) assert.ok(isIn(low, p) || isIn(tall, p), `${p}`)
+  // The corners inside the mall and three corners of the round wall are missing.
+  assert.equal(BEYOND.filter((p) => isIn(low, p)).length, low.length - 4)
+  assert.equal(BEYOND.filter((p) => isIn(tall, p)).length, tall.length - 5)
 })
 
 test('the roofs of different heights cover the outline', () => {
