@@ -51,6 +51,8 @@ const PLACES = {
     { name: 'Tamme stadium', from: [-514, 26.6, 1520], to: [-556, 31.5, 1552] },
     { name: 'Physicum', from: [-1835.3, 32.56, 1578.2], to: [-1846.5, 38.5, 1541] },
     { name: 'Chemicum', from: [-1663.3, 31.7, 1473.7], to: [-1703, 40.5, 1460] },
+    { name: 'Karlova manor', from: [539, 13.43, 1057.6], to: [549, 16.2, 1035] },
+    { name: 'Karlova school', from: [640.5, 5.68, 992], to: [657, 10.8, 955] },
     { name: 'A. Le Coq brewery', from: [-866.8, 20.48, -557.2], to: [-890, 27, -594] },
     { name: 'AHHAA', from: [645.5, -3.4, 344.5], to: [676, 1.8, 380] },
     { name: 'Eesti Rahva Muuseum', from: [1165, 17.6, -1691.5], to: [1276, 23.5, -1692] },
