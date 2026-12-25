@@ -2,7 +2,8 @@ import { SNOW } from '../../city/building.js'
 import { SURFACE, surfaceValue } from '../../city/wallSurfaces.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { area, offset } from '../../geo/polygon.js'
-import { face, roomLights } from '../parts/building.js'
+import { shopSeed } from '../../city/facade/shopKinds.js'
+import { face, joined, roomLights } from '../parts/building.js'
 import { glass, leftToRight as wall } from '../parts/frames.js'
 import { BLOCKS, Y } from './plan.js'
 import { holes } from './pictures.js'
@@ -33,28 +34,34 @@ export function golden(c, w, [x0, x1], top, figures = [], doors = []) {
   for (const [s, y, size] of holes({ x0, x1, top: top - Y.floor, figures, closed })) c.ctx.bulbs.add(...w.at(s, Y.floor + y, 0.02), HOLE, 0.028 + size * 0.024)
 }
 
-/** Glass with frames. `rows` are the heights of the level frames, and each row is one storey of rooms with its own light. */
-export function glazing(c, w, [x0, x1], rows, { bay = 1.1, lit = 0.8, levels = [0.5, 0.9], run = 5 } = {}) {
+/**
+ * Glass with frames. `rows` are the heights of the level frames, and each row is one storey of rooms with its own light.
+ * `street` joins the two lowest rows, because one frame crosses the glass of the ground floor. `behind` is as in `curtain`.
+ */
+export function glazing(c, w, [x0, x1], rows, { bay = 1.1, lit = 0.8, levels = [0.5, 0.9], run = 5, behind = 'office', street = false } = {}) {
   const count = Math.max(1, Math.round((x1 - x0) / bay))
   const at = (k) => x0 + ((x1 - x0) * k) / count
-  for (let r = 1; r < rows.length; r++) {
+  for (let r = street ? 2 : 1; r < rows.length; r++) {
+    const foot = street && r === 2 ? rows[0] : rows[r - 1]
     const share = Array.isArray(lit) ? lit[r - 1] : lit
-    roomLights(count, { random: c.random, lit: share, levels, run, drapes: false, shelves: false }).forEach(({ seed, level }, k) => glass(c.ctx, w, at(k), at(k + 1), rows[r - 1], rows[r], seed, level, 0.02))
+    const rooms = roomLights(count, { random: c.random, lit: share, levels, run, behind })
+    for (const [{ seed, level }, from, to] of joined(rooms)) glass(c.ctx, w, at(from), at(to), foot, rows[r], seed, level, 0.02)
   }
   if (!c.near) return
   for (let k = 0; k <= count; k++) c.ctx.metal.box(w, at(k) - 0.035, at(k) + 0.035, rows[0], rows.at(-1), 0.02, 0.1, STEEL)
   for (const y of rows) c.ctx.metal.box(w, x0, x1, y - 0.035, y + 0.035, 0.02, 0.09, STEEL)
 }
 
-/** Glass doors in a dark frame. `y` is the top. */
-export function glassDoor(c, w, { x, w: width, y, leaves = 2 }) {
+/** Glass doors in a dark frame. `y` is the top, and `kind` is the shop behind them. */
+export function glassDoor(c, w, { x, w: width, y, leaves = 2, kind = 'hall' }) {
   const [a, b] = [x - width / 2, x + width / 2]
   board(c, w, a - 0.1, b + 0.1, Y.foot, y + 0.12, BLACK, 0.05)
-  const seed = c.random()
+  glass(c.ctx, w, a + 0.05, b - 0.05, Y.floor + 0.15, y, shopSeed(kind, c.random(), true), 0.85, 0.07)
+  if (!c.near) return
   for (let k = 0; k < leaves; k++) {
-    const [p, q] = [a + (width * k) / leaves + 0.05, a + (width * (k + 1)) / leaves - 0.05]
-    glass(c.ctx, w, p, q, Y.floor + 0.15, y, seed, 0.85, 0.07)
-    if (c.near) c.ctx.metal.box(w, q - 0.14, q - 0.1, Y.floor + 0.9, Y.floor + 1.5, 0.07, 0.13, PALE)
+    const q = a + (width * (k + 1)) / leaves - 0.05
+    if (k < leaves - 1) c.ctx.metal.box(w, q, q + 0.1, Y.floor + 0.15, y, 0.07, 0.11, BLACK)
+    c.ctx.metal.box(w, q - 0.14, q - 0.1, Y.floor + 0.9, Y.floor + 1.5, 0.07, 0.13, PALE)
   }
 }
 

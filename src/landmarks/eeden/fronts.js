@@ -13,7 +13,7 @@ export function entrance(c) {
   const w = WALLS.tower
   const L = w.length
   ribbed(c, w, 0, L, Y.foot, Y.main, BLACK)
-  glazing(c, w, [0.7, L - 0.15], [Y.floor + 0.1, -2.3, -0.4, 0.9, 3.4, 5, Y.main - 0.2], { bay: 1.15, lit: [1, 0.8, 0.8, 0.8, 0.5, 0], levels: [0.5, 0.85], run: 6 })
+  glazing(c, w, [0.7, L - 0.15], [Y.floor + 0.1, -2.3, -0.4, 0.9, 3.4, 5, Y.main - 0.2], { bay: 1.15, lit: [1, 0.8, 0.8, 0.8, 0.5, 0], levels: [0.5, 0.85], run: 6, behind: ['hall'], street: true })
   glassDoor(c, w, { x: 3.4, w: 2.2, y: -2.45 })
   for (const x of [1.5, 5.5]) poster(c.ctx, w, { s0: x - 0.5, s1: x + 0.5, y0: Y.floor + 0.15, y1: -2.5, d: 0.1, depth: 0.05, picture: 'ball' })
   eeden(c, w, { s: L / 2 + 0.2, y: 4.6, width: 5.4, d: 0.15 })
@@ -23,8 +23,8 @@ export function entrance(c) {
   const [side, back, board2] = [WALLS.notch, WALLS.notchBack, WALLS.notchSide]
   for (const n of [side, back, board2]) ribbed(c, n, 0, n.length, Y.foot, Y.low, BLACK)
   names(c, side, [[1.3, 0.2, 'JYSK', 0.36], [1.3, -0.5, "O'LEARYS", 0.26], [1.3, -1.1, 'CHARLOT', 0.26], [1.3, -1.7, 'OHOO', 0.28], [1.3, -2.3, 'KRABA', 0.28]], { d: 0.06 })
-  glazing(c, side, [2.5, side.length - 0.1], [Y.floor + 0.1, -2.6, -0.3], { lit: 1 })
-  glazing(c, back, [0.1, back.length - 0.3], [Y.floor + 0.1, -2.6, -0.3], { lit: 1 })
+  glazing(c, side, [2.5, side.length - 0.1], [Y.floor + 0.1, -2.6, -0.3], { lit: 1, run: 9, behind: ['hall'], street: true })
+  glazing(c, back, [0.1, back.length - 0.3], [Y.floor + 0.1, -2.6, -0.3], { lit: 1, run: 9, behind: ['hall'], street: true })
   glassDoor(c, back, { x: 3.2, w: 1.9, y: -2.7 })
   red(c, board2, 'APOTHEKA', { s: 2.9, y: 0.35, height: 0.4 })
   names(c, board2, [[2.9, -0.65, 'BOOST', 0.5], [2.9, -1.6, 'AVANCIA', 0.4], [2.9, -2.6, 'KAMEE EHE', 0.32]])
@@ -44,12 +44,12 @@ export function north(c) {
   for (const y of c.near ? [0.7, 2.9] : []) board(c, w, 3.1, 18.6, y - 0.04, y + 0.04, STEEL, 0.09)
   red(c, w, 'H&M', { s: 10, y: 1.2, height: 1.1, lean: 0.2, far: true, lift: 0.14 })
   red(c, w, 'H&M', { s: 5.2, y: -4.2, height: 1.1, lean: 0.2, lift: 0.06 })
-  glazing(c, w, [7.8, 12.8], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.9, 1], run: 8 })
-  glazing(c, w, [13.5, 18.5], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.8, 1], run: 8 })
-  glassDoor(c, w, { x: 10.3, w: 2.2, y: -2.5 })
-  glassDoor(c, w, { x: 16, w: 2, y: -2.5 })
+  glazing(c, w, [7.8, 12.8], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.9, 1], run: 8, behind: ['clothes'], street: true })
+  glazing(c, w, [13.5, 18.5], [Y.floor + 0.1, -2.4, -0.4], { bay: 1.25, lit: 1, levels: [0.8, 1], run: 8, behind: ['clothes'], street: true })
+  glassDoor(c, w, { x: 10.3, w: 2.2, y: -2.5, kind: 'clothes' })
+  glassDoor(c, w, { x: 16, w: 2, y: -2.5, kind: 'clothes' })
   red(c, w, 'H&M', { s: 16, y: -2.2, height: 0.55, lean: 0.2, lift: 0.14 })
-  const door = { x: 35.6, w: 3.6, y: -2.3, leaves: 3 }
+  const door = { x: 35.6, w: 3.6, y: -2.3, leaves: 3, kind: 'grocery' }
   golden(c, w, [18.7, L], Y.main, [
     [roundTree(9.1, 2), 20.8], [giraffe, 25.1], [tree(11.1, 2.2), 28.8], [conifer(8.2, 1.3), 31.5], [conifer(9.1, 1.6), 39.2], [palm(10.9), 41.8], [bush(1.7, 2), 45.5],
     [parrot, 44.2, 6], [bird, 46.2, 9.4], [bird, 48, 8.6, -1], [roundTree(6.9, 1.3), 50.2], [bird, 51.9, 9.3], [shrubPalm(3.4, 1.5), 53.2], [palm(10.9, 1.8), 56.5], [tree(8.9, 1.9), 62.6], [elephant, 66.4], [tree(8.9, 1.8), 71.3],
@@ -63,14 +63,15 @@ export function north(c) {
 export function northWest(c) {
   const { corner, high, slot, apollo } = WALLS
   ribbed(c, corner, 0, corner.length, Y.foot, Y.main, BLACK)
-  glazing(c, corner, [0.1, corner.length - 0.1], [Y.floor + 0.1, -2.7, -0.7, 0.2, 2.5, 4.8, Y.main - 0.2], { bay: 1, lit: [1, 0.6, 0.6, 0.6, 0.6, 0], levels: [0.4, 0.8], run: 9 })
-  for (const x of [2.7, 7]) glassDoor(c, corner, { x, w: x > 5 ? 2.8 : 1.7, y: -2.75, leaves: x > 5 ? 3 : 2 })
+  for (const [x0, x1, kind] of [[0.1, 5, 'clothes'], [5, corner.length - 0.1, 'pub']]) glazing(c, corner, [x0, x1], [Y.floor + 0.1, -2.7, -0.7, 0.2, 2.5, 4.8, Y.main - 0.2], { bay: 1, lit: [1, 0.9, 0.6, 0.6, 0.6, 0], levels: [0.6, 0.9], run: 9, behind: [kind], street: true })
+  glassDoor(c, corner, { x: 2.7, w: 1.7, y: -2.75, kind: 'clothes' })
+  glassDoor(c, corner, { x: 7, w: 2.8, y: -2.75, leaves: 3, kind: 'pub' })
   names(c, corner, [[2.9, -2.1, 'SPORTLAND', 0.45], [2.9, -2.5, 'OUTLET', 0.26], [7, -2.3, "O'LEARYS", 0.55]], { lift: 0.14 })
   c.lamp(corner, 4.6, 2.4, 20, 9)
 
   const shop = { x: 8.5, w: 3.6, y: -2.75 }
   golden(c, high, [0, high.length], Y.main, [[tree(8, 1.5), 2.2], [palm(10.2), 5.8], [tree(7.4, 1.5), 11.6], [bird, 14.5, 8.3], [shrubPalm(6, 1.7), 16], [deer, 19.3], [conifer(8.5, 1.4), 22.6]], [shop])
-  glassDoor(c, high, { ...shop, w: 2 })
+  glassDoor(c, high, { ...shop, w: 2, kind: 'gifts' })
   board(c, high, 6.8, 10.2, -2.3, -1.6, [0.5, 0.5, 0.48], 0.12)
   name(c, high, 'KODUEKSTRA', { s: 8.5, y: -2.1, height: 0.32, lift: 0.13, colour: [0.05, 0.05, 0.05] })
   c.lamp(high, 8.5, 2.4, 14, 8)
@@ -80,7 +81,7 @@ export function northWest(c) {
   eeden(c, HIGH_WEST_WALL, { s: HIGH_WEST_WALL.length / 2, y: 14.9, width: 11.4, d: -0.8, roof: true })
 
   ribbed(c, slot, 0, slot.length, Y.foot, Y.main, BLACK)
-  glazing(c, slot, [0.1, slot.length - 0.1], [Y.floor + 0.1, -2.7, -0.7, 0.2, 2.5, 4.8, Y.main - 0.1], { bay: 0.95, lit: 0.6, levels: [0.3, 0.6], run: 4 })
+  glazing(c, slot, [0.1, slot.length - 0.1], [Y.floor + 0.1, -2.7, -0.7, 0.2, 2.5, 4.8, Y.main - 0.1], { bay: 0.95, lit: 0.6, levels: [0.3, 0.6], run: 4, street: true })
   name(c, slot, 'omniva', { s: slot.length / 2, y: -2.3, height: 0.5, lift: 0.14 })
   c.lamp(slot, 2, 2.2, 10, 7)
 
@@ -137,7 +138,7 @@ export function west(c) {
 export function low(c) {
   const { low: w, end } = WALLS
   const doors = [{ x: 5.75, w: 1.7, y: -2.5 }, { x: 14, w: 2, y: -2.5 }]
-  const kraba = { x: 39, w: 1.6, y: -2.5 }
+  const kraba = { x: 39, w: 1.6, y: -2.5, kind: 'gifts' }
   golden(c, w, [0, w.length], 0, [
     [shrubPalm(3.8, 1.5), 2.3], [conifer(3.2, 0.8, 4), 8.3], [fan(3.4, 0.9), 10.2], [fan(2.8, 0.8), 11.7], [bird, 16.5, 2.8], [bird, 18.6, 2.8, -1], [palm(4, 1.4), 21.3], [bird, 23.8, 2.8], [bush(1.4, 1.2), 25.2],
     [fan(3, 1.3, 9), 28.6], [monkey, 32.8], [fan(3, 1.3, 9), 36.3], [conifer(4, 1.1), 42.6], [heron, 46], [roundTree(3.9, 1), 49.2],

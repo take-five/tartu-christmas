@@ -20,7 +20,7 @@ export const wallOf = (ring, i) => facing(ring[(i + 1) % ring.length], ring[i], 
 export function piece(ctx, wall, [y0, y1], openings, { far, random, dark = false, x0 = 0, x1 = wall.length }) {
   ctx.plaster.surface = dark ? surfaceValue(SURFACE.uprightBoards, 0.5) : surfaceValue(SURFACE.plaster, 0.2)
   const inside = openings.filter((o) => o.y >= y0 && o.y + o.h <= y1 && o.x - o.w / 2 > x0 && o.x + o.w / 2 < x1)
-  windowWall(ctx, wall, [x0, x1, y0, y1], inside, dark ? DARK : WHITE, { far, random, frame: FRAME, lit: 0.45 })
+  windowWall(ctx, wall, [x0, x1, y0, y1], inside, dark ? DARK : WHITE, { far, random, frame: FRAME, lit: 0.45, plain: false })
   for (const { x, w, y, h, wood, timber } of inside) {
     const s = wall.length - x
     if (wood) face(ctx.wood, wall, s - w / 2, s + w / 2, ...wood, PANEL, 0.03)

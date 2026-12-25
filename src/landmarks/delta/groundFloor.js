@@ -17,10 +17,10 @@ export function groundFloor(ctx, { low, far, random }) {
   ctx.colliders.push({ ring: GROUND })
   GROUND.forEach((_, i) => {
     const wall = frontFrame(GROUND, i)
-    const glass = (s0, s1, lit, levels) => curtain(ctx, wall, { s0, s1, y0: low + 0.55, y1: Y.soffit, floors: 1, spandrel: 0, bay: 1.35, random, lit, levels, run: 5, colour: FRAME, far, d: 0.02, shelves: false })
+    const glass = (s0, s1, lit, levels, behind = 'office') => curtain(ctx, wall, { s0, s1, y0: low + 0.55, y1: Y.soffit, floors: 1, spandrel: 0, bay: 1.35, random, lit, levels, run: 5, colour: FRAME, far, d: 0.02, behind })
     face(ctx.paint, wall, 0, wall.length, low, Y.soffit, STONE)
     if (DARK.includes(i)) return
-    if (i === CAFE_FRONT || i === CAFE_END) return glass(0.1, wall.length - 0.1, 1, [0.75, 1])
+    if (i === CAFE_FRONT || i === CAFE_END) return glass(0.1, wall.length - 0.1, 1, [0.75, 1], ['cafe'])
     // A blind wall is beside the corner at the bridge.
     if (i === LOW) return glass(0.3, wall.length - 9, 0.7, [0.4, 0.8])
     if (i === STREET) return street(ctx, wall, glass, low)
@@ -40,7 +40,7 @@ export function groundFloor(ctx, { low, far, random }) {
 function street(ctx, wall, glass, low) {
   let from = 0
   for (const [a, b] of [...STREET_WALLS, [wall.length, wall.length]]) {
-    if (a > from) glass(from, a - 0.05, from === 17.5 ? 1 : 0.4, [0.4, 0.9])
+    if (a > from) from === 17.5 ? glass(from, a - 0.05, 1, [0.6, 0.9], ['hall']) : glass(from, a - 0.05, 0.4, [0.4, 0.9])
     from = b
   }
   // The edge of the white wall leans, so that its upper end is longer.

@@ -2,7 +2,7 @@ import { opening } from '../../city/facade.js'
 import { cells } from '../../city/fronts/cells.js'
 import { sash } from '../../city/facade/windows.js'
 import { wallFrame } from '../../geo/MeshBuilder.js'
-import { face, pane, plainSeed } from './building.js'
+import { face, knownSeed, pane, plainSeed } from './building.js'
 
 /** A wall from its left end to its right end [x, z] for a viewer in front of it. `s` starts at the right end, as in a house of the map. */
 export function facing(left, right, base) {
@@ -12,13 +12,13 @@ export function facing(left, right, base) {
 }
 
 /**
- * A piece of wall [x0, x1, y0, y1] with its openings { x, w, y, h, arch, solid, panes, light }. Every `x` counts from the left end
- * for a viewer. Without a `light`, the share `lit` of the windows is lit. Near and far have the same lit rooms.
+ * A piece of wall [x0, x1, y0, y1] with its openings { x, w, y, h, arch, solid, panes, light, behind }. Every `x` counts from the left end
+ * for a viewer. `behind` is as in `curtain`. Without a `light`, the share `lit` of the windows is lit. Near and far have the same lit rooms.
  */
 export function windowWall(ctx, wall, [x0, x1, y0, y1], openings, colour, { far, random, frame, panes = 'cross', lit = 0.45, plain = true }) {
   const box = { s0: wall.length - x1, s1: wall.length - x0, y0, y1 }
   const list = openings.map((o) => ({
-    ...o, s: wall.length - o.x, seed: plain ? plainSeed(random, false) : random(), glow: random() < lit ? random.range(0.5, 1) : 0.015,
+    ...o, s: wall.length - o.x, seed: o.behind ? knownSeed(o.behind, random) : plain ? plainSeed(random, false) : random(), glow: random() < lit ? random.range(0.5, 1) : 0.015,
   })).map((o) => ({ ...o, glow: o.light ?? o.glow }))
   const parts = cells(box, list)
   if (!parts) throw new Error('Straight cuts cannot part these openings')

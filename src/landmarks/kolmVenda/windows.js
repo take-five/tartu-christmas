@@ -9,8 +9,8 @@ const tall = (x, n, w = 2) => ({ x, w, y: head(n) - TALL, h: TALL, panes: 'pair'
 const small = (x, n, w = 1.15) => ({ x, w, y: head(n) - TALL + PANEL, h: TALL - PANEL, panes: 'one', wood: [head(n) - TALL, head(n) - TALL + PANEL] })
 const below = (x, n) => ({ x, w: 1.15, y: head(n) - TALL, h: TALL - PANEL, panes: 'one', wood: [head(n) - PANEL, head(n)] })
 const slim = (x, n) => ({ x, w: 0.95, y: head(n) - TALL, h: TALL, panes: 'one' })
-const shop = (x, w, panes = 'pair') => ({ x, w, y: Y.floor + 0.1, h: 2.9, panes, light: 0.9, timber: true })
-const slot = (x) => ({ x, w: 0.75, y: Y.floor + 0.1, h: 2.9, panes: 'one', timber: true })
+const shop = (x, w, panes = 'pair') => ({ x, w, y: Y.floor + 0.1, h: 2.9, panes, light: 0.9, timber: true, behind: 'office' })
+const slot = (x) => ({ x, w: 0.75, y: Y.floor + 0.1, h: 2.9, panes: 'one', timber: true, behind: 'office' })
 const column = (make, x, storeys, ...rest) => storeys.map((n) => make(x, n, ...rest))
 const UPPER = [2, 3, 4, 5]
 
@@ -48,7 +48,7 @@ export const NORTH_47 = {
 export const RIVER_47 = [2.6, 6.6, 10.6].flatMap((x) => column(tall, x, [2, 3, 4], 1.8))
 
 /** Ground floor to the yard: doors of the flats and slim windows with timber at their sides. */
-const garden = (...list) => list.map(([x, w]) => ({ ...shop(x, w), light: undefined }))
+const garden = (...list) => list.map(([x, w]) => ({ ...shop(x, w), light: undefined, behind: undefined }))
 export const GROUND_YARD_45 = garden([4, 1.8], [9, 1.8], [14, 2.6], [19, 1.8], [23.5, 1.8])
 export const GROUND_LINK = garden([3.2, 2.6], [7, 1])
 export const GROUND_NORTH_47 = garden([19.5, 1.6], [22.5, 2.4], [26, 1.4], [29.5, 1.6], [32.6, 1.4])

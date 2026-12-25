@@ -105,7 +105,8 @@ function hall(part) {
   for (const wall of [platform, end, street, joint]) face(ctx.plaster, wall, 0, wall.length, low - 0.3, y(HALL), wall === street ? PALE : GREY)
   flatRoof(ctx, ring, y(HALL), GREY, { rim: 0.25, over: 0.05 })
   const L = street.length
-  const glass = (wall, s0, s1, h0, h1, look = {}) => ribbon(ctx, wall, { s0, s1, y0: y(h0), top: y(h1), bay: 1.5, d: 0.03, random, lit: 0.9, levels: [0.6, 0.9], run: 5, shelves: false, colour: DARK, far, ...look })
+  // Nobody sees the benches through the high windows.
+  const glass = (wall, s0, s1, h0, h1, look = {}) => ribbon(ctx, wall, { s0, s1, y0: y(h0), top: y(h1), bay: 1.5, d: 0.03, random, lit: 0.9, levels: [0.6, 0.9], run: 5, behind: h0 > 1.5 ? ['empty'] : ['hall'], colour: DARK, far, ...look })
   const joints = (wall, s0, s1, step) => {
     if (!far) for (let s = s0; s <= s1; s += step) face(ctx.plaster, wall, s - 0.015, s + 0.015, low, y(HALL), DARK, 0.008)
   }
@@ -225,7 +226,7 @@ function highPart(part) {
       const [s0, s1] = span(piece)
       const shop = piece === solid[0]
       face(ctx.plaster, wall, s0, s1, low - 0.3, y(PASSAGE), shop ? DARK : BROWN)
-      if (shop) ribbon(ctx, wall, { s0: s0 + 0.3, s1: s1 - 0.3, y0: y(0.3), top: y(2.9), bay: 1.7, d: 0.03, random, lit: 0.95, levels: [0.7, 1], run: 6, shelves: false, goods: side === 1, colour: DARK, far })
+      if (shop) ribbon(ctx, wall, { s0: s0 + 0.3, s1: s1 - 0.3, y0: y(0.3), top: y(2.9), bay: 1.7, d: 0.03, random, lit: 0.95, levels: [0.7, 1], run: 16, behind: side ? ['grocery'] : ['cafe'], colour: DARK, far })
     }
     const [c0, c1] = span([0, WAYS[0][0] - 0.4])
     canopy(part, wall, c0, c1, side ? c0 + 2 : c0 + 5)

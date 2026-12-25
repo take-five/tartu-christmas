@@ -1,6 +1,6 @@
 import { OFFICE } from '../../city/facade/glass.js'
 import { rgb } from '../../geo/MeshBuilder.js'
-import { roomLights } from './building.js'
+import { joined, roomLights } from './building.js'
 
 const FRAME = rgb('#23282c')
 const LAMP = [1.5, 1.65, 1.55]
@@ -16,20 +16,22 @@ export const along = (line) => (s) => {
 /**
  * One row of glass from the left end `s0` to `s1`, for a wall from `fromLeft`. `top` is a height or a line of `along`,
  * because some roofs slope. Rooms are several panes wide. `lamps` shows the square lamps on the ceiling of lit offices,
- * and `strip` a line of light below the ceiling. `office` has pale rooms, and `goods` a shop window.
+ * and `strip` a line of light below the ceiling. `office` has pale rooms, and `behind` is as in `curtain`, for a level top.
  */
-export function ribbon(ctx, wall, { s0, s1, y0, top, bay = 1.4, d = 0, random, lit = 0.35, levels, run = 4, office = false, shelves = !office, goods = false, lamps, strip, colour = FRAME, far }) {
+export function ribbon(ctx, wall, { s0, s1, y0, top, bay = 1.4, d = 0, random, lit = 0.35, levels, run = 4, office = false, shelves = !office, behind, lamps, strip, colour = FRAME, far }) {
   const high = typeof top === 'number' ? () => top : top
   const bays = Math.max(1, Math.round((s1 - s0) / bay))
   const w = (s1 - s0) / bays
   const n = [wall.n[0], 0, wall.n[1]]
   // Each bay of an office shows another part of the room.
-  roomLights(bays, { random, lit, levels, run, drapes: false, shelves }).forEach(({ seed, level }, k) => {
-    const [a, b] = [s0 + k * w, s0 + (k + 1) * w]
+  const rooms = roomLights(bays, { random, lit, levels, run, drapes: false, shelves, behind })
+  const pieces = behind ? joined(rooms) : rooms.map((room, k) => [room, k, k + 1])
+  pieces.forEach(([{ seed, level }, k, end]) => {
+    const [a, b] = [s0 + k * w, s0 + end * w]
     const [ya, yb] = [high(a), high(b)]
     const most = Math.max(ya, yb)
     const v = (y) => (y - y0) / (most - y0)
-    ctx.window.poly([wall.at(a, y0, d), wall.at(b, y0, d), wall.at(b, yb, d), wall.at(a, ya, d)], n, [1, 1, 1], [[0, 0], [1, 0], [1, v(yb)], [0, v(ya)]], [w, most - y0, office ? OFFICE + ((seed + k * 0.37) % 1) : seed, goods && level > 0.1 ? -level : level])
+    ctx.window.poly([wall.at(a, y0, d), wall.at(b, y0, d), wall.at(b, yb, d), wall.at(a, ya, d)], n, [1, 1, 1], [[0, 0], [1, 0], [1, v(yb)], [0, v(ya)]], [b - a, most - y0, office ? OFFICE + ((seed + k * 0.37) % 1) : seed, level])
     const place = random()
     if (level < 0.1) return
     const quad = (u0, u1, v0, v1) => {
