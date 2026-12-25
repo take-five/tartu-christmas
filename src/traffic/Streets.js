@@ -206,6 +206,17 @@ export class Streets {
     return needs.map((n) => n / all)
   }
 
+  /** How many lanes on the right side nobody comes to, because the right lane of the street before goes to a slip road. */
+  #unused(id) {
+    const [{ from }] = this.lanes(id)
+    const into = (this.turns[from] ?? []).filter((_, i, list) => i % 2 === 0 && list[i + 1] === id)
+    if (into.length !== 1) return 0
+    const [before, ahead] = [this.lanes(into[0]), aheadOf(this.#onward(into[0]))]
+    const at = ahead.findIndex(({ out }) => out[0].id === id)
+    if (before.length === 1 || at < 1 || this.arrows[into[0]]) return 0
+    return this.lanes(id).length - before.filter((_, k) => forkOf(k, before, ahead) === at).length
+  }
+
   /** The junction with all ways through it. */
   junction(number) {
     if (!this.junctions.has(number)) this.junctions.set(number, this.#build(number))
@@ -241,19 +252,22 @@ export class Streets {
         }
         continue
       }
-      const ahead = list.filter((o) => !o.side).sort((a, b) => b.angle - a.angle)
+      const ahead = aheadOf(list)
       // Who turns uses the lane on that side. The others go on in their lane, and at a fork the lanes share the streets.
       for (const { out, side } of list) {
         if (side > 0) add(into[0], out[0], side)
         if (side < 0) add(into.at(-1), out.at(-1), side)
       }
-      const forkOf = (k) => Math.round((k * (ahead.length - 1)) / (into.length - 1))
-      if (ahead.length === 1) goOn(into, ahead[0].out)
-      else into.forEach((lane, k) => ahead.forEach(({ out }, i) => {
+      if (ahead.length === 1) {
+        // Cars of a lane that joins another one waited for minutes beside a lane that was empty.
+        const [{ out }] = ahead
+        const empty = Math.max(0, Math.min(into.length - out.length, this.#unused(into[0].id)))
+        for (const lanes of [into.slice(0, empty), into.slice(empty)]) if (lanes.length) goOn(lanes, out)
+      } else into.forEach((lane, k) => ahead.forEach(({ out }, i) => {
         if (into.length === 1) add(lane, out[i ? out.length - 1 : 0], 0)
-        else if (i === forkOf(k)) {
+        else if (i === forkOf(k, into, ahead)) {
           // Lanes that go to one street stay side by side. In one lane their cars stood in a queue beside an empty lane.
-          const mates = into.filter((_, n) => forkOf(n) === i)
+          const mates = into.filter((_, n) => forkOf(n, into, ahead) === i)
           const at = mates.indexOf(lane)
           add(lane, out[i ? Math.max(0, out.length - mates.length + at) : Math.min(at, out.length - 1)], 0)
         }
@@ -289,6 +303,11 @@ export class Streets {
     }
   }
 }
+
+/** The streets that go straight on, from the right to the left. */
+const aheadOf = (onward) => onward.filter((o) => !o.side).sort((a, b) => b.angle - a.angle)
+/** The street that lane k takes where several ones go straight on. */
+const forkOf = (k, into, ahead) => Math.round((k * (ahead.length - 1)) / (into.length - 1))
 
 /** The turn from one lane to another, positive to the right. */
 function angleOf(a, b) {
