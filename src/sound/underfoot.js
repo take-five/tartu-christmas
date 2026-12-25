@@ -2,6 +2,7 @@ import { inside, distanceToSegment } from '../geo/polygon.js'
 import { hasVehicles, roadWidth } from '../city/roads.js'
 import { SOFT, surfaceOf } from '../city/surfaces.js'
 import { swept } from '../city/wear.js'
+import { ROOMS } from '../rooms/list.js'
 import { RINK, locate } from '../square/layout.js'
 
 /** A floor this much above the ground is a bridge, stairs or the rink. */
@@ -16,6 +17,8 @@ const isBare = (road) => !road.steps && !road.area && surfaceOf(road) !== SOFT &
 /** What the feet of the player are on: 'snow', 'paving' or 'wood'. `floor` is the height of the feet. */
 export function underfoot(city, x, z, floor) {
   if (floor > city.terrain.ground(x, z) + RAISED) {
+    const room = ROOMS.find((r) => r.holds(x, floor, z, city.terrain.ground))
+    if (room) return room.flooring === 'boards' ? 'wood' : 'paving'
     const [u, v] = locate(x, z)
     if (Math.hypot(u - RINK.u, v - RINK.v) < RINK.ru + 4) return 'wood'
     const wooden = [...city.decks, ...city.stairs].some((d) => isWood(d) && inside(d.ring, x, z)) || city.roadLookup.at(x, z, 2).some((r) => r.bridge && isWood(r) && onLine(r.line, roadWidth(r) + 1, x, z))

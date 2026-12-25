@@ -2,6 +2,7 @@ import { City } from '../city/City.js'
 import { Markings } from '../city/markings/Markings.js'
 import { pavingOf } from '../city/streets/paving.js'
 import { wearMap } from '../city/wear.js'
+import { addTestRoom } from '../rooms/list.js'
 import { detailedModel } from '../statues/detailedModel.js'
 import { joinTown } from '../town/wholeCity.js'
 import { buildTile } from './buildTile.js'
@@ -15,6 +16,7 @@ self.onmessage = ({ data }) => {
   if (data.map) {
     plain = data.plain
     nearWear = data.wear
+    if (data.hasTestRoom) addTestRoom()
     city = new City({ ...JSON.parse(data.map), fronts: JSON.parse(data.fronts), streets: JSON.parse(data.streets) }, data.heights)
     if (data.town) city = joinTown(city, data.town)
     city.markings = new Markings(JSON.parse(data.markings), pavingOf(city.streets))

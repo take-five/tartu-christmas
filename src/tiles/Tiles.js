@@ -40,8 +40,8 @@ export class Tiles {
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
   }
 
-  open(map, fronts, streets, heights, town, markings) {
-    this.worker.postMessage({ map, fronts, streets, heights, town, markings, plain: this.plain, wear: this.wear })
+  open(map, fronts, streets, heights, town, markings, hasTestRoom = false) {
+    this.worker.postMessage({ map, fronts, streets, heights, town, markings, hasTestRoom, plain: this.plain, wear: this.wear })
   }
 
   /** Builds the tiles that waited for a part of the city. Tiles that were built without it start again. */
@@ -243,7 +243,12 @@ export class Tiles {
 
   /** The statues of the near tiles, for statues/StatueDetails.js. */
   statues() {
-    return [...this.tiles.values()].flatMap(({ near, figures }) => (near ? figures : []))
+    return [...this.tiles.values()].flatMap(({ near, figures }) => (near ? figures.filter((f) => !f.room) : []))
+  }
+
+  /** The closed fronts of rooms, for rooms/Rooms.js. */
+  roomFronts() {
+    return [...this.tiles.values()].flatMap(({ figures }) => figures.filter((f) => f.room))
   }
 
   /** Obstacles of the tile at a place and of its neighbours. */
