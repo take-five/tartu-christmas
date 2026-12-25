@@ -102,6 +102,7 @@ test('the cells cover the wall once, and each has its own opening', () => {
 test('the page does not load notes, and each sign text is there once', () => {
   assert.deepEqual(packed({ id: 7, address: 'Uus 1', sources: { a: 'b' }, walls: [{ ringPoint: 0, length: 10, source: 'a', pipes: [1] }] }), { id: 7, walls: [{ ringPoint: 0, pipes: [1] }] })
   assert.deepEqual(textsOf([{ walls: [{ signs: [{ text: 'B' }, { text: 'A' }] }] }, { walls: [{ signs: [{ text: 'B' }] }, {}] }, {}]), ['A', 'B'])
+  assert.deepEqual(textsOf([{ walls: [{ signs: [{ text: 'B' }], doors: [{ hours: ['L 10–16', 'E–R 9:00–18'] }, {}] }] }]), ['B', 'E–R 9:00–18', 'L 10–16'])
 })
 
 test('all files in data/fronts are possible, and public/fronts.json has them. Run node tools/fronts/pack.mjs after a change', () => {

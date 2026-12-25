@@ -5,6 +5,7 @@ import CELLS from '../src/city/facade/shopCells.json' with { type: 'json' }
 import { WORDS } from '../src/city/facade/labels.js'
 import SHOPS from '../src/data/shops.json' with { type: 'json' }
 import { kindAt, shopsIn } from '../src/city/facade/shopsIn.js'
+import { hoursOf } from '../tools/shopWindows/hours.mjs'
 import { kindOf } from '../tools/shopWindows/kindOf.mjs'
 import { SHOP_KINDS, frontCell, kindTable, roomCell, shopSeed, wordOf } from '../src/city/facade/shopKinds.js'
 
@@ -92,4 +93,13 @@ test('cosmetics and pizza have rooms of their own', () => {
   assert.equal(kindOf({ shop: 'chemist', name: 'Tradehouse' }), 'beauty')
   assert.equal(kindOf({ amenity: 'pharmacy' }), 'pharmacy')
   assert.equal(kindOf({ highway: 'residential' }), undefined)
+})
+
+test('opening hours become lines in Estonian, and hours that are not plain give none', () => {
+  assert.deepEqual(hoursOf('Mo-Fr 10:00-18:00; Sa 10:00-16:00'), ['E–R 10–18', 'L 10–16'])
+  assert.deepEqual(hoursOf('Mo-Th,Su 10:00-24:00; Fr-Sa 10:00-02:00'), ['E–N 10–24', 'R–L 10–2', 'P 10–24'])
+  assert.deepEqual(hoursOf('Mo-We 11:30-22:00, Th 11:30-23:00, Fr,Sa 13:00-01:00; Su off'), ['E–K 11:30–22', 'N 11:30–23', 'R–L 13–1', 'P suletud'])
+  assert.deepEqual(hoursOf('Su-We 11:30-01:00'), ['E–K 11:30–1', 'P 11:30–1'])
+  assert.deepEqual(hoursOf('10:00-22:00'), ['E–P 10–22'])
+  for (const other of ['We-Sa 19:00+', '24/7', 'Mo-Fr 10:00-18:00; PH off', 'by appointment']) assert.equal(hoursOf(other), null)
 })

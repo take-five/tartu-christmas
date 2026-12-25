@@ -29,7 +29,7 @@ const cellOfWord = (word) => {
 const cellOfGlyph = (glyph) => ({ x: GLYPHS.indexOf(glyph) * SHEET.glyph, y: (FIRST_NAME_ROW - 1) * SHEET.row, w: SHEET.glyph })
 
 // The worker that builds the houses cannot measure text, so the width of a name comes from these shares of the font size.
-const NARROW = { i: 0.23, j: 0.23, l: 0.23, '.': 0.28, ' ': 0.28, '-': 0.34, f: 0.28, t: 0.28, r: 0.34, m: 0.84, w: 0.73, M: 0.84, W: 0.95 }
+const NARROW = { i: 0.23, j: 0.23, l: 0.23, '.': 0.28, ' ': 0.28, '-': 0.34, f: 0.28, t: 0.28, r: 0.34, m: 0.84, w: 0.73, M: 0.84, W: 0.95, ':': 0.28, ...Object.fromEntries([...'0123456789'].map((digit) => [digit, 0.58])) }
 const nameWidth = (text) => {
   const letters = [...text.normalize('NFD')].filter((c) => !/\p{M}/u.test(c))
   return Math.ceil(44 * letters.reduce((sum, c) => sum + (NARROW[c] ?? (c < 'a' ? 0.72 : 0.56)), 0)) + 2 * NAME_MARGIN
@@ -79,6 +79,12 @@ export function numberPlate(builder, wall, number, s, y, { board, rim }) {
 }
 
 export const signWidth = ({ w }, height = NAME_HEIGHT) => (w / SHEET.row) * height
+
+/** A line of text on paper. `name` is its place on the sheet, and `s` is its left end for a reader. */
+export function printedLine(builder, wall, name, s, y, height, d, colour) {
+  const width = signWidth(name, height)
+  cell(builder, wall, name, s - width, y, width, height, d, colour)
+}
 
 /** A plate with the name of a street. `name` is its place on the sheet, and `s` is the middle of the plate. */
 export function streetSign(builder, wall, name, { s, y, height }, d, { board }) {

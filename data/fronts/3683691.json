@@ -43,7 +43,7 @@
       ],
       "doors": [
         {"x": 8.8, "y": 1.5, "w": 1.4, "h": 3.2, "colour": "#6b6a3a", "light": 0.8, "hood": "flat"},
-        {"x": 21.7, "y": 1.5, "w": 2.5, "h": 3.1, "colour": "#6b6a3a", "kind": "glass", "light": 0.9},
+        {"x": 21.7, "y": 1.5, "w": 2.5, "h": 3.1, "colour": "#6b6a3a", "kind": "glass", "light": 0.9, "hours": ["E–R 9–18", "L 10–16"]},
         {"x": 28.4, "y": 1.2, "w": 1.3, "h": 3.3, "colour": "#4a3a2a", "source": "air"},
         {"x": 34, "y": 1.5, "w": 1.4, "h": 3.2, "colour": "#6b6a3a", "light": 0.8, "hood": "flat", "source": "air"}
       ],

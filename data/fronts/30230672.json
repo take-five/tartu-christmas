@@ -23,7 +23,7 @@
       ],
       "doors": [
         {"x": 4.3, "y": 5.45, "w": 1.15, "h": 2.4, "kind": "panel", "light": 2.2, "colour": "#565b60", "surround": "flat", "hood": "flat"},
-        {"x": 16.45, "y": 0.55, "w": 2.3, "h": 3.25, "kind": "glass", "behind": "restaurant", "colour": "#3c4046", "source": "meat"}
+        {"x": 16.45, "y": 0.55, "w": 2.3, "h": 3.25, "kind": "glass", "behind": "restaurant", "colour": "#3c4046", "source": "meat", "hours": ["E–N 11:30–23", "R–L 11:30–24", "P 12–20"]}
       ],
       "zones": [
         {"to": 1.45, "colour": "#97979a"},
@@ -55,7 +55,7 @@
       "source": "grey",
       "parts": [
         {"from": 0, "to": 6.86, "colour": "#cfccc0", "eave": 12.98, "zones": [{"to": 4.6, "colour": "#d9d9d8"}], "windows": [{"x": [1.35, 4.1, 6.0], "y": 9.85, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "sill"}, {"x": [1.35, 4.1, 6.0], "y": 5.75, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "sill"}, {"x": [4.75], "y": 1.75, "w": 2.5, "h": 2.35, "kind": "shop", "behind": "restaurant"}], "passages": [{"x": 1.75, "y": 0.7, "w": 2.5, "h": 3.1}], "bands": [{"y": 12.0, "h": 0.12, "d": 0.12, "colour": "#bfbcb0"}], "pilasters": {"x": [0.6, 1.4, 2.2, 3.0, 3.8, 4.6, 5.4, 6.2], "w": 0.12, "d": 0.08, "from": 12.12, "to": 12.9}},
-        {"from": 6.86, "to": 12.94, "colour": "#cfccc0", "zones": [{"to": 4.6, "colour": "#d9d9d8"}], "windows": [{"x": [8.5, 10.4], "y": 13.0, "w": 1.0, "h": 1.2, "panes": "pair", "surround": "sill"}, {"x": [8.5, 10.4], "y": 9.85, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "sill"}, {"x": [8.5, 10.4], "y": 5.75, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "sill"}], "doors": [{"x": 8.7, "y": 1.1, "w": 2.3, "h": 2.75, "kind": "glass", "behind": "restaurant", "colour": "#33363a", "arch": 0.7, "surround": "wide", "trim": "#dcdcdc"}], "pipes": [7.1], "lamps": [{"x": 10.4, "y": 2.5}], "cornice": {"h": 0.3, "d": 0.3, "colour": "#bfbcb0"}, "signs": [{"text": "CHEZ ANDRÉ", "kind": "hanging", "x": 10.75, "y": 4.15, "w": 1.25, "h": 0.85, "colour": "#1b1b1d"}]},
+        {"from": 6.86, "to": 12.94, "colour": "#cfccc0", "zones": [{"to": 4.6, "colour": "#d9d9d8"}], "windows": [{"x": [8.5, 10.4], "y": 13.0, "w": 1.0, "h": 1.2, "panes": "pair", "surround": "sill"}, {"x": [8.5, 10.4], "y": 9.85, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "sill"}, {"x": [8.5, 10.4], "y": 5.75, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "sill"}], "doors": [{"x": 8.7, "y": 1.1, "w": 2.3, "h": 2.75, "kind": "glass", "behind": "restaurant", "colour": "#33363a", "arch": 0.7, "surround": "wide", "trim": "#dcdcdc", "hours": ["E–R 12–23", "L 15–23", "P 15–21"]}], "pipes": [7.1], "lamps": [{"x": 10.4, "y": 2.5}], "cornice": {"h": 0.3, "d": 0.3, "colour": "#bfbcb0"}, "signs": [{"text": "CHEZ ANDRÉ", "kind": "hanging", "x": 10.75, "y": 4.15, "w": 1.25, "h": 0.85, "colour": "#1b1b1d"}]},
         {"from": 12.94, "to": 17.2, "colour": "#cfccc0", "eave": 13.0, "zones": [{"to": 4.6, "colour": "#d9d9d8"}], "windows": [{"x": [13.6, 15.15], "y": 9.85, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "sill"}, {"x": [13.6, 15.15], "y": 5.75, "w": 1.05, "h": 2.05, "panes": "cross", "surround": "sill"}, {"x": [14.6], "y": 1.75, "w": 2.4, "h": 2.35, "kind": "shop", "behind": "restaurant", "source": "guess"}], "pipes": [17.0], "bands": [{"y": 12.0, "h": 0.12, "d": 0.12, "colour": "#bfbcb0"}], "pilasters": {"x": [13.3, 14.0, 14.7, 15.4, 16.1, 16.7], "w": 0.12, "d": 0.08, "from": 12.12, "to": 12.9}}
       ]
     },
