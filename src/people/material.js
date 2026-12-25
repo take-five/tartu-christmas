@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
+import { BRIGHTEST, SKIN_PARS, SKIN_SHINE, SKIN_SURFACE } from './skin.js'
 import { ADULT_EYE, CANDLE, LANTERN } from './candles.js'
 import { BLINK, BLINK_PARS, GAZE_PARS } from './gaze.js'
 import { faceUniforms, EYE_PARS, FACE_PARS, LOOK } from './face.js'
@@ -113,10 +114,14 @@ const COLOUR = /* glsl */ `
     vec4 texel = textureGrad( map, at, atX, atY );
     if ( ${is('skin')} ) {
       // On the head, a lower alpha marks painted hair.
-      diffuseColor.rgb = texel.rgb * mix( vec3( 1.0 ), vBand, clamp( 2.0 - 2.0 * texel.a, 0.0, 1.0 ) );
+      hairiness = isEye ? 0.0 : clamp( 2.0 - 2.0 * texel.a, 0.0, 1.0 );
+      diffuseColor.rgb = mix( texel.rgb, min( texel.rgb, ${BRIGHTEST} ) * vBand, hairiness );
       diffuseColor.a = 1.0;
       ${BLINK}
-    } else diffuseColor = vec4( texel.rgb * vTint, texel.a );
+    } else {
+      hairiness = 1.0;
+      diffuseColor = vec4( texel.rgb * vTint, texel.a );
+    }
   } else {
     vec3 tint = vTint;
     if ( ${is('scarf')} ) {
@@ -208,9 +213,9 @@ export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6, pi
   lit(material, field, {
     vertexPars: VERTEX_PARS + GAZE_PARS + FACE_PARS,
     vertex: 'vRest = position * REACH; vHeight = transformed.y;'.replace('REACH', REACH.toFixed(3)) + TO_FLAME,
-    pars: FRAGMENT_PARS + BLINK_PARS + EYE_PARS,
-    surface: SURFACE,
-    emissive: EMISSIVE + CANDLE_LIGHT,
+    pars: FRAGMENT_PARS + BLINK_PARS + EYE_PARS + SKIN_PARS,
+    surface: SURFACE + SKIN_SURFACE,
+    emissive: EMISSIVE + SKIN_SHINE + CANDLE_LIGHT,
     uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye }, bodySize: { value: eye / ADULT_EYE }, neckPivot: { value: pivot }, lidAt: { value: lid }, ...faceUniforms(face) },
   })
   material.userData.shared = { clothes: sheet?.colour, clothesNormals: sheet?.normal }
