@@ -14,7 +14,7 @@ import { balcony, floodlight, swag, wallLamp } from './parts.js'
 import { crownOf, riseOf } from '../facade/arch.js'
 import { cells } from './cells.js'
 import { middles, openingsOf } from './format.js'
-import { between, courses, panel, pilaster, statue, stripes } from './ornaments.js'
+import { between, courses, panel, pilaster, slats, statue, stripes } from './ornaments.js'
 import { bay } from './bay.js'
 import { canopy, column } from './canopy.js'
 import { mural } from './mural.js'
@@ -180,6 +180,11 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     ctx.plaster.surface = surface
     const [a, b] = [sOf(x0), sOf(x1)].sort((p, q) => p - q)
     stripes(ctx, wall, { ...row, s0: a, s1: b }, rgb(c), openings.map((o) => ({ s0: o.s - o.w / 2, s1: o.s + o.w / 2, y0: o.y, y1: crownOf(o) })))
+  }
+
+  if (near) for (const { colour: c, ...rows } of front.slats ?? []) {
+    trimSkin()
+    slats(ctx, wall, rows, rgb(c))
   }
 
   const gaps = openings.filter((o) => (o.door && !o.upstairs) || o.kind === 'passage' || o.y < (front.plinth?.to ?? -Infinity)).map((o) => [o.s - o.w / 2 - 0.1, o.s + o.w / 2 + 0.1])

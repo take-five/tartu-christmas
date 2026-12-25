@@ -35,6 +35,11 @@ export function stripes(ctx, wall, { s0, s1, from, to, step, w }, colour, openin
   }
 }
 
+/** Slats of the height `h` in front of the wall and its windows. Only their faces are drawn. */
+export function slats(ctx, wall, { from, to, step, h, d }, colour) {
+  for (let y = from; y + h < to + 0.01; y += step) ctx.plaster.poly([wall.at(0, y, d), wall.at(wall.length, y, d), wall.at(wall.length, y + h, d), wall.at(0, y + h, d)], [wall.n[0], 0, wall.n[1]], colour)
+}
+
 /** A raised field without an opening. From afar only its front shows. */
 export function panel(ctx, wall, { s, y, w, h, d = 0.04 }, colour, near) {
   if (near) return ctx.plaster.box(wall, s - w / 2, s + w / 2, y, y + h, 0, d, colour)

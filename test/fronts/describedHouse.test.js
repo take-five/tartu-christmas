@@ -176,6 +176,15 @@ test('painted stripes run up the wall and leave the openings free, near the play
   assert.deepEqual(green.filter(([x, y]) => x > 505 && x < 507 && y < 2.5), [])
 })
 
+test('metal slats go across the wall in front of the windows, near the player only', () => {
+  const front = (slats) => south({ windows: [{ x: [6], y: 2, w: 2, h: 1.5 }], slats })
+  const covered = (level) => build(front([{ from: 1, to: 5, step: 0.5, h: 0.1, d: 0.2, colour: '#00ff00' }]), { near: level })
+  // The rows start at 1, 1.5, ... and 4.5 m.
+  assert.equal(count(covered(true)) - count(build(front([]))), 16)
+  assert.equal(count(covered(false)), count(build(front([]), { near: false })))
+  assert.equal(points(covered(true).builders.plaster).filter(([, y, z]) => y > 1.9 && y < 3.4 && Math.abs(z - 510.2) < 1e-3).length, 12)
+})
+
 test('a column is round and stands between the heights of the file', () => {
   both((level) => {
     const column = (more) => points(build({ ...south({ pilasters: [{ x: [6], w: 0.6, d: 0.1, from: 3, to: 7, colour: '#00ff00', ...more }] }) }, { near: level }).builders.plaster).filter(([x, y, z]) => Math.abs(x - 506) < 0.5 && y > 2.9 && y < 7.1 && z > 510.09)
