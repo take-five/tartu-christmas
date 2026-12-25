@@ -1,0 +1,56 @@
+{
+  "id": 30224299,
+  "address": "Narva mnt 25a",
+  "sources": {"corner": "https://www.mapillary.com/app/?pKey=1152482185779087 (roadexplorer001, CC BY-SA 4.0, 2024-05-07)", "wide": "https://www.mapillary.com/app/?pKey=862916645424804 (jorrarro, CC BY-SA 4.0, 2024-08-17)", "street": "https://www.mapillary.com/app/?pKey=876791482899765 (richlv, CC BY-SA 4.0, 2019-04-22)"},
+  "colour": "#1f55a5",
+  "surface": "boards",
+  "sideSurface": "plaster",
+  "trim": "#1b4a90",
+  "frame": "#2b2e31",
+  "pipe": "#8a8f92",
+  "roof": {"cover": "sheet", "colour": "#7a7e81"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 38.6,
+      "source": "corner",
+      "zones": [{"to": 3.4, "colour": "#cfc8b8", "surface": "plaster"}, {"to": 12, "colour": "#1f55a5", "surface": "boards"}],
+      "windows": [
+        {"x": [1.95, 5.65], "y": 0.35, "w": 2.0, "h": 2.7, "panes": "pair", "surround": "none", "kind": "shop", "frame": "#2c2b29", "behind": "grocery"},
+        {"x": [13.9, 16.7, 19.5, 22.3], "y": 0.35, "w": 2.6, "h": 2.9, "panes": "triple", "surround": "none", "kind": "shop", "frame": "#2b2e31", "behind": "grocery"},
+        {"x": [17.5], "y": 4.6, "w": 2.4, "h": 0.8, "panes": "triple", "surround": "none", "frame": "#1b3a6a", "behind": "office"},
+        {"x": [22, 24.5, 27, 30, 33, 36], "y": 4.5, "w": 0.5, "h": 0.8, "panes": "one", "surround": "none", "frame": "#1b3a6a", "behind": "office"}
+      ],
+      "doors": [{"x": 3.8, "y": 0.3, "w": 1.6, "h": 2.6, "kind": "glass", "colour": "#2b2e31", "light": 0.5, "behind": "grocery"}],
+      "panels": [{"x": [9.8], "y": 0.6, "w": 5.0, "h": 2.6, "d": 0.08, "colour": "#cbc3c6", "surface": "plaster"}],
+      "signs": [
+        {"text": "COOP", "x": 4.0, "y": 3.85, "w": 6.6, "h": 1.7, "glow": "#f4f7fb"},
+        {"text": "KONSUM", "x": 10.6, "y": 4.15, "w": 4.6, "h": 0.95, "glow": "#f4f7fb"}
+      ],
+      "pilasters": {"x": [0.45], "w": 0.6, "d": 0.3, "to": 3.35, "round": true, "colour": "#d8d4c8"}
+    },
+    {
+      "ringPoint": 2,
+      "length": 24.7,
+      "source": "street",
+      "parts": [
+        {"from": 0, "to": 18.3, "zones": [{"to": 3.0, "colour": "#cfc8b8", "surface": "plaster"}, {"to": 12, "colour": "#1f55a5", "surface": "boards"}], "windows": [{"x": [2.6, 6.0, 9.4, 12.8, 16.2], "y": 0.6, "w": 2.9, "h": 2.2, "panes": "pair", "surround": "none", "kind": "shop", "frame": "#e4e4e0", "behind": "grocery"}]},
+        {"from": 18.3, "to": 24.7, "zones": [{"to": 3.4, "colour": "#cfc8b8", "surface": "plaster"}, {"to": 12, "colour": "#1f55a5", "surface": "boards"}], "windows": [{"x": [20.0, 23.0], "y": 0.35, "w": 2.6, "h": 2.7, "panes": "pair", "surround": "none", "kind": "shop", "frame": "#2c2b29", "behind": "grocery"}], "signs": [{"text": "COOP", "x": 21.4, "y": 3.8, "w": 5.4, "h": 1.4, "glow": "#f4f7fb"}]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 33.6,
+      "source": "guess",
+      "zones": [{"to": 3.0, "colour": "#cfc8b8", "surface": "plaster"}, {"to": 12, "colour": "#1f55a5", "surface": "boards"}],
+      "windows": [{"x": [6, 14, 22], "y": 0.9, "w": 2.0, "h": 1.2, "panes": "triple", "surround": "none", "frame": "#2b2e31", "behind": "office"}]
+    },
+    {
+      "ringPoint": 5,
+      "length": 17.6,
+      "source": "guess",
+      "zones": [{"to": 3.0, "colour": "#cfc8b8", "surface": "plaster"}, {"to": 12, "colour": "#1f55a5", "surface": "boards"}],
+      "windows": []
+    }
+  ]
+}
