@@ -63,7 +63,7 @@ export function pathMaterial(field, materials) {
         // Snow from a pavement is lumpy and a little grey.
         diffuseColor.rgb = snowC * ( 0.8 + 0.2 * vnoise( p * 14.0 ) );
         roughnessFactor = 0.88;
-        normal = bump( normal, texture2D( snow_n, p * 0.9 ).xyz, p, 1.0 );
+        normal = bump( normal, reliefOf( texture2D( snow_n, p * 0.9 ).xy ), p, 1.0 );
       } else {
         // Wet stone with stripes of thin snow that the shovel has left.
         float left = smoothstep( 0.5, 0.75, fbm( p * vec2( 3.1, 2.7 ) ) + 0.25 * ( fine - 0.5 ) );

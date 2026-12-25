@@ -36,8 +36,8 @@ export function iceMaterial(field, materials) {
         vec3 white = mix( vec3( 0.68, 0.74, 0.84 ), vec3( 0.86, 0.89, 0.95 ), fine ) * ( 1.0 - 0.2 * worn - 0.22 * heap * ( 0.5 + fine ) );
         diffuseColor.rgb = mix( sheet, white, snow );
         roughnessFactor = mix( 0.3, 0.86, snow );
-        normal = bump( normal, texture2D( snow_n, p * 0.31 ).xyz, p, 0.15 + 0.7 * snow );
-        normal = bump( normal, texture2D( snow_n, p.yx * 0.83 + 0.4 ).xyz, p.yx, 0.8 * worn * snow );
+        normal = bump( normal, reliefOf( texture2D( snow_n, p * 0.31 ).xy ), p, 0.15 + 0.7 * snow );
+        normal = bump( normal, reliefOf( texture2D( snow_n, p.yx * 0.83 + 0.4 ).xy ), p.yx, 0.8 * worn * snow );
       } else if ( vKind < ${KIND.water}.5 ) {
         diffuseColor.rgb = vec3( 0.01, 0.016, 0.022 );
         roughnessFactor = 0.08;

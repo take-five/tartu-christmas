@@ -9,10 +9,12 @@ import { lit } from './light/LightField.js'
 import { windowMaterial } from './city/facade/glass.js'
 
 const loader = new THREE.TextureLoader()
-const texture = (name, srgb, anisotropy) => loader.loadAsync(`./tex/${name}`).then((t) => {
+/** A relief needs two channels, because `reliefOf` finds the third, and the snow has no colour. */
+const FORMATS = { snow_c: THREE.RedFormat, snow_n: THREE.RGFormat, cobble_n: THREE.RGFormat, roof_n: THREE.RGFormat, wood_n: THREE.RGFormat }
+const texture = (name, srgb, anisotropy, format = THREE.RGBAFormat) => loader.loadAsync(`./tex/${name}`).then((t) => {
   t.wrapS = t.wrapT = THREE.RepeatWrapping
   if (srgb) t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = anisotropy
+  Object.assign(t, { anisotropy, format })
   return t
 })
 
@@ -35,6 +37,11 @@ function withHeight(colour, height) {
 }
 
 const NORMAL_FROM_MAP = /* glsl */ `
+  /** The relief of a texture that has only the red and green part of it. */
+  vec3 reliefOf( vec2 xy ) {
+    vec2 n = xy * 2.0 - 1.0;
+    return vec3( n, sqrt( max( 0.0, 1.0 - dot( n, n ) ) ) ) * 0.5 + 0.5;
+  }
   // Tangent frame from screen derivatives, so world-space UVs need no tangent attribute.
   vec3 bump( vec3 n, vec3 t, vec2 uv, float k ) {
     vec3 q0 = dFdx( - vViewPosition ), q1 = dFdy( - vViewPosition );
@@ -66,7 +73,7 @@ function labelSheet(labels, anisotropy) {
 export async function createMaterials(field, anisotropy, labels, wallTexture) {
   const files = ['snow_c.jpg', 'snow_n.avif', 'cobble_c.jpg', 'cobble_n.avif', 'cobble_h.jpg', 'asphalt.jpg', 'slab.jpg', 'roof_c.avif', 'roof_n.avif', 'wood_c.avif', 'wood_n.avif', 'shop_fronts.avif', 'shop_rooms.avif']
   const names = files.map((f) => f.split('.')[0])
-  const [walls, ...loaded] = await Promise.all([loadWalls(anisotropy, wallTexture), ...files.map((f, i) => texture(f, /_c$|^shop_/.test(names[i]), anisotropy))])
+  const [walls, ...loaded] = await Promise.all([loadWalls(anisotropy, wallTexture), ...files.map((f, i) => texture(f, /^(cobble|roof|wood)_c$|^shop_/.test(names[i]), anisotropy, FORMATS[names[i]]))])
   const tex = Object.fromEntries(names.map((n, i) => [n, { value: loaded[i] }]))
   tex.cobble = { value: withHeight(tex.cobble_c.value, tex.cobble_h.value) }
   const standard = (options) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, ...options })
@@ -95,7 +102,7 @@ export async function createMaterials(field, anisotropy, labels, wallTexture) {
       vec3 bareN = normal;
       if ( kind == 0 ) {
         diffuseColor.rgb *= 0.5 + 1.4 * dot( texture2D( roof_c, vM * 0.42 ).rgb, vec3( 0.333 ) );
-        bareN = bump( normal, texture2D( roof_n, vM * 0.42 ).xyz, vM, 1.0 );
+        bareN = bump( normal, reliefOf( texture2D( roof_n, vM * 0.42 ).xy ), vM, 1.0 );
       } else {
         vec2 sheet = slope / ( kind == 2 ? vec2( 1.1, 0.85 ) : vec2( 0.62, 1.9 ) );
         float px = fwidth( sheet.x );
@@ -109,7 +116,7 @@ export async function createMaterials(field, anisotropy, labels, wallTexture) {
         // Thin snow stays beside the raised joints.
         cover = max( cover, smoothstep( 0.4, 0.47, side ) * smoothstep( 0.26, 0.36, drift ) * 0.7 );
       }
-      vec3 snowN = bump( normal, texture2D( snow_n, vM * 0.3 ).xyz, vM, 0.5 );
+      vec3 snowN = bump( normal, reliefOf( texture2D( snow_n, vM * 0.3 ).xy ), vM, 0.5 );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.78, 0.82, 0.9 ), cover );
       roughnessFactor = mix( roughnessFactor, 0.85, cover );
       normal = normalize( mix( bareN, snowN, cover ) );
@@ -119,7 +126,7 @@ export async function createMaterials(field, anisotropy, labels, wallTexture) {
   const snow = lit(standard({ roughness: 0.85 }), field, {
     uniforms: use('snow_n'),
     pars: samplers('snow_n'),
-    surface: 'normal = bump( normal, texture2D( snow_n, vWPos.xz * 0.45 ).xyz, vWPos.xz, 0.8 );',
+    surface: 'normal = bump( normal, reliefOf( texture2D( snow_n, vWPos.xz * 0.45 ).xy ), vWPos.xz, 0.8 );',
     // Distant tiles draw lamp glass with this material. Its colours are brighter than white.
     emissive: 'totalEmissiveRadiance += max( vColor.rgb - 1.0, 0.0 );\ndiffuseColor.rgb = min( diffuseColor.rgb, 1.0 );',
   })
@@ -130,7 +137,7 @@ export async function createMaterials(field, anisotropy, labels, wallTexture) {
     pars: `varying vec2 vM;\n${samplers('wood_c', 'wood_n')}`,
     surface: /* glsl */ `
       diffuseColor.rgb *= texture2D( wood_c, vM.yx * 0.7 ).rgb * 2.4;
-      normal = bump( normal, texture2D( wood_n, vM.yx * 0.7 ).xyz, vM.yx, 0.9 );
+      normal = bump( normal, reliefOf( texture2D( wood_n, vM.yx * 0.7 ).xy ), vM.yx, 0.9 );
     `,
   })
 

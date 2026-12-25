@@ -14,10 +14,6 @@ const PAVING = /* glsl */ `
   struct Paving { vec3 colour; vec3 relief; float height; float rough; };
   // The streets of the old town are nearly parallel, and the slabs lie along them.
   const mat2 TOWN = mat2( ${DIR[0].toFixed(4)}, ${(-DIR[1]).toFixed(4)}, ${DIR[1].toFixed(4)}, ${DIR[0].toFixed(4)} );
-  vec3 reliefOf( vec3 t ) {
-    vec2 n = t.xy * 2.0 - 1.0;
-    return vec3( t.xy, sqrt( max( 0.0, 1.0 - dot( n, n ) ) ) * 0.5 + 0.5 );
-  }
   const Paving NO_PAVING = Paving( vec3( 0.0 ), vec3( 0.5, 0.5, 1.0 ), 0.5, 0.6 );
   // Most pixels skip these two. 'px' and 'py' are the steps to the next pixels, because a texture cannot find them in a branch.
   Paving tarmac( vec2 p, vec2 px, vec2 py, float broad, float worn, float away ) {
@@ -39,12 +35,12 @@ const PAVING = /* glsl */ `
     float line = abs( fbm( p * 0.55 + 31.0 ) - 0.5 );
     float crack = ( 1.0 - smoothstep( 0.003, 0.005 + 0.5 * ( length( px ) + length( py ) ), line ) ) * smoothstep( 0.5, 0.62, vnoise( p * 0.21 + 8.0 ) );
     colour *= 1.0 - 0.7 * crack * near;
-    return Paving( colour, reliefOf( t ), t.b, mix( 0.68, 0.4, wet ) );
+    return Paving( colour, reliefOf( t.xy ), t.b, mix( 0.68, 0.4, wet ) );
   }
   Paving pavers( vec2 p, vec2 px, vec2 py, float fine ) {
     const mat2 ALONG = TOWN * 0.7;
     vec3 t = textureGrad( slab, ALONG * p, ALONG * px, ALONG * py ).rgb;
-    return Paving( vec3( 0.17, 0.163, 0.158 ) * pow( t.b * 2.0, 1.5 ) * ( 0.8 + 0.4 * fine ), reliefOf( t ), t.b, 0.6 );
+    return Paving( vec3( 0.17, 0.163, 0.158 ) * pow( t.b * 2.0, 1.5 ) * ( 0.8 + 0.4 * fine ), reliefOf( t.xy ), t.b, 0.6 );
   }
 `
 
@@ -96,7 +92,7 @@ export function createGroundMaterial(field, { tex, samplers }, wear, marks, tx, 
       cover = mix( cover, 0.45 + 0.4 * smoothstep( 0.4, 0.65, fine ), kerb );
       // Swept stones keep snow in some joints and in thin patches.
       cover = mix( cover, smoothstep( 0.0, 0.3, ( 1.0 - worn ) * 1.2 - 0.3 * laid.top - 0.24 * crumbs - 0.08 ), laid.share );
-      vec3 snowC = mix( vec3( 0.68, 0.74, 0.84 ), vec3( 0.86, 0.89, 0.95 ), fine ) * mix( 0.9, 1.05, texture2D( snow_c, p * 0.23 ).r );
+      vec3 snowC = mix( vec3( 0.68, 0.74, 0.84 ), vec3( 0.86, 0.89, 0.95 ), fine ) * mix( 0.9, 1.05, pow( texture2D( snow_c, p * 0.23 ).r, 2.2 ) );
       snowC *= mix( vec3( 1.0 ), vec3( 0.62, 0.58, 0.54 ), smoothstep( 0.25, 0.85, worn ) );
       // Wheels press salt and dirt into the snow on a street.
       snowC *= 1.0 - 0.45 * tar * smoothstep( 0.2, 0.6, worn );
@@ -114,11 +110,11 @@ export function createGroundMaterial(field, { tex, samplers }, wear, marks, tx, 
       roughnessFactor = mix( roughnessFactor + 0.4 * soft, 0.7, kerb );
       roughnessFactor = mix( roughnessFactor, mix( 0.62, 0.4, smoothstep( 0.35, 0.65, broad ) ) + 0.2 * ( 1.0 - laid.top ), laid.share );
       roughnessFactor = mix( roughnessFactor, 0.86, cover );
-      vec3 snowN = bump( normal, texture2D( snow_n, p * 0.31 ).xyz, p, 0.95 );
+      vec3 snowN = bump( normal, reliefOf( texture2D( snow_n, p * 0.31 ).xy ), p, 0.95 );
       // Trampled snow: overlapping footprints as a second, coarser relief.
-      snowN = bump( snowN, texture2D( snow_n, p.yx * 0.83 + 0.4 ).xyz, p.yx, 0.7 * smoothstep( 0.05, 0.5, worn ) );
+      snowN = bump( snowN, reliefOf( texture2D( snow_n, p.yx * 0.83 + 0.4 ).xy ), p.yx, 0.7 * smoothstep( 0.05, 0.5, worn ) );
       float cobbled = kind.x * kind.y * ( 1.0 - kerb ) * ( 1.0 - laid.share );
-      vec3 stoneN = bump( normal, texture2D( cobble_n, p * 0.36 ).xyz, p, cobbled );
+      vec3 stoneN = bump( normal, reliefOf( texture2D( cobble_n, p * 0.36 ).xy ), p, cobbled );
       stoneN = bump( stoneN, road.relief, p, 0.7 * tar * ( 1.0 - kerb ) * ( 1.0 - laid.share ) );
       stoneN = bump( stoneN, slabs.relief, TOWN * p, 0.8 * flags * ( 1.0 - kerb ) * ( 1.0 - laid.share ) );
       normal = normalize( mix( stoneN, snowN, cover ) );
@@ -152,7 +148,7 @@ export function createWaterMaterial(field, materials) {
       diffuseColor.rgb = mix( vec3( 0.012, 0.018, 0.026 ), mix( vec3( 0.16, 0.21, 0.27 ), vec3( 0.2, 0.225, 0.25 ) * ( 0.75 + 0.6 * fbm( p * 0.9 ) ), pond ), ice );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.7, 0.76, 0.86 ), dust );
       roughnessFactor = clamp( 0.1 + ice * 0.22 + dust * 0.6 + pond * 0.3, 0.05, 1.0 );
-      normal = bump( normal, texture2D( snow_n, p * 0.05 ).xyz, p, 0.12 + dust * 0.4 );
+      normal = bump( normal, reliefOf( texture2D( snow_n, p * 0.05 ).xy ), p, 0.12 + dust * 0.4 );
     `,
   })
 }
@@ -179,7 +175,7 @@ export function createIceMaterial(field, materials) {
       diffuseColor.rgb = mix( vec3( 0.2, 0.29, 0.36 ), vec3( 0.36, 0.46, 0.54 ), cloud );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.78, 0.84, 0.92 ), max( marks * 0.55, dust * 0.7 ) );
       roughnessFactor = clamp( 0.09 + marks * 0.35 + dust * 0.6 + cloud * 0.08, 0.05, 1.0 );
-      normal = bump( normal, texture2D( snow_n, p * 0.12 ).xyz, p, 0.05 + dust * 0.4 );
+      normal = bump( normal, reliefOf( texture2D( snow_n, p * 0.12 ).xy ), p, 0.05 + dust * 0.4 );
     `,
   })
 }

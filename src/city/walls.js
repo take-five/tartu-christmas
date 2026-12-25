@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { LAYERS, SURFACE } from './wallSurfaces.js'
 
-/** A picture with the layers below each other becomes one texture array, so all walls share a draw call. `most` limits the side of a layer in texels. */
-async function layers(name, srgb, anisotropy, most) {
+/** The pixels of a picture with the layers below each other. `most` limits the side of a layer in texels. */
+async function read(name, most) {
   const response = await fetch(`./tex/${name}.avif`)
   if (!response.ok) throw new Error(`tex/${name}.avif is missing (${response.status})`)
   const picture = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none' })
@@ -11,13 +11,30 @@ async function layers(name, srgb, anisotropy, most) {
   const context = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })
   context.drawImage(picture, 0, 0, width, height)
   picture.close()
-  const texture = new THREE.DataArrayTexture(new Uint8Array(context.getImageData(0, 0, width, height).data.buffer), width, width, height / width)
+  return { width, data: context.getImageData(0, 0, width, height).data }
+}
+
+/** Colours with the roughness in the fourth channel, and the relief in two channels. Two pictures with four channels take 25 MB more. */
+export function packWalls(colour, detail) {
+  const tone = new Uint8Array(colour)
+  const relief = new Uint8Array(detail.length / 2)
+  for (let i = 0; i < detail.length; i += 4) {
+    tone[i + 3] = detail[i + 2]
+    relief[i / 2] = detail[i]
+    relief[i / 2 + 1] = detail[i + 1]
+  }
+  return { tone, relief }
+}
+
+/** All layers in one texture, so all walls share a draw call. */
+function layers(data, width, format, anisotropy) {
+  const texture = new THREE.DataArrayTexture(data, width, width, LAYERS.length)
+  texture.format = format
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   texture.magFilter = THREE.LinearFilter
   texture.minFilter = THREE.LinearMipmapLinearFilter
   texture.generateMipmaps = true
   texture.anisotropy = anisotropy
-  if (srgb) texture.colorSpace = THREE.SRGBColorSpace
   // The graphics card has its own copy after the first frame.
   texture.onUpdate = () => { texture.image.data = null }
   texture.needsUpdate = true
@@ -34,35 +51,36 @@ const PARS = /* glsl */ `
 
   // Picture rows start at the top and the height of a wall starts at the bottom, so v is turned.
   vec3 wallUv( vec3 at ) { return vec3( at.x, - at.y, at.z ); }
-  vec3 unpackRelief( vec2 xy ) {
-    vec2 n = xy * 2.0 - 1.0;
-    return vec3( n, sqrt( max( 0.0, 1.0 - dot( n, n ) ) ) ) * 0.5 + 0.5;
-  }
-  vec3 wallRelief( vec3 at ) { return unpackRelief( texture( walls_d, wallUv( at ) ).xy ); }
+  vec3 wallRelief( vec3 at ) { return reliefOf( texture( walls_d, wallUv( at ) ).xy ); }
 
   // The caller passes the change per pixel, because it is not defined inside a branch.
   Skin skinAt( vec2 metres, int id, float seed, vec2 px, vec2 py ) {
     vec3 at = wallUv( vec3( metres / WALL_SIZE[ id ] + vec2( seed * 7.3, 0.0 ), float( id ) ) );
     vec2 dx = px / WALL_SIZE[ id ], dy = py / WALL_SIZE[ id ];
-    vec3 c, d;
+    vec4 c;
+    vec2 d;
     if ( WALL_MIX[ id ] ) {
       // Two copies with different shifts, chosen by slow noise. No place shows the same picture again in a row.
       float k = vnoise( metres * 0.37 + seed * 40.0 ) * 8.0;
       float i = floor( k );
       vec3 a = at + vec3( sin( vec2( 3.0, 7.0 ) * i ), 0.0 ), b = at + vec3( sin( vec2( 3.0, 7.0 ) * ( i + 1.0 ) ), 0.0 );
       float f = smoothstep( 0.25, 0.75, k - i );
-      c = mix( textureGrad( walls_c, a, dx, dy ).rgb, textureGrad( walls_c, b, dx, dy ).rgb, f );
-      d = mix( textureGrad( walls_d, a, dx, dy ).rgb, textureGrad( walls_d, b, dx, dy ).rgb, f );
+      c = mix( textureGrad( walls_c, a, dx, dy ), textureGrad( walls_c, b, dx, dy ), f );
+      d = mix( textureGrad( walls_d, a, dx, dy ).xy, textureGrad( walls_d, b, dx, dy ).xy, f );
     } else {
-      c = textureGrad( walls_c, at, dx, dy ).rgb;
-      d = textureGrad( walls_d, at, dx, dy ).rgb;
+      c = textureGrad( walls_c, at, dx, dy );
+      d = textureGrad( walls_d, at, dx, dy ).xy;
     }
-    return Skin( c * 2.0, unpackRelief( d.xy ), d.z );
+    return Skin( c.rgb * 2.0, reliefOf( d ), c.a );
   }
 `
 
 export async function loadWalls(anisotropy, most = 1024) {
-  const [c, d] = await Promise.all([layers('walls_c', true, anisotropy, most), layers('walls_d', false, anisotropy, most)])
+  const [colour, detail] = await Promise.all([read('walls_c', most), read('walls_d', most)])
+  const { tone, relief } = packWalls(colour.data, detail.data)
+  const c = layers(tone, colour.width, THREE.RGBAFormat, anisotropy)
+  c.colorSpace = THREE.SRGBColorSpace
+  const d = layers(relief, detail.width, THREE.RGFormat, anisotropy)
   return { uniforms: { walls_c: { value: c }, walls_d: { value: d } }, pars: PARS }
 }
 

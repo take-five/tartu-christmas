@@ -60,6 +60,14 @@ test('a smaller map has equally soft edges', () => {
   assert.equal(softness(new PlayerShadow(false, 2048)), softness(new PlayerShadow()))
 })
 
+test('the map has two bytes of depth and one of colour for each texel, because larger ones take 50 MB more', () => {
+  const { map } = new PlayerShadow().light.shadow
+  assert.deepEqual([map.depthTexture.type, map.texture.format], [THREE.UnsignedShortType, THREE.RedFormat])
+  // One step of the depth is much smaller than the distance that keeps a surface out of its own shadow.
+  const { near, far } = new PlayerShadow().light.shadow.camera
+  assert.ok((far - near) / 2 ** 16 < new PlayerShadow().light.shadow.normalBias / 10)
+})
+
 test('a request draws the map again without movement', () => {
   const shadow = new PlayerShadow()
   draw(shadow, 0, 0, 0)

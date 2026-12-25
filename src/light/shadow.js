@@ -6,12 +6,12 @@ export const REDRAW_DISTANCE = 24
 const DIRECTION = new THREE.Vector3(45, -95, -60)
 
 /**
- * The map that three.js would make itself for PCFShadowMap, but with one byte of colour for each texel instead of four.
- * Nothing reads the colour, and four bytes take 67 MB.
+ * The map that three.js would make itself for PCFShadowMap, but with one byte of colour for each texel instead of four,
+ * because nothing reads it, and two bytes of depth. Their steps of 3 mm are far smaller than the bias. This saves 84 MB.
  */
 function depthOnly({ x, y }, reversed) {
   const map = new THREE.WebGLRenderTarget(x, y, { format: THREE.RedFormat })
-  const depth = new THREE.DepthTexture(x, y, THREE.UnsignedIntType)
+  const depth = new THREE.DepthTexture(x, y, THREE.UnsignedShortType)
   map.depthTexture = Object.assign(depth, { compareFunction: reversed ? THREE.GreaterEqualCompare : THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
   return map
 }
