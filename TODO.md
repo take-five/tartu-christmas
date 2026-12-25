@@ -41,6 +41,7 @@
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
+- Raatuse street from the crossing with Pikk to number 82: 14 houses, pavements, lamps, fences, a hedge and signs from photos. Street files now work outside the centre too
 - Santa's beard lies on the coat, the bride and the groom hold hands, the couple at the tree looks at the phone together, and the reins of the carriage run through the hands of the driver
 - A family that builds a snowman in one of three parks. The snowman stays for the rest of the visit. People with candles and lanterns who walk into Jaani kirik when its bell rings
 - A violinist on Küüni, who nods when the player drops a coin, and a choir of men with a conductor on the steps of the town hall. Their music is a real recording, has a place in the street and loads near it
@@ -91,7 +92,7 @@
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Surroundings of Raatuse 47. Office houses with one high storey
+- Round 4: waiting times at Riia and Turu. Lõunakeskus. Well-known houses in the centre. Office houses with one high storey
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -253,7 +254,8 @@ Details that no source confirms are in `GUESSES.md`.
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows
 - Raatuse 47: the wall to the yard has no windows. Aerial photos of 2022 and 2023 show a dark opening and a small window there, but too blurred to measure. The depth of the car port and of the entrance is a guess
-- Raatuse 47: the brick house at number 49 still has walls of pale boards. The hedge, the fence, the gate and the crossing signs around number 47 are missing
+- Raatuse street: the row of parked cars on the even side is missing, because the mapped footway runs where they stand. The gate between 47 and 49 is a closed panel without a door. The steel railing and the plants on the roof of 61 and a blue shop sign at 68 are missing
+- Houses outside the centre that have a description have no window frames on the walls without one, mostly to yards. Nobody looked at the 13 houses outside Raatuse street
 - Atlantis: the evening photo of the signs has no date. One name beside the stairs could not be read and is missing. The service yard and the lights of the street side are guesses
 - The new steps to the river beside Kaarsild on the east bank, which opened in 2023, were not compared with our model
 - Tartu Linnamuuseum: the round corner with half columns is square, the ornate piece above the door is a plain stepped wall, and the flags and the two name plates at the door are missing. The heights of the yard wall and the gate are guesses

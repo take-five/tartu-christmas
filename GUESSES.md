@@ -53,3 +53,6 @@ No photo or map confirms these details. They need a source and not repair work.
 - Snowman family: its places, clothes and times
 - Jaani kirik: the times of the bell, the visitors, the open door, its steps and the room behind it
 - Horse carriage: the height and place of the driver's seat, the height of the hands and the loop of the reins come from general photos of carriages
+- Raatuse 64: the whole front, because no photo was found. The storeys follow the height of 18 m on the map
+- Corner of Raatuse and Pikk: a plain hoarding of 2.2 m. The newest aerial photo shows a building site
+- Raatuse street: the side walls of 49, 51 and 57, the side windows of 60, the street wall of Pikk 24, the even rows of windows at 22, the share of cleared pavement, two crossing signs, and the fence between 51 and 55. Raatuse 55 is still an empty house here, with a simple roof
