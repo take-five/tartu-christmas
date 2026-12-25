@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import * as THREE from 'three'
+import { Hill } from '../../src/kassitoome/Hill.js'
 import { Sledding } from '../../src/kassitoome/Sledding.js'
 import { LAMPS, LANES, locate, place } from '../../src/kassitoome/site.js'
+import { LightField } from '../../src/light/LightField.js'
 import { Cast } from '../../src/people/cast.js'
 import { rng } from '../../src/random.js'
 import { loadCity } from '../centre.js'
@@ -83,4 +86,19 @@ test('nobody in a long coat rides', async () => {
   const riders = Array.from({ length: 40 }, () => cast.choose({ x: 0, z: 0 }, { child: true, rides: true }))
   assert.ok(riders.every(({ character, acts }) => character.age === 'child' && character.id !== 'c3' && acts.pull === 'pull'))
   assert.ok(new Set(riders.map((r) => r.character)).size > 5)
+})
+
+test('the hill gets ready over some frames, because all of the work makes the first picture of the place late', async () => {
+  const cast = new Cast(await loadPeople(), rng(5))
+  const hill = new Hill({ scene: new THREE.Group(), field: new LightField(), terrain: city.terrain, cast })
+  const [x, z] = place(20, 30)
+  hill.update(1 / 60, { x, z })
+  const [{ time }] = hill.sledding.parents
+  hill.update(1 / 60, { x, z })
+  const passed = hill.sledding.parents[0].time - time
+  assert.ok(passed > 0 && passed < 5, `${passed} s of the slope in one frame`)
+  assert.equal(hill.people.length, 0, 'nobody appears before the children are on their way')
+  for (let i = 0; i < 30; i++) hill.update(1 / 60, { x, z })
+  assert.equal(hill.people.length, hill.sledding.people.length)
+  assert.ok(new Set(hill.sledding.children.map(({ stage }) => stage)).size > 1)
 })
