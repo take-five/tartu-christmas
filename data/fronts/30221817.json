@@ -1,0 +1,36 @@
+{
+  "id": 30221817,
+  "address": "Jakobi 34",
+  "sources": {"front": "https://commons.wikimedia.org/wiki/File:Jakobi_tänav_34,_Tartu.jpg (NOSSER, CC0, 2026-07-07)", "door": "https://commons.wikimedia.org/wiki/File:Jakobi34.jpg (Triinu157, CC BY-SA 4.0, 2025-02-19)", "spring": "https://commons.wikimedia.org/wiki/File:Tartu_HLÜ_peakontor_aadressil_Jakobi_34,_Tartu.jpg (Triinumolder, CC BY-SA 4.0, 2024-06-05)", "west": "https://commons.wikimedia.org/wiki/File:Tartu_-_Krooks.JPG (Ilia, CC BY-SA 3.0, 2007-08-23)"},
+  "colour": "#ad8371",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#9a7060",
+  "frame": "#3d4839",
+  "pipe": "#4a5148",
+  "roof": {"cover": "tin", "colour": "#8a9296", "source": "west"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 16.0,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.95, "windows": [{"x": [1.9, 3.85], "y": 9.45, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "key"}, {"x": [1.9, 3.9], "y": 5.5, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "key", "hood": "tri"}, {"x": [2.1, 4.2], "y": 0.95, "w": 1.15, "h": 2.3, "panes": "one", "surround": "sill", "behind": "office"}], "bands": [{"y": 4.5, "h": 0.35, "d": 0.14}, {"y": 8.55, "h": 0.2, "d": 0.1}, {"y": 12.35, "h": 0.4, "d": 0.2}], "canopies": [{"x": 3.7, "y": 3.75, "w": 2.4, "d": 1.1, "rise": 0.4, "colour": "#4b5048"}], "pipes": [4.8], "quoins": ["left"]},
+        {"from": 4.95, "to": 6.9, "windows": [{"x": [6.2], "y": 9.45, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "key"}, {"x": [6.2], "y": 5.5, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "key", "hood": "tri"}], "bands": [{"y": 4.5, "h": 0.35, "d": 0.14}, {"y": 8.55, "h": 0.2, "d": 0.1}, {"y": 12.35, "h": 0.4, "d": 0.2}]},
+        {"from": 6.9, "to": 9.4, "windows": [{"x": [8.2], "y": 9.45, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "key"}, {"x": [8.2], "y": 5.5, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "key", "hood": "tri"}, {"x": [8.15], "y": 13.25, "w": 2.0, "h": 0.1, "panes": "cross", "surround": "key", "arch": true}], "bands": [{"y": 4.5, "h": 0.35, "d": 0.14}, {"y": 8.55, "h": 0.2, "d": 0.1}, {"y": 12.35, "h": 0.4, "d": 0.2}], "doors": [{"x": 8.8, "y": 0.55, "w": 1.15, "h": 2.65, "light": 0.6, "colour": "#4c5b36", "surround": "none", "steps": 3}], "signs": [{"text": "TARTU HOIU-LAENUÜHISTU", "x": 8.35, "y": 3.55, "w": 1.7, "h": 0.45, "colour": "#2b2d2a"}], "flags": [{"x": 7.6, "y": 4.15, "colours": ["#2f74c0", "#1c1c1e", "#e8e8e8"], "source": "door"}]},
+        {"from": 9.4, "to": 11.9, "windows": [{"x": [10.2], "y": 9.45, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "key"}, {"x": [10.35], "y": 5.5, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "key", "hood": "tri"}, {"x": [11.0], "y": 0.95, "w": 1.15, "h": 2.3, "panes": "one", "surround": "sill", "behind": "office"}], "bands": [{"y": 4.5, "h": 0.35, "d": 0.14}, {"y": 8.55, "h": 0.2, "d": 0.1}, {"y": 12.35, "h": 0.4, "d": 0.2}], "flags": [{"x": 10.0, "y": 4.15, "colours": ["#c43136"], "source": "door"}], "pipes": [11.75]},
+        {"from": 11.9, "to": 16, "windows": [{"x": [13.2], "y": 9.45, "w": 1.05, "h": 1.95, "panes": "cross", "surround": "key"}, {"x": [13.2], "y": 5.5, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "key", "hood": "tri"}], "bands": [{"y": 4.5, "h": 0.35, "d": 0.14}, {"y": 8.55, "h": 0.2, "d": 0.1}, {"y": 12.35, "h": 0.4, "d": 0.2}], "doors": [{"x": 13.8, "y": 0.45, "w": 1.2, "h": 2.65, "light": 0.6, "colour": "#4c5b36", "surround": "none"}], "canopies": [{"x": 13.9, "y": 3.65, "w": 2.6, "d": 1.1, "rise": 0.4, "colour": "#4b5048"}], "quoins": ["right"]}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 10.6,
+      "source": "west",
+      "parts": [
+        {"from": 0, "to": 4.3, "windows": [{"x": [3.75], "y": 9.5, "w": 1.05, "h": 2.0, "panes": "cross", "surround": "sill"}, {"x": [3.75], "y": 5.45, "w": 1.05, "h": 2.0, "panes": "cross", "surround": "sill"}]},
+        {"from": 4.3, "to": 5.8, "windows": [{"x": [5.05], "y": 13.35, "w": 1.35, "h": 1.45, "panes": "pair", "surround": "sill"}]},
+        {"from": 5.8, "to": 10.6, "windows": [{"x": [6.35], "y": 9.5, "w": 1.05, "h": 2.0, "panes": "cross", "surround": "sill"}, {"x": [6.35], "y": 5.45, "w": 1.05, "h": 2.0, "panes": "cross", "surround": "sill"}, {"x": [8.4], "y": 2.0, "w": 1.1, "h": 1.5, "panes": "cross", "surround": "sill"}], "doors": [{"x": 6.9, "y": 0.7, "w": 1.0, "h": 2.4, "colour": "#4c5b36"}]}
+      ]
+    }
+  ]
+}

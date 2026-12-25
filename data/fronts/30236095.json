@@ -1,0 +1,41 @@
+{
+  "id": 30236095,
+  "address": "Jakobi 29",
+  "sources": {"near": "https://www.mapillary.com/app/?pKey=820992255460527 (richlv, CC BY-SA 4.0, 2018-04-30)", "west": "https://www.mapillary.com/app/?pKey=491174498754289 (richlv, CC BY-SA 4.0, 2018-04-30)", "long": "https://www.mapillary.com/app/?pKey=456877505380400 (m2rtp, CC BY-SA 4.0, 2021-03-12)", "east": "https://www.mapillary.com/app/?pKey=614696623743880 (marekontheroad, CC BY-SA 4.0, 2022-12-01)"},
+  "colour": "#a88a80",
+  "surface": "peeling",
+  "sideSurface": "plaster",
+  "trim": "#8d8a80",
+  "frame": "#c9c6bb",
+  "pipe": "#a9b0b4",
+  "roof": {"cover": "tin", "colour": "#97a1a8", "source": "near"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 19.2,
+      "source": "long",
+      "parts": [
+        {"from": 0, "to": 1.0, "windows": [], "doors": [{"x": 0.5, "y": 2.0, "w": 0.88, "h": 2.35, "light": 0.25, "colour": "#7d776a", "source": "near"}]},
+        {"from": 1.0, "to": 19.2, "eave": 4.6, "mansard": {"colour": "#9ba6ad", "cover": "tin", "out": 0.35}, "dormers": [{"kind": "box", "x": [4.1, 8.7, 11.4, 17.0], "y": 5.3, "w": 1.8, "h": 2.5, "back": -0.42, "colour": "#7a3c33"}], "windows": [{"x": [3.8, 7.0, 11.7, 16.7], "y": 1.9, "w": 1.55, "h": 1.95, "panes": "wideShop", "surround": "sill"}], "plinth": {"to": 1.25, "colour": "#8f8c84", "surface": "plaster"}, "pipes": [1.25, 19.0]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 13.2,
+      "source": "guess",
+      "eave": 4.6,
+      "mansard": {"colour": "#9ba6ad", "cover": "tin", "out": 0.35},
+      "dormers": [{"kind": "box", "x": [3.5, 8.5], "y": 5.3, "w": 1.8, "h": 2.5, "back": -0.42, "colour": "#7a3c33"}],
+      "windows": [{"x": [3.5, 8.5], "y": 1.9, "w": 1.55, "h": 1.95, "panes": "wideShop", "surround": "sill"}],
+      "plinth": {"to": 1.25, "colour": "#8f8c84", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 8.8,
+      "source": "near",
+      "eave": 5.3,
+      "mansard": {"colour": "#9ba6ad", "cover": "tin", "out": 0.1},
+      "windows": []
+    }
+  ]
+}

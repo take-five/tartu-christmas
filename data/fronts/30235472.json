@@ -1,0 +1,36 @@
+{
+  "id": 30235472,
+  "address": "Jakobi 27",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=813217445967757 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#87524b",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#75443d",
+  "frame": "#dedfdc",
+  "pipe": "#6d7478",
+  "roof": {"cover": "tin", "colour": "#5f6a72", "eave": 2.6, "slope": 1.0, "rise": 2.3, "source": "front", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 4.7,
+      "source": "front",
+      "windows": [{"x": [1.6, 3.3], "y": 0.45, "w": 0.85, "h": 1.35, "panes": "six", "surround": "boards"}],
+      "gable": {"x": 2.33, "w": 4.64, "rise": 2.3, "oval": 0.45},
+      "plinth": {"to": 0, "colour": "#85827d", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.2,
+      "source": "front",
+      "windows": [],
+      "plinth": {"to": 0, "colour": "#85827d", "surface": "plaster"}
+    },
+    {
+      "ringPoint": 5,
+      "length": 11.2,
+      "source": "guess",
+      "windows": [],
+      "plinth": {"to": 0, "colour": "#85827d", "surface": "plaster"}
+    }
+  ]
+}

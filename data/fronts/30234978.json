@@ -1,0 +1,40 @@
+{
+  "id": 30234978,
+  "address": "Jakobi 29",
+  "empty": true,
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=218244676421379 (richlv, CC BY-SA 4.0, 2018-04-30)", "east": "https://www.mapillary.com/app/?pKey=820992255460527 (richlv, CC BY-SA 4.0, 2018-04-30)", "winter": "https://www.mapillary.com/app/?pKey=1133231004248734 (marekontheroad, CC BY-SA 4.0, 2022-12-01)"},
+  "colour": "#c9ab96",
+  "surface": "peeling",
+  "sideSurface": "brick",
+  "trim": "#8a6a58",
+  "frame": "#4a3d36",
+  "pipe": "#6b6a66",
+  "roof": {"cover": "tin", "colour": "#6a625c", "source": "east"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 4.7,
+      "source": "front",
+      "windows": [
+        {"x": [1.6], "y": 3.9, "w": 0.8, "h": 1.0, "panes": "one", "surround": "none"},
+        {"x": [1.6], "y": 1.65, "w": 0.85, "h": 0.95, "panes": "pair", "surround": "none", "kind": "blind"}
+      ],
+      "painting": [{"colour": "#a98572", "points": [[2.35, 5.35], [4.65, 5.35], [4.65, 4.5], [3.9, 4.7], [2.6, 4.6]]}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 19.4,
+      "source": "east",
+      "colour": "#86625a",
+      "surface": "uprightBoards",
+      "windows": [],
+      "pilasters": {"x": [0.3, 4.9, 9.7, 14.5, 19.1], "w": 0.5, "d": 0.12, "colour": "#b58a74"}
+    },
+    {
+      "ringPoint": 4,
+      "length": 19.4,
+      "source": "guess",
+      "windows": []
+    }
+  ]
+}
