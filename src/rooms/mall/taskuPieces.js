@@ -75,8 +75,8 @@ addKinds({
     draw(builder, f, { h = 2.7, r = 0.95 }) {
       put(builder, f, new THREE.CylinderGeometry(0.48, 0.38, 0.6, 20), [0, 0.3, 0], POT)
       for (let k = 0; k < 9; k++) leg(builder, f, [Math.cos(k * TURN) * 0.2, 0.55, Math.sin(k * TURN) * 0.2], [Math.cos(k * TURN) * r * 0.55, h * (0.7 + 0.25 * spread(k)), Math.sin(k * TURN) * r * 0.55], 0.009, BARK)
-      for (let n = 0; n < 1300; n++) {
-        const up = 0.1 + 0.9 * ((n + 0.5) / 1300)
+      for (let n = 0; n < 1150; n++) {
+        const up = 0.1 + 0.9 * ((n + 0.5) / 1150)
         const out = r * Math.sin(Math.PI * Math.min(1, 0.22 + up * 0.72)) * (0.3 + 0.7 * spread(n))
         const leaf = new THREE.ConeGeometry(0.042, 0.27, 3, 1, true).scale(1, 1, 0.3).rotateX(1.3 + spread(n + 7) * 1.3).rotateY(n * TURN)
         put(builder, f, leaf, [Math.cos(n * TURN) * out, 0.6 + up * (h - 0.6), Math.sin(n * TURN) * out], n % 3 ? LEAF : LEAF_DARK)

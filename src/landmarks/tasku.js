@@ -6,7 +6,7 @@ import { hollowed } from '../rooms/hollow.js'
 import { roomsOf } from '../rooms/list.js'
 import { curtain, face, flatRoof, footing, punched } from './parts/building.js'
 import { frame, isFrame } from './tasku/frame.js'
-import { BLOCK, CANOPY, ENTRANCE, LINK, ROOF, SOOLA, TERRACE, TURU, innerWalls, isEast, masses } from './tasku/plan.js'
+import { BEYOND, BLOCK, CANOPY, ENTRANCE, LINK, ROOF, SOOLA, TERRACE, TURU, innerWalls, isBetween, isEast, masses } from './tasku/plan.js'
 import { riiaFront } from './tasku/riiaFront.js'
 import { HEAD, foot } from './tasku/shopWindows.js'
 import { DARK_FRAME, canopy, darkGlass, panels, truss, turuFront } from './tasku/turuFront.js'
@@ -22,7 +22,8 @@ const SOOLA_PANELS = 25.4
 
 export function build(ctx, site) {
   const rooms = roomsOf(ids[0])
-  ctx.colliders.push({ ring: site.ring, hollow: hollowed([site.ring], rooms) })
+  // The obstacle for the player goes around both houses, and the other house adds none.
+  ctx.colliders.push({ ring: site.ring, hollow: hollowed([[...site.ring.slice(2), ...BEYOND]], rooms) })
   const { far, ring } = site
   const random = rng(ids[0])
   const { base, low } = footing(site)
@@ -33,8 +34,10 @@ export function build(ctx, site) {
   ring.forEach((_, i) => {
     const wall = wallOf(ring, i)
     // The walls of the frame reach down to the ground, and the front draws the wall below its doors.
-    if (!isFrame(i) && i !== ENTRANCE) face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
-    if (isEast(i)) windows(wall, ROOF)
+    if (!isFrame(i) && i !== ENTRANCE && !isBetween(i)) face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
+    // The passage of the mall goes through the first floor.
+    if (isBetween(i)) windows(wall, ROOF, { y0: base + 4.8, floors: 4 })
+    else if (isEast(i)) windows(wall, ROOF)
     else if (i < SOOLA) windows(wall, BLOCK)
   })
   riiaFront(ctx, ring, place)

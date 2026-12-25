@@ -55,4 +55,9 @@ export const innerWalls = (mass, ring) => mass.flatMap((p, i) => {
   return own ? [] : [wallOf(mass, i)]
 })
 
+/** The part of the outline of the glass house beside Tasku, 30237695, that goes from corner 25 to corner 2. The mall is in both houses. */
+export const BEYOND = [[486.28, 194.83], [501.22, 186.14], [545.75, 156.31], [548.38, 160.54], [555.67, 159.99], [556.64, 157.24], [563.5, 159.65], [572.26, 172.79], [538.32, 195.46], [540.56, 198.81], [542.43, 201.77], [497.76, 230.09]]
+/** Walls between the two houses. */
+export const isBetween = (i) => i === 25 || i < 2
+
 export const isEast = (i) => EAST.includes(i)

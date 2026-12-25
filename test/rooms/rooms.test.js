@@ -41,12 +41,15 @@ const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   const house = city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house)
   // The tile at the middle of a landmark has its obstacles.
-  const middle = [0, 1].map((k) => house.ring.reduce((sum, p) => sum + p[k], 0) / house.ring.length)
+  const middleOf = (ring) => [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / ring.length)
+  const middle = middleOf(house.ring)
+  const second = city.landmarks.find(({ id }) => id === room.also)
+  const tiles = [house, ...(second ? [second] : [])].map(({ ring }) => tileOf(...middleOf(ring)))
   const solid = buildTile(...tileOf(...middle), false, city).colliders.filter(({ hollow }) => hollow)
   // The first door can be in another wall than the one that the plan starts from.
   const { frame } = room.doors[0]
   const at = (v) => frame.at(PLACES[room.name].door, v)
-  return { room, city, solid, ground: city.terrain.ground, house, middle, spot: room.frame.at, at, ...PLACES[room.name] }
+  return { room, city, solid, ground: city.terrain.ground, house, tiles, spot: room.frame.at, at, ...PLACES[room.name] }
 })
 const wallDistance = (rings, x, z) => Math.min(...rings.flatMap((ring) => ring.map((a, i) => {
   const b = ring[(i + 1) % ring.length]
@@ -152,18 +155,18 @@ for (const one of CASES) {
   test(`${name}: no wall is drawn across the openings, and only the closed front is in front of them`, () => {
     const ray = new THREE.Raycaster()
     for (const near of [true, false]) {
-      const { parts, figures } = buildTile(...tileOf(...one.middle), near, city)
-      const fronts = figures.filter((f) => f.room === room.name)
-      assert.ok(fronts.length >= room.openings.length)
+      // A room in two houses can be in two tiles.
+      const tiles = one.tiles.map((tile) => buildTile(...tile, near, city))
+      assert.ok(tiles.flatMap(({ figures }) => figures.filter((f) => f.room === room.name)).length >= room.openings.length)
       const count = { open: 0, closed: 0 }
       for (const opening of room.openings) {
         // Beside the bar in the middle of a window.
         const [x, z] = opening.frame.at(opening.u + opening.w * 0.2, -1)
         ray.set(new THREE.Vector3(x, room.floorAt(ground) + opening.y + opening.h * 0.6, z), new THREE.Vector3(opening.frame.into[0], 0, opening.frame.into[1]))
         ray.far = 3
-        for (const [name, { arrays }] of Object.entries(parts)) {
+        for (const [name, { arrays }, figures] of tiles.flatMap(({ parts, figures }) => Object.entries(parts).map((part) => [...part, figures]))) {
           if (!arrays?.index || name === 'ground') continue
-          const hidden = fronts.map((f) => f.spans[name]).filter(Boolean)
+          const hidden = figures.filter((f) => f.room === room.name).map((f) => f.spans[name]).filter(Boolean)
           const isFront = (_, k) => hidden.some(([from, size]) => k >= from && k < from + size)
           for (const [kind, index] of [['open', arrays.index.filter((v, k) => !isFront(v, k))], ['closed', arrays.index.filter(isFront)]]) {
             const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(arrays.position, 3)).setIndex([...index])
@@ -348,7 +351,8 @@ test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and ba
   isOn(1)
   visit([4.7, 16.2], [-6, 17], [-8.5, 19], [-13.5, 21], lane(first, -0.75, first.run + 1), lane(first, -0.75, -1))
   isOn(0)
-  visit([-12.5, 2], [-12.5, -3])
+  // Through the passage and out to the bus station.
+  visit([-12.5, 2], [-9, 3], [-9, 14], [-9, 24], [-12.4, 26.5], [-12.5, 64], [-4, 65.8], [12.5, 62.6], [18, 62])
   assert.equal(w.floor, ground(w.x, w.z))
 })
 
