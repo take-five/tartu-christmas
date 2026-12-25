@@ -39,6 +39,12 @@ const FACE_TO_FACE = 4
 /** Seconds that it waits then. */
 const WAIT = 7
 const ROOM_TO_TURN = 5.5
+/** Steps along the street, when a car looks for others before it drives around a bus, in metres. */
+const TRAIL = 6
+/** Seconds that a car has to start then. */
+const START = 0.25
+/** No car comes into being this near to one that drives around a bus, in metres. */
+const PASSES = 110
 /** People step aside for a car that waited for them, in seconds. */
 const PATIENCE = 5
 /** A car lets people cross when it does not have to brake harder than this, in m/s². */
@@ -194,6 +200,8 @@ export class Traffic {
     if (look.type === 'lorry' && lane.street.width < WIDE) return false
     if (lane.cars.some((c) => Math.abs(c.on(lane) - s) < 18) || this.#near(x, z, 9).length) return false
     if ([...this.buses, ...this.guests].some((b) => Math.hypot(b.place.x - x, b.place.z - z) < 22)) return false
+    // A car that drives around a bus can not go back before one that appears in front of it.
+    if (this.cars.some((c) => c.aside && Math.hypot(c.place.x - x, c.place.z - z) < PASSES)) return false
     const car = new Car(++this.ids, look, lane, s, 0.88 + this.random() * 0.2)
     car.v = lane.line.speedAt(s) * 0.8
     car.plan(this.#choose)
@@ -257,7 +265,8 @@ export class Traffic {
     this.#obey(car, horizon)
     this.#avoid(car, Math.min(horizon, 42))
     this.#makeWay(car)
-    if (car.aside && car.blocked > 4 && car.driven - car.aside.from < 1) car.aside = null
+    // Others can come while the car can not start.
+    if (car.aside && car.blocked > 0 && this.time - car.aside.since > START && car.driven - car.aside.from < 1) car.aside = null
     if (size && car.by?.standing && !car.aside && car.blocked > 1.5) this.#passBus(car)
   }
 
@@ -484,10 +493,20 @@ export class Traffic {
       }
       if (piece.gates.some((g) => d + g.s > 0 && d + g.s < way + 8 && this.signals.stops(g))) return
     }
+    // Along the street and not in a straight line, because cars came from behind a bend.
+    const trail = Array.from({ length: Math.ceil((way + 105) / TRAIL) }, (_, i) => car.pointAt(i * TRAIL - 28))
     const isInWay = (v) => {
-      const [ahead, aside] = seenFrom(place, v.place)
-      if (ahead < -28 || ahead > way + 75 || Math.abs(aside) > 9) return false
-      const along = place.dx * v.place.dx + place.dz * v.place.dz
+      let near = { away: 9 }
+      for (let i = 1; i < trail.length; i++) {
+        const [[x, z], [toX, toZ]] = [trail[i - 1], trail[i]]
+        const size = Math.hypot(toX - x, toZ - z) || 1
+        const [dx, dz] = [(toX - x) / size, (toZ - z) / size]
+        const [far, aside] = seenFrom({ x, z, dx, dz }, v.place)
+        const away = Math.abs(aside) + Math.max(0, -far, far - size)
+        if (away < near.away) near = { away, aside, ahead: (i - 1) * TRAIL - 28 + far, along: dx * v.place.dx + dz * v.place.dz }
+      }
+      const { ahead, aside, along } = near
+      if (ahead === undefined || ahead > way + 75) return false
       if (along < -0.4) return oncoming && (v.v > 0.3 || aside > -4.6) && ahead > -8
       if (along < 0.4) return ahead > 0 && ahead < way + 12 && v.v > 0.3
       // In the same direction: cars on the lane beside, and a queue behind the bus.
@@ -496,7 +515,7 @@ export class Traffic {
     }
     if ([...this.buses, ...this.guests, ...this.cars].some((v) => v !== bus && v !== car && isInWay(v))) return
     if (this.cars.some((c) => c !== car && c.aside && Math.hypot(c.place.x - place.x, c.place.z - place.z) < 60)) return
-    car.aside = { from: car.driven, to: car.driven + way }
+    car.aside = { from: car.driven, to: car.driven + way, since: this.time }
   }
 }
 
