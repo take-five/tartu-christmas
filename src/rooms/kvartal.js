@@ -129,9 +129,8 @@ const PEPCO = [[49.2, 37.84], [49.2, 57.75], [32.05, 57.75], [32.05, 37.84]].map
 
 /** The desk of the spa stands beside the end of the escalator, and the doors to its changing rooms are on the left. The lifts of the house stop here too. */
 const SPA_SIDES = [
-  { from: [52.75, 44.2] }, { from: [49.4, 44.2] }, { from: [49.4, 57.4] }, { from: [41.05, 57.4] },
-  { from: [41.05, 62.91] }, { from: [65.6, 62.91] }, { from: [65.6, 57.4] }, { from: [57.3, 57.4] }, { from: [57.3, 54.9] }, { from: [52.75, 54.9] },
-]
+  [52.75, 44.2], [49.4, 44.2], [49.4, 57.4], [41.05, 57.4, 'plum'], [41.05, 62.91], [65.6, 62.91, 'plum'], [65.6, 57.4], [57.3, 57.4, 'plum'], [57.3, 54.9], [52.75, 54.9],
+].map(([u, v, tone = 'cream']) => ({ from: [u, v], tone }))
 
 /** The moving walkway: its upper end, its length, and the parts at both ends that are flat. */
 const WALKWAY = { at: [48.7, 52.93], run: 16, flat: 1.2 }
@@ -196,6 +195,15 @@ const HALL = {
 }
 
 const LAMP = { y: 3.95, power: 4.4, reach: 9, colour: '#fff1e0' }
+/** The seats, plants, pictures and lamps of the lobby: the kind, the place and where it looks. */
+const SPA_THINGS = [
+  ['spaBackdrop', [55.03, 54.9], 180, { w: 4.5 }], ['saltWall', [61.4, 57.4], 180, { w: 3.4 }], ['spaRelief', [48, 62.91], 0, { w: 4.4 }], ['spaRelief', [65.6, 60.15], 90, { w: 3.4 }],
+  ['spaChair', [46.9, 62.2], 0], ['teaTable', [48, 62.1], 0], ['spaChair', [49.1, 62.2], 0], ['spaChair', [60.5, 58.1], 180], ['teaTable', [61.5, 58.1], 180], ['spaChair', [62.5, 58.1], 180],
+  ['wickerSeat', [52.9, 62.1], 0, { top: LAMP.y }], ['treeShelf', [54.5, 62.91], 0], ['wickerSeat', [56.1, 62.1], 0, { top: LAMP.y }],
+  ['paradisePlant', [51.4, 62.4], 0], ['paradisePlant', [44.9, 62.4], 0, { seed: 2 }], ['paradisePlant', [58.2, 57.95], 0, { seed: 4 }], ['paradisePlant', [65.05, 57.95], 0, { seed: 7, h: 2.2 }], ['paradisePlant', [41.6, 62.4], 0, { seed: 9 }],
+  ['bubbleLamp', [55, 59.6], 0, { top: LAMP.y }],
+  ...[[43.4, 57.4, 180], [48.9, 57.4, 180], [43.4, 62.91, 0], [57.4, 62.91, 0], [41.05, 58.9, -90], [41.05, 61.5, -90]].map(([u, v, turn]) => ['wallGlow', [u, v], turn]),
+].map(([kind, at, turn, more]) => ({ kind, storey: 3, at, turn, ...more }))
 const lampsOf = (k) => ceilingLamps(ringOf(HALL.storeys[k].sides), [...holesAbove(HALL, k), ...(HALL.storeys[k].islands ?? []).map(ringOf), ...HALL.shafts.filter(({ storey }) => storey === k).map(({ sides }) => ringOf(sides))], HALL.storeys[k].y, LAMP)
 
 const bench = (at, turn = 0, storey = 0, w = 2.4) => ({ kind: 'slatBench', at, turn, storey, w })
@@ -263,13 +271,14 @@ export const KVARTAL = {
     { kind: 'liftDoors', storey: 2, at: [61.39, 62.91], w: 6.4 },
     // The lobby of the spa.
     { kind: 'closedDoor', storey: 3, at: [41.05, 60.2], turn: -90, text: 'V SPA' },
-    { kind: 'liftDoors', storey: 3, at: [61.39, 62.91], w: 6.4 }, { kind: 'desk', storey: 3, at: [55, 56.2], turn: 180, w: 3.2, text: 'V SPA' }, olive([42.2, 58.4], 3), bench([47, 57.8], 180, 3),
+    { kind: 'liftDoors', storey: 3, at: [61.39, 62.91], w: 6.4 }, { kind: 'desk', storey: 3, at: [55, 56.2], turn: 180, w: 3.2, text: 'V SPA' }, olive([42.2, 58.4], 3), bench([46.2, 57.8], 180, 3), ...SPA_THINGS,
     { kind: 'lightDrop', tall: true, at: [56.14, 46.38], w: 5, d: 13, y: 21, low: 9 },
     { kind: 'lightDrop', tall: true, at: [40.67, 35.77], w: 13, d: 2.6, y: 13.8, low: 11.4 },
   ],
   lamps: [
     ...lampsOf(0), ...lampsOf(1), ...lampsOf(2),
-    ...[[43.5, 60.2], [48, 60.2], [52.5, 60.2], [57, 60.2], [61, 60.2], [64.6, 60.2], [55, 56.4], [51.1, 56.5], [51.1, 51]].map((at) => ({ ...LAMP, at, y: SPA + LAMP.y, power: 11 })),
+    ...[[43.5, 60.2], [48, 60.2], [52.5, 60.2], [57, 60.2], [61, 60.2], [64.6, 60.2], [55, 56.4], [51.1, 56.5], [51.1, 51]].map((at) => ({ ...LAMP, at, y: SPA + LAMP.y, power: 8.5, colour: '#ffd6a6' })),
+    { at: [61.4, 58.2], y: SPA + 1.6, power: 3, reach: 5, colour: '#ff9a45' }, { at: [55, 55.6], y: SPA + 2.9, power: 3, reach: 5, colour: '#ffca85' },
     // The passage to the car park.
     ...[[41, 0.9], [36.5, 0], [32, -0.6]].map(([u, y]) => ({ at: [u, 52.93], y, power: 5, reach: 8, colour: '#fff1e0' })),
     // The two halls that are higher than one floor.
@@ -277,6 +286,7 @@ export const KVARTAL = {
     ...[[96.53, 16.9], [91.85, 19.72], [86.22, 23.47]].map((at) => ({ at, y: 12.6, power: 9, reach: 9 })),
   ],
   guests: [
+    { storey: 3, at: [46.9, 62.15], turn: 0, seat: 0.43, act: 'sit', isWarm: true }, { storey: 3, at: [62.5, 58.15], turn: 180, seat: 0.43, act: 'sit', isWarm: true }, { storey: 3, at: [55.9, 57.3], turn: 10, act: 'talk' },
     { at: [42.17, 25.07], turn: 0, seat: 0.45, act: 'sit' }, { at: [37.11, 25.63], turn: 180, seat: 0.45, act: 'sit' }, { at: [31.09, 60.5], turn: 26, seat: 0.45, act: 'sit' },
     { at: [35.61, 55.49], turn: 90, act: 'idle' }, { at: [42.17, 55.96], turn: 90, act: 'talk' }, { at: [41.24, 55.96], turn: -90, act: 'talk' }, { at: [24.09, 25.35], turn: -90, act: 'idle' },
     { at: [50.42, 39.91], turn: 90, act: 'idle' }, { at: [53.05, 17.84], turn: 200, act: 'drink' },
@@ -286,6 +296,7 @@ export const KVARTAL = {
     { storey: 2, at: [61.11, 44.13], turn: -90, seat: 0.45, act: 'sit' }, { storey: 2, at: [29.05, 47.89], turn: 90, act: 'talk' }, { storey: 2, at: [28.12, 47.89], turn: -90, act: 'talk' },
   ],
   staff: [
+    { storey: 3, at: [54.6, 55.45], turn: 180, act: 'serve', look: { apron: false } },
     { at: [55.9, 50.23], turn: 90, act: 'idle' }, { storey: 1, at: [79.94, 26.38], turn: 25.3, act: 'idle' }, { storey: 1, at: [59.79, 42.25], turn: 90, act: 'idle' }, { storey: 1, at: [58.58, 58.22], turn: 0, act: 'idle' },
   ],
   walkers: [

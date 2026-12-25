@@ -446,6 +446,17 @@ test('in Kvartal the player rides past Sokisahtel down to the closed doors of th
   isOn(0)
 })
 
+test('in the lobby of the spa somebody stands behind the desk, and guests sit in the chairs', () => {
+  const { room } = CASES.find((c) => c.room.name === 'kvartal')
+  const inLobby = ({ storey }) => storey === 3
+  const desk = room.furniture.find((piece) => inLobby(piece) && piece.kind === 'desk')
+  assert.ok(room.staff.filter(inLobby).some(({ at: [u, v] }) => Math.abs(u - desk.at[0]) < desk.w / 2 && v < desk.at[1] - 0.4))
+  const chairs = room.furniture.filter((piece) => inLobby(piece) && piece.kind === 'spaChair')
+  const seated = room.guests.filter((guest) => inLobby(guest) && guest.seat)
+  assert.ok(seated.length >= 2)
+  for (const { at } of seated) assert.ok(chairs.some((chair) => Math.hypot(chair.at[0] - at[0], chair.at[1] - at[1]) < 0.3), `${at}`)
+})
+
 test('in Kvartal the player rides from floor 2 past the car park to the lobby of the spa and back', () => {
   const { room, w, city, ground, spot, visit, isOn } = shopper('kvartal')
   const [first, second, third] = room.hall.escalators.filter(({ turn }) => turn === 0)
