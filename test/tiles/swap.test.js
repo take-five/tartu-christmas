@@ -22,10 +22,10 @@ function createTiles() {
     field: { addLights: () => placed.push('lights'), removeLights: nothing }, trees: { add: () => placed.push('trees'), remove: nothing },
   })
   tiles.wanted = [{ key: '0,0', tx: 0, tz: 0, near: true }]
-  const receive = (near, metres) => {
+  const receive = (near, metres, figures) => {
     tiles.wanted = [{ key: '0,0', tx: 0, tz: 0, near }]
     tiles.waiting = { key: '0,0', tx: 0, tz: 0, near, job: tiles.job }
-    tiles.receive({ job: tiles.job, parts: { walls: wall(metres) }, lights: [], trees: [], colliders })
+    tiles.receive({ job: tiles.job, parts: { walls: wall(metres) }, lights: [], trees: [], colliders, figures })
   }
   const drawn = () => scene.children.map((mesh) => mesh.geometry.boundingSphere.radius)
   return { tiles, card, placed, receive, drawn }
@@ -59,4 +59,26 @@ test('a tile that goes away while its walls arrive leaves nothing on the card', 
   assert.ok(card.live.size > 0)
   tiles.unload('0,0')
   assert.deepEqual([tiles.swaps, drawn(), card.live.size, tiles.isOpen(60, 60)], [[], [], 0, false])
+})
+
+test('the near form of a closed door has more parts than the far one, and all of them go away with the door', () => {
+  const { tiles, receive } = createTiles()
+  const door = (...span) => ({ room: 'cafe', matrix: [1, 2, 3], spans: { walls: span } })
+  const statue = (...span) => ({ name: 'poet', matrix: [4, 5, 6], spans: { walls: span } })
+  const groups = () => tiles.tiles.get('0,0').meshes.get('walls').geometry.groups.map(({ start, count }) => [start, count])
+  const settle = () => { while (tiles.swaps.length) tiles.swapOne() }
+  receive(false, 1, [door(900, 30), statue(930, 70)])
+  settle()
+  const [front] = tiles.roomFronts()
+  front.detailed = true
+  tiles.figuresChanged(front)
+  assert.deepEqual(groups(), [[0, 900], [930, 70]])
+
+  receive(true, 2, [door(600, 100), door(700, 100), statue(800, 200)])
+  settle()
+  assert.deepEqual(groups(), [[0, 600], [800, 200]])
+  assert.deepEqual(tiles.roomFronts(), [front])
+  front.detailed = false
+  tiles.figuresChanged(front)
+  assert.deepEqual(groups(), [])
 })

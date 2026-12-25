@@ -9,9 +9,9 @@ const QUIET = new Set(['glow', 'pane', 'window', 'ground', 'water', 'bulbs', 'pa
 const ORDER = { pane: 2, bulbs: 3 }
 
 /** Limits a mesh to the index ranges outside the statues that have their details now. Each gap costs one more draw call. */
-function leaveOut(mesh, figures) {
+function leaveOut(mesh) {
   const { geometry, userData } = mesh
-  const gaps = userData.spans.filter((span, i) => span && figures[i].detailed)
+  const gaps = userData.spans.filter(({ figure }) => figure.detailed).map(({ span }) => span)
   const [plain] = [mesh.material].flat()
   geometry.clearGroups()
   mesh.material = gaps.length ? [plain] : plain
@@ -21,6 +21,17 @@ function leaveOut(mesh, figures) {
     if (start > from) geometry.addGroup(from, start - from, 0)
     from = start + count
   }
+}
+
+/**
+ * The figure of the tile that stands for one of a new build. The near form of a door has more parts than the far one, so the
+ * two lists have different lengths. All parts at one place belong together.
+ */
+function sameFigure(known, figure) {
+  const isSame = ({ room, name, matrix }) => room === figure.room && name === figure.name && matrix.every((v, i) => v === figure.matrix[i])
+  const found = known.find(isSame)
+  if (!found) known.push(figure)
+  return found ?? figure
 }
 
 /** With `reach`, the choice of the tiles changes after this many metres. */
@@ -135,7 +146,9 @@ export class Tiles {
       // An older swap would bring back the detail of before.
       this.cancel(tile, (swap) => !swap.lights)
       const names = new Set(['ground', ...Object.keys(parts), ...tile.meshes.keys()])
-      for (const name of names) this.swaps.push({ tile, name, part: parts[name], spans: figures.map((f) => f.spans[name]), ...(name === 'ground' && { wear, marks }) })
+      const own = figures.map((f) => ({ figure: sameFigure(tile.figures, f), spans: f.spans }))
+      const spansOf = (name) => own.flatMap(({ figure, spans }) => (spans[name] ? [{ figure, span: spans[name] }] : []))
+      for (const name of names) this.swaps.push({ tile, name, part: parts[name], spans: spansOf(name), ...(name === 'ground' && { wear, marks }) })
       if (near) this.swaps.at(-1).last = true
     }
     this.request()
@@ -174,7 +187,7 @@ export class Tiles {
       const mesh = this.mesh(name, swap.upload, tile, wear, marks)
       tile.meshes.set(name, mesh)
       mesh.userData.spans = spans
-      leaveOut(mesh, tile.figures)
+      leaveOut(mesh)
       this.scene.add(mesh)
     }
     if (name === 'ground') this.coverGaps()
@@ -238,7 +251,7 @@ export class Tiles {
 
   /** Call after a change of `figure.detailed`. The tile does not draw the simple version of such a statue. */
   figuresChanged(figure) {
-    for (const { figures, meshes } of this.tiles.values()) if (figures.includes(figure)) for (const mesh of meshes.values()) leaveOut(mesh, figures)
+    for (const { figures, meshes } of this.tiles.values()) if (figures.includes(figure)) for (const mesh of meshes.values()) leaveOut(mesh)
   }
 
   /** The statues of the near tiles, for statues/StatueDetails.js. */

@@ -1,16 +1,20 @@
 // npm run check-build -- [folder for screenshots]
 // Opens the build below /tartu-christmas/ as GitHub Pages serves it. Packed files arrive as application/gzip there, and
 // the browser does not unpack them. Fails on missing files, requests to other hosts and errors.
+// The light level has shaders of its own, and only a browser compiles them. So the page also draws two rooms on that level.
 import { createReadStream } from 'node:fs'
 import { mkdir, stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { ROOMS } from '../src/rooms/list.js'
 
 const BASE = '/tartu-christmas/'
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.gz': 'application/gzip', '.jpg': 'image/jpeg', '.avif': 'image/avif', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8' }
 const PHONE = { width: 390, height: 844 }
+/** A cafe with light from Blender and a mall. Every other room has the shaders of one of them. */
+const DRAWN = ['cruffin', 'kaubamaja']
 const dist = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist')
 const shots = process.argv[2]
 const problems = []
@@ -31,12 +35,16 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done))
 const origin = `http://127.0.0.1:${server.address().port}`
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu'] })
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
-  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GL Driver Message/.test(m.text()) && problems.push(`${m.type()}: ${m.text()} ${m.location().url}`))
-  page.on('pageerror', (error) => problems.push(error.message))
-  page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`))
-  page.on('request', (r) => /^https?:/.test(r.url()) && !r.url().startsWith(origin + BASE) && problems.push(`Request outside the page: ${r.url()}`))
-  const shot = async (name) => shots && page.screenshot({ path: join(shots, `${name}.png`) })
+  const open = async (viewport) => {
+    const page = await browser.newPage({ viewport })
+    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GL Driver Message/.test(m.text()) && problems.push(`${m.type()}: ${m.text()} ${m.location().url}`))
+    page.on('pageerror', (error) => problems.push(error.message))
+    page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`))
+    page.on('request', (r) => /^https?:/.test(r.url()) && !r.url().startsWith(origin + BASE) && problems.push(`Request outside the page: ${r.url()}`))
+    return page
+  }
+  const page = await open({ width: 1280, height: 720 })
+  const shot = async (name, of = page) => shots && of.screenshot({ path: join(shots, `${name}.png`) })
   if (shots) await mkdir(shots, { recursive: true })
 
   await page.goto(origin + BASE)
@@ -93,6 +101,24 @@ try {
   await page.locator('#open-credits').click()
   check(await page.evaluate(() => document.querySelector('#credits').scrollWidth <= innerWidth), 'the credits fit on a phone')
   await shot('phone-credits')
+  await page.close()
+
+  const light = await open({ width: 1180, height: 820 })
+  await light.goto(`${origin}${BASE}?light`)
+  await light.waitForSelector('body.ready', { timeout: 60_000 })
+  for (const name of DRAWN) {
+    const { frame, doors: [door] } = ROOMS.find((room) => room.name === name)
+    const [from, to] = [-4, 4].map((v) => frame.at(door.u, v))
+    await light.evaluate(([from, to]) => {
+      const { walker, city } = window.tartu
+      const eye = city.terrain.ground(...from) + 1.7
+      walker.show({ from: [from[0], eye, from[1]], to: [to[0], eye, to[1]] })
+    }, [from, to])
+    const isDrawn = await light.waitForFunction((name) => window.tartu.rooms.shown?.room.name === name, name, { timeout: 30_000 }).then(() => true, () => false)
+    await light.waitForTimeout(500)
+    check(isDrawn, `the light level draws ${name}`)
+    await shot(`light-${name}`, light)
+  }
 } finally {
   await browser.close()
   server.close()

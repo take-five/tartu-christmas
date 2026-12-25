@@ -251,12 +251,8 @@ const fieldShade = (neutral) => /* glsl */ `
 const [POLISHED, BLACK] = ['0.6', '0.08']
 /** Highlights are this much stronger than those of one lamp, because `dir` is a mean and has no small bright spot. Chosen by eye. */
 const HIGHLIGHT = '3.0'
-/** `baked` gives the light that was computed before, as rgb, and 1 for a place that has it. 
- * That place needs no light from the sky, and the lamps only for highlights on polished and on black things. */
-const shadeWith = (neutral, baked) => (baked ? /* glsl */ `
-  vec4 lfBaked = ${baked};
-  if ( lfBaked.a > 0.5 ) {
-    irradiance = lfBaked.rgb * PI;
+/** The reflections and the highlights of a place with light that was computed before, `lfBaked`. */
+const BAKED_SHINE = /* glsl */ `
     // The reflections are pictures of the street, and a dark corner has none.
     float lfSeen = min( 1.0, dot( lfBaked.rgb, vec3( 0.3, 0.6, 0.1 ) ) * 2.0 );
     radiance *= lfSeen;
@@ -268,6 +264,14 @@ const shadeWith = (neutral, baked) => (baked ? /* glsl */ `
       ${oneLamp(`lfHere.color * lfSeen * ${HIGHLIGHT}`)}
       reflectedLight.directDiffuse = lfDiffuse;
     }
+`
+/** `baked` gives the light that was computed before, as rgb, and 1 for a place that has it.
+ * That place needs no light from the sky, and the lamps only for highlights on polished and on black things. A `matte` one has none. */
+const shadeWith = (neutral, baked, matte) => (baked ? /* glsl */ `
+  vec4 lfBaked = ${baked};
+  if ( lfBaked.a > 0.5 ) {
+    irradiance = lfBaked.rgb * PI;
+    ${matte ? '' : BAKED_SHINE}
   } else ${fieldShade(neutral)}` : fieldShade(neutral))
 
 /** Replaces the light model of a rough surface. Its reflections are weak, and they cost about as much as the rest of the light. */
@@ -308,7 +312,7 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         float occlusion = 1.0;
         ${surface}
         ${emissive}`)
-      .replace('#include <lights_fragment_end>', `${field.isDark ? '' : shadeWith(neutral, baked)}\n#include <lights_fragment_end>`)
+      .replace('#include <lights_fragment_end>', `${field.isDark ? '' : shadeWith(neutral, baked, matte)}\n#include <lights_fragment_end>`)
   }
   const key = [field.pars, vertexPars, vertex, pars, surface, emissive, matte, neutral, baked].join('|')
   // src/stats measures the picture without the lamps.

@@ -52,7 +52,8 @@ export class PlayerShadow {
 
   /** Draws the map again at the next render, for example after a tile was loaded. */
   redraw() {
-    this.light.shadow.needsUpdate = true
+    // The renderer takes this back only when it draws a map.
+    if (this.light.castShadow) this.light.shadow.needsUpdate = true
   }
 
   follow(position) {
