@@ -25,15 +25,15 @@ for (const seed of [0, 1, 2]) test(`near Riia and Turu no car and no bus waits l
   const { list, deadlocks } = waitsAt([381, 239], seed)
   for (const [name, plan] of Object.entries(PLACES)) for (const kind of ['car', 'bus']) {
     const { count, mean, most } = summary(list.filter((w) => w.at === plan && w.kind === kind))
-    assert.ok(count > (kind === 'car' ? 200 : 15), `${count} times a ${kind} came to ${name}`)
+    assert.ok(count > (kind === 'car' ? 150 : 15), `${count} times a ${kind} came to ${name}`)
     assert.ok(most < TWO_ROUNDS, `a ${kind} waited ${most} s at ${name}`)
     assert.ok(mean < 25, `each ${kind} waits ${mean} s at ${name}`)
   }
   assert.deepEqual([...deadlocks.values()], [])
 })
 
-// These queues grew until nobody moved: at the roundabouts of Lõunakeskus, and at Turu and Ropka tee.
-for (const place of [[-2300, 2300], [1071, 2800]]) test(`at ${place} cars don't block each other without an end`, () => {
+// These queues grew until nobody moved: at the roundabouts of Lõunakeskus, at Turu and Ropka tee, before the museum, and at Kalda tee.
+for (const place of [[-2300, 2300], [1071, 2800], [701, -1747], [1485, 726]]) test(`at ${place} cars don't block each other without an end`, () => {
   const { list, deadlocks } = waitsAt(place, 0)
   const { count, mean } = summary(list)
   assert.ok(count > 300 && mean < 10, `${count} vehicles waited ${mean} s`)

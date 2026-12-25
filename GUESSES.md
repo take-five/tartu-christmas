@@ -62,6 +62,8 @@ No photo or map confirms these details. They need a source and not repair work.
 - Lõunakeskus: the places and sizes of the snow piles and banks, and the edges of the cleared paving
 - Buses leave before their time when a car waits behind them. Real buses wait for the timetable
 - Where two streets join, each one keeps its own lane. The map does not say this
+- Where the map has the two halves of a street too close to each other, as on Narva mnt before the museum, the lanes of each half are up to 2.4 m farther out than on the map
+- The street with more traffic has the longer green light. In narrow bends one direction waits for the other, and nobody knows if drivers do this there
 - Riia 20 to 22b: the place of each window and balcony, the canopies, the wall lamps and the yard side of Riia 20 are guesses. The terraces of 20a and 22 are read from an aerial photo and are less exact than the others
 - Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
 - Swedbank: the yard side and the end of the front to Soola street are guesses. The stairs in the hall are flat shapes on the glass, and the doors do not open

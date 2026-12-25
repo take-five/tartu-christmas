@@ -28,6 +28,12 @@ export class Car {
   aside = null
   /** Cars of other streets in the way of this one. */
   avoids = []
+  /** The way through a junction that this car waits for, while others have it or its lane is full. */
+  needs = null
+  /** The bus that stands behind the junction, where this car would come to a stop. */
+  heldBy = null
+  /** The streets of a roundabout that are in its path already. */
+  round = []
   place = { x: 0, z: 0, dx: 1, dz: 0 }
 
   constructor(id, look, lane, s, pace) {
@@ -137,6 +143,7 @@ export class Car {
     const at = piece.cars.indexOf(this)
     if (at >= 0) piece.cars.splice(at, 1)
     piece.granted?.delete(this)
+    for (const { mine } of piece.bends ?? []) mine.delete(this)
   }
 
   /** Gives back the right to enter junctions that the car has not reached. */
