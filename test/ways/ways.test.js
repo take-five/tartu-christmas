@@ -33,6 +33,7 @@ const TOWN = {
   'the path along the river at Ropka': [1495, 2618],
   'the same path farther up the river': [1560, 2556.7],
   'the same path at its bend': [1548, 2568],
+  'the footpath beside the bus stop Välja': [-481.2, -2216.3],
   'the driveway at Nõlvakaare': [1868.2, -3074.7],
   'the footpath below Mõisavahe 71': [3026.6, 1454.2],
   'the footpath below the edge of Lidl': [2581.5, 1121.3],

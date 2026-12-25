@@ -1,5 +1,5 @@
 // Corrects single places in public/town where a way of the real town was closed: piers that the map data did not bring,
-// ground that fills an underpass, and a path in the river.
+// ground that fills an underpass, a path in the river, a bus shelter on a footway.
 // The places are from the map and the aerial photos. A second run changes nothing. Run it after levelRoads.mjs and parkCars.mjs.
 // Usage: node tools/ways/corrections.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -34,7 +34,7 @@ const BESIDE = 5.7
 /** The bridge at the second underpass ends 1.5 m later than on the map, because the lower ground beside it left a gap in the road. */
 const LONGER = { id: 568600351, end: [3137.4, 1541.1], height: 0.33 }
 /** Stops that the tool for the street edge moved onto a footway, and their places on the map. */
-const STOPS = {}
+const STOPS = { 144359: [-478, -2218.4] }
 /** Cars that stood at the end of a drive. */
 const CARS = []
 
