@@ -1,0 +1,4 @@
+{
+  "fronts": ["cafe_a", "cafe_b", "restaurant", "cruffin", "bakery_a", "bakery_b", "books_a", "books_b", "gifts_a", "gifts_b", "gifts_c", "bags", "flowers_a", "flowers_b", "pharmacy", "beauty", "optics", "hair", "wine_a", "wine_b", "grocery", "sill", "clothes_a", "clothes_b", "garland", "stars"],
+  "rooms": ["middle-cafe", "middle-restaurant", "middle-clothes", "middle-books", "middle-bakery", "middle-gifts", "middle-flowers", "middle-white", "middle-hair", "middle-wine", "middle-grocery", "middle-office", "back-cafe", "back-bar", "back-pub", "back-cruffin", "back-karlova", "back-clothes", "back-books", "back-bakery", "back-gifts", "back-flowers", "back-white", "back-hair", "back-wine", "back-grocery", "back-office", "back-open_office"]
+}

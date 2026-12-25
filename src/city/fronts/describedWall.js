@@ -3,9 +3,11 @@ import { ARC, gable, opening, wallFace, windowHood } from '../facade.js'
 import { cellarWindow, dentils, downpipe, quoins } from '../facade/details.js'
 import { panelDoor } from '../facade/doors.js'
 import { hangingBoard, signBoard } from '../facade/labels.js'
+import { openSign } from '../facade/shopfront.js'
+import { shopSeed } from '../facade/shopKinds.js'
+import { kindAt } from '../facade/shopsIn.js'
 import { sash, shutters, surround } from '../facade/windows.js'
 import { OFFICE } from '../facade/glass.js'
-import { plainSeed } from '../../landmarks/parts/building.js'
 import { ROOF, SURFACE, surfaceValue } from '../wallSurfaces.js'
 import { balcony, floodlight, swag, wallLamp } from './parts.js'
 import { crownOf, riseOf } from '../facade/arch.js'
@@ -24,6 +26,10 @@ const SNOW = rgb('#c9d2e0')
 const PASSAGE = { depth: 3, back: rgb('#15120f') }
 const BLIND = { depth: 0.12, blind: true }
 const PLINTH = 0.09
+/** The light in a room that nobody uses in the evening. */
+const DARK = 0.015
+/** The light of an open shop. */
+export const LIT = 1.15
 // The wood texture is dark, and doors are painted.
 const DOOR_LIGHT = 1.9
 /** The wall goes this far into the ground. */
@@ -135,11 +141,16 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
       continue
     }
     const office = o.behind === 'office'
-    const shop = !office && (o.kind === 'shop' || o.kind === 'glass')
+    const shop = !office && (o.behind !== undefined || o.kind === 'shop' || o.kind === 'glass')
+    const [sx, , sz] = wall.at(o.s, 0, 0)
+    const known = shop ? o.behind ?? kindAt(look.shops, sx, sz) : null
+    const kind = shop ? known ?? 'gifts' : null
     const glazed = shop || office || o.kind === 'sash'
-    const light = glazed || o.light ? lit(shop) : 0
+    const chosen = glazed || o.light ? lit(shop) : 0
+    // All windows of a shop that we know are lit together. Only a shop without a source can be closed.
+    const light = kind === 'empty' ? Math.min(chosen, DARK) : known && !look.dark ? Math.max(chosen, LIT) : chosen
     if (near && o.arch && o.surround && o.surround !== 'none') Object.assign(o, { archTrim: paintOf(o.trim, trim), archBand: o.surround === 'wide' ? 0.42 : 0.2 })
-    opening(ctx, wall, cell, o, zoneAt(o.y + o.h / 2), light, office ? () => OFFICE + plainSeed(random, false) : random)
+    opening(ctx, wall, cell, o, zoneAt(o.y + o.h / 2), light, office ? () => OFFICE + random() : shop ? () => shopSeed(kind, random(), o.door) : random)
     if (shop && light > 0.5) {
       const [x, , z] = wall.at(o.s, 0, 1.5)
       ctx.field.add(x, ground(x, z) + 1.5, z, '#ffb060', 1.9, 6)
@@ -149,6 +160,7 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     const reach = o.w / 2 + (o.shutters ? 0.2 + o.w * 0.48 : 0.35)
     taken.push([o.s - reach, o.s + reach, o.y - 0.32, crownOf(o) + (o.hood ? 0.7 : 0.35)])
     trimSkin()
+    if (o.kind === 'glass' && light > 0.5) openSign(ctx, wall, o)
     dress(ctx, wall, o, { trim: paintOf(o.trim, trim), frame: paintOf(o.frame, frame), kind: o.surround ?? look.surround, panes: o.panes ?? look.panes, door: rgb(o.colour ?? look.door), ground })
   }
 

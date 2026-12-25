@@ -1,3 +1,4 @@
+import { MALL } from '../city/facade/shopKinds.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { SNOW } from '../city/building.js'
 import { wallOf } from '../city/facade.js'
@@ -75,14 +76,14 @@ export function build(ctx, site) {
     const wide = Math.max(width, (s1 - s0) * 0.62 / Math.max(1, Math.min(count, 2)))
     const [x, , z] = wall.at((s0 + s1) / 2, 0, 1)
     const floor = ground(x, z)
-    windows(wall, s0, s1, floor + 3.9, 3.9, Math.max(1, Math.min(count, 2)), Math.min(wide, s1 - s0 - 0.5), out, { lit: 0.8, levels: [0.7, 1], relief: true })
-    windows(wall, s0, s1, floor + 0.25, Math.min(floor + 3, 3.5), Math.max(1, Math.min(count, 2)), Math.min(wide, s1 - s0 - 0.5), out, { lit: 1, levels: [1.15, 1.6], relief: true })
+    windows(wall, s0, s1, floor + 3.9, 3.9, Math.max(1, Math.min(count, 2)), Math.min(wide, s1 - s0 - 0.5), out, { lit: 0.8, levels: [0.7, 1], relief: true, behind: MALL })
+    windows(wall, s0, s1, floor + 0.25, Math.min(floor + 3, 3.5), Math.max(1, Math.min(count, 2)), Math.min(wide, s1 - s0 - 0.5), out, { lit: 1, levels: [1.15, 1.3], relief: true, behind: MALL })
   }
 
-  function windows(wall, s0, s1, y0, y1, count, width, out, { lit, levels = [0.35, 0.8], relief = false }) {
+  function windows(wall, s0, s1, y0, y1, count, width, out, { lit, levels = [0.35, 0.8], relief = false, behind = 'office' }) {
     if (y1 - y0 < 0.5) return
     const step = (s1 - s0) / count
-    roomLights(count, { random, lit, levels, run: 2, drapes: false }).forEach(({ seed, level }, k) => {
+    roomLights(count, { random, lit, levels, run: 2, behind }).forEach(({ seed, level }, k) => {
       const m = s0 + (k + 0.5) * step
       const box = [m - width / 2, m + width / 2, y0, y1]
       framed(ctx, wall, box, { seed, level, out, far: far || !relief })
@@ -104,8 +105,8 @@ export function build(ctx, site) {
         s += w + 1.05
       }
     }
-    windows(wall, 0.3, L - 0.3, -2.6, 0.4, 9, 2.8, 0, { lit: 1, levels: [1.15, 1.6] })
-    windows(wall, 0.3, L - 0.3, 1.1, 4.1, 9, 2.8, 0, { lit: 0.85, levels: [0.7, 1] })
+    windows(wall, 0.3, L - 0.3, -2.6, 0.4, 9, 2.8, 0, { lit: 1, levels: [1.15, 1.3], behind: MALL })
+    windows(wall, 0.3, L - 0.3, 1.1, 4.1, 9, 2.8, 0, { lit: 0.85, levels: [0.7, 1], behind: MALL })
   }
 
   function roofs() {

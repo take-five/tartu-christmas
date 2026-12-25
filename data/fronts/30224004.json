@@ -27,7 +27,7 @@
         {"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 12.6, "w": 1.3, "h": 1.45, "panes": "pair", "surround": "none"},
         {"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 8.45, "w": 1.3, "h": 2.5, "panes": "low", "surround": "none"},
         {"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 4.3, "w": 1.3, "h": 2.45, "panes": "low", "surround": "none", "frame": "#3a3634"},
-        {"x": [4.1, 6.55, 9.0, 11.45], "y": 0.9, "w": 1.8, "h": 2.4, "kind": "shop", "frame": "#2f2a28", "source": "front"}
+        {"x": [4.1, 6.55, 9.0, 11.45], "y": 0.9, "behind": "pub", "w": 1.8, "h": 2.4, "kind": "shop", "frame": "#2f2a28", "source": "front"}
       ],
       "doors": [{"x": 1.6, "y": 0.6, "w": 1.5, "h": 2.7, "colour": "#6b4226"}],
       "panels": [{"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 11.25, "w": 1.35, "h": 1.0, "d": 0.04}, {"x": {"from": 1.65, "to": 11.45, "count": 5}, "y": 7.1, "w": 1.35, "h": 1.0, "d": 0.04}],

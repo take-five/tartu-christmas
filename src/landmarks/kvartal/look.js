@@ -52,38 +52,3 @@ export function framed(ctx, wall, [a, b, y0, y1], { seed, level, out, far }) {
   const m = (a + b) / 2
   if (b - a > 1.5) ctx.metal.box(wall, m - 0.03, m + 0.03, y0, y1, out, out + 0.08, FRAME)
 }
-
-/**
- * Lit rooms behind a glass front, as a flat picture with the lines of a deep room: walls, ceiling with lamps, floor
- * and shelves. The window shader has only the warm light of homes, and these offices and shops have white light.
- */
-export function brightRooms(ctx, wall, [s0, s1, y0, y1], { d, tone, random, far, module = 3.4, goods = false }) {
-  const count = Math.max(1, Math.round((s1 - s0) / module))
-  const [w, h] = [(s1 - s0) / count, y1 - y0]
-  const n = [wall.n[0], 0, wall.n[1]]
-  for (let i = 0; i < count; i++) {
-    const light = 0.82 + random() * 0.24
-    // Points are shares of the width and the height of one room.
-    const quad = (points, k, e = 0, colour = tone) => ctx.glow.poly(points.map(([u, v]) => wall.at(s0 + (i + u) * w, y0 + v * h, d + e)), n, colour.map((c) => c * k * light))
-    if (far) quad([[0, 0], [1, 0], [1, 1], [0, 1]], 0.68)
-    // The number of random values must not depend on the distance, or other windows would be lit from far away.
-    const items = Array.from({ length: goods ? 18 : 3 }, () => [random(), random()])
-    if (far) continue
-    const [l, r, low, high] = [0.17, 0.83, 0.24, 0.72]
-    quad([[l, low], [r, low], [r, high], [l, high]], 0.7)
-    quad([[0, 0], [1, 0], [r, low], [l, low]], 0.38)
-    quad([[0, 1], [1, 1], [r, high], [l, high]], 0.82)
-    quad([[0, 0], [l, low], [l, high], [0, 1]], 0.6)
-    quad([[1, 0], [r, low], [r, high], [1, 1]], 0.56)
-    for (const x of [0.27, 0.62]) {
-      const deep = (x + 0.055 - 0.5) * 0.7 + 0.5
-      quad([[x, 0.97], [x + 0.11, 0.97], [deep + 0.03, high + 0.05], [deep - 0.03, high + 0.05]], 1.6, 0.006)
-    }
-    for (const [k, [a, c]] of items.entries()) {
-      if (goods) {
-        const [x, y] = [l + 0.015 + (k % 6) * 0.107, low + 0.02 + Math.floor(k / 6) * 0.15]
-        quad([[x, y], [x + 0.09 + c * 0.015, y], [x + 0.09 + c * 0.015, y + 0.07 + a * 0.05], [x, y + 0.07 + a * 0.05]], 0.5, 0.006, [0.35 + c * 0.3, 0.3 + a * 0.22, 0.25 + 0.15 * ((c * 7) % 1)])
-      } else quad([[0.08 + k * 0.3, 0.05], [0.2 + k * 0.3 + a * 0.12, 0.05], [0.2 + k * 0.3 + a * 0.12, 0.2 + c * 0.12], [0.08 + k * 0.3, 0.2 + c * 0.12]], 0.16, 0.006)
-    }
-  }
-}

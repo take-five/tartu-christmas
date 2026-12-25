@@ -2,6 +2,7 @@ import { ROOF, SURFACE } from '../wallSurfaces.js'
 import { crownOf } from '../facade/arch.js'
 import { HOODS, PANES, SURROUNDS } from '../facade/windows.js'
 import { colour, listOf, listOr, number, oneOf, place, shape, sources, text, yes } from '../facts.js'
+import { SHOP_KINDS } from '../facade/shopKinds.js'
 import { cells } from './cells.js'
 import { wallParts } from './wallParts.js'
 
@@ -20,13 +21,15 @@ const row = listOr(X, { from: X, 'from!': true, to: X, 'to!': true, count: numbe
 const DORMERS = ['box', 'arch', 'eye', 'tri']
 const surface = oneOf(Object.keys(SURFACE))
 
-const opening = { w: SIZE, 'w!': true, h: SIZE, 'h!': true, y: Y, 'y!': true, arch, frame: colour, trim: colour, surround: oneOf(SURROUNDS), hood: oneOf(HOODS), awning: colour }
+/** What one sees behind the glass. Without it, a shop has the kind that OpenStreetMap knows at this place. */
+const behind = oneOf(['office', ...SHOP_KINDS])
+const opening = { w: SIZE, 'w!': true, h: SIZE, 'h!': true, y: Y, 'y!': true, arch, frame: colour, trim: colour, surround: oneOf(SURROUNDS), hood: oneOf(HOODS), awning: colour, behind }
 const PILASTERS = { x: listOf(X), 'x!': true, w: SIZE, 'w!': true, d: number(0.02, 1.5), 'd!': true, from: Y, to: Y, round: yes, colour, capital: colour }
 /** What a wall or a part of a wall can have. */
 const FACE = {
   colour, surface,
   zones: listOf({ to: Y, 'to!': true, colour, 'colour!': true, surface }),
-  windows: listOf({ x: row, 'x!': true, ...opening, kind: oneOf(['sash', 'shop', 'blind']), panes: oneOf(Object.keys(PANES)), behind: oneOf(['office']), shutters: colour, apron: oneOf(['panel', 'swag']) }),
+  windows: listOf({ x: row, 'x!': true, ...opening, kind: oneOf(['sash', 'shop', 'blind']), panes: oneOf(Object.keys(PANES)), shutters: colour, apron: oneOf(['panel', 'swag']) }),
   doors: listOf({ x: X, 'x!': true, ...opening, kind: oneOf(['panel', 'glass']), colour, light: SIZE, steps: number(1, 8) }),
   passages: listOf({ x: X, 'x!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true, y: Y, 'y!': true, arch }),
   plinth: { to: Y, 'to!': true, colour, surface, cellar: { x: listOf(X), 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true } },

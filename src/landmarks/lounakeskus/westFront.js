@@ -69,7 +69,7 @@ function rimi(c) {
   const { ctx } = c
   const [side, front] = [west(-26), north(-96)]
   for (const [wall, from, to] of [[side, -118, -96], [front, -26, 0]]) {
-    shopWindows(c, wall, from, to, 43.6, { step: 13, floors: 3, lit: 0.9, levels: [0.7, 1] })
+    shopWindows(c, wall, from, to, 43.6, { step: 13, floors: 3, lit: 0.9, levels: [0.7, 1], behind: ['grocery'] })
     face(ctx.plaster, wall, from, to, 43.6, 45.9, DARK)
   }
   face(ctx.plaster, side, -121, -118, 41, 45.9, DARK)
