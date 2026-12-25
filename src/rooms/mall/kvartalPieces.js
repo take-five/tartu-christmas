@@ -3,10 +3,16 @@ import { rgb } from '../../geo/MeshBuilder.js'
 import { lettering, widthOf } from '../../landmarks/parts/lettering.js'
 import { addKinds } from '../furniture.js'
 import { box, disc, leg, lump, plot, post, put } from '../shapes.js'
+import { heightAt } from './escalator.js'
+import { bar } from './frames.js'
 import { spark } from './pieces.js'
 import { COVER } from './surfaces.js'
 
 const [CONCRETE, BLACK, GOLD, WOOD, STEEL, LEAF, LEAF_DARK, BARK, POT, WHITE, RED, CREAM] = ['#a59d92', '#1b1c1d', '#a58a4c', '#5a3320', '#a9a9a6', '#5d7040', '#3f5230', '#5a4433', '#3a2620', '#ecebe8', '#8e1f24', '#e6dcc4'].map(rgb)
+const [YELLOW, SOCK_RED, OAK, FLOWER] = ['#e2c22a', '#a8202a', '#c79a62', '#b06a5a'].map(rgb)
+const SOCKS = ['#2f5fa8', '#c23a4a', '#e2a92f', '#3f7f52', '#6a3f8a', '#e6e2d8', '#20232a', '#d9709a'].map(rgb)
+/** The escalator that Sokisahtel stands below, as in ../kvartal.js. */
+const RISE = { run: 12.76, rise: 4.8 }
 const GLOBE = [1.45, 1.38, 1.25]
 const TEXT = [2, 1.95, 1.8]
 
@@ -19,6 +25,40 @@ function leaves(builder, f, count, at, size, seed = 0) {
     const leaf = new THREE.ConeGeometry(size * 0.4, size * 2, 3, 1, true).scale(1, 1, 0.3).rotateX(spread(n + seed) * 3).rotateY(n * 2.4)
     put(builder, f, leaf, at(n), n % 3 ? LEAF : LEAF_DARK)
   }
+}
+
+/** Clocks and wrist watches on one counter of a stand, `e` metres from its middle. All show ten past ten. */
+function watches(builder, f, w, e) {
+  const face = (s, y, r, d, rim) => {
+    const round = (size, deep, at, colour) => put(builder, f, new THREE.CylinderGeometry(size, size, deep, 20).rotateX(Math.PI / 2), [s, y, d + at], colour)
+    round(r, r * 0.4, 0, rim)
+    round(r * 0.86, 0.004, r * 0.2 + 0.002, WHITE)
+    for (const [turn, long] of [[-0.95, 0.5], [1.05, 0.72]]) {
+      const hand = new THREE.BoxGeometry(r * 0.09, r * long, 0.003).translate(0, (r * long) / 2, 0).rotateZ(-turn)
+      put(builder, f, hand, [s, y, d + r * 0.2 + 0.006], BLACK)
+    }
+  }
+  const count = Math.floor((w - 0.3) / 0.13)
+  for (let n = 0; n < count; n++) {
+    const s = ((n + 0.5) / count - 0.5) * (w - 0.3)
+    if (n % 5 === 2) {
+      box(builder, f, s, 0.1, 1.07, 1.1, e - 0.06, e + 0.03, WOOD)
+      face(s, 1.2, 0.1, e - 0.02, n % 2 ? GOLD : STEEL)
+      continue
+    }
+    // A watch hangs around a small cushion.
+    box(builder, f, s, 0.055, 1.07, 1.2, e - 0.03, e + 0.03, CREAM)
+    box(builder, f, s, 0.022, 1.07, 1.205, e - 0.034, e + 0.034, [BLACK, WOOD, STEEL][n % 3])
+    face(s, 1.14, 0.026, e + 0.036, n % 2 ? GOLD : STEEL)
+  }
+}
+
+/** A pair of socks on a hook, with stripes and a black card above them. */
+function sock(builder, f, s, y, d, n) {
+  const [a, b] = [0, 5].map((k) => SOCKS[Math.floor(spread(n + k) * SOCKS.length)])
+  const part = (y0, y1, colour) => builder.box(f, s - 0.05, s + 0.05, y + y0, y + y1, d - 0.02, d + 0.02, colour, { bottom: false })
+  for (const [k, colour] of [a, b, a].entries()) part(k * 0.08, (k + 1) * 0.08, colour)
+  part(0.24, 0.31, BLACK)
 }
 
 addKinds({
@@ -153,9 +193,9 @@ addKinds({
     },
     collider: (f, { w = 4.7, d = 2.2 }) => plot(f, w, -d / 2 - 0.13, d / 2 + 0.13),
   },
-  /** A stand with counters on all sides and its name on a board above the front and the back. */
+  /** A stand with counters on all sides and its name on a board above the front and the back. With `goods: 'watches'` it has clocks and wrist watches in the place of cups. */
   kiosk: {
-    draw(builder, f, { w, d, text, colour }) {
+    draw(builder, f, { w, d, text, colour, goods }) {
       const [body, t] = [rgb(colour), 0.45]
       for (const e of [-d / 2 + t / 2, d / 2 - t / 2]) {
         box(builder, f, 0, w, 0.08, 1.02, e - t / 2, e + t / 2, WHITE)
@@ -168,6 +208,10 @@ addKinds({
       const size = 0.22
       const back = { ...f, r: f.r.map((v) => -v), n: f.n.map((v) => -v), at: (s, y, e = 0) => f.at(-s, y, -e) }
       for (const g of [f, back]) lettering(builder, g, text, { s: 0, y: 2.44, height: size, width: Math.min(w - 0.4, widthOf(text) * size), weight: 0.17, d: d / 2 + 0.004, depth: 0.012, colour: TEXT, sides: false })
+      if (goods === 'watches') {
+        for (const g of [f, back]) watches(builder, g, w, d / 2 - 0.16)
+        return
+      }
       // Glasses, cups and boxes on the counters.
       for (let n = 0; n < w * 4; n++) {
         const [s, e] = [((n + 0.5) / (w * 4) - 0.5) * (w - 0.3), (n % 2 ? 1 : -1) * (d / 2 - 0.16)]
@@ -260,6 +304,84 @@ addKinds({
         box(builder, f, s, 0.004, end, y, e - 0.002, e + 0.002, STEEL)
         for (let h = y - 0.3 * spread(k); h > end; h -= 0.42) spark(builder, f, 0.022, [s, h, e])
       }
+    },
+  },
+  /**
+   * The front of Sokisahtel in the space below the first escalator. The piece stands at the foot of the escalator and looks to its
+   * side. White boards close the low part, and the shop has glass on the side and at the end.
+   */
+  sockShop: {
+    draw(builder, f, { text }) {
+      const below = (s) => heightAt(RISE, s) - 0.75
+      const [low, open, end, deep] = [2.85, 6.5, 9.24, 3.33]
+      const board = (points, n) => builder.poly(points, n, WHITE)
+      board([[low, 0], [open, 0], [open, below(open)], [low, below(low)]].map(([s, y]) => f.at(s, y, 0)), [f.n[0], 0, f.n[1]])
+      for (const s of [open, (open + end) / 2, end]) box(builder, f, s, 0.06, 0, below(s), -0.06, 0, BLACK)
+      const side = { r: f.n, n: f.r, at: (s, y, d = 0) => f.at(d, y, s) }
+      bar(builder, side, -0.06, 0, [[open, below(open)], [end, below(end)]], -0.12, 0, BLACK)
+      box(builder, f, (open + end) / 2, end - open, 0, 0.08, -0.06, 0, BLACK)
+      // The end with the door. The posts of the door have long steel handles.
+      const front = { r: f.n.map((v) => -v), n: f.r, at: (s, y, d = 0) => f.at(end + d, y, -s) }
+      const high = below(end)
+      for (const s of [0.9, 1.05, 1.95, deep - 0.03]) box(builder, front, s, 0.05, 0, high, -0.05, 0, BLACK)
+      for (const y of [0, 2.2, high - 0.08]) box(builder, front, deep / 2, deep, y, y + 0.08, -0.05, 0, BLACK)
+      box(builder, front, 1.2, 0.03, 0.8, 1.6, 0.02, 0.05, STEEL)
+      box(builder, front, deep / 2, 2.4, 2.36, 2.8, 0, 0.12, CREAM)
+      lettering(builder, front, text, { s: deep / 2, y: 2.48, height: 0.2, width: 2, weight: 0.17, d: 0.122, depth: 0.004, colour: RED, sides: false })
+      // The red counter behind the glass.
+      box(builder, front, 2.55, 0.95, 0.1, 1.05, -0.75, -0.25, SOCK_RED)
+      box(builder, front, 2.55, 1, 1.05, 1.09, -0.78, -0.22, SOCK_RED)
+      box(builder, front, 2.55, 0.72, 0.62, 0.9, -0.25, -0.24, CREAM)
+      lettering(builder, front, text, { s: 2.55, y: 0.72, height: 0.08, width: 0.62, weight: 0.16, d: -0.238, depth: 0.003, colour: SOCK_RED, sides: false })
+    },
+    // The sides of the escalator are obstacles up to here. People ride higher than this one reaches.
+    collider: (f) => plot({ ...f, at: (s, y, d) => f.at(s + 8.88, y, d) }, 0.76, -3.33, 0.02),
+  },
+  /** Rows of packed socks on a wall. */
+  sockWall: {
+    draw(builder, f, { w, n: first }) {
+      box(builder, f, 0, w, 0, 2.5, 0, 0.03, BLACK)
+      box(builder, f, 0, w, 0, 0.45, 0.03, 0.4, WOOD)
+      for (let row = 0; row < 5; row++) for (let k = 0; k * 0.15 < w - 0.15; k++) sock(builder, f, -w / 2 + 0.12 + k * 0.15, 0.55 + row * 0.38, 0.07, row * 31 + k + first * 7)
+    },
+  },
+  /** What stands in front of Sokisahtel: a rack with socks on wheels, a yellow table, a floor lamp and a chair with flowers on it, and a rug. */
+  sockCorner: {
+    draw(builder, f) {
+      box(builder, f, 1.05, 1.5, 0, 0.012, 0.75, 1.15, SOCK_RED)
+      box(builder, f, 1.05, 1.3, 0.012, 0.016, 0.8, 1.1, CREAM)
+      // The rack.
+      for (const s of [-1.85, -1.05]) box(builder, f, s, 0.04, 0.1, 1.75, 0.38, 0.42, BLACK)
+      for (const s of [-1.85, -1.05]) box(builder, f, s, 0.05, 0.05, 0.1, 0.1, 0.7, BLACK)
+      for (const [row, y] of [0.5, 0.95, 1.4].entries()) {
+        box(builder, f, -1.45, 0.84, y + 0.32, y + 0.34, 0.38, 0.42, BLACK)
+        for (let k = 0; k < 6; k++) for (const d of [0.3, 0.5]) sock(builder, f, -1.78 + k * 0.13, y, d, row * 17 + k * 3 + d * 10)
+      }
+      // The table.
+      disc(builder, f, 0.36, 0.66, 0.72, YELLOW, -0.45, 0.42)
+      disc(builder, f, 0.3, 0.56, 0.66, YELLOW, -0.45, 0.42)
+      disc(builder, f, 0.24, 0.18, 0.21, YELLOW, -0.45, 0.42)
+      for (const [s, d] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]]) leg(builder, f, [-0.45 + s, 0, 0.42 + d], [-0.45 + s, 0.6, 0.42 + d], 0.03, YELLOW)
+      for (const k of [0, 1, 2]) sock(builder, f, -0.6 + k * 0.15, 0.72, 0.36 + (k % 2) * 0.12, k * 5 + 2)
+      // The lamp.
+      for (const k of [0, 1, 2]) leg(builder, f, [0.25 + Math.cos(k * 2.1) * 0.24, 0, 0.38 + Math.sin(k * 2.1) * 0.24], [0.25, 1.25, 0.38], 0.02, OAK)
+      put(builder, f, new THREE.CylinderGeometry(0.16, 0.26, 0.3, 16, 1, true), [0.25, 1.42, 0.38], GLOBE)
+      // The chair.
+      const flowers = (s, w, y0, y1, d0, d1) => {
+        box(builder, f, s, w, y0, y1, d0, d1, BLACK)
+        for (let k = 0; k < w * (y1 - y0) * 70; k++) lump(builder, f, [0.03, 0.025], [s + (spread(k + s) - 0.5) * (w - 0.08), y0 + 0.04 + spread(k * 3 + 1) * (y1 - y0 - 0.08), d1], k % 3 ? FLOWER : LEAF)
+      }
+      flowers(1.05, 0.74, 0.14, 0.46, 0.12, 0.78)
+      flowers(1.05, 0.74, 0.46, 1.15, 0.06, 0.22)
+      for (const s of [0.68, 1.42]) flowers(s, 0.14, 0.14, 0.66, 0.12, 0.76)
+    },
+    collider: (f) => plot({ ...f, at: (s, y, d) => f.at(s - 0.2, y, d) }, 3.4, 0, 0.82),
+  },
+  /** A lower ceiling that goes down with a passage. */
+  slopedCeiling: {
+    draw(builder, f, { w, run, y, rise }) {
+      bar(builder, f, -w / 2, w / 2, [[0, y], [run, y + rise]], -0.12, 0, WHITE)
+      for (let d = 1.6; d < run; d += 2.4) bar(builder, f, -0.5, 0.5, [d - 0.08, d + 0.08].map((e) => [e, y + (rise * e) / run]), -0.13, -0.12, GLOBE)
     },
   },
 })

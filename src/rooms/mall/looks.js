@@ -27,6 +27,7 @@ const RAW = {
   floor: { cover: COVER.slabs, colour: '#e2e0db' },
   ceiling: { cover: COVER.bands, colour: '#e4e1db' },
   slab: '#e6e3dd', rail: '#a8713c', escalator: '#dedcd6', isRaw: true,
+  tones: { red: '#a04a36' },
   front: {
     wall: '#e2dfd9', wallCover: COVER.plain, pier: '#15161a', street: '#23272d', foot: '#17181a', band: '#17181b', bandCover: COVER.plain, strip: [1.2, 1.18, 1.1],
     post: '#1b1c1f', postCover: COVER.plain, sill: '#141416', sillHeight: 0.12, sillFront: 0.02, pane: 3.6, isBoard: false,

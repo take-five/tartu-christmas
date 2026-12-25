@@ -16,8 +16,8 @@ test('each landmark is placed once and nothing generic is left at its place', ()
 
 test('people walk on the deck that the landmark draws', () => {
   const bridges = city.landmarks.filter((l) => !l.outside && l.module.deck?.(l))
-  // Nine bridges, the terrace of Hotel Tartu and the rotunda in the botanical garden.
-  assert.equal(bridges.length, 11)
+  // Nine bridges, the terrace of Hotel Tartu, the rotunda in the botanical garden and the gallery from Tasku to Hotel Dorpat.
+  assert.equal(bridges.length, 12)
   for (const site of bridges) {
     const { ring, height } = site.module.deck(site)
     for (const t of [0.1, 0.35, 0.5, 0.8]) {

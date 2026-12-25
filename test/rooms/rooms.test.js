@@ -273,9 +273,9 @@ test('people in the hall walk on, and stop for the player', async () => {
   assert.equal(one.motion.clip, one.acts.idle)
 })
 
-/** A player in Kaubamaja whom the escalators carry. `visit` goes to one place after another, and `isAt` looks at the height above the first floor. */
-function shopper(v = -4) {
-  const one = CASES.find((c) => c.room.name === 'kaubamaja')
+/** A player in a mall whom the escalators carry. `visit` goes to one place after another, and `isAt` looks at the height above the first floor. */
+function shopper(name = 'kaubamaja', v = -4) {
+  const one = CASES.find((c) => c.room.name === name)
   const { room, ground, spot } = one
   const floor = room.floorAt(ground)
   const { w } = visitor(one, v)
@@ -426,6 +426,47 @@ test('in Kvartal the player goes from Turu street up to floor 2 and out to Aleks
   assert.equal(w.floor, ground(w.x, w.z))
 })
 
+test('in Kvartal the player rides past Sokisahtel down to the closed doors of the car park and back', () => {
+  const { room, w, spot, visit, isOn, isAt } = shopper('kvartal')
+  const walkway = room.hall.escalators.find(({ rise }) => rise < 0)
+  const [down, up] = [0.75, -0.75].map((side) => placesOn(walkway, side))
+  visit([4.7, 12.5], [9.2, 11.8], [21.4, 22.4], [45.9, 23], [54.2, 28.2], [54.2, 49])
+  isOn(0)
+  // The shop is closed, also from the side of the passage.
+  for (const place of [[50.8, 49.5], [54.2, 46], [51, 49.5]]) {
+    assert.equal(go(w, ...spot(...place), 5), place[0] > 54, `${place}`)
+    if (place[0] > 54) visit([54.2, 53], [51, 53])
+  }
+  visit([50, 53], down(-0.6), down(walkway.run + 1))
+  isAt(walkway.rise)
+  assert.ok(room.holds(w.x, w.floor, w.z, () => w.floor - walkway.rise - room.rise))
+  assert.equal(go(w, ...spot(29, 52.9), 5), false)
+  isAt(walkway.rise)
+  visit(up(walkway.run + 1), up(-0.8), [51, 53], [54.2, 53])
+  isOn(0)
+})
+
+test('in Kvartal the player rides from floor 2 past the car park to the lobby of the spa and back', () => {
+  const { room, w, city, ground, spot, visit, isOn } = shopper('kvartal')
+  const [first, second, third] = room.hall.escalators.filter(({ turn }) => turn === 0)
+  visit([4.7, 12.5], [9.2, 11.8], [21.4, 22.4], [45.9, 23], [54.2, 28.2], [51.8, 39.5])
+  visit(placesOn(first, 0.75)(-1), placesOn(first, 0.75)(first.run + 1.2), [54.4, 56], [54.4, 37], [51.8, 39.8])
+  isOn(1)
+  // On floor 2 the way back to the front goes round the opening and the stand of Rentalier.
+  visit(placesOn(second, 0.75)(-1), placesOn(second, 0.75)(second.run + 1.2), [60.6, 56], [60.6, 33], [50.9, 33], [51.8, 39.8])
+  isOn(2)
+  visit(placesOn(third, 0.75)(-1), placesOn(third, 0.75)(third.run + 1))
+  isOn(3)
+  // The desk, the doors to the changing rooms and the lifts end the way.
+  visit([55, 58.6], [62, 60.4], [44, 60.4])
+  assert.equal(go(w, ...spot(39.5, 60.4), 5), false)
+  assert.equal(go(w, ...spot(55, 55.5), 5), false)
+  isOn(3)
+  visit([50.3, 60], placesOn(third, -0.75)(third.run + 1), placesOn(third, -0.75)(-1))
+  isOn(2)
+  assert.ok(w.floor > ground(w.x, w.z) && city.terrain.walk(w.x, w.z, w.floor) === w.floor)
+})
+
 test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and back out', () => {
   const one = CASES.find((c) => c.room.name === 'tasku')
   const { room, ground, spot } = one
@@ -475,6 +516,65 @@ test('in Tasku the player goes from Turu street up to floor 2 and floor 4 and ba
   assert.equal(w.floor, ground(w.x, w.z))
   visit([-13.9, 151.2], [-20.6, 122], [-22.3, 110], [-22, 92], [-13, 89.8], [-12.5, 64], [-12.4, 26.5], [-5, 28], [8, 28.6], [21.5, 28.4], [34, 25.5], [42.6, 24.4], [43.2, 17], [47, 14.4], [60, 14.8], [66, 14.3])
   assert.equal(w.floor, ground(w.x, w.z))
+})
+
+/** Places on stairs or on an escalator, `far` metres from the foot and `side` metres to the right of the middle. */
+const placesOn = (stairs, side) => (far) => [stairs.at[0] + stairs.along[0] * far + stairs.along[1] * side, stairs.at[1] + stairs.along[1] * far - stairs.along[0] * side]
+
+test('in Tasku the player goes up the stairs from the main hall, through CCC to the pub and back', () => {
+  const { room, w, spot, visit, isOn } = shopper('tasku')
+  const [stairs] = room.hall.escalators.filter(({ isStairs }) => isStairs)
+  const on = placesOn(stairs, 0.5)
+  visit([-12.5, 2], [-9, 3], [-9, 14], [-9, 24], [-5, 28], [8, 28.6], [21.5, 28.4], [24, 21], [26.6, 17.4], on(5))
+  // Nobody who stands on the stairs is carried, and the railings hold.
+  const wait = () => {
+    for (let i = 0; i < 60; i++) w.update(1 / 60)
+    return [w.x, w.z, w.floor]
+  }
+  w.held.clear()
+  assert.deepEqual(wait(), wait())
+  assert.equal(go(w, ...spot(33, 24), 4), false)
+  assert.equal(go(w, ...spot(24, 25), 4), false)
+  visit(on(9), on(11.4))
+  isOn(1)
+  visit([33.8, 34.6], [33.8, 39], [35.5, 44.8], [49.6, 44.8], [57.5, 44.8])
+  isOn(1)
+  // The bar is as far as the player gets.
+  assert.equal(go(w, ...spot(58.2, 51), 5), false)
+  visit([57.5, 39.6], [36, 39.6], [33.8, 37], [32.6, 33.6], on(11.4), on(-1))
+  isOn(0)
+  // Below the high end of the stairs.
+  visit([24, 20], [22, 27], [27, 31], [31, 31], [33.5, 27])
+  isOn(0)
+})
+
+test('in Tasku the player goes up to the gallery, to the closed doors of the hotel and back', () => {
+  const { w, city, floor, spot, visit, isOn } = shopper('tasku')
+  visit([-12.5, 2], [-9, 3], [-9, 14], [-9, 24], [-12.4, 26.5], [-12.5, 64], [-13, 89.8], [-22, 92], [-22.3, 110], [-20.6, 122], [-14, 148.6], [-8, 147.4], [-6, 146.9], [6.6, 146.9])
+  isOn(1)
+  assert.equal(go(w, ...spot(11, 151.6), 5), false)
+  visit([5.6, 150], [5.2, 158.2])
+  isOn(1)
+  for (let far = 0, last = w.floor; far <= 1; far += 0.01) {
+    const y = city.terrain.walk(...spot(5.02 + 1.3 * far, 158 + 9.3 * far), last)
+    assert.ok(Math.abs(y - last) < 0.05, `a step of ${y - last}`)
+    last = y
+  }
+  visit([5.1, 160.6], [6.3, 166.7])
+  isOn(1)
+  // Neither the glass nor the closed doors let anybody through.
+  for (const place of [[9.5, 164], [2.5, 165], [6.8, 171]]) {
+    assert.equal(go(w, ...spot(...place), 4), false, `${place}`)
+    isOn(1)
+  }
+  visit([6.2, 166], [5.1, 160.6], [5.2, 158], [5.6, 150], [6.6, 146.9], [-6, 146.9])
+  isOn(0)
+  visit([-8, 147.4], [-14, 150], [-13, 156])
+  // Below the gallery the wall is closed, and the street between the houses is free.
+  const under = walkerIn(city)(...spot(3.6, 164))
+  assert.equal(go(under, ...spot(5.1, 157), 6), false)
+  assert.ok(under.floor < floor)
+  assert.equal(go(walkerIn(city)(...spot(0, 162)), ...spot(12, 165.5), 20), true)
 })
 
 test('in Eeden the player goes up one escalator and down the other, and out through each entrance', () => {

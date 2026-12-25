@@ -1,5 +1,5 @@
 import { ceilingLamps } from './mall/lamps.js'
-import { holesIn, ringOf, turned } from './mall/storeys.js'
+import { holesAbove, ringOf, turned } from './mall/storeys.js'
 
 /**
  * Shopping centre Eeden. The names, the shapes of the shops, the entrances and the places of the escalators and lifts are from the
@@ -87,7 +87,7 @@ const HALL = {
 }
 
 const LAMP = { y: 3.5, power: 9, reach: 10, colour: '#ffeeda' }
-const lampsOf = (k) => ceilingLamps(ringOf(HALL.storeys[k].sides), holesIn(HALL, k + 1), HALL.storeys[k].y, LAMP)
+const lampsOf = (k) => ceilingLamps(ringOf(HALL.storeys[k].sides), holesAbove(HALL, k), HALL.storeys[k].y, LAMP)
 
 /** The glass front at the corner. The room is measured from it. */
 const TOWER = [[1649.1, 724], [1645.9, 718.2]]
@@ -142,7 +142,7 @@ export const EEDEN = {
     { kind: 'lid', at: [0, 0], points: [[-63, 66.8], [-52.2, 67.1], [-52.2, 59.6], [-54.1, 59], [-62.8, 60.3]], y: HEIGHT },
     { kind: 'machine', at: atrium(-2, -81.05), turn: ALONG + 180, text: 'SEB', colour: '#3f8a3a' }, { kind: 'machine', at: atrium(-2, -80.95), turn: ALONG, text: 'LUMINOR', colour: '#4a2a4a' },
     { kind: 'kiosk', at: atrium(-4.4, -78.1), turn: ALONG, w: 3, d: 1.9, text: 'SÕÕRIKUMEISTRID', colour: '#c9487a' },
-    { kind: 'kiosk', at: [-73.4, 66.4], w: 2.2, d: 1.9, text: 'KELLASSEPP', colour: '#2b3340' }, { kind: 'steelLift', at: [-71.44, 63.3], turn: -91.5 },
+    { kind: 'kiosk', at: [-73.4, 66.4], w: 2.2, d: 1.9, text: 'KELLASSEPP', colour: '#2b3340', goods: 'watches' }, { kind: 'steelLift', at: [-71.44, 63.3], turn: -91.5 },
     { kind: 'mat', at: [-79, 67.4], turn: 90, w: 3, d: 2 }, bench(atrium(-7, -86), ALONG), fir([-65.2, 73.4]),
     { kind: 'lightCurtain', at: atrium(-17.6, -82.6), turn: ALONG, w: 11, d: 7, y: 9.9, low: 4.3, count: 70 }, { kind: 'lightCurtain', at: atrium(-5, -85.1), turn: ALONG, w: 10, d: 3, y: 9.9, low: 3.6, count: 34 },
     gift(atrium(-15, -82.4), 6.3, 1.7, { turn: 30 }), gift(atrium(-20.6, -80.6), 5.8, 1.15, { turn: 75 }), gift(atrium(-6.4, -85.4), 5.6, 1.25, { turn: 50 }),

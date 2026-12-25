@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { closestOnSegment } from '../../geo/polygon.js'
-import { holesIn, storeyAt } from './storeys.js'
+import { holesIn, outlinesOf, storeyAt } from './storeys.js'
 
 /** Metres between two points of an opening that the eye looks for, and the distance of an opening from the wall that it is in. */
 const [STEP, NEAR] = [0.3, 0.1]
@@ -31,7 +31,7 @@ export function sightOf(room, opening) {
 }
 
 /** The outlines of a storey: the walls of the hall and those of the shops that stand free in it. */
-const linesOf = ({ sides, islands = [] }) => [sides, ...islands].flatMap((list) => list.map((one, i) => ({ a: one.from, b: list[(i + 1) % list.length].from, isStreet: one.isStreet })))
+const linesOf = (storey) => [...outlinesOf(storey), ...(storey.islands ?? [])].flatMap((list) => list.map((one, i) => ({ a: one.from, b: list[(i + 1) % list.length].from, isStreet: one.isStreet })))
 
 /** Tells whether a place on the map has a free line to one of the `points` [u, v]. */
 function clearTo(room, lines, points) {

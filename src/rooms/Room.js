@@ -57,7 +57,7 @@ export class Room {
     this.ways = this.doors.map(({ sides: [a, b], frame: { into } }) => [a.out, b.out, ...[b, a].map((s) => s.in.at.map((v, k) => v + into[k] * OVERLAP))])
     const [us, vs] = [0, 1].map((k) => plan.plan.map((p) => p[k]))
     /** The part of the frame without snow, as weather/snowfall.js needs it. Its second axis goes to the street. */
-    this.shelter = [Math.min(...us), -Math.max(...vs), Math.max(...us), 0]
+    this.shelter = [Math.min(...us), -Math.max(...vs) - (plan.porch ?? 0), Math.max(...us), 0]
     this.box = boxOf([this.ring, ...this.ways].flat())
     if (this.hall) this.hall = withFeet(this.hall, this.height)
   }
@@ -85,9 +85,11 @@ export class Room {
     return this.covers(x, z) && up > this.lowest - STOREY && up < (this.hall?.top ?? STOREY)
   }
 
-  /** The height of the lowest storey above the floor at the first door. It is below 0 in a hall with a floor under that one. */
+  /** The height of the lowest place above the floor at the first door. It is below 0 in a hall with a floor or a passage under that one. */
   get lowest() {
-    return this.hall?.storeys[0].y ?? 0
+    if (!this.hall) return 0
+    const [{ y, slopes = [] }] = this.hall.storeys
+    return y + Math.min(0, ...slopes.map(({ rise }) => rise))
   }
 
   /** The heights above the floor on which a person can stand at a place in the room. */

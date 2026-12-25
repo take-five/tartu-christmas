@@ -3,7 +3,7 @@ import { SNOW } from '../city/building.js'
 import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
-import { asFigure, wallAcross } from '../rooms/front.js'
+import { wallAcross } from '../rooms/front.js'
 import { roomsOf } from '../rooms/list.js'
 import { openFront } from './kvartal/entrances.js'
 import { ROUNDED } from './parts/glyphs.js'
@@ -15,9 +15,11 @@ import { curtain, EVENING, face, flat, flatRoof, footing } from './parts/buildin
 const [LOW, TALL] = [1526348504, 30237695]
 export const ids = [LOW, TALL]
 /** Walls of the taller part: the one with the doors from the bus station to the mall Tasku, and those to the other houses of the mall. */
-const [STATION, BETWEEN] = [8, [9, 10, 11, 13]]
-/** Walls of the low part: the one to the taller part, and the small round one at Plasku. The doors of the mall make it straight. */
-const [LOW_BETWEEN, PLASKU] = [4, { from: 6, to: 10 }]
+const [STATION, BETWEEN] = [8, [9, 10, 11, 13, 14]]
+/** Walls of the taller part: the one that the gallery to the hotel starts from. */
+const GALLERY = 2
+/** Walls of the low part: those to the taller part, and the small round one at Plasku. The doors of the mall make it straight. */
+const [LOW_BETWEEN, PLASKU] = [[3, 4], { from: 6, to: 10 }]
 const [TERRACE, LOBBY, ROOF] = [5, 9.5, 19]
 /** Lit glass lobby on the corner of the low part. The brick walls start next to it. */
 const CORNER = [[539.6, 141.6], [543.5, 151], [545.8, 156.3], [531, 166.2], [527, 158]]
@@ -61,7 +63,8 @@ function tall(ctx, { ring, far, ground }, base, low, random) {
     // Over the lobby the glass is pale and shows the sky. Further on it is dark.
     const river = i === ring.length - 2
     const split = river ? Math.max(0, L - 26) : L
-    if (split > 0) glass(0, split, { y0: base + TERRACE, y1: base + ROOF - 0.5, floors: 4, spandrel: 0.25, lit: 0.25, levels: [0.3, 0.8], run: 3 })
+    if (i === GALLERY) openFront(ctx, wall, [0, L, base + TERRACE, base + ROOF - 0.5], (s0, s1, y0, y1) => glass(s0, s1, { y0, y1, floors: Math.max(1, Math.round((y1 - y0) / 3.4)), spandrel: 0.25, lit: 0.25, levels: [0.3, 0.8], run: 3 }), { rooms: roomsOf(TALL), ring, ground, far, colour: STEEL, isUpper: true })
+    else if (split > 0) glass(0, split, { y0: base + TERRACE, y1: base + ROOF - 0.5, floors: 4, spandrel: 0.25, lit: 0.25, levels: [0.3, 0.8], run: 3 })
     if (river) {
       glass(split, L, { y0: base + TERRACE, y1: base + LOBBY + 1, floors: 1, spandrel: 0, lit: 1, levels: [0.6, 0.8], run: 5 })
       glass(split, L, { y0: base + LOBBY + 1, y1: base + ROOF - 0.5, floors: 3, spandrel: 0.8, sky: EVENING, lit: 0.2, levels: [0.3, 0.5], run: 3 })
@@ -78,7 +81,7 @@ function terrace(ctx, { ring, far, ground }, base, low, random) {
     if (LOBBY_EDGES.includes(i) || (i >= PLASKU.from && i < PLASKU.to)) return
     const wall = wallOf(ring, i)
     const brick = (s0, s1) => face(ctx.plaster, wall, s0, s1, low - 0.4, top, BRICK)
-    if (i === LOW_BETWEEN) wallAcross(ctx, wall, rooms, brick)
+    if (LOW_BETWEEN.includes(i)) wallAcross(ctx, wall, rooms, brick)
     else brick(0, wall.length)
   })
   ctx.plaster.surface = 0
@@ -147,14 +150,13 @@ function terrace(ctx, { ring, far, ground }, base, low, random) {
       const L = wall.length
       const glass = (from, to, s0 = 0, s1 = L) => curtain(ctx, wall, { s0, s1, y0: from, y1: to, floors: 1, spandrel: 0.06, bay: 1.7, random, lit: 1, levels: [0.75, 1], run: 6, shelves: false, colour: STEEL, far })
       const lower = (s0, s1, y0) => {
-        // The taller part stands behind this side.
-        if (i === 2) return face(ctx.plaster, wall, s0, s1, y0, middle, STEEL)
         if (y0 < base) face(ctx.plaster, wall, s0, s1, y0, base + 0.2, STEEL)
         glass(Math.max(y0, base + 0.2), middle, s0, s1)
       }
       // The hall of the mall goes through the walls that are not at the street.
       if (i < 2) openFront(ctx, wall, [0, L, low - 0.4, middle], lower, { rooms, ring, ground, far, colour: STEEL })
-      else asFigure(ctx, rooms[0], wall.at(L / 2, base), () => lower(0, L, low - 0.4))
+      // The wall to the taller part stands behind the third side.
+      else if (i > 2) lower(0, L, low - 0.4)
       if (i === 2) return face(ctx.plaster, wall, 0, L, middle, y1, STEEL)
       glass(middle, y1)
       // Lamps shine down from the roof edge.
