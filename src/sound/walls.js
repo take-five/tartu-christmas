@@ -16,6 +16,21 @@ const [HOLDS, CELL] = [0.3, 2]
 /** What a house at its full effect leaves: the share of the loudness (-16 dB) and of the highest tone. */
 const [LEFT, DULL] = [0.16, 0.05]
 
+/** The world through the walls of a vehicle and of a house, and through open doors. */
+const [VEHICLE, HOUSE, OPEN] = [{ gain: 0.3, cutoff: 700 }, { gain: 0.12, cutoff: 450 }, { gain: 0.75, cutoff: 5000 }]
+
+/**
+ * What reaches the player from outside, { gain, cutoff }, and the loudness of the sounds of the room, 0 or 1. `vehicle` and `room` are
+ * what the player is in, or nothing. Their `doors` go from 0 (closed) to 1 (open).
+ */
+export function throughWalls({ vehicle, room }) {
+  const around = vehicle ?? room
+  if (!around) return { world: { gain: 1, cutoff: 16000 }, room: 0 }
+  const shut = vehicle ? VEHICLE : HOUSE
+  const mix = (k) => shut[k] + (OPEN[k] - shut[k]) * (around.doors ?? 0)
+  return { world: { gain: mix('gain'), cutoff: mix('cutoff') }, room: vehicle ? 0 : 1 }
+}
+
 /** A sound { gain, cutoff } behind houses. `behind` goes from 0, free sight, to 1. */
 export const muffled = ({ gain, cutoff, ...way }, behind) => ({ ...way, gain: gain * LEFT ** behind, cutoff: cutoff * DULL ** behind })
 

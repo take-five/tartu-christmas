@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { hear } from '../../src/sound/ear.js'
 import { speakersHeard } from '../../src/sound/Music.js'
-import { Walls, coverOf } from '../../src/sound/walls.js'
+import { Walls, coverOf, throughWalls } from '../../src/sound/walls.js'
 import { SPEAKERS, SPEAKER_HEIGHT, place } from '../../src/square/layout.js'
 import { loadCity } from '../centre.js'
 
@@ -85,4 +85,18 @@ test('the music of the market fades behind the corner of Küüni street', () => 
   assert.ok(quieter(corner) > 3 && quieter(corner) < 12, `${quieter(corner).toFixed(1)} dB at the corner`)
   assert.ok(quieter(street) > quieter(corner) + 1, `${quieter(street).toFixed(1)} dB in the street`)
   assert.ok(street.covered.cutoff < corner.covered.cutoff && corner.covered.cutoff < corner.open.cutoff)
+})
+
+test('inside a room the world is quiet and dull, an open door lets more in, and only there the room is heard', () => {
+  const [street, open, shut] = [undefined, { doors: 1 }, { doors: 0 }].map((room) => throughWalls({ room }))
+  assert.deepEqual(street, { world: { gain: 1, cutoff: 16000 }, room: 0 })
+  assert.ok(shut.world.gain < open.world.gain && open.world.gain < 1)
+  assert.ok(shut.world.cutoff < open.world.cutoff && open.world.cutoff < 16000)
+  assert.deepEqual([shut.room, open.room], [1, 1])
+})
+
+test('a ride lets in more of the world than a room, and has no sounds of a room', () => {
+  const [ride, room] = [throughWalls({ vehicle: { doors: 0 } }), throughWalls({ room: { doors: 0 } })]
+  assert.deepEqual(ride, { world: { gain: 0.3, cutoff: 700 }, room: 0 })
+  assert.ok(room.world.gain < ride.world.gain && room.world.cutoff < ride.world.cutoff)
 })

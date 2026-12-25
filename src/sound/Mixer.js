@@ -10,14 +10,12 @@ import { Snow } from './Snow.js'
 import { Steps } from './Steps.js'
 import { Vehicles } from './Vehicles.js'
 import { underfoot } from './underfoot.js'
-import { Walls } from './walls.js'
+import { Walls, throughWalls } from './walls.js'
 
 /** Seconds between two updates of the places. The values glide, so more updates would not be heard. */
 const EVERY = 0.1
 /** With this the loudest place that was measured, four buses at the market, peaks at 0.7. */
 const VOLUME = 1.4
-/** The world through the walls of a vehicle, and through its open doors. */
-const [SHUT, OPEN] = [{ gain: 0.3, cutoff: 700 }, { gain: 0.75, cutoff: 5000 }]
 
 /**
  * All sounds of the city in one graph. `context` can also be an OfflineAudioContext, for measurements.
@@ -37,6 +35,9 @@ export class Mixer {
     const world = new GainNode(context)
     world.connect(this.walls).connect(this.output)
     this.world = world
+    /** The way out for the sounds of a room, for example of a cafe. They are heard only while the player is inside. */
+    this.room = new GainNode(context, { gain: 0 })
+    this.room.connect(this.output)
     const parts = { context, sounds, world, near: this.output }
     this.steps = new Steps(parts)
     this.vehicles = new Vehicles(parts)
@@ -50,8 +51,8 @@ export class Mixer {
   }
 
   /** `people` are { x, y, z }, `vehicles` are described in Vehicles.js, `sleds` are { order, x, y, z, v }, `carriage` is described in Carriage.js,
-   * `snow` in Snow.js, `concerts` in Concerts.js, and `time` gives the seconds since the start of the visit. */
-  update(dt, { walker, people, vehicles, sleds, carriage, snow, concerts, time }) {
+   * `snow` in Snow.js, `concerts` in Concerts.js, `room` gives { doors } while the player is inside a house, and `time` gives the seconds since the start of the visit. */
+  update(dt, { walker, people, vehicles, sleds, carriage, snow, concerts, room, time }) {
     const { terrain } = this.city
     this.steps.update(walker, (x, z, floor) => underfoot(this.city, x, z, floor))
     this.waited += dt
@@ -63,10 +64,9 @@ export class Mixer {
     const list = vehicles()
     const scene = { t: this.t, time: time?.() ?? this.t, dt: passed, ear: this.houses.around({ x, y, z, yaw }, this.t), walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], concerts: concerts?.() ?? [], isWater: terrain.water, level: terrain.level }
     for (const part of this.parts) part.update(scene)
-    const own = list.find((v) => v.inside)
-    const share = own?.doors ?? 0
-    const [gain, cutoff] = own ? ['gain', 'cutoff'].map((k) => SHUT[k] + (OPEN[k] - SHUT[k]) * share) : [1, 16000]
-    approach(this.context, this.world.gain, gain, 0.15)
-    approach(this.context, this.walls.frequency, cutoff, 0.15)
+    const heard = throughWalls({ vehicle: list.find((v) => v.inside), room: room?.() })
+    approach(this.context, this.world.gain, heard.world.gain, 0.15)
+    approach(this.context, this.walls.frequency, heard.world.cutoff, 0.15)
+    approach(this.context, this.room.gain, heard.room, 0.15)
   }
 }
