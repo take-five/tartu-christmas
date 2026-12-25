@@ -1,0 +1,32 @@
+{
+  "id": 717465,
+  "address": "Võru 30",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=220502226156622 (richlv, CC BY-SA 4.0, 2018-04-30)", "south": "https://www.mapillary.com/app/?pKey=502659824895154 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "west": "https://www.mapillary.com/app/?pKey=523931785288739 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#94aeab",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#e4e0d2",
+  "frame": "#f1efe6",
+  "pipe": "#e6e3d6",
+  "roof": {"cover": "sheet", "colour": "#8b959a"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 26.4,
+      "source": "front",
+      "plinth": {"to": 0.75, "colour": "#85827b", "surface": "plaster"},
+      "windows": [
+        {"x": [1.35, 4.05, 6.8, 10.3, 12.7, 15.1, 18.8, 21.8, 24.8], "y": 5.0, "w": 1.1, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [1.5, 4.2, 6.95, 10.4, 15.2, 18.9, 21.8, 24.8], "y": 1.55, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 12.75, "y": 0.7, "w": 1.35, "h": 2.95, "colour": "#b9d0cc", "light": 0.75, "surround": "boards", "steps": 2}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 12.1,
+      "source": "south",
+      "plinth": {"to": 0.75, "colour": "#85827b", "surface": "plaster"},
+      "windows": [{"x": [5.0], "y": 4.7, "w": 0.8, "h": 1.6, "panes": "cross", "surround": "boards"}]
+    }
+  ]
+}
