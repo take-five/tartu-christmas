@@ -59,6 +59,8 @@ function steps(k, up) {
     const t = 0.35 - i * deep
     const y = up((s0 + s1) / 2, t - deep * 0.75) + 0.05
     block(ctx.plaster, f, [s0 + 0.12, s1], [t - deep, t], [y - 0.35, y], STEP)
+    // People keep the middle of the steps free.
+    for (const [a, b] of [[s0 + 0.12, s0 + 0.4], [s1 - 0.32, s1]]) block(ctx.snow, f, [a, b], [t - deep, t - 0.06], [y, y + 0.06], SNOW)
   }
   const foot = 0.35 - count * deep
   for (const s of [RAMP[0], s0, s1]) {
@@ -77,6 +79,7 @@ function lattice(k, up) {
     const l = Math.hypot(c - a, d - b)
     return [-(d - b) / l, (c - a) / l]
   }
+  const lies = (corners, y) => ctx.snow.poly(corners.map(([s, t]) => f.at(s, t, y)), [0, 1, 0], SNOW)
   LATTICE.slice(1).forEach((to, i) => {
     const from = LATTICE[i]
     const [ns, nt] = side(from, to)
@@ -88,6 +91,7 @@ function lattice(k, up) {
       for (let row = 0; row < 7; row++) {
         const y = base + 0.15 + row * 0.62
         bar(ctx.wood, [...along(-0.04, d + 0.08), y], [...along(1.04, d + 0.08), y], 0.055, BEAM, 4)
+        if (near || row === 6) lies([along(-0.04, d + 0.03), along(1.04, d + 0.03), along(1.04, d + 0.13), along(-0.04, d + 0.13)], y + 0.06)
       }
     }
     if (i < 3) for (const d of [-0.02, 0.02]) {

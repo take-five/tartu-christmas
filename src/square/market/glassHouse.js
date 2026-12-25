@@ -23,7 +23,8 @@ export function addGlassHouses(ctx, ground) {
     const { f, L, W } = frameOf(house)
     const random = rng(100 + i)
     lifted(ctx, floorUnder(f, L, W, ground), () => {
-      shell(ctx, house, { rail: RAIL, slats: true })
+      // Warm air melts the snow at the high end, where the lamps hang.
+      shell(ctx, house, { rail: RAIL, slats: true, snowTo: 0.25 })
       shop(ctx, house, random)
     })
     // The height of a vendor is above the ground, and the counter is on the floor of the house.
@@ -37,7 +38,7 @@ export function addGlassHouses(ctx, ground) {
 const frameOf = ({ u, v, front, length, width }) => ({ f: propFrame(u, v, ...front), L: length / 2, W: width / 2 })
 
 /** The white frame, the panes and the roof. The roof is high at the end +s. */
-function shell(ctx, house, { rail, slats }) {
+function shell(ctx, house, { rail, slats, snowTo }) {
   const { f, L, W } = frameOf(house)
   const top = (s) => house.low + ((house.high - house.low) * (s + L)) / (2 * L)
   const bar = (a, b, k = 0.04) => beam(ctx.paint, f.at(...a), f.at(...b), k, WHITE)
@@ -62,8 +63,7 @@ function shell(ctx, house, { rail, slats }) {
   for (const s of [-L, L]) ctx.pane.poly([f.at(s, 0, -W), f.at(s, 0, W), f.at(s, top(s), W), f.at(s, top(s), -W)], [r[0] * Math.sign(s), 0, r[1] * Math.sign(s)], [1, 1, 1])
   const roof = (builder, s0, s1, lift, colour) => builder.poly([[s0, -W], [s1, -W], [s1, W], [s0, W]].map(([s, d]) => f.at(s, top(s) + lift, d)), up, colour)
   roof(ctx.pane, -L, L, 0.05, [1, 1, 1])
-  // Snow slides down, and the warm air at the high end melts it.
-  roof(ctx.snow, -L, -L * 0.45, 0.12, SNOW)
+  roof(ctx.snow, -L, L * snowTo, 0.12, SNOW)
 }
 
 function shop(ctx, house, random) {
@@ -88,7 +88,7 @@ function shop(ctx, house, random) {
   const corner = f.at(L - 0.1, 0, W + 0.4)
   pottedSpruce(ctx, corner[0], 0, corner[2], 1.35, random)
   clothTable(ctx, f, -L + 0.75, W + 0.75)
-  const chair = (s, d, turn, hex) => { const [x, , z] = f.at(s, 0, d); wireChair(ctx, x, z, f.angle + turn, hex) }
+  const chair = (s, d, turn, hex) => { const [x, , z] = f.at(s, 0, d); wireChair(ctx, x, z, f.angle + turn, hex, true) }
   chair(-L + 0.55, W + 1.35, Math.PI, GREEN)
   chair(-L + 1.8, W + 0.75, -0.3, YELLOW)
   const seats = f.at(-L + 1, 0, W + 0.95)
@@ -108,6 +108,7 @@ function speaker(ctx, f, s, d) {
   const y = SPEAKER_HEIGHT
   ctx.metal.box(f, s - 0.14, s, y - 0.02, y + 0.02, d - 0.1, d - 0.06, IRON, { back: true })
   ctx.paint.box(f, s - 0.09, s + 0.09, y - 0.15, y + 0.15, d - 0.15, d, rgb('#d5d3cc'), { back: true })
+  ctx.snow.box(f, s - 0.09, s + 0.09, y + 0.15, y + 0.18, d - 0.15, d, SNOW, { back: true })
   const forward = new THREE.Matrix4().makeRotationY(f.angle).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))
   for (const [up, r] of [[-0.05, 0.07], [0.085, 0.035]]) ctx.metal.add(new THREE.CylinderGeometry(r, r, 0.012, 14), forward.clone().setPosition(...f.at(s, y + up, d + 0.004)), IRON)
 }
@@ -116,7 +117,7 @@ function speaker(ctx, f, s, d) {
 function room(ctx, ground) {
   const { f, L, W } = frameOf(GLASS_ROOM)
   lifted(ctx, floorUnder(f, L, W, ground), () => {
-    shell(ctx, GLASS_ROOM, { rail: 1.2 })
+    shell(ctx, GLASS_ROOM, { rail: 1.2, snowTo: 1 })
     ctx.wood.box(f, -0.35, 0.35, 0.7, 0.76, -0.6, 0.6, rgb('#8a5a30'), { back: true })
     for (const s of [-0.28, 0.28]) for (const d of [-0.5, 0.5]) ctx.wood.box(f, s - 0.04, s + 0.04, 0.04, 0.7, d - 0.04, d + 0.04, rgb('#7a4d28'), { back: true })
     for (const [s, d, turn, hex] of [[-0.75, -0.4, Math.PI / 2, YELLOW], [-0.75, 0.4, Math.PI / 2, GREEN], [0.75, 0.3, -Math.PI / 2, GREEN]]) {

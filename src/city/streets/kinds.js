@@ -19,6 +19,9 @@ export const PAVING = {
   cobbles: { colour: [0.15, 0.13, 0.115], stone: [0.19, 0.16], bond: 'across', joint: 0.022, mixed: true },
   granite: { colour: [0.29, 0.28, 0.265], stone: [0.3, 1], bond: 'grid', joint: 0.006 },
   drain: { colour: [0.075, 0.042, 0.028], stone: [0.25, 0.03], bond: 'grid', joint: 0.007 },
+  // Soft ground of a playground, in one piece.
+  greenRubber: { colour: [0.05, 0.175, 0.115], stone: [1000, 1000], bond: 'grid', joint: 0 },
+  blueRubber: { colour: [0.03, 0.15, 0.42], stone: [1000, 1000], bond: 'grid', joint: 0 },
   // It has no stones. A pavement of it is lighter than a road.
   asphalt: { colour: [0.088, 0.087, 0.088], stone: [1000, 1000], bond: 'grid', joint: 0 },
 }

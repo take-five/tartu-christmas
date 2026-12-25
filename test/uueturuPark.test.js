@@ -4,10 +4,14 @@ import * as playground from '../src/landmarks/uueturuPlayground.js'
 import * as steps from '../src/landmarks/uueturuSteps.js'
 import { SITES } from '../src/landmarks/sites.js'
 import { inside } from '../src/geo/polygon.js'
+import { PAVING_NAMES } from '../src/city/streets/kinds.js'
+import { pavingOf, sweptOf } from '../src/city/streets/paving.js'
 import { createContext } from '../src/tiles/buildTile.js'
 import { loadCity } from './centre.js'
 
 const { ground } = loadCity().terrain
+/** The ground inside the white fence. */
+const FENCED = [[208.6, 302.4], [208, 308], [210.4, 311.8], [214, 316.6], [217, 318.6], [222.4, 317.8], [228, 313.4], [229.4, 309.4], [227, 304.6], [223.6, 301.4], [217.2, 300.2], [211.6, 300.8]]
 const build = (landmark, far = false) => {
   const ctx = createContext()
   landmark.build(ctx, { id: landmark.ids[0], ring: SITES[landmark.ids[0]], ground, far })
@@ -56,4 +60,36 @@ test('the player goes up the steps and the ramp, and the wall stops them beside 
   walk(ctx, [[212.3, 267.8], [208.9, 270.5]])
   walk(ctx, [[210.5, 267.2], [207.8, 269.4]])
   assert.ok(!open(ctx, [206.6, 265.5]) && !open(ctx, [214, 274.5]))
+})
+
+test('snow lies on the soft ground of the playground, and children wear it off only in small places', () => {
+  const { streets } = loadCity()
+  const park = streets.find(({ name }) => name === 'Uueturu')
+  const worn = sweptOf([park])
+  const bareAt = ([x, z]) => worn.some(({ a, b, w0 }) => toLine([x, z], a, b) < w0)
+  const kinds = new Set(pavingOf([park]).map(({ kind }) => PAVING_NAMES[kind]))
+  assert.ok(kinds.has('greenRubber') && kinds.has('blueRubber'))
+  const inFence = []
+  for (let x = 208.5; x < 229; x += 0.4) for (let z = 301; z < 319; z += 0.4) if (inside(FENCED, x, z)) inFence.push([x, z])
+  const share = inFence.filter(bareAt).length / inFence.length
+  assert.ok(share > 0.08 && share < 0.3, `${(share * 100).toFixed(0)} % of the ground is worn`)
+  // A floor of its own would show a border against the snow of the park.
+  const { position, normal } = build(playground).builders.plaster ?? { position: [], normal: [] }
+  for (let i = 0; i < position.length; i += 3) assert.ok(normal[i + 1] < 0.9 || position[i + 1] - ground(position[i], position[i + 2]) > 0.1, 'a flat floor lies on the snow')
+})
+
+test('snow lies on the high flat parts of the playground, near and far', () => {
+  for (const far of [false, true]) {
+    const { position, normal } = build(playground, far).builders.snow
+    const snowAt = ([x, z], low, high) => {
+      for (let i = 0; i < position.length; i += 3) {
+        const up = position[i + 1] - ground(x, z)
+        if (normal[i + 1] > 0.3 && up > low && up < high && Math.hypot(position[i] - x, position[i + 2] - z) < 1.6) return true
+      }
+      return false
+    }
+    for (const [name, at, low, high] of [['the roof of the tower', [218.3, 316.2], 3, 4], ['the high platform', [223.7, 313.2], 1.7, 2.2], ['the hill', [216.1, 308.1], 0.5, 1.2], ['a round roof', [223.2, 307.4], 2.4, 3.3], ['a bench', [208.5, 309.4], 0.4, 0.6], ['the fence', [207.1, 306], 0.4, 1.2], ['the swings', [209.8, 302.8], 2.4, 3]]) {
+      assert.ok(snowAt(at, low, high), `${name} has no snow, far is ${far}`)
+    }
+  }
 })
