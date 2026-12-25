@@ -1,0 +1,38 @@
+{
+  "id": 714332,
+  "address": "Puiestee 88",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=276617771152186 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "near": "https://www.mapillary.com/app/?pKey=428594105596332 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#7a756c",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#a5a197",
+  "frame": "#efeeea",
+  "pipe": "#a9aaa8",
+  "roof": {"cover": "tin", "colour": "#8b8f91"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 18.9,
+      "source": "front",
+      "eave": 7.55,
+      "bands": [{"y": 3.85, "h": 0.38, "d": 0.03, "colour": "#a5a197"}],
+      "windows": [
+        {"x": [1.8, 4.3, 6.2, 8.3, 10.7, 12.8, 16.1, 17.95], "y": 4.75, "w": 1.0, "h": 1.8, "panes": "cross", "surround": "flat"},
+        {"x": [1.9, 4.4, 6.3, 11.0, 13.0, 16.0], "y": 1.1, "w": 1.0, "h": 1.75, "panes": "cross", "surround": "flat"}
+      ],
+      "doors": [{"x": 8.4, "y": 0.35, "w": 1.2, "h": 2.35, "colour": "#c0ae8c"}, {"x": 17.9, "y": 0.3, "w": 1.0, "h": 2.05, "colour": "#9a9c9c"}],
+      "canopies": [
+        {"x": 8.4, "y": 3.2, "w": 2.3, "d": 1.0, "rise": 0.1, "colour": "#8b8f91"},
+        {"x": 17.9, "y": 2.55, "w": 1.7, "d": 0.8, "rise": 0.1, "colour": "#8b8f91"}
+      ],
+      "pipes": [3.0, 14.3]
+    },
+    {
+      "ringPoint": 5,
+      "length": 7.0,
+      "source": "front",
+      "colour": "#aca399",
+      "windows": []
+    }
+  ]
+}

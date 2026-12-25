@@ -1,0 +1,34 @@
+{
+  "id": 718245,
+  "address": "Orava 32",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1213166216093670 (jorrarro, CC BY-SA 4.0, 2022-04-03)"},
+  "colour": "#7a663a",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#57492b",
+  "frame": "#e3dfd3",
+  "pipe": "#7a4038",
+  "roof": {"cover": "tin", "colour": "#95404a"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 7.7,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 3.76, "windows": [{"x": [1.75], "y": 1.05, "w": 1.15, "h": 1.5, "panes": "cross", "surround": "boards"}]},
+        {"from": 3.76, "to": 7.7, "windows": [{"x": [6.0], "y": 1.05, "w": 1.15, "h": 1.5, "panes": "cross", "surround": "boards"}, {"x": [5.55], "y": 4.0, "w": 2.0, "h": 1.35, "panes": "triple", "surround": "boards"}], "bands": [{"y": 3.35, "h": 0.15, "d": 0.35, "colour": "#95404a"}]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 8.7,
+      "source": "front",
+      "windows": [{"x": [5.9], "y": 1.35, "w": 1.05, "h": 1.4, "panes": "cross", "surround": "boards"}],
+      "painting": [
+        {"colour": "#e3dfd3", "points": [[3.1, 4.1], [4.1, 4.1], [4.1, 5.4], [3.1, 5.4]]},
+        {"colour": "#4a545c", "points": [[3.18, 4.18], [3.56, 4.18], [3.56, 5.32], [3.18, 5.32]]},
+        {"colour": "#4a545c", "points": [[3.64, 4.18], [4.02, 4.18], [4.02, 5.32], [3.64, 5.32]]}
+      ]
+    }
+  ]
+}

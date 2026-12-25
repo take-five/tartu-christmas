@@ -1,0 +1,25 @@
+{
+  "id": 714505,
+  "address": "Puiestee 57",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=495226651746631 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#d9d9d6",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#a9b0b8",
+  "frame": "#efeeea",
+  "pipe": "#a9b0b8",
+  "roof": {"cover": "tin", "colour": "#7d5a4e"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 17.65,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 6.1, "plinth": {"to": 0.85, "colour": "#74706a", "surface": "plaster"}, "windows": [{"x": [3.8], "y": 1.6, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards", "shutters": "#c6cbd1"}], "panels": [{"x": [0.65], "y": 1.6, "w": 0.6, "h": 1.15, "d": 0.03, "colour": "#9a9b9c", "surface": "plaster"}], "pipes": [2.35]},
+        {"from": 6.1, "to": 13.9, "plinth": {"to": 0.85, "colour": "#74706a", "surface": "plaster"}, "windows": [{"x": [6.75], "y": 1.6, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards", "shutters": "#c6cbd1"}, {"x": [12.8], "y": 1.6, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards", "shutters": "#c6cbd1"}, {"x": [8.6, 10.7], "y": 4.8, "w": 1.0, "h": 1.45, "panes": "cross", "surround": "boards"}], "doors": [{"x": 9.75, "y": 0.25, "w": 1.15, "h": 2.85, "colour": "#b9bfc5", "light": 0.6}], "bands": [{"y": 4.2, "h": 0.2, "d": 0.3, "colour": "#7d5a4e"}], "painting": [{"colour": "#2c2826", "points": [[9.97, 7.5], [9.95, 7.58], [9.89, 7.65], [9.8, 7.67], [9.71, 7.65], [9.65, 7.58], [9.63, 7.5], [9.65, 7.42], [9.71, 7.35], [9.8, 7.33], [9.89, 7.35], [9.95, 7.42]]}]},
+        {"from": 13.9, "to": 16.2, "plinth": {"to": 0.85, "colour": "#74706a", "surface": "plaster"}, "windows": [{"x": [14.5], "y": 4.5, "w": 0.85, "h": 1.4, "panes": "cross", "surround": "boards"}, {"x": [15.2], "y": 1.6, "w": 0.95, "h": 1.65, "panes": "cross", "surround": "boards", "shutters": "#c6cbd1"}], "bands": [{"y": 4.2, "h": 0.2, "d": 0.3, "colour": "#7d5a4e"}]},
+        {"from": 16.2, "to": 17.65, "plinth": {"to": 0.85, "colour": "#74706a", "surface": "plaster"}}
+      ]
+    }
+  ]
+}

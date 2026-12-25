@@ -1,0 +1,32 @@
+{
+  "id": 714802,
+  "address": "Puiestee 49a",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=137671161689418 (richlv, CC BY-SA 4.0, 2019-04-21)", "side": "https://www.mapillary.com/app/?pKey=915632979213783 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#a56a4e",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#a56a4e",
+  "frame": "#efeeea",
+  "pipe": "#77787a",
+  "roof": {"cover": "tin", "colour": "#5a4f4a"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 11.4,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.3, "plinth": {"to": 0.75, "colour": "#6b6058", "surface": "plaster"}, "windows": [{"x": [1.75], "y": 3.4, "w": 1.1, "h": 3.45, "panes": "pair", "surround": "none"}], "doors": [{"x": 1.65, "y": 0.25, "w": 1.15, "h": 2.2, "colour": "#5e2623"}], "canopies": [{"x": 1.6, "y": 2.8, "w": 2.6, "d": 0.8, "rise": 0.12, "colour": "#5a4f4a"}], "panels": [{"x": [1.75], "y": 7.5, "w": 0.5, "h": 0.5, "d": 0.03, "colour": "#2c2826", "surface": "plaster"}], "bands": [{"y": 8.1, "h": 0.18, "d": 0.3, "colour": "#5a4a42"}]},
+        {"from": 4.3, "to": 11.4, "plinth": {"to": 0.75, "colour": "#6b6058", "surface": "plaster", "cellar": {"x": [5.9, 9.3], "y": 0.2, "w": 1.5, "h": 0.4}}, "windows": [{"x": [5.9], "y": 5.35, "w": 2.6, "h": 1.4, "panes": "triple", "surround": "none"}, {"x": [9.35], "y": 5.35, "w": 1.4, "h": 1.4, "panes": "pair", "surround": "none"}, {"x": [5.9], "y": 1.75, "w": 2.6, "h": 1.4, "panes": "triple", "surround": "none"}, {"x": [9.35], "y": 1.75, "w": 1.4, "h": 1.4, "panes": "pair", "surround": "none"}], "bands": [{"y": 7.0, "h": 0.18, "d": 0.3, "colour": "#5a4a42"}], "pipes": [11.3]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 10.9,
+      "source": "side",
+      "parts": [
+        {"from": 0, "to": 3.7, "balconies": [{"x": 1.95, "y": 4.55, "w": 3.4, "d": 1.1, "colour": "#5a4f4a"}], "bands": [{"y": 7.0, "h": 0.18, "d": 0.3, "colour": "#5a4a42"}]},
+        {"from": 3.7, "to": 10.9, "doors": [{"x": 4.75, "y": 4.6, "w": 0.9, "h": 2.1, "colour": "#efeeea"}], "windows": [{"x": [4.6], "y": 1.0, "w": 0.95, "h": 2.0, "panes": "one", "surround": "none"}], "balconies": [{"x": 4.7, "y": 4.55, "w": 1.9, "d": 1.1, "colour": "#5a4f4a"}], "panels": [{"x": [6.0], "y": 2.8, "w": 0.95, "h": 0.7, "d": 0.35, "colour": "#d8d8d4", "surface": "plaster"}], "bands": [{"y": 8.1, "h": 0.18, "d": 0.3, "colour": "#5a4a42"}]}
+      ]
+    }
+  ]
+}
