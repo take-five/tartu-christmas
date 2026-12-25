@@ -36,7 +36,7 @@ test('the player comes from the street through the gate, and goes down to the st
 
 test('the player goes from the steps along the raised walkway, and people pass below it', () => {
   const w = at(...spot([24, 0]))
-  for (const place of [[36, 5], [46.5, 12], [55, 21], [59.6, 38], [55, 57]]) assert.ok(go(w, ...spot(place)), String(place))
+  for (const place of [[36, 5], [46.5, 12], [55, 21], [59.6, 38], [51.5, 55]]) assert.ok(go(w, ...spot(place)), String(place))
   assert.ok(w.y > 10)
   const below = at(...spot([40, -2]))
   assert.ok(go(below, ...spot([38, 18])))

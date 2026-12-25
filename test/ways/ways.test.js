@@ -21,6 +21,8 @@ const CENTRE = {
   'the gap between Lai 17 and Lai 19': [-251.4, -287.3],
 }
 const TOWN = {
+  'the raised walkway of the song festival ground at the slope': [-1222.2, -902.8],
+  'the raised walkway above the street of the song festival ground': [-1221.2, -910.8],
   'the footpath below the terrace of AHHAA': [707, 444],
   'the paths where two boardwalks meet': [1191.1, -1415.6],
   'the cycleway beside a road bridge': [3470.9, 755.5],
