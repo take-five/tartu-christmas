@@ -27,6 +27,32 @@ function leaves(builder, f, count, at, size, seed = 0) {
   }
 }
 
+/** Clocks and wrist watches on one counter of a stand, `e` metres from its middle. All show ten past ten. */
+function watches(builder, f, w, e) {
+  const face = (s, y, r, d, rim) => {
+    const round = (size, deep, at, colour) => put(builder, f, new THREE.CylinderGeometry(size, size, deep, 20).rotateX(Math.PI / 2), [s, y, d + at], colour)
+    round(r, r * 0.4, 0, rim)
+    round(r * 0.86, 0.004, r * 0.2 + 0.002, WHITE)
+    for (const [turn, long] of [[-0.95, 0.5], [1.05, 0.72]]) {
+      const hand = new THREE.BoxGeometry(r * 0.09, r * long, 0.003).translate(0, (r * long) / 2, 0).rotateZ(-turn)
+      put(builder, f, hand, [s, y, d + r * 0.2 + 0.006], BLACK)
+    }
+  }
+  const count = Math.floor((w - 0.3) / 0.13)
+  for (let n = 0; n < count; n++) {
+    const s = ((n + 0.5) / count - 0.5) * (w - 0.3)
+    if (n % 5 === 2) {
+      box(builder, f, s, 0.1, 1.07, 1.1, e - 0.06, e + 0.03, WOOD)
+      face(s, 1.2, 0.1, e - 0.02, n % 2 ? GOLD : STEEL)
+      continue
+    }
+    // A watch hangs around a small cushion.
+    box(builder, f, s, 0.055, 1.07, 1.2, e - 0.03, e + 0.03, CREAM)
+    box(builder, f, s, 0.022, 1.07, 1.205, e - 0.034, e + 0.034, [BLACK, WOOD, STEEL][n % 3])
+    face(s, 1.14, 0.026, e + 0.036, n % 2 ? GOLD : STEEL)
+  }
+}
+
 /** A pair of socks on a hook, with stripes and a black card above them. */
 function sock(builder, f, s, y, d, n) {
   const [a, b] = [0, 5].map((k) => SOCKS[Math.floor(spread(n + k) * SOCKS.length)])
@@ -167,9 +193,9 @@ addKinds({
     },
     collider: (f, { w = 4.7, d = 2.2 }) => plot(f, w, -d / 2 - 0.13, d / 2 + 0.13),
   },
-  /** A stand with counters on all sides and its name on a board above the front and the back. */
+  /** A stand with counters on all sides and its name on a board above the front and the back. With `goods: 'watches'` it has clocks and wrist watches in the place of cups. */
   kiosk: {
-    draw(builder, f, { w, d, text, colour }) {
+    draw(builder, f, { w, d, text, colour, goods }) {
       const [body, t] = [rgb(colour), 0.45]
       for (const e of [-d / 2 + t / 2, d / 2 - t / 2]) {
         box(builder, f, 0, w, 0.08, 1.02, e - t / 2, e + t / 2, WHITE)
@@ -182,6 +208,10 @@ addKinds({
       const size = 0.22
       const back = { ...f, r: f.r.map((v) => -v), n: f.n.map((v) => -v), at: (s, y, e = 0) => f.at(-s, y, -e) }
       for (const g of [f, back]) lettering(builder, g, text, { s: 0, y: 2.44, height: size, width: Math.min(w - 0.4, widthOf(text) * size), weight: 0.17, d: d / 2 + 0.004, depth: 0.012, colour: TEXT, sides: false })
+      if (goods === 'watches') {
+        for (const g of [f, back]) watches(builder, g, w, d / 2 - 0.16)
+        return
+      }
       // Glasses, cups and boxes on the counters.
       for (let n = 0; n < w * 4; n++) {
         const [s, e] = [((n + 0.5) / (w * 4) - 0.5) * (w - 0.3), (n % 2 ? 1 : -1) * (d / 2 - 0.16)]
