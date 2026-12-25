@@ -1,0 +1,43 @@
+{
+  "id": 30237801,
+  "address": "Kroonuaia 29",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=513706403094358 (richlv, CC BY-SA 4.0, 2018-04-30)", "west": "https://www.mapillary.com/app/?pKey=2906228346359532 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#7a6056",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#4a4a4a",
+  "frame": "#33383c",
+  "pipe": "#8d9296",
+  "roof": {"cover": "tin", "colour": "#83898d", "source": "west"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 11.1,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 3.1, "windows": [], "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}]},
+        {"from": 3.1, "to": 7.4, "windows": [{"x": [3.85, 6.65], "y": 2.6, "w": 1.0, "h": 2.35, "panes": "pair", "surround": "none", "frame": "#33383c"}, {"x": [3.85, 6.65], "y": 6.1, "w": 1.0, "h": 2.35, "panes": "pair", "surround": "none", "frame": "#33383c"}, {"x": [3.85, 6.65], "y": 0.8, "w": 1.0, "h": 0.75, "panes": "one", "surround": "none", "frame": "#33383c"}], "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}]},
+        {"from": 7.4, "to": 11.1, "windows": [], "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}]}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 17.4,
+      "source": "guess",
+      "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}],
+      "windows": [{"x": [2.4, 5.6, 8.8, 12.0, 15.0], "y": 2.6, "w": 1.0, "h": 2.35, "panes": "pair", "surround": "none", "frame": "#33383c"}]
+    },
+    {
+      "ringPoint": 0,
+      "length": 17.6,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 2.8, "windows": [{"x": [1.5], "y": 2.6, "w": 1.0, "h": 2.35, "panes": "pair", "surround": "none", "frame": "#33383c"}], "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}]},
+        {"from": 2.8, "to": 6.4, "windows": [{"x": [4.6], "y": 2.6, "w": 1.0, "h": 2.35, "panes": "pair", "surround": "none", "frame": "#33383c"}], "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}]},
+        {"from": 6.4, "to": 12.5, "windows": [{"x": [8.0, 11.0], "y": 2.6, "w": 1.0, "h": 2.35, "panes": "pair", "surround": "none", "frame": "#33383c"}], "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}]},
+        {"from": 12.5, "to": 15.9, "windows": [{"x": [14.2], "y": 2.6, "w": 1.0, "h": 2.35, "panes": "pair", "surround": "none", "frame": "#33383c"}], "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}]},
+        {"from": 15.9, "to": 17.6, "windows": [], "bands": [{"y": 2.25, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}, {"y": 5.65, "h": 0.27, "d": 0.05, "colour": "#dfe0dc"}]}
+      ]
+    }
+  ]
+}

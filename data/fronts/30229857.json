@@ -1,0 +1,43 @@
+{
+  "id": 30229857,
+  "address": "Kroonuaia 31",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=984445435709100 (richlv, CC BY-SA 4.0, 2018-04-30)", "east": "https://www.mapillary.com/app/?pKey=867966407116735 (richlv, CC BY-SA 4.0, 2018-04-30)", "west": "https://www.mapillary.com/app/?pKey=2906228346359532 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#8f917c",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#bd9f82",
+  "frame": "#eeeee6",
+  "pipe": "#6f7472",
+  "roof": {"cover": "tin", "colour": "#9aa1a5", "source": "west"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 26.6,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 11.7, "windows": [{"x": [2.9, 5.8, 9.3], "y": 6.2, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [5.75, 9.25], "y": 2.8, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}], "doors": [{"x": 2.8, "y": 1.45, "w": 1.4, "h": 2.95, "light": 0.65, "colour": "#96524a", "surround": "boards", "steps": 3}], "canopies": [{"x": 3.7, "y": 4.75, "w": 4.6, "d": 1.1, "colour": "#6d7472"}], "cornice": {"h": 0.18, "d": 0.55, "colour": "#d8d6c6"}, "pipes": [0.2, 11.5], "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}, "bands": [{"y": 5.4, "h": 0.24, "d": 0.16, "colour": "#d8d6c6"}]},
+        {"from": 11.7, "to": 13.1, "windows": [{"x": [12.4], "y": 6.2, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [12.35], "y": 2.8, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}], "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}, "bands": [{"y": 5.4, "h": 0.24, "d": 0.16, "colour": "#d8d6c6"}]},
+        {"from": 13.1, "to": 15.5, "windows": [{"x": [14.35], "y": 6.2, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [14.35], "y": 2.8, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}, {"x": [14.3], "y": 8.95, "w": 0.75, "h": 0.1, "panes": "pair", "surround": "flat", "arch": true}], "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}, "bands": [{"y": 5.4, "h": 0.24, "d": 0.16, "colour": "#d8d6c6"}]},
+        {"from": 15.5, "to": 17.1, "windows": [{"x": [16.35], "y": 6.2, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [16.35], "y": 2.8, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}], "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}, "bands": [{"y": 5.4, "h": 0.24, "d": 0.16, "colour": "#d8d6c6"}]},
+        {"from": 17.1, "to": 26.6, "windows": [{"x": [19.5, 22.6, 24.6], "y": 6.2, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [19.4, 22.4, 24.4], "y": 2.8, "w": 1.05, "h": 1.6, "panes": "cross", "surround": "boards"}], "cornice": {"h": 0.18, "d": 0.55, "colour": "#d8d6c6"}, "pipes": [17.3, 26.4], "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}, "bands": [{"y": 5.4, "h": 0.24, "d": 0.16, "colour": "#d8d6c6"}]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 16.3,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 9.7, "windows": [], "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}},
+        {"from": 9.7, "to": 13.2, "windows": [{"x": [10.5, 12.4], "y": 8.9, "w": 0.9, "h": 1.1, "panes": "pair", "surround": "boards"}], "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}},
+        {"from": 13.2, "to": 16.3, "windows": [{"x": [14.6], "y": 3.5, "w": 0.45, "h": 0.5, "panes": "one", "surround": "boards"}, {"x": [14.6], "y": 6.5, "w": 0.45, "h": 0.5, "panes": "one", "surround": "boards"}], "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 12.6,
+      "source": "guess",
+      "windows": [],
+      "plinth": {"to": 1.95, "colour": "#cdc8be", "surface": "plaster"}
+    }
+  ]
+}
