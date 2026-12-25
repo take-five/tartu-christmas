@@ -1,0 +1,180 @@
+{
+  "id": 30235778,
+  "address": "Narva mnt 3",
+  "sources": {"west": "https://www.mapillary.com/app/?pKey=1691421977912646 (richlv, CC BY-SA 4.0, 2019-04-21)", "corner": "https://www.mapillary.com/app/?pKey=1447034892564994 (roadexplorer001, CC BY-SA 4.0, 2024-05-07)", "square": "https://www.mapillary.com/app/?pKey=1592658637985421 (jorrarro, CC BY-SA 4.0, 2024-08-17)"},
+  "colour": "#a09a89",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#2f3540",
+  "frame": "#24282e",
+  "pipe": "#4a4f55",
+  "roof": {"cover": "sheet", "colour": "#4b5055"},
+  "walls": [
+    {
+      "ringPoint": 19,
+      "length": 21.2,
+      "source": "west",
+      "zones": [{"to": 11.8, "colour": "#a09a89", "surface": "brick"}, {"to": 15, "colour": "#2f3540", "surface": "boards"}],
+      "windows": [
+        {"x": [4.6, 10.05], "y": 0.5, "w": 3.4, "h": 4.3, "panes": "pair", "surround": "none", "kind": "shop", "behind": "office"},
+        {"x": [4.6, 10.05, 15.9], "y": 7.35, "w": 3.4, "h": 1.5, "panes": "triple", "surround": "none"},
+        {"x": [4.6, 10.05, 15.9], "y": 12.1, "w": 3.4, "h": 1.6, "panes": "triple", "surround": "none"}
+      ],
+      "doors": [{"x": 15.9, "y": 0.5, "w": 3.6, "h": 4.3, "kind": "glass", "colour": "#24282e", "light": 1.6, "behind": "office"}],
+      "panels": [
+        {"x": [1.475], "y": 3.35, "w": 2.75, "h": 1.45, "d": 0.04, "colour": "#2f3540", "surface": "boards"},
+        {"x": [7.25], "y": 3.35, "w": 1.8, "h": 1.45, "d": 0.04, "colour": "#2f3540", "surface": "boards"},
+        {"x": [12.85], "y": 3.35, "w": 2.0, "h": 1.45, "d": 0.04, "colour": "#2f3540", "surface": "boards"},
+        {"x": [19.425], "y": 3.35, "w": 3.15, "h": 1.45, "d": 0.04, "colour": "#2f3540", "surface": "boards"},
+        {"x": [1.475], "y": 7.25, "w": 2.75, "h": 1.65, "d": 0.04, "colour": "#2f3540", "surface": "boards"},
+        {"x": [7.25], "y": 7.25, "w": 1.8, "h": 1.65, "d": 0.04, "colour": "#2f3540", "surface": "boards"},
+        {"x": [12.85], "y": 7.25, "w": 2.0, "h": 1.65, "d": 0.04, "colour": "#2f3540", "surface": "boards"},
+        {"x": [19.425], "y": 7.25, "w": 3.15, "h": 1.65, "d": 0.04, "colour": "#2f3540", "surface": "boards"}
+      ],
+      "cornice": {"h": 0.35, "d": 1.1, "colour": "#23272c"}
+    },
+    {
+      "ringPoint": 18,
+      "length": 1.5,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 17,
+      "length": 17.4,
+      "source": "corner",
+      "parts": [
+        {"from": 0, "to": 5.1, "windows": [{"x": [2.55], "y": 10.4, "w": 3.8, "h": 3.0, "panes": "wideShop", "surround": "none", "behind": "office"}], "bands": [{"y": 14.6, "h": 0.2, "d": 0.12, "colour": "#8b8676"}]},
+        {"from": 5.1, "to": 11.2, "zones": [{"to": 4.6, "colour": "#3b4248", "surface": "plaster"}, {"to": 17, "colour": "#2f3540", "surface": "boards"}], "windows": [{"x": [6.65, 9.7], "y": 0.45, "w": 2.8, "h": 3.4, "panes": "wideShop", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [6.65, 9.7], "y": 5.9, "w": 2.85, "h": 2.3, "panes": "triple", "surround": "none", "behind": "office"}, {"x": [6.65, 9.7], "y": 10.2, "w": 2.8, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"}], "canopies": [{"x": 8.15, "y": 4.5, "w": 6.0, "d": 1.2, "colour": "#3a4046"}], "signs": [{"text": "SPARK HUB", "x": 8.15, "y": 13.6, "w": 5.2, "h": 1.1, "glow": "#8fdc4a"}]},
+        {"from": 11.2, "to": 14.1, "zones": [{"to": 4.6, "colour": "#3b4248", "surface": "plaster"}, {"to": 17, "colour": "#2f3540", "surface": "boards"}], "windows": [{"x": [12.65], "y": 0.45, "w": 2.5, "h": 3.4, "panes": "wideShop", "surround": "none", "kind": "shop", "behind": "office"}, {"x": [12.65], "y": 5.9, "w": 2.5, "h": 2.3, "panes": "triple", "surround": "none", "behind": "office"}, {"x": [12.65], "y": 10.2, "w": 2.4, "h": 1.9, "panes": "triple", "surround": "none", "behind": "office"}], "canopies": [{"x": 12.65, "y": 4.5, "w": 2.8, "d": 1.2, "colour": "#3a4046"}]},
+        {"from": 14.1, "to": 17.4, "colour": "#3b4248", "surface": "plaster", "windows": [{"x": [15.75], "y": 0.45, "w": 2.9, "h": 3.4, "panes": "wideShop", "surround": "none", "kind": "shop", "behind": "office"}], "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"}}
+      ]
+    },
+    {
+      "ringPoint": 15,
+      "length": 3.6,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.81], "y": 0.45, "w": 3.28, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "office"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 14,
+      "length": 3.7,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.84], "y": 0.45, "w": 3.33, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "office"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 13,
+      "length": 3.7,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.85], "y": 0.45, "w": 3.35, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "office"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 12,
+      "length": 3.6,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.81], "y": 0.45, "w": 3.27, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "office"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 11,
+      "length": 3.5,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.76], "y": 0.45, "w": 3.16, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "office"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 10,
+      "length": 3.4,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.68], "y": 0.45, "w": 3.01, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 9,
+      "length": 3.4,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.68], "y": 0.45, "w": 3.02, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 8,
+      "length": 3.5,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.76], "y": 0.45, "w": 3.17, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 7,
+      "length": 3.6,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.82], "y": 0.45, "w": 3.28, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 6,
+      "length": 3.7,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.84], "y": 0.45, "w": 3.33, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 5,
+      "length": 3.7,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.85], "y": 0.45, "w": 3.35, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 4,
+      "length": 3.6,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.82], "y": 0.45, "w": 3.28, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 3.5,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.77], "y": 0.45, "w": 3.18, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    },
+    {
+      "ringPoint": 2,
+      "length": 3.4,
+      "colour": "#3b4248",
+      "surface": "plaster",
+      "windows": [{"x": [1.68], "y": 0.45, "w": 3.01, "h": 3.35, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#24282e", "behind": "goods", "source": "guess"}],
+      "cornice": {"h": 0.45, "d": 1.0, "colour": "#3a4046"},
+      "pilasters": {"x": [0.12], "w": 0.2, "d": 0.12, "round": true, "colour": "#c9cbc8"}
+    }
+  ]
+}
