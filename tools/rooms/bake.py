@@ -21,6 +21,9 @@ samples, side, corner_samples = [int(n) for n in numbers] + [320, room["side"], 
 WATTS = {"cone": 6.6, "spot": 12.0, "paper": 16.0, "disc": 3.2, None: 7.0}
 # Things close to a lamp stay below this light. The page would show them as white spots.
 MOST = 2.0
+# In a room with disc lamps, light above the first number grows slower and stays below the sum of both.
+# The lamps are close to pale walls, and those walls lose their colour and structure without this. Chosen by eye.
+DISC_SOFT = (0.5, 0.35)
 # Darker texels are those where two surfaces lie in one plane.
 LEAST = 0.012
 # The page lets lamps with a shade throw a part of their light to all sides. A large weak lamp below each of them does the same here.
@@ -180,7 +183,12 @@ def hidden(places, normals, used):
 
 def soft(light):
     top = light.max(-1, keepdims=True)
-    light = light / np.sqrt(1 + (top / MOST) ** 2)
+    if any(lamp.get("shade") == "disc" for lamp in room["lamps"]):
+        start, space = DISC_SOFT
+        over = np.maximum(top - start, 0)
+        light = light * np.where(over > 0, start + over * space / (over + space), top) / np.maximum(top, 1e-6)
+    else:
+        light = light / np.sqrt(1 + (top / MOST) ** 2)
     return light * (1 - PALE) + PALE * (light @ [0.3, 0.6, 0.1])[..., None]
 
 
