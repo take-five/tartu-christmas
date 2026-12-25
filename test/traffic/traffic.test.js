@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { BUS } from '../../src/bus/size.js'
+import { STEP } from '../../src/bus/Track.js'
 import { placeAt } from '../../src/bus/place.js'
 import { Car } from '../../src/traffic/Car.js'
 import { Signals } from '../../src/traffic/Signals.js'
@@ -9,6 +10,7 @@ import { ROUND, Streets } from '../../src/traffic/Streets.js'
 import { RING, Traffic } from '../../src/traffic/Traffic.js'
 import { distanceBetween, distanceTo, outline } from '../../src/vehicles/outline.js'
 import { steadyClock } from '../clock.js'
+import { tracks } from '../bus/rides.js'
 import { read } from '../town/town.js'
 import { Faults, away, busRing, carRing, isOnOneLevel } from './Faults.js'
 import { driveAround } from './drive.js'
@@ -293,4 +295,138 @@ test('a car goes before a bus that waits for the queue behind this car', () => {
     return first.driven > 8
   })
   assert.deepEqual(passes, [false, true])
+})
+
+/**
+ * Cars { type, from, to, s, v } on lanes [street, index] near a place, and nobody else. `lights` has the light at the end of streets, and it does not change.
+ * `each(t, cars, traffic)` runs before every tenth of a second.
+ */
+function driveAlone([x, z], places, lights, seconds, each) {
+  const streets = new Streets(data)
+  const signals = new Signals(data.plans)
+  const traffic = new Traffic(streets, signals, { density: 0, now: steadyClock() })
+  traffic.fill(x, z)
+  const cars = places.map(({ type, from: [id, index], to, s, v = 0 }, i) => {
+    const car = Object.assign(new Car(1000 + i, { type }, streets.lanes(id)[index], s, 1), { v })
+    const way = streets.junction(car.piece.to).from.get(car.piece).find((w) => w.to.id === to)
+    car.path.push(way, way.to)
+    return car
+  })
+  traffic.cars.push(...cars)
+  while (Object.entries(lights).some(([id, light]) => signals.light(streets.lanes(Number(id))[0].gates.at(-1)) !== light)) signals.clock++
+  for (let t = 0; t < seconds; t += 0.1) {
+    each(t, cars, traffic)
+    traffic.update(0.1, x, z)
+  }
+  return cars
+}
+
+test('a lorry that turns off waits behind another one that turns off to the other side', () => {
+  // At Puiestee the back of each lorry swings out to the lane of the other one.
+  let least = Infinity
+  const places = [{ type: 'lorry', from: [3237, 1], to: -906, s: 190 }, { type: 'lorry', from: [3237, 0], to: 2578, s: 165 }, { type: 'small', from: [-906, 0], to: -2816, s: 5 }]
+  const cars = driveAlone([349, -1061], places, { 3237: 'green' }, 60, (t, [a, b, c], traffic) => {
+    // The first one waits, because a car stands behind the junction.
+    traffic.obstacles = t < 25 ? [{ x: c.place.x + c.place.dx * 4, z: c.place.z + c.place.dz * 4, r: 0.2 }] : []
+    least = Math.min(least, distanceBetween(carRing(a), carRing(b)))
+  })
+  assert.ok(least > 0.2, `${least} m`)
+  for (const car of cars) assert.ok(car.driven > 60, `${car.driven} m`)
+})
+
+test('a car keeps away from the corner of a bus that stops halfway in a turn', () => {
+  // Riia and Turu street, where line 9 turns beside the lane of the car.
+  const near = (x, z) => (track) => track.x.findIndex((v, i) => Math.hypot(v - x, track.z[i] - z) < 1)
+  const track = tracks.findLast((t) => near(485, 318)(t) > 0 && near(475, 324)(t) > 0)
+  const bus = { size: BUS, track, s: near(485, 318)(track) * STEP + 12.8, standing: false, trip: { line: 9 } }
+  let least = Infinity
+  const [car] = driveAlone([381, 239], [{ type: 'estate', from: [1389, 0], to: 2829, s: 45.5, v: 4.2 }], { 1389: 'green' }, 30, (t, [car], traffic) => {
+    // The car has the right to go already when the bus stops for others. After some seconds the bus goes on.
+    if (!t) car.path[1].granted = new Set([car])
+    bus.v = t > 12 ? 2.2 : 0
+    bus.s += bus.v / 10
+    traffic.buses = [Object.assign(bus, { place: placeAt(track, bus.s) })]
+    least = Math.min(least, distanceBetween(carRing(car), busRing(bus.place)))
+  })
+  assert.ok(least > 0.25, `${least} m`)
+  assert.ok(car.driven > 30, `${car.driven} m`)
+})
+
+test('a car that turns left lets a bus go first that comes from the front when the light changes', () => {
+  const faults = new Faults()
+  const buses = new Set()
+  // The bus of line 4 starts at the green light after 76 s.
+  run([349, -1061], 100, ({ traffic }) => {
+    faults.lookForTouches(traffic)
+    for (const { place, trip } of traffic.buses) if (Math.hypot(place.x - 349, place.z + 1061) < 15) buses.add(trip.line)
+  })
+  assert.deepEqual([...faults.touches.values()], [])
+  assert.ok(buses.has('4'), [...buses].join())
+})
+
+test('others see a car in a junction when the next light is red', () => {
+  // The light is 200 m behind the junction.
+  let seen = 0
+  driveAlone([210, -697], [{ type: 'saloon', from: [550, 0], to: 2627, s: 10 }], { 2627: 'red' }, 12, (t, [car]) => {
+    if (car.piece.junction === undefined) return
+    seen++
+    assert.ok(car.piece.granted.has(car), `after ${t} s`)
+  })
+  assert.ok(seen > 5, `${seen}`)
+})
+
+test('a car stops early enough for one that comes back from the other lane, where the street gets narrow', () => {
+  // Narva mnt before Puiestee: behind the bus stop the street has one lane less.
+  const places = [{ type: 'lorry', from: [-906, 0], to: -2816, s: 31 }, { type: 'saloon', from: [2816, 0], to: 906, s: 215, v: 8 }]
+  let least = Infinity
+  const cars = driveAlone([349, -1061], places, { 906: 'green' }, 40, (t, [a, b]) => {
+    if (!t) a.aside = { from: -9, to: 22, since: 0, oncoming: true, beside: [] }
+    least = Math.min(least, distanceBetween(carRing(a), carRing(b)))
+  })
+  assert.ok(least > 0.2, `${least} m`)
+  for (const car of cars) assert.ok(car.driven > 40, `${car.driven} m`)
+})
+
+test('a car does not change to the next lane before one that comes from behind', () => {
+  const starts = [null, 3].map((v) => {
+    // Two lanes to the east, and a bus at its stop on the right one.
+    const streets = new Streets({ streets: [[[0, 0, 3000, 0], 74, 2, 0, 50, 5, 0, -1, -1]], turns: [] })
+    const traffic = new Traffic(streets, new Signals(), { density: 0, now: steadyClock() })
+    traffic.fill(150, 0)
+    const [right, left] = streets.lanes(1)
+    const x = Float32Array.from({ length: 301 }, (_, i) => i)
+    const track = { x, z: new Float32Array(301).fill(right.line.z[0]), length: 300, deck: new Float32Array(301), gates: [] }
+    traffic.buses = [{ size: BUS, track, s: 120, v: 0, standing: true, trip: { line: 1 }, place: placeAt(track, 120) }]
+    const waiting = new Car(1000, { type: 'small' }, right, 104, 1)
+    traffic.cars.push(waiting)
+    if (v) traffic.cars.push(Object.assign(new Car(1001, { type: 'estate' }, left, 92, 1), { v }))
+    waiting.blocked = 2
+    traffic.update(0.1, 150, 0)
+    traffic.update(0.1, 150, 0)
+    return Boolean(waiting.aside)
+  })
+  assert.deepEqual(starts, [true, false])
+})
+
+test('a car goes back to its lane when the bus that it wanted to pass has left', () => {
+  const traffic = shortStreet()
+  const [lane] = traffic.streets.lanes(1)
+  lane.cars.length = 0
+  const car = Object.assign(new Car(1000, { type: 'saloon' }, lane, 200, 1), { v: 3 })
+  const trip = { line: 1 }
+  // Halfway out of its lane, with 36 m to go.
+  car.aside = { from: -5, to: 36, since: 0, oncoming: true, beside: [], trip }
+  const x = Float32Array.from({ length: 601 }, (_, i) => i)
+  const track = { x, z: new Float32Array(601).fill(lane.line.z[0]), length: 600, deck: new Float32Array(601), gates: [] }
+  traffic.buses = [{ size: BUS, track, s: 250, v: 8, standing: false, trip, place: placeAt(track, 250) }]
+  let widest = 0
+  for (let t = 0; t < 5; t += 0.1) {
+    const before = car.pointAt(0)[1]
+    traffic.cars = [car]
+    traffic.update(0.1, 300, 60)
+    const [, z] = car.pointAt(0)
+    assert.ok(Math.abs(z - before) < 0.5, `${z - before} m to the side`)
+    if (car.driven > 8) widest = Math.max(widest, Math.abs(z - lane.line.z[0]))
+  }
+  assert.ok(car.driven > 15 && widest < 0.1, `${car.driven} m, and ${widest} m beside the lane`)
 })

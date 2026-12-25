@@ -146,9 +146,9 @@ export class Car {
     for (const { mine } of piece.bends ?? []) mine.delete(this)
   }
 
-  /** Gives back the right to enter junctions that the car has not reached. */
-  giveBack() {
-    for (let i = this.k + 1; i < this.path.length; i++) this.path[i].granted?.delete(this)
+  /** Gives back the right to enter junctions that the car has not reached, from path[first] on. */
+  giveBack(first = this.k + 1) {
+    for (let i = first; i < this.path.length; i++) this.path[i].granted?.delete(this)
   }
 
   /** Follows something that is `gap` metres ahead and drives with a speed. */

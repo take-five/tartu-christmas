@@ -49,3 +49,12 @@ for (const [name, place, most] of [['Narva mnt and Puiestee', [349, -1061], 30],
   assert.ok(mean < most && longest < 180, `${mean} s, and at most ${longest} s`)
   assert.deepEqual([...deadlocks.values()], [])
 })
+
+// On Kalda tee the right lane of the street before the lights goes to a slip road. The other two lanes joined in one behind the lights.
+test('cars from two lanes use both lanes behind the lights of Kalda tee', () => {
+  let longest = 0
+  driveAround([1485, 726], 240, ({ traffic }) => {
+    for (const { place, blocked } of traffic.cars) if (Math.hypot(place.x - 1784, place.z - 746) < 100) longest = Math.max(longest, blocked)
+  }, { seed: 2 })
+  assert.ok(longest > 10 && longest < 60, `${longest} s`)
+})
