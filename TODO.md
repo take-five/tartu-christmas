@@ -41,6 +41,8 @@
 - The statues and busts of the centre and of Toome hill have their real pose, clothes, plinth and name: 26 monuments, most of them from photos, shaped in code (`src/statues`). The simple version stands in the tile, and `StatueDetails` draws the detailed one within 32 m
 - The skaters on Raekoja plats use the whole ice with different speeds, keep their distance and wear skates. A few talk, rest or hold on to the boards
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
+- Well-known houses in the centre: Tampere Maja, Elektriteater, Zeppelin, Genialistide Klubi, Jakobi 2, Munga 12, Ülikooli 6, 18a and 18b, the signs of Hotel Soho and Hotel Barclay, and the wall with arches at the corner of Ülikooli and Gildi
+- 28 office houses outside the centre have several storeys, where they had one very high one. 58 small high shops have a shop floor and normal storeys above
 - Lõunakeskus with its orange walls, round roof, entrances, signs, car park decks, cinema and sign post at the ring road, from photos of 2024 to 2026. It is in the Go to menu again
 - Raatuse street from the crossing with Pikk to number 82: 14 houses, pavements, lamps, fences, a hedge and signs from photos. Street files now work outside the centre too
 - Santa's beard lies on the coat, the bride and the groom hold hands, the couple at the tree looks at the phone together, and the reins of the carriage run through the hands of the driver
@@ -93,7 +95,7 @@
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 4: waiting times at Riia and Turu. Well-known houses in the centre. Office houses with one high storey
+- Round 4: waiting times at Riia and Turu
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -101,8 +103,6 @@ At most four tasks at the same time. After each round: merge, all tests, speed a
   - Every building in the "Go to" menu must look close to reality. All are compared with photos, and the weak ones are in Known defects.
   - Suggested later: Eesti Kirjandusmuuseum, KGB cells, A. Le Coq brewery, Tartu water tower (Õpetaja 9), Tamme stadium, Physicum and Chemicum, Eeden, Karlova manor and school, Aleksandri kirik
   - Shortcuts exist, except for the places under "later". They get one together with their model
-- More well-known buildings in the centre should look like the real ones, with their real facades and signs:
-  - Suggested, not decided yet: V Spa, Antonius, Barclay, Soho, Draakon, Tampere Maja, Elektriteater, Genialistide Klubi, Kohvik Werner, Zeppelin, Kesklinna Keskus
 - Later, because the buildings come first: driving a car. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
 
 ## Known defects
@@ -126,7 +126,6 @@ Details that no source confirms are in `GUESSES.md`.
 - Riia 20 to 22b: the place of each window and balcony, the canopies, the wall lamps and the yard side of Riia 20 are guesses. The terraces of 20a and 22 are read from an aerial photo and are less exact than the others
 - Paju 2 is visible only up to about 400 m, because the fog hides everything behind the third tile
 - The low part between the houses of Riia 18 is 7 m high in our data and 4 m in the surface model. Houses that only the map has get a default height
-- Office houses with the use `commercial` in the map look like shops with one very high storey
 - Ropka tee 29 is 1.8 m high in our data, but an aerial photo shows a hall there. No second source gives its height
 - The licence of the Estonian Building Registry was not found at the source, and the ministry names no licence for the open bus data. `THIRD_PARTY.md` says this for both, and offers to remove the registry data on request
 - Botanical garden: the shore of the pond has corners, because the ground is a grid of 2 m. The kinds of the new trees, the places of the lamps, stones and some bushes, the lamp in the rotunda and the height of the pink house are guesses. The walls of the garden to the river and to the hill have the plain look of the map
@@ -229,7 +228,8 @@ Details that no source confirms are in `GUESSES.md`.
 - Kompanii and Gildi streets: the concrete posts of the fence at Gildi 2, the cars parked along both streets, the road signs and the letters "OTTO KABER" are missing. Four buildings in the yards and a shed have no description
 - Small spots flicker at the feet of some walls. A scan of four tiles in the centre found 81 pairs of surfaces in one plane, each up to 0.03 m²
 - The heat check gives wrong values when other programs use the graphics chip, because it reads the power of the whole computer. Compare two builds in turns before you name a cause
-- Ülikooli street: the wall with two arches at the corner of Gildi is low and plain. Ülikooli 6, 18a and 18b, Munga 12, Jaani 4 and Jakobi 2 have no description from photos
+- Genialistide Klubi: the frame for posters at the gate is missing, and its fronts need a photo from the street. Zeppelin: the steel frame and the stairs at the entrance are missing. Hotel Barclay: the letters of the real sign stand upright one below the other
+- Raekoja plats 2 has no sign, because no source shows what is in the house now
 - Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses
 - The orange lamp of the tractor lights the ground, but not the walls, the trees and the people beside it
 - The caretaker stays at one place, and the cleared strip does not grow. The shovel has no sound

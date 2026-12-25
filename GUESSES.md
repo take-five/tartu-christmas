@@ -56,3 +56,5 @@ No photo or map confirms these details. They need a source and not repair work.
 - Corner of Raatuse and Pikk: a plain hoarding of 2.2 m. The newest aerial photo shows a building site
 - Raatuse street: the side walls of 49, 51 and 57, the side windows of 60, the street wall of Pikk 24, the even rows of windows at 22, the share of cleared pavement, two crossing signs, and the fence between 51 and 55. Raatuse 55 is still an empty house here, with a simple roof
 - Lõunakeskus: the Christmas tree, light cables, yellow lamps on the roof edges and the picture on the screen, because no photo from December was found. The order of the orange and dark panels, the exact places of lamps and some shop names, the rear and east walls, the doors on the south deck, the barrier at the west ramp, the yellow entry board and the red flags
+- Well-known houses: the lower windows of Genialistide Klubi, the windows of Ülikooli 18b and of the house 279366517, the front of the yard house at Jaani 4, the sides and a part of the back of Zeppelin, and the shop windows of Hotel Soho
+- Shops with a plan below 1000 m²: 4.5 m for the ground floor and about 3.5 m for each storey above
