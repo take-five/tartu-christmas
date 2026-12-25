@@ -25,10 +25,17 @@ function geometryOf(glass) {
   return geometry
 }
 
+/** Inside a hall the page draws only this layer, see rooms/Rooms.js. */
+const INDOORS = 1
+const withLayer = (mesh) => {
+  mesh.layers.enable(INDOORS)
+  return mesh
+}
+
 /** A place in the form that peopleOf() wants for a room. */
-function roomOf({ origin, right, into }, guests) {
+function roomOf({ origin, right, into, isBright }, guests) {
   const frame = { right, into, at: (u, v) => origin.map((c, i) => c + right[i] * u + into[i] * v) }
-  return { frame, guests, staff: [], walkers: [], stand: (at, turn, y) => standIn(frame, at, turn, y), levelOf: () => 0 }
+  return { frame, guests, isBright, staff: [], walkers: [], stand: (at, turn, y) => standIn(frame, at, turn, y), levelOf: () => 0 }
 }
 
 /**
@@ -40,8 +47,8 @@ export class WindowGuests {
   shown = new Map()
   pause = 0
 
-  constructor({ scene, camera, renderer, field, tiles, materials, most }) {
-    Object.assign(this, { scene, camera, renderer, field, tiles, materials, most: Math.min(most, MOST_OPEN) })
+  constructor({ scene, camera, renderer, field, tiles, rooms, materials, most }) {
+    Object.assign(this, { scene, camera, renderer, field, tiles, rooms, materials, most: Math.min(most, MOST_OPEN) })
     this.slots = Array(MOST_OPEN).fill(null)
   }
 
@@ -63,7 +70,7 @@ export class WindowGuests {
 
   #choose(player, crowd) {
     // Nobody sees the guests from a bus, and it passes many places.
-    const places = player.seat ? [] : this.tiles.guestPlaces()
+    const places = player.seat ? [] : (this.rooms.places ?? this.tiles.guestPlaces())
     const wanted = new Map(nearestPlaces(places, player, this.most, (place) => this.shown.has(keyOf(place))).map((place) => [keyOf(place), place]))
     if (wanted.size) this.loading ??= this.#load()
     for (const [key, model] of this.shown) {
@@ -89,7 +96,7 @@ export class WindowGuests {
     const { place, slot } = model
     const { room, glass, covers } = this.layers
     const geometry = geometryOf(place.glass)
-    const layer = (material, order) => Object.assign(new THREE.Mesh(geometry, material), { renderOrder: order })
+    const layer = (material, order) => withLayer(Object.assign(new THREE.Mesh(geometry, material), { renderOrder: order }))
     covers[slot].opacity = model.cover = 1
     model.meshes = [layer(room, 0), layer(glass, 2), layer(covers[slot], 3)]
     this.scene.add(...model.meshes)
@@ -144,6 +151,7 @@ export class WindowGuests {
       const samples = [room, glass, ...this.layers.covers].map((material) => Object.assign(new THREE.Mesh(nothing, material), { frustumCulled: false, visible: false }))
       for (const { material } of samples) material.envMap = this.materials.window.envMap
       const group = new THREE.Group().add(...samples, ...furniture.meshes)
+      furniture.meshes.forEach(withLayer)
       const all = [...samples, ...furniture.meshes]
       for (const mesh of all) mesh.visible = true
       await compile(this.renderer, group, this.camera, this.scene)

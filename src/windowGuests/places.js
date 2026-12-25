@@ -2,9 +2,10 @@ import { SHOP_KINDS } from '../city/facade/shopKinds.js'
 import { inside } from '../geo/polygon.js'
 import { ROOMS } from '../rooms/list.js'
 import { firstHit } from '../rooms/Room.js'
+import { outlinesOf, ringOf, riseAt } from '../rooms/mall/storeys.js'
 
 /** The kinds of shops where people sit. */
-const SEATED = new Set(['cafe', 'restaurant', 'pub', 'bar', 'sushi'])
+const SEATED = new Set(['cafe', 'restaurant', 'pub', 'bar', 'sushi', 'fast'])
 /** The first kind of shop has this seed, and a glass door has the second number added, see shopKinds.js. */
 const [FIRST, DOOR] = [2, 32]
 /** A lit shop window has more light than this. */
@@ -71,16 +72,16 @@ function rowsOf(openings) {
 }
 
 /** The room behind a row of windows, or null when the house has no space for it. */
-function placeOf({ row, beside }, { outlines, ground }) {
+function placeOf({ row, beside }, { wallsAt, ground }) {
   const [first, last] = [row[0], row.at(-1)]
   const { n, right } = first
   const into = n.map((v) => -v)
   const length = last.s + last.w / 2 - first.s + first.w / 2
   const origin = [0, 2].map((k, i) => first.middle[k] - (right[i] * first.w) / 2)
   const at = (u, v) => origin.map((c, i) => c + right[i] * u + into[i] * v)
-  const ring = outlines.find((r) => inside(r, ...at(length / 2, 0.5)))
-  if (!ring) return null
-  const free = (from, dir) => (firstHit(ring, from, dir)?.far ?? 0) - THICK
+  const walls = wallsAt(...at(length / 2, 0.5))
+  if (!walls) return null
+  const free = (from, dir) => Math.min(...walls.map((ring) => firstHit(ring, from, dir)?.far ?? Infinity)) - THICK
   const low = Math.min(...(row.some((o) => !o.door) ? row.filter((o) => !o.door) : row).map((o) => o.low))
   // Where the ground rises behind the wall, the room ends before it.
   const under = (v) => Math.max(...range(-BESIDE, length + BESIDE, 1).map((u) => ground(...at(u, v)))) + ABOVE_GROUND
@@ -136,12 +137,25 @@ function apart(places) {
 const isEntered = ({ middle }) => ROOMS.some((room) => room.openings.some(({ middle: [x, z] }) => Math.hypot(x - middle[0], z - middle[2]) < 1))
 
 /**
- * The cafes, pubs and restaurants with a window to the street, from the window mesh of a tile. `outlines` are the rings of its
- * houses and `ground(x, z)` is the height of the ground. A place has a frame along its glass: `origin` is the left end, `right` goes along it and
+ * The cafes, pubs and restaurants with a window to the street, from the window mesh of a tile. `wallsAt(x, z)` gives the rings
+ * of the walls around a place in a house, or null outside, and `ground(x, z)` is the height of the ground. A place has a frame along its glass: `origin` is the left end, `right` goes along it and
  * `into` into the house. The room is `from` to `to` along the glass and `deep` behind it. `panes` are the windows and glass doors along it.
  */
-export function guestPlaces(arrays, { outlines, ground }) {
+export function guestPlaces(arrays, { wallsAt, ground }) {
   const openings = openingsOf(arrays).filter((o) => o.on > LIT && o.middle[1] - o.h / 2 - ground(o.middle[0] + o.n[0] * 0.6, o.middle[2] + o.n[1] * 0.6) < UPSTAIRS)
-  const places = rowsOf(openings).filter(({ row }) => SEATED.has(row[0].kind) && !row.some(isEntered)).flatMap((found) => placeOf(found, { outlines, ground }) ?? [])
+  const places = rowsOf(openings).filter(({ row }) => SEATED.has(row[0].kind) && !row.some(isEntered)).flatMap((found) => placeOf(found, { wallsAt, ground }) ?? [])
   return apart(places).map(({ row, ...place }) => ({ ...place, glass: glassOf(row, place, arrays) }))
+}
+
+/** The same for the shop fronts of a hall. `goods` are the panes of the storey `k`, and `floor` is the height of the first floor. */
+export function hallPlaces(goods, { room, k, floor, buildings }) {
+  const storey = room.hall.storeys[k]
+  const rings = [...outlinesOf(storey), ...(storey.islands ?? [])].map((sides) => ringOf(sides).map(([u, v]) => room.frame.at(u, v)))
+  // The space behind a front ends at the next part of the hall and at the walls of the house.
+  const wallsAt = (x, z) => {
+    const houses = buildings.at(x, z).map(({ ring }) => ring).filter((ring) => inside(ring, x, z))
+    return houses.length ? [...rings, ...houses] : null
+  }
+  const ground = (x, z) => floor + storey.y + riseAt(room.hall, k, room.frame.local(x, z))
+  return guestPlaces(goods.arrays(), { wallsAt, ground }).map((place) => ({ ...place, isBright: true }))
 }

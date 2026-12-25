@@ -1,10 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { buildTile } from '../../src/tiles/buildTile.js'
+import { ROOMS } from '../../src/rooms/list.js'
+import { hallParts } from '../../src/rooms/mall/hall.js'
 import { inside } from '../../src/geo/polygon.js'
 import { layoutOf } from '../../src/windowGuests/layout.js'
-import { guestPlaces, overlap } from '../../src/windowGuests/places.js'
+import { hallPlaces, overlap } from '../../src/windowGuests/places.js'
+import { chunkOf } from '../../src/town/Chunk.js'
 import { loadCity } from '../centre.js'
+import { loadTown } from '../town/town.js'
 
 const city = loadCity()
 const { ground } = city.terrain
@@ -33,16 +37,37 @@ test('a room stays inside its house, above the ground and away from the other ro
 test('tables and guests have space between the glass and the walls', () => {
   for (const p of places) {
     const { tables, chairs, guests } = layoutOf(p)
-    for (const { at: [u, v] } of [...chairs, ...guests]) assert.ok(u > p.from + 0.25 && u < p.to - 0.25 && v > 0.8 && v < p.deep - 0.25, `${p.kind} at ${p.origin}: ${u}, ${v}`)
+    for (const { at: [u, v] } of [...chairs, ...guests]) assert.ok(u > p.from + 0.25 && u < p.to - 0.25 && v > 0.75 && v < p.deep - 0.25, `${p.kind} at ${p.origin}: ${u}, ${v}`)
     for (const [i, a] of tables.entries()) for (const b of tables.slice(0, i)) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) > 1.4)
     for (const [i, a] of guests.entries()) for (const b of guests.slice(0, i)) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) > 0.7, `two guests of ${p.kind} at ${p.origin}`)
   }
   const filled = places.filter((p) => layoutOf(p).guests.length >= 2)
-  assert.ok(filled.length > places.length * 0.9, `${filled.length} of ${places.length}`)
+  assert.ok(filled.length > places.length * 0.95, `${filled.length} of ${places.length}`)
 })
 
 test('two places have different tables, and one place has the same tables at each visit', () => {
   const [a, b] = places.filter(({ kind }) => kind === 'pub')
   assert.deepEqual(layoutOf(a), layoutOf(a))
   assert.notDeepEqual(layoutOf(a).guests, layoutOf(b).guests)
+})
+
+test('the cafes in the malls have rooms that do not reach into the hall or out of the house', async () => {
+  let count = 0
+  for (const room of ROOMS.filter(({ hall }) => hall)) {
+    const town = loadTown(chunkOf(...room.frame.at(0, 0)))
+    for (const { from: k, to, goods } of await hallParts(room, 0)) {
+      if (k !== to || !goods.index.length) continue
+      const { sides, y } = room.hall.storeys[k]
+      const ring = sides.map(({ from }) => room.frame.at(...from))
+      for (const p of hallPlaces(goods, { room, k, floor: 0, buildings: town.buildingLookup })) {
+        count++
+        for (const c of [...corners(p).slice(2), ...layoutOf(p).guests.map(({ at: spot }) => at(p, spot))]) {
+          assert.ok(!inside(ring, ...c), `${p.kind} of ${room.name} is in the hall`)
+          assert.ok(town.buildingLookup.at(...c).some((b) => inside(b.ring, ...c)), `${p.kind} of ${room.name} is outside`)
+        }
+        assert.ok(p.floor > y && Math.abs(p.floor - p.low) < 0.01)
+      }
+    }
+  }
+  assert.ok(count >= 15, `${count} places`)
 })

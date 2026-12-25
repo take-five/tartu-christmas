@@ -113,7 +113,11 @@ export function buildTile(tx, tz, near, city, plain = false) {
 
   const houses = city.town?.at(tx * TILE + 1, tz * TILE + 1)?.of('houses', tx, tz) ?? []
   const outlines = [...[...of('buildings'), ...houses].map(({ ring }) => ring), ...ctx.colliders.flatMap(({ ring }) => (ring ? [ring] : []))]
-  const places = near && ctx.window.index.length ? guestPlaces(ctx.window.arrays(), { outlines, ground }) : []
+  const wallsAt = (x, z) => {
+    const ring = outlines.find((r) => inside(r, x, z))
+    return ring ? [ring] : null
+  }
+  const places = near && ctx.window.index.length ? guestPlaces(ctx.window.arrays(), { wallsAt, ground }) : []
 
   figuresLast(ctx)
   if (!near) mergeRoofs(ctx.builders)

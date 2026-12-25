@@ -31,7 +31,7 @@ const flat = (y) => ({ y, pitch: 0, roll: 0 })
 export function peopleOf(room, floor, cast, wardrobe) {
   const taken = new Set(room.staff.map(({ who }) => who))
   const those = (isWanted) => cast.all.filter((c) => c.indoors && isWanted(c) && !taken.has(c.id)).map(({ id }) => id)
-  const light = room.hall ? 'bright' : 'room'
+  const light = room.hall || room.isBright ? 'bright' : 'room'
   const standing = [...room.staff, ...room.guests].map((guest, i) => {
     const { at, turn = 0, seat, act = 'idle', look, who, isWarm } = guest
     const isStaff = i < room.staff.length
