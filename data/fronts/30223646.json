@@ -1,0 +1,111 @@
+{
+  "id": 30223646,
+  "address": "Tiigi 1",
+  "sources": {"street": "https://www.mapillary.com/app/?pKey=3031063127115518 (richlv, CC BY-SA 4.0, 2018-04-30)", "before": "https://commons.wikimedia.org/wiki/File:Tiigi_tänava_algus,_Tartu.JPG (Adeliine, CC BY-SA 3.0, 2012-02-17)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 6838825 (2023-04-19), 8090206 (2024-04-27), 7205616 (2023-05-10), 5593298 (2022-04-13), for looking at only"},
+  "colour": "#d6ba8a",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#c9ad80",
+  "frame": "#eef0f0",
+  "pipe": "#a9b0b3",
+  "roof": {"cover": "tin", "colour": "#8f9ba3", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 37.1,
+      "source": "street",
+      "windows": [
+        {"x": [2.4, 6.8, 10.2, 13.8, 17.0, 20.4, 23.9, 27.4, 30.8, 35.2], "y": 9.95, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [2.4, 6.8, 10.2, 13.8, 17.0, 20.4, 23.9, 27.4, 30.8, 35.2], "y": 6.8, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [2.4, 6.8, 10.2, 13.8, 17.0, 20.4, 23.9, 27.4, 30.8, 35.2], "y": 3.65, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"}
+      ],
+      "pipes": [0.25, 19.0, 36.85],
+      "plinth": {"to": 2.0, "colour": "#86796a", "surface": "granite"},
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#5f6365"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 14.2,
+      "source": "air",
+      "windows": [
+        {"x": [2.4, 7.2, 12.2], "y": 9.95, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [2.4, 7.2, 12.2], "y": 6.8, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [2.4, 7.2, 12.2], "y": 3.65, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"}
+      ],
+      "plinth": {"to": 2.0, "colour": "#86796a", "surface": "granite"},
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#5f6365"}
+    },
+    {
+      "ringPoint": 10,
+      "length": 14.2,
+      "source": "air",
+      "windows": [
+        {"x": [2.0, 7.0, 11.8], "y": 9.95, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [2.0, 7.0, 11.8], "y": 6.8, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [2.0, 7.0, 11.8], "y": 3.65, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"}
+      ],
+      "plinth": {"to": 2.0, "colour": "#86796a", "surface": "granite"},
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#5f6365"}
+    },
+    {
+      "ringPoint": 4,
+      "length": 9.4,
+      "source": "air",
+      "windows": [
+        {"x": [3.3, 7.8], "y": 9.95, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [3.3, 7.8], "y": 6.8, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [3.3, 7.8], "y": 3.65, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"}
+      ],
+      "pipes": [9.15],
+      "plinth": {"to": 2.0, "colour": "#86796a", "surface": "granite"},
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#5f6365"}
+    },
+    {
+      "ringPoint": 9,
+      "length": 9.4,
+      "source": "air",
+      "windows": [
+        {"x": [1.6, 6.1], "y": 9.95, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [1.6, 6.1], "y": 6.8, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [1.6, 6.1], "y": 3.65, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"}
+      ],
+      "pipes": [0.25],
+      "plinth": {"to": 2.0, "colour": "#86796a", "surface": "granite"},
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#5f6365"}
+    },
+    {
+      "ringPoint": 5,
+      "length": 1.6,
+      "source": "air",
+      "windows": [],
+      "plinth": {"to": 2.0, "colour": "#86796a", "surface": "granite"},
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#5f6365"}
+    },
+    {
+      "ringPoint": 8,
+      "length": 1.6,
+      "source": "air",
+      "windows": [],
+      "plinth": {"to": 2.0, "colour": "#86796a", "surface": "granite"},
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#5f6365"}
+    },
+    {
+      "ringPoint": 7,
+      "length": 18.3,
+      "source": "air",
+      "windows": [
+        {"x": [4.3, 8.0, 11.3, 14.9], "y": 9.95, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [4.3, 8.0, 11.3, 14.9], "y": 6.8, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [4.3, 8.0, 11.3, 14.9], "y": 3.65, "w": 1.5, "h": 1.4, "panes": "side", "surround": "sill"},
+        {"x": [0.95, 17.35], "y": 8.3, "w": 1.1, "h": 1.3, "panes": "pair", "surround": "sill"},
+        {"x": [0.95, 17.35], "y": 5.4, "w": 1.1, "h": 1.3, "panes": "pair", "surround": "sill"}
+      ],
+      "doors": [
+        {"x": 0.95, "y": 1.15, "w": 1.1, "h": 2.2, "colour": "#5a4a3c", "light": 0.4, "source": "guess"},
+        {"x": 17.35, "y": 1.15, "w": 1.1, "h": 2.2, "colour": "#5a4a3c", "light": 0.4, "source": "guess"}
+      ],
+      "plinth": {"to": 2.0, "colour": "#86796a", "surface": "granite"},
+      "cornice": {"h": 0.3, "d": 0.55, "colour": "#5f6365"}
+    }
+  ]
+}
