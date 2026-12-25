@@ -59,14 +59,14 @@ export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left,
 }
 
 /**
- * The wall between two houses with a room in both. `draw(s0, s1)` makes a part of it. The part at the `crossing` of the room
- * is a figure that the page leaves out while it draws the room, in the same way as a closed front.
+ * The wall between two houses with a room in both. `draw(s0, s1)` makes a part of it. The part at one of the `crossings` of the
+ * room is a figure that the page leaves out while it draws the room, in the same way as a closed front.
  */
 export function wallAcross(ctx, wall, rooms, draw) {
   const [x0, y, z0] = wall.at(0, 0)
   let s = 0
-  for (const room of rooms.filter(({ crossing }) => crossing)) {
-    const places = room.crossing.map((p) => room.frame.at(...p)).map(([x, z]) => [(x - x0) * wall.r[0] + (z - z0) * wall.r[1], (x - x0) * wall.n[0] + (z - z0) * wall.n[1]])
+  for (const [room, gap] of rooms.flatMap((room) => (room.crossings ?? []).map((gap) => [room, gap]))) {
+    const places = gap.map((p) => room.frame.at(...p)).map(([x, z]) => [(x - x0) * wall.r[0] + (z - z0) * wall.r[1], (x - x0) * wall.n[0] + (z - z0) * wall.n[1]])
     if (places.some(([along, off]) => Math.abs(off) > 0.3 || along < 0 || along > wall.length)) continue
     const [a, b] = places.map(([along]) => along).sort((p, q) => p - q)
     draw(s, a)

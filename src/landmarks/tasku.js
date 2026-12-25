@@ -23,7 +23,7 @@ const SOOLA_PANELS = 25.4
 
 export function build(ctx, site) {
   const rooms = roomsOf(ids[0])
-  // The obstacle for the player goes around both houses, and the other house adds none.
+  // The obstacle for the player goes around all houses of the mall, and the other houses add none.
   ctx.colliders.push({ ring: site.ring, hollow: hollowed([[...site.ring.slice(2), ...BEYOND]], rooms) })
   const { far, ring } = site
   const random = rng(ids[0])

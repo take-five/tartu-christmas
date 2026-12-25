@@ -6,8 +6,8 @@ import { box, disc, leg, lump, plot, post, put } from '../shapes.js'
 import { spark } from './pieces.js'
 import { COVER } from './surfaces.js'
 
-const [CONCRETE, STEEL, SLAT, BLACK, ASH, RED, GREEN, OAK, WHITE, LEAF, LEAF_DARK, FIR, FIR_DARK, STRAW, CREAM, GREY, BARK, POT, BROWN] =
-  ['#a8a49c', '#b4b2ad', '#4a2c20', '#1b1c1d', '#77716a', '#a81e26', '#8fa03c', '#b9844c', '#e8e6e0', '#66763f', '#47582f', '#2b5836', '#1d4028', '#d9b65c', '#eadfc8', '#8b8d92', '#6a5038', '#d8d5ce', '#8a4f2a'].map(rgb)
+const [CONCRETE, STEEL, SLAT, BLACK, ASH, RED, GREEN, OAK, WHITE, LEAF, LEAF_DARK, FIR, FIR_DARK, STRAW, CREAM, GREY, BARK, POT, BROWN, COPPER, COPPER_LINE] =
+  ['#a8a49c', '#b4b2ad', '#4a2c20', '#1b1c1d', '#77716a', '#a81e26', '#8fa03c', '#b9844c', '#e8e6e0', '#66763f', '#47582f', '#2b5836', '#1d4028', '#d9b65c', '#eadfc8', '#8b8d92', '#6a5038', '#d8d5ce', '#8a4f2a', '#c4661a', '#5a2a0c'].map(rgb)
 const LIGHT = [2, 1.92, 1.75]
 
 /** Things that look the same at each visit. */
@@ -75,10 +75,10 @@ addKinds({
     draw(builder, f, { h = 2.7, r = 0.95 }) {
       put(builder, f, new THREE.CylinderGeometry(0.48, 0.38, 0.6, 20), [0, 0.3, 0], POT)
       for (let k = 0; k < 9; k++) leg(builder, f, [Math.cos(k * TURN) * 0.2, 0.55, Math.sin(k * TURN) * 0.2], [Math.cos(k * TURN) * r * 0.55, h * (0.7 + 0.25 * spread(k)), Math.sin(k * TURN) * r * 0.55], 0.009, BARK)
-      for (let n = 0; n < 1150; n++) {
-        const up = 0.1 + 0.9 * ((n + 0.5) / 1150)
+      for (let n = 0; n < 620; n++) {
+        const up = 0.1 + 0.9 * ((n + 0.5) / 620)
         const out = r * Math.sin(Math.PI * Math.min(1, 0.22 + up * 0.72)) * (0.3 + 0.7 * spread(n))
-        const leaf = new THREE.ConeGeometry(0.042, 0.27, 3, 1, true).scale(1, 1, 0.3).rotateX(1.3 + spread(n + 7) * 1.3).rotateY(n * TURN)
+        const leaf = new THREE.ConeGeometry(0.056, 0.36, 3, 1, true).scale(1, 1, 0.3).rotateX(1.3 + spread(n + 7) * 1.3).rotateY(n * TURN)
         put(builder, f, leaf, [Math.cos(n * TURN) * out, 0.6 + up * (h - 0.6), Math.sin(n * TURN) * out], n % 3 ? LEAF : LEAF_DARK)
       }
       for (let n = 0; n < 40; n++) spark(builder, f, 0.013, [Math.cos(n * TURN) * r * 0.85, 0.9 + (n / 40) * (h - 1.2), Math.sin(n * TURN) * r * 0.85])
@@ -178,6 +178,30 @@ addKinds({
       strawStar(builder, f, [0, h - 0.02, 0], 0.3, Math.PI / 2)
     },
     collider: (f, { r = 1.6 }) => post(f, r * 0.9),
+  },
+  /** A curved band of dark stone in the floor. `points` are places along its middle from `at`, each with its width: [u, v, w]. */
+  floorBand: {
+    draw(builder, f, { points, colour = '#55575a' }) {
+      const line = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))).getPoints(points.length * 5).map((p) => p.toArray())
+      const sides = line.map(([u, v, w], k) => {
+        const [a, b] = [line[Math.max(0, k - 1)], line[Math.min(line.length - 1, k + 1)]]
+        const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+        const [x, z] = [((b[1] - a[1]) / long) * (w / 2), ((a[0] - b[0]) / long) * (w / 2)]
+        return [[u - x, v - z], [u + x, v + z]]
+      })
+      const at = ([u, v]) => f.at(u, 0.008, -v)
+      builder.surface = COVER.slabs
+      for (let k = 1; k < sides.length; k++) builder.poly([at(sides[k - 1][0]), at(sides[k - 1][1]), at(sides[k][1]), at(sides[k][0])], [0, 1, 0], rgb(colour))
+      builder.surface = COVER.plain
+    },
+  },
+  /** A wall of copper glass with thin lines and a red screen, beside the door of a shop. */
+  copperWall: {
+    draw(builder, f, { w, h = 3.02 }) {
+      box(builder, f, 0, w, 0, h, 0, 0.16, COPPER)
+      for (let y = 0.24; y < h; y += 0.28) box(builder, f, 0, w - 0.06, y, y + 0.012, 0.16, 0.164, COPPER_LINE)
+      if (w > 1.5) box(builder, f, 0, 0.8, 0.95, 2.35, 0.16, 0.2, [1.1, 0.06, 0.08])
+    },
   },
   greyChair: {
     draw(builder, f) {
