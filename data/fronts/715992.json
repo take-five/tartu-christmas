@@ -1,0 +1,40 @@
+{
+  "id": 715992,
+  "address": "Võru 47",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1205564876686712 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "front2": "https://www.mapillary.com/app/?pKey=736559637040460 (jorrarro, CC BY-SA 4.0, 2020-10-08)", "side": "https://www.mapillary.com/app/?pKey=5183985901656208 (black, CC BY-SA 4.0, 2022-01-23)"},
+  "colour": "#7f3f3c",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#e2ded3",
+  "frame": "#eceae3",
+  "pipe": "#e2e2de",
+  "roof": {"cover": "tin", "colour": "#93393b"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 15.9,
+      "source": "front",
+      "plinth": {"to": 0.45, "colour": "#6e6863", "surface": "plaster"},
+      "windows": [
+        {"x": [1.7, 3.7, 5.7, 8.1, 10.2, 12.3, 14.35], "y": 3.85, "w": 1.05, "h": 1.4, "panes": "cross", "surround": "boards"},
+        {"x": [1.6, 3.5, 5.4, 10.2, 12.2], "y": 0.85, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "boards"},
+        {"x": [14.35], "y": 0.85, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "boards", "source": "guess"}
+      ],
+      "doors": [{"x": 7.7, "y": 0.35, "w": 1.1, "h": 2.2, "colour": "#5a3230", "light": 0.4, "steps": 1}],
+      "canopies": [{"x": 7.6, "y": 2.9, "w": 2.4, "d": 1.2, "rise": 0.12, "colour": "#5c4a48"}],
+      "pipes": [0.1, 15.8]
+    },
+    {
+      "ringPoint": 7,
+      "length": 9.5,
+      "source": "side",
+      "plinth": {"to": 0.45, "colour": "#6e6863", "surface": "plaster"},
+      "windows": [],
+      "painting": [
+        {"colour": "#eceae3", "points": [[4.2, 6.3], [5.6, 6.3], [5.6, 7.3], [4.2, 7.3]]},
+        {"colour": "#4a545c", "points": [[4.28, 6.38], [4.86, 6.38], [4.86, 7.22], [4.28, 7.22]]},
+        {"colour": "#4a545c", "points": [[4.94, 6.38], [5.52, 6.38], [5.52, 7.22], [4.94, 7.22]]}
+      ]
+    }
+  ]
+}

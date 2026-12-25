@@ -1,0 +1,42 @@
+{
+  "id": 721809,
+  "address": "Võru 23",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1562085374191998 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "left": "https://www.mapillary.com/app/?pKey=144228511506858 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "dormer": "https://www.mapillary.com/app/?pKey=232600175505940 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#c1b78f",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#b3a67d",
+  "frame": "#eceae3",
+  "pipe": "#4c4640",
+  "roof": {"cover": "sheet", "colour": "#4e4742"},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 12.3,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.1, "colour": "#c2b27a", "surface": "plaster", "plinth": {"to": 0.4, "colour": "#a3a299", "surface": "plaster"}, "windows": [{"x": [2.25], "y": 4.1, "w": 0.95, "h": 1.75, "panes": "cross", "surround": "boards"}, {"x": [2.25], "y": 0.7, "w": 0.95, "h": 1.75, "panes": "cross", "surround": "boards"}], "pipes": [0.1]},
+        {"from": 4.1, "to": 9.3, "plinth": {"to": 0.4, "colour": "#a3a299", "surface": "plaster"}, "windows": [{"x": [5.1, 7.4], "y": 4.05, "w": 0.95, "h": 1.7, "panes": "cross", "surround": "boards"}, {"x": [5.1, 7.4], "y": 0.7, "w": 0.95, "h": 1.7, "panes": "cross", "surround": "boards"}, {"x": [5.7, 7.6], "y": 6.7, "w": 0.95, "h": 1.25, "panes": "pair", "surround": "boards"}]},
+        {"from": 9.3, "to": 12.3, "plinth": {"to": 0.4, "colour": "#a3a299", "surface": "plaster"}, "windows": [{"x": [10.5], "y": 4.05, "w": 0.95, "h": 1.7, "panes": "cross", "surround": "boards"}, {"x": [10.5], "y": 0.7, "w": 0.95, "h": 1.7, "panes": "cross", "surround": "boards"}], "pipes": [12.15]}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 9.8,
+      "source": "dormer",
+      "colour": "#c2b27a",
+      "surface": "plaster",
+      "plinth": {"to": 0.4, "colour": "#a3a299", "surface": "plaster"},
+      "windows": []
+    },
+    {
+      "ringPoint": 6,
+      "length": 9.8,
+      "source": "front",
+      "colour": "#c2b27a",
+      "surface": "plaster",
+      "plinth": {"to": 0.4, "colour": "#a3a299", "surface": "plaster"},
+      "windows": []
+    }
+  ]
+}
