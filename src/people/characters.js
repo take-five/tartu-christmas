@@ -9,7 +9,7 @@ import { REACH, personMaterial } from './material.js'
 import { short } from './moves/Rig.js'
 import { movesFrom, withMoves } from './moves/index.js'
 
-export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'sit', 'rideHigh', 'rideLow', 'pull', 'drive', 'reins', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck', 'packSmall', 'packLarge', 'rollSmall', 'rollLarge', 'heave', 'hold', 'putOn', 'armsOn', 'carryBall', 'pat', 'reach']
+export const ACTS = ['walk', 'idle', 'talk', 'drink', 'serve', 'skate', 'glide', 'cling', 'listen', 'fidget', 'sit', 'dine', 'rideHigh', 'rideLow', 'pull', 'drive', 'reins', 'fish', 'shovel', 'shovelRest', 'scoop', 'throw', 'duck', 'packSmall', 'packLarge', 'rollSmall', 'rollLarge', 'heave', 'hold', 'putOn', 'armsOn', 'carryBall', 'pat', 'reach']
 const actOf = (name) => name.split('_')[0]
 
 /**
@@ -97,7 +97,7 @@ export async function complete(character, scene, animations, field, { rigs = new
   if (meshes.some(({ skeleton }) => skeleton.bones.some((b, i) => b !== bones[i]))) throw new Error(`${character.id}: the meshes use different bone lists`)
   // The files hold the skeleton in the pose in which the clothes were fitted.
   const rest = bones.map((b) => b.matrixWorld.clone())
-  const key = `${character.animations} ${rest.flatMap((m) => m.elements.map((v) => v.toFixed(3)))}`
+  const key = [...rigs.keys()].find((known) => known.animations === character.animations && isSame(known.rest, rest)) ?? { animations: character.animations, rest }
   if (!rigs.has(key)) {
     const held = character.held.map((move) => {
       const base = animations.find(({ name }) => name === move.base)
@@ -123,6 +123,9 @@ export async function complete(character, scene, animations, field, { rigs = new
     .map((mesh) => personGeometry(mesh, new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])))
   return Object.assign(character, { skeleton, bake, bones: texture, material, levels })
 }
+
+/** The files round the same skeleton in different ways, by less than a hundredth of a millimetre. */
+const isSame = (a, b) => a.length === b.length && a.every((m, i) => m.elements.every((v, k) => Math.abs(v - b[i].elements[k]) < 1e-4))
 
 function levelOf(object) {
   for (let o = object; o; o = o.parent) {

@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import { Rig } from './moves/Rig.js'
 
-/** Steps need every recorded frame. People who stand move slowly, and their recordings have 15 frames per second. */
-const RATES = { walk: 30, others: 15 }
+/** Steps need every recorded frame. People who stand move slowly, and their recordings have 15 frames per second. The long ones have 10. */
+const RATES = { walk: 30, others: 15, long: 10 }
+/** Seconds. */
+const LONG = 8
 /** Seconds. */
 const SEAM = 0.4
 const NEARLY = 0.1
@@ -19,7 +21,7 @@ export async function bakeClips(root, bones, inverses, clips, { pause = () => {}
   const index = {}
   const rows = []
   for (const clip of clips) {
-    const fps = clip.fps ?? (clip.name.startsWith('walk') ? rates.walk : rates.others)
+    const fps = clip.fps ?? (clip.name.startsWith('walk') ? rates.walk : clip.duration > LONG ? rates.long ?? rates.others : rates.others)
     const frames = closeLoop(sample(root, bones, inverses, clip, fps), Math.round(SEAM * fps))
     index[clip.name] = { row: rows.length, frames: frames.length - 1, duration: (frames.length - 1) / fps }
     rows.push(...frames)
