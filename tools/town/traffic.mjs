@@ -12,6 +12,7 @@ import { walkedLines } from '../../src/town/paths.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { index, loadTown } from '../../test/town/town.js'
 import { BEHIND, FAR, chains, findJunctions, markSignals, readEdges, withoutDeadEnds } from './traffic/graph.mjs'
+import { bitsOf, turnsOf } from './markings/lanes.mjs'
 import { partHalves } from './traffic/halves.mjs'
 import { findPlans } from './traffic/plans.mjs'
 import { readMap } from './traffic/osm.mjs'
@@ -43,6 +44,15 @@ function thin(line, most = 0.12) {
   return far > most ? [...thin(line.slice(0, at + 1)).slice(0, -1), ...thin(line.slice(at))] : [line[0], line.at(-1)]
 }
 
+/** The turns that the arrows on the lanes allow at the end of each street, from the right lane to the left one, where the map has as many lanes as the page. */
+function arrowsOf(outer) {
+  return Object.fromEntries(outer.flatMap((e, i) => [[i + 1, e.ways.at(-1), e.there], [-i - 1, -e.ways[0], e.back]].flatMap(([id, part, count]) => {
+    const { way, oneway } = streets.edges[Math.abs(part) - 1]
+    const lanes = turnsOf(map.ways.get(way).tags, oneway === -1 ? -Math.sign(part) : Math.sign(part))?.split('|').map(bitsOf).reverse()
+    return count > 1 && lanes?.length === count && lanes.every(Boolean) ? [[id, lanes]] : []
+  })))
+}
+
 /** The data for the page, without the streets in `closed`. */
 function build(closed) {
   const usable = withoutDeadEnds(readEdges(streets, map).filter((e) => !closed.has(e.id)), isFar)
@@ -68,7 +78,7 @@ function build(closed) {
     const deltas = [...line.slice(0, 2), ...line.slice(2).map((v, i) => v - line[i])]
     return [deltas, round(e.width * 10), e.there, e.back, e.speed, e.round ? 9 : e.rank, e.busy, numbers.get(e.a) ?? -1, numbers.get(e.b) ?? -1, ...(e.decks.length ? [e.decks.flat().map(round)] : [])]
   })
-  return { data: { source: streets.source, streets: packed, turns, plans }, outer }
+  return { data: { source: streets.source, streets: packed, turns, plans, arrows: arrowsOf(outer) }, outer }
 }
 
 const city = loadTown(...index.chunks)

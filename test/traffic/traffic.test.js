@@ -4,6 +4,7 @@ import { BUS } from '../../src/bus/size.js'
 import { placeAt } from '../../src/bus/place.js'
 import { Car } from '../../src/traffic/Car.js'
 import { Signals } from '../../src/traffic/Signals.js'
+import { foesOf, isFree } from '../../src/traffic/rules.js'
 import { ROUND, Streets } from '../../src/traffic/Streets.js'
 import { RING, Traffic } from '../../src/traffic/Traffic.js'
 import { distanceBetween, distanceTo, outline } from '../../src/vehicles/outline.js'
@@ -258,6 +259,21 @@ test('a car that stood beside a bus lets others pass before it goes on, and they
   }
   assert.ok(least > 0.3, `${least} m`)
   assert.ok(car.driven > 40 && other.driven > 100, `${car.driven} m and ${other.driven} m`)
+})
+
+test('a lorry does not turn beside another vehicle, and two cars do', () => {
+  // Two lanes that turn right together.
+  const streets = new Streets({ streets: [[[0, 0, 1000, 0], 60, 2, 0, 50, 5, 5, -1, 0], [[1000, 0, 0, 1000], 60, 2, 0, 50, 5, 5, 0, -1]], turns: [[1, 2]], arrows: { 1: [4, 4] } })
+  const junction = streets.junction(0)
+  const [right, left] = junction.ways
+  assert.deepEqual([foesOf(right, junction).length, right.beside.length], [0, 1])
+  const add = (way, type) => new Car(1, { type }, way.from, way.from.line.length - 2, 1)
+  for (const [mine, others, free] of [['saloon', 'saloon', true], ['lorry', 'saloon', false], ['saloon', 'lorry', false]]) {
+    const other = add(left, others)
+    other.path.push(left, left.to)
+    left.granted = new Set([other])
+    assert.equal(isFree(add(right, mine), right, junction, 0, () => false), free, `${mine} beside ${others}`)
+  }
 })
 
 test('a car goes before a bus that waits for the queue behind this car', () => {

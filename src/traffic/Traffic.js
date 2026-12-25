@@ -234,7 +234,7 @@ export class Traffic {
       if (out.length) ways = out
     }
     if (car.type === 'lorry' && ways.some((w) => w.to.street.width >= WIDE)) ways = ways.filter((w) => w.to.street.width >= WIDE)
-    const weight = (w) => w.to.busy || 0.01
+    const weight = (w) => (w.to.busy || 0.01) * w.share
     let left = this.random() * ways.reduce((sum, w) => sum + weight(w), 0)
     return ways.find((w) => (left -= weight(w)) < 0) ?? ways[0]
   }

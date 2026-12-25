@@ -24,7 +24,7 @@ const MAIN = /^(trunk|primary|secondary|tertiary)/
 const PHOTO = new Map([1563760001, 258375156, 29981215].map((way) => [way, (index) => (index ? 'long' : 'wide')]))
 
 const count = (tags, key) => Number.parseInt(tags[key] ?? '', 10) || 0
-const turnsOf = (tags, way) => tags[way > 0 ? 'turn:lanes:forward' : 'turn:lanes:backward'] ?? (tags.oneway ? tags['turn:lanes'] : undefined)
+export const turnsOf = (tags, way) => tags[way > 0 ? 'turn:lanes:forward' : 'turn:lanes:backward'] ?? (tags.oneway ? tags['turn:lanes'] : undefined)
 
 /** Small streets have lines only where the map says so, or where they have several lanes. */
 export function hasLines({ kind, tags, isAsphalt }) {

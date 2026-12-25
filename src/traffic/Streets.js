@@ -1,5 +1,7 @@
+import { TURN as TURNS } from '../city/markings/sizes.js'
 import { distanceToSegment } from '../geo/polygon.js'
 import { Line, evenly, toRight } from './Line.js'
+import { signalOf } from './rules.js'
 
 const KMH = 1 / 3.6
 const LANE = 3.5
@@ -18,6 +20,12 @@ const TURN = 0.8
 /** The front of a car that waits is this far from the way of another one. */
 const FREE = 2.1
 export const ROUND = 9
+/** Nobody turns back where another way is left, as a cosine. The map gives the direction of the last metres only, and a street can bend there. */
+const BACK = -0.8
+/** Fewer cars than this share do not change to another lane before a junction. */
+const FEW = 0.04
+/** The bits of a lane that turns left, goes straight on, or turns right, as in the arrows on the asphalt. */
+const BIT = [TURNS.left, TURNS.ahead, TURNS.right]
 /** In a bend where the lanes of the two directions are nearer to each other than this, two cars have no room. */
 const TIGHT = 2.35
 /** The same for a sharp bend, where the back of a lorry cuts the corner, and the speed in m/s that makes a bend sharp. */
@@ -69,8 +77,8 @@ export function laneOffset({ width, there, back }, way, index) {
 
 /** The street network for cars. Lanes and the ways through junctions are made when they are needed first. */
 export class Streets {
-  constructor({ streets, turns, plans = [], holds = {} }) {
-    this.holds = holds
+  constructor({ streets, turns, plans = [], holds = {}, arrows = {} }) {
+    Object.assign(this, { holds, arrows })
     this.list = streets.map(([deltas, width, there, back, speed, rank, busy, a, b, decks = []], i) => {
       const points = unpack(deltas)
       const box = [Math.min(...points.map((p) => p[0])), Math.max(...points.map((p) => p[0])), Math.min(...points.map((p) => p[1])), Math.max(...points.map((p) => p[1]))]
@@ -164,6 +172,40 @@ export class Streets {
     return lane.bends
   }
 
+  /** The streets that cars of a direction can go on to: { out, angle, side } with side -1 for the left, 0 for ahead and 1 for the right. */
+  #onward(id) {
+    const [into, list] = [this.lanes(id), this.turns[this.lanes(id)[0].to] ?? []]
+    const all = []
+    for (let i = 0; i < list.length; i += 2) if (list[i] === id) {
+      const out = this.lanes(list[i + 1])
+      const angle = angleOf(into[0], out[0])
+      all.push({ out, angle, side: Math.cos(angle) > TURN ? 0 : Math.sign(angle) })
+    }
+    const usual = all.filter(({ angle }) => Math.cos(angle) > BACK)
+    return usual.length ? usual : all
+  }
+
+  /**
+   * The same with the lanes for each street, as the arrows on the map show them. Nothing when the map has no arrows there,
+   * or when they do not fit the streets.
+   */
+  #arrowsOf(id, onward) {
+    const arrows = this.arrows[id]
+    if (!arrows || new Set(onward.map((o) => o.side)).size < onward.length) return null
+    const lanes = this.lanes(id)
+    const list = onward.map((o) => ({ ...o, lanes: lanes.filter(({ index }) => arrows[index] & BIT[o.side + 1]) }))
+    return list.every((o) => o.lanes.length) && lanes.every((lane) => list.some((o) => o.lanes.includes(lane))) ? list : null
+  }
+
+  /** The share of the cars of a direction that needs each lane at its end. */
+  #needs(id) {
+    const list = this.#arrowsOf(id, this.#onward(id))
+    if (!list) return null
+    const needs = this.lanes(id).map((lane) => list.reduce((sum, { out, lanes }) => sum + (lanes.includes(lane) ? (out[0].busy || 0.01) / lanes.length : 0), 0))
+    const all = needs.reduce((a, b) => a + b, 0)
+    return needs.map((n) => n / all)
+  }
+
   /** The junction with all ways through it. */
   junction(number) {
     if (!this.junctions.has(number)) this.junctions.set(number, this.#build(number))
@@ -171,16 +213,34 @@ export class Streets {
   }
 
   #build(number) {
-    const list = this.turns[number]
     const [ways, from] = [[], new Map()]
-    const outs = new Map()
-    for (let i = 0; i < list.length; i += 2) {
-      const [into, out] = [this.lanes(list[i]), this.lanes(list[i + 1])]
-      const angle = angleOf(into[0], out[0])
-      if (!outs.has(into)) outs.set(into, [])
-      outs.get(into).push({ out, angle, side: Math.cos(angle) > TURN ? 0 : Math.sign(angle) })
+    const outs = new Map([...new Set(this.turns[number].filter((_, i) => i % 2 === 0))].map((id) => [this.lanes(id), this.#onward(id)]))
+    /**
+     * Lanes that go straight on to one street. Before arrows the cars change to the lanes that they need there,
+     * in such a way that their ways do not cross.
+     */
+    const goOn = (lanes, out, share = 1) => {
+      const beside = besideOf([...outs.keys()].find((into) => into.includes(lanes[0])), out)
+      const needs = beside ? null : this.#needs(out[0].id)
+      lanes.forEach((lane, k) => {
+        if (!needs) return add(lane, out[Math.min(lane.index + beside, Math.max(k, out.length - lanes.length + k), out.length - 1)], 0, share)
+        let begin = 0
+        needs.forEach((need, i) => {
+          const part = Math.min((k + 1) / lanes.length, begin + need) - Math.max(k / lanes.length, begin)
+          begin += need
+          if (part > FEW) add(lane, out[i], 0, share * part * lanes.length)
+        })
+      })
     }
     for (const [into, list] of outs) {
+      const mapped = this.#arrowsOf(into[0].id, list)
+      if (mapped) {
+        for (const { out, side, lanes } of mapped) {
+          if (!side) goOn(lanes, out, 1 / lanes.length)
+          else lanes.forEach((lane, at) => add(lane, side > 0 ? out[Math.min(at, out.length - 1)] : out[Math.max(0, out.length - lanes.length + at)], side, 1 / lanes.length))
+        }
+        continue
+      }
       const ahead = list.filter((o) => !o.side).sort((a, b) => b.angle - a.angle)
       // Who turns uses the lane on that side. The others go on in their lane, and at a fork the lanes share the streets.
       for (const { out, side } of list) {
@@ -188,9 +248,9 @@ export class Streets {
         if (side < 0) add(into.at(-1), out.at(-1), side)
       }
       const forkOf = (k) => Math.round((k * (ahead.length - 1)) / (into.length - 1))
-      into.forEach((lane, k) => ahead.forEach(({ out }, i) => {
-        if (ahead.length === 1) add(lane, out[Math.min(k + besideOf(into, out), out.length - 1)], 0)
-        else if (into.length === 1) add(lane, out[i ? out.length - 1 : 0], 0)
+      if (ahead.length === 1) goOn(into, ahead[0].out)
+      else into.forEach((lane, k) => ahead.forEach(({ out }, i) => {
+        if (into.length === 1) add(lane, out[i ? out.length - 1 : 0], 0)
         else if (i === forkOf(k)) {
           // Lanes that go to one street stay side by side. In one lane their cars stood in a queue beside an empty lane.
           const mates = into.filter((_, n) => forkOf(n) === i)
@@ -215,12 +275,13 @@ export class Streets {
       const [{ to, side }] = from.get(this.lanes(lane.id).filter((l) => from.has(l)).sort((a, b) => Math.abs(a.index - lane.index) - Math.abs(b.index - lane.index))[0])
       add(lane, to, side)
     }
-    for (const lane of from.keys()) lane.hold ??= Math.max(holdOf(lane, ways), this.holds[`${lane.id},${lane.index}`] ?? 0)
+    // At a red light a car stops at the light. When it had to wait farther back for the others, it drove on without looking at them.
+    for (const lane of from.keys()) lane.hold ??= Math.min(Math.max(holdOf(lane, ways), this.holds[`${lane.id},${lane.index}`] ?? 0), lane.line.length - (signalOf(lane)?.s ?? 0))
     return { number, ways, from }
 
-    function add(a, b, side) {
+    function add(a, b, side, share = 1) {
       const line = curve(a.line, b.line, Math.min(a.street.speed, b.street.speed))
-      const way = { junction: number, from: a, to: b, side, angle: angleOf(a, b), line, dir: a.line.direction(1), rank: a.rank, cars: [], foes: null, decks: [], gates: [] }
+      const way = { junction: number, from: a, to: b, side, share, angle: angleOf(a, b), line, dir: a.line.direction(1), rank: a.rank, cars: [], foes: null, decks: [], gates: [] }
       if (a.decks.some(([, e]) => e > a.line.length - 1) && b.decks.some(([s]) => s < 1)) way.decks.push([0, line.length])
       ways.push(way)
       if (!from.has(a)) from.set(a, [])

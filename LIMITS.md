@@ -42,8 +42,9 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Buses touch two trees and two pieces of railing on Sõpruse bridge. The steepest road is 18 % on line 7
 - Some stop signs stand up to 9 m from the front door of the bus
 - With people on the streets, one bus waited 152 seconds at Riia and Turu. The reason is not known
-- At Narva mnt and Puiestee cars wait about a minute on average, because cars that turn left share a lane with the ones that go straight on
-- In the centre vehicles still touch at times: two lorries side by side in a turn, and a bus that turns beside a waiting car, for example at (473, 327)
+- At Narva mnt and Puiestee cars wait about 21 seconds on average and at most 3 minutes. At (1784, 746) near Kalda tee one car waited 3 minutes
+- Cars use the arrows of the map only where the map and the page have the same number of lanes
+- Vehicles still touch at times: once in 8 simulated hours in the centre, where a bus turns beside a car at (473, 327), and 3 times in 2 hours at Narva mnt and Puiestee
 - Where the map has a cycleway or a pavement inside a street, as at Raekoja plats near (149, -47), people walk on the street without looking, and slow cars touch them. This is about 1 % of the places where a path meets a lane
 - Cars don't change lanes between crossings. Nobody parks or drives away
 - Some narrow streets have no traffic, because a car would touch a house there
