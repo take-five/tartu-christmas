@@ -414,12 +414,12 @@ function outline(o, { shop, shutters, hood, deep }) {
 }
 
 /** The surface of each part of a house, for the plaster mesh. */
-function skinsOf({ surface, gable: top, plinthSurface, seed, finish }) {
+function skinsOf({ surface, gable: top, side, plinthSurface, seed, finish }) {
   return {
     wall: surfaceValue(surface, seed),
     gable: surfaceValue(top ?? surface, seed),
     // A wall that stood against a neighbour never got its fine plaster.
-    back: surfaceValue(finish === 'wood' ? surface : seed < 0.3 ? SURFACE.brick : SURFACE.roughcast, seed),
+    back: surfaceValue(side ?? (finish === 'wood' ? surface : seed < 0.3 ? SURFACE.brick : SURFACE.roughcast), seed),
     plinth: surfaceValue(plinthSurface, seed),
     trim: surfaceValue(SURFACE.plaster, 0.01),
   }

@@ -235,6 +235,20 @@ test('a gable has the material of its wall', () => {
   assert.deepEqual([...new Set(top.map(([, , kind]) => kind))], [SURFACE.brick])
 })
 
+test('a side against another house has the surface that the file gives', () => {
+  const next = { id: 13, ring: [[512, 500], [520, 500], [520, 510], [512, 510]] }
+  const kinds = (front) => {
+    const ctx = createContext()
+    const house = { id: 12, levels: 2, street: 'Uus', number: '1', ring, front: { id: 12, roof: { eave: 8 }, ...front } }
+    addBuilding(ctx, house, { buildings: [house, next], roads, near: true })
+    const { surf } = ctx.builders.plaster
+    return new Set(points(ctx.builders.plaster).flatMap(([x, y, z], i) => (Math.abs(x - 512) < 1e-6 && y > 3 && y < 8.01 && z > 499 && z < 511 ? [Math.floor(surf[i * 2])] : [])))
+  }
+  assert.ok(kinds({ surface: 'plaster' }).has(SURFACE.brick))
+  const said = kinds({ surface: 'plaster', sideSurface: 'plaster' })
+  assert.ok(said.has(SURFACE.plaster) && !said.has(SURFACE.brick))
+})
+
 test('a mansard goes up to the height of the file where the measured roof has a hole', () => {
   // The survey found the ground in the first 2 m behind the wall.
   const roof = { points: [[500, 0.2, 510], [512, 0.2, 510], [512, 0.2, 508], [500, 0.2, 508], [500, 12, 508], [512, 12, 508], [512, 12, 500], [500, 12, 500]], faces: [[0, 1, 2, 3], [4, 5, 6, 7]] }

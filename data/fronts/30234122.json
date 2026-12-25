@@ -1,0 +1,44 @@
+{
+  "id": 30234122,
+  "address": "Jaani 16",
+  "sources": {"corner": "https://commons.wikimedia.org/wiki/File:19._sajandi_linnakodaniku_muuseum_Tartus_Jaani_tänavas,_vaade_Laia_tänava_poolsele_nurgale,_20._juuli_2012.jpg (Oop, CC BY-SA 3.0, 2012-07-20)", "front": "https://commons.wikimedia.org/wiki/File:19._sajandi_linnakodaniku_muuseum_Tartus_Jaani_tänavas,_20._juuli_2012.jpg (Oop, CC BY-SA 3.0, 2012-07-20)"},
+  "colour": "#e3dfda",
+  "surface": "plaster",
+  "trim": "#6a4640",
+  "frame": "#b9cdd6",
+  "pipe": "#a9b0b4",
+  "roof": {"cover": "tile", "colour": "#8f5138", "source": "corner", "chimneys": [{"at": [-211.5, -306.5], "w": 0.9, "h": 1.6, "colour": "#dcd9d3"}, {"at": [-216.2, -314.2], "w": 1.1, "h": 1.3, "colour": "#dcd9d3"}]},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 13.8,
+      "source": "corner",
+      "windows": [
+        {"x": [1.85], "y": 1.35, "w": 0.9, "h": 1.65, "panes": "low", "frame": "#b9cdd6", "surround": "boards", "shutters": "#7f5650"},
+        {"x": [8.9], "y": 1.35, "w": 0.9, "h": 1.65, "panes": "low", "frame": "#b9cdd6", "surround": "boards", "shutters": "#7f5650"},
+        {"x": [11.65], "y": 1.35, "w": 0.9, "h": 1.65, "panes": "low", "frame": "#b9cdd6", "surround": "boards", "shutters": "#7f5650"}
+      ],
+      "doors": [{"x": 4.1, "y": 0.45, "w": 1.05, "h": 2.65, "light": 0.45, "colour": "#dcd6cd", "surround": "boards", "steps": 1}],
+      "panels": [
+        {"x": [6.2], "y": 1.3, "w": 1.1, "h": 1.8, "d": 0.03, "colour": "#6a4640"},
+        {"x": [6.2], "y": 1.3, "w": 0.9, "h": 1.68, "d": 0.04, "colour": "#e3dfda"},
+        {"x": [6.2], "y": 1.5, "w": 0.52, "h": 0.9, "d": 0.08, "colour": "#3b3a38"}
+      ],
+      "plinth": {"to": 0.6, "colour": "#9a9089", "surface": "plaster"},
+      "bands": [{"y": 1.12, "h": 0.13, "d": 0.05}],
+      "cornice": {"h": 0.35, "d": 0.35, "colour": "#6a4640"},
+      "pipes": [0.15, 13.4],
+      "lamps": [{"x": 4.95, "y": 3.0}],
+      "signs": [{"text": "LINNAKODANIKU MUUSEUM", "kind": "hanging", "x": 3.3, "y": 2.95, "w": 1.5, "h": 0.45, "colour": "#232323"}]
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.5,
+      "source": "corner",
+      "eave": 3.6,
+      "windows": [{"x": [5.2], "y": 1.35, "w": 0.9, "h": 1.65, "panes": "low", "frame": "#b9cdd6", "surround": "boards", "shutters": "#7f5650"}],
+      "plinth": {"to": 0.6, "colour": "#9a9089", "surface": "plaster"},
+      "cornice": {"h": 0.35, "d": 0.35, "colour": "#6a4640"}
+    }
+  ]
+}

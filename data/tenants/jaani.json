@@ -1,0 +1,10 @@
+{
+  "about": "Who is in the houses of Jaani and Munga streets that data/fronts describes, read on 2026-12-25. People read this file. The page takes the kinds from `behind` in data/fronts.",
+  "tenants": [
+    {"house": "Jaani 7", "name": "Uppsala maja", "kind": null, "source": "https://et.wikipedia.org/wiki/Uppsala_maja", "date": "read on 2026-12-25", "note": "An office of the city government. It was a guesthouse until 2010."},
+    {"house": "Jaani 8", "name": null, "kind": null, "source": "https://et.wikipedia.org/wiki/Jaani_tänav, and adverts of flats on kv.ee", "date": "read on 2026-12-25", "note": "Flats. The university of the 17th century was in this house."},
+    {"house": "Jaani 14", "name": "Nõunõu", "kind": "gifts", "source": "https://www.inyourpocket.com/estonia/tartu/venues/nounou-studio-gallery", "date": "read on 2026-12-25", "note": "A studio and gallery of ceramics. The page has no date. The painted sign on the photo of 2012 is from an earlier gallery and is left out."},
+    {"house": "Jaani 16", "name": "19. sajandi linnakodaniku muuseum", "kind": null, "source": "https://visittartu.com/et/tartu-linnakodaniku-muuseumi-muusikamasinate-naitus-arkab-ellu/", "date": "2026", "note": "A museum in the rooms of a home. Its iron sign is on a photo of 2012, and the words on it are partly hidden there."},
+    {"house": "Munga 8", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."}
+  ]
+}

@@ -37,13 +37,14 @@ const nameWidth = (text) => {
 
 /** Places street names, and then the texts of shop signs, in rows below the words and the digits. Throws when the sheet is full. */
 export function packNames(names, signs = []) {
-  let [x, y] = [0, FIRST_NAME_ROW * SHEET.row]
+  // The used width of each row. A text takes the first row with enough room.
+  const used = Array(Math.floor(SHEET.height / SHEET.row) - FIRST_NAME_ROW).fill(0)
   const place = (text, sign) => {
     const w = nameWidth(text)
-    if (x + w > SHEET.width) [x, y] = [0, y + SHEET.row]
-    if (y + SHEET.row > SHEET.height) throw new Error(`the text sheet has no room for ${text}`)
-    const cell = { x, y, w, sign }
-    x += w
+    const row = used.findIndex((x) => x + w <= SHEET.width)
+    if (row < 0) throw new Error(`the text sheet has no room for ${text}`)
+    const cell = { x: used[row], y: (FIRST_NAME_ROW + row) * SHEET.row, w, sign }
+    used[row] += w
     return [text, cell]
   }
   // A shop can have the name of a street, and its sign has no line around it.

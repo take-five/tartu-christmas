@@ -31,8 +31,8 @@ const BRICK = { wall: '#8a4b3a', ground: '#7d4536', trim: '#8a4b3a', frame: '#3a
 /** What a description in data/fronts says about the whole house. Its walls can differ. A seed of 0 has no random repairs and no fallen plaster. */
 function lookOfFront(front) {
   if (!front) return {}
-  const { colour, surface, trim, frame, pipe, roof = {} } = front
-  const said = { wall: colour, ground: colour, trim, frame, surface: SURFACE[surface], gable: SURFACE[surface], roof: roof.colour, roofKind: ROOF[roof.cover], slope: roof.slope, rise: roof.rise, chimneys: roof.chimneys, pipe, seed: 0 }
+  const { colour, surface, sideSurface, trim, frame, pipe, roof = {} } = front
+  const said = { wall: colour, ground: colour, trim, frame, surface: SURFACE[surface], gable: SURFACE[surface], side: SURFACE[sideSurface], roof: roof.colour, roofKind: ROOF[roof.cover], slope: roof.slope, rise: roof.rise, chimneys: roof.chimneys, pipe, seed: 0 }
   return Object.fromEntries(Object.entries(said).filter(([, value]) => value !== undefined))
 }
 
