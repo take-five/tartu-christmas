@@ -4,6 +4,17 @@ export const ACROSS = 256
 export const BLOCK = 8
 export const BLOCKS = ACROSS / BLOCK
 
+/**
+ * Light above `from` grows slower and stays below `from + room`. Without this, a pale wall 1 m from a lamp gets ten times
+ * the light of the street, and it is white with a wide glow. Light on the ground is seldom above `from`.
+ * The numbers were chosen by eye in pictures of Lai 36 and Jaani 20.
+ */
+const SOFT = { from: 2.4, room: 1.2 }
+function soften(brightness) {
+  const over = brightness - SOFT.from
+  return over > 0 ? SOFT.from + (over * SOFT.room) / (over + SOFT.room) : brightness
+}
+
 const mod = (a, n) => ((a % n) + n) % n
 const key = (bx, bz) => (bx + 32768) * 65536 + bz + 32768
 
@@ -12,7 +23,7 @@ const key = (bx, bz) => (bx + 32768) * 65536 + bz + 32768
  * World cell i is stored in slot i mod 256. A move therefore changes only the
  * blocks that enter the window, and values that stay do not change.
  * A block is a column of 8 x 8 cells over the full height.
- * Each cell stores the summed colour and the average direction to the light.
+ * Each cell stores the summed colour, softened near lamps, and the average direction to the light.
  */
 export class LightWindow {
   dirty = new Set()
@@ -123,8 +134,9 @@ export class LightWindow {
       let to = 4 * ((slot % BLOCKS) * BLOCK + ACROSS * (j + height * (Math.floor(slot / BLOCKS) * BLOCK + k)))
       for (let i = 0; i < BLOCK; i++, from += 4, to += 4) {
         const w = directionSum[from + 3]
+        const share = w && soften(w) / w
         for (let c = 0; c < 3; c++) {
-          this.colour[to + c] = w && DataUtils.toHalfFloat(colourSum[from + c])
+          this.colour[to + c] = w && DataUtils.toHalfFloat(colourSum[from + c] * share)
           this.direction[to + c] = w && DataUtils.toHalfFloat(directionSum[from + c] / w)
         }
       }
