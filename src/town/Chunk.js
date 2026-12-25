@@ -57,7 +57,7 @@ export class Chunk {
     yield
     this.water = water.map((w) => ({ ...w, level: w.level / 100, ring: place(w.ring) })).map((w) => ({ ...w, box: boxOf(w.ring) }))
     this.parks = parks.map((p) => ({ ring: place(p.ring) }))
-    this.decks = decks.map((d) => ({ ...d, line: place(d.line), heights: d.heights.map((h) => h / 100) })).map((d) => ({ ...d, box: boxOf(d.line, d.left + d.right) }))
+    this.decks = decks.filter((d) => !plots.replaced.has(d.id)).map((d) => ({ ...d, line: place(d.line), heights: d.heights.map((h) => h / 100) })).map((d) => ({ ...d, box: boxOf(d.line, d.left + d.right) }))
     this.trees = []
     for (let i = 0; i < trees.length; i += 5) this.trees.push([x0 + trees[i] / 10, z0 + trees[i + 1] / 10, trees[i + 2] / 2, trees[i + 3] / 2, trees[i + 4]])
     this.trees = this.trees.filter((t) => !plots.covers(...t))
