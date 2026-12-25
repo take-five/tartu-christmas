@@ -2,6 +2,8 @@ import { DataUtils } from 'three'
 
 /** A buffer with 16-bit indices can name this many corners. The last number tells WebGL to start a new shape. */
 const SMALL = 65535
+/** The materials of these meshes do not read `uv`, see materials.js. */
+const WITHOUT_UV = new Set(['snow', 'metal', 'fabric', 'glow', 'pane'])
 
 /** Three signed numbers of 10 bits in 4 bytes. This turns a normal by less than 0.1 degrees. */
 function packNormals(normal) {
@@ -23,9 +25,10 @@ function packColours(color) {
   return out
 }
 
-/** The arrays of a mesh of a tile in smaller number types, for Upload.js. The other arrays stay as they are. */
-export function packed({ normal, color, index, ...arrays }) {
+/** The arrays of the mesh `name` of a tile in smaller number types, for Upload.js. The other arrays stay as they are. */
+export function packed(name, { normal, color, index, ...arrays }) {
   const out = { ...arrays }
+  if (WITHOUT_UV.has(name)) delete out.uv
   if (normal) out.normal = packNormals(normal)
   if (color) out.color = packColours(color)
   if (index) out.index = arrays.position.length / 3 <= SMALL ? new Uint16Array(index) : index

@@ -125,7 +125,7 @@ test('the worker sends what the builder returns, with packed meshes', async () =
   self.onmessage({ data: { tx: 0, tz: -1, near: true, job: 5 } })
   city.markings = new Markings(JSON.parse(read('town/markings.json')), pavingOf(city.streets))
   const tile = buildTile(0, -1, true, city)
-  for (const part of Object.values(tile.parts)) part.arrays = packed(part.arrays)
+  for (const [name, part] of Object.entries(tile.parts)) part.arrays = packed(name, part.arrays)
   // Without this message the test prints the difference of millions of numbers, which took 20 GB of memory.
   assert.ok(isDeepStrictEqual(sent, [structuredClone({ job: 5, wear: new Uint8Array(8), marks: city.markings.map(0, -1), ...tile })]), 'The worker sent another tile')
   assert.ok(sent[0].marks.length > 0)

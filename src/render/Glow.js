@@ -25,6 +25,9 @@ export class Glow extends UnrealBloomPass {
   constructor(resolution, strength, radius, threshold, texel = 2) {
     super(resolution, strength, radius, threshold)
     this.shrink = 2 / texel
+    // Nothing reads the bright parts after the first blur across, so the blur down can use the same texture.
+    this.renderTargetsVertical[0] = this.renderTargetBright
+    this.compositeMaterial.uniforms.blurTexture1.value = this.renderTargetBright.texture
     if (texel > 2) this.materialHighPassFilter.fragmentShader = BRIGHT
     const quad = this._fsQuad
     const { render } = quad

@@ -56,7 +56,7 @@ test('a mesh that is given up leaves nothing on the card', () => {
 test('a packed mesh tells three.js the types of its numbers, and leaves nothing on the card', () => {
   const card = createCard()
   const corners = (size) => new Float32Array(100 * size).fill(0.5)
-  const upload = new Upload(card, { arrays: packed({ position: corners(3), normal: corners(3), color: corners(3), index: new Uint32Array(150) }), sphere: [0, 0, 0, 1] })
+  const upload = new Upload(card, { arrays: packed('plaster', { position: corners(3), normal: corners(3), color: corners(3), index: new Uint32Array(150) }), sphere: [0, 0, 0, 1] })
   upload.send(Infinity)
   const { attributes: { position, normal, color }, index } = upload.geometry
   const seen = ({ type, itemSize, elementSize, count, normalized }) => [type, itemSize, elementSize, count, normalized]
