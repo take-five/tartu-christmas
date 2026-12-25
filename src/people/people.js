@@ -6,6 +6,8 @@ import { compile, pause, warmUp } from '../render/loading.js'
 import { stopFrame } from '../town/furniture.js'
 import { PeopleRenderer } from './PeopleRenderer.js'
 import { Skates } from './gear/skates.js'
+import { TREE, place } from '../square/layout.js'
+import { Attention } from './attention.js'
 import { Cast } from './cast.js'
 import { loadCharacters, unpacked } from './characters.js'
 import { Crowd } from './crowd.js'
@@ -90,6 +92,8 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       twin.material.dispose()
     },
   })
+  const [treeX, treeZ] = place(TREE.u, TREE.v)
+  const attention = new Attention([{ x: treeX, y: city.terrain.ground(treeX, treeZ) + 8, z: treeZ, reach: 40 }])
   const cast = new Cast(characters, rng(77), quality.faces)
   const visitors = new Crowd({ vendors: square.vendors, colliders: [...square.colliders, ...city.obstacles], ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors, rare: quality.rare }, cast)
   await pause()
@@ -164,7 +168,9 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       // The check takes as long as the choice of the people, so it comes once, after the last ones.
       if (pool.filling === 1) cast.settle()
       else if (!pool.filling) cast.update(player, sees)
-      drawing.update([...(square.sight.people ? visitors.people : []), ...hill.people, ...pool.people, ...passengers.visible, ...guests], camera, this.guests.spots)
+      const shown = [...(square.sight.people ? visitors.people : []), ...hill.people, ...pool.people, ...passengers.visible, ...guests]
+      attention.update(shown, player, dt)
+      drawing.update(shown, camera, this.guests.spots)
       skates.update(square.sight.people ? visitors.skaters.people : [])
       hill.draw(player)
     },

@@ -1,4 +1,5 @@
 import { ACTS } from './characters.js'
+import { rng } from '../random.js'
 import { dress } from './look.js'
 import { createMotion } from './playback.js'
 
@@ -11,6 +12,10 @@ const LONG_COATS = ['c3']
 /** A change of a person this close would be noticed when the player turns back. */
 const UNNOTICED = 12
 const CHECKED_PER_FRAME = 16
+
+/** How far the upper body leans forward, as the slope of the back. Old people stoop more. */
+const STOOP = { child: [-0.02, 0.05], adult: [-0.03, 0.09], older: [0.05, 0.17] }
+const stoops = rng(31)
 
 const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 /** Some children share a face, but differ in size and clothes. */
@@ -69,6 +74,7 @@ export class Cast {
       acts,
       scale: (character.size ?? 1) * random.range(0.94, 1.05),
       width: random.range(0.94, 1.08),
+      stoop: stoops.range(...STOOP[character.age] ?? STOOP.adult),
       look: dress(character, random, { worn: worn.get(character), carries }),
     }
   }

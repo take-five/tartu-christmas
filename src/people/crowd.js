@@ -62,9 +62,9 @@ export class Crowd {
       return person
     }
 
-    for (const { u, v, facing, mood } of STANDERS.filter(({ group }, i) => isIn(group ?? i, share))) {
+    for (const { u, v, facing, mood, group } of STANDERS.filter(({ group }, i) => isIn(group ?? i, share))) {
       const [x, z] = place(u, v)
-      spawn({ kind: 'stand', x, z, facing: heading(facing[0] - u, facing[1] - v), act: ['idle', 'drink', 'talk', 'idle', 'idle'][mood] })
+      spawn({ kind: 'stand', x, z, facing: heading(facing[0] - u, facing[1] - v), act: ['idle', 'drink', 'talk', 'idle', 'idle'][mood], circle: group ?? null })
     }
     for (const { position: [x, y, z], angle } of vendors) spawn({ kind: 'stand', x, y, z, facing: angle, turns: 0.3, act: 'serve', raised: y }, { adult: true, carries: false })
     this.skaters = new Skaters({ spawn, random, ice, share })

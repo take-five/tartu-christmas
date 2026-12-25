@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { lightMoves } from './candles.js'
 import { bakeClips, boneTexture } from './clips.js'
+import { lidOf, pivotOf } from './gaze.js'
 import { gesturesOf } from './gestures.js'
 import { heldMoves } from './holds.js'
 import { REACH, personMaterial } from './material.js'
@@ -112,16 +113,18 @@ export async function complete(character, scene, animations, field, { rigs = new
   const { bake, texture } = rigs.get(key)
   // For things that people wear or hold. The names are those of moves/Rig.js.
   const skeleton = { names: bones.map((b) => short(b.name)), rest }
+  skeleton.pivot = pivotOf(skeleton)
   for (const [name, clip] of Object.entries(character.clips)) Object.assign(clip, bake.clips[name])
 
   const { map, normalMap } = meshes[0].material
   if (map) map.anisotropy = 4
   // The third part of a normal follows from the other two.
   if (normalMap) Object.assign(normalMap, { format: THREE.RGFormat, needsUpdate: true })
-  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye }, field)
+  const placing = (mesh) => new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])
+  const material = personMaterial({ map, normalMap }, { bones: texture, sheet, eye: character.eye, pivot: skeleton.pivot, lid: lidOf(meshes[0].geometry.attributes, placing(meshes[0]), character.eye) }, field)
   const levels = meshes
     .toSorted((a, b) => levelOf(a) - levelOf(b))
-    .map((mesh) => personGeometry(mesh, new THREE.Matrix4().multiplyMatrices(rest[0], mesh.skeleton.boneInverses[0])))
+    .map((mesh) => personGeometry(mesh, placing(mesh)))
   return Object.assign(character, { skeleton, bake, bones: texture, material, levels })
 }
 
