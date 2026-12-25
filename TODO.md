@@ -14,7 +14,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 ## 2. High value: visible in the main places
 The user named the first four on 25.12.2026 as the things that break the immersion. They come before all other work.
 
-1. Flat, still people in the windows of cafes: people and tables with real depth, who move, near the player. Raekoja plats first, then Rüütli, Küüni and Ülikooli
+1. Guests in the windows of cafes: the four nearest cafes within 24 m have real people and tables (one cafe on phones). The guests keep their hands on their legs, and nobody eats, drinks or talks. They need new movements for that. The counter, the staff, the bottles and the barrels are still flat pictures. 12 of 93 places in the centre keep flat guests. Not checked: phones, and pictures of the places on raised floors
 2. People move like robots, in the streets and in rooms. Walking groups don't turn their heads or move their hands while they talk
 3. The insides of cafes that the user knows are wrong: Cruffin and Werner. The user confirmed new plans on 25.12.2026, and both rooms are built again by them. The hall of Werner with the chandelier is upstairs and could follow later. Other cafes: the user has to name them
 4. Models of low quality. The user has to name the worst ones
