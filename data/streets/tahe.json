@@ -1,0 +1,21 @@
+{
+  "name": "Tähe",
+  "sources": {
+    "515349": "Mapillary 1368781363515349, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "300167": "Mapillary 1440453536300167, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "584325": "Mapillary 1520918171584325, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "348715": "Mapillary 218987296348715, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "666060": "Mapillary 299953991666060, 2019-04-21, by richlv, CC BY-SA 4.0",
+    "971990": "Mapillary 508264006971990, 2019-04-21, by richlv, CC BY-SA 4.0"
+  },
+  "lines": {},
+  "fences": [
+    {"line": [[309.3, 1118.9], [310.4, 1126]], "height": 2, "material": "boards", "colour": "#94875c", "source": "971990"},
+    {"line": [[329.0, 1222.8], [336.4, 1242.4]], "height": 1, "material": "rods", "colour": "#4a4540", "source": "584325"},
+    {"line": [[336.4, 1242.4], [339.3, 1250.1]], "height": 1.1, "material": "rods", "colour": "#2f7d52", "source": "584325"},
+    {"line": [[387, 1335], [395.2, 1352.6]], "height": 1.6, "material": "boards", "colour": "#5a8a72", "source": "300167"},
+    {"line": [[395.2, 1352.6], [397.5, 1357.6]], "height": 1.6, "material": "boards", "colour": "#98938b", "source": "666060"},
+    {"line": [[408.1, 1382.3], [413, 1393]], "height": 1.5, "material": "boards", "colour": "#8a8378", "source": "348715"},
+    {"line": [[421.3, 1415], [423.2, 1430]], "height": 1.3, "material": "boards", "colour": "#453b33", "source": "515349"}
+  ]
+}

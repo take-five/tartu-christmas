@@ -27,7 +27,7 @@ function namesOf(city, tx, tz) {
   note('statue', city.of('statues', tx, tz), at)
   note('bench', city.of('benches', tx, tz), at)
   note('street thing', city.of('things', tx, tz), (t) => t.at)
-  const fences = city.of('barriers', tx, tz)
+  const fences = [...city.of('barriers', tx, tz), ...(chunk?.of('barriers', tx, tz) ?? [])]
   const stops = chunk?.of('stops', tx, tz) ?? []
   return (c) => {
     if (c.x !== undefined) {
