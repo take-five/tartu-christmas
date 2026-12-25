@@ -224,5 +224,5 @@ export const contactMaterial = () => new THREE.ShaderMaterial({
   polygonOffset: true,
   polygonOffsetFactor: -2,
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( position, 1.0 ); }',
-  fragmentShader: 'varying vec2 vUv; void main() { float d = length( vUv - 0.5 ) * 2.0; gl_FragColor = vec4( 0.004, 0.006, 0.012, 0.62 * pow( clamp( 1.0 - d, 0.0, 1.0 ), 1.6 ) ); }',
+  fragmentShader: 'varying vec2 vUv; void main() { float d = length( vUv - 0.5 ) * 2.0; gl_FragColor = vec4( 0.004, 0.006, 0.012, 0.75 * pow( clamp( 1.0 - d, 0.0, 1.0 ), 1.2 ) ); }',
 })
