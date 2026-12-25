@@ -7,13 +7,14 @@ const TIE = rgb('#4b443d')
 const SNOW = rgb('#c9d2e0')
 const TRODDEN = rgb('#a9b0bc')
 const CONCRETE = rgb('#aaa79f')
+const WOOD = rgb('#5d5346')
 const TAR = rgb('#3b3e44')
 const IRON = rgb('#2b3034')
 const BLUE = rgb('#1f5fa8')
 const DARK = rgb('#17191c')
 const WHITE = rgb('#dfe2e4')
 const INK = rgb('#1c2226')
-const FOOTWAYS = new Set(['footway', 'pedestrian', 'path', 'cycleway', 'track'])
+const FOOTWAYS = new Set(['footway', 'pedestrian', 'path', 'cycleway', 'track', 'pier'])
 const HIGHEST = 1e3
 
 /** Two rails with ties, for a piece of line of at most 16 m. */
@@ -45,6 +46,7 @@ export function addDeckPart(ctx, { deck: { kind, line, heights, left, right, rai
   // The normal of a frame points to the right side.
   const [d0, d1] = [-left, right]
   const thick = left + right > 5 ? 0.9 : 0.35
+  const [colour, rim] = kind === 'pier' ? [WOOD, 0.02] : [CONCRETE, 0.1]
   const top = (builder, from, to, lift, colour) => builder.poly([frame.at(-0.1, y0 + lift, from), frame.at(e.length + 0.1, y1 + lift, from), frame.at(e.length + 0.1, y1 + lift, to), frame.at(-0.1, y0 + lift, to)], [0, 1, 0], colour)
   if (kind === 'railway') top(ctx.snow, d0, d1, 0, TRODDEN)
   else if (FOOTWAYS.has(kind)) top(ctx.snow, d0, d1, 0.02, TRODDEN)
@@ -55,12 +57,14 @@ export function addDeckPart(ctx, { deck: { kind, line, heights, left, right, rai
   }
   ctx.plaster.poly([frame.at(0, y0 - thick, d0), frame.at(e.length, y1 - thick, d0), frame.at(e.length, y1 - thick, d1), frame.at(0, y0 - thick, d1)], [0, -1, 0], CONCRETE)
   for (const [d, sign, side] of [[d0, -1, 0], [d1, 1, 1]]) {
-    ctx.plaster.poly([frame.at(0, y0 - thick, d), frame.at(e.length, y1 - thick, d), frame.at(e.length, y1 + 0.1, d), frame.at(0, y0 + 0.1, d)], [frame.n[0] * sign, 0, frame.n[1] * sign], CONCRETE)
+    ctx.plaster.poly([frame.at(0, y0 - thick, d), frame.at(e.length, y1 - thick, d), frame.at(e.length, y1 + rim, d), frame.at(0, y0 + rim, d)], [frame.n[0] * sign, 0, frame.n[1] * sign], colour)
     if (!rails[side] || noRail?.[side].includes(i)) continue
     railing(ctx, frame, e.length, y0, y1, d - 0.08 * sign, near)
     const [a, b] = [frame.at(0, 0, d - 0.08 * sign), frame.at(e.length, 0, d - 0.08 * sign)]
     ctx.colliders.push({ from: [a[0], a[2]], to: [b[0], b[2]], r: 0.1, y0: Math.min(y0, y1) - 1 })
   }
+  // The ends of a pier stand free in the water, and those of a bridge lie in the ground.
+  if (kind === 'pier') for (const [s, y, sign] of [[0, y0, -1], [e.length, y1, 1]]) ctx.plaster.poly([frame.at(s, y - thick, d0), frame.at(s, y - thick, d1), frame.at(s, y + rim, d1), frame.at(s, y + rim, d0)], [frame.r[0] * sign, 0, frame.r[1] * sign], colour)
   const [x, , z] = frame.at(e.length / 2, 0)
   const soil = terrain.bed(x, z)
   if (i % 4 !== 2 || noPier?.includes(i) || (y0 + y1) / 2 - thick - soil < 2.2) return
