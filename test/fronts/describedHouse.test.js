@@ -4,6 +4,7 @@ import { addBuilding } from '../../src/city/building.js'
 import { TEXT_V, packNames } from '../../src/city/facade/labels.js'
 import { shopSeed } from '../../src/city/facade/shopKinds.js'
 import { textsOf } from '../../src/city/fronts/format.js'
+import { SURFACE } from '../../src/city/wallSurfaces.js'
 import { createContext } from '../../src/tiles/buildTile.js'
 
 // The south wall looks along +z at a street. Its left end for a viewer is the point 3 of the ring, at x = 500.
@@ -223,6 +224,30 @@ test('the steep part of a mansard roof has the roof material and leans back', ()
   assert.ok(steep.some(([, y, z]) => Math.abs(y - 10) < 0.01 && z < 510.1))
   const plain = points(ctx.builders.plaster).filter(([x, y, z]) => x > 500.5 && x < 511.5 && y > 9 && Math.abs(z - 510) < 1e-6)
   assert.equal(plain.length, 0)
+})
+
+test('a gable has the material of its wall', () => {
+  // The south wall ends at 8 m in its corners and at 12 m in its middle.
+  const roof = { points: [[500, 8, 510], [506, 12, 510], [506, 12, 500], [500, 8, 500], [512, 8, 510], [512, 8, 500]], faces: [[0, 1, 2, 3], [1, 4, 5, 2]] }
+  const ctx = createContext()
+  addBuilding(ctx, { id: 12, levels: 2, street: 'Uus', number: '1', ring, roof, front: { id: 12, surface: 'boards', walls: [{ ringPoint: SOUTH, surface: 'brick' }] } }, { buildings: [], roads, near: true })
+  const { surf } = ctx.builders.plaster
+  const top = points(ctx.builders.plaster).map(([, y, z], i) => [y, z, Math.floor(surf[i * 2])]).filter(([y, z]) => y > 11.9 && Math.abs(z - 510) < 1e-6)
+  assert.deepEqual([...new Set(top.map(([, , kind]) => kind))], [SURFACE.brick])
+})
+
+test('a side against another house has the surface that the file gives', () => {
+  const next = { id: 13, ring: [[512, 500], [520, 500], [520, 510], [512, 510]] }
+  const kinds = (front) => {
+    const ctx = createContext()
+    const house = { id: 12, levels: 2, street: 'Uus', number: '1', ring, front: { id: 12, roof: { eave: 8 }, ...front } }
+    addBuilding(ctx, house, { buildings: [house, next], roads, near: true })
+    const { surf } = ctx.builders.plaster
+    return new Set(points(ctx.builders.plaster).flatMap(([x, y, z], i) => (Math.abs(x - 512) < 1e-6 && y > 3 && y < 8.01 && z > 499 && z < 511 ? [Math.floor(surf[i * 2])] : [])))
+  }
+  assert.ok(kinds({ surface: 'plaster' }).has(SURFACE.brick))
+  const said = kinds({ surface: 'plaster', sideSurface: 'plaster' })
+  assert.ok(said.has(SURFACE.plaster) && !said.has(SURFACE.brick))
 })
 
 test('a mansard goes up to the height of the file where the measured roof has a hole', () => {

@@ -1,0 +1,32 @@
+{
+  "id": 30241142,
+  "address": "Jaani 7",
+  "sources": {"church": "https://commons.wikimedia.org/wiki/File:Uppsala_maja_Tartus_Jaani_tänaval,_vaade_Jaani_kiriku_poolt,_20._juuli_2012.jpg (Oop, CC BY-SA 3.0, 2012-07-20)", "2019": "https://www.mapillary.com/app/?pKey=952396185303619 (kobykarin, CC BY-SA 4.0, 2019-07-08)"},
+  "colour": "#dda998",
+  "surface": "plaster",
+  "trim": "#a5a49c",
+  "frame": "#e6e6e2",
+  "pipe": "#7d868a",
+  "roof": {"cover": "tin", "colour": "#8d959a", "eave": 3.4, "slope": 0.05, "source": "church"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 3.4,
+      "source": "church",
+      "windows": [{"x": [1.5], "y": 0.7, "w": 0.85, "h": 1.1, "panes": "low", "surround": "none"}],
+      "plinth": {"to": 0.2, "colour": "#8f9088", "surface": "plaster"},
+      "bands": [{"y": 2.2, "h": 0.12, "d": 0.15}],
+      "cornice": {"h": 0.25, "d": 0.2, "colour": "#dda998"}
+    },
+    {
+      "ringPoint": 5,
+      "length": 16.3,
+      "source": "2019",
+      "windows": [],
+      "plinth": {"to": 0.2, "colour": "#8f9088", "surface": "plaster"},
+      "cornice": {"h": 0.15, "d": 0.12, "colour": "#8d959a"},
+      "pilasters": {"x": [0.6], "w": 1.1, "d": 0.2, "from": -0.3, "colour": "#dda998"},
+      "lamps": [{"x": 0.6, "y": 2.5}]
+    }
+  ]
+}

@@ -86,7 +86,7 @@ const HOUSE = {
   address: text, 'address!': true,
   sources: { any: text },
   empty: yes,
-  colour, surface, trim: colour, frame: colour, pipe: colour,
+  colour, surface, sideSurface: surface, trim: colour, frame: colour, pipe: colour,
   roof: { cover: oneOf(Object.keys(ROOF)), colour, eave: number(2, 40), slope: number(0.02, 4), rise: number(0.1, 15), chimneys: listOf({ at: place, 'at!': true, w: SIZE, h: SIZE, 'h!': true, colour }) },
   walls: listOf(WALL),
 }

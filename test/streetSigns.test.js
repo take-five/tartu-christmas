@@ -48,6 +48,14 @@ test('the text of a sign has initials for given names and no word for street', (
   for (const [name, text] of Object.entries(names)) assert.equal(signText(name), text)
 })
 
+test('a short text fills the room at the end of an earlier row', () => {
+  const [long, wide, short] = ['M'.repeat(40), 'M'.repeat(30), 'Uus']
+  const { signs } = packNames([], [long, wide, short])
+  assert.notEqual(signs.get(long).y, signs.get(wide).y)
+  assert.equal(signs.get(short).y, signs.get(long).y)
+  assert.equal(signs.get(short).x, signs.get(long).w)
+})
+
 test('each street name has its own place on the text sheet', () => {
   const cells = [...city.labels.streets.values()]
   assert.equal(cells.length, signTexts(city.roads).length)

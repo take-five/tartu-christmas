@@ -45,7 +45,7 @@ It shows floors, window columns, gables and colours. It does not show signs, fra
 
 `src/city/fronts/format.js` has the full list with the allowed values. Everything is optional except fields marked with `!` there.
 
-- House: `colour`, `surface`, `trim`, `frame`, `pipe`, `roof`, `walls`, `sources`.
+- House: `colour`, `surface`, `sideSurface` (of a side against another house, bricks if it is not given), `trim`, `frame`, `pipe`, `roof`, `walls`, `sources`.
 - `roof`: `cover`, `colour`, `chimneys` with map places. Only a house without a measured roof takes `eave`, `slope` and `rise`.
 - Wall: `windows` (one entry per row, with the places in `x`), `doors`, `passages`, `zones` of colour from below, `plinth`, `bands`, `cornice`, `pilasters`, `quoins`, `gable`, `balconies`, `pipes`, `signs`, `flags`, `lamps`, `floodlights` (wide light for a car park).
 - Ornaments of a wall: `panels` (raised fields), `courses` (joints between large stones, from one height to another), `stripes` (painted from below to above, one at each `step` from `x0` to `x1`, for the near view only), `slats` (metal slats across the wall and in front of its windows, for the near view only), `statues`. A pilaster can have `from` and `to`, a `capital` colour and `round`, and several groups are a list. An arched opening gets a frame when it has a `surround`.

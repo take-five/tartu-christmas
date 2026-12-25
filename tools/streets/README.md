@@ -48,7 +48,7 @@ A street without a file keeps the paving that `src/city/surfaces.js` takes from 
 - `lampsKnown`: outlines where the file has all lamps. The page adds no lamp post of its own there. Lamps on a wall belong into `data/fronts`.
 - `hedges`: `line` and `height`, and a `colour` for an evergreen one. A hedge has a gap where a mapped path crosses it.
 - `fences`: `line`, `height` and `material`, which is `bars`, `wood` or `panel`. A `panel` is a closed wall of sheets or concrete. Boards and panels can have a `colour`. A fence has a gap where a mapped way crosses it.
-- `walls`: a plastered wall with one level top, between two places. `arches` are holes with iron bars, `piers` stand out a little, and `gate` is a gate of boards. Every `x` is in metres from the first place, and `y` and all heights are above the lowest ground beside the wall.
+- `walls`: a plastered wall with one level top, between two places. `arches` are holes with iron bars, `piers` stand out a little, and `gate` is a gate of boards. With `arch: true` the gate has a round top above its height `h`, and the wall goes on above it. Every `x` is in metres from the first place, and `y` and all heights are above the lowest ground beside the wall.
 - `gone`: a place `at` on each wall or fence of the map that newer photos no longer show.
 - `trees`: more trees than the map has, each with `height` and `crown` in metres, and `conifer` for a spruce. The page moves a trunk off a path.
 - `lamps`: lamps on posts. `kind` is `park`, `mast` or `lantern`, and a `mast` has its arm to `facing`.

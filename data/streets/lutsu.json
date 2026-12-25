@@ -3,6 +3,7 @@
   "sources": {
     "now": "https://commons.wikimedia.org/wiki/File:Lutsu_tänav_(Tartu).jpg, 2026-04-28, by Ivo Kruusamägi, CC BY-SA 4.0",
     "gate8": "https://commons.wikimedia.org/wiki/File:Tartu_mänguasjamuuseumi_hoone_Lutsu_8,_20._september_2011.jpg, by Oop, CC BY-SA 3.0",
+    "gate5": "https://commons.wikimedia.org/wiki/File:Lutsu_street_Tartu.jpg, 2021-04-19, by 5W, CC BY-SA 4.0",
     "gate14": "https://commons.wikimedia.org/wiki/File:Lutsu_14_1.JPG, 2012-09-10, by Kyng, CC BY-SA 3.0 ee"
   },
   "lines": {
@@ -28,6 +29,7 @@
   ],
   "gone": [{"at": [-205.8, -273.3], "source": "gate14"}],
   "fences": [
-    {"line": [[-268, -223.8], [-267, -224.5]], "height": 2.6, "material": "wood", "colour": "#8f5a4e", "source": "gate8"}
+    {"line": [[-268, -223.8], [-267, -224.5]], "height": 2.6, "material": "wood", "colour": "#8f5a4e", "source": "gate8"},
+    {"line": [[-234, -238.2], [-229.4, -243.7]], "height": 2, "material": "panel", "colour": "#b5938a", "source": "gate5"}
   ]
 }

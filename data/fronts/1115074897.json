@@ -1,0 +1,35 @@
+{
+  "id": 1115074897,
+  "address": "Vallikraavi 5",
+  "sources": {"maja": "https://vana.ajakirimaja.ee/en/the-living-souls-of-vallikraavi/ (Paco Ulman, about 2022, for looking at only)", "2022": "https://gigainvesteeringud.ee/elamukinnisvara/vallikraavi-5/ (Giga Investeeringud, photos of about 2022, for looking at only)"},
+  "colour": "#5a4234",
+  "surface": "boards",
+  "trim": "#33272a",
+  "frame": "#3a2e2a",
+  "pipe": "#b4babd",
+  "roof": {"cover": "tin", "colour": "#98a4ac", "source": "2022"},
+  "walls": [
+    {
+      "ringPoint": 12,
+      "length": 34.1,
+      "source": "maja",
+      "parts": [
+        {"from": 0, "to": 4.15, "colour": "#a9735a", "surface": "brick", "eave": 4.75, "windows": [{"x": [1.32, 2.75], "y": 2.45, "w": 0.55, "h": 0.75, "panes": "one", "frame": "#d9d8d2", "surround": "none"}], "plinth": {"to": 1.35, "colour": "#6f6a66", "surface": "granite"}, "bands": [{"y": 3.75, "h": 0.18, "d": 0.1, "colour": "#96624c"}, {"y": 4.55, "h": 0.18, "d": 0.12, "colour": "#96624c"}], "pilasters": {"x": [1.97, 3.97], "w": 0.3, "d": 0.08, "colour": "#a9735a"}},
+        {"from": 4.15, "to": 18.39, "zones": [{"to": 2.95, "colour": "#90915a", "surface": "uprightBoards"}], "windows": [{"x": [5.95], "y": 3.45, "w": 2.4, "h": 1.7, "panes": "pair", "surround": "none"}, {"x": [11.4], "y": 3.45, "w": 2.55, "h": 1.7, "panes": "pair", "surround": "none"}, {"x": [5.95], "y": 6.0, "w": 2.4, "h": 1.8, "panes": "pair", "surround": "none"}, {"x": [11.4], "y": 6.0, "w": 2.55, "h": 1.8, "panes": "pair", "surround": "none"}], "balconies": [{"x": 5.95, "y": 3.45, "w": 2.4, "d": 0.3, "colour": "#9aa1a6"}, {"x": 11.4, "y": 3.45, "w": 2.55, "d": 0.3, "colour": "#9aa1a6"}, {"x": 5.95, "y": 6.0, "w": 2.4, "d": 0.3, "colour": "#9aa1a6"}, {"x": 11.4, "y": 6.0, "w": 2.55, "d": 0.3, "colour": "#9aa1a6"}], "bands": [{"y": 2.95, "h": 0.12, "d": 0.1}], "pipes": [18.2]},
+        {"from": 18.39, "to": 34.06, "colour": "#81544a", "surface": "brick", "windows": [{"x": [19.95, 22.9, 25.2, 27.65, 29.85, 32.4], "y": 6.8, "w": 0.95, "h": 1.6, "panes": "one", "frame": "#2c2426", "trim": "#33272a", "surround": "ears", "hood": "flat"}, {"x": [19.95, 22.9, 25.2, 27.65, 29.85, 32.4], "y": 4.05, "w": 0.95, "h": 1.9, "panes": "one", "frame": "#2c2426", "trim": "#33272a", "surround": "ears", "hood": "flat"}, {"x": [22.9, 25.2], "y": 1.5, "w": 0.6, "h": 1.2, "panes": "one", "surround": "none"}, {"x": [29.9, 32.4], "y": 1.45, "w": 1.0, "h": 1.3, "panes": "cross", "kind": "blind", "surround": "none"}], "doors": [{"x": 20.0, "y": 0.72, "w": 0.75, "h": 2.0, "kind": "glass", "colour": "#33272a", "surround": "none"}, {"x": 26.7, "y": 0.68, "w": 0.9, "h": 2.05, "kind": "glass", "colour": "#33272a", "surround": "none"}], "bands": [{"y": 3.2, "h": 0.14, "d": 0.06, "colour": "#81544a"}], "cornice": {"h": 0.4, "d": 0.35}, "pilasters": [{"x": [18.75, 21.3, 31.15, 33.75], "w": 0.45, "d": 0.12, "from": 3.45, "to": 6.3, "capital": "#33272a", "colour": "#33272a"}, {"x": [18.75, 21.3, 31.15, 33.75], "w": 0.45, "d": 0.12, "from": 6.4, "to": 8.65, "colour": "#33272a"}], "lamps": [{"x": 18.95, "y": 3.6}, {"x": 32.95, "y": 3.65}]}
+      ]
+    },
+    {
+      "ringPoint": 9,
+      "length": 11.3,
+      "source": "maja",
+      "eave": 9.1,
+      "zones": [{"to": 2.9, "colour": "#2b2624", "surface": "plaster"}],
+      "windows": [
+        {"x": [0.75], "y": 3.9, "w": 0.6, "h": 1.6, "panes": "one", "surround": "none"},
+        {"x": [0.75], "y": 6.5, "w": 0.6, "h": 1.6, "panes": "one", "surround": "none"}
+      ],
+      "pipes": [2.1]
+    }
+  ]
+}
