@@ -3,7 +3,8 @@
   "address": "Ülikooli 8",
   "sources": {
     "drive17": "KartaView 18271538, 18271539, 18271540, https://kartaview.org/details/49859, 2017-02-24, CC BY-SA 4.0",
-    "aerial": "Maa- ja Ruumiamet, aerial photos 8091011, 5591971, 7205564, 2022-04-13 to 2024-04-27"
+    "aerial": "Maa- ja Ruumiamet, aerial photos 8091011, 5591971, 7205564, 2022-04-13 to 2024-04-27",
+    "osm": "OpenStreetMap, name of the hotel checked there in 2026-10. The place and shape of the sign come from the photo of 2017"
   },
   "colour": "#97958a",
   "surface": "roughcast",
@@ -24,7 +25,8 @@
           "mansard": {"colour": "#33363b", "cover": "tile", "out": 0.35},
           "eave": 12.9,
           "cornice": {"h": 0.4, "d": 0.4, "colour": "#d9d7cd"},
-          "pipes": [0.3]
+          "pipes": [0.3],
+          "signs": [{"text": "BARCLAY HOTELL", "kind": "hanging", "turned": true, "x": 1.9, "y": 5.2, "w": 0.9, "h": 5.6, "colour": "#e8e6e0", "source": "osm"}]
         },
         {
           "from": 2.6,
