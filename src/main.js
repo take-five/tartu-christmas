@@ -77,6 +77,7 @@ async function start() {
   const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy, city.labels, quality.wallTexture)
   const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer, quality.shadowMap)
+  shadow.trim(renderer)
   const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field), quality.trees)
   const loader = new ChunkLoader({
     town: city.town,

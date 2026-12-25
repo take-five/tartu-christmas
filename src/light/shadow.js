@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { freeColour } from '../render/spareAttachment.js'
 
 /** The map reaches 70 m or more to each side, so the player stays well inside it between redraws. */
 export const REDRAW_DISTANCE = 24
@@ -6,8 +7,8 @@ export const REDRAW_DISTANCE = 24
 const DIRECTION = new THREE.Vector3(45, -95, -60)
 
 /**
- * The map that three.js would make itself for PCFShadowMap, but with one byte of colour for each texel instead of four,
- * because nothing reads it, and two bytes of depth. Their steps of 3 mm are far smaller than the bias. This saves 84 MB.
+ * The map that three.js would make itself for PCFShadowMap, but with two bytes of depth. Their steps of 3 mm are far smaller
+ * than the bias. three.js also wants a colour, which nothing reads, so it has one byte until `trim` removes it. Both save 101 MB.
  */
 function depthOnly({ x, y }, reversed) {
   const map = new THREE.WebGLRenderTarget(x, y, { format: THREE.RedFormat })
@@ -41,6 +42,12 @@ export class PlayerShadow {
     this.axes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
     turn.extractBasis(...this.axes)
     this.texel = [230 / shadow.mapSize.x, 140 / shadow.mapSize.y]
+  }
+
+  /** Frees the colours of the map. Call it once, before the first picture. */
+  trim(renderer) {
+    const { map } = this.light.shadow
+    if (map) freeColour(renderer, map)
   }
 
   /** Draws the map again at the next render, for example after a tile was loaded. */

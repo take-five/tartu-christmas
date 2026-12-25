@@ -6,6 +6,7 @@ import { LastPass } from './LastPass.js'
 import { QualitySteps } from './QualitySteps.js'
 import { colourFormat } from './colourFormat.js'
 import { pixelRatio } from './quality.js'
+import { freeDepth } from './spareAttachment.js'
 
 export function createRenderer() {
   // Together with float depth this separates layers of 1 mm at any distance. A 24-bit depth needs 5 mm at 100 m.
@@ -93,6 +94,7 @@ export class Picture {
     renderer.setSize(innerWidth, innerHeight)
     composer.setPixelRatio(renderer.getPixelRatio())
     composer.setSize(innerWidth, innerHeight)
+    if (composer.readBuffer.depthTexture) freeDepth(renderer, composer.readBuffer)
     camera.aspect = innerWidth / innerHeight
     camera.fov = innerWidth < innerHeight ? 76 : 62
     camera.updateProjectionMatrix()
