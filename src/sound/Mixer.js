@@ -1,7 +1,7 @@
 import { Air } from './Air.js'
 import { Bell } from './Bell.js'
 import { Carriage } from './Carriage.js'
-import { approach } from './Channel.js'
+import { approach, startLoop } from './Channel.js'
 import { Concerts } from './Concerts.js'
 import { Crowd } from './Crowd.js'
 import { Music } from './Music.js'
@@ -16,6 +16,8 @@ import { Walls, throughWalls } from './walls.js'
 const EVERY = 0.1
 /** With this the loudest place that was measured, four buses at the market, peaks at 0.7. */
 const VOLUME = 1.4
+/** The guests of a room talk quietly. */
+const MURMUR = 0.12
 
 /**
  * All sounds of the city in one graph. `context` can also be an OfflineAudioContext, for measurements.
@@ -38,6 +40,9 @@ export class Mixer {
     /** The way out for the sounds of a room, for example of a cafe. They are heard only while the player is inside. */
     this.room = new GainNode(context, { gain: 0 })
     this.room.connect(this.output)
+    const murmur = new GainNode(context, { gain: MURMUR })
+    startLoop(context, sounds.get('murmur'), murmur, 0.4)
+    murmur.connect(this.room)
     const parts = { context, sounds, world, near: this.output }
     this.steps = new Steps(parts)
     this.vehicles = new Vehicles(parts)

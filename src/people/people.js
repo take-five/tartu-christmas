@@ -106,6 +106,8 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
     residents: [],
     /** The people in the horse carriage, who move with it, see src/carriage. */
     riders: [],
+    /** The guests and the staff of the room beside the player, who move by themselves, see src/rooms. */
+    indoors: [],
     /** True when the streets around the player have their people. */
     get isSettled() {
       return !pool.arriving && pool.filling === 0
@@ -130,7 +132,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
     update(t, dt, player, buses, traffic = []) {
       const sees = (x, y, z) => drawing.sees(x, y, z)
       files.follow(player.x, player.z)
-      const guests = [...this.guests.people, ...this.riders]
+      const guests = [...this.guests.people, ...this.riders, ...this.indoors]
       visitors.update(t, dt, player, this.guests.bodies, !square.sight.people)
       hill.update(dt, player)
       const running = buses?.fleet.buses.filter(({ pose }) => pose) ?? []

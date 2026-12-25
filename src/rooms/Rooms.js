@@ -4,6 +4,7 @@ import { compile, warmUp } from '../render/loading.js'
 import { Door } from './Door.js'
 import { GLASS } from './front.js'
 import { furnitureColliders } from './furniture.js'
+import { movePeople, peopleColliders, peopleOf } from './guests.js'
 import { leavesOf } from './leaf.js'
 import { ROOMS } from './list.js'
 import { roomField, roomMaterial } from './material.js'
@@ -22,7 +23,7 @@ class RoomModel {
   isReady = false
 
   constructor(room, floor, field, pane) {
-    Object.assign(this, { room, floor, doors: room.doors.map((opening) => new Door(opening)), furniture: furnitureColliders(room) })
+    Object.assign(this, { room, floor, doors: room.doors.map((opening) => new Door(opening)), furniture: [...furnitureColliders(room), ...peopleColliders(room)] })
     this.field = roomField(field, room, floor)
     const material = roomMaterial(this.field)
     const mesh = (builder, of, options) => {
@@ -103,13 +104,15 @@ export class Rooms {
     return this.inside && { doors: Math.max(...this.inside.doors.map((d) => d.open)) }
   }
 
-  /** Call once in each step, before the player moves. */
-  update(dt, player) {
+  /** Call once in each step, before the player moves and before `crowd` moves. That is the result of loadPeople(), or null until they are loaded. */
+  update(dt, player, crowd = null) {
     if (this.pause-- <= 0) {
       this.pause = PAUSE
       this.#choose(player)
     }
+    if (crowd) crowd.indoors = this.shown ? (this.shown.people ??= peopleOf(this.shown.room, this.shown.floor, crowd.cast)) : []
     if (!this.shown) return void (this.inside = null)
+    movePeople(this.shown.people ?? [], dt)
     const { room, doors, floor } = this.shown
     const onFoot = !player.seat && !player.free && Math.abs(player.floor - floor) < 3
     for (const door of doors) door.update(dt, onFoot ? player : null)

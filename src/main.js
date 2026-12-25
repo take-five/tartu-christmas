@@ -179,7 +179,7 @@ async function start() {
     t += dt
     life.buses?.update(dt, t)
     life.carriage?.update(dt)
-    rooms.update(dt, walker)
+    rooms.update(dt, walker, life.people)
     walker.update(dt)
     life.vehicles?.update(dt)
     life.scenes?.update(dt, walker, t)

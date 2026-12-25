@@ -7,6 +7,7 @@ import { Room } from '../../src/rooms/Room.js'
 import { withRoomFloors } from '../../src/rooms/floors.js'
 import { GLASS } from '../../src/rooms/front.js'
 import { furnitureColliders } from '../../src/rooms/furniture.js'
+import { movePeople, peopleOf } from '../../src/rooms/guests.js'
 import { hollowed } from '../../src/rooms/hollow.js'
 import { ROOMS, addTestRoom } from '../../src/rooms/list.js'
 import { TEST_ROOM } from '../../src/rooms/testRoom.js'
@@ -16,6 +17,8 @@ import { chunkOf } from '../../src/town/Chunk.js'
 import { clearInCity } from '../../src/people/obstacles.js'
 import { rng } from '../../src/random.js'
 import { go, walkerIn } from '../support/walk.js'
+import { Cast } from '../../src/people/cast.js'
+import { loadPeople } from '../support/people.js'
 import { loadTown } from '../town/town.js'
 
 addTestRoom()
@@ -179,4 +182,20 @@ test('a landmark with its own obstacles opens in the same way, and a door in it 
 test('without rooms near, the floors are those of the city', () => {
   const walk = withRoomFloors(() => 5, () => 0)
   assert.equal(walk(0, 0, 5), 5)
+})
+
+test('the guests sit on their chairs, move a little and stay at their places', async () => {
+  const { room } = CASES.find((c) => c.room.name === 'cruffin')
+  const people = peopleOf(room, 2, new Cast(await loadPeople('w1', 'm1'), rng(3)))
+  assert.equal(people.length, room.guests.length + room.staff.length)
+  const before = people.map(({ motion }) => motion.time)
+  const places = people.map(({ x, y, z }) => [x, y, z])
+  movePeople(people, 0.1)
+  people.forEach((p, i) => {
+    assert.ok(p.inside && p.isGuest)
+    assert.notEqual(p.motion.time, before[i])
+    assert.deepEqual([p.x, p.y, p.z], places[i])
+    assert.ok(room.covers(p.x, p.z))
+    assert.ok(Math.abs(p.y - 2) < (room.guests[i]?.seat > 0.5 ? 0.25 : 0.12), `${p.y}`)
+  })
 })

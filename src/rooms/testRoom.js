@@ -19,6 +19,6 @@ export const TEST_ROOM = {
     { kind: 'bench', at: [13.15, 4.6], w: 2, turn: 90 },
   ],
   lamps: [{ at: [6, 5.2] }, { at: [8.5, 3] }, { at: [11.8, 4.6] }, { at: [11.8, 1.6] }, { at: [5, 1.5] }],
-  guests: [{ at: [4.35, 1.5], turn: -90, sits: true }, { at: [11.15, 4.6], turn: -90, sits: true }],
-  staff: [{ at: [6, 6.1], turn: 0 }],
+  guests: [{ at: [4.35, 1.5], turn: -90, seat: 0.47, act: 'sit' }, { at: [11.15, 4.6], turn: -90, seat: 0.47, act: 'sit' }],
+  staff: [{ at: [6, 6.1], turn: 0, act: 'serve' }],
 }

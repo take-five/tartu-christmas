@@ -21,7 +21,7 @@ export const CRUFFIN = {
   flooring: 'boards',
   furniture: [
     { kind: 'counter', at: [15.2, 5.2], w: 5, colour: '#4a3022', top: '#c79a63' },
-    { kind: 'pastries', at: [15.6, 5.2], w: 3.4, y: 1.08 },
+    { kind: 'pastries', at: [16.1, 5.2], w: 2.9, y: 1.08 },
     { kind: 'tiles', at: [15, 7.5], w: 6.4, y: 0.95, h: 0.6 },
     { kind: 'bread', at: [15.6, 7.5], w: 3.8, y: 1.75 },
     { kind: 'counter', at: [15.6, 7.15], w: 3.8, h: 0.9, colour: '#4a3022', top: '#c79a63' },
@@ -50,9 +50,9 @@ export const CRUFFIN = {
   ],
   guests: [
     { at: [16.85, 1.7], turn: -90, seat: 0.47, act: 'sit' }, { at: [18.35, 1.7], turn: 90, seat: 0.47, act: 'sit' },
-    { at: [20.4 - 0.65, 3.7], turn: -90, seat: 0.47, act: 'sit' },
+    { at: [19.75, 3.7], turn: -90, seat: 0.47, act: 'sit' },
     { at: [11.45, 1.45], turn: 0, seat: 0.65, act: 'sit' },
-    { at: [14.6, 4.2], turn: 180, act: 'talk' }, { at: [13.7, 3.6], turn: 150, act: 'drink' },
+    { at: [13.9, 4.2], turn: 180, act: 'talk' }, { at: [15.5, 3.9], turn: 200, act: 'drink' },
   ],
-  staff: [{ at: [15, 6.05], turn: 0, act: 'talk', coat: '#d9d2c4' }],
+  staff: [{ at: [13.8, 6.05], turn: 0, act: 'serve', look: { coat: '#d9d2c4', hat: '#e4ddd0', scarf: '#c9b48e' } }],
 }

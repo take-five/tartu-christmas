@@ -171,7 +171,13 @@ const KINDS = {
       box(builder, f, 0, w, y, y + h, 0, 0.03, rgb(frame))
       box(builder, f, 0, w - 0.07, y + 0.035, y + h - 0.035, 0.03, 0.034, rgb(colour))
       // A poster has a drawing of a cruffin.
-      if (!lines) return [[0.3, 0.1, LOAF], [0.36, 0.14, CRUST], [0.44, 0.09, SUGAR]].forEach(([up, long, c]) => box(builder, f, 0, w * long * 3, y + h * up, y + h * (up + 0.09), 0.034, 0.036, c))
+      if (!lines) {
+        const spot = (r, up, c, d) => put(builder, f, new THREE.CylinderGeometry(r, r * 0.8, 0.002, ROUND).rotateX(Math.PI / 2), [0, y + h * up, d], c)
+        box(builder, f, 0, w * 0.36, y + h * 0.28, y + h * 0.48, 0.034, 0.036, LOAF)
+        spot(w * 0.23, 0.54, CRUST, 0.038)
+        spot(w * 0.15, 0.6, SUGAR, 0.041)
+        return
+      }
       for (let n = 0; n < lines; n++) {
         const [long, up] = [w * (n ? 0.3 + ((n * 7) % 4) * 0.06 : 0.55), y + h - 0.16 - (n * (h - 0.28)) / lines]
         box(builder, f, n ? -w * 0.42 + long / 2 : 0, long, up, up + (n ? 0.025 : 0.055), 0.034, 0.036, PAPER)

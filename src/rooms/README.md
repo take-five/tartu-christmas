@@ -16,8 +16,8 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
       flooring: 'boards',                         // or 'tiles' or 'plain'
       furniture: [{ kind: 'table', at: [5, 1.5], turn: 0 }], // kinds are in furniture.js
       lamps: [{ at: [6, 5.2], y: 2.1, power: 7, reach: 9, colour: '#ffc988' }], // at most 8
-      guests: [{ at: [4.35, 1.5], turn: -90, sits: true }],
-      staff: [{ at: [6, 6.1], turn: 0 }],
+      guests: [{ at: [4.35, 1.5], turn: -90, seat: 0.47, act: 'sit' }],
+      staff: [{ at: [6, 6.1], turn: 0, act: 'serve', look: { coat: '#d9d2c4' } }],
     })
 
 - An opening in another wall has its own `wall`, and its `u` counts along that one. A room can have several doors.
