@@ -226,3 +226,15 @@ test('all clothes near the player are ready before the cover goes, and later a f
   later.update(0.016, player, all)
   assert.ok(near(later).length > 0 && near(later).every(({ isDressed }) => !isDressed))
 })
+
+test('the clothes at a new place wait for its people and cars, and nobody misses the moment to appear', () => {
+  const player = { x: 30, z: -10 }
+  const { scenes } = create(6)
+  const around = { sees: () => true }
+  const near = () => scenes.active.filter(({ clothes }) => clothes)
+  scenes.update(0.016, { x: 400, z: -10 }, around)
+  for (let i = 0; i < 120; i++) scenes.update(0.016, player, { ...around, isNew: i === 0, isBusy: true })
+  assert.ok(near().length > 0 && near().every(({ isDressed, walkers }) => !isDressed && !walkers))
+  for (let i = 0; i < 40; i++) scenes.update(0.016, player, around)
+  assert.ok(scenes.active.some(({ group, walkers }) => group.isAlways && walkers))
+})
