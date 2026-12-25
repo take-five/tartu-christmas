@@ -12,8 +12,11 @@ OBJAVERSE = 'https://huggingface.co/datasets/allenai/objaverse/resolve/main/'
 # The first four bodies carry the motions of women, men, girls and boys. The hat comes from the last one.
 ALWAYS = {'Female_Adult_14', 'Male_Adult_12', 'Female_Child_01', 'Male_Child_01', 'Delivery_Male_01'}
 MOTIONS = {f'{sex}_{name}.max.fbx' for sex in 'fm' for name in (
-    'walk_neutral_01', 'walk_neutral_02', 'walk_slow_01', 'idle_neutral_01', 'idle_waiting_01', 'gestic_talk_neutral_01',
-    'gestic_talk_relaxed_01', 'drink_idle', 'sit_chair_idle_neutral_01', 'work_table')}
+    'walk_neutral_01', 'walk_neutral_02', 'walk_neutral_03', 'walk_stroll_01', 'walk_fast_01', 'walk_slow_01', 'walk_slow_02',
+    'idle_neutral_01', 'idle_waiting_01', 'idle_neutral_05', 'idle_neutral_04', 'idle_touch_face_01', 'idle_look_around_03',
+    'gestic_talk_neutral_01', 'gestic_talk_relaxed_01', 'gestic_talk_neutral_03', 'gestic_listen_neutral_01', 'gestic_listen_relaxed_01',
+    'drink_idle', 'drink_drinking', 'sit_chair_idle_neutral_01', 'sit_chair_idle_neutral_02', 'sit_chair_idle_relaxed_01',
+    'sit_table_idle_neutral_01', 'sit_table_idle_look_around', 'sit_table_gestic_thoughtful', 'work_table')}
 UNUSED = ('_facial', 'wrinkle', 'specular')
 
 def fetch(url):

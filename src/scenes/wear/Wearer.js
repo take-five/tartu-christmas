@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { PARTS, REACH } from '../../people/material.js'
+import { withGaze } from '../../people/gaze.js'
 import { rows } from '../../people/playback.js'
 
 const ARM = /^[LR](UpperArm|Forearm|Hand|Finger)/
@@ -46,6 +47,7 @@ export class Wearer {
       addRow(bake, low, joints[name].index, part * (1 - (row - low)), m.elements)
       if (row > low) addRow(bake, low + 1, joints[name].index, part * (row - low), m.elements)
     }
+    withGaze(this.person, name, m)
     this.posed.set(name, m)
     return m
   }

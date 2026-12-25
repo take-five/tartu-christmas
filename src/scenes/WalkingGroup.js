@@ -1,6 +1,7 @@
+import { linger } from '../people/linger.js'
 import { advance, play } from '../people/playback.js'
 import { gapTo } from '../people/crossings.js'
-import { turn } from '../people/turn.js'
+import { stepsOf, turn } from '../people/turn.js'
 import { KERB } from '../people/network.js'
 import { LENGTH } from '../dog/Dog.js'
 
@@ -44,6 +45,10 @@ const CATCH_UP = 0.3
 const LOAD = 0.3
 /** Slower people stand. */
 const STANDS = 0.15
+/** A group reaches its pace and stops within some steps. In shares of the pace per second. */
+const [STARTS, BRAKES] = [1.2, 3]
+/** Seconds without a word between two people who talk. */
+const SILENT = [0.5, 5]
 /** People drift around their place in the group by this much, in metres. */
 const DRIFT = 0.16
 
@@ -74,12 +79,17 @@ export class WalkingGroup {
   #entered = null
   #blocked = 0
   #makesRoom = false
+  #going = 1
+  /** Seconds until the next person talks. */
+  #silent = 1
+  /** Who talks now. The others look at them, see people/attention.js. */
+  speaker = null
   /** The person who stands in the way while the group passes them one by one: { who, x, z, s, across, side, order }. */
   #passes = null
   isHeld = false
 
   constructor({ pace, isTied = false, isStiff = false, members, story }, route, { walk, random, s = 0, world }) {
-    Object.assign(this, { pace, isTied, isStiff, members, route, walk })
+    Object.assign(this, { pace, isTied, isStiff, members, route, walk, random })
     this.size = Math.max(...members.map(({ back }) => back))
     this.half = Math.max(...members.map(({ side }) => Math.abs(side)))
     /** The order for a narrow path, from the front to the back. */
@@ -168,9 +178,12 @@ export class WalkingGroup {
     this.#findStander()
     // One by one, the people behind may still stand in front of the person while the first ones walk on.
     if (this.#passes && !this.isTied) free = this.members.some((p) => this.s - p.lag - p.s > (p.free ? LATE : TOO_LATE)) ? 0 : this.#passes.order[0].free
+    this.#talk(dt)
     // The group waits for the person who can not walk on.
+    const goes = waits ? 0 : free
+    this.#going = goes ? Math.min(goes, this.#going + STARTS * dt) : Math.max(0, this.#going - BRAKES * dt)
     const before = this.s
-    if (!waits) this.s = Math.min(this.line.length, this.s + this.pace * free * dt)
+    if (!waits) this.s = Math.min(this.line.length, this.s + this.pace * this.#going * dt)
     for (const p of this.members) this.#step(p, dt, (this.s - before) / dt || 0, near)
   }
 
@@ -257,8 +270,27 @@ export class WalkingGroup {
     p.speed = dt > 0 ? moved / dt : 0
     this.#noteStreet(p)
     if (p.animal) return this.#lead(p, dt)
-    play(p.motion, p.acts[p.speed > STANDS ? 'walk' : 'idle'])
-    advance(p.motion, p.character.clips, dt, moved / p.scale)
+    this.#move(p, dt, moved / p.scale)
+  }
+
+  #move(p, dt, moved) {
+    const { motion, acts, character: { clips } } = p
+    const stepped = p.speed > STANDS ? 0 : stepsOf(p, dt)
+    if (p.speed > STANDS || stepped) {
+      const talks = p === this.speaker && clips['walk-talk'] && acts.walk === 'walk_a'
+      // Both clips have the same steps, so the feet go on.
+      play(motion, talks ? 'walk-talk' : acts.walk, { time: /^walk(_a|-talk)$/.test(motion.clip) ? motion.time % clips[acts.walk].duration : 0 })
+    } else linger(p, p === this.speaker ? 'talk' : 'idle', dt)
+    advance(motion, clips, dt, moved + stepped)
+  }
+
+  /** The people of a group talk in turn, and each one for one round of the clip. */
+  #talk(dt) {
+    if (this.isTied || this.members.length < 2) return
+    if ((this.#silent -= dt) > 0) return
+    const next = this.speaker ? null : this.random.pick(this.members.filter(({ character, animal }) => character && !animal))
+    this.#silent = next ? this.random.range(5, 9) : this.random.range(...SILENT)
+    this.speaker = next ?? null
   }
 
   /** Somebody who can not walk on goes sideways to their place, but not nearer to a person who is close already. */
@@ -278,8 +310,7 @@ export class WalkingGroup {
     p.speed = 0
     if (p.animal) return this.#lead(p, dt)
     turn(p, p.facing ?? p.heading, dt)
-    play(p.motion, p.acts.idle)
-    advance(p.motion, p.character.clips, dt, 0)
+    this.#move(p, dt, 0)
   }
 
   /** Brings an animal to the place that its member of the group has now. */

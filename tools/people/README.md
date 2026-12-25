@@ -108,4 +108,6 @@ Only the paper cup is a part of the person files, because any person can drink. 
 
 ## Add a motion
 
-Add the name of a Rocketbox recording to `CL`, `LEN` and `ARM` in `motions.py` and to `MOTIONS` in `download.py`. `ARM` is how far the arms move away from the body, in degrees. Then build and publish the four files `animations-*.glb.gz` and the manifest. A pose that changes only arms or legs does not need a recording. Make it in `src/people/moves/` or `src/people/gestures.js`.
+Add a Rocketbox recording to `CLIPS` in `motions.py`, with its length and how far the arms move away from the body, and add its name to `MOTIONS` in `download.py`. The part of the clip name before `_` is its act, see `ACTS` in `src/people/characters.js`. All clips of one skeleton are rows of one texture, and a texture has at most 8,192 rows on some phones. The men have about 5,900. Then build and publish the four files `animations-*.glb.gz` and the manifest. `reference/work/people-motions` in the main copy of the repository has the recordings of all clips.
+
+A higher `tolerance` in `packMotions.mjs` makes smaller files, but it removes the slow movements of people who stand. A pose that changes only arms or legs does not need a recording. Make it in `src/people/moves/` or `src/people/gestures.js`.

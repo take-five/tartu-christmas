@@ -2,9 +2,20 @@ import sys,os,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from avatar import *
 B,group,avatar,sex=sys.argv[sys.argv.index('--')+1:][:4]
 ADULT={'f':.923,'m':.895}[sex]
-CL={'walk_a':'walk_neutral_01','walk_b':'walk_neutral_02','walk_slow':'walk_slow_01','idle_a':'idle_neutral_01','idle_b':'idle_waiting_01','talk_a':'gestic_talk_neutral_01','talk_b':'gestic_talk_relaxed_01','drink':'drink_idle','sit':'sit_chair_idle_neutral_01','serve':'work_table'}
-LEN={'idle_a':150,'idle_b':170,'talk_a':170,'talk_b':170,'drink':150,'sit':150,'serve':150}
-ARM={'walk_a':7,'walk_b':7,'walk_slow':7,'idle_a':8,'idle_b':6,'talk_a':5,'talk_b':5,'drink':5,'sit':3,'serve':4}
+# name: recording, frames at 30 per second, degrees that the arms move away from the body
+CLIPS={'walk_a':('walk_neutral_01',0,7),'walk_b':('walk_neutral_02',0,7),'walk_c':('walk_neutral_03',0,7),'walk_d':('walk_stroll_01',0,7),'walk_fast':('walk_fast_01',0,7),'walk_slow':('walk_slow_01',0,7),'walk_b_slow':('walk_slow_02',0,7),
+'idle_a':('idle_neutral_01',150,8),'idle_b':('idle_waiting_01',450,6),'idle_c':('idle_neutral_05',450,8),'idle_d':('idle_neutral_04',450,8),
+'fidget_a':('idle_touch_face_01',0,6),'fidget_b':('idle_look_around_03',0,6),
+'talk_a':('gestic_talk_neutral_01',450,5),'talk_b':('gestic_talk_relaxed_01',450,5),'talk_c':('gestic_talk_neutral_03',450,5),
+'listen_a':('gestic_listen_neutral_01',450,5),'listen_b':('gestic_listen_relaxed_01',450,5),
+'drink':('drink_idle',150,5),'drink_b':('drink_drinking',300,5),
+'sit':('sit_chair_idle_neutral_01',150,3),'sit_b':('sit_chair_idle_neutral_02',540,3),'sit_c':('sit_chair_idle_relaxed_01',540,3),
+'dine_a':('sit_table_idle_neutral_01',540,3),'dine_b':('sit_table_gestic_thoughtful',360,3),'dine_c':('sit_table_idle_look_around',0,3),
+'serve':('work_table',360,4)}
+# there are few children, so they need fewer clips
+if group in('girls','boys'):CLIPS={k:v for k,v in CLIPS.items() if not k.startswith(('dine','listen')) and k not in('drink_b','idle_d','sit_c','talk_c','walk_d')}
+# this recording of the men is from a higher chair
+if group=='men':del CLIPS['sit_c']
 arm,mesh=load_avatar(B,avatar);bpy.data.objects.remove(mesh);sc=bpy.context.scene
 AW=arm.matrix_world.copy();bones=[b.name for b in arm.data.bones];par={b.name:b.parent.name if b.parent else None for b in arm.data.bones}
 rest={b.name:b.matrix_local.copy() for b in arm.data.bones};ratio=AW.translation.z/ADULT
@@ -69,7 +80,7 @@ def write(name,F,step):
     t=arm.animation_data.nla_tracks.new();t.name=name;t.strips.new(name,1,arm.animation_data.action);arm.animation_data.action=None
     info[name]['duration']=round((n-1)/30,4);print('CLIP',group,name,info[name])
 idle0=None
-for name,file in CL.items():
+for name,(file,most,wide) in CLIPS.items():
     F=sample(file);info[name]={'speed':0,'loop':True}
     if name.startswith('walk'):
         n=len(F)-1;D=F[-1][root].translation-F[0][root].translation;info[name]['speed']=round(Vector((D.x,D.y,0)).length/(n/30),3);c=F[0][root].translation.copy();mean=sum(((F[i][root].translation-D*i/n) for i in range(n)),Vector())/n
@@ -78,7 +89,7 @@ for name,file in CL.items():
             for b in bones:M[b].translation+=o
         F[-1]={b:F[0][b].copy() for b in bones}
     else:
-        N=min(LEN[name],len(F)-40);K=18;best=None
+        N=min(most or len(F),len(F)-40);K=18;best=None
         for a in range(K,len(F)-N,6):
             e=sum((F[a][b].to_quaternion().rotation_difference(F[a+N][b].to_quaternion()).angle%6.283) if False else 1-abs(F[a][b].to_quaternion().dot(F[a+N][b].to_quaternion())) for b in bones if 'Finger' not in b)+(F[a][root].translation-F[a+N][root].translation).length
             if best is None or e<best[0]:best=(e,a)
@@ -89,17 +100,17 @@ for name,file in CL.items():
                 w=(i-(N-K))/K;w=w*w*(3-2*w);G.append(lerp(F[a+i],F[a+i-N],w))
         G.append({b:G[0][b].copy() for b in bones});F=G
         mx=sum((M[root].translation for M in F),Vector())/len(F)
-        if name!='sit':
+        if not name.startswith(('sit','dine')):
             for M in F:
                 for b in bones:M[b].translation-=Vector((mx.x,mx.y,0))
     for M in F:
-        for s,g in(('L',-1),('R',1)):T(M,f'{s} UpperArm',Y,g*ARM[name])
+        for s,g in(('L',-1),('R',1)):T(M,f'{s} UpperArm',Y,g*wide)
     dz=min(low(M) for M in F)
     for M in F:
         for b in bones:M[b].translation.z-=dz
-    if name=='sit':info[name]['seat_height']=round(F[0]['Bip01 L Thigh'].translation.z-.07*ratio,3)
+    if name.startswith(('sit','dine')):info[name]['seat_height']=round(F[0]['Bip01 L Thigh'].translation.z-.07*ratio,3)
     if name=='idle_a':idle0={b:F[0][b].copy() for b in bones}
-    write(name,F,1 if name.startswith('walk') else 2)
+    write(name,F,1 if name.startswith('walk') else 3 if len(F)>240 else 2)
 # ---------- skating, made by hand: a long glide on each leg in turn
 N=78;F=[]
 for i in range(N+1):

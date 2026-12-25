@@ -5,7 +5,7 @@ B,group=sys.argv[sys.argv.index('--')+1:][:2]
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=f'{B}/work/anim-{group}.glb')
 arm=next(o for o in bpy.data.objects if o.type=='ARMATURE')
 print('H tracks',[(t.name) for t in arm.animation_data.nla_tracks],arm.animation_data.action);arm.animation_data.action=None
-for t in arm.animation_data.nla_tracks:t.mute=not t.name.startswith('drink');t.is_solo=False
+for t in arm.animation_data.nla_tracks:t.mute=t.name!='drink';t.is_solo=False
 for f in(1,20,40,80,120):
     bpy.context.scene.frame_set(f);A=arm.matrix_world;J=lambda n:A@arm.pose.bones['Bip01 '+n].head
     print('H',group,f,*[(s,[round(v,2) for v in J(s+' Hand')]) for s in 'LR'])

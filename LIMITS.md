@@ -70,7 +70,11 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The orange lamp of the tractor lights the ground, but not the walls, the trees and the people beside it
 - The caretaker stays at one place, and the cleared strip does not grow. The shovel has no sound
 - Two of the folk dress men have hair in the form of their knitted hat, because their models have no head below it. It looks like combed short hair from 2 m on, but it has no loose strands
-- The people of the walking groups don't turn their heads or move their hands while they talk, because there is no recording of that
+- Faces have no expression and the mouth stays closed, also while somebody talks. The model files have no movable eyes, brows or lips. People turn the head to look at something, and the eyes do not move in it
+- Eyes blink only up to 9 m from the player. The closed lid is a patch of skin colour with a dark edge
+- People who turn on the spot make the steps of a slow walk, because there is no recording of a turn. Their feet slide a little
+- Nobody at a table eats or lifts the cup, because there is no recording of that. Where a chair is far from the table, the hands of the guest are in the air before its edge
+- While a walking group talks, the hands of the speaker move by a calculation with three gestures. Everybody makes the same three
 - No shopper drops a parcel, because there is no recording of a person who bends down
 
 ## Map data and sources
