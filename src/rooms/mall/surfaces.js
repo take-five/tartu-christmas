@@ -3,7 +3,7 @@ import { lit } from '../../light/LightField.js'
 import { LATTICE } from './lamps.js'
 
 /** Kinds of surface in a hall. `screen` is a picture with its own light. The steps of an escalator move up or down. */
-export const COVER = { plain: 0, marble: 1, ceiling: 2, brass: 3, stucco: 4, screen: 5, stepsUp: 6, stepsDown: 7, planks: 8, folds: 9, mesh: 10, fluted: 11, slabs: 12, bands: 13, concrete: 14 }
+export const COVER = { plain: 0, marble: 1, ceiling: 2, brass: 3, stucco: 4, screen: 5, stepsUp: 6, stepsDown: 7, planks: 8, folds: 9, mesh: 10, fluted: 11, slabs: 12, bands: 13, concrete: 14, tiles: 15, plates: 16 }
 
 const vec2 = (v) => `vec2( ${v.map((n) => n.toFixed(2)).join(', ')} )`
 
@@ -31,6 +31,15 @@ const PARS = /* glsl */ `
     float groove = smoothstep( - blur, blur, f - 0.1 ) * ( 1.0 - smoothstep( - blur, blur, f - 1.0 ) );
     vec2 c = ( fract( at / ${vec2(LATTICE.step)} ) - 0.5 ) * ${vec2(LATTICE.step)};
     return vec2( groove, length( c ) );
+  }
+  /** Eeden has a new part with wood on the ceiling, and an older one. The upper floor is like the older one. */
+  bool isNewPart( vec2 at, float y ) {
+    return at.x > -9.0 && y < hallHeights.x + hallStorey;
+  }
+  /** A square lamp at the places of the other lamps, or beside them by a share of the distance between two lamps. */
+  float squareLamp( vec2 at, vec2 size, vec2 beside, float blur ) {
+    vec2 c = abs( fract( at / ${vec2(LATTICE.step)} + beside ) - 0.5 ) * ${vec2(LATTICE.step)} - size;
+    return 1.0 - smoothstep( - blur, blur, max( c.x, c.y ) );
   }
   /** 1 on a dark line of the floor from a to b. */
   float inlay( vec2 at, vec2 a, vec2 b, float px ) {
@@ -98,6 +107,42 @@ const SURFACE = /* glsl */ `
     float lamp = exp( - hit.y * hit.y / spread ) * min( 1.0, 0.08 / spread ) * ( 1.0 - smoothstep( 14.0, 40.0, far ) );
     float mirror = 0.03 + 0.4 * pow( 1.0 - back.y, 4.0 );
     totalEmissiveRadiance += vec3( 1.0, 0.97, 0.92 ) * mirror * ( 2.4 * lamp + 0.36 - 0.12 * hit.x ) * ( 1.0 - 0.5 * seam );
+  } else if ( cover == ${COVER.tiles} ) {
+    // Light tiles in the new part, wide beige ones in the old part and small ones on the upper floor.
+    float px = fwidth( hallAt.x ) + fwidth( hallAt.y ) + 0.001;
+    bool isNew = isNewPart( hallAt, vWPos.y ), isUp = vWPos.y > hallHeights.x + hallStorey;
+    float size = isUp ? 0.3 : 0.6;
+    vec2 tile = hallAt / size;
+    vec2 edge = ( 0.5 - abs( fract( tile ) - 0.5 ) ) * size;
+    float seam = ( 1.0 - smoothstep( 0.003, 0.005 + px, min( edge.x, edge.y ) ) ) * ( 1.0 - smoothstep( 0.02, 0.12, px ) );
+    float tone = mix( hash21( floor( tile ) + 9.0 ), 0.5, smoothstep( 0.1, 0.5, px ) );
+    diffuseColor.rgb *= isNew ? vec3( 0.95, 0.95, 0.94 ) : isUp ? vec3( 0.92, 0.85, 0.74 ) : vec3( 0.82, 0.69, 0.54 );
+    diffuseColor.rgb *= ( 0.94 + 0.09 * tone ) * ( isNew ? 1.0 : 0.92 + 0.16 * fbm( hallAt * 2.3 + tone * 20.0 ) ) * ( 1.0 - 0.17 * seam );
+    roughnessFactor = 0.5;
+    vec3 back = vec3( hallWay.x, abs( hallWay.y ), hallWay.z );
+    float far = ( hallHeights.z - hallHeights.x - 0.2 ) / max( back.y, 0.03 );
+    float lamp = squareLamp( hallPlace( vWPos + back * far ), vec2( 0.3 ), vec2( 0.0 ), 0.3 + 0.08 * far ) * ( 1.0 - smoothstep( 14.0, 40.0, far ) );
+    float mirror = 0.03 + 0.38 * pow( 1.0 - back.y, 4.0 );
+    totalEmissiveRadiance += vec3( 1.0, 0.96, 0.9 ) * mirror * ( 0.6 * lamp + ( isNew ? 0.16 : 0.3 ) ) * ( 1.0 - 0.5 * seam );
+  } else if ( cover == ${COVER.plates} ) {
+    float px = fwidth( hallAt.x ) + fwidth( hallAt.y );
+    float lamp = squareLamp( hallAt, vec2( 0.3 ), vec2( 0.0 ), 0.01 + px * 0.5 );
+    if ( isNewPart( hallAt, vWPos.y ) ) {
+      // Slats of dark wood with gaps between them.
+      float slat = abs( fract( hallAt.x / 0.14 ) - 0.5 );
+      float gap = mix( smoothstep( 0.3, 0.36, slat ), 0.32, smoothstep( 0.02, 0.1, px ) );
+      float grain = fbm( vec2( floor( hallAt.x / 0.14 ) * 3.7, hallAt.y * 0.8 ) );
+      diffuseColor.rgb = vec3( 0.2, 0.085, 0.045 ) * ( 0.7 + 0.6 * grain ) * ( 1.0 - 0.8 * gap );
+      totalEmissiveRadiance += ( 1.0 - lamp ) * diffuseColor.rgb * 0.25;
+    } else {
+      vec2 edge = abs( fract( hallAt / 0.6 ) - 0.5 );
+      float vent = squareLamp( hallAt, vec2( 0.3 ), vec2( 0.5, 0.25 ), 0.01 + px * 0.5 );
+      float tube = squareLamp( hallAt, vec2( 0.6, 0.04 ), vec2( 0.5, 0.65 ), 0.005 + px * 0.5 );
+      diffuseColor.rgb *= ( 1.0 - 0.25 * smoothstep( 0.48, 0.49, max( edge.x, edge.y ) ) * ( 1.0 - smoothstep( 0.02, 0.2, px ) ) ) * ( 1.0 - 0.72 * vent );
+      lamp = max( lamp, tube );
+      totalEmissiveRadiance += ( 1.0 - lamp ) * diffuseColor.rgb * 0.12;
+    }
+    totalEmissiveRadiance += lamp * vec3( 1.3, 1.24, 1.12 );
   } else if ( cover == ${COVER.bands} ) {
     float px = fwidth( hallAt.x ) + fwidth( hallAt.y );
     vec2 band = bandedCeiling( hallAt, 0.01 + 0.5 * px );

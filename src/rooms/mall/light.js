@@ -40,7 +40,7 @@ const PARS = /* glsl */ `
   uniform vec4 hallHeights;
   /** Metres from one floor to the next. */
   uniform float hallStorey;
-  /** The large opening in the ceiling: from, to. */
+  /** The large opening in the ceiling: from, to. It is empty for a roof that is turned. */
   uniform vec4 hallOpening;
   vec2 hallPlace( vec3 p ) {
     vec2 off = p.xz - roomFrame.xy;
@@ -81,6 +81,7 @@ export async function hallField(field, room, floor) {
   }
   await inSteps(fill())
   const texture = (data) => Object.assign(new THREE.Data3DTexture(data, nu, ny, nv), { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, needsUpdate: true })
+  const roof = skylightOf(room.hall)
   const uniforms = {
     ...field.uniforms,
     hallColour: { value: texture(colour) }, hallDir: { value: texture(dir) },
@@ -88,7 +89,7 @@ export async function hallField(field, room, floor) {
     roomBox: { value: box },
     hallHeights: { value: new THREE.Vector4(low, extent[1], floor + room.height, 0) },
     hallStorey: { value: room.hall.storeys[1].y },
-    hallOpening: { value: new THREE.Vector4(...(skylightOf(room.hall)?.at ?? [0, 0, 0, 0])) },
+    hallOpening: { value: new THREE.Vector4(...(roof && !roof.turn ? roof.at : [0, 0, 0, 0])) },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }

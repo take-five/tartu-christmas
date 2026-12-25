@@ -11,15 +11,22 @@ const RAIL = 0.08
 export const ringOf = (sides) => sides.map(({ from }) => from)
 const edgesOf = (ring) => ring.map((a, i) => [a, ring[(i + 1) % ring.length]])
 
-/** The glass roof: `at` is its place [u0, v0, u1, v1], and `eaves` its lower edge in metres above the last ceiling. A hall with `skylight: null` has none. */
+/** The glass roof: `at` is its place [u0, v0, u1, v1], `turn` turns it as in `turned`, and `eaves` is its lower edge in metres above the last ceiling. A hall with `skylight: null` has none. */
 export const skylightOf = (hall) => (hall.skylight === null ? null : { at: hall.openings[0], eaves: 0.5, ...hall.skylight })
 
 /** The corners of a hole go clockwise from above, as those of a room do. */
 const hole = (box) => rectangle(box).reverse()
 
+/** The corners of a box that is turned around the start of the room. Its second axis goes the way that an escalator with this `turn` goes up. */
+export function turned(box, turn = 0) {
+  if (!turn) return hole(box)
+  const [s, c] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)]
+  return hole(box).map(([p, q]) => [p * c + q * s, q * c - p * s])
+}
+
 /** The holes in the floor `k`. The number after the last floor stands for its ceiling, which has the glass roof. */
 export function holesIn(hall, k) {
-  if (k === hall.storeys.length) return hall.skylight === null ? [] : [hole(skylightOf(hall).at)]
+  if (k === hall.storeys.length) return hall.skylight === null ? [] : [turned(skylightOf(hall).at, skylightOf(hall).turn)]
   return hall.openings.flatMap((o) => (Array.isArray(o) ? (k ? [hole(o)] : []) : o.storeys.includes(k) ? [o.ring] : []))
 }
 

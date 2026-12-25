@@ -33,8 +33,20 @@ const RAW = {
   },
 }
 
+/** Light tiles and dark wood in the new part, brown walls and white ceilings in the old one, and names in lit boxes. */
+const GARDEN = {
+  floor: { cover: COVER.tiles, colour: '#f0efeb' },
+  ceiling: { cover: COVER.plates, colour: '#e6e4de' },
+  slab: '#f0efec', rail: '#b98a55', escalator: '#a19f9a', isGreen: false,
+  tones: { tan: '#a98660', dark: '#3a3b3f' },
+  front: {
+    wall: '#e9e7e2', wallCover: COVER.plain, street: '#23272d', foot: '#5a4a3c', strip: [1.2, 1.17, 1.08],
+    post: '#8d9094', postCover: COVER.plain, sill: '#77716a', sillHeight: 0.08, sillFront: -0.04, pane: 2.4, isBoard: false,
+  },
+}
+
 const colours = (look) => Object.fromEntries(Object.entries(look).map(([name, value]) => [name, typeof value === 'string' ? rgb(value) : value?.constructor === Object ? colours(value) : value]))
-const LOOKS = { warm: colours(WARM), white: colours(WHITE), raw: colours(RAW) }
+const LOOKS = { warm: colours(WARM), white: colours(WHITE), raw: colours(RAW), garden: colours(GARDEN) }
 
 /** The colours and surfaces of a hall by the name in its description. */
 export const looksOf = ({ look = 'warm' }) => LOOKS[look]

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { ROOMS } from '../../src/rooms/list.js'
 import { hallParts } from '../../src/rooms/mall/hall.js'
 import { hallField, lightAt } from '../../src/rooms/mall/light.js'
+import { turned } from '../../src/rooms/mall/storeys.js'
 
 const MALLS = ROOMS.filter(({ hall }) => hall)
 const MB = 1e6
@@ -17,6 +18,14 @@ for (const room of MALLS) test(`${room.name}: the hall is one mesh of solid thin
   }
   assert.ok(bytes < 20 * MB, `${bytes / MB} MB`)
   for (let i = 1; i < parts.solid.position.length; i += 3) assert.ok(parts.solid.position[i] > -0.8 && parts.solid.position[i] <= room.hall.top + 0.01)
+})
+
+test('a glass roof with a turn lies along the way of an escalator with this turn', () => {
+  const box = [-1, 0, 1, 10]
+  assert.deepEqual(turned(box), [[-1, 10], [1, 10], [1, 0], [-1, 0]])
+  const round = (ring) => ring.map((p) => p.map((v) => Math.round(v * 1000) / 1000 + 0))
+  // An escalator with a turn of 90 degrees goes up to the right.
+  assert.deepEqual(round(turned(box, 90)), [[10, 1], [10, -1], [0, -1], [0, 1]])
 })
 
 test('the light of a hall is brighter below a lamp', () => {

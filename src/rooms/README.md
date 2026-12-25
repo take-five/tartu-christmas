@@ -43,7 +43,7 @@ All sizes are in metres. A place `[u, v]` is `u` to the right of the left end of
 
 ## A hall of a mall
 
-A room with a `hall` has shops around it and can have several floors. `kaubamaja.js` and `kvartal.js` are the two halls, and their parts are in `mall/`.
+A room with a `hall` has shops around it and can have several floors. `kaubamaja.js`, `kvartal.js`, `tasku.js` and `eeden.js` are the halls, and their parts are in `mall/`.
 
     hall: {
       top: 16.6,                                  // the highest point of the glass roof above the floor
@@ -57,12 +57,13 @@ A room with a `hall` has shops around it and can have several floors. `kaubamaja
 - A side with no `kind` is a stone wall. One with a `kind` but no `name` is a window. `isExit` makes closed doors, `isStreet` marks the wall with the doors of the room, and `isNight` is a high window with the evening behind it.
 - The kinds of shops are in `src/city/facade/shopKinds.js`. Their pictures are those of the windows on the street.
 - All floors must lie within the `plan`.
-- An opening can also be `{ storeys: [1], ring }`, a polygon in the floors with these numbers. The `ring` goes clockwise. `skylight: { at: [u0, v0, u1, v1], eaves }` then gives the place of the glass roof. `skylight: null` is a hall without one.
+- An opening can also be `{ storeys: [1], ring }`, a polygon in the floors with these numbers. The `ring` goes clockwise. `skylight: { at: [u0, v0, u1, v1], eaves }` then gives the place of the glass roof. `skylight: null` is a hall without one. With `turn` the box is in axes that are turned like an escalator with this `turn`, and `bars` is the number of its beams less one.
 - `turn` of an escalator turns its way up. With 0 it goes up along `v`. `isOpenBelow` lets people walk below its high part, and `body` is the colour of its lower side.
 - `islands` of a storey are shops that stand free in the hall. Their sides go the other way round.
 - `slopes: [{ ring, from, to, rise }]` of a storey are passages that go up to a door. `flat` is the outline of the floor without them.
 - `shafts: [{ storey, top, sides }]` are parts of a hall that are higher than one floor.
-- `look` is the name of the colours and surfaces in `mall/looks.js`: `warm` for Kaubamaja, `white` for Kvartal and `raw` for Tasku. With `raw` an opening has an edge of concrete and a railing of wires.
+- `look` is the name of the colours and surfaces in `mall/looks.js`: `warm` for Kaubamaja, `white` for Kvartal, `raw` for Tasku and `garden` for Eeden. With `raw` an opening has an edge of concrete and a railing of wires.
+- `tone` of a side is one of the wall colours in the `tones` of its look. `box` is the colour of a lit box behind the name of a shop, in a look where the name stands above the glass.
 - The light of the lamps is computed once for a grid of points, so a hall can have hundreds of them. `ceilingLamps` puts them at the panels that `mall/surfaces.js` draws.
 - `storey` puts a piece, a guest or a walker on an upper floor. A piece that is `tall` is an obstacle on all floors.
 

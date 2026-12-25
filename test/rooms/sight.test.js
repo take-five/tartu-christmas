@@ -21,7 +21,7 @@ test('the walls of Tasku hide the doors at the other ends of the mall', () => {
   assert.deepEqual(from(-4, 80), [])
 })
 
-for (const name of ['kaubamaja', 'kvartal', 'tasku']) test(`${name}: a person right in front of a door or a window sees the street through it`, () => {
+for (const name of ['kaubamaja', 'kvartal', 'tasku', 'eeden']) test(`${name}: a person right in front of a door or a window sees the street through it`, () => {
   const room = roomOf(name)
   for (const opening of room.openings) for (const far of [0.1, 0.6, 1.5]) {
     const [left, right] = opening.sides.map((s) => s.in.at)

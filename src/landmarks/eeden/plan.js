@@ -53,7 +53,7 @@ export const BLOCKS = [
   { ring: [EAST, NOTCH, NOTCH_IN, NOTCH_END, TOWER, LOW_IN, LOW_BACK, SCREENS, BACK], top: Y.low, edges: ['front', 'front', 'front', null, null, null, null, 'front', 'front'] },
   {
     ring: [TOWER, NORTH, NORTH_END, HIGH, STEP_NORTH, STEP_SOUTH, CINEMA_END, RIVER, SOUTH, DOCK, SCREENS, LOW_BACK, LOW_IN], top: Y.main,
-    edges: ['front', 'front', 'front', null, null, null, 'front', Y.foot, Y.foot, Y.foot, 0.8, 0.8, 0.8],
+    edges: ['front', 'front', 'front', null, null, null, 'front', Y.foot, 'front', Y.foot, 0.8, 0.8, 0.8],
   },
   { ring: [SLOT, APOLLO, WEST, CINEMA_END, STEP_SOUTH, STEP_NORTH, HIGH_WEST], top: Y.cinema, edges: [Y.main, Y.main, 'front', 6.3, 6.3, null, null] },
   { ring: [HIGH, SLOT, HIGH_WEST, STEP_NORTH], top: Y.high, edges: [Y.main, 10.3, 10.3, 6.3] },
