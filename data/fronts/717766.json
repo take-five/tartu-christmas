@@ -1,0 +1,47 @@
+{
+  "id": 717766,
+  "address": "Roosi 26",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1236093147213552 (jorrarro, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#c4ae90",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#a08c72",
+  "frame": "#4b4540",
+  "pipe": "#4b4540",
+  "roof": {"cover": "tin", "colour": "#5c5852"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 18.3,
+      "source": "front",
+      "plinth": {"to": 2.1, "colour": "#95806f", "surface": "plaster"},
+      "windows": [{"x": [1.8, 4.0, 6.2, 13.6, 15.9], "y": 3.1, "w": 1.05, "h": 1.75, "panes": "one", "surround": "sill"}],
+      "doors": [{"x": 8.85, "y": 1.6, "w": 1.35, "h": 2.95, "colour": "#6b5145", "light": 0.6, "steps": 4}],
+      "bands": [{"y": 2.65, "h": 0.12, "d": 0.06, "colour": "#5c5046"}, {"y": 5.1, "h": 0.14, "d": 0.08}],
+      "cornice": {"h": 0.25, "d": 0.25}
+    },
+    {
+      "ringPoint": 7,
+      "length": 10.5,
+      "source": "guess",
+      "plinth": {"to": 2.1, "colour": "#95806f", "surface": "plaster"},
+      "painting": [
+        {"colour": "#efeee8", "points": [[4.75, 6.3], [5.65, 6.3], [5.65, 7.5], [4.75, 7.5]]},
+        {"colour": "#4a545c", "points": [[4.83, 6.38], [5.16, 6.38], [5.16, 7.42], [4.83, 7.42]]},
+        {"colour": "#4a545c", "points": [[5.24, 6.38], [5.57, 6.38], [5.57, 7.42], [5.24, 7.42]]}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 11.0,
+      "source": "guess",
+      "plinth": {"to": 2.3, "colour": "#95806f", "surface": "plaster"},
+      "windows": [{"x": [3.2, 7.4], "y": 3.1, "w": 1.05, "h": 1.75, "panes": "one", "surround": "sill"}],
+      "painting": [
+        {"colour": "#efeee8", "points": [[4.85, 6.4], [5.75, 6.4], [5.75, 7.6], [4.85, 7.6]]},
+        {"colour": "#4a545c", "points": [[4.93, 6.48], [5.26, 6.48], [5.26, 7.52], [4.93, 7.52]]},
+        {"colour": "#4a545c", "points": [[5.34, 6.48], [5.67, 6.48], [5.67, 7.52], [5.34, 7.52]]}
+      ]
+    }
+  ]
+}

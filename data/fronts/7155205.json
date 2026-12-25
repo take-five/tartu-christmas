@@ -1,0 +1,57 @@
+{
+  "id": 7155205,
+  "address": "Roosi 49",
+  "sources": {"gable": "https://www.mapillary.com/app/?pKey=1236093147213552 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "yard": "https://www.mapillary.com/app/?pKey=755420922338673 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "street": "https://www.mapillary.com/app/?pKey=152018264157867 (jorrarro, CC BY-SA 4.0, 2022-08-13)"},
+  "colour": "#57504a",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#403b37",
+  "frame": "#d9d9d6",
+  "pipe": "#35322f",
+  "roof": {"cover": "tin", "colour": "#3f3d3b"},
+  "walls": [
+    {
+      "ringPoint": 13,
+      "length": 9.3,
+      "source": "gable",
+      "plinth": {"to": 1.7, "colour": "#77736a", "surface": "plaster"},
+      "windows": [
+        {"x": [2.7], "y": 2.45, "w": 3.5, "h": 2.7, "panes": "triple", "surround": "none", "frame": "#2f2f30"},
+        {"x": [6.7], "y": 2.45, "w": 2.2, "h": 2.7, "panes": "pair", "surround": "none", "frame": "#2f2f30"},
+        {"x": [2.7], "y": 5.9, "w": 3.5, "h": 3.0, "panes": "triple", "surround": "none", "frame": "#2f2f30"},
+        {"x": [6.7], "y": 5.9, "w": 2.2, "h": 3.0, "panes": "pair", "surround": "none", "frame": "#2f2f30"},
+        {"x": [3.2, 5.6], "y": 0.75, "w": 1.4, "h": 0.65, "panes": "one", "surround": "none", "frame": "#2f2f30"}
+      ],
+      "painting": [
+        {"colour": "#8f989c", "points": [[3.6999999999999997, 10.7], [4.1, 10.7], [4.1, 12.1], [3.6999999999999997, 12.1]]},
+        {"colour": "#8f989c", "points": [[5.3, 10.7], [5.7, 10.7], [5.7, 12.1], [5.3, 12.1]]}
+      ]
+    },
+    {
+      "ringPoint": 14,
+      "length": 16.6,
+      "source": "yard",
+      "parts": [
+        {"from": 0, "to": 4.9, "plinth": {"to": 2.4, "colour": "#77736a", "surface": "plaster"}, "windows": [{"x": [2.6], "y": 3.8, "w": 1.6, "h": 1.5, "panes": "pair", "surround": "none"}, {"x": [2.6], "y": 7.15, "w": 1.6, "h": 1.6, "panes": "pair", "surround": "none"}], "bands": [{"y": 5.95, "h": 0.08, "d": 0.06}, {"y": 9.3, "h": 0.08, "d": 0.06}], "pilasters": {"x": [0.2, 1.3, 4.0, 4.75], "w": 0.1, "d": 0.08, "colour": "#38332f", "from": 2.4, "to": 10.5}},
+        {"from": 4.9, "to": 7.2, "plinth": {"to": 2.4, "colour": "#77736a", "surface": "plaster"}, "windows": [{"x": [6.1], "y": 3.8, "w": 1.2, "h": 1.5, "panes": "pair", "surround": "none"}, {"x": [6.1], "y": 7.15, "w": 1.2, "h": 1.6, "panes": "pair", "surround": "none"}, {"x": [6.1], "y": 10.4, "w": 1.2, "h": 1.7, "panes": "pair", "surround": "none"}], "bands": [{"y": 5.95, "h": 0.08, "d": 0.06}, {"y": 9.3, "h": 0.08, "d": 0.06}]},
+        {"from": 7.2, "to": 11.5, "plinth": {"to": 2.4, "colour": "#77736a", "surface": "plaster"}, "windows": [{"x": [9.9], "y": 3.8, "w": 1.6, "h": 1.5, "panes": "pair", "surround": "none"}, {"x": [9.9], "y": 7.15, "w": 1.6, "h": 1.6, "panes": "pair", "surround": "none"}], "bands": [{"y": 5.95, "h": 0.08, "d": 0.06}, {"y": 9.3, "h": 0.08, "d": 0.06}], "pilasters": {"x": [7.4, 8.6, 11.2], "w": 0.1, "d": 0.08, "colour": "#38332f", "from": 2.4, "to": 10.5}},
+        {"from": 11.5, "to": 16.6, "plinth": {"to": 2.4, "colour": "#77736a", "surface": "plaster"}, "windows": [{"x": [13.9], "y": 3.8, "w": 1.6, "h": 1.5, "panes": "pair", "surround": "none"}, {"x": [13.9], "y": 7.15, "w": 1.6, "h": 1.6, "panes": "pair", "surround": "none"}], "bands": [{"y": 5.95, "h": 0.08, "d": 0.06}, {"y": 9.3, "h": 0.08, "d": 0.06}], "pilasters": {"x": [12.6, 15.3, 16.3], "w": 0.1, "d": 0.08, "colour": "#38332f", "from": 2.4, "to": 10.5}}
+      ]
+    },
+    {
+      "ringPoint": 15,
+      "length": 9.7,
+      "source": "yard",
+      "plinth": {"to": 2.6, "colour": "#77736a", "surface": "plaster"},
+      "windows": [
+        {"x": [1.9, 8.0], "y": 7.8, "w": 1.55, "h": 1.5, "panes": "triple", "surround": "none"},
+        {"x": [5.1], "y": 9.3, "w": 1.25, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [4.9], "y": 6.1, "w": 1.25, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [2.2, 8.3], "y": 10.9, "w": 0.65, "h": 0.75, "panes": "one", "surround": "none"},
+        {"x": [1.7, 7.9], "y": 4.5, "w": 1.5, "h": 1.4, "panes": "triple", "surround": "none"}
+      ],
+      "doors": [{"x": 4.4, "y": 2.5, "w": 1.2, "h": 2.1, "colour": "#3b3633", "kind": "glass", "behind": "empty"}],
+      "canopies": [{"x": 4.4, "y": 4.75, "w": 3.0, "d": 1.2, "rise": 0.12, "colour": "#35322f"}]
+    }
+  ]
+}

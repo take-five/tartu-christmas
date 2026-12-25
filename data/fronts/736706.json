@@ -1,0 +1,79 @@
+{
+  "id": 736706,
+  "address": "Roosi 47",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=751990232771739 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "side": "https://www.mapillary.com/app/?pKey=1719488455083678 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "new": "https://www.mapillary.com/app/?pKey=1203483670429698 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "yard": "https://www.mapillary.com/app/?pKey=784123679385540 (jorrarro, CC BY-SA 4.0, 2022-08-13)"},
+  "colour": "#93706a",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#7d5c57",
+  "frame": "#f1efe9",
+  "pipe": "#7b7f80",
+  "roof": {"cover": "tile", "colour": "#6a5650"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 8.8,
+      "source": "front",
+      "plinth": {"to": 1.8, "colour": "#98877a", "surface": "plaster"},
+      "windows": [{"x": [2.75, 6.3], "y": 2.85, "w": 1.7, "h": 1.2, "panes": "triple", "surround": "flat"}],
+      "painting": [
+        {"colour": "#efeee8", "points": [[4.0, 5.8], [5.0, 5.8], [5.0, 6.9], [4.0, 6.9]]},
+        {"colour": "#4a545c", "points": [[4.08, 5.88], [4.46, 5.88], [4.46, 6.82], [4.08, 6.82]]},
+        {"colour": "#4a545c", "points": [[4.54, 5.88], [4.92, 5.88], [4.92, 6.82], [4.54, 6.82]]}
+      ],
+      "pipes": [0.15, 8.65]
+    },
+    {
+      "ringPoint": 4,
+      "length": 9.2,
+      "source": "side",
+      "plinth": {"to": 1.8, "colour": "#98877a", "surface": "plaster"},
+      "windows": [{"x": [5.4], "y": 2.8, "w": 0.8, "h": 1.2, "panes": "one", "surround": "flat"}],
+      "doors": [{"x": 2.5, "y": 1.0, "w": 0.9, "h": 2.1, "colour": "#7b7a78"}]
+    },
+    {
+      "ringPoint": 6,
+      "length": 7.9,
+      "source": "new",
+      "colour": "#a2553c",
+      "surface": "brick",
+      "windows": []
+    },
+    {
+      "ringPoint": 11,
+      "length": 11.0,
+      "source": "yard",
+      "colour": "#4c4f51",
+      "surface": "boards",
+      "windows": [
+        {"x": [2.6], "y": 5.4, "w": 2.2, "h": 1.6, "panes": "pair", "surround": "none"},
+        {"x": [5.8, 8.6], "y": 5.4, "w": 1.2, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [4.8], "y": 2.6, "w": 2.6, "h": 2.0, "panes": "pair", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 9,
+      "length": 3.2,
+      "source": "yard",
+      "colour": "#4c4f51",
+      "surface": "boards",
+      "windows": []
+    },
+    {
+      "ringPoint": 7,
+      "length": 3.8,
+      "source": "yard",
+      "colour": "#4c4f51",
+      "surface": "boards",
+      "windows": []
+    },
+    {
+      "ringPoint": 8,
+      "length": 1.9,
+      "source": "new",
+      "colour": "#a2553c",
+      "surface": "brick",
+      "windows": []
+    }
+  ]
+}
