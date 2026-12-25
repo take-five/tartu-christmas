@@ -30,11 +30,12 @@ function placeAt(line, s) {
 /** Angle between two streets, without their direction. */
 const across = (a, b) => Math.acos(Math.min(1, Math.abs(a.dx * b.dx + a.dz * b.dz)))
 
-/** Two streets that cross get stage 0 for the larger one and stage 1 for the other one. */
+/** Two streets that cross get stage 0 for the one with more traffic and stage 1 for the other one. Stage 0 has the longer green light. */
 function stagesOf(list) {
   const [first, second, angle] = list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b, across(a, b)])).sort((p, q) => q[2] - p[2])[0] ?? [list[0], list[0], 0]
   if (angle < ACROSS) return () => 0
-  const [main, other] = first.rank >= second.rank ? [first, second] : [second, first]
+  const more = first.edge.busy - second.edge.busy || first.rank - second.rank
+  const [main, other] = more >= 0 ? [first, second] : [second, first]
   return (d) => (across(d, main) <= across(d, other) ? 0 : 1)
 }
 

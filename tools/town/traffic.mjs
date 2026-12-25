@@ -12,6 +12,7 @@ import { walkedLines } from '../../src/town/paths.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { index, loadTown } from '../../test/town/town.js'
 import { BEHIND, FAR, chains, findJunctions, markSignals, readEdges, withoutDeadEnds } from './traffic/graph.mjs'
+import { partHalves } from './traffic/halves.mjs'
 import { findPlans } from './traffic/plans.mjs'
 import { readMap } from './traffic/osm.mjs'
 import { postsOf } from './traffic/posts.mjs'
@@ -61,8 +62,9 @@ function build(closed) {
   const { turns, numbers } = findTurns({ inner, outer, junctionOf, isJunction, bans: streets.bans, ways: streets.edges.map((e) => e.way), nodes: streets.nodes })
   const plans = findPlans({ outer, inner, map, junctionOf })
 
-  const packed = outer.map((e) => {
-    const line = thin(e.line).flat().map((v) => round(v * 10))
+  const parted = partHalves(outer)
+  const packed = outer.map((e, i) => {
+    const line = thin(parted[i]).flat().map((v) => round(v * 10))
     const deltas = [...line.slice(0, 2), ...line.slice(2).map((v, i) => v - line[i])]
     return [deltas, round(e.width * 10), e.there, e.back, e.speed, e.round ? 9 : e.rank, e.busy, numbers.get(e.a) ?? -1, numbers.get(e.b) ?? -1, ...(e.decks.length ? [e.decks.flat().map(round)] : [])]
   })
