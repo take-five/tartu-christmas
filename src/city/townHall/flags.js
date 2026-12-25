@@ -4,7 +4,7 @@ import { bar } from '../../landmarks/parts/span.js'
 import { COLOURS } from './plan.js'
 
 /** Colours from the top. */
-const ESTONIA = ['#2a6fc0', '#16171a', '#eef0f2']
+export const ESTONIA = ['#2a6fc0', '#16171a', '#eef0f2']
 const TARTU = ['#eef0f2', '#c23327']
 const UKRAINE = ['#2c62b8', '#f0c928']
 const WHITE = rgb('#e8eaec')
@@ -21,7 +21,7 @@ const [WIDTH, LENGTH] = [1.05, 1.65]
  * A flag that hangs without wind. `hoist(t)` is a point of the edge on its pole, from the top at t = 0. The cloth falls away from there
  * towards `side`, and its folds go along `across`.
  */
-function flag(ctx, hoist, side, across, colours, columns) {
+export function flag(ctx, hoist, side, across, colours, columns) {
   const point = (u, t) => {
     const [x, y, z] = hoist(t)
     const [out, fold] = [0.42 * u ** 0.6 * (1 - 0.35 * t), 0.09 * Math.sin(u * 11 + t * 2) * u]

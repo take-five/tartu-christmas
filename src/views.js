@@ -67,6 +67,7 @@ const PLACES = {
   ],
   'Districts and travel': [
     { name: 'Railway station', from: [-896, 25.6, 678], to: [-915.5, 29, 700] },
+    { name: 'Water tower', from: [-350, 25.42, 616], to: [-355, 41, 592] },
     { name: 'Bus station', from: [592, -2.8, 228], to: [574, -1.6, 224] },
     { name: 'Supilinn', from: [-462.5, -3.9, -671], to: [-496, -2, -689.5] },
     { name: 'Karlova', from: [497, 2.8, 761], to: [494.5, 4, 790] },
