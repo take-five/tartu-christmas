@@ -45,6 +45,7 @@ const PLACES = {
   'Museums and culture': [
     { name: 'Vanemuine theatre', from: [160, 9.5, 377], to: [117, 16, 412] },
     { name: 'Vanemuise kontserdimaja', from: [92, 10.7, 347], to: [80, 18, 390] },
+    { name: 'Kirjandusmuuseum', from: [-292.5, 24.48, 654], to: [-302, 28, 682] },
     { name: 'AHHAA', from: [645.5, -3.4, 344.5], to: [676, 1.8, 380] },
     { name: 'Eesti Rahva Muuseum', from: [1165, 17.6, -1691.5], to: [1276, 23.5, -1692] },
     { name: 'Tartu Linnamuuseum', from: [351, -2.76, -206], to: [372, 1.5, -210] },

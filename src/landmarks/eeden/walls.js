@@ -3,8 +3,8 @@ import { SURFACE, surfaceValue } from '../../city/wallSurfaces.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { area, offset } from '../../geo/polygon.js'
 import { face, roomLights } from '../parts/building.js'
-import { glass } from '../parts/frames.js'
-import { BLOCKS, Y, wall } from './plan.js'
+import { glass, leftToRight as wall } from '../parts/frames.js'
+import { BLOCKS, Y } from './plan.js'
 import { holes } from './pictures.js'
 
 export const GOLD = rgb('#b3946b')

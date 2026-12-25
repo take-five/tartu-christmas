@@ -1,5 +1,4 @@
-import { fromLeft } from '../parts/frames.js'
-import { facing } from '../parts/windowWall.js'
+import { leftToRight as wall } from '../parts/frames.js'
 
 /** Scene heights. The roofs are from the 3D building model, and photos show how far the walls rise above them. */
 export const Y = { foot: -5.6, floor: -4.95, low: 1.25, main: 6.75, cinema: 10.75, high: 14.65, box: 10.4 }
@@ -13,11 +12,6 @@ const SCREEN_CORNER = [1677.7, 792.03]
 // Corners between the parts of the building, where a higher part rises from a lower roof.
 const [STEP_NORTH, STEP_SOUTH, HIGH_WEST, LOW_IN, LOW_BACK] = [[1579.8, 748.4], [1588.4, 763], [1559, 760.9], [1626.7, 738.1], [1668.6, 763.8]]
 
-/** A wall for a viewer outside. `s` counts from its left end, and in `raw` from its right end, as `windowWall` needs it. */
-export const wall = (left, right) => {
-  const raw = facing(left, right, 0)
-  return { ...fromLeft(raw), raw }
-}
 export const WALLS = {
   low: wall(EAST, NOTCH),
   notch: wall(NOTCH, NOTCH_IN),
