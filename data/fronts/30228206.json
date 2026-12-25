@@ -3,7 +3,7 @@
   "address": "Magasini 5",
   "sources": {
     "air": "aerial photos of 2022-04-13, 2023-05-10 and 2024-04-27 (Maa- ja Ruumiamet, fotoladu.maaamet.ee)",
-    "osm": "OpenStreetMap, Genialistide Klubi, checked there in 2026-12",
+    "osm": "OpenStreetMap, Genialistide Klubi and the path to its door, checked there in 2026-12",
     "err": "photo of the entrance in an article of err.ee, 2025-11, for looking at only"
   },
   "colour": "#d8d3c0",
@@ -40,9 +40,20 @@
       ],
       "doors": [{"x": 14, "y": 2.1, "w": 1.6, "h": 2.6, "colour": "#5c2a26", "light": 0.5, "source": "guess"}],
       "plinth": {"to": 2.6, "colour": "#a9a497"},
-      "cornice": {"h": 0.4, "d": 0.35},
-      "lamps": [{"x": 15.6, "y": 4.6}],
-      "signs": [{"text": "GENIALISTIDE KLUBI", "kind": "board", "x": 14, "y": 5.0, "w": 3.4, "h": 0.42, "colour": "#24211f", "source": "osm"}]
+      "cornice": {"h": 0.4, "d": 0.35}
+    },
+    {
+      "ringPoint": 10,
+      "length": 14.2,
+      "source": "guess",
+      "windows": [
+        {"x": [2.2, 5.4, 8.6], "y": 2.6, "w": 1.1, "h": 1.6, "panes": "cross", "surround": "sill"},
+        {"x": [2.2, 5.4, 8.6, 12], "y": 5.9, "w": 1.1, "h": 1.6, "panes": "cross", "surround": "sill"}
+      ],
+      "doors": [{"x": 12, "y": 1.6, "w": 1.5, "h": 2.5, "colour": "#5c2a26", "light": 0.5, "source": "osm"}],
+      "plinth": {"to": 2.6, "colour": "#a9a497"},
+      "lamps": [{"x": 10.6, "y": 4.0}],
+      "signs": [{"text": "GENIALISTIDE KLUBI", "kind": "board", "x": 12, "y": 4.6, "w": 3.4, "h": 0.42, "colour": "#24211f", "source": "osm"}]
     },
     {
       "ringPoint": 8,
