@@ -1,0 +1,69 @@
+{
+  "id": 723310,
+  "address": "Raatuse 22",
+  "sources": {
+    "w2022": "https://www.mapillary.com/app/?pKey=693299915115650 (roadexplorer001, CC BY-SA 4.0, 2022)",
+    "old2020": "https://www.mapillary.com/app/?pKey=763222757710642 (jorrarro, CC BY-SA 4.0, 2020)"
+  },
+  "colour": "#c3c5c4",
+  "surface": "plaster",
+  "trim": "#c3c5c4",
+  "frame": "#5d6468",
+  "roof": {"cover": "sheet", "colour": "#83888b"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 83,
+      "source": "w2022",
+      "parts": [
+        {
+          "from": 0,
+          "to": 21.2,
+          "windows": [
+            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 3, "to": 18.2, "count": 4}, "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 3, "to": 18.2, "count": 4}, "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+          ]
+        },
+        {
+          "from": 21.2,
+          "to": 42.8,
+          "windows": [
+            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 24.4, "to": 39.6, "count": 4}, "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+          ]
+        },
+        {
+          "from": 42.8,
+          "to": 83,
+          "windows": [
+            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 4.7, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 7.8, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 10.9, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 14, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 46, "to": 79.6, "count": 7}, "y": 17, "w": 3.3, "h": 1.25, "panes": "pair", "surround": "none"},
+            {"x": {"from": 46, "to": 79.6, "count": 7}, "w": 3.3, "y": 0.35, "h": 2.9, "kind": "shop", "frame": "#6d7275"}
+          ]
+        }
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 18,
+      "source": "w2022",
+      "windows": [
+        {"x": [9.6], "y": 4.7, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [9.6], "y": 7.8, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [9.6], "y": 10.9, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [9.6], "y": 14, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"},
+        {"x": [9.6], "y": 17, "w": 0.9, "h": 1.9, "panes": "low", "surround": "none"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": 5694152,
+  "address": "Raatuse 55",
+  "empty": true,
+  "sources": {
+    "p2022": "https://www.mapillary.com/app/?pKey=369106618511365 (CC BY-SA 4.0, 2022)",
+    "ruin": "https://commons.wikimedia.org/wiki/File:Raatuse_55,_Tartu_1.JPG (CC BY-SA 3.0 ee, 2012)"
+  },
+  "colour": "#b39a86",
+  "surface": "peeling",
+  "trim": "#a08d7c",
+  "frame": "#2a2522",
+  "roof": {"cover": "tin", "colour": "#4a3c36", "eave": 10.8, "slope": 0.35},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 11.1,
+      "source": "ruin",
+      "windows": [
+        {"x": [1.5, 3.8, 6.1], "y": 1, "w": 0.95, "h": 1.7, "surround": "none", "panes": "pair", "behind": "office"},
+        {"x": [1.5, 3.8, 6.1], "y": 4.4, "w": 0.95, "h": 1.9, "surround": "none", "panes": "pair", "behind": "office"},
+        {"x": [1.5, 3.8, 6.1], "y": 7.7, "w": 0.95, "h": 1.7, "surround": "none", "panes": "pair", "behind": "office"},
+        {"x": [9.2], "y": 4.4, "w": 1.9, "h": 1.9, "surround": "none", "panes": "triple", "behind": "office"},
+        {"x": [9.2], "y": 7.7, "w": 1.9, "h": 1.7, "surround": "none", "panes": "triple", "behind": "office"}
+      ],
+      "bands": [{"y": 3.6, "h": 0.25, "d": 0.1}]
+    },
+    {"ringPoint": 2, "length": 12.6, "source": "p2022", "colour": "#7d4a3c", "surface": "brick"}
+  ]
+}

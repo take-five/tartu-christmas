@@ -1,0 +1,52 @@
+{
+  "id": 6762696,
+  "address": "Raatuse 68",
+  "sources": {
+    "y2022": "https://www.mapillary.com/app/?pKey=676983530248538 (roadexplorer001, CC BY-SA 4.0, 2022)",
+    "m2019": "https://www.mapillary.com/app/?pKey=290350642758683 (richlv, CC BY-SA 4.0, 2019)"
+  },
+  "colour": "#dedfdf",
+  "surface": "plaster",
+  "trim": "#dedfdf",
+  "frame": "#33302e",
+  "roof": {"cover": "sheet", "colour": "#8d9194"},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 30.95,
+      "source": "m2019",
+      "eave": 15.7,
+      "zones": [{"to": 4.9, "colour": "#b9b7b0"}, {"to": 15, "colour": "#43342d", "surface": "uprightBoards"}],
+      "windows": [
+        {"x": [2.7, 7.2, 10.2, 14.2, 17.4, 22.3, 28], "y": 6.1, "w": 1.9, "h": 2.1, "panes": "triple", "surround": "none"},
+        {"x": [2.7, 7.2, 10.2, 14.2, 17.4, 22.3, 28], "y": 9.3, "w": 1.9, "h": 2.1, "panes": "triple", "surround": "none"},
+        {"x": [2.7, 7.2, 10.2, 14.2, 17.4, 22.3, 28], "y": 12.4, "w": 1.9, "h": 2.1, "panes": "triple", "surround": "none"},
+        {"x": [5.95, 9.2, 12.45, 17.65, 22.75, 26, 29.2], "y": 1.35, "w": 3.1, "h": 3.2, "kind": "shop", "frame": "#6d7275"}
+      ],
+      "doors": [
+        {"x": 15.1, "y": 1.25, "w": 1.7, "h": 2.5, "kind": "glass", "colour": "#eeeeec"},
+        {"x": 20.2, "y": 1.25, "w": 1.7, "h": 2.5, "kind": "glass", "colour": "#eeeeec"}
+      ],
+      "passages": [{"x": 2.05, "y": 0.8, "w": 3.6, "h": 3.6}],
+      "bands": [{"y": 4.9, "h": 0.75, "d": 0.6}],
+      "cornice": {"h": 0.7, "d": 1.1},
+      "pilasters": {"x": [0.25, 5.2, 12.2, 19.4, 25.2, 30.7], "w": 0.4, "d": 1.08, "from": 5.65, "to": 15},
+      "balconies": [
+        {"x": 15.47, "y": 5.9, "w": 30.9, "d": 1.05, "parapet": "#a3c4bc", "colour": "#dedfdf"},
+        {"x": 15.47, "y": 9.1, "w": 30.9, "d": 1.05, "parapet": "#a3c4bc", "colour": "#dedfdf"},
+        {"x": 15.47, "y": 12.2, "w": 30.9, "d": 1.05, "parapet": "#a3c4bc", "colour": "#dedfdf"}
+      ]
+    },
+    {
+      "ringPoint": 8,
+      "length": 23.1,
+      "source": "y2022",
+      "eave": 15.6,
+      "windows": [
+        {"x": [5, 11, 17], "y": 6.4, "w": 1.1, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [5, 11, 17], "y": 9.5, "w": 1.1, "h": 1.4, "panes": "pair", "surround": "none"},
+        {"x": [5, 11, 17], "y": 12.7, "w": 1.1, "h": 1.4, "panes": "pair", "surround": "none"}
+      ]
+    }
+  ]
+}

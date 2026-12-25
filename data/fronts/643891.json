@@ -1,0 +1,37 @@
+{
+  "id": 643891,
+  "address": "Pikk 22",
+  "sources": {"old2020": "https://www.mapillary.com/app/?pKey=763222757710642 (jorrarro, CC BY-SA 4.0, 2020)"},
+  "colour": "#57463a",
+  "surface": "boards",
+  "trim": "#6a5445",
+  "frame": "#cfc9bd",
+  "pipe": "#7a2f2a",
+  "roof": {"cover": "tin", "colour": "#4e5254"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 10.2,
+      "source": "old2020",
+      "windows": [
+        {"x": [1.8, 5.1, 8.4], "y": 4.3, "w": 1, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [1.8, 8.4], "y": 1.3, "w": 1, "h": 1.5, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 5.1, "y": 0.5, "w": 1.2, "h": 2.1, "colour": "#5e2f28"}],
+      "canopies": [{"x": 5.1, "y": 3, "w": 2.2, "d": 1.2, "rise": 0.5, "colour": "#7a2f2a"}],
+      "plinth": {"to": 0.6, "colour": "#7d7a74"},
+      "pipes": [0.15]
+    },
+    {
+      "ringPoint": 1,
+      "length": 9.8,
+      "source": "old2020",
+      "windows": [
+        {"x": [2.2, 7.4], "y": 4.3, "w": 1, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [2.2, 7.4], "y": 1.3, "w": 1, "h": 1.5, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [],
+      "plinth": {"to": 0.6, "colour": "#7d7a74"}
+    }
+  ]
+}

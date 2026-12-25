@@ -1,0 +1,33 @@
+{
+  "id": 5694151,
+  "address": "Raatuse 61",
+  "sources": {
+    "y2022": "https://www.mapillary.com/app/?pKey=676983530248538 (roadexplorer001, CC BY-SA 4.0, 2022)",
+    "m2019": "https://www.mapillary.com/app/?pKey=290350642758683 (richlv, CC BY-SA 4.0, 2019)"
+  },
+  "colour": "#c9c9c5",
+  "surface": "plaster",
+  "trim": "#b5b6b4",
+  "frame": "#e6e7e6",
+  "roof": {"cover": "sheet", "colour": "#75797c"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 16.1,
+      "source": "m2019",
+      "windows": [
+        {"x": [2.3, 5.9, 9.9, 13.9], "y": 4.2, "w": 1.6, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [4.1, 7.9, 11.9], "y": 4.2, "w": 1.2, "h": 1.25, "panes": "pair", "surround": "none", "frame": "#b9babb"},
+        {"x": [2.3, 5.9, 9.9, 13.9], "y": 7, "w": 1.6, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [4.1, 7.9, 11.9], "y": 7, "w": 1.2, "h": 1.25, "panes": "pair", "surround": "none", "frame": "#b9babb"},
+        {"x": [1.6], "y": 0.45, "w": 1.9, "h": 2.2, "kind": "shop"},
+        {"x": [5.6], "y": 0.45, "w": 2.4, "h": 2.2, "kind": "shop"}
+      ],
+      "doors": [
+        {"x": 8.8, "y": 0.3, "w": 1.1, "h": 2.4, "kind": "glass", "colour": "#dfe0df"},
+        {"x": 13.6, "y": 0.3, "w": 1.2, "h": 2.3, "kind": "glass", "colour": "#dfe0df"}
+      ],
+      "signs": [{"text": "HELBERG", "kind": "board", "x": 10, "y": 3.25, "w": 2, "h": 0.6, "colour": "#1f6fb0"}]
+    }
+  ]
+}

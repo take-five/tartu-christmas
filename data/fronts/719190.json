@@ -1,0 +1,22 @@
+{
+  "id": 719190,
+  "address": "Raatuse 71",
+  "sources": {"m2019": "https://www.mapillary.com/app/?pKey=290350642758683 (richlv, CC BY-SA 4.0, 2019)"},
+  "colour": "#5a4c42",
+  "surface": "boards",
+  "trim": "#3f3530",
+  "frame": "#d9d4ca",
+  "roof": {"cover": "tin", "colour": "#34363a"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 9.1,
+      "source": "m2019",
+      "windows": [
+        {"x": [1.5, 3.6, 5.6, 7.6], "y": 4.3, "w": 1, "h": 1.6, "panes": "cross", "surround": "boards"},
+        {"x": [1.9, 7.2], "y": 0.8, "w": 1.8, "h": 1.9, "kind": "shop"}
+      ],
+      "doors": [{"x": 4.5, "y": 0.45, "w": 1.2, "h": 2.3, "colour": "#4b3a30", "light": 0.4}]
+    }
+  ]
+}

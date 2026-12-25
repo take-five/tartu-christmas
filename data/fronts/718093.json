@@ -1,0 +1,50 @@
+{
+  "id": 718093,
+  "address": "Raatuse 51",
+  "sources": {
+    "w2022": "https://www.mapillary.com/app/?pKey=693299915115650 (roadexplorer001, CC BY-SA 4.0, 2022)",
+    "e2019": "https://www.mapillary.com/app/?pKey=743132472995014 (richlv, CC BY-SA 4.0, 2019)"
+  },
+  "colour": "#5c3133",
+  "surface": "boards",
+  "trim": "#e6e1d8",
+  "frame": "#ece9e2",
+  "pipe": "#b9b9b6",
+  "roof": {"cover": "tin", "colour": "#8f9498"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 16.4,
+      "source": "e2019",
+      "windows": [
+        {"x": [2.1, 4.5, 8, 11.5, 13.9], "y": 4.5, "w": 1, "h": 1.7, "panes": "cross", "surround": "boards", "hood": "flat"},
+        {"x": [4.6, 8.1, 11.6], "y": 0.95, "w": 1, "h": 1.8, "panes": "cross", "surround": "boards", "hood": "flat"}
+      ],
+      "doors": [
+        {"x": 2.2, "y": 0.45, "w": 1.2, "h": 2.4, "colour": "#8e2f2c", "surround": "boards"},
+        {"x": 14, "y": 0.45, "w": 1.4, "h": 2.4, "colour": "#8e2f2c", "surround": "boards"}
+      ],
+      "canopies": [
+        {"x": 2.2, "y": 3.05, "w": 1.9, "d": 0.9, "rise": 0.5, "colour": "#5a5f63"},
+        {"x": 14, "y": 3.05, "w": 2.1, "d": 0.9, "rise": 0.5, "colour": "#5a5f63"}
+      ],
+      "plinth": {"to": 0.7, "colour": "#8b8d8e"},
+      "bands": [{"y": 3.75, "h": 0.16, "d": 0.05}],
+      "pipes": [15.9]
+    },
+    {
+      "ringPoint": 4,
+      "length": 11.99,
+      "source": "guess",
+      "windows": [{"x": [3.6, 8], "y": 4.5, "w": 1, "h": 1.6, "panes": "cross", "surround": "boards"}],
+      "plinth": {"to": 0.75, "colour": "#8b8d8e"}
+    },
+    {
+      "ringPoint": 6,
+      "length": 12.21,
+      "source": "guess",
+      "windows": [{"x": [4, 8.4], "y": 4.5, "w": 1, "h": 1.6, "panes": "cross", "surround": "boards"}],
+      "plinth": {"to": 0.7, "colour": "#8b8d8e"}
+    }
+  ]
+}

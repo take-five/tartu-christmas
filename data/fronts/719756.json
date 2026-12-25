@@ -1,0 +1,35 @@
+{
+  "id": 719756,
+  "address": "Raatuse 57",
+  "sources": {
+    "y2022": "https://www.mapillary.com/app/?pKey=676983530248538 (roadexplorer001, CC BY-SA 4.0, 2022)",
+    "m2019": "https://www.mapillary.com/app/?pKey=290350642758683 (richlv, CC BY-SA 4.0, 2019)"
+  },
+  "colour": "#b98a3a",
+  "surface": "boards",
+  "trim": "#5a4130",
+  "frame": "#e8e4da",
+  "pipe": "#8f9498",
+  "roof": {"cover": "tin", "colour": "#8f9498"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 14,
+      "source": "y2022",
+      "zones": [{"to": 2.9, "colour": "#a3a8ad", "surface": "plaster"}],
+      "windows": [
+        {"x": [2.1, 4.6, 7.1, 9.6, 12.1], "y": 0.95, "w": 0.9, "h": 1.25, "panes": "pair", "surround": "none"},
+        {"x": [2.1, 4.6, 7.1, 9.6, 12.1], "y": 3.55, "w": 1, "h": 1.35, "panes": "cross", "surround": "boards"},
+        {"x": [2.1, 4.6, 7.1, 9.6, 12.1], "y": 6.1, "w": 1, "h": 1.4, "panes": "cross", "surround": "boards"}
+      ],
+      "pipes": [13.8]
+    },
+    {
+      "ringPoint": 7,
+      "length": 10.42,
+      "source": "guess",
+      "zones": [{"to": 2.9, "colour": "#a3a8ad", "surface": "plaster"}],
+      "windows": [{"x": [3, 7.2], "y": 6.1, "w": 1, "h": 1.4, "panes": "cross", "surround": "boards"}]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": 716981,
+  "address": "Raatuse 60",
+  "sources": {
+    "l2019": "https://www.mapillary.com/app/?pKey=4137932806227683 (richlv, CC BY-SA 4.0, 2019)",
+    "w2022": "https://www.mapillary.com/app/?pKey=693299915115650 (roadexplorer001, CC BY-SA 4.0, 2022)"
+  },
+  "colour": "#cfcfca",
+  "surface": "boards",
+  "trim": "#cfcfca",
+  "frame": "#3a2d27",
+  "pipe": "#cfcfca",
+  "roof": {"cover": "tin", "colour": "#8a4e33"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 9.8,
+      "source": "l2019",
+      "windows": [
+        {"x": [2.4, 4.9, 7.3], "y": 4.2, "w": 1.3, "h": 1.65, "panes": "pair", "surround": "none"},
+        {"x": [2.4, 4.9, 7.3], "y": 0.85, "w": 1.35, "h": 2.4, "kind": "shop"}
+      ],
+      "pipes": [0.12]
+    },
+    {
+      "ringPoint": 0,
+      "length": 15.83,
+      "parts": [
+        {"from": 0, "to": 2.05},
+        {
+          "from": 2.05,
+          "to": 15.83,
+          "source": "l2019",
+          "windows": [
+            {"x": [4.5, 8.5], "y": 4.2, "w": 1.1, "h": 1.4, "panes": "pair", "surround": "none", "source": "guess"},
+            {"x": [4.5, 8.5], "y": 1.3, "w": 1.1, "h": 1.4, "panes": "pair", "surround": "none", "source": "guess"}
+          ],
+          "doors": [{"x": 13.6, "y": 0.75, "w": 1.6, "h": 2.3, "kind": "glass", "colour": "#3a2d27"}],
+          "canopies": [{"x": 13.6, "y": 3.35, "w": 2.6, "d": 1.1, "rise": 0.4, "colour": "#33363a"}],
+          "signs": [{"text": "LILLED", "kind": "board", "x": 12.4, "y": 5.1, "w": 2.8, "h": 0.7, "colour": "#d9d6d2"}]
+        }
+      ]
+    }
+  ]
+}

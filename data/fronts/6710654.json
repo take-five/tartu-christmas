@@ -1,0 +1,24 @@
+{
+  "id": 6710654,
+  "address": "Raatuse 63",
+  "sources": {"m2019": "https://www.mapillary.com/app/?pKey=290350642758683 (richlv, CC BY-SA 4.0, 2019)"},
+  "colour": "#dfddd7",
+  "surface": "plaster",
+  "trim": "#5d4638",
+  "frame": "#4b3a30",
+  "roof": {"cover": "sheet", "colour": "#75797c"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 13.5,
+      "source": "m2019",
+      "windows": [
+        {"x": [1.2, 2.25, 3.6, 4.55, 5.5, 7.1, 8.1, 9.1, 10.5, 11.5], "y": 3.8, "w": 0.65, "h": 1.4, "panes": "low", "surround": "none"},
+        {"x": [1.2, 2.25, 3.6, 4.55, 5.5, 7.1, 8.1, 9.1, 10.5, 11.5], "y": 6.7, "w": 0.65, "h": 1.4, "panes": "low", "surround": "none"},
+        {"x": [1.2, 2.9, 4.6], "y": 0.2, "w": 1.4, "h": 2.1, "kind": "shop"}
+      ],
+      "panels": [{"x": [1.2, 2.25, 3.6, 4.55, 5.5, 7.1, 8.1, 9.1, 10.5, 11.5], "y": 5.3, "w": 0.65, "h": 1.3, "d": 0.03, "colour": "#5d4638"}],
+      "passages": [{"x": 9.6, "y": -0.2, "w": 5.4, "h": 2.9}]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": 8710040,
+  "address": "Raatuse 64",
+  "sources": {},
+  "colour": "#d8d4ca",
+  "surface": "plaster",
+  "trim": "#d8d4ca",
+  "frame": "#3b3e42",
+  "roof": {"cover": "sheet", "colour": "#6d7174", "eave": 17, "rise": 0.3},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 28.5,
+      "source": "guess",
+      "zones": [{"to": 3.9, "colour": "#6b6660"}],
+      "windows": [
+        {"x": {"from": 2.4, "to": 26.1, "count": 7}, "y": 4.9, "w": 1.8, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": {"from": 2.4, "to": 26.1, "count": 7}, "y": 8, "w": 1.8, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": {"from": 2.4, "to": 26.1, "count": 7}, "y": 11.1, "w": 1.8, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": {"from": 2.4, "to": 26.1, "count": 7}, "y": 14.2, "w": 1.8, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [2.4, 6.35, 10.3, 18.2, 22.15, 26.1], "y": 0.2, "w": 3.2, "h": 2.9, "kind": "shop"}
+      ],
+      "doors": [{"x": 14.25, "y": 0, "w": 1.6, "h": 2.5, "kind": "glass", "colour": "#3b3e42"}],
+      "balconies": [
+        {"x": 6.35, "y": 4.55, "w": 3.4, "d": 1.2, "parapet": "#9db0ab", "colour": "#8d8f90"},
+        {"x": 22.15, "y": 4.55, "w": 3.4, "d": 1.2, "parapet": "#9db0ab", "colour": "#8d8f90"},
+        {"x": 6.35, "y": 7.65, "w": 3.4, "d": 1.2, "parapet": "#9db0ab", "colour": "#8d8f90"},
+        {"x": 22.15, "y": 7.65, "w": 3.4, "d": 1.2, "parapet": "#9db0ab", "colour": "#8d8f90"},
+        {"x": 6.35, "y": 10.75, "w": 3.4, "d": 1.2, "parapet": "#9db0ab", "colour": "#8d8f90"},
+        {"x": 22.15, "y": 10.75, "w": 3.4, "d": 1.2, "parapet": "#9db0ab", "colour": "#8d8f90"},
+        {"x": 6.35, "y": 13.85, "w": 3.4, "d": 1.2, "parapet": "#9db0ab", "colour": "#8d8f90"},
+        {"x": 22.15, "y": 13.85, "w": 3.4, "d": 1.2, "parapet": "#9db0ab", "colour": "#8d8f90"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 12.5,
+      "source": "guess",
+      "zones": [{"to": 3.9, "colour": "#6b6660"}],
+      "windows": [
+        {"x": [3.2, 9.3], "y": 4.9, "w": 1.5, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [3.2, 9.3], "y": 8, "w": 1.5, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [3.2, 9.3], "y": 11.1, "w": 1.5, "h": 1.7, "panes": "pair", "surround": "none"},
+        {"x": [3.2, 9.3], "y": 14.2, "w": 1.5, "h": 1.7, "panes": "pair", "surround": "none"}
+      ]
+    }
+  ]
+}

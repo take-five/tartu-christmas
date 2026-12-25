@@ -1,0 +1,88 @@
+{
+  "id": 644832,
+  "address": "Raatuse 49",
+  "sources": {
+    "w2022": "https://www.mapillary.com/app/?pKey=693299915115650 (roadexplorer001, CC BY-SA 4.0, 2022)",
+    "e2019": "https://www.mapillary.com/app/?pKey=743132472995014 (richlv, CC BY-SA 4.0, 2019)",
+    "pikk2020": "https://www.mapillary.com/app/?pKey=470497300682850 (jorrarro, CC BY-SA 4.0, 2020)"
+  },
+  "colour": "#7c4a3c",
+  "surface": "brick",
+  "trim": "#8a5546",
+  "frame": "#d5d3cc",
+  "pipe": "#2e3138",
+  "roof": {"cover": "tin", "colour": "#2f3238"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 12.8,
+      "source": "w2022",
+      "colour": "#2e3138",
+      "surface": "plaster",
+      "zones": [{"to": 8.4, "colour": "#7c4a3c", "surface": "brick"}],
+      "windows": [
+        {"x": [1.55, 3.2, 5.6, 7.25, 9.6, 11.25], "y": 2.5, "w": 1, "h": 1.8, "panes": "cross", "surround": "none"},
+        {"x": [1.55, 3.2, 5.6, 7.25, 9.6, 11.25], "y": 5.75, "w": 1, "h": 1.75, "panes": "cross", "surround": "none"},
+        {"x": [1.55, 3.2, 5.6, 7.25, 9.6, 11.25], "y": 8.7, "w": 0.8, "h": 0.95, "panes": "pair", "surround": "none", "frame": "#3a3d44"}
+      ],
+      "plinth": {"to": 0.7, "colour": "#8d857b"},
+      "bands": [{"y": 4.9, "h": 0.28, "d": 0.08, "colour": "#7c4a3c"}, {"y": 8.05, "h": 0.35, "d": 0.22, "colour": "#7c4a3c"}],
+      "pilasters": {"x": [0.3, 4.4, 8.42, 12.5], "w": 0.45, "d": 0.07, "to": 8.05, "colour": "#7c4a3c"},
+      "pipes": [0.12],
+      "lamps": [{"x": 12.35, "y": 3.4}]
+    },
+    {
+      "ringPoint": 5,
+      "length": 10.69,
+      "source": "guess",
+      "colour": "#2e3138",
+      "surface": "plaster",
+      "zones": [{"to": 8.4, "colour": "#7c4a3c", "surface": "brick"}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 10.82,
+      "source": "guess",
+      "colour": "#2e3138",
+      "surface": "plaster",
+      "zones": [{"to": 8.4, "colour": "#7c4a3c", "surface": "brick"}]
+    },
+    {
+      "ringPoint": 4,
+      "length": 4.65,
+      "source": "pikk2020",
+      "colour": "#2e3138",
+      "surface": "plaster",
+      "zones": [{"to": 8.4, "colour": "#7c4a3c", "surface": "brick"}],
+      "windows": [
+        {"x": [1.3, 3.3], "y": 2.5, "w": 1, "h": 1.7, "panes": "cross", "surround": "none"},
+        {"x": [1.3, 3.3], "y": 5.75, "w": 1, "h": 1.6, "panes": "cross", "surround": "none"},
+        {"x": [1.3, 3.3], "y": 8.7, "w": 0.9, "h": 1.2, "panes": "pair", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 5.95,
+      "source": "pikk2020",
+      "colour": "#2e3138",
+      "surface": "plaster",
+      "zones": [{"to": 8.4, "colour": "#7c4a3c", "surface": "brick"}],
+      "windows": [
+        {"x": [1.6, 4.2], "y": 2.5, "w": 1, "h": 1.7, "panes": "cross", "surround": "none"},
+        {"x": [1.6, 4.2], "y": 5.75, "w": 1, "h": 1.6, "panes": "cross", "surround": "none"},
+        {"x": [1.6, 4.2], "y": 8.7, "w": 0.9, "h": 1.2, "panes": "pair", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 3.85,
+      "source": "pikk2020",
+      "colour": "#6d685b",
+      "surface": "plaster",
+      "windows": [{"x": [1.9], "y": 3.2, "w": 0.7, "h": 5.8, "panes": "low", "surround": "none"}],
+      "doors": [{"x": 1.9, "y": 0.25, "w": 1.1, "h": 2.1, "colour": "#4a4a48"}]
+    },
+    {"ringPoint": 1, "length": 4.2, "source": "pikk2020", "colour": "#6d685b", "surface": "plaster"},
+    {"ringPoint": 3, "length": 4.2, "source": "pikk2020", "colour": "#6d685b", "surface": "plaster"}
+  ]
+}
