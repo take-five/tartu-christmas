@@ -40,7 +40,7 @@ export function endsOf(ring, passage) {
 }
 
 /** The corners of the outline from one place on it to another one, in the order of the outline. */
-function along(ring, from, to) {
+export function along(ring, from, to) {
   const points = [from.at]
   let { i, t } = from
   while (i !== to.i || t > to.t) {

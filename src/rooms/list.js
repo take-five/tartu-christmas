@@ -1,0 +1,12 @@
+import { Room } from './Room.js'
+import { TEST_ROOM } from './testRoom.js'
+
+/** The rooms of the city. `house` is the id of the house or of the landmark. */
+export const ROOMS = []
+
+/** Adds the room for development. The page and its worker each call it before they build the city. */
+export function addTestRoom() {
+  if (!ROOMS.some((room) => room.name === TEST_ROOM.name)) ROOMS.push(new Room(TEST_ROOM))
+}
+
+export const roomsOf = (house) => ROOMS.filter((room) => room.house === house)
