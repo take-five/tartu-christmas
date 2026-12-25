@@ -1,10 +1,11 @@
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
+import { REVEAL } from '../city/facade.js'
 import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
 import { leafPanes } from './leaf.js'
 import { nearestOn } from './hollow.js'
 
 /** The glass and the closed door lie this far behind the wall, in metres. */
-export const GLASS = 0.14
+export const GLASS = REVEAL
 const [FRAME, FOOT] = [0.07, 0.4]
 /** The wood texture is dark, and doors are painted. */
 const DOOR_LIGHT = 1.9
@@ -27,6 +28,8 @@ export function measuredOpenings(room, ring, ground) {
  * It also has a picture of the closed front, as a figure that the page leaves out while it draws the room, see Rooms.js.
  */
 export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left, right] }], top }, { ground, colour, near }) {
+  // A wall from data/fronts draws its own openings, see describedWall.js.
+  if (room.isDescribed) return
   const w = Math.hypot(right[0] - left[0], right[1] - left[1])
   const { into } = opening.frame
   const wall = wallFrame(left, [(right[0] - left[0]) / w, (right[1] - left[1]) / w], into.map((v) => -v))
@@ -55,9 +58,10 @@ export function addOpening(ctx, { room, opening, floor, ends: [{ corners: [left,
 }
 
 /** Notes which triangles `draw` adds, in the form that Tiles.js leaves out for the statues. */
-function asFigure(ctx, room, [x, y, z], draw) {
+export function asFigure(ctx, room, [x, y, z], draw) {
   const before = Object.entries(ctx.builders).map(([name, builder]) => [name, builder, builder.index.length])
   draw()
   const spans = Object.fromEntries(before.filter(([, { index }, start]) => index.length > start).map(([name, { index }, start]) => [name, [start, index.length - start]]))
-  ctx.figures.push({ room: room.name, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1], spans })
+  // Only a tile can leave them out, and a tool that draws one house has no list.
+  ctx.figures?.push({ room: room.name, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1], spans })
 }

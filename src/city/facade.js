@@ -36,7 +36,7 @@ export function opening(ctx, wall, cell, o, colour, lightLevel, random) {
   const at = wall.at
   // `wet` is how much water runs down at the top edge of a part of the wall.
   const wet = o.wet ?? 0
-  const flush = ctx.flush && !o.through
+  const flush = ctx.flush && !o.through && !o.room
   const deep = flush ? -FLUSH : o.depth ?? REVEAL
   const face = (s0, s1, y0, y1, share) => {
     if (s1 - s0 > 0.01 && y1 - y0 > 0.01) wallFace(ctx, wall, [s0, s1, y0, y1], o.zones, colour, [0, 0, wet * share, wet * share])

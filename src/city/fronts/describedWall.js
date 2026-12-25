@@ -8,6 +8,7 @@ import { shopSeed } from '../facade/shopKinds.js'
 import { kindAt } from '../facade/shopsIn.js'
 import { sash, shutters, surround } from '../facade/windows.js'
 import { OFFICE } from '../facade/glass.js'
+import { asFigure } from '../../rooms/front.js'
 import { ROOF, SURFACE, surfaceValue } from '../wallSurfaces.js'
 import { balcony, floodlight, swag, wallLamp } from './parts.js'
 import { crownOf, riseOf } from '../facade/arch.js'
@@ -124,13 +125,15 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
 
   const described = openingsOf(front).map((o) => ({ ...o, s: sOf(o.x), zones, wet: 0.9, ...(o.kind === 'passage' ? PASSAGE : o.kind === 'blind' ? BLIND : {}) }))
   // A real passage takes the place of its dark picture, and keeps its arch.
-  const through = holes.map(({ s0, s1, top }) => {
+  const through = holes.filter(({ room }) => !room?.isDescribed).map(({ s0, s1, top }) => {
     const [s, w, y] = [(s0 + s1) / 2, s1 - s0, low - FOOT]
     const { arch } = described.find((o) => o.kind === 'passage' && Math.abs(o.s - s) < (o.w + w) / 2) ?? {}
     const rise = arch ? riseOf({ arch, w }) : 0
     return { kind: 'passage', name: 'through', through: true, s, w, y, h: top - rise - y, arch, zones, wet: 0.9 }
   })
   const openings = [...described.filter((o) => !through.some((t) => Math.abs(o.s - t.s) < (o.w + t.w) / 2 && o.y < t.y + t.h)), ...through]
+  // A room that the player can enter is behind the described openings, and they stay as they are.
+  for (const { s0, s1, room } of holes) if (room?.isDescribed) for (const o of described) if (Math.abs(o.s - (s0 + s1) / 2) < 0.1 && o.behind) o.room = room
   for (const o of openings) o.upstairs = o.door && !o.steps && o.y - soilUnder(wall, o.s, ground) > UPSTAIRS
   for (const o of openings) if (o.kind === 'panel') Object.assign(o, { solid: rgb(o.colour ?? look.door).map((c) => c * DOOR_LIGHT), light: o.light ?? 0 })
 
@@ -150,7 +153,12 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     // All windows of a shop that we know are lit together. Only a shop without a source can be closed.
     const light = kind === 'empty' ? Math.min(chosen, DARK) : known && !look.dark ? Math.max(chosen, LIT) : chosen
     if (near && o.arch && o.surround && o.surround !== 'none') Object.assign(o, { archTrim: paintOf(o.trim, trim), archBand: o.surround === 'wide' ? 0.42 : 0.2 })
-    opening(ctx, wall, cell, o, zoneAt(o.y + o.h / 2), light, office ? () => OFFICE + random() : shop ? () => shopSeed(kind, random(), o.door) : random)
+    const seed = office ? () => OFFICE + random() : shop ? () => shopSeed(kind, random(), o.door) : random
+    const fill = (c, what) => opening(ctx, wall, c, what, zoneAt(o.y + o.h / 2), light, seed)
+    // The page leaves the glass out while it draws the room, and the leaf of a door too.
+    const closed = (draw) => (o.room ? asFigure(ctx, o.room, wall.at(o.s, o.y), draw) : draw())
+    if (o.room) fill(cell, { ...o, through: true })
+    closed(() => fill(o.room ? { s0: o.s - o.w / 2, s1: o.s + o.w / 2, y0: o.y, y1: o.y + o.h } : cell, o))
     if (shop && light > 0.5) {
       const [x, , z] = wall.at(o.s, 0, 1.5)
       ctx.field.add(x, ground(x, z) + 1.5, z, '#ffb060', 1.9, 6)
@@ -160,8 +168,8 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     const reach = o.w / 2 + (o.shutters ? 0.2 + o.w * 0.48 : 0.35)
     taken.push([o.s - reach, o.s + reach, o.y - 0.32, crownOf(o) + (o.hood ? 0.7 : 0.35)])
     trimSkin()
-    if (o.kind === 'glass' && light > 0.5) openSign(ctx, wall, o)
-    dress(ctx, wall, o, { trim: paintOf(o.trim, trim), frame: paintOf(o.frame, frame), kind: o.surround ?? look.surround, panes: o.panes ?? look.panes, door: rgb(o.colour ?? look.door), ground })
+    if (o.kind === 'glass' && light > 0.5) closed(() => openSign(ctx, wall, o))
+    dress(ctx, wall, o, { closed: o.door ? closed : (draw) => draw(), trim: paintOf(o.trim, trim), frame: paintOf(o.frame, frame), kind: o.surround ?? look.surround, panes: o.panes ?? look.panes, door: rgb(o.colour ?? look.door), ground })
   }
 
   const beside = (y0, y1) => openings.filter((o) => o.y < y1 && crownOf(o) > y0).map((o) => [o.s - o.w / 2, o.s + o.w / 2])
@@ -261,10 +269,10 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
 }
 
 /** Frames, trims and small parts of one opening. They exist near the player only. */
-function dress(ctx, wall, o, { trim, frame, kind, panes, door, ground }) {
+function dress(ctx, wall, o, { closed, trim, frame, kind, panes, door, ground }) {
   if (o.kind === 'passage') return
   if (o.kind === 'panel') panelDoor(ctx, wall, o, door, o.upstairs ? null : soilUnder(wall, o.s, ground))
-  else if (o.kind === 'glass') sash(ctx, wall, o, door, 'door')
+  else if (o.kind === 'glass') closed(() => sash(ctx, wall, o, door, 'door'))
   else if (o.kind === 'shop') sash(ctx, wall, o, frame, o.panes ?? (o.w > 2 ? 'wideShop' : 'shop'))
   else if (o.kind === 'sash') sash(ctx, wall, o, frame, panes)
   if (!o.arch && !(o.kind === 'shop' && !o.surround)) {
