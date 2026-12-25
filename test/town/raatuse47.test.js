@@ -5,6 +5,7 @@ import { raatuse47 } from '../../src/landmarks/index.js'
 import { buildTile } from '../../src/tiles/buildTile.js'
 import { tileOf } from '../../src/tiles/grid.js'
 import { checkLandmark, holesIn } from '../support/landmark.js'
+import { go, walkerIn } from '../support/walk.js'
 import { loadTown, outsideSite } from './town.js'
 
 const ID = 6586110
@@ -54,4 +55,20 @@ test('people can walk through the car port of Raatuse 47', () => {
   const hit = (x, z) => near.ctx.colliders.some((c) => (c.ring ? inside(c.ring, x, z) : (c.from ? distanceToSegment(x, z, c.from, c.to) : Math.hypot(c.x - x, c.z - z)) < c.r + 0.3))
   assert.ok(!hit(703.5, -290.5))
   assert.ok(hit(699, -289))
+})
+
+test('the street file of Raatuse has all its lamps, and the town adds none there', () => {
+  const street = city.streets.find(({ name }) => name === 'Raatuse')
+  const [{ ring }] = street.lampsKnown
+  const ofTown = [...city.town.chunks.values()].flatMap((c) => [...c.byTile.lamps.values()].flat())
+  assert.ok(ofTown.length > 0)
+  assert.deepEqual(ofTown.filter(({ x, z }) => inside(ring, x, z)), [])
+  assert.deepEqual(city.lamps.filter(({ x, z }) => inside(ring, x, z)).map(({ kind }) => kind), street.lamps.map(({ kind }) => kind))
+})
+
+test('the player can walk along both pavements of Raatuse', () => {
+  for (const line of [[[691, -302.5], [797, -353.2]], [[688, -314], [797, -365]]]) {
+    const w = walkerIn(city)(...line[0])
+    assert.equal(go(w, ...line[1], 120), true, `stopped at ${w.x}, ${w.z}`)
+  }
 })
