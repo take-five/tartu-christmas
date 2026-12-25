@@ -22,7 +22,7 @@ const FIRST_SIDES = [
   { from: [-7.6, 0.5], isStreet: true },
   shop([-15, 0.5], 'GARDEST', 'flowers'), pane([-15, 4], 'flowers'), pane([-16.5, 4.2], 'flowers'), pane([-17.9, 4.9], 'flowers'),
   wall([-19.2, 6.5]), pane([-19.6, 8.1], 'clothes'), shop([-19.4, 9.4], 'GIVEN', 'clothes'), wall([-18, 13.9]),
-  shop([-17.8, 14.6], 'KFC', 'restaurant', RED, 0.4), pane([-14.5, 24.4], 'restaurant'),
+  shop([-17.8, 14.6], 'KFC', 'fast', RED, 0.4), pane([-14.5, 24.4], 'fast'),
   shop([-13.7, 29.3], 'IDEAAL KOSMEETIKA', 'beauty'), shop([-13.8, 42.5], 'GANT', 'clothes', WHITE, 0.36),
   // The passage goes on into the glass house behind.
   wall([-13.8, 62.6]), shop([-13.9, 66.4], 'THE BODY SHOP', 'beauty'), shop([-13.9, 76], 'EXPRESSIONS', 'beauty', VIOLET), pane([-14, 84.3], 'beauty'), wall([-14.9, 85.6]),
@@ -34,13 +34,13 @@ const FIRST_SIDES = [
   shop([-25.9, 104.8], 'NIKE', 'clothes', YELLOW, 0.42), shop([-25, 114.1], 'LINDEX', 'clothes', RED, 0.42), wall([-24.2, 120.7]), wall([-23.4, 127.4]),
   shop([-22.3, 131.5], 'ERGO', 'hall', ORANGE, 0.36), shop([-20.9, 135.9], 'KUNST & HOBI', 'books', WHITE, 0.3),
   { from: [-15.5, 152.9], isStreet: true },
-  shop([-10.9, 151.25], 'HEMTEX', 'gifts', WHITE, 0.36), shop([-16.3, 131.2], 'HEMTEX', 'gifts', WHITE, 0.36), shop([-18.05, 120], 'EXPERIENSO', 'grocery', WHITE, 0.3), shop([-18.8, 113.9], 'BRAIN GAMES', 'books', YELLOW, 0.36), pane([-20.3, 103.3], 'books'), wall([-18.8, 100]), wall([-15.9, 99.4]),
+  shop([-10.9, 151.25], 'HEMTEX', 'gifts', WHITE, 0.36), shop([-16.3, 131.2], 'HEMTEX', 'gifts', WHITE, 0.36), shop([-18.05, 120], 'EXPERIENSO', 'grocery', WHITE, 0.3), shop([-18.8, 113.9], 'BRAIN GAMES', 'toys', YELLOW, 0.36), pane([-20.3, 103.3], 'toys'), wall([-18.8, 100]), wall([-15.9, 99.4]),
   shop([-16.25, 93.4], 'RIMI', 'grocery', RED, 0.42), wall([0.8, 90.5]),
   shop([0.5, 89.9], 'NORMAN OPTIKA', 'optics', BLUE), shop([-0.65, 83], 'KLICK', 'phones', RED), shop([-1.45, 78], 'APOTHEKA', 'pharmacy', ORANGE), shop([-2.8, 70.1], 'APOTHEKA', 'pharmacy', ORANGE), pane([4.5, 68.7], 'pharmacy'),
   wall([15.5, 68.7]), { from: [15.04, 65.21], isStreet: true }, wall([14.32, 61.05]), wall([8.85, 60.85]), wall([8.85, 63.4]), wall([-8.7, 63.4]), wall([-8.7, 62.6]), wall([7.95, 62.6]), wall([7.95, 55.2]),
-  shop([3.75, 55.2], 'VEIPLAND', 'gifts'), wall([-0.55, 55.2]), wall([-0.55, 51.6]),
-  pane([-7.6, 51.5], 'empty'), shop([-7.5, 47.1], 'CITY GOLD', 'gifts', GOLD), shop([-7.5, 39.5], 'GOLDTIME', 'gifts', YELLOW),
-  pane([-7.7, 32.7], 'gifts'), pane([-7.1, 30.8], 'gifts'), wall([-5.9, 29.6]), wall([-4.5, 29.2]),
+  shop([3.75, 55.2], 'VEIPLAND', 'goods'), wall([-0.55, 55.2]), wall([-0.55, 51.6]),
+  pane([-7.6, 51.5], 'empty'), shop([-7.5, 47.1], 'CITY GOLD', 'jewellery', GOLD), shop([-7.5, 39.5], 'GOLDTIME', 'jewellery', YELLOW),
+  pane([-7.7, 32.7], 'jewellery'), pane([-7.1, 30.8], 'jewellery'), wall([-5.9, 29.6]), wall([-4.5, 29.2]),
   shop([0.8, 30.1], 'MOHITO', 'clothes', WHITE, 0.36), pane([16.7, 33.2], 'clothes'), shop([23.9, 34.5], 'MOHITO', 'clothes'), pane([31.4, 33.7], 'clothes'),
   wall([37.2, 33.2]), pane([38.5, 32.6], 'clothes'), shop([39.6, 30.8], 'HOUSE', 'clothes', WHITE, 0.36),
   // The way to Soola street goes through this shop.
@@ -64,7 +64,7 @@ const FOURTH_SIDES = [
   wall([-0.5, 0.5]), glass([-7, 0.5]), screen([-17.05, 0.5]), screen([-18.59, 0.86]), screen([-20.22, 1.83]), screen([-21.18, 2.78]), screen([-22.18, 4.21]),
   glass([-23.16, 6.48]), glass([-23.86, 9.42]), glass([-24.2, 13]), shop([-24.65, 20.5], 'BABYBACK RIBS', 'restaurant', ORANGE),
   pane([-17.8, 22.6], 'restaurant'), pane([-17.5, 33.4], 'restaurant'), pane([-12.3, 38.5], 'restaurant'),
-  shop([-11.8, 41.9], 'YAKUZA', 'restaurant', RED, 0.36), shop([-10.2, 52], 'MONK', 'restaurant'), wall([-8.9, 61.7]),
+  shop([-11.8, 41.9], 'YAKUZA', 'sushi', RED, 0.36), shop([-10.2, 52], 'MONK', 'restaurant'), wall([-8.9, 61.7]),
   shop([-2.9, 61.3], 'APOLLO KINO', 'hall', ORANGE, 0.4), wall([-8, 26.4]), shop([-7.4, 25.9], 'GYM', 'empty', WHITE, 0.4), wall([1, 8.4]),
 ]
 

@@ -20,17 +20,17 @@ const street = (from) => ({ from, isStreet: true })
 /** Each side starts at `from` and ends where the next one starts. They go round clockwise, as seen from above. */
 const FIRST_SIDES = [
   street([6.28, 0.45]), wall([0.45, 0.45]),
-  shop([0.1, 6], 'PIZZAKIOSK', 'cafe', WHITE, RED), shop([-7.1, 1.3], 'KRABA', 'gifts', WHITE, NAVY), pane([-9.3, 3.7], 'grocery'),
+  shop([0.1, 6], 'PIZZAKIOSK', 'fast', WHITE, RED), shop([-7.1, 1.3], 'KRABA', 'goods', WHITE, NAVY), pane([-9.3, 3.7], 'goods'),
   shop([-9.5, 7.7], 'PEPCO', 'clothes', WHITE, BLUE), pane([-7, 12.5], 'clothes'), wall([-3.1, 14.7]),
-  pane([-0.2, 14.8], 'empty'), shop([-0.46, 21.3], 'PERE OPTIKA', 'optics', WHITE, GREEN), shop([-0.69, 26.9], 'HANDYMANN', 'gifts', YELLOW, BLACK),
-  shop([-1.11, 37.4], 'VEIPLAND', 'gifts', WHITE, TEAL), shop([-1.44, 45.7], 'ALZGAMER', 'phones', ORANGE, BLACK),
-  wall([-1.8, 54.4]), wall([-3.6, 54.5]), wall([-3.8, 59.6]), wall([-3, 59.6]), shop([-2.1, 61], 'AVANCIA', 'hair', WHITE, '#2f6fa8'), shop([-2.2, 63.7], 'MYSUSHI', 'restaurant', WHITE, BLACK),
+  pane([-0.2, 14.8], 'empty'), shop([-0.46, 21.3], 'PERE OPTIKA', 'optics', WHITE, GREEN), shop([-0.69, 26.9], 'HANDYMANN', 'goods', YELLOW, BLACK),
+  shop([-1.11, 37.4], 'VEIPLAND', 'goods', WHITE, TEAL), shop([-1.44, 45.7], 'ALZGAMER', 'phones', ORANGE, BLACK),
+  wall([-1.8, 54.4]), wall([-3.6, 54.5]), wall([-3.8, 59.6]), wall([-3, 59.6]), shop([-2.1, 61], 'AVANCIA', 'hair', WHITE, '#2f6fa8'), shop([-2.2, 63.7], 'MYSUSHI', 'sushi', WHITE, BLACK),
   // The older part of the house has walls of a light brown.
   wall([-3.8, 70.5], 'tan'), wall([-8.7, 70.3], 'tan'), shop([-8.8, 72.9], 'BROWBAR', 'beauty', BLACK, WHITE, 'tan'), wall([-12.9, 72.7], 'tan'),
   shop([-13.1, 72.7], 'EVELIN KOSMEETIKA', 'beauty', WHITE, '#b0306a', 'tan'), shop([-19.1, 72.1], 'ROMA GOLD', 'jewellery', GOLD, WHITE, 'tan'), shop([-23.5, 71.5], 'KAMEE EHE', 'jewellery', GOLD, BLACK, 'tan'),
-  shop([-28.6, 69.8], 'HANDYMANN', 'gifts', YELLOW, BLACK, 'tan'), shop([-35.1, 63], 'LOODUSE ABI', 'pharmacy', WHITE, GREEN, 'tan'), pane([-38, 61], 'gifts', 'tan'), shop([-40.9, 60.2], 'KOLLERI', 'gifts', WHITE, RED, 'tan'),
+  shop([-28.6, 69.8], 'HANDYMANN', 'goods', YELLOW, BLACK, 'tan'), shop([-35.1, 63], 'LOODUSE ABI', 'pharmacy', WHITE, GREEN, 'tan'), pane([-38, 61], 'gifts', 'tan'), shop([-40.9, 60.2], 'KOLLERI', 'gifts', WHITE, RED, 'tan'),
   shop([-41.1, 56.9], 'COOP MAKSIMARKET', 'grocery', WHITE, '#0f6fb8', 'tan', 0.4), wall([-62.4, 45.1], 'tan'),
-  shop([-62.9, 44.8], 'CHOPSTICKS', 'restaurant', WHITE, RED, 'tan'), pane([-65.4, 49.1], 'restaurant', 'tan'), shop([-67.8, 51.8], 'HESBURGER', 'restaurant', RED, WHITE, 'tan', 0.4),
+  shop([-62.9, 44.8], 'CHOPSTICKS', 'sushi', WHITE, RED, 'tan'), pane([-65.4, 49.1], 'sushi', 'tan'), shop([-67.8, 51.8], 'HESBURGER', 'fast', RED, WHITE, 'tan', 0.4),
   wall([-67.8, 61.5], 'tan'), wall([-71.4, 61.3], 'tan'), wall([-71.5, 65], 'tan'), street([-80.13, 64.7]),
   pane([-80.47, 74.6], 'hall', 'tan'), wall([-77.5, 74.95], 'tan'), shop([-76.9, 75], 'VASULA LIHAPOOD', 'grocery', WHITE, '#a3242c', 'tan'), wall([-70.8, 75.4], 'tan'),
   shop([-70.1, 75.4], 'APOTHEKA', 'pharmacy', RED, WHITE, 'tan'), wall([-60.4, 75.4], 'tan'), shop([-59.8, 76.1], 'JYSK', 'gifts', WHITE, '#1f3f8f', 'tan', 0.45), shop([-46, 77.8], 'PULLOVERI POOD', 'clothes', WHITE, '#7a2436', 'tan'), wall([-42.1, 78.3], 'tan'),
@@ -39,9 +39,9 @@ const FIRST_SIDES = [
   shop([-15.4, 80.4], 'OMNIVA', 'hall', WHITE, ORANGE, 'tan'), wall([-9.5, 80.6]), shop([-5.2, 81.4], 'SOODUKAS', 'clothes', PURPLE, YELLOW), wall([-1.4, 81.5]), shop([-0.8, 81.6], 'TERVISE ABI', 'pharmacy', WHITE, GREEN), wall([2.8, 81.7]),
   // The passage to the doors on the side of the river.
   wall([3.1, 81.2]), wall([15.1, 100.7]), street([14.93, 113.9]), wall([20.8, 114.17]), wall([21.2, 105.4]),
-  shop([16.9, 97.9], 'WC', 'hall', WHITE, '#3f5f7f'), wall([12.3, 91]), shop([12.2, 90.3], 'LUKUD VÕTMED', 'gifts', BLACK, YELLOW), shop([8.9, 85.1], 'KINGSEPP', 'gifts', WHITE, '#6a3f26'), wall([6.9, 82]),
+  shop([16.9, 97.9], 'WC', 'hall', WHITE, '#3f5f7f'), wall([12.3, 91]), shop([12.2, 90.3], 'LUKUD VÕTMED', 'goods', BLACK, YELLOW), shop([8.9, 85.1], 'KINGSEPP', 'bags', WHITE, '#6a3f26'), wall([6.9, 82]),
   shop([6.1, 81.7], 'WEEKEND', 'clothes', WHITE, ORANGE), wall([3.6, 72.9]),
-  shop([3.52, 72.3], 'SPORTLAND OUTLET', 'clothes', WHITE, BLACK, undefined, 0.4), wall([4.79, 39.3]), shop([4.8, 39], 'PETCITY', 'grocery', WHITE, '#3f8f3f'), wall([5.24, 27.6]),
+  shop([3.52, 72.3], 'SPORTLAND OUTLET', 'clothes', WHITE, BLACK, undefined, 0.4), wall([4.79, 39.3]), shop([4.8, 39], 'PETCITY', 'goods', WHITE, '#3f8f3f'), wall([5.24, 27.6]),
   shop([5.26, 27.1], 'EVELATUS', 'phones', WHITE, NAVY), wall([5.4, 23.3]), shop([5.43, 22.7], 'TELEPOINT', 'phones', WHITE, ORANGE), wall([5.7, 15.7]), shop([5.71, 15.4], 'KLICK', 'phones', WHITE, RED), pane([6.05, 6.4], 'empty'),
 ]
 
@@ -56,8 +56,8 @@ const SECOND_SIDES = [
   // The passage to the car park is closed.
   { from: [-80.2, 68.9], isExit: true },
   shop([-80.4, 74.8], 'NTREND', 'gifts', WHITE, NAVY), pane([-69.4, 75.4], 'gifts'), pane([-65.4, 78.3], 'gifts'), pane([-60.4, 76.2], 'gifts'), shop([-56.7, 82.1], 'NTREND', 'gifts', WHITE, NAVY), pane([-51.8, 79], 'gifts'),
-  shop([-47.5, 83.1], 'KARUPOEG PUHH', 'gifts', RED, YELLOW), pane([-43, 79.9], 'gifts'), shop([-38.9, 83.4], 'DENIM DREAM', 'clothes', WHITE, BLACK), pane([-35.1, 79.9], 'clothes'),
-  pane([-30.4, 82.6], 'empty'), pane([-20.7, 71.7], 'empty'), wall([-5.3, 72.9]), shop([-0.7, 73], 'CHI', 'restaurant', WHITE, RED, 'dark'), shop([19.4, 73.9], 'APOLLO KINO', 'hall', ORANGE, undefined, 'dark', 0.42),
+  shop([-47.5, 83.1], 'KARUPOEG PUHH', 'toys', RED, YELLOW), pane([-43, 79.9], 'toys'), shop([-38.9, 83.4], 'DENIM DREAM', 'clothes', WHITE, BLACK), pane([-35.1, 79.9], 'clothes'),
+  pane([-30.4, 82.6], 'empty'), pane([-20.7, 71.7], 'empty'), wall([-5.3, 72.9]), shop([-0.7, 73], 'CHI', 'sushi', WHITE, RED, 'dark'), shop([19.4, 73.9], 'APOLLO KINO', 'hall', ORANGE, undefined, 'dark', 0.42),
   street([44.35, 74.5]), shop([44.4, 70.1], 'DEICHMANN', 'bags', GREEN, undefined, undefined, 0.42), pane([4.5, 68.7], 'bags'), shop([5.1, 57], 'RADEMAR OUTLET', 'clothes', GREEN, undefined, undefined, 0.42), wall([7.1, 1.5]),
 ]
 

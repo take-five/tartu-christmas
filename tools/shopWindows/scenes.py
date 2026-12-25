@@ -406,8 +406,9 @@ def seat(s, x, y, turn, who=None, pose=SEATED):
 
 # Tables for cafés and restaurants, each 1.6 m wide. The page puts them in another order in each room, and turns some around.
 # `aside` sits at the left side, and `behind` looks to the street. None is an empty chair.
+# There are two pictures of each table, because the page shows those `behind` farther away than the rest.
 
-def cafe_table(s, x, aside, behind, food=None):
+def cafe_table(s, x, aside, food=None):
     table(s, x + 0.12, -0.05, 0.36, top=WOOD)
     candle(s, x + 0.12, -0.05, 0.74, 0.07, r=0.028)
     for u in (-0.08, 0.3):
@@ -415,11 +416,9 @@ def cafe_table(s, x, aside, behind, food=None):
     if food:
         s.put(food, x + 0.12, -0.24, 0.745, width=0.15)
     seat(s, x - 0.46, 0.0, 1.35, aside)
-    seat(s, x + 0.2, 0.42, -0.12, behind, RESTING)
-    s.light(x + 0.1, -0.5, 1.75, 0.3, 9, "#ffd9a8", (x, 0.1, 0.6))
 
 
-def dinner_table(s, x, aside, behind):
+def dinner_table(s, x, aside):
     s.box(x + 0.14, 0, 0.72, 0.78, 0.62, 0.03, s.paint("#c9c2b4", 0.9), soft=0.008)
     s.box(x + 0.14, 0, 0.5, 0.77, 0.61, 0.23, s.paint("#c4bcab", 0.9), soft=0.01)
     s.stick((x + 0.14, 0, 0), (x + 0.14, 0, 0.6), 0.04, s.paint(DARK_WOOD))
@@ -429,8 +428,47 @@ def dinner_table(s, x, aside, behind):
     bottle(s, x + 0.14, 0.2, 0.75)
     candle(s, x + 0.14, -0.2, 0.75, 0.14, r=0.012)
     seat(s, x - 0.46, 0.0, 1.35, aside)
-    seat(s, x + 0.22, 0.5, -0.1, behind, RESTING)
-    s.light(x + 0.1, -0.5, 1.75, 0.3, 9, "#ffcf9a", (x, 0.1, 0.6))
+
+
+def plain_seat(s, x, y, turn, who=None, pose=SEATED):
+    """A moulded chair on thin legs."""
+    shell, metal = s.paint("#8f2f24", 0.45), s.paint(STEEL, 0.3, 0.8)
+    c, n = math.cos(turn), math.sin(turn)
+    s.box(x, y, 0.44, 0.44, 0.42, 0.03, shell, turn, soft=0.012)
+    s.box(x - 0.2 * n, y + 0.2 * c, 0.52, 0.42, 0.03, 0.36, shell, turn, soft=0.012)
+    for a in (-0.18, 0.18):
+        for b in (-0.17, 0.17):
+            foot = (x + a * c - b * n, y + a * n + b * c)
+            s.stick((*foot, 0), (*foot, 0.45), 0.011, metal)
+    if who:
+        s.place(guest(s, who, pose), x + 0.16 * n, y - 0.16 * c, 0.0, turn=turn)
+
+
+def tray(s, x, y, z):
+    """A tray with a burger, fries and a drink."""
+    s.box(x, y, z, 0.36, 0.26, 0.012, s.paint("#6b4a3a", 0.6))
+    s.box(x, y, z + 0.012, 0.32, 0.22, 0.001, s.paint("#e9e2d2", 0.9), soft=0)
+    s.put("hamburger_buns", x - 0.09, y - 0.03, z + 0.013, width=0.11, only="_01")
+    s.box(x + 0.03, y - 0.02, z + 0.013, 0.065, 0.04, 0.075, s.paint(RED, 0.7))
+    for k in range(6):
+        s.box(x + 0.006 + 0.01 * k, y - 0.015, z + 0.03, 0.007, 0.007, 0.075 + 0.012 * (k * 5 % 3), s.paint("#d9a441", 0.7), soft=0)
+    paper_cup(s, x + 0.12, y + 0.03, z + 0.013)
+
+
+def paper_cup(s, x, y, z):
+    s.turned(x, y, z, [(0.001, 0), (0.028, 0), (0.038, 0.12), (0.001, 0.12)], s.paint("#e6ded0", 0.7))
+    s.turned(x, y, z + 0.035, [(0.0315, 0), (0.0355, 0.045)], s.paint("#c4622d", 0.7))
+    s.turned(x, y, z + 0.12, [(0.041, 0), (0.041, 0.008), (0.001, 0.012)], s.paint(WHITE, 0.4))
+    s.stick((x, y, z + 0.12), (x + 0.012, y, z + 0.19), 0.004, s.paint(RED, 0.5))
+
+
+def tray_table(s, x, aside):
+    s.box(x + 0.14, -0.02, 0.72, 0.74, 0.6, 0.03, s.paint("#d8cdb8", 0.4), soft=0.01)
+    s.stick((x + 0.14, 0, 0.02), (x + 0.14, 0, 0.72), 0.035, s.paint("#4a4d50", 0.4, 0.6))
+    s.box(x + 0.14, 0, 0, 0.46, 0.42, 0.02, s.paint("#4a4d50", 0.4, 0.6))
+    tray(s, x + 0.0, -0.14, 0.75)
+    paper_cup(s, x + 0.38, 0.05, 0.75)
+    plain_seat(s, x - 0.46, 0.0, 1.35, aside)
 
 
 def bench(s, x):
@@ -444,24 +482,27 @@ def bench(s, x):
 
 
 SEAT = 1.6
+FREE = object()
+"""Each row has three places: ( what stands there, who sits aside, who sits behind, food ). FREE has no chair behind."""
+ROWS = {
+    "a": ((cafe_table, "Female_Adult_14", "Male_Adult_12", None), (cafe_table, "Male_Adult_03", None, "croissant"), (cafe_table, "Female_Adult_09", "Female_Adult_04", None)),
+    "b": ((cafe_table, "Male_Adult_13", "Female_Adult_15", "carrot_cake"), (cafe_table, None, None, None), (cafe_table, None, "Delivery_Male_01", None)),
+    "c": ((dinner_table, "Female_Adult_04", "Male_Adult_03", None), (dinner_table, "Male_Adult_12", "Female_Adult_09", None), (bench, None, FREE, None)),
+    "d": ((tray_table, "Male_Adult_06", "Female_Adult_14", None), (tray_table, "Female_Adult_15", None, None), (tray_table, None, "Male_Adult_13", None)),
+}
 
 
-def seats_a(s):
-    cafe_table(s, -SEAT, "Female_Adult_14", "Male_Adult_12")
-    cafe_table(s, 0, "Male_Adult_03", None, "croissant")
-    cafe_table(s, SEAT, "Female_Adult_09", "Female_Adult_04")
-
-
-def seats_b(s):
-    cafe_table(s, -SEAT, "Male_Adult_13", "Female_Adult_15", "carrot_cake")
-    cafe_table(s, 0, None, None)
-    cafe_table(s, SEAT, None, "Delivery_Male_01")
-
-
-def seats_c(s):
-    dinner_table(s, -SEAT, "Female_Adult_04", "Male_Adult_03")
-    dinner_table(s, 0, "Male_Adult_12", "Female_Adult_09")
-    bench(s, SEAT)
+def seats_row(name, is_behind):
+    def build(s):
+        for k, (what, aside, behind, food) in enumerate(ROWS[name]):
+            x = (k - 1) * SEAT
+            if is_behind and behind is not FREE:
+                (plain_seat if what is tray_table else seat)(s, x + 0.2, 0.0, -0.12, behind, RESTING)
+            elif not is_behind:
+                what(s, x, *([] if what is bench else [aside]), *([food] if food else []))
+            if what is not bench:
+                s.light(x + 0.1, -0.5 - (0.45 if is_behind else 0), 1.75, 0.3, 9, "#ffd9a8", (x, 0.1, 0.6))
+    return build
 
 
 def clothes_room(s):
@@ -554,6 +595,45 @@ def white_room(s):
             for k in range(11):
                 carton(s, x - 0.66 + 0.132 * k, -0.06, z, 0.095, s.random.uniform(0.14, 0.24), pick(s, [WHITE, "#dfeee8", "#f0e6d8", "#e3e9f2"]), pick(s, ["#5aa58a", "#3f7fa6", "#c4622d", "#8c6aa0"]))
     s.put("potted_plant_02", 0, 0, height=1.1)
+
+
+def phones_room(s):
+    """Pale tables with phones on stands, tablets and laptops."""
+    for x in (-1.3, 1.2):
+        s.box(x, 0, 0.86, 1.7, 0.7, 0.05, s.paint(PALE_WOOD, 0.45))
+        for a in (-0.76, 0.76):
+            s.box(x + a, 0, 0, 0.07, 0.6, 0.86, s.paint(WHITE, 0.4))
+        for k in range(6):
+            u = x - 0.68 + 0.27 * k
+            if k in (1, 4):
+                s.box(u, -0.1, 0.91, 0.31, 0.2, 0.012, s.paint("#b4b7bb", 0.35, 0.6))
+                s.box(u, 0.03, 0.92, 0.31, 0.01, 0.2, s.paint("#26282c", 0.35), tilt=-0.25)
+                s.box(u, 0.022, 0.928, 0.29, 0.002, 0.18, s.paint(pick(s, ["#4f7fb8", "#7a6ab0", "#4a9a8a"]), 0.4, glow=0.5), tilt=-0.25, soft=0)
+            else:
+                device(s, u, -0.12, 0.91, *((0.09, 0.17) if k % 2 else (0.17, 0.23)))
+
+
+def device(s, x, y, z, w, h):
+    """A phone or a tablet on a stand, with a lit screen."""
+    s.box(x, y + 0.03, z, 0.07, 0.07, 0.05, s.paint(STEEL, 0.3, 0.8))
+    s.box(x, y, z + 0.03, w, 0.01, h, s.paint(BLACK, 0.3), tilt=-0.3)
+    s.box(x, y - 0.0065, z + 0.036, w * 0.9, 0.002, h * 0.92, s.paint(pick(s, ["#5a8fd0", "#c98ab0", "#6fb8a0", "#d0a860"]), 0.3, glow=0.4), tilt=-0.3, soft=0)
+
+
+def jewellery_room(s):
+    """Glass counters with rings, chains and watches on dark cloth."""
+    def goods(x, y, z, k):
+        s.box(x, y - 0.06, z, 0.15, 0.2, 0.02, s.paint("#26324a" if k % 2 else "#e8dfd0", 0.95))
+        gold = s.paint(GOLD if k % 3 else STEEL, 0.15, 1.0)
+        for u in (-0.045, 0.0, 0.045):
+            s.turned(x + u, y - 0.13, z + 0.035, [(0.011, 0), (0.015, 0.004), (0.011, 0.008)], gold, parts=14, tilt=math.pi / 2, turn=math.pi / 2)
+            s.ball(x + u, y - 0.14, z + 0.054, 0.005, s.paint("#dfeefa", 0.05))
+        s.box(x, y + 0.0, z + 0.02, 0.05, 0.03, 0.07, s.paint("#3a2a20", 0.6))
+        s.turned(x, y - 0.018, z + 0.055, [(0.001, -0.004), (0.02, -0.004), (0.02, 0.004), (0.001, 0.004)], gold, parts=18, tilt=math.pi / 2, turn=math.pi / 2)
+    counter(s, -2.2, -0.35, "#3a2f2a", goods)
+    counter(s, 0.45, 2.2, "#3a2f2a", goods)
+    s.put("ornate_mirror_01", -0.9, 0.0, 1.26, height=0.38)
+    s.put("ceramic_vase_01", 1.9, 0.05, 1.26, height=0.3)
 
 
 def hair_room(s):
@@ -1007,6 +1087,210 @@ def karlova_wall(s):
         pendant(s, x, -0.3, 2.05, 0.14, "#eeeae2")
 
 
+def menu_screen(s, x, z, w, h, ground, food):
+    """A lit board with pictures of food and lines without words, because no source has the menus."""
+    s.box(x, 0.16, z, w, 0.05, h, s.paint(BLACK, 0.4))
+    s.box(x, 0.133, z + 0.015, w - 0.03, 0.004, h - 0.03, s.paint(ground, 0.6, glow=0.55), soft=0)
+    light = s.paint("#fff6e4", 0.6, glow=1.1)
+    s.box(x, 0.13, z + h - 0.085, w * 0.55, 0.003, 0.035, light, soft=0)
+    for k in range(3):
+        u, v = x - w * 0.31 + w * 0.31 * k, z + h * 0.42
+        food(s, u, 0.1, v, k)
+        s.box(u, 0.13, v - 0.075, w * 0.2, 0.003, 0.016, light, soft=0)
+        s.box(u, 0.13, v - 0.11, w * 0.13, 0.003, 0.012, s.paint("#f0c060", 0.6, glow=1.0), soft=0)
+
+
+def burger(s, x, y, z, k):
+    if k == 1:
+        s.box(x, y, z, 0.09, 0.02, 0.1, s.paint("#e6ded0", 0.7))
+        for n in range(7):
+            s.box(x - 0.036 + 0.012 * n, y - 0.002, z + 0.05, 0.009, 0.01, 0.09 + 0.012 * (n * 5 % 3), s.paint("#e0ac48", 0.7, glow=0.25), soft=0)
+        return
+    for h, r, tall, c in ((0, 0.075, 0.03, "#c08646"), (0.028, 0.08, 0.018, "#5a3018"), (0.046, 0.084, 0.01, "#7fa63c"), (0.055, 0.08, 0.012, "#e0a83c"), (0.066, 0.076, 0.045, "#c98a44")):
+        s.turned(x, y, z + h, [(0.001, 0), (r, 0), (r * 0.96, tall * 0.55), (r * 0.6, tall), (0.001, tall)], s.paint(c, 0.6, glow=0.2))
+
+
+def fast_wall(s):
+    """The counter of a burger place, with lit boards above it and a steel kitchen behind."""
+    wall(s, "#b8b4ac", skirting="#5a5c60")
+    steel, red = s.paint("#a9acb0", 0.3, 0.8), s.paint("#86251f", 0.5)
+    s.box(0, 0.22, 1.0, 5.0, 0.04, 0.72, s.paint("#4c4f54", 0.4, 0.5))
+    s.box(0, 0.17, 1.42, 4.4, 0.1, 0.02, steel)
+    s.box(0, 0.115, 1.4, 4.4, 0.012, 0.015, s.paint("#ffb560", 0.5, glow=4))
+    s.box(0, 0.17, 1.08, 4.4, 0.1, 0.02, steel)
+    for k in range(17):
+        c = pick(s, ["#e6ded0", "#d9a441", "#a3322a", "#c98a44"])
+        s.box(-2.05 + 0.255 * k, 0.17, 1.1, 0.13, 0.08, s.random.uniform(0.06, 0.1), s.paint(c, 0.7))
+    s.box(0, -0.2, 0, 5.0, 0.5, 0.98, red)
+    s.box(0, -0.458, 0.16, 5.0, 0.01, 0.12, s.paint(WHITE, 0.4))
+    s.box(0, -0.2, 0.98, 5.1, 0.6, 0.04, s.paint("#d9d6cf", 0.25))
+    for x in (-1.5, 0.35, 1.9):
+        s.box(x, -0.2, 1.02, 0.06, 0.06, 0.16, s.paint(BLACK, 0.4))
+        s.box(x, -0.22, 1.14, 0.34, 0.03, 0.24, s.paint("#26282c", 0.4), 0.15)
+    for x in (-0.75, 1.15):
+        tray(s, x, -0.28, 1.02)
+    s.place(guest(s, "Female_Adult_09", AT_WORK), -1.05, -0.04, 0.0, turn=0.1)
+    s.place(guest(s, "Male_Adult_13", AT_WORK), 1.45, -0.04, 0.0, turn=-0.15)
+    for k, ground in enumerate(("#3a1a14", "#5e1712", "#3a1a14", "#26201c")):
+        menu_screen(s, -1.86 + 1.24 * k, 1.82, 1.18, 0.62, ground, burger)
+    s.box(0, 0.1, 2.5, 5.2, 0.3, 0.07, red)
+
+
+def sushi(s, x, y, z, k):
+    """Two pieces of rice with fish, or three rolls."""
+    fish = ("#e07a48", "#d9503c", "#efc0a0", "#e8b040")[k % 4]
+    if k % 3 == 2:
+        for u in (-0.05, 0.0, 0.05):
+            s.turned(x + u, y, z, [(0.001, 0), (0.022, 0), (0.022, 0.034), (0.017, 0.035)], s.paint("#16241c", 0.6), parts=14)
+            s.turned(x + u, y, z + 0.034, [(0.018, 0), (0.001, 0.002)], s.paint("#f0ece2", 0.8), parts=14)
+            s.ball(x + u, y, z + 0.034, 0.008, s.paint(fish, 0.5))
+        return
+    for u in (-0.035, 0.035):
+        s.box(x + u, y, z, 0.034, 0.08, 0.024, s.paint("#f0ece2", 0.9), soft=0.009)
+        s.box(x + u, y, z + 0.022, 0.04, 0.095, 0.014, s.paint(fish, 0.35), soft=0.006)
+
+
+def sushi_wall(s):
+    """Upright slats of wood, paper lamps, short curtains above a counter with fish and rice behind glass."""
+    wall(s, "#3c342d", skirting=None)
+    slat = s.paint("#a57a4c", 0.6)
+    for k in range(70):
+        s.box(-2.76 + 0.08 * k, 0.235, 0, 0.035, 0.03, 3.2, slat, soft=0)
+    counter(s, -2.0, 1.5, "#c09a68", lambda x, y, z, k: (s.box(x, y - 0.05, z, 0.17, 0.16, 0.012, s.paint("#23211f", 0.4)), sushi(s, x, y - 0.06, z + 0.012, k)))
+    s.box(-0.25, 0.1, 2.18, 3.9, 0.04, 0.04, s.paint(DARK_WOOD, 0.5))
+    for k in range(6):
+        s.box(-1.87 + 0.65 * k, 0.08, 1.86, 0.6, 0.012, 0.32, s.paint("#24344e" if k % 2 else "#2b3d5a", 0.95), soft=0)
+        s.turned(-1.87 + 0.65 * k, 0.07, 2.02, [(0.001, 0), (0.08, 0), (0.08, 0.003), (0.001, 0.003)], s.paint("#e6ded0", 0.9), parts=24, tilt=0).rotation_euler.x = math.pi / 2
+    for x in (-1.6, -0.9, 0.9):
+        for k in range(5):
+            s.turned(x, 0.0, 1.265 + 0.014 * k, [(0.001, 0), (0.05, 0), (0.085, 0.02), (0.001, 0.012)], s.paint("#2f4a52" if x < 0 else "#e6ded0", 0.25))
+    s.place(guest(s, "Male_Adult_03", AT_WORK), 0.2, -0.02, 0.0, turn=0.1)
+    s.put("tea_set_01", 1.95, -0.05, 0.75, width=0.5)
+    s.box(2.1, 0, 0, 0.9, 0.5, 0.75, s.paint(DARK_WOOD, 0.5))
+    for x in (-2.35, -0.95, 0.45, 2.1):
+        s.stick((x, -0.35, 2.4), (x, -0.35, 3.2), 0.004, s.paint(BLACK))
+        s.ball(x, -0.35, 2.4, 0.17, s.paint("#f4dcae", 0.9, glow=1.4), 0.85)
+        for z in (2.25, 2.54):
+            s.turned(x, -0.35, z, [(0.001, 0), (0.06, 0), (0.06, 0.015), (0.001, 0.015)], s.paint(BLACK, 0.5))
+
+
+SWEET = ["#e58aa0", "#f0c95a", "#8fd0b0", "#a88ad0", "#e8744c", "#f4efe4", "#7ab8d8", "#8a5030"]
+
+
+def sweets_wall(s):
+    """Jars with sweets on shelves, and ice cream in a counter."""
+    wall(s, "#e3c4c0")
+    for z in (1.92, 2.28):
+        s.box(0, 0.1, z - 0.03, 5.1, 0.28, 0.03, s.paint(WHITE, 0.4))
+        for k in range(25):
+            jar(s, -2.42 + 0.2 * k, 0.08, z, 0.23, pick(s, SWEET), pick(s, [WHITE, RED, GOLD]))
+
+    def tub(x, y, z, k):
+        c = SWEET[(k * 3 + (z > 1)) % 8]
+        s.box(x, y - 0.05, z, 0.17, 0.28, 0.07, s.paint(STEEL, 0.25, 0.8))
+        for u, v in ((-0.035, -0.1), (0.035, -0.1), (0.0, -0.04), (0.02, 0.04)):
+            s.ball(x + u, y + v, z + 0.08, 0.05, s.paint(c, 0.8), 0.7)
+    counter(s, -2.3, 1.3, "#d98a9a", tub)
+    for k in range(4):
+        s.turned(-1.9 + 0.1 * k, 0.0, 1.27, [(0.004, 0), (0.03, 0.12), (0.001, 0.12)], s.paint("#c99a58", 0.8), parts=14)
+        s.ball(-1.9 + 0.1 * k, 0.0, 1.42, 0.036, s.paint(SWEET[k], 0.8))
+    s.place(guest(s, "Female_Adult_04", AT_WORK), -0.3, 0.0, 0.0, turn=0.1)
+    s.box(2.05, -0.05, 0, 0.9, 0.4, 0.9, s.paint(WHITE, 0.4))
+    for k in range(4):
+        gift(s, 1.76 + 0.19 * k, -0.08, 0.9, 0.15, 0.1 + 0.05 * (k % 2), pick(s, ["#e58aa0", "#8fd0b0", "#f0c95a"]), WHITE)
+
+
+def phones_wall(s):
+    """Large screens, and shelves with boxes and headphones."""
+    wall(s, "#d3d7da")
+    s.box(0, 0.2, 2.35, 5.4, 0.08, 0.1, s.paint("#dff0ff", 0.5, glow=0.7))
+    for x, a, b in ((-1.9, "#3f6fae", "#d9a05a"), (1.9, "#3f8a78", "#c9688a")):
+        s.box(x, 0.18, 1.3, 1.5, 0.06, 0.88, s.paint(BLACK, 0.3))
+        s.box(x, 0.147, 1.33, 1.45, 0.004, 0.82, s.paint(a, 0.4, glow=0.8), soft=0)
+        s.flat(x, 0.142, 1.33, [(-0.72, 0), (0.72, 0), (0.72, 0.3), (0.3, 0.52), (-0.05, 0.24), (-0.4, 0.4), (-0.72, 0.2)], s.paint(b, 0.4, glow=0.6), 0.003)
+        s.box(x, 0.05, 0.3, 1.6, 0.4, 0.5, s.paint(WHITE, 0.4))
+        for k in range(5):
+            carton(s, x - 0.6 + 0.3 * k, 0.02, 0.8, 0.2, s.random.uniform(0.2, 0.34), pick(s, [WHITE, "#2a2c30", "#cfd6dc"]), pick(s, ["#3f7fa6", "#c4622d", "#5aa58a"]))
+    shelves(s, -0.95, 0.95, 0.08, (0.35, 0.8, 1.25, 1.7), s.paint("#f0f1f2", 0.4), 0.32, top=2.2)
+    for z in (0.35, 0.8, 1.25, 1.7):
+        for k in range(7):
+            x = -0.8 + 0.265 * k
+            if (k + int(z * 20)) % 3:
+                carton(s, x, 0.02, z, 0.15, s.random.uniform(0.16, 0.28), pick(s, [WHITE, "#2a2c30", "#cfd6dc", "#3a5a8a"]), pick(s, ["#3f7fa6", "#c4622d", WHITE]))
+            else:
+                s.box(x, 0.04, z, 0.09, 0.09, 0.03, s.paint(STEEL, 0.3, 0.8))
+                dark = s.paint(pick(s, [BLACK, "#d8d8d8", "#8a2f3a"]), 0.4)
+                for n in range(12):
+                    a, b = [math.pi * v / 12 for v in (n, n + 1)]
+                    s.stick((x + 0.08 * math.cos(a), 0.0, z + 0.14 + 0.09 * math.sin(a)), (x + 0.08 * math.cos(b), 0.0, z + 0.14 + 0.09 * math.sin(b)), 0.009, dark)
+                for side in (-1, 1):
+                    s.ball(x + side * 0.08, 0.0, z + 0.09, 0.04, dark)
+
+
+def jewellery_wall(s):
+    """Lit niches with chains on busts, and boxes for gifts."""
+    wall(s, "#2f3d3c", skirting="#8f7a5e")
+    for x in (-2.1, -1.05, 0.0, 1.05, 2.1):
+        s.box(x, 0.22, 1.1, 0.86, 0.04, 1.2, s.paint("#b98f4a", 0.3, 0.8))
+        s.box(x, 0.19, 1.13, 0.8, 0.03, 1.14, s.paint("#e9dcc4", 0.8))
+        s.box(x, 0.12, 2.24, 0.78, 0.1, 0.015, s.paint("#ffe6b8", 0.5, glow=6))
+        for z in (1.13, 1.7):
+            s.box(x, 0.08, z, 0.78, 0.2, 0.012, s.paint("#dfe8ea", 0.1))
+            for u in (-0.22, 0.22):
+                cloth = s.paint(pick(s, ["#26324a", "#5a2430", "#1c1b1c"]), 0.95)
+                s.turned(x + u, 0.08, z + 0.012, [(0.001, 0), (0.07, 0), (0.075, 0.12), (0.095, 0.2), (0.035, 0.27), (0.032, 0.36), (0.001, 0.36)], cloth)
+                metal = s.paint(pick(s, [GOLD, "#e4e6ea"]), 0.15, 1.0)
+                for k in range(11):
+                    a = math.pi * (k / 10)
+                    s.ball(x + u + 0.062 * math.cos(a), -0.012, z + 0.24 - 0.11 * math.sin(a), 0.0085, metal)
+    s.box(0, 0.08, 0, 5.2, 0.34, 0.9, s.paint("#3d3029", 0.5))
+    for k in range(12):
+        gift(s, -2.3 + 0.42 * k, 0.05, 0.9, 0.13, 0.09, pick(s, ["#26324a", CREAM, "#5a2430"]), GOLD)
+
+
+def teddy(s, x, y, z, h, colour):
+    fur, pale = s.paint(colour, 1.0), s.paint("#dcc7a0", 1.0)
+    s.ball(x, y, z + h * 0.27, h * 0.26, fur)
+    s.ball(x, y - h * 0.02, z + h * 0.7, h * 0.21, fur)
+    s.ball(x, y - h * 0.19, z + h * 0.65, h * 0.09, pale)
+    s.ball(x, y - h * 0.275, z + h * 0.68, h * 0.028, s.paint(BLACK, 0.4))
+    for side in (-1, 1):
+        s.ball(x + side * h * 0.16, y, z + h * 0.88, h * 0.08, fur)
+        s.ball(x + side * h * 0.08, y - h * 0.19, z + h * 0.76, h * 0.024, s.paint(BLACK, 0.2))
+        s.ball(x + side * h * 0.27, y - h * 0.08, z + h * 0.36, h * 0.1, fur)
+        s.ball(x + side * h * 0.18, y - h * 0.22, z + h * 0.1, h * 0.11, fur)
+
+
+def toys_wall(s):
+    """Boxes of games, balls, bears and blocks on shelves."""
+    wall(s, "#8fb8c4")
+    rows = (0.14, 0.62, 1.1, 1.58, 2.02)
+    colours = ["#d9403a", "#2f7ac0", "#f0b82e", "#4aa35a", "#8a4ab0", "#ef7f2c", "#e86a9a"]
+    for x in (-1.87, 0, 1.87):
+        shelves(s, x - 0.9, x + 0.9, 0.08, rows, s.paint("#f2efe8", 0.4), 0.32, top=2.45)
+        for z in rows:
+            at = x - 0.8
+            while at < x + 0.74:
+                kind = s.random.randrange(6)
+                if kind < 2:
+                    w = s.random.uniform(0.2, 0.3)
+                    if at + w > x + 0.86:
+                        break
+                    carton(s, at + w / 2 - 0.05, 0.02, z, w, s.random.uniform(0.2, 0.34), pick(s, colours), pick(s, [WHITE, "#f0b82e", "#2f7ac0"]), d=0.1)
+                    at += w + 0.03
+                    continue
+                if kind == 2:
+                    s.ball(at + 0.05, 0.0, z + 0.1, 0.1, s.paint(pick(s, colours), 0.4))
+                elif kind == 3:
+                    teddy(s, at + 0.06, 0.02, z, 0.32, pick(s, ["#8a5a34", "#b98a5a", "#d8c7ae"]))
+                elif kind == 4:
+                    s.put("rubber_duck_toy", at + 0.05, 0.0, z, height=0.17, turn=s.random.uniform(-0.5, 0.5))
+                else:
+                    for n, (u, v) in enumerate(((-0.04, 0), (0.05, 0), (0.0, 0.08), (0.01, 0.16))):
+                        s.box(at + 0.05 + u, 0.0, z + v, 0.078, 0.078, 0.078, s.paint(colours[(n + int(at * 9)) % 7], 0.5), s.random.uniform(-0.2, 0.2))
+                at += 0.24
+
+
 FRONTS = {
     "cafe_a": cafe_a, "cafe_b": cafe_b, "restaurant": restaurant, "books_a": books_a, "books_b": books_b, "bakery_a": bakery_a, "bakery_b": bakery_b,
     "gifts_a": gifts_a, "gifts_b": gifts_b, "gifts_c": gifts_c, "flowers_a": flowers_a, "flowers_b": flowers_b, "pharmacy": pharmacy, "beauty": beauty,
@@ -1015,10 +1299,11 @@ FRONTS = {
 DUMMIES = {"clothes_a": clothes_a, "clothes_b": clothes_b}
 MIDDLES = {
     "clothes": clothes_room, "books": books_room, "bakery": bakery_room, "gifts": gifts_room,
-    "flowers": flowers_room, "white": white_room, "hair": hair_room, "wine": wine_room, "grocery": grocery_room, "office": office_room,
+    "flowers": flowers_room, "white": white_room, "hair": hair_room, "wine": wine_room, "grocery": grocery_room, "office": office_room, "phones": phones_room, "jewellery": jewellery_room,
 }
-SEATS = {"a": seats_a, "b": seats_b, "c": seats_c}
+SEATS = {f"{name}{'-behind' if is_behind else ''}": seats_row(name, is_behind) for name in ROWS for is_behind in (False, True)}
 BACKS = {
     "cafe": cafe_wall, "bar": bar_wall, "clothes": clothes_wall, "books": books_wall, "bakery": bakery_wall, "gifts": gifts_wall, "flowers": flowers_wall,
     "white": white_wall, "hair": hair_wall, "wine": wine_wall, "grocery": grocery_wall, "office": office_wall, "open_office": open_office_wall, "pub": pub_wall, "cruffin": cruffin_wall, "karlova": karlova_wall,
+    "fast": fast_wall, "sushi": sushi_wall, "sweets": sweets_wall, "phones": phones_wall, "jewellery": jewellery_wall, "toys": toys_wall,
 }

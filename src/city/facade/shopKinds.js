@@ -27,12 +27,19 @@ const KINDS = {
   empty: { fronts: [], middle: null, back: null, light: '#ffe0b8', floor: '#6b645a', board: '#6b645a', words: [] },
   /** A hall with benches, for a bus station or the way into a large house. */
   hall: { fronts: [], seats: 'bench', back: 'office', light: '#fff2dc', floor: '#8f8d88', board: '#8f8d88', words: [] },
-  phones: { fronts: [], middle: 'white', back: 'white', light: '#f6f8fc', floor: '#a4a49e', board: '#c9ccc8', words: [] },
-  jewellery: { fronts: [], middle: 'white', back: 'white', light: '#ffe2b4', floor: '#8a6f4c', board: '#8f7a5e', words: [] },
+  phones: { fronts: [], middle: 'phones', back: 'phones', light: '#f6f8fc', floor: '#a4a49e', board: '#c9ccc8', words: [] },
+  jewellery: { fronts: [], middle: 'jewellery', back: 'jewellery', light: '#ffe2b4', floor: '#8a6f4c', board: '#8f7a5e', words: [] },
+  /** Burgers and pizza on trays. */
+  fast: { fronts: [], seats: 'fast', back: 'fast', light: '#ffeed8', floor: '#8d8880', board: '#8d8880', words: [] },
+  sushi: { fronts: ['cafe_b'], seats: 'cafe', back: 'sushi', light: '#ffdfb4', floor: '#6f675c', board: '#4a3a2c', words: [] },
+  sweets: { fronts: ['bakery_b'], back: 'sweets', light: '#fff0e2', floor: '#b3a79c', board: '#d6b4b0', words: [] },
+  toys: { fronts: ['gifts_b'], back: 'toys', light: '#fff2dc', floor: '#a4a49e', board: '#8a2a28', words: [] },
+  /** Shelves with boxes and bottles that are not food, for tools, pets and the household. */
+  goods: { fronts: [], middle: 'grocery', back: 'grocery', light: '#fff6e6', floor: '#a4a49e', board: '#b9b4a8', words: [] },
 }
 
 /** Places in the picture of seats, as the first one and their number. Each room has them in another order, see shopView.js. */
-const SEATS = { cafe: [0, 6], restaurant: [3, 5], bench: [8, 1] }
+const SEATS = { cafe: [0, 6], restaurant: [3, 5], bench: [8, 1], fast: [9, 3] }
 
 /** Seeds from 0 to 1 are homes and from 1 to 2 offices, and each kind of shop has the next whole number. The rest of the seed varies the room. */
 const FIRST = 2
@@ -41,6 +48,8 @@ const DOOR = 32
 
 const order = ['office', ...Object.keys(KINDS)]
 export const SHOP_KINDS = Object.keys(KINDS)
+/** How many rows of cells the two pictures have. Each row has four. */
+export const ROWS = { fronts: 7, rooms: CELLS.rooms.length / 4 }
 /** The usual shops of a shopping centre, for windows without a name. */
 export const MALL = ['clothes', 'clothes', 'bags', 'beauty', 'gifts', 'books']
 

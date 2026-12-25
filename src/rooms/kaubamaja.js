@@ -58,20 +58,20 @@ const SECOND_SIDES = [
   { from: [54, 36.2], name: 'DENIM DREAM', kind: 'clothes', board: BLACK },
   { from: [50.5, 29.2], name: 'LEVI', kind: 'clothes', board: GREY },
   { from: [50.3, 22.1], name: 'HANSMARK', kind: 'bags', board: '#5a2f22' },
-  { from: [50.1, 13.6], name: 'MINIMELTS', kind: 'cafe', board: '#2f6fb5' },
+  { from: [50.1, 13.6], name: 'MINIMELTS', kind: 'sweets', board: '#2f6fb5' },
 ]
 const THIRD_SIDES = [
   { from: [40.3, 13.6] },
-  { from: [36.7, 22.7], name: 'TOKUMARU', kind: 'restaurant', board: BLACK },
+  { from: [36.7, 22.7], name: 'TOKUMARU', kind: 'sushi', board: BLACK },
   { from: [37.1, 37] },
-  { from: [37.2, 40], name: 'XS MÄNGUASJAD', kind: 'gifts', board: '#c2382e' },
+  { from: [37.2, 40], name: 'XS MÄNGUASJAD', kind: 'toys', board: '#c2382e' },
   { from: [37.7, 57.4], name: 'LASTEMAAILM', kind: 'clothes', board: GREY },
   { from: [45.6, 57], name: 'KODUMAAILM', kind: 'gifts', board: GREY },
   { from: [54.5, 56.6] },
   { from: [54.3, 50.8], name: 'UNIVERSAAL UNIVERSUM', kind: 'gifts', board: '#2f4f6e' },
   { from: [54.2, 45.8], name: 'LIANN LÕNGAD', kind: 'gifts', board: '#7a4a68' },
   { from: [54, 36.2] },
-  { from: [50.5, 29.2], name: 'NORDBABY', kind: 'gifts', board: '#6a8f86' },
+  { from: [50.5, 29.2], name: 'NORDBABY', kind: 'toys', board: '#6a8f86' },
   { from: [50.1, 13.6] },
 ]
 const ringOf = (sides) => sides.map(({ from }) => from)

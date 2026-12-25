@@ -27,10 +27,10 @@ def spread(picture):
     return out
 
 
-def seats():
-    """Three rows of tables and benches in one picture, the first row at the top."""
-    rows = [Image.open(CELLS / f"seats-{name}.png").convert("RGBA") for name in "abc"]
-    out = Image.new("RGBA", (rows[0].width, rows[0].height * 3))
+def seats(tail):
+    """Four rows of tables and benches in one picture that is three cells high, the first row at the top."""
+    rows = [Image.open(CELLS / f"seats-{name}{tail}.png").convert("RGBA") for name in "abcd"]
+    out = Image.new("RGBA", (rows[0].width, rows[0].width * 3 // 2))
     for k, row in enumerate(rows):
         out.paste(row, (0, k * row.height))
     return out
@@ -42,17 +42,16 @@ def sheet(names, find, size, rows, file, quality):
     for k, name in enumerate(names):
         if name in names[:k]:
             continue
-        picture = seats() if name == "seats" else Image.open(find(name)).convert("RGBA")
-        # A picture of people-high things takes two cells, one above the other.
-        tall = picture.width == picture.height
-        picture = picture.resize((w, h * 2 if tall else h), Image.LANCZOS)
-        x, y = place(names, k, tall)
+        picture = seats(name[5:]) if name.startswith("seats") else Image.open(find(name)).convert("RGBA")
+        # A cell is twice as wide as high. Some pictures take several cells, one below the other.
+        picture = picture.resize((w, h * round(2 * picture.height / picture.width)), Image.LANCZOS)
+        x, y = place(names, k)
         image.paste(spread(picture), (x * w, y * h))
     image.save(file, quality=quality, speed=3)
     print(file.name, image.size, file.stat().st_size)
 
 
-def place(names, k, tall):
+def place(names, k):
     if not names[k].startswith(("clothes", "garland", "stars")):
         return k % COLUMNS, k // COLUMNS
     # The last pictures stand in the lower right corner: see `frontCell` in shopKinds.js.
@@ -60,4 +59,4 @@ def place(names, k, tall):
 
 
 sheet(ORDER["fronts"], lambda n: CELLS / f"{'dummies' if n.startswith('clothes') else 'front'}-{n}.png", (1024, 512), 7, ROOT / "public/tex/shop_fronts.avif", 44)
-sheet(ORDER["rooms"], lambda n: CELLS / f"{n}.png", (576, 288), 7, ROOT / "public/tex/shop_rooms.avif", 44)
+sheet(ORDER["rooms"], lambda n: CELLS / f"{n}.png", (576, 288), len(ORDER["rooms"]) // COLUMNS, ROOT / "public/tex/shop_rooms.avif", 44)
