@@ -234,9 +234,47 @@ test('a car that can not enter a junction names the bus that stands behind it', 
 test('a car that wants to drive around a bus and can not start looks again before it goes', () => {
   const traffic = shortStreet()
   const [car] = traffic.cars.filter((c) => c.place.dx > 0)
-  Object.assign(car, { v: 0, blocked: 2, aside: { from: car.driven, to: car.driven + 30, since: traffic.time } })
+  Object.assign(car, { v: 0, blocked: 2, aside: { from: car.driven, to: car.driven + 30, since: traffic.time, beside: [] } })
   // Somebody stands before the car.
   traffic.obstacles = [{ x: car.place.x + 3, z: car.place.z, r: 0.4 }, { x: car.place.x + 3, z: car.place.z - 2, r: 0.4 }]
   for (let t = 0; t < 0.6; t += 0.1) traffic.update(0.1, 300, 60)
   assert.equal(car.aside, null)
+})
+
+test('a car that stood beside a bus lets others pass before it goes on, and they leave it room', () => {
+  const traffic = shortStreet()
+  const [there, back] = [1, -1].map((id) => traffic.streets.lanes(id)[0])
+  for (const lane of [there, back]) lane.cars.length = 0
+  const add = (lane, s, v) => Object.assign(new Car(1000 + traffic.cars.length, { type: 'saloon' }, lane, s, 1), { v })
+  const [car, other] = [add(there, 300, 0), add(back, 220, 11)]
+  traffic.cars = [car, other]
+  // Halfway out of its lane, with 25 m to go.
+  Object.assign(car, { driven: 6, blocked: 3, aside: { from: 0, to: 31, since: 0, oncoming: true, beside: [] } })
+  let least = Infinity
+  for (let t = 0; t < 30; t += 0.1) {
+    traffic.update(0.1, 300, 60)
+    for (const c of traffic.cars) if (c !== car && c !== other) traffic.cars = [car, other]
+    least = Math.min(least, distanceBetween(outline(car.place, car.type), outline(other.place, other.type)))
+  }
+  assert.ok(least > 0.3, `${least} m`)
+  assert.ok(car.driven > 40 && other.driven > 100, `${car.driven} m and ${other.driven} m`)
+})
+
+test('a car goes before a bus that waits for the queue behind this car', () => {
+  const streets = new Streets({ streets: [[[0, 0, 1000, 0], 130, 1, 0, 40, 5, 0, -1, 0], [[1000, 0, 0, 1000], 130, 1, 0, 40, 5, 0, 0, -1]], turns: [[1, 2]] })
+  const passes = [false, true].map((isBlocked) => {
+    for (const lane of [1, 2].flatMap((id) => streets.lanes(id))) lane.cars.length = 0
+    for (const way of streets.junction(0).ways) Object.assign(way, { cars: [], granted: null })
+    const traffic = new Traffic(streets, new Signals(), { now: steadyClock() })
+    traffic.fill(100, 0)
+    const [first, second] = [90, 82].map((s, i) => new Car(1000 + i, { type: 'saloon' }, streets.lanes(1)[0], s, 1))
+    traffic.cars.push(first, second)
+    // The bus stands beside the queue, and its way goes over the corner.
+    const x = Float32Array.from({ length: 101 }, (_, i) => 60 + i)
+    const track = { x, z: Float32Array.from(x, (v) => 4 - (v - 60) / 40), length: 100, deck: new Float32Array(101), gates: [] }
+    traffic.buses = [{ size: BUS, track, s: 24, v: 0, blocked: 10, standing: false, by: isBlocked ? second : null, trip: { line: 1 }, place: placeAt(track, 24) }]
+    for (let t = 0; t < 6; t += 0.1) traffic.update(0.1, 100, 0)
+    return first.driven > 8
+  })
+  assert.deepEqual(passes, [false, true])
 })

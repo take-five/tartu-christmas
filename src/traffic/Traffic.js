@@ -41,6 +41,8 @@ const FACE_TO_FACE = 4
 /** Seconds that it waits then. */
 const WAIT = 7
 const ROOM_TO_TURN = 5.5
+/** More room behind a bus that turns, in metres. */
+const SWING = 1.5
 /** Steps along the street, when a car looks for others before it drives around a bus, in metres. */
 const TRAIL = 6
 /** Seconds that a car has to start then. */
@@ -283,6 +285,8 @@ export class Traffic {
     this.#makeWay(car)
     // Others can come while the car can not start.
     if (car.aside && car.blocked > 0 && this.time - car.aside.since > START && car.driven - car.aside.from < 1) car.aside = null
+    // Beside the bus it can not go back any more, and lets them pass first.
+    if (car.aside && car.blocked > 0 && (this.#joins(car, car.aside.beside) || (car.aside.oncoming && this.#meets(car)))) car.halt(0)
     if (size && car.by?.standing && !car.aside && car.blocked > 1.5) this.#passBus(car)
   }
 
@@ -412,6 +416,7 @@ export class Traffic {
     const clear = (distance + way.line.length + car.back) / Math.max(car.v, 4.5) + 1.5
     for (const { bus, now, ways } of this.big) {
       if (Math.hypot(bus.place.x - x0, bus.place.z - z0) > 90 || bus.by === car) continue
+      if (car.type === 'lorry' && bus.v > 0.3 && isBeside(car.place, bus.place)) return false
       const reach = (car.size.width + bus.size.width) / 2 + SIDE
       const hits = ([a, b]) => {
         for (let i = 1; i < n; i += 2) if (distanceToSegment(way.line.x[i], way.line.z[i], a, b) < reach) return true
@@ -422,7 +427,9 @@ export class Traffic {
         car.heldBy = bus
         return false
       }
-      if (!same && bus.gateRoom !== 0 && ways.some(({ d, body }) => d / Math.max(bus.v, 3) < clear && hits(body))) return false
+      // A bus that waits for a car in the queue behind this one can not start before this one leaves.
+      const waitsForQueue = bus.blocked > FACE_TO_FACE && bus.by?.piece === car.piece && bus.by.on(car.piece) < car.on(car.piece)
+      if (!same && bus.gateRoom !== 0 && !waitsForQueue && ways.some(({ d, body }) => d / Math.max(bus.v, 3) < clear && hits(body))) return false
     }
     return true
   }
@@ -466,12 +473,15 @@ export class Traffic {
     for (const { bus, now, ways, onDeck } of this.big) {
       if (car.squeezes || !isAhead(bus.place.x, bus.place.z, 8) || (onDeck !== car.onDeck && crosses(car, bus))) continue
       const room = half + bus.size.width / 2 + SIDE
-      const same = bus.place.dx * place.dx + bus.place.dz * place.dz > 0.5
+      const along = bus.place.dx * place.dx + bus.place.dz * place.dz
+      const same = along > 0.5
+      // The back of a bus that turns swings out.
+      const swing = same && along < 0.97 && !bus.standing ? SWING : 0
       // A bus that drives around something comes back to this lane.
       const gap = free(now, same ? room + (bus.detour ? 2.4 : 0.4) : room)
       if (gap < Infinity) {
         // Behind a bus at its stop there must be room for a drive around it.
-        car.follow(bus.standing && same && !car.aside ? Math.max(gap < 1 ? 0 : 1, gap - ROOM_TO_TURN) : gap, same ? bus.v : 0)
+        car.follow(bus.standing && same && !car.aside ? Math.max(gap < 1 ? 0 : 1, gap - ROOM_TO_TURN) : Math.max(0, gap - swing), same ? bus.v : 0)
         if (gap < 10) car.by = bus
       }
       // In a narrow bend the car stops before the place that the bus needs. A bus that already waits is passed.
@@ -491,14 +501,18 @@ export class Traffic {
       if (gap < Infinity) car.follow(gap, guest.place.dx * place.dx + guest.place.dz * place.dz > 0.5 ? guest.v : 0)
     }
     for (const other of this.cars) {
-      if (other === car || Math.abs(other.place.x - place.x) > 16 || Math.abs(other.place.z - place.z) > 16 || !isAhead(other.place.x, other.place.z, 0)) continue
+      const far = other.aside?.oncoming ? reach : 16
+      if (other === car || Math.abs(other.place.x - place.x) > far || Math.abs(other.place.z - place.z) > far || !isAhead(other.place.x, other.place.z, 0)) continue
       if (car.path.includes(other.piece) || other.path.includes(car.piece)) continue
       if (car.onDeck !== other.onDeck && crosses(car, other)) continue
       const { street } = car.piece
       if (street && street === other.piece.street && !other.aside && !car.aside) continue
       if (other.id > car.id && other.avoids.includes(car)) continue
-      const gap = free(bodyOf(other), half + other.size.width / 2 + 0.1)
-      if (gap > 12) continue
+      const body = bodyOf(other)
+      // Who drives around a bus needs the way back to its own lane.
+      if (other.aside?.oncoming && place.dx * other.place.dx + place.dz * other.place.dz < 0) body[1] = other.pointAt(Math.max(0, other.aside.to - other.driven - CHANGE / 2))
+      const gap = free(body, half + other.size.width / 2 + 0.1)
+      if (gap > 12 && !other.aside) continue
       car.avoids.push(other)
       car.follow(gap, other.place.dx * place.dx + other.place.dz * place.dz > 0.5 ? other.v : 0)
     }
@@ -535,6 +549,7 @@ export class Traffic {
     const nose = seenFrom(place, { x: head[0], z: head[1] })[0]
     const way = nose + bus.size.width / 2 + car.back + CHANGE + 2
     let oncoming = false
+    const beside = []
     for (let i = car.k, d = -car.s; d < way; d += path[i++].line.length) {
       const piece = path[i]
       if (!piece) return
@@ -543,23 +558,18 @@ export class Traffic {
       if (street && piece.index === piece.last) {
         if (street.width < 5.4 || !street.there || !street.back) return
         oncoming = true
+      } else if (street) {
+        beside.push(this.streets.lanes(piece.id)[piece.index + 1])
+        if (this.#joins(car, beside)) return
       }
       if (piece.gates.some((g) => d + g.s > 0 && d + g.s < way + 8 && this.signals.stops(g))) return
     }
     // Along the street and not in a straight line, because cars came from behind a bend.
     const trail = Array.from({ length: Math.ceil((way + 105) / TRAIL) }, (_, i) => car.pointAt(i * TRAIL - 28))
     const isInWay = (v) => {
-      let near = { away: 9 }
-      for (let i = 1; i < trail.length; i++) {
-        const [[x, z], [toX, toZ]] = [trail[i - 1], trail[i]]
-        const size = Math.hypot(toX - x, toZ - z) || 1
-        const [dx, dz] = [(toX - x) / size, (toZ - z) / size]
-        const [far, aside] = seenFrom({ x, z, dx, dz }, v.place)
-        const away = Math.abs(aside) + Math.max(0, -far, far - size)
-        if (away < near.away) near = { away, aside, ahead: (i - 1) * TRAIL - 28 + far, along: dx * v.place.dx + dz * v.place.dz }
-      }
-      const { ahead, aside, along } = near
-      if (ahead === undefined || ahead > way + 75) return false
+      const { ahead: far, aside, along } = onTrail(trail, v)
+      const ahead = far - 28
+      if (far === undefined || ahead > way + 75) return false
       if (along < -0.4) return oncoming && (v.v > 0.3 || aside > -4.6) && ahead > -8
       if (along < 0.4) return ahead > 0 && ahead < way + 12 && v.v > 0.3
       // In the same direction: cars on the lane beside, and a queue behind the bus.
@@ -568,8 +578,42 @@ export class Traffic {
     }
     if ([...this.buses, ...this.guests, ...this.cars].some((v) => v !== bus && v !== car && isInWay(v))) return
     if (this.cars.some((c) => c !== car && c.aside && Math.hypot(c.place.x - place.x, c.place.z - place.z) < 60)) return
-    car.aside = { from: car.driven, to: car.driven + way, since: this.time }
+    car.aside = { from: car.driven, to: car.driven + way, since: this.time, oncoming, beside }
   }
+
+  /** Whether somebody comes around a corner to one of the lanes beside a bus. */
+  #joins(car, lanes) {
+    return lanes.some((lane) => this.cars.some((c) => c !== car && c.v > 0.3 && c.path.includes(lane) && c.on(lane) < 0 && c.on(lane) > -8 - c.v * 5))
+  }
+
+  /** Whether somebody comes towards a car that stands beside a bus, on the lane that the car still needs. */
+  #meets(car) {
+    const { aside } = car
+    const way = aside.to - car.driven
+    // The lane of the car, without the way around the bus.
+    car.aside = null
+    const trail = Array.from({ length: Math.ceil((way + 75) / TRAIL) }, (_, i) => car.pointAt(i * TRAIL))
+    car.aside = aside
+    return [...this.buses, ...this.guests, ...this.cars].some((v) => {
+      if (v === car || v.v < 0.3) return false
+      const near = onTrail(trail, v)
+      return near.ahead > 0 && near.along < -0.4 && near.aside > -4.8
+    })
+  }
+}
+
+/** The place of a vehicle beside a list of points: metres `ahead` of the first one, and `aside` to the right. Farther than 9 m away it has none. */
+function onTrail(trail, { place }) {
+  let near = { away: 9 }
+  for (let i = 1; i < trail.length; i++) {
+    const [[x, z], [toX, toZ]] = [trail[i - 1], trail[i]]
+    const size = Math.hypot(toX - x, toZ - z) || 1
+    const [dx, dz] = [(toX - x) / size, (toZ - z) / size]
+    const [far, aside] = seenFrom({ x, z, dx, dz }, place)
+    const away = Math.abs(aside) + Math.max(0, -far, far - size)
+    if (away < near.away) near = { away, aside, ahead: (i - 1) * TRAIL + far, along: dx * place.dx + dz * place.dz }
+  }
+  return near
 }
 
 /** Whether the last car on a lane leaves no room for another one. */
@@ -579,6 +623,11 @@ function isFull(lane, car) {
 }
 /** Metres ahead of a vehicle and to its right. */
 const seenFrom = ({ x, z, dx, dz }, p) => [(p.x - x) * dx + (p.z - z) * dz, (p.z - z) * dx - (p.x - x) * dz]
+/** Whether a bus drives on the next lane. The back of a lorry swings out to it in a junction. */
+function isBeside(place, bus) {
+  const [ahead, aside] = seenFrom(place, bus)
+  return Math.abs(aside) > 2 && Math.abs(aside) < 4.5 && ahead > -14 && ahead < 8 && place.dx * bus.dx + place.dz * bus.dz > 0.9
+}
 /** Streets on two levels cross. On one street the one vehicle can be on the bridge while the other one is just before it. */
 const crosses = ({ place: a }, { place: b }) => Math.abs(a.dx * b.dx + a.dz * b.dz) < 0.7
 const pick = ({ track, s, size, place, detour, standing, trip }) => ({ track, s, size, place, detour, standing, trip })
