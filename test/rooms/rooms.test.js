@@ -8,6 +8,9 @@ import { withRoomFloors } from '../../src/rooms/floors.js'
 import { GLASS } from '../../src/rooms/front.js'
 import { furnitureColliders } from '../../src/rooms/furniture.js'
 import { movePeople, peopleOf } from '../../src/rooms/guests.js'
+import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
+import { drawShell } from '../../src/rooms/shell.js'
+import { ceilingAt } from '../../src/rooms/vault.js'
 import { hollowed } from '../../src/rooms/hollow.js'
 import { ROOMS, addTestRoom } from '../../src/rooms/list.js'
 import { TEST_ROOM } from '../../src/rooms/testRoom.js'
@@ -23,7 +26,7 @@ import { loadTown } from '../town/town.js'
 
 addTestRoom()
 /** Each room with a free place in front of its door and one deeper inside. */
-const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 4.4] } }
+const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] } }
 const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   return { room, city, ground: city.terrain.ground, house: city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house), spot: room.frame.at, ...PLACES[room.name] }
@@ -186,7 +189,7 @@ test('without rooms near, the floors are those of the city', () => {
 
 test('the guests sit on their chairs, move a little and stay at their places', async () => {
   const { room } = CASES.find((c) => c.room.name === 'cruffin')
-  const people = peopleOf(room, 2, new Cast(await loadPeople('w1', 'm1'), rng(3)))
+  const people = peopleOf(room, 2, new Cast(await loadPeople('w1', 'm1', 'w2', 'w5', 'm10'), rng(3)))
   assert.equal(people.length, room.guests.length + room.staff.length)
   const before = people.map(({ motion }) => motion.time)
   const places = people.map(({ x, y, z }) => [x, y, z])
@@ -196,6 +199,35 @@ test('the guests sit on their chairs, move a little and stay at their places', a
     assert.notEqual(p.motion.time, before[i])
     assert.deepEqual([p.x, p.y, p.z], places[i])
     assert.ok(room.covers(p.x, p.z))
-    assert.ok(Math.abs(p.y - 2) < (room.guests[i]?.seat > 0.5 ? 0.25 : 0.12), `${p.y}`)
+    assert.ok(Math.abs(p.y - 2) < ([...room.staff, ...room.guests][i].seat > 0.5 ? 0.25 : 0.12), `${p.y}`)
   })
+})
+
+test('the ceiling is above all windows and doors, and the mesh of a room has only real numbers', () => {
+  for (const { room } of CASES) {
+    for (const { u, w, y, h, sides } of room.openings) for (const { in: { at } } of sides) assert.ok(ceilingAt(room, ...room.frame.local(...at)) >= y + h, `${room.name} ${u} ${w}`)
+    const builder = new MeshBuilder({ surfaces: true })
+    drawShell(builder, room, 2)
+    assert.ok([builder.position, builder.normal, builder.color].flat().every(Number.isFinite))
+    for (let i = 0; i < builder.normal.length; i += 3) assert.ok(Math.hypot(...builder.normal.slice(i, i + 3)) > 0.5)
+  }
+})
+
+test('the corners of a room and the floor below its furniture are darker', () => {
+  const { room } = CASES.find((c) => c.room.name === 'cruffin')
+  const builder = new MeshBuilder({ surfaces: true })
+  drawShell(builder, room, 0)
+  const floorAt = (u, v) => {
+    const [x, z] = room.frame.at(u, v)
+    let best = { gap: Infinity }
+    for (let i = 0; i < builder.position.length; i += 3) if (builder.position[i + 1] === 0 && builder.surf[(i / 3) * 2] === 1) {
+      const gap = Math.hypot(builder.position[i] - x, builder.position[i + 2] - z)
+      if (gap < best.gap) best = { gap, light: builder.color[i] }
+    }
+    return best.light
+  }
+  const open = floorAt(16, 3)
+  assert.ok(floorAt(12.5, 3) < open * 0.8)
+  assert.ok(floorAt(10.1, 0.5) < open * 0.8)
+  assert.ok(floorAt(18, 4.8) < open * 0.8)
 })
