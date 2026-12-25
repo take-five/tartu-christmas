@@ -164,6 +164,8 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Herne 1 to 15 and Kroonuaia 50: the windows in the gables of Herne 1 and Kroonuaia 50 are missing, because these gables stand against a neighbour. The gable of Herne 6 above its low part is brick here and white plaster in reality. The pea pod and the fish on its wall, the roof windows of Herne 13, the fences, and the flower boxes of Herne 15 are missing. The roof of the garage of Herne 1a is flat here
 - Võru 1a, 23, 25 and 47 to 53: the street art and the yellow car on the roof of Võru 53 are missing, and the measured roof shows its advertising box as a block of brick. The red dormer of Võru 25 has no windows, and its white brick is darker here. The graffiti on Võru 1a is left out. The windows in the gables of Võru 47 and 51 are painted on the wall and stay dark
 - Roosi 11, 13 and 46 have random windows, because trees and fences hide them in all street photos.
+- Tähe 12, 19 and 38 have random windows. Number 12 was under construction in the photos of 2019, the house on number 19 was replaced after them, and no photo shows number 38.
+- Tähe 54: the bays have wider windows than the real ones, because the generator fills each side of a bay with glass.
 - Pikk 46 has random windows, because all photos show the empty plot or the house behind building sheets.
 - Munga 1a: the vent on the roof is a plain block without slats and without its own small roof.
 - Vallikraavi 4 (yard) and 14a: the roof of the yard house has other ridges than the real one. The dark attic front of Vallikraavi 14a is upright here. In reality it leans back, and each attic window has a slanted side.

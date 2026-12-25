@@ -117,6 +117,9 @@ No photo or map confirms these details. They need a source and not repair work.
 - Puiestee 73a: the furniture shop there in 2019 had a large sign. The sign is left out because no newer source was found. The shop windows at the near end are guesses.
 - Puiestee 77 and 79: the wall of 77 beside the inner yard and the west end of 79 repeat the walls that the photos show.
 - Puiestee 75 and 90: the yard side of 75 and the ground floor of the side wall of 90 are guesses.
+- Tähe 1, 2, 5 and 54: the walls away from the street repeat the street walls. The windows at the near end of Tähe 1 are guesses too.
+- Tähe 3: the low annex and its windows are guesses, because a spruce hides them.
+- The five-floor block between Tähe 2 and Riia (715172): the windows at the right end of the street wall are guesses, because the photo ends there.
 - Pikk 12, 16 and 18: the look is from photos of October 2020. The names on the signs are left out because no source shows that the shops are still there. The ground floor windows behind cars and the far windows of the side wall on Pikk 12 are guesses.
 - Pikk 57: the windows at the back part of the side wall are guesses, because a pine hides them.
 - Pikk 76, 82 and 84: the far sections and the yard sides repeat the sections that the photos show. On Pikk 82 and 84 the colours of the last three sections are guesses.
