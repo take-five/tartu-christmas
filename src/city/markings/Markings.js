@@ -1,6 +1,6 @@
 import { TILE, keyOf } from '../../tiles/grid.js'
 import { arrowParts } from './arrows.js'
-import { CROSSINGS, LINES, STOP_LINE } from './sizes.js'
+import { BAY, CROSSINGS, LINES, STOP_LINE } from './sizes.js'
 
 const [LINE_BY_ID, CROSSING_BY_ID] = [LINES, CROSSINGS].map((kinds) => Object.values(kinds).sort((a, b) => a.id - b.id))
 
@@ -47,10 +47,16 @@ const arrowStrokes = (x, z, angle, bits) => {
   return arrowParts(bits).map(([t0, d0, t1, d1, w0, w1]) => stroke(at(t0, d0), at(t1, d1), w0, w1))
 }
 
+/** A row of parking spaces: thin bars across the row. A row begins and ends with a line. */
+const bayStroke = ([x, z, angle, count]) => {
+  const at = frameAt(x / 10, z / 10, angle / 1000)
+  return stroke(at(-BAY.on / 2, 0), at(count * BAY.period + BAY.on / 2, 0), BAY.deep / 2, undefined, BAY)
+}
+
 const isOn = (deck) => (list) => Boolean(list[deck])
 
-/** All strokes of the file public/town/markings.json: { ground, decks }. Lengths there are in cm and angles in mrad. */
-export function unpackMarkings({ lines, stops, crossings, arrows }) {
+/** All strokes of the file public/town/markings.json: { ground, decks }. Lengths there are in cm and angles in mrad, and a row of parking spaces starts at a place in dm. */
+export function unpackMarkings({ lines, stops, crossings, arrows, bays = [] }) {
   const of = (deck) => {
     const here = (list) => list.filter((item) => isOn(1)(item) === deck)
     return [
@@ -65,6 +71,7 @@ export function unpackMarkings({ lines, stops, crossings, arrows }) {
         return stroke(at(0, -half / 100), at(0, half / 100), STOP_LINE / 2)
       }),
       ...here(crossings).flatMap(([id, , x, z, angle, half]) => crossingStrokes(x / 100, z / 100, angle / 1000, half / 100, CROSSING_BY_ID[id])),
+      ...(deck ? [] : bays.map(bayStroke)),
       ...here(arrows).flatMap(([bits, , x, z, angle]) => arrowStrokes(x / 100, z / 100, angle / 1000, bits)),
     ]
   }

@@ -6,6 +6,7 @@ import { Lookup, boxOf } from '../../src/geo/Lookup.js'
 import { distanceToSegment } from '../../src/geo/polygon.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { index, loadTown } from '../../test/town/town.js'
+import { findBays } from './markings/bays.mjs'
 import { findCrossings } from './markings/crossings.mjs'
 import { Ground } from './markings/ground.mjs'
 import { Lanes, idOf } from './markings/lanes.mjs'
@@ -19,7 +20,8 @@ const read = (name) => JSON.parse(readFileSync(new URL(name, folder)))
 const map = readMap(process.argv[2])
 const streets = read('streets.json')
 const network = new Streets(read('traffic.json'))
-const ground = new Ground(streets.edges, loadTown(...index.chunks), map)
+const city = loadTown(...index.chunks)
+const ground = new Ground(streets.edges, city, map)
 
 const { crossings, blocked } = findCrossings(map, ground)
 const nearby = new Lookup()
@@ -39,7 +41,7 @@ const cm = (v) => Math.round(v * 100)
 const mrad = (dx, dz) => Math.round(Math.atan2(dz, dx) * 1000)
 const deckBit = (deck) => (deck ? 1 : 0)
 
-const file = { source: streets.source, lines: [], stops: [], crossings: [], arrows: [] }
+const file = { source: streets.source, lines: [], stops: [], crossings: [], arrows: [], bays: [] }
 const length = {}
 for (const street of network.list) {
   for (const { kind, deck, points } of lanes.lines(street)) {
@@ -55,6 +57,8 @@ for (const street of network.list) {
 }
 for (const c of crossings) file.crossings.push([CROSSINGS[c.kind].id, deckBit(ground.isDeck(c.x, c.z, Boolean(c.street.bridge))), cm(c.x), cm(c.z), mrad(c.dx, c.dz), cm(c.half)])
 
+file.bays = findBays(map, city, nearby).map(({ x, z, dx, dz, count }) => [Math.round(x * 10), Math.round(z * 10), mrad(dx, dz), count])
+
 const text = JSON.stringify(file)
 writeFileSync(new URL('markings.json', folder), text)
-console.log({ ...length, stops: file.stops.length, crossings: Object.groupBy(crossings, (c) => c.kind).zebra.length, allCrossings: crossings.length, crossingsLeftOut: blocked.length, arrows: file.arrows.length, ...lanes.stats, onDecks: ['lines', 'stops', 'crossings', 'arrows'].map((k) => file[k].filter((i) => i[1]).length), characters: text.length })
+console.log({ ...length, stops: file.stops.length, crossings: Object.groupBy(crossings, (c) => c.kind).zebra.length, allCrossings: crossings.length, crossingsLeftOut: blocked.length, arrows: file.arrows.length, rowsOfSpaces: file.bays.length, ...lanes.stats, onDecks: ['lines', 'stops', 'crossings', 'arrows'].map((k) => file[k].filter((i) => i[1]).length), characters: text.length })

@@ -30,3 +30,6 @@ export const CROSSINGS = {
 export const TURN = { left: 1, ahead: 2, right: 4 }
 /** Length of an arrow. The photo of Turu street shows about 5 m beside strokes of 3 m. */
 export const ARROW = 5
+
+/** Parking spaces beside each other, with a line between two of them. `period` is the width of one, and `deep` the length of a line. */
+export const BAY = { on: 0.1, period: 2.6, deep: 5 }

@@ -2,6 +2,7 @@ import { boxOf } from '../geo/Lookup.js'
 import { TILE } from '../tiles/grid.js'
 import { FOUNTAIN, PAVILIONS, STALLS, TREE, place } from '../square/layout.js'
 import { tileBox } from './City.js'
+import { clearedWidth, isAisle, isCarPark } from './carParks.js'
 import { inOldTown } from './oldTown.js'
 import { hasVehicles, isMain, roadWidth } from './roads.js'
 import { sweptOf } from './streets/paving.js'
@@ -37,6 +38,8 @@ const YARD = { street: 92, track: 50 }
 const RAMP = { street: 235, track: 20 }
 /** The forecourt of a petrol station. */
 const CLEARED = 190
+/** A plough clears the lanes of a car park. Between the parked cars a thin layer stays. */
+const CAR_PARK = { lane: 165, track: 40, spaces: 100 }
 /** Cobbled streets with cars are cleared too, but the joints keep their snow. */
 const COBBLED = 128
 /** The shopping streets are swept each day. */
@@ -109,10 +112,17 @@ function drawUse(c, px, city, tx, tz, near) {
   }
   c.fillStyle = 'rgb(0,0,0)'
   c.fillRect(0, 0, px, px)
+  const all = city.roadLookup.near(box)
+  // The lanes of a car park replace the thin snow of its spaces.
+  c.globalCompositeOperation = 'lighten'
+  areas(all.filter(isCarPark).map((r) => ({ ring: r.line, holes: r.holes })), `rgb(${CAR_PARK.spaces},0,0)`, 0.4)
+  const aisles = all.filter((r) => isAisle(r, city))
+  for (const [width, list] of Map.groupBy(aisles, (r) => clearedWidth(r, city))) lines(list.map((r) => r.line), width * 0.92, `rgb(${CAR_PARK.lane + (near ? 0 : CAR_PARK.track / 3)},0,0)`, 0.6)
   c.globalCompositeOperation = 'lighter'
   const group = (list, width, level, blur) => lines(list, width, `rgb(${level},0,0)`, blur)
-  const streets = city.roadLookup.near(box).filter((r) => !r.steps && !r.bridge && !r.area && roadWidth(r))
-  areas(city.roadLookup.near(box).filter((r) => r.area && r.cleared).map((r) => ({ ring: r.line })), `rgb(${CLEARED},0,0)`, 0.6)
+  const streets = all.filter((r) => !r.steps && !r.bridge && !r.area && roadWidth(r) && !aisles.includes(r))
+  if (near) for (const d of [-2.3, -0.7, 0.7, 2.3]) group(aisles.map((r) => beside(r.line, d)), 0.5, CAR_PARK.track, 0.18)
+  areas(all.filter((r) => r.area && r.cleared).map((r) => ({ ring: r.line })), `rgb(${CLEARED},0,0)`, 0.6)
   const wheeled = (r) => hasVehicles(r) && surfaceOf(r) === ASPHALT
   for (const [key, list] of Map.groupBy(streets, (r) => `${roadWidth(r)}|${wheeled(r)}|${wheeled(r) && useOf(r).street}|${swept(r)}|${hasVehicles(r) && r.kind !== 'service'}`)) {
     const width = parseFloat(key)
