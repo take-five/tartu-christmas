@@ -13,6 +13,8 @@ export const PAVING = {
   flags: { colour: [0.2, 0.188, 0.176], stone: [0.6, 0.4], bond: 'grid', joint: 0.006 },
   granite: { colour: [0.29, 0.28, 0.265], stone: [0.3, 1], bond: 'grid', joint: 0.006 },
   drain: { colour: [0.075, 0.042, 0.028], stone: [0.25, 0.03], bond: 'grid', joint: 0.007 },
+  // It has no stones. A pavement of it is lighter than a road.
+  asphalt: { colour: [0.088, 0.087, 0.088], stone: [1000, 1000], bond: 'grid', joint: 0 },
 }
 
 export const PAVING_NAMES = Object.keys(PAVING)

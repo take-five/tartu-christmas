@@ -88,6 +88,14 @@ export const THINGS = {
       ctx.colliders.push({ x, z, r: 0.38 })
     }
   }, own: true },
+  /** A metal box on the ground, for electricity or grit. `size` is its height. */
+  cabinet: { r: 0.45, build: (ctx, { frame, near }, { size: high = 1.25, colour = '#a9adad' }) => {
+    if (!near) return
+    ctx.metal.box(frame, -0.42, 0.42, 0, high, -0.17, 0.17, rgb(colour), { back: true })
+    ctx.metal.box(frame, -0.45, 0.45, high, high + 0.05, -0.2, 0.2, rgb(colour), { back: true })
+    ctx.metal.box(frame, -0.01, 0.01, 0.08, high - 0.06, 0.17, 0.18, IRON)
+    ctx.snow.box(frame, -0.43, 0.43, high + 0.05, high + 0.1, -0.18, 0.18, SNOW, { back: true })
+  } },
   postbox: { r: 0.3, build: (ctx, { frame, near }) => {
     if (!near) return
     ctx.metal.box(frame, -0.06, 0.06, 0, 0.8, -0.05, 0.05, IRON, { back: true })

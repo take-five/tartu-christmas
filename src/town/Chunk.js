@@ -30,7 +30,7 @@ export class Chunk {
   }
 
   /** Reads the file in small steps, because all of it takes longer than the page can wait. The chunk is ready after the last one. */
-  *filling(data, plots = { replaced: new Set(), covers: () => false }) {
+  *filling(data, plots = { replaced: new Set(), covers: () => false, lampsKnown: () => false }) {
     const { cx, cz } = this
     const [x0, z0] = [cx * CHUNK, cz * CHUNK]
     const place = (list, size = 2) => {
@@ -83,7 +83,7 @@ export class Chunk {
       // The tool puts a house into the chunk of its centre of area. The mean of its corners can be beyond the border.
       houses: yield* split(this.houses.filter((h) => !h.landmark), ({ ring }) => middle(ring).map((v, i) => clampTo(v, [cx, cz][i]))),
       trees: yield* split(this.trees, (t) => t),
-      lamps: yield* split(this.lamps.map(([x, z, kind, fx, fz, y]) => ({ x: x0 + x / 10, z: z0 + z / 10, kind: ['mast', 'park', 'lantern'][kind], facing: [fx / 100, fz / 100], y: y === undefined ? undefined : y / 100 })).filter(({ x, z }) => !plots.covers(x, z)), at),
+      lamps: yield* split(this.lamps.map(([x, z, kind, fx, fz, y]) => ({ x: x0 + x / 10, z: z0 + z / 10, kind: ['mast', 'park', 'lantern'][kind], facing: [fx / 100, fz / 100], y: y === undefined ? undefined : y / 100 })).filter(({ x, z }) => !plots.covers(x, z) && !plots.lampsKnown(x, z)), at),
     }
   }
 

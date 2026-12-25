@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs'
 import { packed } from '../../src/city/facts.js'
 import { problemsOf } from '../../src/city/streets/format.js'
 import { loadCity } from '../centre.js'
-import { readStreets } from '../../tools/streets/pack.mjs'
+import { joinTown } from '../../src/town/wholeCity.js'
+import { loadAround, readStreets } from '../../tools/streets/pack.mjs'
 
-const city = loadCity()
+const city = joinTown(loadCity(), JSON.parse(readFileSync(new URL('../../public/town/index.json', import.meta.url))))
 const line = [[-25, -82], [-28, -92]]
 const problems = (more) => problemsOf({ name: 'Rüütli', lines: { street: line }, ...more }, city)
 
@@ -46,8 +47,18 @@ test('impossible data gives one clear message', () => {
   }
 })
 
+test('a street outside the centre is checked against the houses of the town', () => {
+  const inside = { name: 'Raatuse', things: [{ kind: 'bollard', at: [708, -303] }] }
+  loadAround(city, inside)
+  assert.deepEqual(problemsOf(inside, city), ['things[0] (bollard) at 708,-303 is inside a house'])
+  assert.deepEqual(problemsOf({ name: 'Raatuse', things: [{ kind: 'bollard', at: [700.5, -308] }] }, city), [])
+})
+
 test('all files in data/streets are possible, and public/streets.json has them. Run node tools/streets/pack.mjs after a change', () => {
   const files = readStreets()
-  for (const { file, street } of files) assert.deepEqual(problemsOf(street, city), [], file)
+  for (const { file, street } of files) {
+    loadAround(city, street)
+    assert.deepEqual(problemsOf(street, city), [], file)
+  }
   assert.deepEqual(JSON.parse(readFileSync(new URL('../../public/streets.json', import.meta.url))), files.map(({ street }) => packed(street)))
 })

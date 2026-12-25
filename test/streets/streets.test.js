@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { addBarrier } from '../../src/city/barriers.js'
 import { inside } from '../../src/geo/polygon.js'
 import { ACROSS, CELLS, Markings } from '../../src/city/markings/Markings.js'
 import { PAVING_NAMES } from '../../src/city/streets/kinds.js'
@@ -71,8 +72,9 @@ test('Rüütli has no lamp posts, because its lamps hang on walls and cables', (
   assert.ok(posts(plain).length > 10)
   assert.equal(posts(city).length, 0)
   // Lamps elsewhere stay where they were.
+  const described = city.streets.flatMap((s) => s.lamps ?? []).filter(({ at }) => Math.hypot(...at) > 700).length
   const away = (c) => c.lamps.filter(({ x, z }) => Math.hypot(x, z) > 700).length
-  assert.equal(away(city), away(plain))
+  assert.equal(away(city), away(plain) + described)
   const lights = buildTile(-1, -1, true, city).lights
   assert.ok(city.things.filter((t) => t.kind === 'cableLamp').length > 8 && lights.length)
 })
@@ -132,6 +134,17 @@ test('a wall that photos no longer show is gone, and a described fence stands an
   assert.ok(!touches(changed, lot))
   assert.equal(changed.barriers.length, plain.barriers.length)
   assert.deepEqual(changed.barriers.find(({ line }) => line[0][0] === 50 && line[0][1] === -126), { kind: 'fence', line: [[50, -126], [55, -118]], height: 1.8 })
+})
+
+test('a closed fence is one wall near and far, and takes its colour from the file', () => {
+  for (const near of [true, false]) {
+    const drawn = {}
+    const box = (name) => ({ box: (frame, s0, s1, y0, y1, d0, d1, colour) => { (drawn[name] ??= []).push(colour) } })
+    const ctx = { ...Object.fromEntries(['plaster', 'wood', 'metal', 'snow', 'fabric'].map((name) => [name, box(name)])), colliders: [] }
+    addBarrier(ctx, { kind: 'fence', line: [[700, -100], [702, -100]], height: 2, material: 'panel', colour: '#ffffff' }, { terrain: { ground: () => 0 }, roadLookup: { near: () => [] } }, near)
+    assert.deepEqual(drawn, { plaster: [[1, 1, 1]] })
+    assert.equal(ctx.colliders.length, 1)
+  }
 })
 
 test('the page has each lamp post of a street file, also inside an outline of known lamps', () => {

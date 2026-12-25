@@ -8,16 +8,18 @@ const within = (ring) => {
 
 /**
  * What the landmarks outside the detailed map change in the town: the houses that they replace, places without
- * trees and lamps, and decks to walk on. The ground of the town arrives in parts, so a `deck` out here,
+ * trees and lamps, and decks to walk on. `lampsKnown` tells where data/streets has every lamp. The ground of the town arrives in parts, so a `deck` out here,
  * which can also be a list of decks, must not ask for it before someone calls its `height`.
  */
-export function outsideLandmarks({ landmarks, replaced }) {
+export function outsideLandmarks({ landmarks, replaced, streets }) {
   const sites = landmarks.filter((l) => l.outside)
   // Decks and the landmarks themselves read the ground from the site, which `standOn` sets.
   const decks = sites.flatMap((site) => site.module.deck?.(site) ?? []).map(({ ring, height }) => ({ covers: within(ring), height }))
   const plots = sites.flatMap((site) => site.module.keepOut?.(site) ?? []).map(within)
+  const known = streets.flatMap((s) => (s.lampsKnown ?? []).map(({ ring }) => within(ring)))
   return {
     replaced,
+    lampsKnown: (x, z) => known.some((covers) => covers(x, z)),
     decks,
     covers: (x, z) => plots.some((covers) => covers(x, z)),
     standOn: (terrain) => sites.forEach((site) => Object.assign(site, { ground: terrain.ground, terrain })),

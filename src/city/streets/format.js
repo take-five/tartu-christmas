@@ -1,4 +1,4 @@
-import { listOf, number, oneOf, place, shape, sources, text, yes } from '../facts.js'
+import { colour, listOf, number, oneOf, place, shape, sources, text, yes } from '../facts.js'
 import { closestOnSegment, distanceToSegment, inside } from '../../geo/polygon.js'
 import { PAVING_NAMES } from './kinds.js'
 import { SIGN_NAMES, THINGS, reachOf } from './things.js'
@@ -16,19 +16,19 @@ const STREET = {
   swept: listOf({ line: text, 'line!': true, from: SIDE, 'from!': true, to: SIDE, 'to!': true, bare: number(0, 1), 'bare!': true }),
   // Inside these outlines the page adds no lamp of its own.
   lampsKnown: listOf({ ring: listOf(place), 'ring!': true }),
-  hedges: listOf({ line: listOf(place), 'line!': true, height: number(0.3, 3), 'height!': true }),
-  // A `material` with "wood" in it gives boards. Without it, a fence has iron bars.
-  fences: listOf({ line: listOf(place), 'line!': true, height: number(0.5, 3.5), 'height!': true, material: oneOf(['wood', 'bars']) }),
+  hedges: listOf({ line: listOf(place), 'line!': true, height: number(0.3, 3), 'height!': true, colour }),
+  // A `material` with "wood" in it gives boards, and "panel" a closed wall of sheets. Without it, a fence has iron bars.
+  fences: listOf({ line: listOf(place), 'line!': true, height: number(0.5, 3.5), 'height!': true, material: oneOf(['wood', 'bars', 'panel']), colour }),
   // Walls and fences of the map that photos no longer show. `at` is a place on them.
   gone: listOf({ at: place, 'at!': true }),
   // Trees that the map has as spruces, and that have leaves on photos.
   leafy: listOf({ at: place, 'at!': true }),
   // More trees than the map has. The page moves a trunk off a path, as it does for the trees of the map.
   trees: listOf({ at: place, 'at!': true, height: number(2, 35), 'height!': true, crown: number(1, 14), 'crown!': true, conifer: yes }),
-  // Lamps on posts in a park.
-  lamps: listOf({ at: place, 'at!': true }),
+  // Lamps on posts. A `mast` or a `lantern` stands at a road and has its arm to `facing`. Without a kind it is a lamp of a park.
+  lamps: listOf({ at: place, 'at!': true, kind: oneOf(['park', 'mast', 'lantern']), facing: number(0, 360) }),
   // `size` is the height of a plant or a stone. `facing` is a compass direction in degrees, with 90 for east. A lamp on a cable hangs between `at` and `to`.
-  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12), size: number(0.3, 10), base: number(0, 2), sign: listOf(oneOf(SIGN_NAMES)) }),
+  things: listOf({ kind: oneOf(Object.keys(THINGS)), 'kind!': true, at: place, 'at!': true, facing: number(0, 360), count: number(1, 20), to: place, y: number(2, 12), size: number(0.3, 10), base: number(0, 2), colour, sign: listOf(oneOf(SIGN_NAMES)) }),
 }
 
 const nearWall = (city, [x, z]) => city.buildingLookup.at(x, z, 1.5).some(({ ring }) => ring.some((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length]) < 1.5))

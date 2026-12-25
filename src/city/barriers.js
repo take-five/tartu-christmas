@@ -47,6 +47,8 @@ export function openParts(line, roads) {
   return parts
 }
 
+/** Half the thickness of a closed fence of sheets, in metres. */
+const SHEET = 0.05
 /** The top of the posts of a fence is this much above its rail and bars. */
 export const POST_TOP = 0.06
 export const heightOf = ({ kind, height }) => height ?? (SHAPES[kind] ?? SHAPES.fence).height
@@ -66,25 +68,27 @@ export function* panelsOf({ line }, city) {
 }
 
 export function addBarrier(ctx, barrier, city, near) {
-  const { kind, material } = barrier
+  const { kind, material, colour: own } = barrier
+  const sheet = material === 'panel'
   const { thick } = SHAPES[kind] ?? SHAPES.fence
   const tall = heightOf(barrier)
   for (const { from, to, panels } of panelsOf(barrier, city)) {
     ctx.colliders.push({ from, to, r: (thick ?? 0.1) / 2 })
-    if (!near && !thick) continue
+    if (!near && !thick && !sheet) continue
     for (const { a, b, frame, drop } of panels) {
       if (thick) {
         const half = thick / 2
-        const [builder, colour] = kind === 'hedge' ? [ctx.fabric, HEDGE] : [ctx.plaster, /brick/.test(material ?? '') || kind === 'city_wall' ? BRICK : STONE]
+        const [builder, colour] = kind === 'hedge' ? [ctx.fabric, own ? rgb(own) : HEDGE] : [ctx.plaster, /brick/.test(material ?? '') || kind === 'city_wall' ? BRICK : STONE]
         builder.box(frame, a, b, -drop, tall, -half, half, colour, { back: true })
         ctx.snow.box(frame, a, b, tall, tall + 0.1, -half - 0.03, half + 0.03, SNOW, { back: true, bottom: false })
-      } else fencePanel(ctx, frame, a, b, tall, drop, /wood/.test(material ?? ''))
+      } else if (sheet) ctx.plaster.box(frame, a, b, -drop, tall, -SHEET, SHEET, own ? rgb(own) : STONE, { back: true })
+      else fencePanel(ctx, frame, a, b, tall, drop, /wood/.test(material ?? ''), own)
     }
   }
 }
 
-function fencePanel(ctx, frame, a, b, tall, drop, wooden) {
-  const [builder, colour] = wooden ? [ctx.wood, rgb('#5d4a38')] : [ctx.metal, IRON]
+function fencePanel(ctx, frame, a, b, tall, drop, wooden, own = '#5d4a38') {
+  const [builder, colour] = wooden ? [ctx.wood, rgb(own)] : [ctx.metal, IRON]
   const bar = (s0, s1, y0, y1, k = 0.02) => builder.box(frame, s0, s1, y0, y1, -k, k, colour, { back: true })
   bar(a - 0.035, a + 0.035, -drop, tall + POST_TOP, 0.035)
   bar(a, b, tall - 0.08, tall - 0.03)
