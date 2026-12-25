@@ -1,0 +1,30 @@
+{
+  "id": 30224658,
+  "address": "Fortuuna 1b",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1158468724615385 (richlv, CC BY-SA 4.0, 2019-04-21)", "later": "https://www.mapillary.com/app/?pKey=1020892391809137 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#2f3133",
+  "surface": "uprightBoards",
+  "sideSurface": "uprightBoards",
+  "trim": "#232527",
+  "frame": "#26282a",
+  "pipe": "#3a3d40",
+  "roof": {"cover": "sheet", "colour": "#4a4d50"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 18.0,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 2, "zones": [{"to": 3.7, "colour": "#7d4a3f", "surface": "brick"}, {"to": 8, "colour": "#2f3133", "surface": "uprightBoards"}, {"to": 30, "colour": "#8a8f8c", "surface": "plaster"}]},
+        {"from": 2, "to": 18.0, "zones": [{"to": 3.7, "colour": "#7d4a3f", "surface": "brick"}, {"to": 9, "colour": "#2f3133", "surface": "uprightBoards"}], "windows": [{"x": [5.1, 7.4, 9.7, 12.0, 14.3, 16.6], "y": 1.0, "w": 2.2, "h": 2.6, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "empty"}, {"x": [5.1, 7.4, 9.7, 12.0, 14.3, 16.6], "y": 4.8, "w": 2.2, "h": 1.6, "panes": "one", "surround": "none", "frame": "#d5d7d6", "behind": "beauty"}], "doors": [{"x": 2.95, "y": 0.75, "w": 1.5, "h": 2.8, "kind": "glass", "colour": "#26282a", "light": 0.3, "behind": "empty"}], "canopies": [{"x": 3.4, "y": 4.05, "w": 2.7, "d": 1.0, "colour": "#232527"}], "signs": [{"text": "ARENS", "x": 9.5, "y": 3.95, "w": 4.4, "h": 0.55, "glow": "#ff4a35"}]}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 19.1,
+      "source": "guess",
+      "zones": [{"to": 3.7, "colour": "#7d4a3f", "surface": "brick"}, {"to": 9, "colour": "#2f3133", "surface": "uprightBoards"}],
+      "windows": [{"x": [3, 8, 13, 17], "y": 4.8, "w": 2.2, "h": 1.5, "panes": "one", "surround": "none"}]
+    }
+  ]
+}

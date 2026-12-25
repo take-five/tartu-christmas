@@ -1,0 +1,60 @@
+{
+  "id": 6498265,
+  "address": "Fortuuna, Duncan bicycle shop",
+  "sources": {"west": "https://www.mapillary.com/app/?pKey=755044771804171 (richlv, CC BY-SA 4.0, 2019-04-21)", "front": "https://www.mapillary.com/app/?pKey=161349842659593 (richlv, CC BY-SA 4.0, 2019-04-21)", "later": "https://www.mapillary.com/app/?pKey=1407118206352871 (jorrarro, CC BY-SA 4.0, 2021-11-26)"},
+  "colour": "#cbc8c4",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#5b5d60",
+  "frame": "#2f3235",
+  "pipe": "#8d9092",
+  "roof": {"cover": "sheet", "colour": "#7f8284"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 34.9,
+      "source": "west",
+      "parts": [
+        {"from": 0, "to": 8.1, "zones": [{"to": 3.2, "colour": "#4b423a", "surface": "plaster"}, {"to": 8.4, "colour": "#cbc8c4", "surface": "plaster"}, {"to": 16, "colour": "#3a3d42", "surface": "plaster"}], "bands": [{"y": 8.3, "h": 0.2, "d": 0.6, "colour": "#3a3d42"}, {"y": 11.8, "h": 0.25, "d": 0.12, "colour": "#3a3d42"}], "windows": [{"x": [1.8, 6.9], "y": 0.5, "w": 2.2, "h": 2.6, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "clothes"}, {"x": [4.3], "y": 0.5, "w": 2.2, "h": 2.6, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "office"}, {"x": [1.8, 5.4], "y": 5.3, "w": 1.3, "h": 1.9, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [1.5, 4.05, 6.6], "y": 8.95, "w": 2.4, "h": 2.75, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [1.5, 4.05, 6.6], "y": 12.2, "w": 2.4, "h": 2.75, "panes": "pair", "surround": "none", "frame": "#33383d"}]},
+        {"from": 8.1, "to": 12.3, "zones": [{"to": 3.2, "colour": "#4b423a", "surface": "plaster"}, {"to": 13, "colour": "#56524e", "surface": "uprightBoards"}], "windows": [{"x": [10.3], "y": 0.5, "w": 3.2, "h": 2.6, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "clothes"}, {"x": [9.2, 11.4], "y": 5.2, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [9.2, 11.4], "y": 8.4, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}]},
+        {"from": 12.3, "to": 14.35, "zones": [{"to": 3.2, "colour": "#4b423a", "surface": "plaster"}, {"to": 13, "colour": "#56524e", "surface": "uprightBoards"}], "windows": [{"x": [13.3], "y": 0.5, "w": 1.6, "h": 2.6, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "empty"}]},
+        {"from": 14.35, "to": 22.55, "colour": "#3b3633", "windows": [{"x": [16.1, 20.8], "y": 0.45, "w": 3.0, "h": 3.3, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "clothes"}], "doors": [{"x": 18.45, "y": 0.4, "w": 1.5, "h": 2.5, "kind": "glass", "colour": "#2f3235", "light": 0.4, "behind": "clothes"}], "canopies": [{"x": 18.45, "y": 4.1, "w": 8.0, "d": 1.6, "colour": "#4a3a30"}]},
+        {"from": 22.55, "to": 34.8, "zones": [{"to": 3.2, "colour": "#4b423a", "surface": "plaster"}, {"to": 8.4, "colour": "#cbc8c4", "surface": "plaster"}, {"to": 16, "colour": "#3a3d42", "surface": "plaster"}], "bands": [{"y": 8.3, "h": 0.2, "d": 0.6, "colour": "#3a3d42"}, {"y": 11.8, "h": 0.25, "d": 0.12, "colour": "#3a3d42"}], "windows": [{"x": [24.9, 32.5], "y": 0.5, "w": 2.7, "h": 2.6, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "clothes"}, {"x": [28.6], "y": 0.5, "w": 2.7, "h": 2.6, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "office"}, {"x": [24.3, 28.4, 32.5], "y": 5.3, "w": 1.3, "h": 1.9, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [24.1, 27.1, 30.1, 33.2], "y": 8.95, "w": 2.8, "h": 2.75, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [24.1, 27.1, 30.1, 33.2], "y": 12.2, "w": 2.8, "h": 2.75, "panes": "pair", "surround": "none", "frame": "#33383d"}]}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 13.2,
+      "source": "west",
+      "windows": [
+        {"x": [0.75], "y": 1.5, "w": 1.1, "h": 2.8, "panes": "one", "surround": "none", "frame": "#33383d"},
+        {"x": [0.75], "y": 4.5, "w": 1.1, "h": 2.8, "panes": "one", "surround": "none", "frame": "#33383d"},
+        {"x": [0.75], "y": 7.5, "w": 1.1, "h": 2.8, "panes": "one", "surround": "none", "frame": "#33383d"},
+        {"x": [8.4], "y": 5.5, "w": 0.8, "h": 1.8, "panes": "one", "surround": "none", "frame": "#33383d"},
+        {"x": [8.4], "y": 8.8, "w": 0.8, "h": 1.8, "panes": "one", "surround": "none", "frame": "#33383d"},
+        {"x": [8.4], "y": 12.1, "w": 0.8, "h": 1.8, "panes": "one", "surround": "none", "frame": "#33383d"},
+        {"x": [12.0], "y": 0.5, "w": 2.0, "h": 2.6, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "clothes"}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 25.4,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 7.0, "windows": [{"x": [2, 5], "y": 1.9, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [2, 5], "y": 5.2, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [2, 5], "y": 8.4, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [2, 5], "y": 11.7, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}]},
+        {"from": 7.0, "to": 25.4, "windows": [{"x": [9.5, 13, 16.5, 20, 23.4], "y": 1.9, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [9.5, 13, 16.5, 20, 23.4], "y": 5.2, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [9.5, 13, 16.5, 20, 23.4], "y": 8.4, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [9.5, 13, 16.5, 20, 23.4], "y": 11.7, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [9.5, 13, 16.5, 20, 23.4], "y": 15.0, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}]}
+      ]
+    },
+    {
+      "ringPoint": 1,
+      "length": 25.5,
+      "source": "guess",
+      "parts": [
+        {"from": 0, "to": 10.5, "windows": [{"x": [2.2, 5.3, 8.4], "y": 1.9, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [2.2, 5.3, 8.4], "y": 5.2, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [2.2, 5.3, 8.4], "y": 8.4, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [2.2, 5.3, 8.4], "y": 11.7, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [2.2, 5.3, 8.4], "y": 15.0, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}]},
+        {"from": 10.5, "to": 17.4, "windows": [{"x": [12.4, 15.5], "y": 1.9, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [12.4, 15.5], "y": 5.2, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [12.4, 15.5], "y": 8.4, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}]},
+        {"from": 17.4, "to": 17.6, "windows": []},
+        {"from": 17.6, "to": 25.5, "windows": [{"x": [19.5, 23.5], "y": 1.9, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [19.5, 23.5], "y": 5.2, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [19.5, 23.5], "y": 8.4, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}, {"x": [19.5, 23.5], "y": 11.7, "w": 1.3, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}]}
+      ]
+    }
+  ]
+}

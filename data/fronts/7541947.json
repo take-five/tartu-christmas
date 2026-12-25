@@ -1,0 +1,68 @@
+{
+  "id": 7541947,
+  "address": "Fortuuna 23",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=710494876814085 (black, CC BY-SA 4.0, 2022-04-02)", "west": "https://www.mapillary.com/app/?pKey=407956661469666 (black, CC BY-SA 4.0, 2022-09-03)"},
+  "colour": "#b7b3a5",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#4a4b4e",
+  "frame": "#2f3235",
+  "pipe": "#77787a",
+  "roof": {"cover": "sheet", "colour": "#77787a"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 8.0,
+      "source": "front",
+      "windows": [
+        {"x": [1.0], "y": 6.0, "w": 1.7, "h": 1.9, "panes": "pair", "surround": "none", "frame": "#33383d"},
+        {"x": [1.0], "y": 9.25, "w": 1.7, "h": 1.9, "panes": "pair", "surround": "none", "frame": "#33383d"},
+        {"x": [6.3], "y": 9.25, "w": 1.8, "h": 1.9, "panes": "pair", "surround": "none", "frame": "#33383d"}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 8.0,
+      "source": "front",
+      "zones": [{"to": 4.6, "colour": "#35363a", "surface": "roughcast"}, {"to": 13, "colour": "#b7b3a5", "surface": "plaster"}],
+      "bands": [{"y": 4.65, "h": 0.15, "d": 0.6, "colour": "#35363a"}],
+      "windows": [
+        {"x": [2.2, 5.8], "y": 0.25, "w": 3.4, "h": 4.0, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "office"},
+        {"x": [2.1, 5.5], "y": 6.1, "w": 3.0, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"},
+        {"x": [2.1, 5.5], "y": 9.4, "w": 3.0, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"}
+      ]
+    },
+    {
+      "ringPoint": 7,
+      "length": 2.1,
+      "source": "front",
+      "zones": [{"to": 4.6, "colour": "#35363a", "surface": "roughcast"}, {"to": 13, "colour": "#b7b3a5", "surface": "plaster"}],
+      "windows": [
+        {"x": [1.05], "y": 6.1, "w": 1.7, "h": 1.8, "panes": "one", "surround": "none", "frame": "#33383d"},
+        {"x": [1.05], "y": 9.4, "w": 1.7, "h": 1.8, "panes": "one", "surround": "none", "frame": "#33383d"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 5.5,
+      "source": "front",
+      "colour": "#cfcabb",
+      "windows": [{"x": [1.95, 4.2], "y": 0.3, "w": 2.1, "h": 4.4, "panes": "wideShop", "surround": "none", "kind": "shop", "frame": "#26282a", "behind": "office"}],
+      "bands": [{"y": 4.8, "h": 0.12, "d": 0.08, "colour": "#35363a"}],
+      "attics": [{"kind": "rail", "x": 2.73, "w": 5.4, "h": 1.0, "colour": "#2f3235"}]
+    },
+    {
+      "ringPoint": 5,
+      "length": 16.1,
+      "source": "guess",
+      "windows": [
+        {"x": [2.2], "y": 6.1, "w": 3.0, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"},
+        {"x": [2.2], "y": 9.4, "w": 3.0, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"},
+        {"x": [6.5, 10, 13.5], "y": 6.1, "w": 1.7, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"},
+        {"x": [6.5, 10, 13.5], "y": 9.4, "w": 1.7, "h": 1.8, "panes": "pair", "surround": "none", "frame": "#33383d"},
+        {"x": [5, 9, 13], "y": 1.2, "w": 1.7, "h": 1.9, "panes": "pair", "surround": "none", "frame": "#33383d"}
+      ],
+      "zones": [{"to": 4.6, "colour": "#35363a", "surface": "roughcast"}, {"to": 13, "colour": "#b7b3a5", "surface": "plaster"}]
+    }
+  ]
+}
