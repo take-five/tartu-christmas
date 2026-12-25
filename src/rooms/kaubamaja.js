@@ -19,9 +19,12 @@ const FIRST_SIDES = [
   { from: [40, 14.2], name: 'SPRINGFIELD', kind: 'clothes', board: BLACK },
   { from: [29.8, 14.2], name: 'TELE2', kind: 'phones', board: BLACK },
   { from: [23.3, 14.4], name: 'TELIA', kind: 'phones', board: '#6a2a8c' },
-  { from: [13.8, 14.6], name: 'GUSTAV', kind: 'cafe', board: '#3a2c22' },
-  { from: [4, 14.6], isExit: true },
-  { from: [4, 21.3], name: 'FLYING TIGER', kind: 'gifts', sign: '#1c1a19', board: '#f4f2ec' },
+  { from: [13.8, 14.6] },
+  { from: [13.8, 8.4], name: 'GUSTAV', kind: 'cafe', board: '#3a2c22' },
+  { from: [3.5, 8.8] },
+  { from: [3.5, 12.4] },
+  { from: [0.5, 12.4], isStreet: true },
+  { from: [0.5, 21.3], name: 'FLYING TIGER', kind: 'gifts', sign: '#1c1a19', board: '#f4f2ec' },
   { from: [7.6, 21.3], name: 'NS KING', kind: 'bags', board: '#7c1f24' },
   { from: [19.2, 20.8] },
   { from: [22, 20.6], name: 'YOLO', kind: 'clothes', sign: '#2f6fb5', board: PALE },
@@ -74,6 +77,14 @@ const THIRD_SIDES = [
   { from: [50.5, 29.2], name: 'NORDBABY', kind: 'toys', board: '#6a8f86' },
   { from: [50.1, 13.6] },
 ]
+/** The doors to Uueturu street are this high above the floor, and the passage to them goes up. */
+const UUETURU = 0.55
+const SLOPES = [
+  { ring: [[8.4, 8.6], [8.4, 21.27], [7.6, 21.3], [2, 21.3], [2, 12.4], [3.5, 12.4], [3.5, 8.8]], from: [8.4, 17], to: [2, 17], rise: UUETURU },
+  { ring: [[2, 12.4], [2, 21.3], [0.5, 21.3], [0.5, 12.4]], from: [8.4, 17], to: [2, 17], rise: UUETURU },
+]
+/** The first floor without the slope. */
+const FLAT = [...FIRST_SIDES.slice(0, 7).map(({ from }) => from), [8.4, 8.6], [8.4, 21.27], ...FIRST_SIDES.slice(12).map(({ from }) => from)]
 const ringOf = (sides) => sides.map(({ from }) => from)
 
 /** The opening with the tree, and the one with the escalators, from [u, v] to [u, v]. */
@@ -83,23 +94,29 @@ const lampsOf = (sides, y, share = 1) => ceilingLamps(ringOf(sides), (y ? OPENIN
 
 const COLUMNS = [[41, 38.4], [49.6, 38.4], [41, 46.4], [49.6, 46.4], [41, 54], [49.6, 54], [41, 28.6]]
 
+/** The wall to Uueturu street, from Vabaduse avenue to Küüni street. */
+const TOWN = [[300.165, 186.036], [229.805, 248.888]]
+
 export const KAUBAMAJA = {
   name: 'kaubamaja',
   house: 30235841,
   /** The wall below the deep roof, from Uueturu street to Riia street. */
   wall: [[229.805, 248.888], [274.224, 298.89]],
-  plan: ringOf(FIRST_SIDES),
+  /** The space inside the outer walls. The floors have walls of their own. */
+  plan: [[0.5, 0.5], [66.3, 0.5], [64.4, 93.8], [0.5, 93.8]],
+  isSunk: true,
   rise: 0.22,
   height: HEIGHT,
   hall: {
     top: TOP,
     openings: OPENINGS,
-    storeys: [{ y: 0, sides: FIRST_SIDES }, { y: SECOND, sides: SECOND_SIDES }, { y: THIRD, sides: THIRD_SIDES }],
+    storeys: [{ y: 0, sides: FIRST_SIDES, slopes: SLOPES, flat: FLAT }, { y: SECOND, sides: SECOND_SIDES }, { y: THIRD, sides: THIRD_SIDES }],
     escalators: [0, 1].map((storey) => ({ storey, at: [45.3, 39.2], run: 10.8, rise: SECOND })),
   },
   doors: [
     { u: 43.9, w: 2.2, h: 2.5, slides: true, colour: '#2a2d2f' },
     { u: 47.3, w: 2.2, h: 2.5, slides: true, colour: '#2a2d2f' },
+    ...[78.8, 75.9].map((u) => ({ wall: TOWN, u, w: 2.2, h: 2.4, y: UUETURU, slides: true, colour: '#2a2d2f' })),
   ],
   windows: [{ u: 41.95, y: 0, w: 1.3, h: 2.5 }, { u: 45.6, y: 0, w: 0.9, h: 2.5 }, { u: 49.1, y: 0, w: 1.1, h: 2.5 }],
   colours: { floor: '#8f7c62', frame: '#33302c' },
@@ -115,6 +132,7 @@ export const KAUBAMAJA = {
     { kind: 'desk', at: [41.6, 49.5], turn: 90, w: 2.6, text: 'KINGITUSTE PAKKIMINE', gifts: true },
     { kind: 'desk', at: [45.3, 53.9], turn: 0, w: 3, text: 'INFO  PILETILEVI' },
     { kind: 'mat', at: [45.5, 1.9], w: 7.8, d: 2.4 },
+    { kind: 'mat', at: [1.25, 17], turn: 90, w: 6, d: 1.3 },
     { kind: 'garland', at: [45.45, 0.52], turn: 180, w: 8.6, y: 2.95 },
     ...[42.9, 45.6, 48.4].map((u) => ({ kind: 'wreath', at: [u, 0.52], turn: 180, y: 3.35 })),
     { kind: 'poster', at: [49.88, 2.7], turn: 90, text: 'RÕÕMSAID PÜHI' }, { kind: 'poster', at: [20.6, 20.68], text: 'RÕÕMSAID PÜHI', colour: '#1f4a35' },

@@ -311,6 +311,59 @@ test('the escalators carry the player to the upper floors and back, and nobody f
   assert.equal(w.floor, ground(w.x, w.z))
 })
 
+/** A player in Kaubamaja whom the escalators carry. `visit` goes to one place after another, and `isAt` looks at the height above the first floor. */
+function shopper(v = -4) {
+  const one = CASES.find((c) => c.room.name === 'kaubamaja')
+  const { room, ground, spot } = one
+  const floor = room.floorAt(ground)
+  const { w } = visitor(one, v)
+  const { update } = w
+  w.update = (dt) => {
+    update.call(w, dt)
+    const place = room.frame.local(w.x, w.z)
+    const way = carried(room, place, w.floor - floor, dt)
+    if (way) [w.x, w.z] = spot(place[0] + way[0], place[1] + way[1])
+  }
+  const visit = (...places) => {
+    for (const place of places) assert.equal(go(w, ...spot(...place), 40), true, `${place} from ${room.frame.local(w.x, w.z)}`)
+  }
+  return { ...one, w, floor, visit, isAt: (y) => assert.ok(Math.abs(w.floor - floor - y) < 0.05, `${w.floor - floor}`) }
+}
+
+test('the player goes up the steps from Uueturu street, through each door into Kaubamaja and back', () => {
+  const { room, w, city, ground, spot, visit, isAt } = shopper()
+  const doors = room.doors.filter(({ frame }) => Math.abs(frame.into[0] - room.frame.right[0]) < 0.01)
+  assert.equal(doors.length, 2)
+  for (const door of doors) {
+    const v = room.frame.local(...door.middle)[1]
+    let last = city.terrain.walk(...spot(-7.5, v), 0)
+    const street = last
+    for (let u = -7.5; u < -0.4; u += 0.1) {
+      const y = city.terrain.walk(...spot(u, v), last)
+      assert.ok(y > last - 0.06 && y < last + 0.3, `a step of ${y - last} at ${u}`)
+      last = y
+    }
+    assert.ok(last - street > 1.2, 'the doors are above the street')
+    Object.assign(w, { x: spot(-9, v)[0], z: spot(-9, v)[1], floor: ground(...spot(-9, v)) })
+    visit([-1.2, v], [1.2, v])
+    isAt(door.y)
+    visit([10, 17])
+    isAt(0)
+    visit([30, 17], [44, 18], [30, 17], [10, 17], [1.2, v], [-1.2, v], [-9, v])
+    assert.equal(w.floor, ground(w.x, w.z))
+  }
+})
+
+test('nobody in the hall of Kaubamaja stands or walks in a doorway', () => {
+  const { room } = CASES.find((c) => c.room.name === 'kaubamaja')
+  const places = [...room.guests, ...room.staff].map(({ at }) => at)
+  for (const { way } of room.walkers) for (let far = 0; far < 220; far += 0.5) places.push(placeOn(way, far).at)
+  for (const door of room.doors) for (const place of places) {
+    const [x, z] = room.frame.at(...place)
+    assert.ok(Math.hypot(x - door.middle[0], z - door.middle[1]) > door.w / 2 + 1, `${place}`)
+  }
+})
+
 test('in Kvartal the player goes from Turu street up to floor 2 and out to Aleksandri street on floor 1', () => {
   const one = CASES.find((c) => c.room.name === 'kvartal')
   const { room, ground, spot, at } = one

@@ -29,7 +29,7 @@ const beside = (ring, a, b, along, out) => {
 
 test('people walk below the roof of Kaubamaja, between its columns', () => {
   const site = siteFor(kaubamaja)
-  const { near } = checkLandmark(kaubamaja, site, { top: 23.3, outside: 4.3, budget: 20000 })
+  const { near } = checkLandmark(kaubamaja, site, { top: 23.3, outside: 4.3, budget: 20000, farBudget: 5200 })
   const { colliders } = near.ctx
   // Below the roof along Küüni street, then out between two columns, and into the wall.
   for (let s = 4; s < 74; s += 1) assert.ok(!blocked(colliders, ...beside(site.ring, 7, 0, s, -3.5)), `open at ${s}`)
