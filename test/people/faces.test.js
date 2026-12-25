@@ -37,6 +37,16 @@ test('each head has a mouth that opens and eyes that turn', () => {
   }
 })
 
+test('both halves of the lower lip move, because a point that stays pulls a white corner out of the mouth', () => {
+  for (const character of [...everybody, ...twins]) {
+    const { face, id, levels: [{ attributes: { position, normal, part } }] } = character
+    const lip = Array.from({ length: position.count }, (_, i) => ({ mark: part.getX(i), faces: normal.getY(i), at: [position.getX(i) * REACH, position.getY(i) * REACH - face.mouth.y, position.getZ(i) * REACH - face.mouth.z] }))
+      .filter(({ mark, faces, at: [x, up, front] }) => kindOf(mark) === 0 && faces > -0.1 && Math.abs(x) < 0.019 && up < -0.0016 && up > -0.006 && front > -0.012)
+    assert.ok(lip.length, id)
+    assert.deepEqual(lip.filter(({ mark }) => mark > -12), [], id)
+  }
+})
+
 test('the jaw moves the chin, but not the neck, the ears and the back of the head', () => {
   const chin = { side: 0, up: -0.028, front: -0.005, faces: -0.3 }
   assert.ok(jawShare(chin) > 0.9)

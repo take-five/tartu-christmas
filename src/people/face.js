@@ -20,12 +20,13 @@ const smooth = (from, to, v) => THREE.MathUtils.smoothstep(v, from, to)
 /**
  * How far a point moves with the jaw, from 0 to 1. `side`, `up` and `front` are its distances from the middle of the closed lips in metres of an
  * adult, and `faces` is how far its normal looks up. The lips touch each other, and there only the normal tells the lower one from the upper one.
+ * Below the seam the front of the lower lip looks straight ahead and not up.
  */
 export function jawShare({ side, up, front, faces }) {
   if (front < -0.09 || up > 0.02 || up < -0.06) return 0
   const wide = smooth(0.016, 0.045, side)
   const half = 0.0015 + 0.0145 * wide
-  const below = side < CORNER && Math.abs(up) < 0.003 ? Number(faces > 0.15) : 1 - smooth(-half, half, up)
+  const below = side < CORNER && Math.abs(up) < 0.003 ? Number(faces > (up < -0.0015 ? -0.1 : 0.15)) : 1 - smooth(-half, half, up)
   return below * smooth(-0.085, -0.045, front) * smooth(-0.06, -0.034, up)
 }
 
