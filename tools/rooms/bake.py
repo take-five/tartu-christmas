@@ -18,7 +18,9 @@ room = json.loads((work / "room.json").read_text())
 samples, side, corner_samples = [int(n) for n in numbers] + [320, room["side"], 256][len(numbers):]
 
 # Watts for each unit of power in the description of the room. They make the room about as bright as its lamps did before.
-WATTS = {"cone": 6.6, "spot": 12.0, "paper": 16.0, "disc": 3.2, None: 7.0}
+WATTS = {"cone": 6.6, "spot": 12.0, "paper": 16.0, "disc": 3.2, "cup": 15.0, "drum": 12.0, "cream": 6.0, "chandelier": 9.0, None: 7.0}
+# The candles of a chandelier.
+FLAMES, TAU = 8, 2 * math.pi
 # Things close to a lamp stay below this light. The page would show them as white spots.
 MOST = 2.0
 # In a room with disc lamps, light above the first number grows slower and stays below the sum of both.
@@ -30,6 +32,8 @@ LEAST = 0.012
 FILL = 0.2
 # A disc is wide and close to a wall, and most of its light in the room comes back from that wall.
 DISC_FILL = 0.8
+# A deep black cup keeps nearly all its light, and the photos show a bright room.
+CUP_FILL = 0.7
 # Eyes get used to orange light, and the light of the lamps on the page is not made warmer by the walls.
 PALE = 0.04
 # The share of white in the light of the lamps. The walls make it warm again.
@@ -116,13 +120,19 @@ for k, lamp in enumerate(room["lamps"]):
         data.shadow_soft_size = {"paper": 0.2, "spot": 0.04}.get(shade, 0.035)
     if shade == "spot":
         data.spot_size, data.spot_blend = math.radians(130), 0.7
-    o = bpy.data.objects.new(data.name, data)
-    o.location = (x, y, z + {"spot": -0.01, "disc": -0.01}.get(shade, 0.05))
-    scene.collection.objects.link(o)
+    places = [(x, y, z + {"spot": -0.01, "disc": -0.01, "drum": 0, "cream": 0}.get(shade, 0.05))]
+    if shade == "chandelier":
+        # A lamp in the middle would be inside the metal, so each flame of src/rooms/lamps.js gives its share.
+        places = [(x + 0.27 * math.cos(k * TAU / FLAMES), y + 0.27 * math.sin(k * TAU / FLAMES), z + 0.14) for k in range(FLAMES)]
+        data.energy /= FLAMES
+    for place in places:
+        o = bpy.data.objects.new(data.name, data)
+        o.location = place
+        scene.collection.objects.link(o)
 
-    if shade in ("spot", "cone", "disc"):
+    if shade in ("spot", "cone", "disc", "cup"):
         wide = bpy.data.lights.new(f"fill{k}", "POINT")
-        wide.energy, wide.color, wide.shadow_soft_size = data.energy * (DISC_FILL if shade == "disc" else FILL), data.color, 0.3
+        wide.energy, wide.color, wide.shadow_soft_size = data.energy * {"disc": DISC_FILL, "cup": CUP_FILL}.get(shade, FILL), data.color, 0.3
         below = bpy.data.objects.new(wide.name, wide)
         below.location = (x, y, z - (0.12 if shade == "spot" else 0.4))
         scene.collection.objects.link(below)

@@ -1,0 +1,6 @@
+{
+  "about": "Who is on the ground floor of houses on Ülikooli street, read on 2026-12-25. Only the house whose inside the player can visit is here. People read this file. The page takes the kinds from `behind` in data/fronts.",
+  "tenants": [
+    {"house": "11", "name": "Werner", "kind": "cafe", "source": "https://werner.ee", "date": null, "note": "The page gives this address and opening hours for 24 December 2026 to 1 January 2027, read on 2026-12-25. An advert of 2026-12-13 looks for a cook for Werner in Tartu, without the address: https://www.cvkeskus.ee/kokk-kohvikusse-werner-tartus-werku-kohvik-ou-1069131"}
+  ]
+}

@@ -16,6 +16,8 @@ const SIDE = 1024
 const SHADE = 1.5
 /** Lamps that are long strips give light themselves. Bulbs and paper shades do not, because bake.py puts a lamp in their place. */
 const STRIP = 0.5
+/** Models of cloth that light shines through. */
+const THIN = new Set(['paper', 'cream'])
 
 const room = ROOMS.find((r) => r.name === name)
 const mesh = meshOf(room, await loadModels())
@@ -55,8 +57,8 @@ for (const corners of partsOf(count, mesh.index)) {
     for (const i of corners) glow[i] = kind
   } else if (flat) flats.push({ corners, flat })
 }
-// Light shines through the paper of a lamp, and bake.py puts the lamp inside.
-for (const { name: model, start, geometry, matrices } of kinds) if (model === 'paper') glow.fill(2, own + start, own + start + matrices.length * geometry.attributes.position.count)
+// Light shines through the cloth of a lamp, and bake.py puts the lamp inside.
+for (const { name: model, start, geometry, matrices } of kinds) if (THIN.has(model)) glow.fill(2, own + start, own + start + matrices.length * geometry.attributes.position.count)
 const { density, uvs } = layOut(flats.map(({ flat }) => flat), SIDE)
 const uv = new Float32Array(count * 2).fill(-1)
 flats.forEach(({ corners }, k) => corners.forEach((i, j) => uv.set(uvs[k][j], i * 2)))

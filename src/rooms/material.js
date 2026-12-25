@@ -95,6 +95,18 @@ export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vert
       float seam = smoothstep( 0.475, 0.49, max( edge.x, edge.y ) ) * ( 1.0 - smoothstep( 0.1, 0.5, fwidth( tile.x ) ) );
       diffuseColor.rgb *= ( 0.9 + 0.2 * hash21( floor( tile ) ) ) * ( 1.0 - 0.45 * seam );
       roughnessFactor = 0.4;
+    } else if ( cover == ${COVER.herringbone} ) {
+      // Blocks of 7 by 42 cm. Each one lies across the end of the next.
+      vec2 place = mat2( 0.7071, 0.7071, -0.7071, 0.7071 ) * vM / 0.07;
+      vec2 cell = floor( place );
+      float turn = mod( cell.x - cell.y, 12.0 );
+      bool lies = turn < 6.0;
+      vec2 first = lies ? vec2( cell.x - turn, cell.y ) : vec2( cell.x, cell.y - 11.0 + turn );
+      vec2 on = lies ? place - first : ( place - first ).yx;
+      vec2 edge = min( on, vec2( 6.0, 1.0 ) - on );
+      float seam = ( 1.0 - smoothstep( 0.02, 0.06, min( edge.x, edge.y ) ) ) * ( 1.0 - smoothstep( 0.1, 0.5, fwidth( place.x ) ) );
+      diffuseColor.rgb *= ( 0.72 + 0.5 * hash21( first ) ) * ( 0.8 + 0.4 * fbm( on * vec2( 0.25, 2.7 ) + first ) ) * ( 1.0 - 0.6 * seam );
+      roughnessFactor = 0.5;
     } else if ( cover == ${COVER.plaster} ) {
       // Old plaster is not one colour, and not quite flat.
       diffuseColor.rgb *= 0.86 + 0.24 * fbm( vM * 1.3 ) + 0.05 * vnoise( vM * 23.0 );

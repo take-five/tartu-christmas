@@ -38,7 +38,7 @@ import { loadTown } from '../town/town.js'
 
 addTestRoom()
 /** Each room with a free place in front of its door and one deeper inside. */
-const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, karlova: { door: 4.95, deep: [9.5, 4.2] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] }, eeden: { door: 3.4, deep: [3.9, 14] } }
+const PLACES = { [TEST_ROOM.name]: { door: 8.5, deep: [9.5, 5.5] }, cruffin: { door: 14.3, deep: [18.9, 3.4] }, karlova: { door: 4.95, deep: [9.5, 4.2] }, werner: { door: 21.1, deep: [19.35, 9] }, kaubamaja: { door: 47.3, deep: [48, 23] }, kvartal: { door: 75.72, deep: [21, 22.4] }, tasku: { door: 7, deep: [-9, 10] }, eeden: { door: 3.4, deep: [3.9, 14] } }
 const CASES = ROOMS.map((room) => {
   const city = loadTown(chunkOf(...room.frame.at(0, 0)))
   const house = city.buildingLookup.at(...room.ring[0]).find((b) => b.id === room.house)
@@ -562,7 +562,7 @@ test('nobody changes the clothes while the player looks', async () => {
   assert.equal(visits.person, null)
 })
 
-for (const name of ['cruffin', 'karlova']) {
+for (const name of ['cruffin', 'karlova', 'werner']) {
   /** A player at `from`, and a visitor who has come so far that `until` is true. `at.nearest` is how near the two come to each other. */
   const meeting = async (from, until) => {
     const made = await comingIn(name)

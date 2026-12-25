@@ -2,7 +2,7 @@
 
 The lamps of a room have no shadows, because each of them would cost time in each picture. Blender computes the light of a room once, with soft shadows and the light that walls and floor throw back. The page reads it from two files. `src/rooms/baked.js` says what is in them. A room with `isBaked: true` uses them, and without them its lamps light it as before.
 
-Without models the furniture has simple forms made of boxes and tubes. `models.py` makes better ones with round edges: chairs, stools, tables, lamp shades and the goods on the counters. `cafe.js`, `bakery.js`, `roastery.js` and `lamps.js` put them in a room with `placed` of `src/rooms/models.js`.
+Without models the furniture has simple forms made of boxes and tubes. `models.py` makes better ones with round edges: chairs, stools, tables, lamp shades and the goods on the counters. `cafe.js`, `bakery.js`, `roastery.js`, `confectionery.js` and `lamps.js` put them in a room with `placed` of `src/rooms/models.js`.
 
 Needs Blender 5.2 and `cwebp`. The work folder is outside the project.
 
