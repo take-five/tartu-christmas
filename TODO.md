@@ -13,7 +13,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 3. The user has to listen to the new hooves (in or beside the carriage on Raekoja plats, on stone and on snow) and to the new carols near the glass houses of the market. Also walk from the square into Küüni, from (25, 8) to (25, 30), where the houses must make the market music quieter. In Cruffin and Karlova Kohv the talk of the guests must sound natural, and the square must be quiet. Nobody has heard them in the page yet
 
 ## 2. High value: visible in the main places
-1. Shop windows, malls and offices: the guests in cafes sit at two depths, but each one is flat and does not move. Fast food places on the streets still show a bar with wine bottles, because `src/data/shops.json` stores them as restaurants (`tools/shopWindows/shops.mjs`). Cosmetics shops have the shelves of a pharmacy, and Pizzakiosk shows burgers. All halls behind glass show the same two people on a bench. Doors have no printed opening hours
+1. Shop windows, malls and offices: the guests in cafes sit at two depths, but each one is flat and does not move. Kebab and wok places show boards with burgers. All halls behind glass show the same two people on a bench. Only 17 doors have printed opening hours, because OpenStreetMap has no others that we could match
 2. Raekoja plats: find sources for the terraces in winter, for the signs of 12 and 14, and for which windows belong to whom in 1 and 11. `data/tenants/raekoja-plats.json` has the sources
 3. More cafes that the player can enter, with the parts in `src/rooms`. The first one is Cruffin at Raekoja plats 6. The second one is Karlova Kohv, Raekoja plats 1
 4. Vehicles touch about once in three hours of simulated traffic in the centre, for example at (473, 327)
@@ -27,7 +27,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
    - The first key press builds all sounds in one step, which stops the page for about 97 ms on a device 4 times slower than the Mac
    - Loading a new part of the city adds up to 6 ms to one picture on a slow device, mostly from light. Smaller steps were not worth the extra code
    - At about 0.4 % of places on the full level, `tiles.load` does not end, because `AHEAD` (700 m) in `ChunkLoader.js` misses a corner chunk. No place in the menu is affected. 740 m was enough in a calculation
-   - The page uses up to about 759 MB of graphics memory (in Cruffin: 748 MB measured, and 11 MB more for new shop windows), and our limit is 900 MB. A tighter sheet of shop windows could save about 25 MB more. Each new mall and cafe uses a part of the rest
+   - The page uses up to about 763 MB of graphics memory (in Cruffin: 748 MB measured, and 11 MB more for new shop windows), and our limit is 900 MB. A tighter sheet of shop windows could save about 25 MB more. Each new mall and cafe uses a part of the rest
    - Late pictures after a jump were repaired, but this was proven only with a slowed processor and not on a real tablet
 5. Flicker: some surfaces share a plane
    - About 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
