@@ -16,14 +16,15 @@ export const BONES = ['body', 'axle', 'shafts', 'wheelFL', 'wheelFR', 'wheelRL',
 export const BENCH = { y: 1.06, z: 0.66, x: [-0.34, 0.34], floor: 0.62 }
 /**
  * The driver sits at the right end of the box, as coachmen did, so the passenger on the left sees the horse and the street. The box is as low as
- * the front wheels allow. In photos of open carriages for tourists the driver also sits only about 0.3 m above the passengers.
+ * the front wheels allow. In photos of open carriages for tourists the driver also sits only about 0.3 m above the passengers. It stands above
+ * the front axle, because a driver nearer to the bench would hide more of the way.
  */
-export const BOX = { y: 1.42, z: -0.72, x: 0.32 }
+export const BOX = { y: 1.42, z: -0.97, x: 0.36 }
 export const EYES = { x: -0.4, y: 1.88, z: 0.7 }
 /** The two lanterns beside the box, in the axes of the body. */
-export const LANTERNS = [-1, 1].map((side) => [side * 0.8, 1.36, -0.52])
+export const LANTERNS = [-1, 1].map((side) => [side * 0.8, 1.36, -0.77])
 /** The hands of the driver are about here. Near the player Reins finds their exact place. */
-export const HANDS = [0.32, 1.69, -1.08]
+export const HANDS = [0.36, 1.69, -1.33]
 
 const both = (add) => [-1, 1].forEach(add)
 
@@ -95,18 +96,18 @@ function body(shape, isRich) {
   both((side) => shape.bar([[side * 0.68, 1.1, 0.98], [side * 0.69, 1.36, 1.06], [side * 0.68, 1.5, 1.24]], 0.012, BRASS, METAL, 4))
 
   // The box of the driver stands on two iron arms above the front wheels, which turn below it.
-  both((side) => shape.bar(curve([[side * 0.42, 0.72, -0.16], [side * 0.42, 0.95, -0.4], [side * 0.42, 1.2, -0.5]], 3), 0.022, UNDER, 0.5, 5))
-  shape.box([-0.5, 0.5], [0.94, 1.0], [-1.28, -0.1], UNDER, 0.4)
-  shape.box([-0.47, 0.47], [1.0, 1.3], [-0.96, -0.46], PAINT, 0.7)
+  both((side) => shape.bar(curve([[side * 0.42, 0.72, -0.16], [side * 0.42, 0.95, -0.55], [side * 0.42, 1.2, -0.75]], 3), 0.022, UNDER, 0.5, 5))
+  shape.box([-0.54, 0.54], [0.94, 1.0], [-1.53, -0.1], UNDER, 0.4)
+  shape.box([-0.51, 0.51], [1.0, 1.3], [-1.21, -0.71], PAINT, 0.7)
   if (isRich) both((side) => {
-    for (const y of [1.05, 1.25]) shape.box(side < 0 ? [-0.476, -0.47] : [0.47, 0.476], [y - 0.006, y + 0.006], [-0.92, -0.5], LINE, 0.7)
+    for (const y of [1.05, 1.25]) shape.box(side < 0 ? [-0.516, -0.51] : [0.51, 0.516], [y - 0.006, y + 0.006], [-1.17, -0.75], LINE, 0.7)
   })
-  cushion(shape, [-0.5, 0.5], 1.3, [-0.98, -0.44], 0.12, LEATHER)
-  shape.bar([[-0.48, 1.38, -0.43], [-0.47, 1.52, -0.4], [0.47, 1.52, -0.4], [0.48, 1.38, -0.43]], 0.016, BRASS, METAL, 5)
+  cushion(shape, [-0.54, 0.54], 1.3, [-1.23, -0.69], 0.12, LEATHER)
+  shape.bar([[-0.52, 1.38, -0.68], [-0.51, 1.52, -0.65], [0.51, 1.52, -0.65], [0.52, 1.38, -0.68]], 0.016, BRASS, METAL, 5)
   // The board for the feet and the high dashboard keep snow and mud away.
-  shape.slab([[-0.94, 0.99], [-1.34, 1.12], [-1.32, 1.16], [-0.94, 1.03]].toReversed(), [-0.5, 0.5], WOOD, 0.2)
-  shape.slab([[-1.32, 1.08], [-1.4, 1.48], [-1.375, 1.48], [-1.295, 1.08]].toReversed(), [-0.52, 0.52], LEATHER, 0.55)
-  both((side) => shape.bar([[side * 0.42, 1.18, -0.9], [side * 0.45, 0.98, -1.24]], 0.014, UNDER, 0.5, 4))
+  shape.slab([[-1.19, 0.99], [-1.59, 1.12], [-1.57, 1.16], [-1.19, 1.03]].toReversed(), [-0.54, 0.54], WOOD, 0.2)
+  shape.slab([[-1.57, 1.08], [-1.65, 1.48], [-1.625, 1.48], [-1.545, 1.08]].toReversed(), [-0.56, 0.56], LEATHER, 0.55)
+  both((side) => shape.bar([[side * 0.46, 1.18, -1.15], [side * 0.49, 0.98, -1.49]], 0.014, UNDER, 0.5, 4))
 
   // Mudguards.
   both((side) => {
