@@ -1,0 +1,78 @@
+{
+  "id": 30232939,
+  "address": "Poe 6",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095262 (2024-04-27), 7202414 (2023-05-10), 8091095 (2024-04-27), 5591091 (2022-04-13), for looking at only"},
+  "colour": "#dfcb9c",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#e4dcc8",
+  "frame": "#d9d6cc",
+  "pipe": "#8b9094",
+  "roof": {"cover": "sheet", "colour": "#6b6560", "eave": 5.0, "slope": 0.03, "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 13.9,
+      "source": "air",
+      "windows": [],
+      "doors": [
+        {"x": 6.0, "y": 0.05, "w": 2.0, "h": 2.6, "kind": "panel", "colour": "#dfdfda"},
+        {"x": 8.6, "y": 0.05, "w": 2.0, "h": 2.6, "kind": "panel", "colour": "#dfdfda"}
+      ],
+      "bands": [{"y": 4.6, "h": 0.35, "d": 0.06, "colour": "#cfcabb"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 6.2,
+      "source": "air",
+      "colour": "#8a4f38",
+      "windows": [],
+      "bands": [{"y": 4.6, "h": 0.35, "d": 0.06, "colour": "#cfcabb"}]
+    },
+    {
+      "ringPoint": 3,
+      "length": 9.5,
+      "source": "air",
+      "windows": [
+        {"x": [1.2], "y": 3.9, "w": 0.8, "h": 0.8, "panes": "one", "surround": "none"},
+        {"x": [1.2], "y": 2.1, "w": 0.8, "h": 0.9, "panes": "one", "surround": "none"},
+        {"x": [3.4], "y": 1.3, "w": 0.9, "h": 1.0, "panes": "one", "surround": "none"}
+      ],
+      "doors": [{"x": 6.3, "y": 0.05, "w": 1.1, "h": 2.2, "colour": "#7a5a45"}]
+    },
+    {
+      "ringPoint": 4,
+      "length": 10.2,
+      "source": "air",
+      "windows": [
+        {"x": [3.3, 6.2], "y": 3.4, "w": 0.8, "h": 0.9, "panes": "one", "surround": "none"},
+        {"x": [4.2], "y": 1.4, "w": 1.0, "h": 1.0, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 6.5,
+      "source": "air",
+      "colour": "#8a4f38",
+      "windows": []
+    },
+    {
+      "ringPoint": 7,
+      "length": 7.6,
+      "source": "air",
+      "windows": []
+    },
+    {
+      "ringPoint": 8,
+      "length": 8.6,
+      "source": "air",
+      "windows": []
+    },
+    {
+      "ringPoint": 9,
+      "length": 6.3,
+      "source": "air",
+      "windows": []
+    }
+  ]
+}

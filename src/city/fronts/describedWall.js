@@ -215,10 +215,12 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     }
     trimSkin()
   }
-  for (const { x, y, w, h, d, colour: c } of front.panels ?? []) for (const s of middles(x).map(sOf)) {
+  for (const { x, y, w, h, d, colour: c, surface: own } of front.panels ?? []) for (const s of middles(x).map(sOf)) {
+    ctx.plaster.surface = skinOf(own, skin.trim)
     panel(ctx, wall, { s, y, w, h, d }, paintOf(c, trim), near)
     taken.push([s - w / 2, s + w / 2, y, y + h])
   }
+  trimSkin()
   for (const { x, y, h, colour: c } of front.statues ?? []) {
     statue(ctx, wall, { s: sOf(x), y, h }, paintOf(c, trim), near)
     taken.push([sOf(x) - 0.5, sOf(x) + 0.5, y - 0.7, y + h])

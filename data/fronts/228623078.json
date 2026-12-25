@@ -1,0 +1,44 @@
+{
+  "id": 228623078,
+  "address": "Kitsas 13",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 5591971 (2022-04-13), 8090206 (2024-04-27), 7202403 (2023-05-10), for looking at only"},
+  "empty": true,
+  "colour": "#e9e6df",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#dad7cf",
+  "roof": {"cover": "tile", "colour": "#a5503f", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 14.3,
+      "source": "air",
+      "windows": [{"x": [11.4], "y": 1.2, "w": 0.8, "h": 0.8, "panes": "one", "surround": "none"}],
+      "doors": [
+        {"x": 5.0, "y": 0.15, "w": 2.0, "h": 2.3, "kind": "panel", "colour": "#4a463f"},
+        {"x": 7.6, "y": 0.15, "w": 2.0, "h": 2.3, "kind": "panel", "colour": "#4a463f"},
+        {"x": 9.9, "y": 0.15, "w": 0.9, "h": 2.1, "colour": "#4a463f"}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 14.3,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 1,
+      "length": 3.9,
+      "source": "air",
+      "eave": 3.5,
+      "windows": []
+    },
+    {
+      "ringPoint": 3,
+      "length": 3.9,
+      "source": "guess",
+      "eave": 3.6,
+      "windows": []
+    }
+  ]
+}

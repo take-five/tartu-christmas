@@ -1,0 +1,49 @@
+{
+  "id": 30226228,
+  "address": "Old town, stone wall of the car park beside Küütri 7",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8091797 (2024-04-27), 8095262 (2024-04-27), 5591971 (2022-04-13), 7202491 (2023-05-10), for looking at only"},
+  "empty": true,
+  "colour": "#b0997c",
+  "surface": "roughcast",
+  "sideSurface": "roughcast",
+  "trim": "#8d7c69",
+  "roof": {"cover": "sheet", "colour": "#7f756a", "eave": 2.7, "slope": 0.1, "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 16.3,
+      "source": "air",
+      "windows": []
+    },
+    {
+      "ringPoint": 1,
+      "length": 0.7,
+      "source": "air",
+      "windows": []
+    },
+    {
+      "ringPoint": 2,
+      "length": 17.6,
+      "source": "air",
+      "windows": []
+    },
+    {
+      "ringPoint": 3,
+      "length": 8.4,
+      "source": "air",
+      "windows": []
+    },
+    {
+      "ringPoint": 4,
+      "length": 0.9,
+      "source": "air",
+      "windows": []
+    },
+    {
+      "ringPoint": 5,
+      "length": 7.6,
+      "source": "air",
+      "windows": []
+    }
+  ]
+}

@@ -22,6 +22,7 @@ export const PANES = {
   cross: { posts: [0.5], rails: [0.7], thin: [] },
   six: { posts: [0.5], rails: [], thin: [0.34, 0.67] },
   low: { posts: [0.5], rails: [0.72], thin: [0.36] },
+  foot: { posts: [0.5], rails: [0.26], thin: [] },
   side: { posts: [0.36], rails: [], thin: [] },
   one: { posts: [], rails: [], thin: [] },
   pair: { posts: [0.5], rails: [], thin: [] },

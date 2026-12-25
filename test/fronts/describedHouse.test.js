@@ -272,6 +272,21 @@ test('panels, statues and steps stand in front of the wall', () => {
   assert.ok(!near(plain.builders.plaster, [511, 7, 510.4], 0.4))
 })
 
+test('a panel can be a deep box in the surface of a wall', () => {
+  const front = south({ panels: [{ x: [6], y: 4, w: 4, h: 3, d: 1.2, surface: 'uprightBoards', colour: '#00ff00' }] })
+  for (const level of [true, false]) {
+    const { plaster } = build(front, { near: level }).builders
+    const box = points(plaster).flatMap(([, , z], i) => (z > 511.1 ? [Math.floor(plaster.surf[i * 2])] : []))
+    assert.ok(box.length > 0)
+    assert.ok(box.every((id) => id === SURFACE.uprightBoards))
+  }
+})
+
+test('a round plate can stand in front of a gable', () => {
+  const deepest = (out) => Math.max(...points(build(south({ signs: [{ text: 'LUS', kind: 'round', x: 6, y: 5, w: 0.8, h: 0.8, colour: '#222222', out }] })).builders.paint).filter(([x, y]) => Math.abs(x - 506) < 0.5 && y > 4.9 && y < 5.9).map(([, , z]) => z))
+  assert.ok(Math.abs(deepest(0.4) - deepest(0) - 0.4) < 0.01)
+})
+
 test('a door on an upper floor has no steps, and the plinth goes on below it', () => {
   const stone = (door) => points(build(south({ plinth: { to: 0.8, colour: '#808080' }, doors: [{ x: 6, w: 1, h: 2.4, ...door }] })).builders.plaster).filter(([x, y, z]) => x > 505.3 && x < 506.7 && y < 3.9 && z > 510.05)
   assert.ok(stone({ y: 0.3 }).some(([, , z]) => z > 510.3))

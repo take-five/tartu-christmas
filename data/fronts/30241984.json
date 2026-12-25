@@ -1,0 +1,87 @@
+{
+  "id": 30241984,
+  "address": "Kitsas 11",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 5591982 (2022-04-13), 5591971 (2022-04-13), 8091011 (2024-04-27), 8095286 (2024-04-27), 6838825 (2023-04-19), 5591898 (2022-04-13), for looking at only"},
+  "colour": "#efeeea",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#dcdbd6",
+  "frame": "#3a3a3a",
+  "roof": {"cover": "sheet", "colour": "#5c5e62", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 8.2,
+      "source": "air",
+      "windows": [
+        {"x": [4.4, 6.7], "y": 4.4, "w": 0.75, "h": 1.6, "panes": "one", "surround": "none"},
+        {"x": [4.4, 6.7], "y": 2.1, "w": 0.75, "h": 1.0, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 8,
+      "length": 7.8,
+      "source": "air",
+      "windows": [
+        {"x": [1.5, 4.6, 6.9], "y": 4.4, "w": 0.75, "h": 1.6, "panes": "one", "surround": "none"},
+        {"x": [1.5, 6.9], "y": 2.0, "w": 0.75, "h": 1.0, "panes": "one", "surround": "none"}
+      ],
+      "doors": [{"x": 3.2, "y": 1.1, "w": 1.0, "h": 2.2, "colour": "#5d5a52"}, {"x": 4.6, "y": 1.1, "w": 1.0, "h": 2.2, "colour": "#3f3f3f"}],
+      "canopies": [{"x": 5.4, "y": 3.5, "w": 3.4, "d": 1.2, "colour": "#5c5e62"}]
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.95,
+      "source": "air",
+      "windows": [
+        {"x": [1.7, 4.2], "y": 3.9, "w": 0.75, "h": 1.8, "panes": "one", "surround": "none"},
+        {"x": [7.0, 9.8], "y": 4.6, "w": 0.75, "h": 1.2, "panes": "one", "surround": "none"},
+        {"x": [9.8], "y": 2.0, "w": 0.75, "h": 1.1, "panes": "one", "surround": "none"}
+      ],
+      "doors": [{"x": 7.1, "y": 1.0, "w": 1.0, "h": 2.2, "colour": "#3f3f3f"}]
+    },
+    {
+      "ringPoint": 12,
+      "length": 4.2,
+      "source": "air",
+      "windows": [{"x": [2.0], "y": 5.0, "w": 2.7, "h": 1.0, "panes": "wideShop", "surround": "none"}],
+      "doors": [{"x": 2.0, "y": 0.4, "w": 2.6, "h": 2.5, "kind": "panel", "colour": "#4b4845"}]
+    },
+    {
+      "ringPoint": 11,
+      "length": 3.2,
+      "source": "air",
+      "windows": [
+        {"x": [1.6], "y": 5.0, "w": 0.75, "h": 1.0, "panes": "one", "surround": "none"},
+        {"x": [1.6], "y": 2.2, "w": 0.75, "h": 1.0, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 5,
+      "length": 5.5,
+      "source": "air",
+      "windows": [
+        {"x": [2.6], "y": 4.9, "w": 0.75, "h": 1.4, "panes": "one", "surround": "none"},
+        {"x": [2.6], "y": 2.4, "w": 1.8, "h": 1.0, "panes": "one", "surround": "none"}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 7.8,
+      "source": "air",
+      "windows": [{"x": [1.7, 3.8, 5.8], "y": 2.4, "w": 0.6, "h": 1.0, "panes": "one", "surround": "none"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 4.0,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 6,
+      "length": 5.8,
+      "source": "air",
+      "windows": [{"x": [3.8], "y": 4.7, "w": 0.75, "h": 1.5, "panes": "one", "surround": "none"}]
+    }
+  ]
+}

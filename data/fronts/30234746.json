@@ -1,0 +1,20 @@
+{
+  "id": 30234746,
+  "address": "Wilhelm Struve 2",
+  "sources": {"air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 8095286 (2024-04-27), for looking at only"},
+  "empty": true,
+  "colour": "#7a4a3c",
+  "surface": "uprightBoards",
+  "sideSurface": "uprightBoards",
+  "trim": "#6b4235",
+  "roof": {"cover": "sheet", "colour": "#6b5a52", "source": "air", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 8.4,
+      "source": "guess",
+      "windows": [],
+      "doors": [{"x": 4.2, "y": 0.05, "w": 2.4, "h": 2.3, "colour": "#5d3a30"}]
+    }
+  ]
+}
