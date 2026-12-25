@@ -2,9 +2,10 @@ import * as THREE from 'three'
 import { axesOf, within } from '../bus/pose.js'
 import { closestOnSegment, distanceToSegment, inside, pushOut } from '../geo/polygon.js'
 import { Cursor } from './Cursor.js'
+import { EYE } from './eye.js'
 import { Fingers } from './touch/Fingers.js'
 
-export const EYE = 1.68
+export { EYE }
 const RADIUS = 0.35
 const [WALK, RUN] = [1.9, 5.2]
 const [FLY, FLY_FAST] = [11, 24]
@@ -336,6 +337,12 @@ export class Walker {
       const [dx, dz] = [x - cx, z - cz]
       const d = Math.hypot(dx, dz)
       const min = c.r + RADIUS
+      // Between the front of a house and its outline the player comes out in front, and not deeper into the wall.
+      const before = c.faces ? dx * c.faces[0] + dz * c.faces[1] : 0
+      if (before < 0 && before > -c.deep && d + before < 1e-6) {
+        ;[x, z] = [cx + c.faces[0] * min, cz + c.faces[1] * min]
+        continue
+      }
       if (d < min && d > 1e-6) [x, z] = [cx + (dx / d) * min, cz + (dz / d) * min]
     }
     return [x, z]

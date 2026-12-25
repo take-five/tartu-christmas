@@ -6,12 +6,15 @@ globalThis.addEventListener ??= () => {}
 globalThis.document ??= { addEventListener() {} }
 const { Walker } = await import('../../src/player/Walker.js')
 
-/** Returns walker(x, z), which puts a player on the ground of the city. */
-export function walkerIn(city) {
+/** Returns walker(x, z), which puts a player on the ground of the city. With `near` the fronts of the houses stop the player too. */
+export function walkerIn(city, { near = false } = {}) {
   const loaded = new Map()
   const collidersAt = (tx, tz) => {
     const key = keyOf(tx, tz)
-    if (!loaded.has(key)) loaded.set(key, buildTile(tx, tz, false, city).colliders)
+    if (!loaded.has(key)) {
+      const { colliders, fronts } = buildTile(tx, tz, near, city, true)
+      loaded.set(key, [...colliders, ...fronts])
+    }
     return loaded.get(key)
   }
   const world = {

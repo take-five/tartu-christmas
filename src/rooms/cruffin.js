@@ -56,9 +56,9 @@ export const CRUFFIN = {
     { kind: 'bar', at: [11.3, 0.8], turn: 180, w: 2, cups: 2, isRibbed: true },
     { kind: 'radiator', at: [11.3, 0.5], turn: 180, w: 1.5 },
     { kind: 'stool', at: [10.65, 1.4] }, { kind: 'stool', at: [11.3, 1.4] }, { kind: 'stool', at: [11.95, 1.4] },
-    { kind: 'table', at: [12.75, 2.75], r: 0.55, colour: '#4a3424', cups: 3, isRibbed: true, vase: true },
-    seat(12, 2.75, -90), seat(13.5, 2.75, 90), seat(12.75, 3.5, 0),
-    { kind: 'table', at: [9.55, 2.95], colour: '#5a3a24', cups: 1, isRibbed: true }, seat(9.55, 2.3, 180), seat(9.55, 3.6, 0),
+    { kind: 'table', at: [12.75, 2.75], r: 0.55, colour: '#4a3424', vase: true },
+    seat(11.94, 2.75, -90), seat(13.56, 2.75, 90), seat(12.75, 3.56, 0),
+    { kind: 'table', at: [9.55, 2.95], colour: '#5a3a24' }, seat(9.55, 2.3, 180), seat(9.55, 3.6, 0),
     { kind: 'hooks', at: [RIGHT, 1.75], turn: 90, w: 1.5, coats: ['coatBlue', null, 'coatCamel', null, 'coatWine'] },
     { kind: 'tree', at: [9.25, 1.1], h: 1.8 },
     { kind: 'skirting', at: [LEFT, 4.2], turn: -90, w: 7.4 }, { kind: 'skirting', at: [RIGHT, 2.5], turn: 90, w: 4 },
@@ -72,8 +72,8 @@ export const CRUFFIN = {
     { at: [9.55, 2.95], y: 1.85, power: 6, shade: 'cone' },
   ],
   guests: [
-    { at: [12, 2.75], turn: -90, ...SIT, isWarm: true }, { at: [13.5, 2.75], turn: 90, ...SIT, isWarm: true }, { at: [12.75, 3.5], turn: 0, ...SIT, isWarm: true },
-    { at: [9.55, 2.3], turn: 180, ...SIT, isWarm: true },
+    { at: [11.94, 2.75], turn: -90, ...SIT, isWarm: true, meal: ['greyGlass'] }, { at: [13.56, 2.75], turn: 90, ...SIT, isWarm: true, meal: ['redGlass'] }, { at: [12.75, 3.56], turn: 0, ...SIT, isWarm: true, meal: ['greyGlass'] },
+    { at: [9.55, 2.3], turn: 180, ...SIT, isWarm: true, meal: ['redGlass', 'cake'] },
     { at: [11.3, 1.4], turn: 0, seat: 0.65, act: 'sit' },
   ],
   staff: [
@@ -82,6 +82,7 @@ export const CRUFFIN = {
     { at: [11.7, 6.2], turn: 15, act: 'idle', who: 'm11' },
   ],
   visits: {
+    meal: ['greyGlass'],
     order: { at: [TILL, 4.05], turn: 180 },
     seats: [{ at: [9.55, 3.6], turn: 0, seat: 0.47 }, { at: [10.65, 1.4], turn: 0, seat: 0.65 }, { at: [11.95, 1.4], turn: 0, seat: 0.65 }],
   },

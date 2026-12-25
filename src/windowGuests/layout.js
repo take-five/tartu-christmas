@@ -11,6 +11,8 @@ const WAY = 1.75
 /** The seat of the chairs is this high. */
 const HIGH = 0.47
 const [FEWEST, MOST] = [2, 7]
+/** The height of each table, in metres. */
+export const TOPS = { table: 0.76, oakTable: 0.74, cafeTable: 0.75 }
 
 /** What stands in the rooms. The first one is that of most places. */
 const STYLES = {
@@ -22,8 +24,8 @@ const STYLES = {
 const STYLE_OF = { restaurant: 'restaurant', sushi: 'restaurant', fast: 'fast', pub: 'pub', bar: 'pub' }
 /** The pictures of a bar have barrels and shelves in the middle of the room. */
 const NO_REAR = new Set(['bar'])
-/** What people have in front of them. */
-const SERVED = { cafe: ['cup', 'cup', 'cake'], restaurant: ['plate', 'plate', 'wine'], fast: ['plate'], pub: ['beer', 'beer', 'plate'] }
+/** What people have in front of them, by the names in people/tableware/things.js. */
+const SERVED = { cafe: [['cup'], ['cup'], ['cup', 'cake']], restaurant: [['dinner'], ['dinner', 'wine'], ['wine']], fast: [['dinner']], pub: [['beer'], ['beer'], ['beer', 'dinner']] }
 
 /** Places for tables from `from` to `to`, near those in `wished` where it is possible. */
 function rowOf(wished, from, to) {
@@ -72,6 +74,5 @@ export function layoutOf({ panes, clear: [from, to], deep, kind, seed, origin })
   // Some chairs stay free, but each table at the glass has a guest where that is possible.
   const count = Math.min(MOST, Math.max(FEWEST, Math.round(seats.length * random.range(0.5, 0.75))))
   const taken = seats.sort((a, b) => a.rank - b.rank).slice(0, count)
-  for (const { table: [u, v], way: [s, d] } of taken) things.push({ kind: random.pick(SERVED[name]), at: [u + s * 0.2 + d * 0.06, v + d * 0.2 - s * 0.06], turn: random.range(0, 360) })
-  return { tables, chairs, things, guests: taken.map(({ at, turn }) => ({ at, turn, seat: HIGH, act: 'sit', isWarm: true })) }
+  return { tables, chairs, things, guests: taken.map(({ at, turn }) => ({ at, turn, seat: HIGH, act: 'sit', isWarm: true, table: TOPS[style.table], meal: random.pick(SERVED[name]) })) }
 }

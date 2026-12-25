@@ -21,7 +21,7 @@ const MENU = [
 const pier = (u, thick, from, to) => ({ kind: 'pier', at: [u, (from + to) / 2], turn: 90, w: to - from, thick, h: WALL })
 const archway = (u, thick, from, to, [spring, rise]) => ({ ...pier(u, thick, from, to), kind: 'archway', spring, rise })
 const low = (u, v) => ({ kind: 'oakStool', at: [u, v], low: true })
-const SEAT = { seat: 0.47 }
+const SEAT = { seat: 0.47, table: 0.74 }
 const SIT = { ...SEAT, act: 'sit' }
 
 export const KARLOVA = {
@@ -60,14 +60,14 @@ export const KARLOVA = {
     { kind: 'letterMenu', at: [3.05, 7.4], w: 2.9, y: 2.88, columns: MENU },
     { kind: 'coffeeShelf', at: [0.5, 3.15], turn: -90, w: 2.28 },
     { kind: 'oakBench', at: [0.86, 3.15], turn: -90, w: 2.2 },
-    { kind: 'oakTable', at: [1.95, 2.75], cups: 2, twig: true }, low(2.6, 2.75),
+    { kind: 'oakTable', at: [1.73, 2.75], twig: true }, low(2.38, 2.75),
     { kind: 'oakStool', at: [2.05, 4.45] },
     { kind: 'radiator', at: [1.7, 0.5], turn: 180, w: 0.9, h: 0.5 }, { kind: 'radiator', at: [7.65, 0.5], turn: 180, w: 0.9, h: 0.5 }, { kind: 'radiator', at: [9.8, 0.5], turn: 180, w: 0.9, h: 0.5 },
-    { kind: 'oakTable', at: [7.75, 1.7], cups: 2, twig: true }, low(7.1, 1.7), low(8.4, 1.7),
+    { kind: 'oakTable', at: [7.75, 1.7], twig: true }, low(7.1, 1.7), low(8.4, 1.7),
     { kind: 'oakTable', at: [10.1, 1.7], twig: true }, low(9.45, 1.7), low(10.75, 1.7),
     { kind: 'oakBench', at: [10.3, 7.4], w: 3.2 },
-    { kind: 'oakTable', at: [9.5, 6.35], cups: 2, twig: true }, low(9.5, 5.7),
-    { kind: 'oakTable', at: [11.1, 6.35], cups: 1, twig: true }, low(11.1, 5.7),
+    { kind: 'oakTable', at: [9.5, 6.55], twig: true }, low(9.5, 5.9),
+    { kind: 'oakTable', at: [11.1, 6.55], twig: true }, low(11.1, 5.9),
     { kind: 'innerDoor', at: [7.5, 7.4], glass: true },
     { kind: 'hooks', at: [12.4, 4.8], turn: 90, w: 1.3, coats: ['#3b414d', null, '#7a6a52', '#2f4468', null] },
     { kind: 'tree', at: [11.8, 1.3], h: 1.7 },
@@ -80,9 +80,9 @@ export const KARLOVA = {
     { at: [6.78, 1.35], turn: -90, ...DISC }, { at: [9.5, 6.92], ...DISC }, { at: [11.92, 3], turn: 90, ...DISC },
   ],
   guests: [
-    { at: [1.08, 2.75], turn: -90, ...SIT, isWarm: true },
-    { at: [7.1, 1.7], turn: -90, ...SIT, isWarm: true }, { at: [8.4, 1.7], turn: 90, ...SIT, isWarm: true },
-    { at: [9.5, 7.2], turn: 0, ...SIT, isWarm: true }, { at: [11.1, 5.7], turn: 180, ...SIT },
+    { at: [1.08, 2.75], turn: -90, ...SIT, isWarm: true, meal: ['clayCup'] },
+    { at: [7.1, 1.7], turn: -90, ...SIT, isWarm: true, meal: ['clayCup'] }, { at: [8.4, 1.7], turn: 90, ...SIT, isWarm: true, meal: ['clayCup', 'cake'] },
+    { at: [9.5, 7.2], turn: 0, ...SIT, isWarm: true, meal: ['clayCup'] }, { at: [11.1, 5.9], turn: 180, ...SIT, meal: ['clayCup'] },
   ],
   staff: [
     { at: [TILL, 5.85], turn: 0, act: 'serve', who: 'w10' },
@@ -90,7 +90,8 @@ export const KARLOVA = {
     { at: [4.9, 6.2], turn: -20, act: 'idle', who: 'w11' },
   ],
   visits: {
+    meal: ['clayCup'],
     order: { at: [TILL, 4.35], turn: 180 },
-    seats: [{ at: [2.6, 2.75], turn: 90, ...SEAT }, { at: [9.45, 1.7], turn: -90, ...SEAT }, { at: [10.75, 1.7], turn: 90, ...SEAT }, { at: [9.5, 5.7], turn: 180, ...SEAT }],
+    seats: [{ at: [2.38, 2.75], turn: 90, ...SEAT }, { at: [9.45, 1.7], turn: -90, ...SEAT }, { at: [10.75, 1.7], turn: 90, ...SEAT }, { at: [9.5, 5.9], turn: 180, ...SEAT }],
   },
 }

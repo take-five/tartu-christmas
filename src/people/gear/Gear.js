@@ -24,10 +24,10 @@ export function joinParts(parts) {
 export class Gear {
   count = 0
 
-  constructor(geometry, field, most) {
+  constructor(geometry, field, most, material = gearMaterial(field)) {
     this.most = most
     this.look = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4).setUsage(THREE.DynamicDrawUsage)
-    this.mesh = new THREE.InstancedMesh(geometry.setAttribute('look', this.look), gearMaterial(field), most)
+    this.mesh = new THREE.InstancedMesh(geometry.setAttribute('look', this.look), material, most)
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     Object.assign(this.mesh, { frustumCulled: false, visible: false, receiveShadow: true })
   }

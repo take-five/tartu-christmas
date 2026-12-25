@@ -1,4 +1,5 @@
 import { rng } from '../random.js'
+import { nextBout } from './dining.js'
 import { play } from './playback.js'
 
 // Nobody stands or sits in one pose for long. People change between the recordings of the same act, and sometimes touch their face or look around.
@@ -31,15 +32,18 @@ function lowered({ motion: { clip, from, fade }, acts, scale, character: { clips
 export function linger(person, act, dt) {
   const { motion, acts, character: { clips, acts: known } } = person
   const state = (person.lingers ??= {})
+  if (person.meal) person.meal.rests -= dt
   if (state.act !== act && person.lift) person.lift = 0
   if (state.act !== act || state.of !== acts[act]) {
     // `of` differs when somebody gets another character.
     Object.assign(state, { act, of: acts[act], clip: acts[act], left: random.range(0, KEEPS[1]) })
   } else if ((state.left -= dt) < 0) {
+    const bout = act === 'dine' && nextBout(person)
     const free = others(person, act).filter((clip) => clip !== state.clip)
-    if (free.length) state.clip = random.pick(free)
+    if (bout) state.clip = bout
+    else if (free.length) state.clip = random.pick(free)
     // A short recording plays once, because its repeats are easy to see.
-    state.isFidget = Boolean(known?.fidget?.includes(state.clip)) || clips[state.clip].duration < SHORT
+    state.isFidget = Boolean(bout) || Boolean(known?.fidget?.includes(state.clip)) || clips[state.clip].duration < SHORT
     state.left = state.isFidget ? clips[state.clip].duration - 1 : random.range(...KEEPS)
   }
   if (act === 'sit' || act === 'dine') person.lift = lowered(person)
