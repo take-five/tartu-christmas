@@ -19,7 +19,7 @@ const at = ({ origin, right, into }, [u, v]) => origin.map((c, i) => c + right[i
 const corners = (p) => [[p.from, 0.05], [p.to, 0.05], [p.to, p.deep], [p.from, p.deep]].map((c) => at(p, c))
 
 test('most cafes, pubs and restaurants on the streets of the centre have a room for real guests', () => {
-  assert.ok(places.length >= 45, `${places.length} places`)
+  assert.ok(places.length >= 50, `${places.length} places`)
   const near = (x, z) => places.some((p) => Math.hypot(...at(p, [p.length / 2, 0]).map((v, i) => v - [x, z][i])) < 8)
   for (const [name, x, z] of [['Raekoja plats 9', 53, -3], ['Raekoja plats 10', 26, -32], ['Raekoja plats 16', 88, -48], ['Rüütli', -18, -80], ['Küüni', 47, 38], ['Ülikooli', -105, -86]]) assert.ok(near(x, z), name)
 })
@@ -27,9 +27,10 @@ test('most cafes, pubs and restaurants on the streets of the centre have a room 
 test('a room stays inside its house, above the ground and away from the other rooms', () => {
   const houses = [...city.byTile.buildings.values(), ...city.byTile.landmarks.values()].flat().map(({ ring }) => ring).filter(Boolean)
   for (const p of places) {
-    assert.ok(houses.some((ring) => corners(p).every((c) => inside(ring, ...c))), `${p.kind} at ${p.origin}`)
+    const taken = [...layoutOf(p).guests, ...layoutOf(p).chairs].flatMap(({ at: [u, v] }) => [[-0.3, 0], [0.3, 0], [0, 0.3], [0, -0.3]].map(([a, b]) => at(p, [u + a, v + b])))
+    assert.ok(houses.some((ring) => taken.every((c) => inside(ring, ...c))), `${p.kind} at ${p.origin}`)
     for (const c of corners(p)) assert.ok(p.floor > ground(...c), `the ground comes through the floor of ${p.kind} at ${p.origin}`)
-    assert.ok(p.low - p.floor < 0.9 && p.top - p.floor > 2.6)
+    assert.ok(p.low - p.floor < 0.9 && p.floor - p.low < 0.6 && p.top - p.floor > 2.6)
   }
   for (const { places: own } of tiles) for (const [i, a] of own.entries()) for (const b of own.slice(0, i)) assert.ok(!overlap(a, b))
 })
@@ -37,7 +38,7 @@ test('a room stays inside its house, above the ground and away from the other ro
 test('tables and guests have space between the glass and the walls', () => {
   for (const p of places) {
     const { tables, chairs, guests } = layoutOf(p)
-    for (const { at: [u, v] } of [...chairs, ...guests]) assert.ok(u > p.from + 0.25 && u < p.to - 0.25 && v > 0.75 && v < p.deep - 0.25, `${p.kind} at ${p.origin}: ${u}, ${v}`)
+    for (const { at: [u, v] } of [...chairs, ...guests]) assert.ok(u > p.clear[0] + 0.25 && u < p.clear[1] - 0.25 && v > 0.75 && v < p.deep - 0.25, `${p.kind} at ${p.origin}: ${u}, ${v}`)
     for (const [i, a] of tables.entries()) for (const b of tables.slice(0, i)) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) > 1.4)
     for (const [i, a] of guests.entries()) for (const b of guests.slice(0, i)) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) > 0.7, `two guests of ${p.kind} at ${p.origin}`)
   }

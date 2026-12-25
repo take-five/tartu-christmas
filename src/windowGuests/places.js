@@ -22,8 +22,8 @@ const [BESIDE, SHALLOW, DEEP] = [1.4, 2.3, 5]
 const [STEP, SILL] = [0.12, 0.85]
 /** The ground below the house must not come through the floor. */
 const ABOVE_GROUND = 0.05
-/** The floor can be this much above the lower edge of the glass, as behind a doorstep. */
-const RISER = 0.25
+/** The floor can be this much above the lower edge of the glass, as behind a doorstep or where the ground rises under the house. */
+const RISER = 0.55
 const LOWEST_CEILING = 2.7
 
 const range = (from, to, step) => Array.from({ length: Math.ceil((to - from) / step) + 1 }, (_, k) => Math.min(to, from + k * step))
@@ -86,16 +86,20 @@ function placeOf({ row, beside }, { wallsAt, ground }) {
   // Where the ground rises behind the wall, the room ends before it.
   const under = (v) => Math.max(...range(-BESIDE, length + BESIDE, 1).map((u) => ground(...at(u, v)))) + ABOVE_GROUND
   const hill = range(0, DEEP, 0.5).find((v) => under(v) > low + RISER) ?? Infinity
-  const deep = Math.min(DEEP, hill - 0.5, ...range(0.1, length - 0.1, 0.5).map((u) => free(at(u, 0.05), into)))
-  if (deep < SHALLOW) return null
+  // Near a corner of the house its next wall can be close behind the end of the row. No table stands there.
+  const spots = range(0.1, length - 0.1, 0.5).map((u) => [u, free(at(u, 0.05), into)])
+  const wide = spots.filter(([, far]) => far >= SHALLOW)
+  const deep = Math.min(DEEP, hill - 0.5, ...wide.map(([, far]) => far))
+  if (deep < SHALLOW || wide.length < spots.length / 2) return null
   const more = (dir, k) => Math.min(BESIDE, beside[k], ...range(0.4, deep, 0.6).map((v) => free(at(length / 2, v), dir) - length / 2))
-  const [from, to] = [-more(right.map((v) => -v), 0), length + more(right, 1)]
-  if (from > 0.2 || to < length - 0.2) return null
+  const sides = [-more(right.map((v) => -v), 0), length + more(right, 1)]
+  const [from, to] = [Math.min(-0.05, sides[0]), Math.max(length + 0.05, sides[1])]
+  const clear = [wide[0] === spots[0] ? sides[0] : wide[0][0], wide.at(-1) === spots.at(-1) ? sides[1] : wide.at(-1)[0]]
   const street = ground(...at(length / 2, -GLASS - 0.4))
   const floor = Math.max(...range(0, deep, 0.5).map(under), Math.min(low, Math.max(street + STEP, low - SILL)))
   const top = Math.max(floor + LOWEST_CEILING, ...row.map((o) => o.high + 0.15))
   const panes = row.map((o) => ({ u: o.s - first.s + first.w / 2, w: o.w, door: o.door }))
-  return { row, panes, origin, right, into, length, from, to, deep, floor, top, low, kind: first.kind, seed: first.seed % 1 }
+  return { row, panes, origin, right, into, length, from, to, clear, deep, floor, top, low, kind: first.kind, seed: first.seed % 1 }
 }
 
 /** The glass of a place as the arrays of a mesh of its own. `box` is the room, seen from the middle of each window: left, right, floor, ceiling, and `inner` its depth and the place of the window along it. */
@@ -124,7 +128,10 @@ export function overlap(a, b) {
 
 /** Makes rooms behind a corner smaller until each has its own floor. The shorter of two that still overlap is left out. */
 function apart(places) {
-  const small = ({ from, to, deep, length, ...place }, share) => ({ ...place, length, from: from * (1 - share), to: to + (length - to) * share, deep: deep + (SHALLOW - deep) * share })
+  const small = ({ from, to, clear: [a, b], deep, length, ...place }, share) => {
+    const [left, right] = [from * (1 - share), to + (length - to) * share]
+    return { ...place, length, from: left, to: right, clear: [Math.max(a, left), Math.min(b, right)], deep: deep + (SHALLOW - deep) * share }
+  }
   const kept = []
   for (const place of places.toSorted((a, b) => b.length - a.length)) {
     const fits = [0, 0.25, 0.5, 0.75, 1].map((share) => [small(place, share), kept.map((other) => (overlap(place, other) ? small(other, share) : other))]).find(([own, others]) => !others.some((other) => overlap(own, other)))
@@ -139,7 +146,7 @@ const isEntered = ({ middle }) => ROOMS.some((room) => room.openings.some(({ mid
 /**
  * The cafes, pubs and restaurants with a window to the street, from the window mesh of a tile. `wallsAt(x, z)` gives the rings
  * of the walls around a place in a house, or null outside, and `ground(x, z)` is the height of the ground. A place has a frame along its glass: `origin` is the left end, `right` goes along it and
- * `into` into the house. The room is `from` to `to` along the glass and `deep` behind it. `panes` are the windows and glass doors along it.
+ * `into` into the house. The room is `from` to `to` along the glass and `deep` behind it, and tables stand in the `clear` part of that. `panes` are the windows and glass doors along it.
  */
 export function guestPlaces(arrays, { wallsAt, ground }) {
   const openings = openingsOf(arrays).filter((o) => o.on > LIT && o.middle[1] - o.h / 2 - ground(o.middle[0] + o.n[0] * 0.6, o.middle[2] + o.n[1] * 0.6) < UPSTAIRS)

@@ -36,7 +36,7 @@ function rowOf(wished, from, to) {
  * The tables, the chairs and the guests of a place from places.js: { tables, chairs, things, guests }, each with `at` [u, v] in the frame
  * of the place and `turn` in degrees as in rooms/README.md. The same place has the same tables at each visit, and two places differ.
  */
-export function layoutOf({ panes, from, to, deep, kind, seed, origin }) {
+export function layoutOf({ panes, clear: [from, to], deep, kind, seed, origin }) {
   const random = rng(Math.round(Math.abs(origin[0] * 131 + origin[1] * 977) * 10 + seed * 1e4))
   const name = STYLE_OF[kind] ?? 'cafe'
   const style = random() < 0.6 ? STYLES[name][0] : random.pick(STYLES[name])
