@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { area, inside } from '../../src/geo/polygon.js'
 import { Door } from '../../src/rooms/Door.js'
 import { Room } from '../../src/rooms/Room.js'
+import { Rooms } from '../../src/rooms/Rooms.js'
 import { withRoomFloors } from '../../src/rooms/floors.js'
 import { GLASS } from '../../src/rooms/front.js'
 import { furnitureColliders } from '../../src/rooms/furniture.js'
@@ -493,4 +494,26 @@ test('a passer-by comes in, orders, sits down and goes back to the street, and d
   assert.deepEqual(pool.people, [passer])
   assert.equal(passer.inside, false)
   assert.ok(room.frame.local(passer.x, passer.z)[1] < -2)
+})
+
+test('only the room near the player stays in memory', () => {
+  const [cruffin, karlova, tasku] = ['cruffin', 'karlova', 'tasku'].map((name) => ROOMS.find((room) => room.name === name))
+  const from = (player, near) => {
+    const rooms = new Rooms({ scene: new THREE.Group(), tiles: { roomFronts: () => [] }, materials: {}, field: {} })
+    const freed = []
+    for (const room of [cruffin, karlova, tasku]) {
+      const model = { room, isReady: room !== near, group: new THREE.Group(), doors: [], colliders: [], dispose: () => freed.push(room.name), move() {}, hang() {} }
+      rooms.models.set(room, model)
+      rooms.scene.add(model.group)
+    }
+    rooms.update(0, { x: player[0], z: player[1], free: true })
+    assert.equal(rooms.scene.children.length, 3 - freed.length)
+    assert.equal(rooms.models.size, 3 - freed.length)
+    return freed
+  }
+  const before = karlova.frame.at(4.95, -5)
+  assert.deepEqual(from(before), ['cruffin', 'tasku'])
+  // While the near room is not ready, the other one on the square stays.
+  assert.deepEqual(from(before, karlova), ['tasku'])
+  assert.deepEqual(from([1e4, 1e4]), ['cruffin', 'karlova', 'tasku'])
 })

@@ -71,18 +71,20 @@ function ground(builder, room, floor) {
 /** The room as one mesh: floor, walls, ceiling, furniture and lamps. `floor` is the height of the floor. */
 export function drawShell(builder, room, floor) {
   const top = floor + room.height
+  // The computed light has all shadows, and these take longer than all else here. The player would see a pause.
+  const isShaded = !builder.models
   builder.surface = COVER[room.flooring ?? 'plain']
   ground(builder, room, floor)
   builder.surface = COVER[room.walls ?? 'plain']
   walls(builder, room, floor, top)
   if (room.vault) drawVault(builder, room, floor)
   else builder.concave(room.ring.map((p) => lift(p, top)), DOWN, rgb(room.colours.ceiling))
-  shadeWalls(builder, room, floor)
+  if (isShaded) shadeWalls(builder, room, floor)
   builder.surface = COVER.plain
   for (const opening of room.openings) reveal(builder, room, opening, floor)
   const start = builder.position.length / 3
   drawFurniture(builder, room, floor)
-  shadeFurniture(builder, room, floor, start)
+  if (isShaded) shadeFurniture(builder, room, floor, start)
   for (const lamp of room.lamps) drawLamp(builder, room.stand(lamp.at, lamp.turn ?? 0, floor), lampHeight(room, lamp), lamp.shade, room.height)
 }
 

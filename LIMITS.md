@@ -29,6 +29,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Only one passer-by at a time goes into Cruffin or Karlova Kohv, and the dog does not. In the doorway the player can walk through this person. The other guests are at their places when the player comes, and stay there
 - The light of Cruffin and of Karlova Kohv is computed once. People and open doors throw no shadow in it
 - Karlova Kohv: the glass case on the counter has only the edges of its glass, and the mirrors of the coffee machine show painted bands. The white walls are yellower and darker than in the photos
+- Only one of the two cafes on Raekoja plats is in memory. On the way between them the page loads the next one, and one picture then takes about 30 ms
 - Kaubamaja, Kvartal and Tasku: nobody but the player goes in or out. The guests are there when the player comes. Some of them walk in circles, and the others stay at their places
 - From a room the whole city in front of the camera is drawn while a window or a door is in the picture
 

@@ -20,6 +20,8 @@ import { Visits } from './Visits.js'
 
 /** The page prepares a room at this distance in metres, draws it at the next one, and keeps it up to the last one. */
 const [PREPARE, SHOW, KEEP] = [90, 32, 36]
+/** A room this far away leaves the memory. A room that the player has left also does so as soon as the page draws another one. */
+const FORGET = 120
 /** Steps between two looks for a room near the player. */
 const PAUSE = 20
 /** Things on this layer stay in the picture while the player sees nothing of the street. */
@@ -83,6 +85,18 @@ class RoomModel {
     const found = []
     this.group.traverse((o) => { if (o.isMesh) found.push(o) })
     return found
+  }
+
+  /** Frees the memory of the graphics card. `city` has the materials and `field` the light that other things on the page also use. */
+  dispose(city, field) {
+    const shared = Object.values(city)
+    for (const mesh of this.meshes) {
+      const { geometry, material } = mesh
+      geometry.dispose()
+      if (!shared.includes(material)) material.dispose()
+      if (mesh.isInstancedMesh) mesh.dispose()
+    }
+    for (const [name, { value }] of Object.entries(this.field.uniforms)) if (value?.isTexture && value !== field.uniforms[name]?.value) value.dispose()
   }
 
   /** Puts the leaves where their doors are. */
@@ -191,6 +205,14 @@ export class Rooms {
       this.shown = wanted
     }
     if (wanted) this.#exchange(wanted, true)
+    for (const [other, made] of this.models) if (made?.isReady && (far(other) > FORGET || (wanted && other !== room))) this.#forget(other)
+  }
+
+  #forget(room) {
+    const model = this.models.get(room)
+    this.scene.remove(model.group)
+    model.dispose(this.materials, this.field)
+    this.models.delete(room)
   }
 
   async #prepare(room) {
