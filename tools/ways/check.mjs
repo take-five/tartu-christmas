@@ -1,6 +1,6 @@
 // Lists the places where the player gets stuck on a footpath, a pavement, steps or a service road, with the reason.
 // Usage: node tools/ways/check.mjs [centre|town] [--json file] [--map <map file from Overpass>] [--threads 2]
-// With the map file it leaves out private ways, which may stay closed.
+// It only counts the places that are closed in reality too, see closed.mjs. With the map file it also leaves out private ways.
 import { writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
@@ -9,13 +9,14 @@ import { Lookup, boxOf } from '../../src/geo/Lookup.js'
 import { distanceToSegment } from '../../src/geo/polygon.js'
 import { index, loadTown } from '../../test/town/town.js'
 import { readMap } from '../town/traffic/osm.mjs'
+import { closedBecause } from './closed.mjs'
 import { blocksOn, reasonOf } from './follow.mjs'
 import { centreWays, halfWidth, townWays } from './ways.mjs'
 import { createWorld } from './world.mjs'
 
 const PART = 24
-/** The player walks more and more slowly before the edge of the map, and stops there. */
-const EDGE = 14
+/** The player walks more and more slowly from 14 m before the edge of the map. A way beside the edge looks blocked then. */
+const EDGE = 16
 const lengthOf = (line) => line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0)
 
 const { values, positionals: [where = 'centre'] } = parseArgs({ allowPositionals: true, options: { json: { type: 'string' }, map: { type: 'string' }, threads: { type: 'string', default: '2' } } })
@@ -29,9 +30,10 @@ if (isMainThread) {
   const found = parts.flatMap((p) => p.blocks)
   const atEdge = ({ x, z }) => index.area.some((p, i, all) => distanceToSegment(x, z, p, all[(i + 1) % all.length]) < EDGE)
   const inside = found.filter((b) => !atEdge(b))
-  const blocks = inside.filter((b) => !isClosed(b))
+  const open = inside.filter((b) => !b.closed)
+  const blocks = open.filter((b) => !isClosed(b))
   const reasons = Map.groupBy(blocks, (b) => b.reason)
-  console.log(`${parts.reduce((sum, p) => sum + p.ways, 0)} ways, ${Math.round(parts.reduce((sum, p) => sum + p.length, 0) / 1000)} km. ${blocks.length} places are blocked, ${inside.length - blocks.length} more on private ways, and ${found.length - inside.length} more at the edge of the map.`)
+  console.log(`${parts.reduce((sum, p) => sum + p.ways, 0)} ways, ${Math.round(parts.reduce((sum, p) => sum + p.length, 0) / 1000)} km. ${blocks.length} places are blocked, ${inside.length - open.length} more are closed in reality too, ${open.length - blocks.length} are on private ways, and ${found.length - inside.length} are at the edge of the map.`)
   for (const [reason, list] of [...reasons].sort((a, b) => b[1].length - a[1].length)) console.log(`${String(list.length).padStart(5)} ${reason}`)
   if (values.json) writeFileSync(values.json, `[\n${blocks.map((b) => JSON.stringify(b)).join(',\n')}\n]\n`)
   process.exit()
@@ -41,6 +43,8 @@ if (isMainThread) {
   const world = createWorld(city)
   // Neighbours go to the same worker, because each one builds its own tiles.
   const all = (where === 'town' ? townWays(city) : centreWays(city)).map((way) => ({ way, at: way.line[way.line.length >> 1] }))
+  const lines = new Lookup()
+  for (const { way } of all) lines.add(way, boxOf(way.line))
   const cell = (v) => Math.floor(v / 256)
   all.sort((a, b) => cell(a.at[0]) - cell(b.at[0]) || cell(a.at[1]) - cell(b.at[1]))
   const mine = all.filter((_, i) => Math.floor(i / PART) % count === part).map(({ way }) => way)
@@ -49,9 +53,11 @@ if (isMainThread) {
     const there = blocksOn(world.walker, way, half)
     const line = way.line.toReversed()
     const back = blocksOn(world.walker, { ...way, line }, half).filter((b) => !there.some((o) => Math.hypot(o.x - b.x, o.z - b.z) < 4 + b.to - b.s))
-    return [...there.map((b) => [b, way]), ...back.map((b) => [b, { ...way, line }])].map(([b, w]) => ({
-      kind: way.kind, name: way.name, x: +b.x.toFixed(1), z: +b.z.toFixed(1), long: +(b.to - b.s).toFixed(1), ...reasonOf(world, w, b),
-    }))
+    return [...there.map((b) => [b, way]), ...back.map((b) => [b, { ...way, line }])].map(([b, w]) => {
+      const block = { kind: way.kind, name: way.name, x: +b.x.toFixed(1), z: +b.z.toFixed(1), long: +(b.to - b.s).toFixed(1), toEnd: b.to >= lengthOf(w.line) - 0.5, ...reasonOf(world, w, b) }
+      const [x, z] = w.line.at(-1)
+      return { ...block, closed: closedBecause(block, w, lines.at(x, z, 1)) ?? undefined }
+    })
   })
   parentPort.postMessage({ blocks, ways: mine.length, length: mine.reduce((sum, w) => sum + lengthOf(w.line), 0) })
 }
