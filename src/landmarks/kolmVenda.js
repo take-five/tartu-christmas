@@ -1,7 +1,7 @@
 import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
 import { SNOW } from '../city/building.js'
-import { columnAt, face, footing, pane, plainSeed } from './parts/building.js'
+import { columnAt, face, footing, pane } from './parts/building.js'
 import { lettering } from './parts/lettering.js'
 import { railing } from './parts/railing.js'
 import { BOXES, HIGH_47, HOUSE_43, HOUSE_45, HOUSE_47, LINK, OVER_47, Y } from './kolmVenda/plan.js'
@@ -12,7 +12,7 @@ import { EAST_43, GROUND_LINK, GROUND_NORTH_47, GROUND_RIVER_47, GROUND_SOUTH_47
 // Kolm Venda, "Three Brothers", at Pikk 43, 45 and 47: three houses with flats from 2017 by Kauss Arhitektuur. A low part with
 // shops joins 45 and 47. The outlines and the roofs are from the 3D building model and the laser scan. The rest was
 // measured in the photos of the architect on kauss.voog.com, which were only looked at.
-// Guesses: the windows of number 45 to the yard and near its north corner, those behind the timber frames, the lamps and the ground floor in the yard, and which rooms are lit.
+// Guesses: the windows of number 45 to the yard and near its north corner, those behind the timber frames, the lamps and the ground floor in the yard, which rooms are lit, and that offices are behind the shop windows.
 const [N43, N45, N47] = [7147728, 7147729, 7146565]
 export const ids = [N43, N45, N47]
 
@@ -104,7 +104,7 @@ function glazedBox(ctx, { ring, y0, y1, floors }, { far, random }) {
   const h = (t - b) / floors
   for (let k = 0; k < floors; k++) {
     const y = b + k * h
-    pane(ctx, front, l, r, y, y + h, plainSeed(random, false), random() < 0.6 ? 0.45 : 0.03, -0.02)
+    pane(ctx, front, l, r, y, y + h, random(), random() < 0.6 ? 0.45 : 0.03, -0.02)
     if (far) continue
     ctx.plaster.box(front, l, r, y - 0.12, y + 0.12, 0, 0.03, WHITE)
     ctx.metal.box(front, l, r, y + 1.05, y + 1.1, 0, 0.04, SIGN)

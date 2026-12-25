@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DataUtils } from 'three'
-import { gainAt } from '../src/light/Ambient.js'
+import { DataUtils, HalfFloatType, RGBAFormat, RGBFormat, UnsignedInt101111Type } from 'three'
+import { gainAt, lightMap } from '../src/light/Ambient.js'
 import { LightField } from '../src/light/LightField.js'
 import { LightWindow } from '../src/light/LightWindow.js'
 import { regionsOf } from '../src/light/regions.js'
@@ -9,6 +9,14 @@ import { rng } from '../src/random.js'
 
 const FINE = { cell: [1, 1, 1], height: 32 }
 const COARSE = { cell: [4, 2, 4], height: 16 }
+
+test('a picture for reflections has the levels that the filter of three.js writes, in the format of the device', () => {
+  const small = { type: UnsignedInt101111Type, format: RGBFormat }
+  const { texture, depthBuffer } = lightMap(512, small)
+  assert.deepEqual(texture.mipmaps.map(({ width }) => width), [512, 256, 128, 64, 32, 16, 8])
+  assert.deepEqual([texture.type, texture.format, texture.isPMREMTexture, depthBuffer], [small.type, small.format, true, false])
+  assert.equal(lightMap(256, { type: HalfFloatType, format: RGBAFormat }).texture.type, HalfFloatType)
+})
 
 const random = rng(7)
 const street = (count, x0 = -200, x1 = 260) => Array.from({ length: count }, () => ({

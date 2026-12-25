@@ -66,7 +66,7 @@ export function plainSeed(random, shelves) {
 }
 
 /** The seed of an office or of one of several kinds of shops. `behind` is "office" or a list from city/facade/shopKinds.js. */
-const knownSeed = (behind, random) => (behind === 'office' ? OFFICE + random() : shopSeed(random.pick(behind), random()))
+export const knownSeed = (behind, random) => (behind === 'office' ? OFFICE + random() : shopSeed(random.pick(behind), random()))
 
 /** Rooms are several panes wide, so neighbouring panes are lit together. */
 export function roomLights(count, { random, lit, levels = [0.35, 0.95], run = 4, drapes = true, shelves = true, behind }) {
@@ -80,6 +80,13 @@ export function roomLights(count, { random, lit, levels = [0.35, 0.95], run = 4,
   return out
 }
 
+/** Neighbouring panes of one room as one piece [room, first pane, end], because the pictures of a shop or an office go on behind the bars. */
+export function joined(rooms) {
+  const out = []
+  rooms.forEach((room, k) => (k && rooms[k - 1] === room ? out.at(-1)[2]++ : out.push([room, k, k + 1])))
+  return out
+}
+
 /** Glass curtain wall. `spandrel` is the part of each floor height that has opaque glass, which mirrors the sky. `sky` gives it a light of its own. `behind` is "office" or a list of kinds of shops. */
 export function curtain(ctx, wall, { s0 = 0, s1 = wall.length, y0, y1, bay = 1.5, floors, spandrel = 0.3, random, lit = 0.35, levels, run, colour = FRAME, far, d = 0, drapes = false, shelves = true, sky, behind }) {
   const bays = Math.max(1, Math.round((s1 - s0) / bay))
@@ -88,12 +95,8 @@ export function curtain(ctx, wall, { s0 = 0, s1 = wall.length, y0, y1, bay = 1.5
     const y = y0 + f * h
     const rooms = roomLights(bays, { random, lit, levels, run, drapes, shelves, behind })
     if (spandrel) face(sky ? ctx.glow : ctx.metal, wall, s0, s1, y, y + h * spandrel, sky ?? SKY_GLASS, d)
-    rooms.forEach((room, k) => {
-      // The pictures of a shop or an office go on behind the bars, so its panes are one piece.
-      if (behind && k && rooms[k - 1] === room) return
-      const end = behind ? k + rooms.slice(k).findIndex((r, i, rest) => rest[i + 1] !== room) + 1 : k + 1
-      pane(ctx, wall, s0 + k * w, s0 + end * w, y + h * spandrel, y + h, room.seed, room.level, d)
-    })
+    const pieces = behind ? joined(rooms) : rooms.map((room, k) => [room, k, k + 1])
+    for (const [room, from, to] of pieces) pane(ctx, wall, s0 + from * w, s0 + to * w, y + h * spandrel, y + h, room.seed, room.level, d)
     if (far) continue
     ctx.metal.box(wall, s0, s1, y - 0.05, y + 0.05, d, d + 0.07, colour)
     if (spandrel) ctx.metal.box(wall, s0, s1, y + h * spandrel - 0.03, y + h * spandrel + 0.03, d, d + 0.05, colour)

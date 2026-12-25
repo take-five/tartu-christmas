@@ -19,7 +19,7 @@ export function blackHouse(ctx, ring, { low, far, random }) {
   ring.forEach((_, i) => {
     const [outside, wall, glass] = [ring, inner, foot].map((r) => frontFrame(r, i))
     face(ctx.paint, glass, 0, glass.length, low, Y.soffit, DARK)
-    curtain(ctx, glass, { s0: 0.1, s1: glass.length - 0.1, y0: low + 0.5, y1: Y.soffit, floors: 1, spandrel: 0, bay: 1.35, random, lit: 0.45, levels: [0.4, 0.8], run: 5, colour: DARK, far, d: 0.02, shelves: false })
+    curtain(ctx, glass, { s0: 0.1, s1: glass.length - 0.1, y0: low + 0.5, y1: Y.soffit, floors: 1, spandrel: 0, bay: 1.35, random, lit: 0.45, levels: [0.4, 0.8], run: 5, colour: DARK, far, d: 0.02, behind: 'office' })
     face(ctx.paint, wall, 0, wall.length, Y.soffit, Y.roof + 0.1, DARK)
     for (let k = 0; k < 4; k++) windows(ctx, wall, [Y.soffit + 1.2 + k * STOREY, Y.soffit + 3 + k * STOREY], { far, random })
     fins(ctx, outside, [2, 2], { range: [Y.soffit, Y.top - 0.1], colours: FINS, far, random })

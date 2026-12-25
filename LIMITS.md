@@ -125,7 +125,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Raekoja plats 12: Kathmandu has no sign, because no source shows it
 - Raekoja plats 14: the hairdresser has no sign, because no source shows one
 - Raekoja plats: no terraces with tables. The only winter photo (3 December 2025) shows the terrace of Pierre, which has closed
-- Shop windows: the goods and the guests are flat pictures at three depths, and guests do not move. The same three people sit in all cafés
+- Shop windows: the goods and the guests are flat pictures at three depths, and guests do not move. Nine tables with eight different people serve all cafés and restaurants, in another order in each room. The clothes in shop windows change only their colours, and all halls have the same two people on a bench
 - Raekoja plats 16: the wreath and the garland in the gable are missing. The wall to Kompanii street is a guess after the first 16 m
 - The walls to the yards on Raekoja plats have random windows
 - Lõunakeskus: no stairs to the west deck and no cars on either deck. The rear and east walls were not compared with photos. The long zebra crossings before its car park are missing, because the map does not have them

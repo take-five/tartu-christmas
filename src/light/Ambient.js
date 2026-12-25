@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { colourFormat } from '../render/colourFormat.js'
 import { inside } from '../geo/polygon.js'
 import { locate, place, FOUNTAIN } from '../square/layout.js'
 
@@ -44,6 +45,17 @@ export function zoneAt(x, y, z, { parks, terrain, centreArea }) {
 }
 
 /**
+ * The target that PMREMGenerator would make itself, but in the given format. Six pictures with 8 bytes for each texel
+ * take 100 MB, and the light needs no transparency. The smallest level has 8 texels along a side.
+ */
+export function lightMap(size, format) {
+  const target = new THREE.WebGLCubeRenderTarget(size, { ...format, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: false, depthBuffer: false })
+  for (let side = size; side >= 8; side /= 2) target.texture.mipmaps.push({ width: side, height: side })
+  target.texture.isPMREMTexture = true
+  return target
+}
+
+/**
  * Reflections and ambient light. They come from pictures of five places, taken
  * once at the start. The light changes slowly when the player goes to another
  * kind of place, so the hill does not have the warm glow of the square.
@@ -74,7 +86,8 @@ export class Ambient {
   /** `prepare(eye)` moves everything that follows the viewer to the place of the picture. */
   capture(prepare) {
     const { renderer, scene } = this
-    const probe = new THREE.WebGLCubeRenderTarget(this.size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })
+    const format = colourFormat(renderer.getContext(), 1)
+    const probe = new THREE.WebGLCubeRenderTarget(this.size, { ...format, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })
     const camera = new THREE.CubeCamera(0.3, VIEW, probe)
     const generator = new THREE.PMREMGenerator(renderer)
     scene.environment = null
@@ -82,8 +95,8 @@ export class Ambient {
       camera.position.set(x, this.city.terrain.ground(x, z) + EYE, z)
       prepare(camera.position)
       camera.update(renderer, scene)
-      this.maps[zone] = generator.fromCubemap(probe.texture)
-      if (zone === 'square') this.current = generator.fromCubemap(probe.texture)
+      this.maps[zone] = generator.fromCubemap(probe.texture, lightMap(this.size, format))
+      if (zone === 'square') this.current = generator.fromCubemap(probe.texture, lightMap(this.size, format))
     }
     generator.dispose()
     probe.dispose()

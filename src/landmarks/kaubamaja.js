@@ -1,9 +1,10 @@
 import { MALL } from '../city/facade/shopKinds.js'
+import { kindAt, shopsIn } from '../city/facade/shopsIn.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { SNOW } from '../city/building.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
-import { columnAt, curtain, face, flat, pane, roomLights } from './parts/building.js'
+import { columnAt, curtain, face, flat, joined, pane, roomLights } from './parts/building.js'
 import { lettering } from './parts/lettering.js'
 import { disc, inset, paving, poster, recessed } from './parts/shapes.js'
 
@@ -60,6 +61,7 @@ export function build(ctx, site) {
   const walls = sides.map((side, i) => recessed(side, DEPTHS[i]))
   /** Ends of the wall behind the roof edge. */
   const ends = sides.map((side, i) => [DEPTHS.at(i - 1), side.length - DEPTHS[(i + 1) % 4]])
+  const known = shopsIn(site.ring)
   ctx.colliders.push({ ring: core })
 
   sides.forEach((side, i) => {
@@ -135,18 +137,30 @@ export function build(ctx, site) {
       y = to
     }
     face(ctx.plaster, wall, s0, s1, y, SOFFIT, STONE)
-    for (const { from, to, lit = 0.7 } of bands) ribbon(wall, s0, s1, from, to, lit, from < GROUND ? [1.12, 1.5] : undefined)
+    for (const { from, to, lit = 0.7 } of bands) {
+      if (from < GROUND) shopFronts(wall, s0, s1, (a, b, behind) => ribbon(wall, a, b, from, to, { lit, levels: [1.1, 1.25], behind }))
+      else ribbon(wall, s0, s1, from, to, { lit })
+    }
     if (far) return
     for (let h = 0.9; h < SOFFIT; h += 1.45) if (!bands.some((b) => h > b.from - 0.1 && h < b.to + 0.1)) face(ctx.plaster, wall, s0, s1, h, h + 0.025, JOINT, 0.012)
   }
 
-  function ribbon(wall, s0, s1, y0, y1, lit, levels = [0.55, 1]) {
+  /** Cuts a row of windows into parts of about 8 m. Each shows the nearest shop of the map, or a usual one where none is near. */
+  function shopFronts(wall, s0, s1, draw) {
+    const count = Math.max(1, Math.round((s1 - s0) / 8))
+    for (let k = 0; k < count; k++) {
+      const [a, b] = [k, k + 1].map((i) => s0 + ((s1 - s0) * i) / count)
+      const [x, , z] = wall.at((a + b) / 2, 0)
+      const near = known.filter(([p, q]) => Math.hypot(p - x, q - z) < 12)
+      draw(a, b, near.length ? [kindAt(near, x, z)] : MALL)
+    }
+  }
+
+  function ribbon(wall, s0, s1, y0, y1, { lit, levels = [0.55, 1], behind = 'office' }) {
     const count = Math.max(1, Math.round((s1 - s0) / 1.35))
     const w = (s1 - s0) / count
-    roomLights(count, { random, lit, levels, run: 6, drapes: false }).forEach(({ seed, level }, k) => {
-      pane(ctx, wall, s0 + k * w, s0 + (k + 1) * w, y0, y1, seed, level, -0.12)
-      if (!far) ctx.metal.box(wall, s0 + k * w - 0.03, s0 + k * w + 0.03, y0, y1, -0.12, -0.01, DARK)
-    })
+    for (const [{ seed, level }, from, to] of joined(roomLights(count, { random, lit, levels, run: 6, behind }))) pane(ctx, wall, s0 + from * w, s0 + to * w, y0, y1, seed, level, -0.12)
+    for (let k = 0; k < count && !far; k++) ctx.metal.box(wall, s0 + k * w - 0.03, s0 + k * w + 0.03, y0, y1, -0.12, -0.01, DARK)
     ctx.metal.box(wall, s0, s1, y0 - 0.07, y0, -0.12, 0.06, DARK)
     ctx.metal.box(wall, s0, s1, y1, y1 + 0.07, -0.12, 0.06, DARK)
   }
@@ -157,14 +171,14 @@ export function build(ctx, site) {
     if (!far) for (let y = y0 + 0.42; y < y1; y += 0.42) face(ctx.plaster, wall, s0, s1, y, y + 0.035, joint, 0.012)
   }
 
-  function shops(wall, s0, s1, y0, y1, lit = 1) {
+  function shops(wall, s0, s1, y0, y1) {
     face(ctx.metal, wall, s0, s1, low, y0, DARK)
-    curtain(ctx, wall, { s0, s1, y0, y1, floors: 1, spandrel: 0, bay: 2.6, random, lit, levels: [1.12, 1.3], run: 4, colour: DARK, far, behind: MALL })
+    shopFronts(wall, s0, s1, (a, b, behind) => curtain(ctx, wall, { s0: a, s1: b, y0, y1, floors: 1, spandrel: 0, bay: 2.6, random, lit: 1, levels: [1.1, 1.25], run: 4, colour: DARK, far, behind }))
   }
 
   /** The tall glass strip with the lit stairs behind it. */
   function stairGlass(wall, s0, s1, y0) {
-    curtain(ctx, wall, { s0, s1, y0, y1: SOFFIT, floors: 6, spandrel: 0, bay: 1.3, random, lit: 0.85, levels: [0.3, 0.5], run: 8, colour: JOINT, far })
+    curtain(ctx, wall, { s0, s1, y0, y1: SOFFIT, floors: 6, spandrel: 0, bay: 1.3, random, lit: 0.85, levels: [0.3, 0.5], run: 8, colour: JOINT, far, behind: ['empty'] })
   }
 
   function riiaSide(wall, [s0, s1], side) {
@@ -174,8 +188,8 @@ export function build(ctx, site) {
     const band = { from: 10.55, to: 12.35 }
     stone(wall, ...from(L - s1, 11.9), [{ from: -0.25, to: 2.4, lit: 1 }])
     stone(wall, ...from(11.9, 25), [{ from: 0.55, to: 2.45, lit: 1 }, band])
-    stone(wall, ...from(25, 52.5), [{ from: -1.9, to: 1.6, lit: 0.75 }, band])
-    stone(wall, ...from(52.5, 77.5), [{ from: -2.2, to: 1.6, lit: 0.75 }])
+    stone(wall, ...from(25, 52.5), [{ from: -1.9, to: 1.6, lit: 1 }, band])
+    stone(wall, ...from(52.5, 77.5), [{ from: -2.2, to: 1.6, lit: 1 }])
     stone(wall, ...from(77.5, 96.5), [band])
     stone(wall, s0, L - 96.5)
     // Pale metal roof over the lower entrances.
@@ -226,7 +240,7 @@ export function build(ctx, site) {
   }
 
   function kyyniSide(wall, [s0, s1], side) {
-    shops(wall, s0, 21, -0.3, 2, 0.8)
+    shops(wall, s0, 21, -0.3, 2)
     panels(wall, s0, 21, 2, SOFFIT, WOOD, GROOVE)
     if (!far) {
       // Narrow grey windows between the boards.
@@ -240,7 +254,7 @@ export function build(ctx, site) {
     panels(wall, 26.2, 35.7, 2.4, band[0], WOOD, GROOVE)
     panels(wall, 26.2, 35.7, band[1], SOFFIT, WOOD, GROOVE)
     for (const [y0, y1] of [[2.4, band[0]], [band[1], SOFFIT]]) face(ctx.plaster, wall, 35.7, s1 - 14, y0, y1, STONE)
-    ribbon(wall, 26.2, s1 - 14, ...band, 0.35)
+    ribbon(wall, 26.2, s1 - 14, ...band, { lit: 0.35 })
     // The corner to the town had dark slats in older photos.
     shops(wall, s1 - 14, s1, -0.4, 2.4)
     panels(wall, s1 - 14, s1, 2.4, SOFFIT, SLATS, JOINT)
@@ -252,11 +266,11 @@ export function build(ctx, site) {
   }
 
   function townSide(wall, [s0, s1]) {
-    shops(wall, s0, s0 + 14, -0.3, 2.4, 0.7)
+    shops(wall, s0, s0 + 14, -0.3, 2.4)
     panels(wall, s0, s0 + 14, 2.4, SOFFIT, SLATS, JOINT)
-    shops(wall, s0 + 14, s0 + 20, -0.4, 2.4, 0.7)
+    shops(wall, s0 + 14, s0 + 20, -0.4, 2.4)
     stairGlass(wall, s0 + 14, s0 + 20, 2.4)
-    stone(wall, s0 + 20, s0 + 52, [{ from: -0.1, to: 2.2, lit: 0.5 }, { from: 10.9, to: 13.1, lit: 0.4 }])
+    stone(wall, s0 + 20, s0 + 52, [{ from: -0.1, to: 2.2, lit: 1 }, { from: 10.9, to: 13.1, lit: 0.4 }])
     stone(wall, s0 + 52, s1)
   }
 
