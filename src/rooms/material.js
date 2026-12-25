@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { FIELD_PARS, lit } from '../light/LightField.js'
-import { BAKED } from './baked.js'
+import { BAKED, PIECES } from './baked.js'
 import { COVER } from './covers.js'
 import { DOWNWARD, LAMP, lampHeight } from './lamps.js'
 
@@ -54,6 +54,7 @@ export function roomField(field, room, floor, light = null) {
     roomFrame: { value: new THREE.Vector4(...room.frame.origin, ...room.frame.right) },
     roomBox: { value: boxInRoom(room) },
     roomLight: { value: light?.texture ?? null },
+    roomPieces: { value: null },
   }
   return Object.assign(Object.create(field), { uniforms, pars: PARS })
 }
@@ -73,8 +74,8 @@ export function boxInRoom({ plan }) {
 
 /** The surface of everything in a room but the glass. All rooms share its shader. */
 export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), field, {
-  vertexPars: 'attribute vec2 surf;\nattribute vec4 light;\nvarying vec2 vM;\nvarying vec2 vSurf;\nvarying vec4 vLight;',
-  vertex: 'vM = uv; vSurf = surf; vLight = light;',
+  vertexPars: `attribute vec2 surf;\nattribute vec4 light;\n${PIECES}\nvarying vec2 vM;\nvarying vec2 vSurf;\nvarying vec4 vLight;`,
+  vertex: 'vM = uv; vSurf = surf; vLight = lightOfCorner();',
   pars: `varying vec2 vM;\nvarying vec2 vSurf;\nvarying vec4 vLight;\n${BAKED}`,
   baked: 'bakedAt( vLight )',
   surface: /* glsl */ `
@@ -104,6 +105,17 @@ export const roomMaterial = (field) => lit(new THREE.MeshStandardMaterial({ vert
       float mortar = max( smoothstep( 0.4, 0.46, edge.x ), smoothstep( 0.47, 0.485, edge.y ) ) * ( 1.0 - smoothstep( 0.2, 0.7, fwidth( brick.x ) ) );
       diffuseColor.rgb *= ( 0.7 + 0.6 * hash21( floor( brick ) + 5.0 ) ) * ( 0.8 + 0.4 * vnoise( vM * 60.0 ) );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.33, 0.27, 0.21 ), 0.7 * mortar );
+    } else if ( cover == ${COVER.wood} ) {
+      // The grain goes along the second direction.
+      diffuseColor.rgb *= 0.7 + 0.6 * fbm( vM * vec2( 85.0, 5.0 ) );
+      roughnessFactor = 0.5;
+    } else if ( cover == ${COVER.crust} ) {
+      diffuseColor.rgb *= 0.78 + 0.44 * fbm( vM * 240.0 );
+      roughnessFactor = 0.6;
+    } else if ( cover == ${COVER.paper} ) {
+      // A lamp shines through the cloth.
+      totalEmissiveRadiance += vColor.rgb * ( 0.7 + 0.1 * vnoise( vM * 900.0 ) );
+      diffuseColor.rgb *= 0.2;
     }
   `,
   // As in the snow of distant tiles, a colour above 1 is light.

@@ -9,6 +9,7 @@ import { movePeople, peopleColliders, peopleOf } from './guests.js'
 import { leavesOf } from './leaf.js'
 import { ROOMS } from './list.js'
 import { roomField, roomMaterial } from './material.js'
+import { kindsOf, meshesOf } from './models.js'
 import { hallParts } from './mall/hall.js'
 import { hallField } from './mall/light.js'
 import { carried, hallColliders } from './mall/storeys.js'
@@ -35,13 +36,13 @@ class RoomModel {
     Object.assign(this, { room, floor, doors: room.doors.map((opening) => new Door(opening)), furniture: [...furnitureColliders(room, floor), ...peopleColliders(room, floor), ...(room.hall ? hallColliders(room, floor) : [])] })
     this.field = field
     const material = (room.hall ? hallMaterial : roomMaterial)(this.field)
-    const mesh = (builder, of, options) => {
-      const made = builder.mesh(of, options)
+    const indoors = (made) => {
       made.layers.enable(INDOORS)
       // The room hides most of the city, so it is drawn first.
-      if (of === material) made.renderOrder = -1
+      if (made.material === material) made.renderOrder = -1
       return made
     }
+    const mesh = (builder, of, options) => indoors(builder.mesh(of, options))
     const add = (parent, solid, glass) => {
       if (solid.index.length) parent.add(mesh(solid, material, { cast: false }))
       if (glass.index.length) parent.add(Object.assign(mesh(glass, pane, { cast: false, receive: false }), { renderOrder: 2 }))
@@ -51,13 +52,18 @@ class RoomModel {
       return [solid, glass]
     }
     add(this.group, ...build((solid, glass) => {
+      solid.models = light?.models
       if (room.hall) {
         for (const opening of room.openings) reveal(solid, room, opening, floor)
         this.group.add(mesh(hall.goods, goodsMaterial, { cast: false, receive: false }))
       } else drawShell(solid, room, floor)
       drawPanes(solid, glass, room, floor)
+      if (light) this.kinds = kindsOf(solid)
     }, hall))
-    if (light) lightCorners(this.group.children[0].geometry, light)
+    if (light) {
+      field.uniforms.roomPieces.value = lightCorners(this.group.children[0].geometry, this.kinds, light)
+      for (const piece of meshesOf(this.kinds, material)) this.group.add(indoors(piece))
+    }
     this.leaves = this.doors.flatMap((door) => leavesOf(door.opening).map(([s0, s1], k) => {
       const leaf = new THREE.Group()
       add(leaf, ...build((solid, glass) => drawLeaf(solid, glass, door.opening, k)))
@@ -201,8 +207,9 @@ export class Rooms {
     const { meshes, group } = model
     for (const mesh of meshes) Object.assign(mesh, { visible: false, frustumCulled: false })
     this.scene.add(group)
+    const counts = meshes.map(({ count }) => count)
     await warmUp(meshes)
-    for (const mesh of meshes) Object.assign(mesh, { visible: true, frustumCulled: true })
+    meshes.forEach((mesh, i) => Object.assign(mesh, { visible: true, frustumCulled: true }, mesh.isInstancedMesh && { count: counts[i] }))
     group.visible = false
     model.isReady = true
   }

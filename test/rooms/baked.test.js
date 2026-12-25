@@ -2,10 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
+import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
+import { drawFurniture } from '../../src/rooms/furniture.js'
 import { ROOMS } from '../../src/rooms/list.js'
-import { KIND } from '../../src/rooms/baked.js'
+import { KIND, splitLight } from '../../src/rooms/baked.js'
+import { cornersOf, kindsOf } from '../../src/rooms/models.js'
 import { layOut, partsOf } from '../../tools/rooms/charts.mjs'
-import { markOf, meshOf } from '../../tools/rooms/mesh.mjs'
+import { loadModels, markOf, meshOf } from '../../tools/rooms/mesh.mjs'
 
 const file = (path) => readFile(new URL(`../../${path}`, import.meta.url))
 
@@ -28,13 +31,30 @@ test('the computed light belongs to the present form of its room', async () => {
   const marks = JSON.parse(await file('tools/rooms/marks.json'))
   const baked = ROOMS.filter((room) => room.isBaked)
   assert.ok(baked.length)
+  const models = await loadModels()
   for (const room of baked) {
-    const mesh = meshOf(room)
-    assert.equal(markOf(room, mesh), marks[room.name], `${room.name} has changed. tools/rooms/README.md tells how to compute its light again`)
+    const mesh = meshOf(room, models)
+    const kinds = kindsOf(mesh)
+    assert.equal(markOf(room, mesh, kinds), marks[room.name], `${room.name} has changed. tools/rooms/README.md tells how to compute its light again`)
     const bytes = gunzipSync(await file(`public/rooms/${room.name}.bin.gz`))
-    const corners = new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.length / 2)
-    assert.equal(corners.length / 4, mesh.position.length / 3)
-    const kinds = new Set(corners.filter((_, i) => i % 4 === 3))
-    assert.deepEqual([...kinds].sort((a, b) => a - b), Object.values(KIND).map((kind) => Math.round(kind * 65535)))
+    const light = splitLight(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), mesh.position.length / 3)
+    const found = new Set(light.mesh.filter((_, i) => i % 4 === 3))
+    assert.deepEqual([...found].sort((a, b) => a - b), Object.values(KIND).map((kind) => Math.round(kind * 65535)))
+    assert.equal(light.pieces.length, cornersOf(kinds) * 4)
+  }
+})
+
+test('the models stand where the simple forms of the furniture stand, and have their size', async () => {
+  const models = await loadModels()
+  const room = ROOMS.find(({ name }) => name === 'cruffin')
+  const box = ({ position }) => [0, 1, 2].map((k) => position.filter((_, i) => i % 3 === k)).map((v) => [Math.min(...v), Math.max(...v)])
+  for (const piece of [{ kind: 'chair' }, { kind: 'stool' }, { kind: 'table' }, { kind: 'table', r: 0.55 }].map((p) => ({ ...p, at: [12, 3], turn: 40 }))) {
+    const [simple, holder, full] = [new MeshBuilder(), Object.assign(new MeshBuilder(), { models }), new MeshBuilder()]
+    drawFurniture(simple, room, 2, [piece])
+    drawFurniture(holder, room, 2, [piece])
+    assert.equal(holder.index.length, 0)
+    for (const { geometry, matrices } of kindsOf(holder)) full.add(geometry, matrices[0], [1, 1, 1])
+    const [a, b] = [box(simple), box(full)]
+    for (const k of [0, 1, 2]) for (const end of [0, 1]) assert.ok(Math.abs(a[k][end] - b[k][end]) < 0.06, `${piece.kind} ${a} ${b}`)
   }
 })

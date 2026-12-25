@@ -1,0 +1,255 @@
+"""Makes public/rooms/models.glb.gz: a chair, a stool, tables, lamps and pastries.
+Usage: blender -b --factory-startup -P models.py -- <file.glb.gz>
+The forms are from the photos of Cruffin that GUESSES.md names. The sizes are those of src/rooms/cafe.js and bakery.js, because people sit on the chairs."""
+import gzip
+import math
+import pathlib
+import sys
+
+import bpy
+import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from forms import CRUST, PAPER, PLAIN, TAU, WOOD, Form, board, dome, lathe, linear, mix, rounded, slab, sweep  # noqa: E402
+
+DARK_OAK, OAK, IRON, CLOTH, BRASS = "#5f351d", "#4a3021", "#191817", "#a8a196", "#b08a45"
+LOAF, GOLD, BROWN, CREAM, SUGAR, CHOCOLATE, GREEN, BERRY, SALMON = [linear(c) for c in ("#c07f3c", "#d79b4c", "#7c451d", "#e3cfa6", "#eee8de", "#3a1f14", "#55722e", "#a32c34", "#d0693a")]
+random = np.random.default_rng(6)
+
+
+def edge(low, high, r, steps=3):
+    """Layers of a slab with round edges."""
+    turns = np.linspace(0, math.pi / 2, steps + 1)
+    return [(r * (1 - math.sin(t)), low + r * (1 - math.cos(t))) for t in turns] + [(r * (1 - math.cos(t)), high - r * (1 - math.sin(t))) for t in turns]
+
+
+def leg(top, foot, thick, thin, colour, cover=WOOD, steps=5, bow=0.0):
+    t = np.linspace(0, 1, steps)[:, None]
+    line = np.array(top) * (1 - t) + np.array(foot) * t
+    line[:, 2] += bow * np.sin(t[:, 0] * math.pi)
+    # Two rings close to each end make it round.
+    return sweep(line, np.linspace(thick, thin, steps), colour, 8, cover)
+
+
+def chair():
+    seat = board(0.42, 0.41, 0.05, edge(0.405, 0.44, 0.008, 2), DARK_OAK, WOOD, (2, 2))
+    cushion = board(0.39, 0.38, 0.06, edge(0.438, 0.468, 0.013), CLOTH, PLAIN, (5, 5))
+    # The cloth is a little higher in the middle.
+    cushion.bend(lambda s, y, d: (s, y + 0.008 * np.where(y > 0.45, np.clip(1 - (s / 0.2) ** 2, 0, 1) * np.clip(1 - (d / 0.2) ** 2, 0, 1), 0), d))
+    out = seat + cushion
+    back = board(0.43, 0.19, 0.045, edge(-0.009, 0.009, 0.006, 2), DARK_OAK, WOOD, (8, 2))
+    back.uv = back.uv[:, ::-1]
+    back.turn(-90, "s")
+    # The board is bent around the back of the guest, and leans back.
+    back.bend(lambda s, y, d: (0.42 * np.sin(s / 0.42), y, d + 0.42 * (1 - np.cos(s / 0.42)))).bend(lambda s, y, d: (s, y + 0.785, d - 0.262 - 0.12 * y))
+    out += back
+    for s in (-1, 1):
+        # A back leg is one bent piece from the floor to the board.
+        line = [(s * 0.185, 0, -0.262), (s * 0.182, 0.15, -0.226), (s * 0.18, 0.32, -0.2), (s * 0.178, 0.45, -0.193), (s * 0.174, 0.6, -0.202), (s * 0.168, 0.74, -0.222), (s * 0.165, 0.85, -0.238)]
+        out += sweep(line, [0.012, 0.016, 0.02, 0.021, 0.018, 0.015, 0.011], DARK_OAK, 8, WOOD)
+        out += leg((s * 0.172, 0.42, 0.165), (s * 0.19, 0, 0.195), 0.021, 0.013, DARK_OAK)
+        out += leg((s * 0.182, 0.215, -0.215), (s * 0.182, 0.215, 0.18), 0.011, 0.011, DARK_OAK, steps=3)
+        out += slab(rounded(0.02, 0.36, 0.006, 2), [(0, 0.355), (0, 0.41)], DARK_OAK, WOOD, ()).move(s * 0.176, 0, -0.01)
+    for d in (-0.19, 0.17):
+        out += slab(rounded(0.34, 0.02, 0.006, 2), [(0, 0.355), (0, 0.41)], DARK_OAK, WOOD, ()).move(0, 0, d)
+    return out
+
+
+def stool():
+    seat = board(0.4, 0.29, 0.1, edge(0.6, 0.645, 0.014), OAK, WOOD, (4, 3), 4)
+    # A saddle: low in the middle, and its left and right ends are higher.
+    seat.bend(lambda s, y, d: (s, y + np.where(y > 0.62, 1, 0.5) * (0.35 * s**2 - 0.012 * np.clip(1 - (d / 0.13) ** 2, 0, 1)), d))
+    out = seat
+    for s in (-1, 1):
+        for d in (-1, 1):
+            out += leg((s * 0.12, 0.61, d * 0.085), (s * 0.185, 0, d * 0.165), 0.019, 0.013, OAK)
+        out += leg((s * 0.155, 0.29, -0.126), (s * 0.155, 0.29, 0.126), 0.01, 0.01, OAK, steps=3)
+    for d in (-1, 1):
+        out += leg((-0.162, 0.215, d * 0.136), (0.162, 0.215, d * 0.136), 0.01, 0.01, OAK, steps=3)
+    return out
+
+
+def table(r, colour):
+    a = np.arange(56) * TAU / 56
+    ring = np.column_stack([np.cos(a), np.sin(a)]) * r
+    # The lower edge of the board is cut away, and the upper one is round.
+    top = slab(ring, [(0.035, 0.727), (0.004, 0.744), (0, 0.749), (0.001, 0.755), (0.004, 0.759), (0.008, 0.76)], colour, WOOD, (0.93, 0.84, 0.72, 0.58, 0.42, 0.22))
+    foot = lathe([(r * 0.62, 0), (r * 0.625, 0.004), (r * 0.62, 0.009), (r * 0.56, 0.014), (r * 0.35, 0.022), (0.07, 0.034), (0.045, 0.05), (0.037, 0.075), (0.034, 0.12), (0.034, 0.69), (0.05, 0.705), (0.13, 0.715), (0.135, 0.727)], IRON, 32)
+    return top + foot
+
+
+def cone():
+    """A lamp of brass. Its bulb is part of the room."""
+    outside = [(0.151, 0.0), (0.1505, 0.004), (0.13, 0.036), (0.1, 0.082), (0.065, 0.136), (0.035, 0.181), (0.02, 0.199), (0.011, 0.206), (0.0075, 0.225), (0.003, 0.228)]
+    inside = [(0.012, 0.196), (0.03, 0.178), (0.062, 0.13), (0.097, 0.077), (0.127, 0.031), (0.149, 0.0), (0.151, 0.0)]
+    return (lathe(outside, BRASS, 40) + lathe(inside, "#e9dfc8", 40)).move(y=0.04)
+
+
+def paper():
+    """A shade of cloth over ribs of wire, 84 cm wide."""
+    ribs, steps = 26, 6
+    sides, rows = ribs * steps, 17
+    t = np.linspace(0.955, 0.045, rows) * math.pi
+    a = np.arange(sides) * TAU / sides
+    tt, aa = np.meshgrid(t, a, indexing="ij")
+    # The cloth hangs a little inside between two ribs.
+    between = np.abs(np.sin(aa * ribs / 2))
+    r = 0.42 * np.sin(tt) ** 0.8 * (1 - 0.028 * between)
+    y = 0.175 * np.cos(tt)
+    places = np.column_stack([(r * np.cos(aa)).ravel(), y.ravel(), (r * np.sin(aa)).ravel()])
+    out = Form(places, lathe(np.zeros((rows, 2)), IRON, sides).faces, IRON, PAPER)
+    # Light shines through the cloth, most of all in the middle, where the bulb is close. The ribs are dark lines.
+    glow = 0.55 + 0.45 * np.exp(-((y / 0.09) ** 2)) + 0.25 * np.clip(-y / 0.175, 0, 1)
+    out.colour = np.clip((mix(linear("#a4571f"), linear("#ffb466"), 0.25 + 0.75 * between**0.5) * glow[..., None]).reshape(-1, 3), 0, 1)
+    return out + lathe([(0.03, 0.17), (0.03, 0.19), (0.012, 0.2), (0.005, 0.21)], IRON, 12)
+
+
+def leaves(count, spread, y, size=0.012, colour=GREEN):
+    """Small bent leaves in a heap."""
+    out = None
+    for k in range(count):
+        t, r = k * 2.4 + random.uniform(-0.3, 0.3), spread * math.sqrt((k + 0.5) / count)
+        one = slab(rounded(size * 2.2, size, size / 2, 2), [(0, 0), (0, 0.0012)], mix(colour, colour * 1.7, random.uniform()), PLAIN, ())
+        one.bend(lambda s, h, d: (s, h - 9 * s**2, d)).turn(random.uniform(-25, 25), "d").turn(math.degrees(t)).move(math.cos(t) * r, y + random.uniform(0, 0.007), math.sin(t) * r)
+        out = one if out is None else out + one
+    return out
+
+
+def crumbs(count, spread, y, size, colours):
+    out = None
+    for k in range(count):
+        t, r = k * 2.4, spread * math.sqrt((k + 0.5) / count)
+        one = slab(rounded(size * random.uniform(0.7, 1.4), size, size / 3, 2), [(size * 0.2, 0), (0, size * 0.25), (size * 0.25, size * 0.5)], colours[k % len(colours)], PLAIN, ())
+        one.turn(random.uniform(-20, 20), "s").turn(random.uniform(0, 360)).move(math.cos(t) * r, y, math.sin(t) * r)
+        out = one if out is None else out + one
+    return out
+
+
+def croissant(almonds=False):
+    """A bow of dough. Its layers lie on each other as steps, the highest in the middle."""
+    n, sides = 41, 14
+    t = np.linspace(-1, 1, n)
+    line = np.column_stack([0.056 * np.sin(t * 1.25) / math.sin(1.25), np.zeros(n), 0.022 * t**2])
+    layer = np.abs(t) * 3.6
+    step = layer - np.floor(layer)
+    r = (0.0275 * np.clip(1 - np.abs(t) ** 2.4, 0, 1) ** 0.62 + 0.0045) * (1 + 0.2 * (1 - step) - 0.07)
+    out = sweep(line, r, GOLD, sides, CRUST, flat=0.9)
+    ring = np.append(np.repeat(step, sides), [0, 0])
+    # The upper side is baked darker, and the grooves between the layers stay light.
+    up = out.places[:, 1] / 0.027
+    out.colour = mix(mix(GOLD, LOAF, 0.5 + 0.5 * up), BROWN, np.clip(0.75 * (1 - ring) * (up > -0.2) * (0.5 + 0.5 * up), 0, 1))
+    out.colour = mix(out.colour, CREAM * 0.9, 0.7 * (ring > 0.88))
+    out.places[:, 1] = np.maximum(out.places[:, 1] + 0.021, 0.0)
+    if almonds:
+        out.colour = mix(out.colour, SUGAR, 0.65 * np.clip(up - 0.55, 0, 1) * 2)
+        out += crumbs(7, 0.024, 0.046, 0.011, [CREAM, CHOCOLATE, SUGAR])
+    return out
+
+
+def swirl(filling, turns=2.3, w=0.103):
+    """A bun of a rolled band. The filling is the dark line between its turns."""
+    sides, rings = 38, 15
+    phase = lambda r, a: (r * turns + a / TAU) % 1
+    groove = lambda r, a: np.exp(-(((phase(r, a) - 0.5) / 0.2) ** 2))
+    out, r, a = dome(w, 0.037, w, lambda r, a: np.sqrt(np.clip(1 - r**5, 0, 1)) * (0.66 + 0.34 * (1 - r) - 0.24 * groove(r, a) * (r > 0.08) * (r < 0.93)), GOLD, rings, sides, CRUST)
+    dark = groove(r, a) * (r > 0.05) * (r < 0.93)
+    out.colour = mix(mix(GOLD, LOAF, 0.3 + 0.5 * np.sin(a * 3) ** 2), filling, dark)
+    out.colour = mix(out.colour, BROWN, 0.55 * np.clip((r - 0.86) * 5, 0, 1))
+    return out
+
+
+def knot():
+    """A bun of cardamom: a band that goes three times through itself, with sugar."""
+    n = 72
+    t = np.arange(n + 1) / n * TAU
+    line = np.column_stack([0.0125 * (np.sin(t) + 2 * np.sin(2 * t)) * 0.95, 0.021 + 0.0085 * -np.sin(3 * t), 0.0125 * (np.cos(t) - 2 * np.cos(2 * t)) * 0.85])
+    out = sweep(line, 0.0135, GOLD, 9, CRUST, ends=False)
+    up = out.places[:, 1]
+    out.colour = mix(LOAF, BROWN, np.clip((up - 0.028) * 38, 0, 0.75))
+    # Dark seeds and pale sugar in small dots.
+    dots = random.uniform(size=len(up))
+    out.colour = mix(out.colour, CHOCOLATE, 0.6 * (dots < 0.12) * (up > 0.02))
+    out.colour = mix(out.colour, SUGAR, 0.7 * (dots > 0.9) * (up > 0.025))
+    out.places[:, 1] = np.maximum(up, 0.001)
+    return out
+
+
+def glazed():
+    """A long bun with stripes of white glaze over chocolate."""
+    out, r, a = dome(0.105, 0.04, 0.066, lambda r, a: np.clip(1 - r**3.2, 0, 1) ** 0.6, GOLD, 9, 40, CRUST, 2.5)
+    s, y, d = out.places.T
+    out.colour = mix(LOAF, BROWN, np.clip(r * 1.3 - 0.35, 0, 0.6))
+    bands = np.sin((s + d * 0.35) * TAU / 0.021)
+    glaze = (bands > 0.25) * (r < 0.84)
+    out.colour = mix(out.colour, CHOCOLATE, 0.85 * (r < 0.8))
+    out.colour = mix(out.colour, SUGAR, 0.95 * glaze)
+    out.places[:, 1] += 0.0016 * glaze
+    return out
+
+
+def monkey():
+    """A high bun of small pieces of dough with cheese and rocket."""
+    rows, sides = 9, 26
+    k = np.linspace(0, 1, rows)
+    a = np.arange(sides) * TAU / sides
+    kk, aa = np.meshgrid(k, a, indexing="ij")
+    bumps = np.sin(aa * 5 + np.floor(kk * 3.2) * 1.9) * np.abs(np.sin(kk * math.pi * 3.2))
+    r = (0.041 + 0.006 * kk) * (1 + 0.09 * bumps) * np.where(kk > 0.95, 0.8, 1)
+    out = Form(np.column_stack([(r * np.cos(aa)).ravel(), (0.064 * kk).ravel(), (r * np.sin(aa)).ravel()]), lathe(np.zeros((rows, 2)), IRON, sides).faces, LOAF, CRUST)
+    out.colour = mix(mix(LOAF, GOLD, 0.5 + 0.5 * bumps.ravel()), linear("#8e3a1c"), 0.8 * np.clip(-bumps.ravel(), 0, 1))
+    top, r, a = dome(0.082, 0.02, 0.082, lambda r, a: (1 - r**2) * (0.8 + 0.2 * np.sin(a * 4 + r * 9)), SALMON, 4, 18, CRUST)
+    top.colour = mix(SALMON, CREAM, 0.5 + 0.5 * np.sin(a * 3 + r * 11))
+    return out + top.move(y=0.06) + leaves(8, 0.032, 0.076, 0.013) + crumbs(9, 0.028, 0.079, 0.012, [SUGAR])
+
+
+def cruffin():
+    """A high round bun of thin layers, with cream, berries and a leaf."""
+    rows, sides = 15, 28
+    k = np.linspace(0, 1, rows)
+    a = np.arange(sides) * TAU / sides
+    kk, aa = np.meshgrid(k, a, indexing="ij")
+    lines = (kk * 4.2 + aa / TAU) % 1
+    r = (0.0345 + 0.008 * kk) * (1 + 0.05 * (0.5 - np.abs(lines - 0.5)) * 2) * np.where(kk > 0.97, 0.78, 1)
+    out = Form(np.column_stack([(r * np.cos(aa)).ravel(), (0.074 * kk**1.02).ravel(), (r * np.sin(aa)).ravel()]), lathe(np.zeros((rows, 2)), IRON, sides).faces, GOLD, CRUST)
+    out.colour = mix(mix(GOLD, LOAF, kk.ravel()), BROWN, 0.75 * np.clip(1 - lines.ravel() * 3.5, 0, 1))
+    cream, r, a = dome(0.07, 0.02, 0.07, lambda r, a: (1 - r**2.4) * (0.86 + 0.14 * np.sin(a + r * 13)), CREAM, 5, 20)
+    cream.colour = mix(SUGAR, linear("#d98a90"), 0.55 * np.clip(np.sin(a + r * 13), 0, 1))
+    berry = dome(0.017, 0.012, 0.017, lambda r, a: np.sqrt(np.clip(1 - r**2, 0, 1)), BERRY, 4, 10)[0]
+    return out + cream.move(y=0.071) + berry.move(-0.011, 0.085, 0.004) + leaves(3, 0.012, 0.09, 0.012).move(0.012)
+
+
+def slice_of(kind):
+    """A square of high bread with a heap on it."""
+    bread = slab(rounded(0.096, 0.082, 0.012, 3), [(0.003, 0), (0, 0.005), (0, 0.026), (0.001, 0.042), (0.005, 0.049), (0.012, 0.051)], CREAM, CRUST, (0.6,))
+    y = bread.places[:, 1]
+    bread.colour = mix(mix(CREAM, LOAF, 0.25), LOAF, np.clip((y - 0.036) * 80, 0, 1) + (y < 0.004))
+    cheese, r, a = dome(0.084, 0.013, 0.07, lambda r, a: (1 - r**4) * (0.75 + 0.25 * np.sin(a * 5 + r * 7)), SUGAR, 4, 18, PLAIN, 3)
+    if kind == "green":
+        return bread + cheese.move(y=0.049) + leaves(13, 0.036, 0.059, 0.013)
+    fish = None
+    for k in range(4):
+        band = slab(rounded(0.05, 0.022, 0.008, 3), [(0.002, 0), (0, 0.002), (0.002, 0.004)], mix(SALMON, CREAM, 0.12 * (k % 3)), PLAIN, (0.5,))
+        band.bend(lambda s, h, d: (s, h + 0.003 * np.sin(s * 190 + k), d)).turn(k * 50 - 60).move(-0.022 + (k % 2) * 0.042, 0.06 + k * 0.0008, -0.016 + (k // 2) * 0.03)
+        fish = band if fish is None else fish + band
+    return bread + cheese.move(y=0.049) + fish + leaves(4, 0.026, 0.067, 0.009)
+
+
+MODELS = {
+    "chair": chair, "stool": stool, "table": lambda: table(0.36, "#5a3a24"), "bigTable": lambda: table(0.55, "#4a3424"), "cone": cone, "paper": paper,
+    "Croissant": croissant, "Mandli-šokolaadi croissant": lambda: croissant(True), "Itaalia ahvileib": monkey, "Kardemonisai": knot,
+    "Moonirull": lambda: swirl(CHOCOLATE * 0.7), "Kaneelirull": lambda: swirl(linear("#7a3d16"), 2.1), "Šokolaadisai": glazed, "Cruffin": cruffin,
+    "green": lambda: slice_of("green"), "salmon": lambda: slice_of("salmon"),
+}
+
+if __name__ == "__main__":
+    out = pathlib.Path(sys.argv[sys.argv.index("--") + 1])
+    plain = out.with_suffix("")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    for name, make in MODELS.items():
+        thing = make().object(name)
+        thing.data.calc_loop_triangles()
+        print(f"{name}: {len(thing.data.vertices)} corners, {len(thing.data.loop_triangles)} triangles")
+    bpy.ops.export_scene.gltf(filepath=str(plain), export_format="GLB", export_materials="NONE", export_attributes=True, export_vertex_color="NAME", export_vertex_color_name="Color", export_active_vertex_color_when_no_material=True, export_meshopt_compression_enable=True, export_yup=True, export_animations=False)
+    out.write_bytes(gzip.compress(plain.read_bytes(), 9, mtime=0))
+    plain.unlink()
+    print("DONE", out, out.stat().st_size)

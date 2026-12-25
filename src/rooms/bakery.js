@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
 import { GLASSES, IRON, MILK } from './cafe.js'
+import { placed } from './models.js'
 import { box, disc, lathe, leg, lump, plot, put, write } from './shapes.js'
 
 const OAK = '#b98a50'
@@ -54,6 +55,13 @@ function roll(builder, f, [s, y, d], filling, k) {
   for (const [r, up] of [[0.04, 0.034], [0.024, 0.041], [0.008, 0.046]]) put(builder, f, new THREE.TorusGeometry(r, 0.009, 5, 11).rotateX(Math.PI / 2), [s, y + up, d], r === 0.024 ? filling : k % 2 ? GOLD : LOAF)
 }
 
+/** Neighbours look in slightly different directions. A round thing can look in any. */
+const ROUND = new Set(['Itaalia ahvileib', 'Moonirull', 'Kaneelirull', 'Cruffin'])
+function good(builder, f, word, at, k) {
+  const model = word === 'slices' ? (k % 14 < 7 ? 'green' : 'salmon') : word
+  if (!placed(builder, f, model, at, ROUND.has(word) ? k * 2.4 : (((k * 7) % 5) - 2) * 0.05)) GOODS[word](builder, f, at, k)
+}
+
 function boxes(builder, f, w, y) {
   // Cardboard boxes for the cakes, in piles of one to three.
   for (let n = 0, s = -w * 0.46; s < w * 0.46; n++, s += 0.3) for (let k = 0; k < [1, 2, 1, 3, 3, 2, 1, 2][n % 8]; k++) {
@@ -94,14 +102,14 @@ export const BAKERY = {
       goods.forEach((word, i) => {
         const from = -w / 2 + 0.06 + i * part
         const columns = Math.max(2, Math.floor(part / 0.112))
-        for (let n = 0; n < columns; n++) for (const [row, d] of [-0.19, -0.075, 0.04].entries()) GOODS[word](builder, f, [from + ((n + 0.5) * part) / columns + (row % 2) * 0.01, y + 0.006, d], n + row * 2)
+        for (let n = 0; n < columns; n++) for (const [row, d] of [-0.19, -0.075, 0.04].entries()) good(builder, f, word, [from + ((n + 0.5) * part) / columns + (row % 2) * 0.01, y + 0.006, d], n + row * 2)
         // A card leans on the front of the goods.
         const [s, wide] = [from + part / 2, Math.min(0.2, part - 0.04)]
         box(builder, f, s, wide, y + 0.03, y + 0.1, 0.145, 0.15, CARD)
         write(builder, f, word, [s - wide / 2 + 0.01, y + 0.052, 0.152], (wide - 0.012) / 8, wide - 0.02)
       })
       const slices = Math.floor((w - 0.3) / 0.125)
-      for (let n = 0; n < slices; n++) for (const d of [-0.13, 0]) GOODS.slices(builder, f, [-w / 2 + 0.2 + n * 0.125, y + 0.33, d], n)
+      for (let n = 0; n < slices; n++) for (const d of [-0.13, 0]) good(builder, f, 'slices', [-w / 2 + 0.2 + n * 0.125, y + 0.33, d], n)
       boxes(builder, f, w, top + 0.03)
     },
   },
@@ -198,7 +206,7 @@ export const BAKERY = {
       for (let k = 0; k < 6; k++) box(builder, f, 0, 0.3, y + 0.12 + k * 0.026, y + 0.13 + k * 0.026, 0.24, 0.242, IRON)
       box(builder, f, 0, 0.5, y + 0.08, y + 0.32, -0.245, -0.24, BLACK_GLASS)
       box(builder, f, 0, 0.5, y + 0.36, y + 0.375, -0.18, 0.18, STEEL)
-      for (let k = 0; k < 3; k++) GOODS.slices(builder, f, [-0.14 + k * 0.14, y + 0.375, 0.02], 8)
+      for (let k = 0; k < 3; k++) good(builder, f, 'slices', [-0.14 + k * 0.14, y + 0.375, 0.02], 8)
     },
   },
   /** The till: a drawer, a screen that looks at the staff, and a reader for cards. */

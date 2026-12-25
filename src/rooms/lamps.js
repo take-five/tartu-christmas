@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { rgb } from '../geo/MeshBuilder.js'
+import { placed } from './models.js'
 import { put } from './shapes.js'
 
 /** What a lamp has when the room does not say it. The reach is in metres. */
@@ -28,12 +29,12 @@ export function drawLamp(builder, f, y, shade, top) {
   builder.box(f, -0.004, 0.004, y + 0.1, top, -0.004, 0.004, CORD, { back: true })
   if (shade === 'paper') {
     // Cloth over ribs of wire, and each second strip is darker.
-    for (let k = 0; k < RIBS; k++) at(new THREE.SphereGeometry(0.42, 1, 16, (k / RIBS) * Math.PI * 2, (Math.PI * 2) / RIBS).scale(1, 0.42, 1), y + 0.05, k % 2 ? PAPER : FOLD)
+    if (!placed(builder, f, 'paper', [0, y + 0.05, 0])) for (let k = 0; k < RIBS; k++) at(new THREE.SphereGeometry(0.42, 1, 16, (k / RIBS) * Math.PI * 2, (Math.PI * 2) / RIBS).scale(1, 0.42, 1), y + 0.05, k % 2 ? PAPER : FOLD)
     return at(new THREE.CylinderGeometry(0.11, 0.11, 0.01, 16), y - 0.12, BULB)
   }
   const isCone = shade === 'cone'
   at(new THREE.SphereGeometry(isCone ? 0.04 : 0.06, 10, 8), y + 0.05, BULB)
-  if (!isCone) return
+  if (!isCone || placed(builder, f, 'cone', [0, y, 0])) return
   at(new THREE.CylinderGeometry(0.02, 0.15, 0.2, 20, 1, true), y + 0.14, BRASS)
   const inner = new THREE.CylinderGeometry(0.018, 0.146, 0.196, 20, 1, true)
   inner.index.array.reverse()
