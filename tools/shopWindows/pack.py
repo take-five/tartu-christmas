@@ -1,5 +1,5 @@
 """Joins the rendered pictures to public/tex/shop_fronts.avif and shop_rooms.avif in the order of src/city/facade/shopCells.json.
-Usage: python3 pack.py <work folder>   (needs numpy and Pillow with AVIF)"""
+Usage: python3 pack.py <folder with pictures> [folder ...]   (needs numpy and Pillow with AVIF)"""
 import json
 import pathlib
 import sys
@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CELLS = pathlib.Path(sys.argv[1]) / "cells"
+FOLDERS = [pathlib.Path(folder) for folder in sys.argv[1:]]
 ORDER = json.loads((ROOT / "src/city/facade/shopCells.json").read_text())
 COLUMNS = 4
 
@@ -27,9 +27,14 @@ def spread(picture):
     return out
 
 
+def cell(name):
+    """The picture from the first folder that has it."""
+    return next(file for folder in FOLDERS if (file := folder / f"{name}.png").exists())
+
+
 def seats(tail):
     """Four rows of tables and benches in one picture that is three cells high, the first row at the top."""
-    rows = [Image.open(CELLS / f"seats-{name}{tail}.png").convert("RGBA") for name in "abcd"]
+    rows = [Image.open(cell(f"seats-{name}{tail}")).convert("RGBA") for name in "abcd"]
     out = Image.new("RGBA", (rows[0].width, rows[0].width * 3 // 2))
     for k, row in enumerate(rows):
         out.paste(row, (0, k * row.height))
@@ -58,5 +63,5 @@ def place(names, k):
     return {"clothes_a": (2, 5), "clothes_b": (3, 5), "garland": (0, 6), "stars": (1, 6)}[names[k]]
 
 
-sheet(ORDER["fronts"], lambda n: CELLS / f"{'dummies' if n.startswith('clothes') else 'front'}-{n}.png", (1024, 512), 7, ROOT / "public/tex/shop_fronts.avif", 44)
-sheet(ORDER["rooms"], lambda n: CELLS / f"{n}.png", (576, 288), len(ORDER["rooms"]) // COLUMNS, ROOT / "public/tex/shop_rooms.avif", 44)
+sheet(ORDER["fronts"], lambda n: cell(f"{'dummies' if n.startswith('clothes') else 'front'}-{n}"), (1024, 512), 7, ROOT / "public/tex/shop_fronts.avif", 44)
+sheet(ORDER["rooms"], cell, (576, 288), len(ORDER["rooms"]) // COLUMNS, ROOT / "public/tex/shop_rooms.avif", 44)

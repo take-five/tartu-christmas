@@ -20,7 +20,7 @@ const street = (from) => ({ from, isStreet: true })
 /** Each side starts at `from` and ends where the next one starts. They go round clockwise, as seen from above. */
 const FIRST_SIDES = [
   street([6.28, 0.45]), wall([0.45, 0.45]),
-  shop([0.1, 6], 'PIZZAKIOSK', 'fast', WHITE, RED), shop([-7.1, 1.3], 'KRABA', 'goods', WHITE, NAVY), pane([-9.3, 3.7], 'goods'),
+  shop([0.1, 6], 'PIZZAKIOSK', 'pizza', WHITE, RED), shop([-7.1, 1.3], 'KRABA', 'goods', WHITE, NAVY), pane([-9.3, 3.7], 'goods'),
   shop([-9.5, 7.7], 'PEPCO', 'clothes', WHITE, BLUE), pane([-7, 12.5], 'clothes'), wall([-3.1, 14.7]),
   pane([-0.2, 14.8], 'empty'), shop([-0.46, 21.3], 'PERE OPTIKA', 'optics', WHITE, GREEN), shop([-0.69, 26.9], 'HANDYMANN', 'goods', YELLOW, BLACK),
   shop([-1.11, 37.4], 'VEIPLAND', 'goods', WHITE, TEAL), shop([-1.44, 45.7], 'ALZGAMER', 'phones', ORANGE, BLACK),

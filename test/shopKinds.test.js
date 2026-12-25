@@ -40,7 +40,7 @@ test('no two pictures share a cell of their sheet, and the table names only pict
     const [column, row] = roomCell(name)
     for (const k of [1, 2]) assert.equal(CELLS.rooms[(row + k) * 4 + column], name)
   }
-  assert.match(kindTable(), /const vec4 ROOMS\[ 28 \]/)
+  assert.match(kindTable(), /const vec4 ROOMS\[ 29 \]/)
   for (const file of ['shop_fronts', 'shop_rooms']) assert.ok(existsSync(new URL(`../public/tex/${file}.avif`, import.meta.url)))
 })
 
@@ -65,4 +65,10 @@ test('a window has the kind of the nearest shop in its own house', () => {
   assert.equal(kindAt([[0, 0, 'books'], [10, 0, 'hair']], 7, 0), 'hair')
   assert.equal(kindAt([], 7, 0), null)
   assert.ok(SHOPS.every(([, , k]) => SHOP_KINDS.includes(k)))
+})
+
+test('cosmetics and pizza have rooms of their own', () => {
+  const rooms = [...kindTable().match(/ROOMS\[ \d+ \] = .*/)[0].matchAll(/vec4\( ([^)]*) \)/g)].map(([, list]) => list.split(', ').map(Number))
+  const at = (kind) => rooms[SHOP_KINDS.indexOf(kind) + 1]
+  for (const kind of ['beauty', 'pizza']) assert.deepEqual(at(kind), [...roomCell(`middle-${kind}`), ...roomCell(`back-${kind}`)])
 })

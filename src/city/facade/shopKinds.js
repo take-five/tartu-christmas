@@ -18,7 +18,7 @@ const KINDS = {
   books: { fronts: ['books_a', 'books_b'], middle: 'books', back: 'books', light: '#ffdcae', floor: '#6f4a2c', board: '#5a3d28', words: ['RAAMATUD'] },
   flowers: { fronts: ['flowers_a', 'flowers_b'], middle: 'flowers', back: 'flowers', light: '#fff0d8', floor: '#7a7a74', board: '#4d5a48', words: ['LILLED'] },
   pharmacy: { fronts: ['pharmacy'], middle: 'white', back: 'white', light: '#f4f8f4', floor: '#a9aaa4', board: '#c9ccc8', words: ['APTEEK'] },
-  beauty: { fronts: ['beauty'], middle: 'white', back: 'white', light: '#fff0e6', floor: '#a9a298', board: '#d6c4b8', words: ['ILU'] },
+  beauty: { fronts: ['beauty'], middle: 'beauty', back: 'beauty', light: '#fff0e6', floor: '#a9a298', board: '#d6c4b8', words: ['ILU'] },
   optics: { fronts: ['optics'], middle: 'white', back: 'white', light: '#f8f6ee', floor: '#a08866', board: '#c9c6be', words: ['OPTIKA'] },
   hair: { fronts: ['hair'], middle: 'hair', back: 'hair', light: '#fff0dc', floor: '#8c8478', board: '#4a4640', words: ['JUUKSUR'] },
   wine: { fronts: ['wine_a', 'wine_b'], middle: 'wine', back: 'wine', light: '#ffd9a6', floor: '#5a3c26', board: '#4a3020', words: ['VEIN'] },
@@ -29,13 +29,15 @@ const KINDS = {
   hall: { fronts: [], seats: 'bench', back: 'office', light: '#fff2dc', floor: '#8f8d88', board: '#8f8d88', words: [] },
   phones: { fronts: [], middle: 'phones', back: 'phones', light: '#f6f8fc', floor: '#a4a49e', board: '#c9ccc8', words: [] },
   jewellery: { fronts: [], middle: 'jewellery', back: 'jewellery', light: '#ffe2b4', floor: '#8a6f4c', board: '#8f7a5e', words: [] },
-  /** Burgers and pizza on trays. */
+  /** Burgers and fries on trays. */
   fast: { fronts: [], seats: 'fast', back: 'fast', light: '#ffeed8', floor: '#8d8880', board: '#8d8880', words: [] },
   sushi: { fronts: ['cafe_b'], seats: 'cafe', back: 'sushi', light: '#ffdfb4', floor: '#6f675c', board: '#4a3a2c', words: [] },
   sweets: { fronts: ['bakery_b'], back: 'sweets', light: '#fff0e2', floor: '#b3a79c', board: '#d6b4b0', words: [] },
   toys: { fronts: ['gifts_b'], back: 'toys', light: '#fff2dc', floor: '#a4a49e', board: '#8a2a28', words: [] },
   /** Shelves with boxes and bottles that are not food, for tools, pets and the household. */
   goods: { fronts: [], middle: 'grocery', back: 'grocery', light: '#fff6e6', floor: '#a4a49e', board: '#b9b4a8', words: [] },
+  /** The kinds before this one keep their places, because the shader knows some of them by number. */
+  pizza: { fronts: [], middle: 'pizza', back: 'pizza', light: '#ffe2b8', floor: '#7a5c44', board: '#2f5238', words: [] },
 }
 
 /** Places in the picture of seats, as the first one and their number. Each room has them in another order, see shopView.js. */
