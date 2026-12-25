@@ -1,5 +1,5 @@
 import { rgb } from '../../geo/MeshBuilder.js'
-import { word } from './labels.js'
+import { printedLine, word } from './labels.js'
 import { REVEAL } from '../facade.js'
 import { bar } from './windows.js'
 
@@ -27,13 +27,22 @@ export function shopfront(ctx, wall, o, colour, text) {
   if (text) word(ctx.paint, wall, text, o.s, t + 0.06, Math.min(0.28, (o.w + 0.2) / 8), 0.125, colour)
 }
 
-/** A small sign behind the glass of a door. It has no hours, because no source gives them for each shop. */
-export function openSign(ctx, wall, o) {
+/** The height of a line of opening hours, and the width of the sheet, in metres. */
+const [LINE, SHEET] = [0.036, 0.22]
+
+/** A small sign behind the glass of a door, and below it a sheet with the opening hours where a source gives them. `hours` are their lines on the text sheet. */
+export function openSign(ctx, wall, o, hours = []) {
   const [y, d] = [o.y + Math.min(1.5, o.h * 0.6), 0.02 - REVEAL]
   // In the middle of one leaf, beside the bar of the frame.
   const [s, h] = [o.s + o.w * 0.24, Math.min(0.04, o.w * 0.03)]
-  ctx.paint.box(wall, s - h * 2.6, s + h * 2.6, y - h * 0.4, y + h * 1.4, d, d + 0.008, CARD)
+  ctx.paint.box(wall, s - h * 4, s + h * 4, y - h * 0.4, y + h * 1.4, d, d + 0.008, CARD)
   word(ctx.paint, wall, 'AVATUD', s, y, h, d + 0.012, CARD)
+  if (!hours.length) return
+  const [top, half] = [y - h * 0.4 - 0.05, Math.min(SHEET, o.w * 0.4) / 2]
+  const line = (LINE * half * 2) / SHEET
+  ctx.paint.box(wall, s - half, s + half, top - line * (hours.length + 0.6), top, d, d + 0.004, CARD)
+  // `s` grows to the left, and all lines begin at the left edge.
+  hours.forEach((text, k) => printedLine(ctx.paint, wall, text, s + half * 0.92, top - line * (k + 1.3), line, d + 0.008, CARD))
 }
 
 /** A board on an iron arm, readable along the street. */

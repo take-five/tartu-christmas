@@ -23,7 +23,7 @@
       "length": 9.1,
       "source": "guess",
       "windows": [{"x": [1.9, 7.2], "y": 1.2, "w": 1.1, "h": 1.7, "panes": "cross", "surround": "sill"}],
-      "doors": [{"x": 4.5, "y": 0.4, "w": 1.3, "h": 2.5, "colour": "#2f4238", "kind": "glass"}],
+      "doors": [{"x": 4.5, "y": 0.4, "w": 1.3, "h": 2.5, "colour": "#2f4238", "kind": "glass", "hours": ["T–L 17–3"]}],
       "plinth": {"to": 0.8, "colour": "#aab3bd"},
       "cornice": {"h": 0.35, "d": 0.3}
     }

@@ -170,7 +170,7 @@ function addPart(ctx, wall, front, { near, eave, measured, look, ground, random,
     const reach = o.w / 2 + (o.shutters ? 0.2 + o.w * 0.48 : 0.35)
     taken.push([o.s - reach, o.s + reach, o.y - 0.32, crownOf(o) + (o.hood ? 0.7 : 0.35)])
     trimSkin()
-    if (o.kind === 'glass' && light > 0.5) closed(() => openSign(ctx, wall, o))
+    if (o.kind === 'glass' && light > 0.5) closed(() => openSign(ctx, wall, o, o.hours?.map((line) => look.texts?.get(line)).filter(Boolean)))
     dress(ctx, wall, o, { closed: o.door ? closed : (draw) => draw(), trim: paintOf(o.trim, trim), frame: paintOf(o.frame, frame), kind: o.surround ?? look.surround, panes: o.panes ?? look.panes, door: rgb(o.colour ?? look.door), ground })
   }
 

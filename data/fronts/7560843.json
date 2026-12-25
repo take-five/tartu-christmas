@@ -51,8 +51,8 @@
       "doors": [
         {"x": 34.75, "y": 0.25, "w": 1.15, "h": 2.6, "colour": "#3a342f"},
         {"x": 28.6, "y": 0.4, "w": 1.2, "h": 2.6, "kind": "glass", "behind": "wine", "colour": "#4a3a30"},
-        {"x": 9.6, "y": 0.95, "w": 1.2, "h": 2.3, "kind": "glass", "behind": "pub", "colour": "#4a3a30", "source": "guess"},
-        {"x": 18.5, "y": 0.8, "w": 1.2, "h": 2.3, "kind": "glass", "behind": "restaurant", "colour": "#4a3a30", "source": "guess"}
+        {"x": 9.6, "y": 0.95, "w": 1.2, "h": 2.3, "kind": "glass", "behind": "pub", "colour": "#4a3a30", "source": "guess", "hours": ["E–N 12–22", "R–L 12–24", "P 12–21"]},
+        {"x": 18.5, "y": 0.8, "w": 1.2, "h": 2.3, "kind": "glass", "behind": "restaurant", "colour": "#4a3a30", "source": "guess", "hours": ["T–N 12–19:30", "R–L 12–21"]}
       ],
       "passages": [{"x": 31.7, "y": 0.2, "w": 1.7, "h": 2.9}],
       "panels": [{"x": [30.55, 32.85], "y": 0.2, "w": 0.5, "h": 3.3, "d": 0.12}],

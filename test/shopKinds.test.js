@@ -5,6 +5,8 @@ import CELLS from '../src/city/facade/shopCells.json' with { type: 'json' }
 import { WORDS } from '../src/city/facade/labels.js'
 import SHOPS from '../src/data/shops.json' with { type: 'json' }
 import { kindAt, shopsIn } from '../src/city/facade/shopsIn.js'
+import { hoursOf } from '../tools/shopWindows/hours.mjs'
+import { kindOf } from '../tools/shopWindows/kindOf.mjs'
 import { SHOP_KINDS, frontCell, kindTable, roomCell, shopSeed, wordOf } from '../src/city/facade/shopKinds.js'
 
 test('the seed of a shop keeps its kind, its variation and whether it is a door', () => {
@@ -40,7 +42,7 @@ test('no two pictures share a cell of their sheet, and the table names only pict
     const [column, row] = roomCell(name)
     for (const k of [1, 2]) assert.equal(CELLS.rooms[(row + k) * 4 + column], name)
   }
-  assert.match(kindTable(), /const vec4 ROOMS\[ 28 \]/)
+  assert.match(kindTable(), /const vec4 ROOMS\[ 29 \]/)
   for (const file of ['shop_fronts', 'shop_rooms']) assert.ok(existsSync(new URL(`../public/tex/${file}.avif`, import.meta.url)))
 })
 
@@ -65,4 +67,39 @@ test('a window has the kind of the nearest shop in its own house', () => {
   assert.equal(kindAt([[0, 0, 'books'], [10, 0, 'hair']], 7, 0), 'hair')
   assert.equal(kindAt([], 7, 0), null)
   assert.ok(SHOPS.every(([, , k]) => SHOP_KINDS.includes(k)))
+})
+
+test('a fast food place shows its own food and not the wine of a restaurant', () => {
+  const kinds = (list) => list.map(([name, cuisine, amenity = 'fast_food']) => kindOf({ name, cuisine, amenity }))
+  // Names and tags of OpenStreetMap in Tartu.
+  const fast = [['Has Kebab', 'kebab'], ['Kebab stop', 'kebab'], ['Hesburger', 'burger'], ["McDonald's", 'burger'], ['KFC', 'chicken'], ['Sirius Aardla', 'burger;pizza'], ['12 tooli', 'burger;kebab'], ['Kuum Koer'], ['Wok Stop', 'asian']]
+  assert.deepEqual(new Set(kinds(fast)), new Set(['fast']))
+  const pizza = [['Pappa Pizza', 'pizza'], ['Tartu Ujula Pizzakiosk', 'pizza'], ['Pizzaministeerium', 'pizza'], ['Dodo Pizza', 'pizza', 'restaurant'], ['Ihamaru pizza', undefined, 'restaurant'], ['Sirius pitsakohvik', 'pizza', 'restaurant']]
+  assert.deepEqual(new Set(kinds(pizza)), new Set(['pizza']))
+  const sushi = [['Sushi King', 'sushi', 'restaurant'], ['MySushi', 'asian', 'restaurant'], ['Eva Sushi', 'sushi', 'restaurant']]
+  assert.deepEqual(new Set(kinds(sushi)), new Set(['sushi']))
+  const cafes = [['Samelini kohvik'], ['Kohvik Paragrahv'], ['Delta kohvik', 'salad;dessert;regional'], ['Blender', 'smoothie']]
+  assert.deepEqual(new Set(kinds(cafes)), new Set(['cafe']))
+  // These have pizza too, but they are restaurants with tables and a bar.
+  assert.deepEqual(kinds([['Taverna', 'pizza;italian;grill', 'restaurant'], ['Kolm Tilli', 'pizza;fusion', 'restaurant'], ['Werner', undefined, 'restaurant']]), ['restaurant', 'restaurant', 'restaurant'])
+  const count = (kind) => SHOPS.filter((shop) => shop[2] === kind).length
+  assert.ok(count('fast') > 20 && count('pizza') > 10 && count('sushi') > 4)
+})
+
+test('cosmetics and pizza have rooms of their own', () => {
+  const rooms = [...kindTable().match(/ROOMS\[ \d+ \] = .*/)[0].matchAll(/vec4\( ([^)]*) \)/g)].map(([, list]) => list.split(', ').map(Number))
+  const at = (kind) => rooms[SHOP_KINDS.indexOf(kind) + 1]
+  for (const kind of ['beauty', 'pizza']) assert.deepEqual(at(kind), [...roomCell(`middle-${kind}`), ...roomCell(`back-${kind}`)])
+  assert.equal(kindOf({ shop: 'chemist', name: 'Tradehouse' }), 'beauty')
+  assert.equal(kindOf({ amenity: 'pharmacy' }), 'pharmacy')
+  assert.equal(kindOf({ highway: 'residential' }), undefined)
+})
+
+test('opening hours become lines in Estonian, and hours that are not plain give none', () => {
+  assert.deepEqual(hoursOf('Mo-Fr 10:00-18:00; Sa 10:00-16:00'), ['E–R 10–18', 'L 10–16'])
+  assert.deepEqual(hoursOf('Mo-Th,Su 10:00-24:00; Fr-Sa 10:00-02:00'), ['E–N 10–24', 'R–L 10–2', 'P 10–24'])
+  assert.deepEqual(hoursOf('Mo-We 11:30-22:00, Th 11:30-23:00, Fr,Sa 13:00-01:00; Su off'), ['E–K 11:30–22', 'N 11:30–23', 'R–L 13–1', 'P suletud'])
+  assert.deepEqual(hoursOf('Su-We 11:30-01:00'), ['E–K 11:30–1', 'P 11:30–1'])
+  assert.deepEqual(hoursOf('10:00-22:00'), ['E–P 10–22'])
+  for (const other of ['We-Sa 19:00+', '24/7', 'Mo-Fr 10:00-18:00; PH off', 'by appointment']) assert.equal(hoursOf(other), null)
 })
