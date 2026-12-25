@@ -1,0 +1,32 @@
+{
+  "id": 712233,
+  "address": "Narva mnt 121",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=276493674170674 (richlv, CC BY-SA 4.0, 2019-04-22)", "front2": "https://www.mapillary.com/app/?pKey=320654852740436 (richlv, CC BY-SA 4.0, 2019-04-22)"},
+  "colour": "#696257",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#554f46",
+  "frame": "#e8e4da",
+  "pipe": "#8f9496",
+  "roof": {"cover": "tin", "colour": "#777d80"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 19.1,
+      "source": "front",
+      "plinth": {"to": 2.25, "colour": "#6f685f", "surface": "plaster"},
+      "windows": [
+        {"x": [0.95, 3.5, 6.3, 8.35, 10.45, 13.4, 16.5], "y": 6.75, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "boards"},
+        {"x": [0.95, 3.5, 6.3, 10.6, 13.5, 16.7], "y": 3.4, "w": 1.05, "h": 1.7, "panes": "cross", "surround": "ears"}
+      ],
+      "doors": [{"x": 8.3, "y": 1.85, "w": 1.2, "h": 3.0, "colour": "#7a6a55"}],
+      "bands": [
+        {"y": 5.7, "h": 0.08, "d": 0.12, "colour": "#554f46"},
+        {"y": 5.8, "h": 0.5, "d": 0.04, "colour": "#5f584e"},
+        {"y": 6.3, "h": 0.08, "d": 0.12, "colour": "#554f46"},
+        {"y": 9.2, "h": 0.15, "d": 0.15, "colour": "#554f46"}
+      ],
+      "pilasters": {"x": [5.0, 11.9, 18.95], "w": 0.18, "d": 0.05, "from": 2.3, "to": 9.2, "colour": "#554f46"}
+    }
+  ]
+}

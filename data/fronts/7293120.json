@@ -1,0 +1,48 @@
+{
+  "id": 7293120,
+  "address": "Raatuse 85",
+  "sources": {"corner": "https://www.mapillary.com/app/?pKey=316560849935704 (richlv, CC BY-SA 4.0, 2019-04-21)", "side": "https://www.mapillary.com/app/?pKey=326664535524036 (richlv, CC BY-SA 4.0, 2019-04-21)", "east": "https://www.mapillary.com/app/?pKey=731648394532419 (roadexplorer001, CC BY-SA 4.0, 2022-05-04)", "west": "https://www.mapillary.com/app/?pKey=3031677620397654 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#e4e2dc",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#e4e2dc",
+  "frame": "#55585c",
+  "pipe": "#c9c8c2",
+  "roof": {"cover": "tin", "colour": "#6c7073"},
+  "walls": [
+    {
+      "ringPoint": 12,
+      "length": 32.0,
+      "source": "side",
+      "parts": [
+        {"from": 0, "to": 7.7, "zones": [{"to": 2.75, "colour": "#a59f93", "surface": "limestone"}], "windows": [{"x": [1.9], "y": 4.0, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}, {"x": [1.9], "y": 6.9, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}, {"x": [4.1], "y": 4.0, "w": 0.8, "h": 1.7, "panes": "one", "surround": "none"}, {"x": [4.1], "y": 6.9, "w": 0.8, "h": 1.7, "panes": "one", "surround": "none"}], "panels": [{"x": [6.6], "y": 3.2, "w": 1.9, "h": 5.9, "d": 0.03, "colour": "#3d4045", "surface": "plaster"}, {"x": [3.0], "y": 0.95, "w": 3.4, "h": 1.75, "d": 0.03, "colour": "#6d6b67", "surface": "plaster"}], "balconies": [{"x": 6.6, "y": 3.35, "w": 1.9, "d": 0.3, "colour": "#8d9298"}, {"x": 6.6, "y": 6.25, "w": 1.9, "d": 0.3, "colour": "#8d9298"}]},
+        {"from": 7.7, "to": 32.0, "zones": [{"to": 2.75, "colour": "#a59f93", "surface": "limestone"}], "windows": [{"x": [9.3, 11.4, 14.6, 16.8, 23.0, 25.1, 28.3], "y": 4.0, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}, {"x": [9.3, 11.4, 14.6, 16.8, 23.0, 25.1, 28.3], "y": 6.9, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}], "panels": [{"x": [19.9], "y": 3.2, "w": 2.1, "h": 5.9, "d": 0.03, "colour": "#3d4045", "surface": "plaster"}, {"x": [10.3, 17.6, 24.2], "y": 1.95, "w": 2.0, "h": 0.5, "d": 0.03, "colour": "#3a3c3e", "surface": "plaster"}, {"x": [14.1], "y": 1.95, "w": 4.2, "h": 0.5, "d": 0.03, "colour": "#3a3c3e", "surface": "plaster"}], "balconies": [{"x": 19.9, "y": 3.35, "w": 2.1, "d": 0.3, "colour": "#8d9298"}, {"x": 19.9, "y": 6.25, "w": 2.1, "d": 0.3, "colour": "#8d9298"}]}
+      ]
+    },
+    {
+      "ringPoint": 8,
+      "length": 10.4,
+      "source": "corner",
+      "windows": [
+        {"x": [3.1], "y": 4.0, "w": 1.45, "h": 1.7, "panes": "side", "surround": "none"},
+        {"x": [3.1], "y": 6.9, "w": 1.45, "h": 1.7, "panes": "side", "surround": "none"},
+        {"x": [5.4], "y": 4.0, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"},
+        {"x": [5.4], "y": 6.9, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"},
+        {"x": [8.8], "y": 4.0, "w": 0.75, "h": 1.7, "panes": "one", "surround": "none"},
+        {"x": [8.8], "y": 6.9, "w": 0.75, "h": 1.7, "panes": "one", "surround": "none"},
+        {"x": [3.6], "y": 0.95, "w": 3.6, "h": 1.8, "panes": "triple", "surround": "none", "kind": "shop", "behind": "office"}
+      ],
+      "doors": [{"x": 7.7, "y": 0.35, "w": 1.1, "h": 2.2, "colour": "#4a4d50", "kind": "glass", "behind": "office"}]
+    },
+    {
+      "ringPoint": 7,
+      "length": 28.4,
+      "source": "west",
+      "parts": [
+        {"from": 0, "to": 7.6, "windows": [{"x": [2.0, 4.2], "y": 4.0, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}, {"x": [2.0, 4.2], "y": 6.9, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}, {"x": [2.6], "y": 0.6, "w": 3.6, "h": 2.1, "panes": "triple", "surround": "none", "kind": "shop", "behind": "office"}]},
+        {"from": 7.6, "to": 17.6, "source": "guess", "windows": [{"x": [9.2, 11.4, 14.0, 16.2], "y": 4.0, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}, {"x": [9.2, 11.4, 14.0, 16.2], "y": 6.9, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}]},
+        {"from": 17.6, "to": 28.4, "source": "guess", "windows": [{"x": [19.4, 21.6, 24.2, 26.4], "y": 4.0, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}, {"x": [19.4, 21.6, 24.2, 26.4], "y": 6.9, "w": 1.35, "h": 1.7, "panes": "side", "surround": "none"}]}
+      ]
+    }
+  ]
+}

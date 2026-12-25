@@ -1,0 +1,27 @@
+{
+  "id": 717309,
+  "address": "Raatuse 75",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=285544983231907 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#7d4c36",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6b4231",
+  "frame": "#f2f0ea",
+  "pipe": "#8f9698",
+  "roof": {"cover": "tin", "colour": "#6d6f70"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 12.0,
+      "source": "front",
+      "zones": [{"to": 3.45, "colour": "#dcc98a"}],
+      "plinth": {"to": 0.7, "colour": "#8b7a66", "surface": "plaster"},
+      "windows": [
+        {"x": [2.1, 4.4, 6.6, 8.6, 10.6], "y": 4.15, "w": 0.95, "h": 1.6, "panes": "cross", "surround": "boards"},
+        {"x": [2.1, 4.4, 6.6, 8.6, 10.6], "y": 1.5, "w": 0.95, "h": 1.6, "panes": "cross", "surround": "boards", "trim": "#d3bf85"}
+      ],
+      "bands": [{"y": 3.4, "h": 0.12, "d": 0.06, "colour": "#6b4231"}],
+      "pipes": [11.8]
+    }
+  ]
+}

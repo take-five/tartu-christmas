@@ -1,0 +1,23 @@
+{
+  "id": 717549,
+  "address": "Narva mnt 101",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=3662599810660285 (roadexplorer001, CC BY-SA 4.0, 2024-05-07)", "front2": "https://www.mapillary.com/app/?pKey=463900268675278 (black, CC BY-SA 4.0, 2021-10-31)"},
+  "colour": "#8b8a76",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#a7a391",
+  "frame": "#e6e4da",
+  "pipe": "#6d7070",
+  "roof": {"cover": "tin", "colour": "#5c5f60"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 20.9,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 10.8, "plinth": {"to": 0.95, "colour": "#7d776b", "surface": "plaster"}, "windows": [{"x": [3.3, 7.5, 10.0], "y": 2.1, "w": 1.2, "h": 2.3, "panes": "cross", "surround": "boards"}], "bands": [{"y": 5.65, "h": 0.2, "d": 0.1, "colour": "#6f6d5c"}], "painting": [{"colour": "#efeee8", "points": [[7.9, 6.8], [9.1, 6.8], [9.1, 8.5], [7.9, 8.5]]}, {"colour": "#4a545c", "points": [[7.98, 6.88], [8.46, 6.88], [8.46, 8.42], [7.98, 8.42]]}, {"colour": "#4a545c", "points": [[8.54, 6.88], [9.02, 6.88], [9.02, 8.42], [8.54, 8.42]]}]},
+        {"from": 10.8, "to": 20.9, "source": "guess", "plinth": {"to": 0.95, "colour": "#7d776b", "surface": "plaster"}, "windows": [{"x": [13.6, 17.4], "y": 2.1, "w": 1.2, "h": 2.3, "panes": "cross", "surround": "boards"}], "bands": [{"y": 5.65, "h": 0.2, "d": 0.1, "colour": "#6f6d5c"}], "painting": [{"colour": "#efeee8", "points": [[10.9, 6.8], [12.1, 6.8], [12.1, 8.5], [10.9, 8.5]]}, {"colour": "#4a545c", "points": [[10.98, 6.88], [11.46, 6.88], [11.46, 8.42], [10.98, 8.42]]}, {"colour": "#4a545c", "points": [[11.54, 6.88], [12.02, 6.88], [12.02, 8.42], [11.54, 8.42]]}]}
+      ]
+    }
+  ]
+}

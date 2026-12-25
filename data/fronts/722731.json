@@ -1,0 +1,67 @@
+{
+  "id": 722731,
+  "address": "Raatuse 111",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1336204716752604 (richlv, CC BY-SA 4.0, 2019-04-21)", "corner": "https://www.mapillary.com/app/?pKey=766799764303003 (roadexplorer001, CC BY-SA 4.0, 2022-05-04)", "west": "https://www.mapillary.com/app/?pKey=784656252243771 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#8298bd",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#7488ad",
+  "frame": "#f3f3f0",
+  "pipe": "#a9b3c6",
+  "roof": {"cover": "tin", "colour": "#8d959b"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 14.1,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 13.2, "plinth": {"to": 2.1, "colour": "#8d95a6"}, "windows": [{"x": [2.35, 5.4, 7.9, 10.9], "y": 3.1, "w": 1.1, "h": 1.25, "panes": "pair", "surround": "sill"}, {"x": [2.35, 5.4, 7.9, 10.9], "y": 6.15, "w": 1.1, "h": 1.25, "panes": "pair", "surround": "sill"}]},
+        {"from": 13.2, "to": 14.1, "plinth": {"to": 2.1, "colour": "#8d95a6"}}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 10.7,
+      "source": "front",
+      "windows": [],
+      "plinth": {"to": 1.6, "colour": "#8d95a6"}
+    },
+    {
+      "ringPoint": 1,
+      "length": 1.7,
+      "source": "corner",
+      "windows": [{"x": [0.9], "y": 5.3, "w": 0.45, "h": 2.8, "panes": "one", "surround": "none"}],
+      "bands": [{"y": 4.75, "h": 0.18, "d": 0.5, "colour": "#76869f"}]
+    },
+    {
+      "ringPoint": 0,
+      "length": 1.9,
+      "source": "corner",
+      "windows": [{"x": [0.4, 1.45], "y": 5.3, "w": 0.45, "h": 2.8, "panes": "one", "surround": "none"}],
+      "doors": [{"x": 0.95, "y": 2.0, "w": 1.1, "h": 2.4, "colour": "#e9ecef"}],
+      "bands": [{"y": 4.75, "h": 0.18, "d": 0.5, "colour": "#76869f"}]
+    },
+    {
+      "ringPoint": 8,
+      "length": 2.8,
+      "source": "corner",
+      "parts": [
+        {"from": 0, "to": 1.27, "windows": [{"x": [0.55], "y": 5.3, "w": 0.45, "h": 2.8, "panes": "one", "surround": "none"}], "bands": [{"y": 4.75, "h": 0.18, "d": 0.5, "colour": "#76869f"}]},
+        {"from": 1.27, "to": 2.8, "plinth": {"to": 2.1, "colour": "#8d95a6"}}
+      ]
+    },
+    {
+      "ringPoint": 7,
+      "length": 6.8,
+      "source": "west",
+      "plinth": {"to": 2.1, "colour": "#8d95a6"},
+      "windows": [
+        {"x": [2.1], "y": 3.1, "w": 0.9, "h": 1.25, "panes": "pair", "surround": "sill"},
+        {"x": [2.1], "y": 6.15, "w": 0.9, "h": 1.25, "panes": "pair", "surround": "sill"},
+        {"x": [4.7], "y": 3.1, "w": 1.2, "h": 1.25, "panes": "pair", "surround": "sill"},
+        {"x": [4.7], "y": 6.15, "w": 1.2, "h": 1.25, "panes": "pair", "surround": "sill"}
+      ],
+      "pipes": [6.55]
+    }
+  ]
+}

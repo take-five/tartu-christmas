@@ -1,0 +1,24 @@
+{
+  "id": 710301,
+  "address": "Narva mnt 113",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=773692853345499 (richlv, CC BY-SA 4.0, 2019-04-22)", "front2": "https://www.mapillary.com/app/?pKey=5805428809529745 (richlv, CC BY-SA 4.0, 2019-04-22)"},
+  "colour": "#80483c",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6b3a32",
+  "frame": "#ece8df",
+  "pipe": "#8d9092",
+  "roof": {"cover": "tin", "colour": "#8c9294"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 13.0,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 1.95, "plinth": {"to": 1.95, "colour": "#a59a8a", "surface": "plaster"}, "windows": []},
+        {"from": 1.95, "to": 9.0, "plinth": {"to": 1.95, "colour": "#a59a8a", "surface": "plaster"}, "windows": [{"x": [3.4, 5.2, 7.0], "y": 6.0, "w": 1.0, "h": 1.25, "panes": "cross", "surround": "boards"}, {"x": [4.0, 6.55], "y": 2.2, "w": 1.95, "h": 2.2, "panes": "one", "surround": "flat", "kind": "shop", "frame": "#3d4a44"}], "bands": [{"y": 7.55, "h": 0.12, "d": 0.08, "colour": "#6b3a32"}], "painting": [{"colour": "#c9c6bd", "points": [[4.75, 8.7], [5.7, 8.7], [5.65, 8.95], [5.45, 9.13], [5.22, 9.2], [5.0, 9.13], [4.8, 8.95]]}]},
+        {"from": 9.0, "to": 13.0, "plinth": {"to": 1.95, "colour": "#a59a8a", "surface": "plaster"}, "windows": [], "doors": [{"x": 10.1, "y": 1.6, "w": 1.25, "h": 2.6, "colour": "#5f5a54", "steps": 1}], "pipes": [12.7]}
+      ]
+    }
+  ]
+}

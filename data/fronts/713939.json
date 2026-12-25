@@ -1,0 +1,40 @@
+{
+  "id": 713939,
+  "address": "Raatuse 102",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=528450211860117 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#d4b272",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#7a4433",
+  "frame": "#f0ede6",
+  "pipe": "#a5643f",
+  "roof": {"cover": "tin", "colour": "#5d5550"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 10.3,
+      "source": "front",
+      "zones": [{"to": 3.7, "colour": "#a78559"}],
+      "windows": [
+        {"x": [1.6, 3.9, 6.1, 8.3], "y": 4.85, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards"},
+        {"x": [1.6, 3.9, 6.1], "y": 1.6, "w": 1.0, "h": 1.65, "panes": "cross", "surround": "boards", "trim": "#8d8577"}
+      ],
+      "pipes": [0.15]
+    },
+    {
+      "ringPoint": 3,
+      "length": 9.6,
+      "source": "guess",
+      "colour": "#7d6246",
+      "windows": [
+        {"x": [2.6], "y": 3.6, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [2.6, 6.2], "y": 1.4, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#efeee8", "points": [[4.1, 6.2], [5.1, 6.2], [5.1, 7.3], [4.1, 7.3]]},
+        {"colour": "#4a545c", "points": [[4.18, 6.28], [4.56, 6.28], [4.56, 7.22], [4.18, 7.22]]},
+        {"colour": "#4a545c", "points": [[4.64, 6.28], [5.02, 6.28], [5.02, 7.22], [4.64, 7.22]]}
+      ]
+    }
+  ]
+}

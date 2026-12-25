@@ -1,0 +1,32 @@
+{
+  "id": 644786,
+  "address": "Narva mnt 92",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=3273283026251943 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "front2": "https://www.mapillary.com/app/?pKey=180897107938251 (marekontheroad, CC BY-SA 4.0, 2022-12-01)"},
+  "colour": "#b4513f",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#b4513f",
+  "frame": "#ecebe6",
+  "pipe": "#9c4334",
+  "roof": {"cover": "tin", "colour": "#6b6e70"},
+  "walls": [
+    {
+      "ringPoint": 0,
+      "length": 9.2,
+      "source": "front",
+      "windows": [
+        {"x": [1.9, 6.0], "y": 3.6, "w": 1.75, "h": 1.35, "panes": "triple", "surround": "none"},
+        {"x": [1.9, 6.0], "y": 6.6, "w": 1.75, "h": 1.35, "panes": "triple", "surround": "none"},
+        {"x": [1.9, 6.0], "y": 9.75, "w": 1.75, "h": 1.35, "panes": "triple", "surround": "none"},
+        {"x": [1.9, 6.0], "y": 1.05, "w": 1.75, "h": 1.6, "panes": "triple", "surround": "none"}
+      ],
+      "bands": [{"y": 12.0, "h": 0.35, "d": 0.25, "colour": "#d3c8b8"}]
+    },
+    {
+      "ringPoint": 5,
+      "length": 10.5,
+      "source": "front",
+      "windows": []
+    }
+  ]
+}

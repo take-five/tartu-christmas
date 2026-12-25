@@ -1,0 +1,23 @@
+{
+  "id": 6497471,
+  "address": "Raatuse 107",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=2954587678120050 (richlv, CC BY-SA 4.0, 2019-04-21)", "west": "https://www.mapillary.com/app/?pKey=380812733165257 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#d79f33",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#d79f33",
+  "frame": "#8a6420",
+  "pipe": "#7b7f82",
+  "roof": {"cover": "tin", "colour": "#5e6265"},
+  "walls": [
+    {
+      "ringPoint": 8,
+      "length": 36.5,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 17.4, "colour": "#6a5150", "surface": "brick", "windows": [{"x": [3.6, 6.8, 9.95, 13.0, 15.95], "y": 8.35, "w": 2.2, "h": 1.9, "panes": "triple", "surround": "none", "frame": "#33302f"}, {"x": [3.6, 6.8, 9.95, 13.0, 15.95], "y": 5.45, "w": 2.2, "h": 1.9, "panes": "triple", "surround": "none", "frame": "#33302f"}, {"x": [3.6, 6.8, 9.95, 13.0], "y": 3.3, "w": 2.2, "h": 1.2, "panes": "triple", "surround": "none", "frame": "#33302f"}]},
+        {"from": 17.4, "to": 36.5, "windows": [{"x": [19.4, 22.2, 25.0, 27.8], "y": 7.1, "w": 1.0, "h": 2.0, "panes": "one", "surround": "none", "frame": "#8a6420"}, {"x": [20.6, 23.4, 26.2, 29.0], "y": 7.1, "w": 0.6, "h": 2.0, "panes": "one", "surround": "none", "frame": "#8a6420"}, {"x": [19.4, 22.2, 25.0, 27.8], "y": 4.35, "w": 1.0, "h": 2.0, "panes": "one", "surround": "none", "frame": "#8a6420"}, {"x": [20.6, 23.4, 26.2, 29.0], "y": 4.35, "w": 0.6, "h": 2.0, "panes": "one", "surround": "none", "frame": "#8a6420"}, {"x": [33.6], "y": 4.35, "w": 2.8, "h": 2.1, "panes": "triple", "surround": "none", "frame": "#8a6420", "trim": "#a66a20"}, {"x": [33.6], "y": 7.2, "w": 2.8, "h": 2.1, "panes": "triple", "surround": "none", "frame": "#8a6420", "trim": "#a66a20"}, {"x": [25.4], "y": 1.75, "w": 2.4, "h": 1.5, "panes": "triple", "surround": "none", "kind": "shop", "behind": "office", "frame": "#8a6420"}], "balconies": [{"x": 33.6, "y": 4.2, "w": 3.0, "d": 0.35, "colour": "#8d9298", "parapet": "#b7c2c6"}, {"x": 33.6, "y": 7.05, "w": 3.0, "d": 0.35, "colour": "#8d9298", "parapet": "#b7c2c6"}]}
+      ]
+    }
+  ]
+}

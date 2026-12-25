@@ -1,0 +1,30 @@
+{
+  "id": 643980,
+  "address": "Raatuse 90",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=798069287781830 (richlv, CC BY-SA 4.0, 2019-04-21)", "front2": "https://www.mapillary.com/app/?pKey=959625378111559 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#96402f",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6e3429",
+  "frame": "#efece4",
+  "pipe": "#5e3a34",
+  "roof": {"cover": "tin", "colour": "#4e5254"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 13.4,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 3.9, "colour": "#b04c3f", "surface": "paintedBrick", "bands": [{"y": 3.5, "h": 0.18, "d": 0.12, "colour": "#a3453a"}]},
+        {"from": 3.9, "to": 13.4, "windows": [{"x": [5.6, 8.05, 10.5, 12.6], "y": 4.25, "w": 0.95, "h": 1.35, "panes": "cross", "surround": "boards", "trim": "#efece4"}, {"x": [5.6, 8.05, 10.5, 12.6], "y": 0.75, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "boards"}], "plinth": {"to": 0.45, "colour": "#7d7268", "surface": "plaster"}}
+      ]
+    },
+    {
+      "ringPoint": 4,
+      "length": 4.7,
+      "source": "front",
+      "colour": "#6e4334",
+      "windows": []
+    }
+  ]
+}
