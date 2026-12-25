@@ -16,7 +16,7 @@ The user named the first four on 25.12.2026 as the things that break the immersi
 
 1. Flat, still people in the windows of cafes: people and tables with real depth, who move, near the player. Raekoja plats first, then Rüütli, Küüni and Ülikooli
 2. People move like robots, in the streets and in rooms. Walking groups don't turn their heads or move their hands while they talk
-3. The insides of cafes that the user knows are wrong. The user has to name the cafes and what is wrong, and photos from inside help most
+3. The insides of cafes that the user knows are wrong: Cruffin and Werner. The user confirmed new plans on 25.12.2026, and both rooms are built again by them. The hall of Werner with the chandelier is upstairs and could follow later. Other cafes: the user has to name them
 4. Models of low quality. The user has to name the worst ones
 5. More to do and more reaction, after the first four: order and sit down in a cafe, buy a hot drink at the market, sellers who greet, steps of other people
 6. Shop windows, malls and offices: All halls behind glass show the same two people on a bench. Only 17 doors have printed opening hours, because OpenStreetMap has no others that we could match
