@@ -8,7 +8,7 @@
   "trim": "#8f3a40",
   "frame": "#efeeea",
   "pipe": "#8f3a40",
-  "roof": {"cover": "tin", "colour": "#8e3b3f"},
+  "roof": {"cover": "tin", "colour": "#8e3b3f", "corners": [{"at": [268.7, -876.6], "y": 9.4}], "steps": {"colour": "#b4513f", "surface": "plaster"}},
   "walls": [
     {
       "ringPoint": 0,

@@ -20,6 +20,11 @@ function normalOf(points) {
   return length < 1e-6 ? null : n.map((v) => v / length)
 }
 
+/** The roof with other heights at some corners, where the survey is wrong. Each corner is { at: [x, z], y }. */
+export const withCorners = (roof, corners = []) => ({
+  ...roof, points: roof.points.map(([x, y, z]) => [x, corners.find(({ at }) => Math.hypot(at[0] - x, at[1] - z) < NEAR)?.y ?? y, z]),
+})
+
 /** Roof faces from the laser scan model. Heights are metres above the base of the building. */
 export function measuredRoof({ points, faces }) {
   const shapes = []

@@ -20,6 +20,13 @@
       ]
     },
     {
+      "ringPoint": 8,
+      "length": 2.8,
+      "source": "front",
+      "doors": [{"x": 1.75, "y": 0.2, "w": 1.05, "h": 2.6, "light": 0.55, "colour": "#75633a", "surround": "boards"}],
+      "pipes": [0.2]
+    },
+    {
       "ringPoint": 1,
       "length": 8.7,
       "source": "front",

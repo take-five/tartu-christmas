@@ -8,7 +8,7 @@
   "trim": "#b5b0a5",
   "frame": "#f0f0ee",
   "pipe": "#8d9092",
-  "roof": {"cover": "tin", "colour": "#8f999f"},
+  "roof": {"cover": "tin", "colour": "#8f999f", "steps": {"colour": "#8f999f"}},
   "walls": [
     {
       "ringPoint": 4,

@@ -262,6 +262,35 @@ test('a mansard goes up to the height of the file where the measured roof has a 
   assert.ok(own.some(([, y, z]) => y === 12 && z < 508), 'a lid closes the hole behind it')
 })
 
+test('the walls that stand on a measured roof can have their own colour', () => {
+  // A low roof with a higher block on its west half.
+  const box = ([x0, x1], y) => [[x0, y, 500], [x0, y, 510], [x1, y, 510], [x1, y, 500]]
+  const roof = { points: [...box([500, 506], 9), ...box([506, 512], 5)], faces: [[0, 1, 2, 3], [4, 5, 6, 7]] }
+  const reds = (steps) => {
+    const ctx = createContext()
+    const building = { id: 12, levels: 2, ring, roof, front: { id: 12, colour: '#00ff00', roof: { steps }, walls: [] } }
+    addBuilding(ctx, building, { buildings: [building], roads, near: true })
+    const { position, color } = ctx.builders.plaster
+    return points({ position }).filter((_, i) => color[i * 3] > 0.5 && color[i * 3 + 1] < 0.1)
+  }
+  const step = reds({ colour: '#ff0000', surface: 'boards' })
+  assert.ok(step.length > 0)
+  for (const [x, y] of step) assert.ok(Math.abs(x - 506) < 0.01 && y >= 4.99 && y <= 9.01, `${x}, ${y}`)
+  assert.equal(reds(undefined).length, 0)
+})
+
+test('a corner of a measured roof can get another height', () => {
+  const roof = { points: [[500, 9, 500], [500, 5, 510], [512, 5, 510], [512, 5, 500]], faces: [[0, 1, 2, 3]] }
+  const top = (corners) => {
+    const ctx = createContext()
+    const building = { id: 12, levels: 2, ring, roof, front: { id: 12, roof: { corners, chimneys: [] }, walls: [] } }
+    addBuilding(ctx, building, { buildings: [building], roads, near: true })
+    return Math.max(...points(ctx.builders.plaster).map(([, y]) => y))
+  }
+  assert.ok(top(undefined) > 8.9)
+  assert.ok(top([{ at: [500, 500], y: 5 }]) < 5.2)
+})
+
 test('panels, statues and steps stand in front of the wall', () => {
   const plain = build(south({ doors: [{ x: 3, y: 1, w: 1, h: 2.4 }] }))
   const some = build(south({ doors: [{ x: 3, y: 1, w: 1, h: 2.4, steps: 3 }], panels: [{ x: { from: 5, to: 9, count: 3 }, y: 4, w: 1, h: 0.5, colour: '#00ff00' }], statues: [{ x: 11, y: 5, h: 2 }] }))

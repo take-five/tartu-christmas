@@ -8,7 +8,7 @@
   "trim": "#a5a197",
   "frame": "#efeeea",
   "pipe": "#a9aaa8",
-  "roof": {"cover": "tin", "colour": "#8b8f91"},
+  "roof": {"cover": "tin", "colour": "#8b8f91", "steps": {"colour": "#c2a063", "surface": "boards"}},
   "walls": [
     {
       "ringPoint": 6,
@@ -25,7 +25,12 @@
         {"x": 8.4, "y": 3.2, "w": 2.3, "d": 1.0, "rise": 0.1, "colour": "#8b8f91"},
         {"x": 17.9, "y": 2.55, "w": 1.7, "d": 0.8, "rise": 0.1, "colour": "#8b8f91"}
       ],
-      "pipes": [3.0, 14.3]
+      "pipes": [3.0, 14.3],
+      "painting": [{"colour": "#c2a063", "points": [[7.78, 7.6], [8.95, 7.6], [8.95, 9.85], [8.0, 10.2], [7.78, 10.15]]}],
+      "dormers": [
+        {"kind": "box", "x": [3.65, 13.7], "y": 8.25, "w": 1.05, "h": 1.15, "back": 0.52, "colour": "#c2a063"},
+        {"kind": "box", "x": [7.85], "y": 8.25, "w": 1.05, "h": 1.15, "back": -0.08, "colour": "#c2a063"}
+      ]
     },
     {
       "ringPoint": 5,

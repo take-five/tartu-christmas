@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
-import { courtWalls, measuredRoof, wallTop } from '../geo/measuredRoof.js'
+import { courtWalls, measuredRoof, wallTop, withCorners } from '../geo/measuredRoof.js'
 import { edge, inside, offset, simplify } from '../geo/polygon.js'
 import { COARSE_GRID, FINE_GRID, gableUnder, roofFaces, roofHeight } from '../geo/roof.js'
 import { holesOf, splitAt, topsBetween } from '../passages/cut.js'
@@ -132,7 +132,7 @@ export function addBuilding(ctx, building, { buildings, roads, near, signs = [],
   if (mapped.length < 3) return
   const ring = offset(mapped, building.step ?? 0)
   const walls = ring.map((_, i) => wallOf(ring, i))
-  const roof = building.roof && measuredRoof(building.roof)
+  const roof = building.roof && measuredRoof(withCorners(building.roof, building.front?.roof?.corners))
   const tops = roof && walls.map((wall) => wallTop(roof, wall))
   const eaves = tops?.map((pieces) => pieces.reduce((low, p) => Math.min(low, p.y0, p.y1), Infinity)).map((y) => (y < Infinity ? y : 0))
   const style = styleOf(building, random, eaves ? mainEave(walls, eaves) : building.front?.roof?.eave)
@@ -466,7 +466,9 @@ function addMeasuredRoof(ctx, roof, walls, tops, skip, style, skin, near, random
     else ctx.roof.concave(points, normal, colour)
   }
   ctx.plaster.surface = skin.gable
-  for (const { points, normal } of [...roof.steps, ...courtWalls(roof, walls)]) ctx.plaster.concave(points, normal, rgb(style.wall))
+  for (const { points, normal } of courtWalls(roof, walls)) ctx.plaster.concave(points, normal, rgb(style.wall))
+  if (style.steps?.surface) ctx.plaster.surface = surfaceValue(SURFACE[style.steps.surface], style.seed)
+  for (const { points, normal } of roof.steps) ctx.plaster.concave(points, normal, rgb(style.steps?.colour ?? style.wall))
   const trim = rgb(style.trim)
   ctx.plaster.surface = skin.trim
   walls.forEach((wall, i) => {
