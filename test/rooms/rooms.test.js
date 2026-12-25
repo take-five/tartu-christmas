@@ -343,6 +343,19 @@ test('the player rides down to the food floor of Kaubamaja, goes out to Vabaduse
   isOn(1)
 })
 
+test('the player walks through all passages of the second and the third floor of Kaubamaja', () => {
+  const { w, spot, visit, isOn } = shopper()
+  visit([47.3, 3], [47.6, 28], [49, 36.8], [46.1, 38.2], [46.05, 40], [46.05, 51.4])
+  // To the window at Küüni street, to MyFitness, and to the shops at the far end.
+  visit([51.8, 51.5], [51.8, 5], [44, 3], [51.8, 5], [51.8, 16], [31, 16], [31, 24], [36, 34], [39, 44], [40, 58.8], [52, 58.4])
+  isOn(2)
+  assert.equal(go(w, ...spot(52, 66), 5), false)
+  isOn(2)
+  visit([48.2, 51.8], [48.4, 38], [46.05, 38], [46.05, 40], [46.05, 51.4])
+  visit([51.8, 51.5], [51.8, 60], [40, 60], [51.8, 57], [51.8, 14], [55.5, 12], [51.4, 14], [45, 16], [45, 3], [42, 16], [36, 20], [36, 38.6], [16.5, 39.2], [16.4, 30], [24, 29.7], [16.4, 30], [16.5, 39.2], [36, 38.6])
+  isOn(3)
+})
+
 test('the player goes up the steps from Uueturu street, through each door into Kaubamaja and back', () => {
   const { room, w, city, ground, spot, visit, isAt } = shopper()
   const doors = room.doors.filter(({ frame }) => Math.abs(frame.into[0] - room.frame.right[0]) < 0.01)
@@ -369,11 +382,12 @@ test('the player goes up the steps from Uueturu street, through each door into K
 
 test('nobody in the hall of Kaubamaja stands or walks in a doorway', () => {
   const { room } = CASES.find((c) => c.room.name === 'kaubamaja')
-  const places = [...room.guests, ...room.staff].map(({ at }) => at)
-  for (const { way } of room.walkers) for (let far = 0; far < 220; far += 0.5) places.push(placeOn(way, far).at)
-  for (const door of room.doors) for (const place of places) {
+  const places = [...room.guests, ...room.staff].map(({ at, storey }) => [at, storey])
+  for (const { way, storey } of room.walkers) for (let far = 0; far < 220; far += 0.5) places.push([placeOn(way, far).at, storey])
+  for (const door of room.doors) for (const [place, storey] of places) {
     const [x, z] = room.frame.at(...place)
-    assert.ok(Math.hypot(x - door.middle[0], z - door.middle[1]) > door.w / 2 + 1, `${place}`)
+    const isBeside = room.hall.storeys[storey].y === room.baseOf(door)
+    assert.ok(!isBeside || Math.hypot(x - door.middle[0], z - door.middle[1]) > door.w / 2 + 1, `${place} on ${storey}`)
   }
 })
 
