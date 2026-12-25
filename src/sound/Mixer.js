@@ -10,6 +10,7 @@ import { Snow } from './Snow.js'
 import { Steps } from './Steps.js'
 import { Vehicles } from './Vehicles.js'
 import { underfoot } from './underfoot.js'
+import { Walls } from './walls.js'
 
 /** Seconds between two updates of the places. The values glide, so more updates would not be heard. */
 const EVERY = 0.1
@@ -29,6 +30,7 @@ export class Mixer {
   constructor(context, sounds, city) {
     this.context = context
     this.city = city
+    this.houses = new Walls(city)
     this.output = new GainNode(context, { gain: 0 })
     this.output.connect(context.destination)
     this.walls = new BiquadFilterNode(context, { type: 'lowpass', frequency: 16000, Q: 0.5 })
@@ -59,7 +61,7 @@ export class Mixer {
     this.t += passed
     const { x, y, z, yaw } = walker
     const list = vehicles()
-    const scene = { t: this.t, time: time?.() ?? this.t, dt: passed, ear: { x, y, z, yaw }, walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], concerts: concerts?.() ?? [], isWater: terrain.water, level: terrain.level }
+    const scene = { t: this.t, time: time?.() ?? this.t, dt: passed, ear: this.houses.around({ x, y, z, yaw }, this.t), walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], concerts: concerts?.() ?? [], isWater: terrain.water, level: terrain.level }
     for (const part of this.parts) part.update(scene)
     const own = list.find((v) => v.inside)
     const share = own?.doors ?? 0
