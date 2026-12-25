@@ -106,7 +106,7 @@ export class WindowGuests {
     const { places, sizes } = this.materials.window.userData.rows
     const middle = model.room.frame.at(place.length / 2, 0)
     places.value[slot].set(...middle, ...place.right)
-    sizes.value[slot].set(place.length / 2 + 0.05, min.y - 0.02, max.y + 0.02)
+    sizes.value[slot].set(place.length / 2 + 0.01, min.y - 0.02, max.y + 0.02, Math.floor(place.glass.win[2] % 32))
     this.#furnish()
   }
 
@@ -128,7 +128,7 @@ export class WindowGuests {
     this.shown.delete(key)
     this.slots[model.slot] = null
     if (!model.isOpen) return
-    this.materials.window.userData.rows.sizes.value[model.slot].set(0, 0, 0)
+    this.materials.window.userData.rows.sizes.value[model.slot].set(0, 0, 0, 0)
     this.scene.remove(...model.meshes)
     model.meshes[0].geometry.dispose()
     model.isOpen = false

@@ -102,11 +102,24 @@ function placeOf({ row, beside }, { wallsAt, ground }) {
   return { row, panes, origin, right, into, length, from, to, clear, deep, floor, top, low, kind: first.kind, seed: first.seed % 1 }
 }
 
+/** How far a place [x, y, z] is along the glass. */
+const alongOf = ({ origin, right }, [x, , z]) => (x - origin[0]) * right[0] + (z - origin[1]) * right[1]
+
+/** The panes that begin high above the street but still belong to the front, as the one above a shop door. */
+function panesAbove(row, place, high) {
+  const top = Math.max(...row.map((o) => o.high))
+  const { origin, into, length } = place
+  return high.filter(({ low, middle: [x, y, z] }) => {
+    const u = alongOf(place, [x, y, z])
+    return low < top && u > 0 && u < length && Math.abs((x - origin[0]) * into[0] + (z - origin[1]) * into[1]) < 0.15
+  })
+}
+
 /** The glass of a place as the arrays of a mesh of its own. `box` is the room, seen from the middle of each window: left, right, floor, ceiling, and `inner` its depth and the place of the window along it. */
-function glassOf(row, place, { win, position, normal, uv }) {
+function glassOf(panes, place, { win, position, normal, uv }) {
   const glass = { position: [], normal: [], uv: [], win: [], box: [], inner: [] }
-  for (const { corners, middle, s } of row) {
-    const u = s - row[0].s + row[0].w / 2
+  for (const { corners, middle } of panes) {
+    const u = alongOf(place, middle)
     for (const v of corners) {
       for (const [name, data, size] of [['position', position, 3], ['normal', normal, 3], ['uv', uv, 2], ['win', win, 4]]) glass[name].push(...data.subarray(v * size, v * size + size))
       glass.box.push(place.from - u, place.to - u, place.floor - middle[1], place.top - middle[1])
@@ -149,9 +162,11 @@ const isEntered = ({ middle }) => ROOMS.some((room) => room.openings.some(({ mid
  * `into` into the house. The room is `from` to `to` along the glass and `deep` behind it, and tables stand in the `clear` part of that. `panes` are the windows and glass doors along it.
  */
 export function guestPlaces(arrays, { wallsAt, ground }) {
-  const openings = openingsOf(arrays).filter((o) => o.on > LIT && o.middle[1] - o.h / 2 - ground(o.middle[0] + o.n[0] * 0.6, o.middle[2] + o.n[1] * 0.6) < UPSTAIRS)
+  const all = openingsOf(arrays).filter((o) => o.on > LIT)
+  const isLow = (o) => o.low - ground(o.middle[0] + o.n[0] * 0.6, o.middle[2] + o.n[1] * 0.6) < UPSTAIRS
+  const [openings, high] = [all.filter(isLow), all.filter((o) => !isLow(o))]
   const places = rowsOf(openings).filter(({ row }) => SEATED.has(row[0].kind) && !row.some(isEntered)).flatMap((found) => placeOf(found, { wallsAt, ground }) ?? [])
-  return apart(places).map(({ row, ...place }) => ({ ...place, glass: glassOf(row, place, arrays) }))
+  return apart(places).map(({ row, ...place }) => ({ ...place, glass: glassOf([...row, ...panesAbove(row, place, high)], place, arrays) }))
 }
 
 /** The same for the shop fronts of a hall. `goods` are the panes of the storey `k`, and `floor` is the height of the first floor. */

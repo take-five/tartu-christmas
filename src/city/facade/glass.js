@@ -59,19 +59,20 @@ const GLASS = { color: '#05070b', roughness: 0.05, envMapIntensity: 1.8 }
 /**
  * `opened` is the box { low, high } around one window whose glass is not drawn, because a real room is behind it.
  * `rows` are the same for rows of windows: the middle of a row and the direction along it, both as x and z, and half of its
- * length, its lower and its upper end. A row of length 0 is closed. The corners of such glass fall on one point.
+ * length, its lower and its upper end and the number of its kind of shop, because a window beside or above it can belong to
+ * somebody else. A row of length 0 is closed. The corners of such glass fall on one point.
  */
 export function windowMaterial(field, { shop_fronts, shop_rooms }) {
   const opened = { low: { value: new THREE.Vector3(1, 1, 1) }, high: { value: new THREE.Vector3(-1, -1, -1) } }
-  const rows = { places: { value: Array.from({ length: MOST_OPEN }, () => new THREE.Vector4()) }, sizes: { value: Array.from({ length: MOST_OPEN }, () => new THREE.Vector3()) } }
+  const rows = { places: { value: Array.from({ length: MOST_OPEN }, () => new THREE.Vector4()) }, sizes: { value: Array.from({ length: MOST_OPEN }, () => new THREE.Vector4()) } }
   const material = lit(new THREE.MeshStandardMaterial(GLASS), field, {
-    vertexPars: `attribute vec4 win;\nuniform vec3 openedLow, openedHigh;\nuniform vec4 rowPlaces[ ${MOST_OPEN} ];\nuniform vec3 rowSizes[ ${MOST_OPEN} ];\n${VARYINGS}`,
+    vertexPars: `attribute vec4 win;\nuniform vec3 openedLow, openedHigh;\nuniform vec4 rowPlaces[ ${MOST_OPEN} ];\nuniform vec4 rowSizes[ ${MOST_OPEN} ];\n${VARYINGS}`,
     vertex: `${PLACE}
       if ( all( greaterThan( vWPos, openedLow ) ) && all( lessThan( vWPos, openedHigh ) ) ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
       for ( int i = 0; i < ${MOST_OPEN}; i ++ ) {
         vec2 off = vWPos.xz - rowPlaces[ i ].xy, along = rowPlaces[ i ].zw;
-        vec3 size = rowSizes[ i ];
-        if ( abs( dot( off, along ) ) < size.x && abs( off.x * along.y - off.y * along.x ) < 0.15 && vWPos.y > size.y && vWPos.y < size.z ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+        vec4 size = rowSizes[ i ];
+        if ( win.w > ${SHOP.toFixed(1)} && floor( mod( win.z, 32.0 ) ) == size.w &&  abs( dot( off, along ) ) < size.x && abs( off.x * along.y - off.y * along.x ) < 0.15 && vWPos.y > size.y && vWPos.y < size.z ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
       }`,
     pars: PARS,
     surface: TILT,

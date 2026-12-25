@@ -18,6 +18,19 @@ const places = tiles.flatMap(({ places }) => places)
 const at = ({ origin, right, into }, [u, v]) => origin.map((c, i) => c + right[i] * u + into[i] * v)
 const corners = (p) => [[p.from, 0.05], [p.to, 0.05], [p.to, p.deep], [p.from, p.deep]].map((c) => at(p, c))
 
+/** WindowGuests.js hides all panes of this kind of shop in the box around the glass of a place, so that glass must have each one of them. */
+function keepsPanes({ origin, right, into, length, glass }, { position, win }) {
+  const heights = glass.position.filter((_, i) => i % 3 === 1)
+  const [low, high] = [Math.min(...heights) - 0.02, Math.max(...heights) + 0.02]
+  const isHere = ([x, y, z]) => {
+    const [u, v] = [right, into].map(([a, b]) => (x - origin[0]) * a + (z - origin[1]) * b)
+    return Math.abs(v) < 0.15 && u > -0.01 && u < length + 0.01 && y > low && y < high
+  }
+  const kindOf = (seed) => Math.floor(seed % 32)
+  const cornersIn = (list, wins) => new Set(Array.from({ length: list.length / 3 }, (_, i) => [...list.subarray(i * 3, i * 3 + 3)]).filter((c, i) => wins[i * 4 + 3] > 1.1 && kindOf(wins[i * 4 + 2]) === kindOf(glass.win[2]) && isHere(c)).map((c) => c.map((n) => n.toFixed(2)).join())).size
+  return cornersIn(glass.position, glass.win) === cornersIn(position, win)
+}
+
 test('most cafes, pubs and restaurants on the streets of the centre have a room for real guests', () => {
   assert.ok(places.length >= 50, `${places.length} places`)
   const near = (x, z) => places.some((p) => Math.hypot(...at(p, [p.length / 2, 0]).map((v, i) => v - [x, z][i])) < 8)
@@ -32,6 +45,7 @@ test('a room stays inside its house, above the ground and away from the other ro
     for (const c of corners(p)) assert.ok(p.floor > ground(...c), `the ground comes through the floor of ${p.kind} at ${p.origin}`)
     assert.ok(p.low - p.floor < 0.9 && p.floor - p.low < 0.6 && p.top - p.floor > 2.6)
   }
+  for (const { places: own, parts } of tiles) for (const p of own) assert.ok(keepsPanes(p, parts.window.arrays), `${p.kind} at ${p.origin} loses a pane`)
   for (const { places: own } of tiles) for (const [i, a] of own.entries()) for (const b of own.slice(0, i)) assert.ok(!overlap(a, b))
 })
 
@@ -62,6 +76,7 @@ test('the cafes in the malls have rooms that do not reach into the hall or out o
       const ring = sides.map(({ from }) => room.frame.at(...from))
       for (const p of hallPlaces(goods, { room, k, floor: 0, buildings: town.buildingLookup })) {
         count++
+        assert.ok(keepsPanes(p, goods.arrays()), `${p.kind} of ${room.name} loses a pane`)
         for (const c of [...corners(p).slice(2), ...layoutOf(p).guests.map(({ at: spot }) => at(p, spot))]) {
           assert.ok(!inside(ring, ...c), `${p.kind} of ${room.name} is in the hall`)
           assert.ok(town.buildingLookup.at(...c).some((b) => inside(b.ring, ...c)), `${p.kind} of ${room.name} is outside`)
