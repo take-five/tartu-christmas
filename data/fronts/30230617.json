@@ -1,0 +1,25 @@
+{
+  "id": 30230617,
+  "address": "Munga 7",
+  "sources": {"2018": "https://www.mapillary.com/app/?pKey=2561641114132695 (richlv, CC BY-SA 4.0, 2018-04-30)", "2020": "https://www.mapillary.com/app/?pKey=1945183778980145 (jorrarro, CC BY-SA 4.0, 2020-10-09)"},
+  "colour": "#d9d2bf",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#eeeae0",
+  "frame": "#e8e5dc",
+  "pipe": "#c9c6bd",
+  "roof": {"cover": "tile", "colour": "#6f4638", "source": "2018"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 14.7,
+      "source": "2018",
+      "windows": [{"x": [2.3, 4.1, 11.1, 13.0], "y": 1.2, "w": 0.95, "h": 1.75, "panes": "cross", "surround": "flat"}],
+      "doors": [{"x": 8.1, "y": 0.15, "w": 1.0, "h": 2.6, "kind": "panel", "colour": "#6b5446", "surround": "flat"}],
+      "lamps": [{"x": 7.2, "y": 2.2}, {"x": 9.0, "y": 2.2}],
+      "plinth": {"to": 0.55, "colour": "#a9a69c", "surface": "plaster"},
+      "cornice": {"h": 0.35, "d": 0.3, "colour": "#f1eee6"},
+      "pipes": [14.2]
+    }
+  ]
+}

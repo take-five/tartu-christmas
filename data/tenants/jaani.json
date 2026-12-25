@@ -7,6 +7,10 @@
     {"house": "Jaani 16", "name": "19. sajandi linnakodaniku muuseum", "kind": null, "source": "https://visittartu.com/et/tartu-linnakodaniku-muuseumi-muusikamasinate-naitus-arkab-ellu/", "date": "2026", "note": "A museum in the rooms of a home. Its iron sign is on a photo of 2012, and the words on it are partly hidden there."},
     {"house": "Jaani 18", "name": null, "kind": null, "source": null, "date": null, "note": "Only the wall at the street is described. We found no tenant with a source."},
     {"house": "Jaani 20", "name": "Cardens", "kind": null, "source": "https://www.whatclinic.com/dentists/estonia/tartu/cardens-hambaravi, and the signs on https://commons.wikimedia.org/wiki/File:Jaani_tänav_Tartus.jpg", "date": "2026-07-07", "note": "A dental clinic. The sign of the restaurant Tokyo on a photo of 2012 is left out, because the photo of 2026 does not show that part of the wall."},
-    {"house": "Munga 8", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."}
+    {"house": "Munga 8", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."},
+    {"house": "Munga 3", "name": null, "kind": null, "source": "https://www.mapillary.com/app/?pKey=310853003904546", "date": "2020-10-09", "note": "A red sign KÜÜNEHOOLDUS of a nail salon is on photos of 2018 and 2020. We found no later source, and the page has no sign."},
+    {"house": "Munga 7", "name": null, "kind": null, "source": null, "date": null, "note": "We found no tenant with a source."},
+    {"house": "Munga 16", "name": null, "kind": null, "source": "https://commons.wikimedia.org/wiki/File:Vene_gümnaasiumi_hoone_1.JPG", "date": "2012-09-23", "note": "The photo calls it the building of the Russian gymnasium. We found no later source for the user of the house."},
+    {"house": "Munga 18", "name": null, "kind": null, "source": "https://commons.wikimedia.org/wiki/File:Politseiplats,_Munga_18.jpg", "date": "2012-05-28", "note": "The photo names the square Politseiplats, after the police. We found no newer source for the user of the house."}
   ]
 }

@@ -1,6 +1,33 @@
 {
   "name": "Munga",
-  "sources": {"2025": "https://commons.wikimedia.org/wiki/File:Munga_street.jpg, 2025-09-23, by Ypsilon from Finland, CC0"},
+  "sources": {
+    "2025": "https://commons.wikimedia.org/wiki/File:Munga_street.jpg, 2025-09-23, by Ypsilon from Finland, CC0",
+    "2020": "Mapillary 310853003904546 and 1945183778980145, 2020-10-09, by jorrarro, CC BY-SA 4.0",
+    "2018": "Mapillary 813287259568209 and 375327540466519, 2018-04-30, by richlv, CC BY-SA 4.0"
+  },
+  "lines": {
+    "park": [[14.3, -251.3], [-40, -235.6]],
+    "school": [[-72, -226.4], [-138.1, -207.3]]
+  },
+  "paving": [
+    {"kind": "asphalt", "line": "park", "from": -4.6, "to": 5.2, "source": "2020"},
+    {"kind": "granite", "line": "park", "from": -3.35, "to": -3.2, "source": "2020"},
+    {"kind": "granite", "line": "park", "from": 3.2, "to": 3.35, "source": "2020"},
+    {"kind": "asphalt", "line": "school", "from": -3.4, "to": 2.4, "source": "2018"},
+    {"kind": "granite", "line": "school", "from": -2.35, "to": -2.2, "source": "2018"},
+    {"kind": "granite", "line": "school", "from": 2.4, "to": 2.55, "source": "2018"},
+    {"kind": "grey", "line": "school", "from": 2.55, "to": 4.4, "source": "2018"}
+  ],
+  "swept": [
+    {"line": "park", "from": -2.9, "to": 2.9, "bare": 0.7, "source": "guess"},
+    {"line": "park", "from": 3.5, "to": 4.8, "bare": 0.6, "source": "guess"},
+    {"line": "school", "from": -2, "to": 2.2, "bare": 0.7, "source": "guess"},
+    {"line": "school", "from": 2.7, "to": 3.9, "bare": 0.6, "source": "guess"}
+  ],
+  "walls": [
+    {"line": [[-105.2, -213.9], [-108.42, -212.81]], "height": 3.9, "colour": "#eceae2", "source": "2018", "arches": [{"x": 2.0, "y": 0, "w": 1.6, "h": 2.2}]},
+    {"line": [[-108.42, -212.81], [-111.1, -211.9]], "height": 3.9, "colour": "#d8d2c2", "source": "2018", "gate": {"x": 1.45, "w": 2.1, "h": 2.6, "colour": "#8f8576"}}
+  ],
   "fences": [
     {"line": [[-184.3, -184.9], [-176.1, -190.2]], "height": 2.3, "material": "panel", "colour": "#c9c3aa", "source": "2025"}
   ]

@@ -1,0 +1,59 @@
+{
+  "id": 30232807,
+  "address": "Munga 16",
+  "sources": {"south": "https://commons.wikimedia.org/wiki/File:Vene_gümnaasiumi_hoone_1.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-23)", "west": "https://commons.wikimedia.org/wiki/File:Vene_gümnaasiumi_hoone_2.JPG (Kyng, CC BY-SA 3.0 ee, 2012-09-23)", "2020": "https://www.mapillary.com/app/?pKey=478628750060531 (jorrarro, CC BY-SA 4.0, 2020-10-09)"},
+  "colour": "#e0b45a",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#ece8dc",
+  "frame": "#dcd6bd",
+  "pipe": "#b9bbb8",
+  "roof": {"cover": "tin", "colour": "#8f979b", "source": "west"},
+  "walls": [
+    {
+      "ringPoint": 9,
+      "length": 17.1,
+      "source": "south",
+      "windows": [
+        {"x": [2.45, 4.55, 9.15, 11.5, 14.05], "y": 3.5, "w": 1.2, "h": 2.35, "panes": "cross", "surround": "none"},
+        {"x": [2.45, 4.55, 9.15, 11.5, 14.05], "y": 7.7, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "none"},
+        {"x": [2.45, 4.55, 9.15, 11.5, 14.05], "y": 11.7, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "none"},
+        {"x": [6.85], "y": 7.7, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "none", "kind": "blind"},
+        {"x": [6.85], "y": 11.7, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "none", "kind": "blind"}
+      ],
+      "panels": [{"x": [2.45, 4.55, 6.85, 9.15, 11.5, 14.05], "y": 6.35, "w": 1.25, "h": 0.85, "d": 0.03, "colour": "#ece8dc"}],
+      "pilasters": [
+        {"x": [1.15, 3.5, 5.7, 8.0, 10.3, 12.75, 15.5], "w": 0.75, "d": 0.14, "from": 2.15, "to": 10.1, "colour": "#ece8dc"},
+        {"x": [1.15, 3.5, 5.7, 8.0, 10.3, 12.75, 15.5], "w": 0.75, "d": 0.05, "from": 11.35, "to": 14.0, "colour": "#ece8dc"}
+      ],
+      "bands": [{"y": 1.95, "h": 0.18, "d": 0.18}, {"y": 3.05, "h": 0.14, "d": 0.16}, {"y": 10.1, "h": 0.55, "d": 0.2}, {"y": 10.65, "h": 0.6, "d": 0.5}],
+      "cornice": {"h": 0.35, "d": 0.35, "colour": "#ece8dc"},
+      "plinth": {"to": 1.95, "colour": "#8d897d", "surface": "plaster", "cellar": {"x": [9.15, 11.5, 14.05], "y": 1.0, "w": 1.1, "h": 0.55}},
+      "pipes": [0.3, 16.8]
+    },
+    {
+      "ringPoint": 11,
+      "length": 24.8,
+      "source": "west",
+      "parts": [
+        {"from": 0, "to": 9.0, "windows": [{"x": [2.05, 4.2, 6.4], "y": 3.5, "w": 1.2, "h": 2.35, "panes": "cross", "surround": "none"}, {"x": [2.05, 4.2, 6.4], "y": 7.7, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "none"}, {"x": [2.05, 4.2, 6.4], "y": 11.7, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "none"}], "panels": [{"x": [2.05, 4.2, 6.4], "y": 6.35, "w": 1.25, "h": 0.85, "d": 0.03, "colour": "#ece8dc"}], "pilasters": [{"x": [0.5, 3.1, 5.3, 7.6], "w": 0.75, "d": 0.14, "from": 2.15, "to": 10.1, "colour": "#ece8dc"}, {"x": [0.5, 3.1, 5.3, 7.6], "w": 0.75, "d": 0.05, "from": 11.35, "to": 14.0, "colour": "#ece8dc"}], "bands": [{"y": 1.95, "h": 0.18, "d": 0.18}, {"y": 3.05, "h": 0.14, "d": 0.16}, {"y": 10.1, "h": 0.55, "d": 0.2}, {"y": 10.65, "h": 0.6, "d": 0.5}], "cornice": {"h": 0.35, "d": 0.35, "colour": "#ece8dc"}, "plinth": {"to": 1.95, "colour": "#8d897d", "surface": "plaster", "cellar": {"x": [2.05, 4.2, 6.4], "y": 1.0, "w": 1.1, "h": 0.55}}},
+        {"from": 9.0, "to": 15.8, "out": 0.5, "windows": [{"x": [12.4], "y": 7.7, "w": 1.4, "h": 2.1, "panes": "cross", "surround": "none"}, {"x": [12.4], "y": 11.7, "w": 1.4, "h": 1.85, "panes": "cross", "surround": "none"}], "doors": [{"x": 12.4, "y": 1.4, "w": 1.7, "h": 3.2, "arch": true, "kind": "panel", "colour": "#8a7a3a", "light": 0.6, "surround": "flat", "steps": 2}], "panels": [{"x": [12.4], "y": 6.35, "w": 1.4, "h": 0.85, "d": 0.03, "colour": "#ece8dc"}], "pilasters": [{"x": [9.6, 10.9, 13.9, 15.2], "w": 0.7, "d": 0.14, "from": 2.15, "to": 10.1, "colour": "#ece8dc"}, {"x": [9.6, 10.9, 13.9, 15.2], "w": 0.7, "d": 0.05, "from": 11.35, "to": 14.0, "colour": "#ece8dc"}], "bands": [{"y": 1.95, "h": 0.18, "d": 0.18}, {"y": 3.05, "h": 0.14, "d": 0.16}, {"y": 10.1, "h": 0.55, "d": 0.2}, {"y": 10.65, "h": 0.6, "d": 0.5}], "cornice": {"h": 0.35, "d": 0.35, "colour": "#ece8dc"}, "plinth": {"to": 1.95, "colour": "#8d897d", "surface": "plaster"}, "gable": {"x": 12.4, "w": 6.6, "rise": 1.8}},
+        {"from": 15.8, "to": 24.8, "windows": [{"x": [18.4, 20.6, 22.75], "y": 3.5, "w": 1.2, "h": 2.35, "panes": "cross", "surround": "none"}, {"x": [18.4, 20.6, 22.75], "y": 7.7, "w": 1.2, "h": 2.1, "panes": "cross", "surround": "none"}, {"x": [18.4, 20.6, 22.75], "y": 11.7, "w": 1.2, "h": 1.85, "panes": "cross", "surround": "none"}], "panels": [{"x": [18.4, 20.6, 22.75], "y": 6.35, "w": 1.25, "h": 0.85, "d": 0.03, "colour": "#ece8dc"}], "pilasters": [{"x": [17.3, 19.5, 21.7, 24.1], "w": 0.75, "d": 0.14, "from": 2.15, "to": 10.1, "colour": "#ece8dc"}, {"x": [17.3, 19.5, 21.7, 24.1], "w": 0.75, "d": 0.05, "from": 11.35, "to": 14.0, "colour": "#ece8dc"}], "bands": [{"y": 1.95, "h": 0.18, "d": 0.18}, {"y": 3.05, "h": 0.14, "d": 0.16}, {"y": 10.1, "h": 0.55, "d": 0.2}, {"y": 10.65, "h": 0.6, "d": 0.5}], "cornice": {"h": 0.35, "d": 0.35, "colour": "#ece8dc"}, "plinth": {"to": 1.95, "colour": "#8d897d", "surface": "plaster", "cellar": {"x": [18.4, 20.6, 22.75], "y": 1.0, "w": 1.1, "h": 0.55}}}
+      ]
+    },
+    {
+      "ringPoint": 0,
+      "length": 15.1,
+      "source": "west",
+      "windows": [
+        {"x": [8.1, 11.4], "y": 3.05, "w": 1.5, "h": 2.75, "panes": "cross", "surround": "none", "kind": "blind"},
+        {"x": [8.1, 11.4], "y": 7.8, "w": 1.5, "h": 2.2, "panes": "cross", "surround": "none", "kind": "blind"}
+      ],
+      "pilasters": [{"x": [13.4, 14.6], "w": 0.75, "d": 0.14, "from": 2.15, "to": 10.1, "colour": "#ece8dc"}],
+      "bands": [{"y": 1.95, "h": 0.18, "d": 0.18}, {"y": 10.1, "h": 0.55, "d": 0.2}, {"y": 10.65, "h": 0.6, "d": 0.5}],
+      "cornice": {"h": 0.35, "d": 0.35, "colour": "#ece8dc"},
+      "plinth": {"to": 1.95, "colour": "#8d897d", "surface": "plaster"},
+      "pipes": [14.95]
+    }
+  ]
+}
