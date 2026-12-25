@@ -14,6 +14,7 @@ import { Signals } from '../../src/traffic/Signals.js'
 import { Traffic } from '../../src/traffic/Traffic.js'
 import { GateFinder, gatePlaces } from '../../src/traffic/gates.js'
 import { TILE } from '../../src/tiles/grid.js'
+import { steadyClock } from '../clock.js'
 import { rides, tracks } from '../bus/rides.js'
 import { index, loadTown, read } from './town.js'
 
@@ -104,7 +105,7 @@ function run([x, z], seconds, each) {
   const own = new Streets(read('traffic'))
   const finder = new GateFinder(gatePlaces(own))
   const fleet = new Fleet(new Timetable(rides), (k) => ({ ...tracks[k], gates: finder.along(tracks[k]) }), { signals })
-  const traffic = new Traffic(own, signals)
+  const traffic = new Traffic(own, signals, { now: steadyClock() })
   fleet.start(16 * 3600 + 50 * 60)
   for (let k = 0; k < seconds * 10; k++) {
     fleet.step(0.1, { guests: traffic.cars })

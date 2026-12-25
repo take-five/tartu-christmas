@@ -8,6 +8,7 @@ import { Signals } from '../src/traffic/Signals.js'
 import { Streets } from '../src/traffic/Streets.js'
 import { Traffic } from '../src/traffic/Traffic.js'
 import { distanceTo, outline } from '../src/vehicles/outline.js'
+import { steadyClock } from './clock.js'
 
 const clips = { walk: { row: 0, frames: 30, duration: 1, speed: 1.2 }, idle: { row: 31, frames: 60, duration: 2, speed: 0 } }
 const who = { character: { clips }, acts: { walk: 'walk', idle: 'idle', talk: 'idle' }, scale: 1 }
@@ -18,7 +19,7 @@ function crossing({ lit = false, cars = [] } = {}) {
   const plans = lit ? [{ gates: [[1, 2900, 0], [-1, 3100, 0]], walks: [[3000, 0, 0, 37, 0]] }] : []
   const streets = new Streets({ streets: [[[0, 0, 6000, 0], 74, 1, 1, 50, 5, 0, -1, -1]], turns: [], plans })
   const signals = new Signals(plans)
-  const traffic = new Traffic(streets, signals)
+  const traffic = new Traffic(streets, signals, { now: steadyClock() })
   const strollers = new Strollers({ network: connect([{ kind: 'footway', y: 0, line: [[300, -30], [300, 30]], left: '55', right: '55' }]), walk: () => 0, random: rng(5) })
   const road = strollers.road = new Road({ traffic, signals, plans })
   strollers.covered = (x, z) => road.vehicles.find((v) => covers(v, x, z))

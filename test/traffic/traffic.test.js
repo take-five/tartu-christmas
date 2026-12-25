@@ -1,19 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Fleet } from '../../src/bus/Fleet.js'
-import { Timetable } from '../../src/bus/Timetable.js'
 import { beside } from '../../src/bus/place.js'
 import { BUS, FRONT, REAR } from '../../src/bus/size.js'
-import { GateFinder, gatePlaces } from '../../src/traffic/gates.js'
 import { Signals } from '../../src/traffic/Signals.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { RING, Traffic } from '../../src/traffic/Traffic.js'
 import { distanceBetween, distanceTo, outline } from '../../src/vehicles/outline.js'
-import { rides, tracks } from '../bus/rides.js'
+import { steadyClock } from '../clock.js'
 import { read } from '../town/town.js'
+import { driveAround } from './drive.js'
 
 const data = read('traffic')
-const START = 16 * 3600 + 50 * 60
 /** The outlines are a little smaller than the vehicles, because the calculation has steps. */
 const SCRATCH = 0.12
 const half = BUS.width / 2 - SCRATCH
@@ -21,24 +18,7 @@ const busRing = (place) => [[-half, FRONT], [half, FRONT], [half, REAR], [-half,
 const away = (a, b) => Math.hypot(a.place.x - b.place.x, a.place.z - b.place.z)
 
 /** Cars and buses around a place. `each(world)` runs twice a second. */
-function run([x, z], seconds, each) {
-  const streets = new Streets(data)
-  const signals = new Signals(data.plans)
-  const finder = new GateFinder(gatePlaces(streets))
-  const ways = tracks.map((track) => ({ ...track, gates: finder.along(track) }))
-  const fleet = new Fleet(new Timetable(rides), (k) => ways[k], { signals })
-  const traffic = new Traffic(streets, signals)
-  fleet.start(START)
-  for (let k = 0; k < seconds * 10; k++) {
-    fleet.step(0.1, { guests: traffic.cars })
-    signals.clock = fleet.clock
-    traffic.buses = fleet.buses.filter(({ place }) => Math.hypot(place.x - x, place.z - z) < 560)
-    // At once, because the number of steps in a frame depends on the speed of the computer.
-    if (!k) traffic.fill(x, z)
-    traffic.update(0.1, x, z)
-    if (k % 5 === 0) each({ traffic, fleet, signals, streets, seconds: k / 10 })
-  }
-}
+const run = (place, seconds, each) => driveAround(place, seconds, (world) => Math.round(world.seconds * 10) % 5 || each(world))
 
 // Riia and Turu, Riia and Vaksali, the ring road at Lõunakeskus, and Kalda tee.
 for (const place of [[381, 239], [-542, 1105], [-2300, 2300], [1800, 960]]) test(`at ${place} cars and buses do not touch, nobody jumps, and the traffic flows`, () => {
@@ -94,7 +74,7 @@ test('cars come into being and leave where the fog hides them, and stop at red l
 
 test('after a jump nobody sees the cars before all of them are on their way', () => {
   const streets = new Streets(data)
-  const traffic = new Traffic(streets, new Signals(data.plans))
+  const traffic = new Traffic(streets, new Signals(data.plans), { now: steadyClock() })
   const places = [[381, 239], [-100, 0], [381, 239]]
   for (const [x, z] of places) {
     let frames = 0
@@ -114,10 +94,23 @@ test('after a jump nobody sees the cars before all of them are on their way', ()
   for (const street of streets.list) for (const lane of [...street.lanes.values()].flat()) assert.ok(lane.cars.every((c) => known.has(c)))
 })
 
+test('a slow computer needs more frames for the cars of a new place, and only the clock decides how many', () => {
+  const framesWith = (now) => {
+    const traffic = new Traffic(new Streets(data), new Signals(data.plans), { now })
+    let frames = 1
+    for (traffic.update(0, 381, 239); traffic.arriving; frames++) traffic.update(0, 381, 239)
+    return [frames, traffic.cars.length]
+  }
+  const [[fast, all], [slow, same]] = [framesWith(steadyClock(0)), framesWith(steadyClock(2))]
+  assert.deepEqual([fast, all > 10, same], [2, true, all])
+  assert.ok(slow > 60, `${slow} frames`)
+  assert.deepEqual(framesWith(steadyClock(2)), [slow, all])
+})
+
 /** One street of 600 m to the east, seen from far away. */
 function shortStreet() {
   const streets = new Streets({ streets: [[[0, 0, 6000, 0], 74, 1, 1, 50, 5, 40, -1, -1]], turns: [] })
-  const traffic = new Traffic(streets, new Signals())
+  const traffic = new Traffic(streets, new Signals(), { now: steadyClock() })
   traffic.fill(300, 60)
   traffic.update(0.1, 300, 60)
   return traffic

@@ -59,9 +59,9 @@ export class Traffic {
   counted = 0
   spots = []
 
-  /** Nobody sees a car beyond `sight` metres. */
-  constructor(streets, signals, { seed = 24, density = 1, sight = 480 } = {}) {
-    Object.assign(this, { streets, signals, density, sight, random: rng(seed) })
+  /** Nobody sees a car beyond `sight` metres. `now` is a clock in milliseconds for the time limits of a frame. */
+  constructor(streets, signals, { seed = 24, density = 1, sight = 480, now = () => performance.now() } = {}) {
+    Object.assign(this, { streets, signals, density, sight, now, random: rng(seed) })
   }
 
   #survey(x, z) {
@@ -136,8 +136,8 @@ export class Traffic {
     this.at = [x, z]
     if (!this.#arrive(isJump)) return
     for (let left = dt; left > 1e-6; left -= LOOK) this.#tick(Math.min(LOOK, left))
-    const end = performance.now() + BUDGET
-    while (this.work && performance.now() < end) if (this.work.next().done) this.work = null
+    const end = this.now() + BUDGET
+    while (this.work && this.now() < end) if (this.work.next().done) this.work = null
     if ((this.counted += dt) < COUNT) return
     this.counted = 0
     if (Math.hypot(this.surveyed[0] - x, this.surveyed[1] - z) > 20) {
@@ -175,8 +175,8 @@ export class Traffic {
     }
     if (!this.arriving) return true
     this.cars = this.hidden
-    const end = performance.now() + FILLING
-    while (this.arriving && performance.now() < end) if (this.arriving.next().done) this.arriving = null
+    const end = this.now() + FILLING
+    while (this.arriving && this.now() < end) if (this.arriving.next().done) this.arriving = null
     this.hidden = this.arriving ? this.cars : null
     if (this.arriving) this.cars = []
     return !this.arriving

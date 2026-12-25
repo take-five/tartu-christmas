@@ -8,6 +8,7 @@ import { GateFinder, gatePlaces } from '../../src/traffic/gates.js'
 import { Signals } from '../../src/traffic/Signals.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { Traffic } from '../../src/traffic/Traffic.js'
+import { steadyClock } from '../clock.js'
 import { rides, tracks } from '../bus/rides.js'
 import { readPaths } from '../town/paths.js'
 import { index, loadTown, read } from '../town/town.js'
@@ -26,7 +27,7 @@ export function runCity([x, z], seconds, each, { limit = 150, seed = 3 } = {}) {
   const finder = new GateFinder(gatePlaces(streets))
   const ways = tracks.map((track) => ({ ...track, gates: finder.along(track) }))
   const fleet = new Fleet(new Timetable(rides), (k) => ways[k], { signals })
-  const traffic = new Traffic(streets, signals, { seed: 21 + seed })
+  const traffic = new Traffic(streets, signals, { seed: 21 + seed, now: steadyClock() })
   const pool = new PathPool({ network, walk: city.terrain.walk, cast, limit, random: rng(seed) })
   const road = pool.strollers.road = new Road({ traffic, signals, plans: data.plans })
   pool.strollers.covered = (px, pz) => road.vehicles.find((v) => covers(v, px, pz))

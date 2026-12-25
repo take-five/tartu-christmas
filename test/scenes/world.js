@@ -5,6 +5,7 @@ import { clearInCity } from '../../src/people/obstacles.js'
 import { Signals } from '../../src/traffic/Signals.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { Traffic } from '../../src/traffic/Traffic.js'
+import { steadyClock } from '../clock.js'
 import { centrePaths } from '../town/paths.js'
 import { loadTown, read } from '../town/town.js'
 
@@ -16,7 +17,7 @@ export function loadCentre() {
   const data = read('traffic')
   const streets = new Streets(data)
   const signals = new Signals(data.plans)
-  const traffic = new Traffic(streets, signals, { seed: 5 })
+  const traffic = new Traffic(streets, signals, { seed: 5, now: steadyClock() })
   const road = new Road({ traffic, signals, plans: data.plans })
   // A body in the crowd needs 0.4 m. Shoulders may come nearer to a wall for a moment.
   const colliders = cityColliders(city)

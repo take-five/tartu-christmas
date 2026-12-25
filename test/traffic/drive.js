@@ -4,6 +4,7 @@ import { GateFinder, gatePlaces } from '../../src/traffic/gates.js'
 import { Signals } from '../../src/traffic/Signals.js'
 import { Streets } from '../../src/traffic/Streets.js'
 import { Traffic } from '../../src/traffic/Traffic.js'
+import { steadyClock } from '../clock.js'
 import { rides, tracks } from '../bus/rides.js'
 import { read } from '../town/town.js'
 
@@ -17,7 +18,7 @@ export function driveAround([x, z], seconds, each, { seed = 0 } = {}) {
   const finder = new GateFinder(gatePlaces(streets))
   const ways = tracks.map((track) => ({ ...track, gates: finder.along(track) }))
   const fleet = new Fleet(new Timetable(rides), (k) => ways[k], { signals })
-  const traffic = new Traffic(streets, signals, { seed: 24 + seed })
+  const traffic = new Traffic(streets, signals, { seed: 24 + seed, now: steadyClock() })
   fleet.start(START + seed * 157)
   const world = { traffic, fleet, signals, streets, data }
   for (let k = 0; k < seconds * 10; k++) {
