@@ -1,0 +1,53 @@
+{
+  "id": 30229883,
+  "address": "Vallikraavi 14a",
+  "sources": {"street": "https://commons.wikimedia.org/wiki/File:Vallikraavi_14,_Tartu_(2025).jpg (Ivo Kruusamägi, CC BY-SA 4.0, 2025-04-02)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 7205616 (2023-05-10), 8095220 (2024-04-27), for looking at only"},
+  "colour": "#8f5346",
+  "surface": "brick",
+  "sideSurface": "brick",
+  "trim": "#2c3138",
+  "frame": "#2f353c",
+  "pipe": "#2c3138",
+  "roof": {"cover": "tin", "colour": "#414a55", "source": "street", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 14.3,
+      "source": "street",
+      "colour": "#3a424c",
+      "surface": "plaster",
+      "zones": [{"to": 3.0, "colour": "#8f5346", "surface": "brick"}],
+      "stripes": [{"from": 3.05, "to": 4.7, "x0": 0.1, "x1": 14.2, "step": 0.55, "w": 0.05, "colour": "#2c3138"}],
+      "pipes": [],
+      "bands": [{"y": 2.75, "h": 0.18, "d": 0.12, "colour": "#8f5346"}],
+      "plinth": {"to": 0.1, "colour": "#33373d", "surface": "plaster"},
+      "windows": [
+        {"x": [2.0], "y": 3.15, "w": 2.6, "h": 1.4, "panes": "triple", "surround": "none"},
+        {"x": [7.15, 12.3], "y": 3.15, "w": 2.6, "h": 1.4, "panes": "triple", "surround": "none", "source": "guess"},
+        {"x": [1.9], "y": 0.75, "w": 2.6, "h": 1.65, "panes": "triple", "surround": "none"},
+        {"x": [12.4], "y": 0.75, "w": 2.6, "h": 1.65, "panes": "triple", "surround": "none", "source": "guess"}
+      ],
+      "doors": [{"x": 4.9, "y": 0.3, "w": 1.1, "h": 2.3, "colour": "#2c3138"}, {"x": 9.4, "y": 0.3, "w": 1.1, "h": 2.3, "colour": "#2c3138", "source": "guess"}],
+      "canopies": [{"x": 4.9, "y": 2.65, "w": 1.6, "d": 1.0, "colour": "#2c3138"}, {"x": 9.4, "y": 2.65, "w": 1.6, "d": 1.0, "colour": "#2c3138", "source": "guess"}]
+    },
+    {
+      "ringPoint": 4,
+      "length": 5.8,
+      "source": "street",
+      "windows": [],
+      "lamps": [{"x": 3.7, "y": 2.3}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 5.8,
+      "source": "guess",
+      "windows": []
+    },
+    {
+      "ringPoint": 0,
+      "length": 14.4,
+      "source": "guess",
+      "windows": []
+    }
+  ]
+}

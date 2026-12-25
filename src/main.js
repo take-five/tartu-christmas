@@ -215,7 +215,7 @@ async function start() {
     snowfall.geometry.setDrawRange(0, picture.isBare ? BARE_FLAKES : Infinity)
     snowfall.keepOut(life.buses?.ride.bus, rooms.shown?.room)
     sound.update(dt, heard)
-    picture.draw(t, dt)
+    picture.draw(t, dt, Boolean(rooms.inside?.room.hall))
     photos.develop(renderer.domElement)
   }
   // Used by tools/measure.mjs.

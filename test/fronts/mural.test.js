@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mural } from '../../src/city/fronts/mural.js'
+import { mural, painting } from '../../src/city/fronts/mural.js'
 import { wallFrame } from '../../src/geo/MeshBuilder.js'
 import { createContext } from '../../src/tiles/buildTile.js'
 
@@ -56,4 +56,30 @@ test('shapes that overlap never lie in the same plane, because their pixels woul
     const bad = triangles.flatMap((a, i) => triangles.slice(i + 1).filter((b) => Math.abs(a[0][2] - b[0][2]) < 0.006 && overlap(a, b) > 0.002))
     assert.equal(bad.length, 0, `${bad.length} pairs`)
   }
+})
+
+const L_SHAPE = { colour: '#0a5a72', points: [[1, 1], [9, 1], [9, 3], [3, 3], [3, 8], [1, 8]] }
+const SQUARE = { colour: '#ff0000', points: [[4, 2], [6, 2], [6, 5], [4, 5]] }
+function paint(shapes, holes = []) {
+  const ctx = createContext()
+  painting(ctx, wall, shapes, holes, (x) => 20 - x)
+  const { position, index } = ctx.builders.plaster
+  const corner = (i) => position.slice(index[i] * 3, index[i] * 3 + 3)
+  return Array.from({ length: index.length / 3 }, (_, k) => [0, 1, 2].map((n) => corner(k * 3 + n)))
+}
+const area = ([a, b, c]) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+
+test('a described shape has its own outline, also with a corner that goes inwards', () => {
+  const triangles = paint([L_SHAPE])
+  assert.ok(Math.abs(triangles.reduce((sum, t) => sum + area(t), 0) - 26) < 1e-6)
+  assert.deepEqual(triangles.map(middle).filter(([x, y]) => x > 3 && y > 3), [])
+})
+
+test('a later shape lies in front of an earlier one, and a window stays free', () => {
+  const triangles = paint([L_SHAPE, SQUARE], [{ s0: 18, s1: 18.5, y0: 4, y1: 5 }])
+  const depth = (list) => [...new Set(list.map(([[, , z]]) => Number(z.toFixed(3))))]
+  assert.deepEqual(depth(triangles), [0.012, 0.024])
+  // The window goes from 1.5 to 2 m along x.
+  assert.deepEqual(triangles.map(middle).filter(([x, y]) => x > 1.51 && x < 1.99 && y > 4.01 && y < 4.99), [])
+  assert.ok(Math.abs(triangles.reduce((sum, t) => sum + area(t), 0) - 26 - 6 + 0.5) < 1e-6)
 })

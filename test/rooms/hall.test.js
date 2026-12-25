@@ -42,3 +42,12 @@ for (const room of MALLS) test(`${room.name}: the grid of the light is small`, a
   assert.ok(uniforms.hallColour.value.image.data.byteLength * 2 < 1.5 * MB)
   assert.ok(uniforms.hallColour.value.image.data.some((v) => v > 0))
 })
+
+test('a shop shows the same kind of goods in every mall, and burgers are not sold in a bar', () => {
+  const kinds = new Map()
+  for (const { hall } of MALLS) for (const { name, kind } of hall.storeys.flatMap(({ sides, islands = [] }) => [sides, ...islands]).flat()) if (name) {
+    assert.equal(kind, kinds.get(name) ?? kind, name)
+    kinds.set(name, kind)
+  }
+  assert.deepEqual(['HESBURGER', 'KFC', 'MYSUSHI', 'KLICK'].map((name) => kinds.get(name)), ['fast', 'fast', 'sushi', 'phones'])
+})

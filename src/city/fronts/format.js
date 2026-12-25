@@ -19,6 +19,7 @@ const SIZE = number(0.05, 60)
 /** The longest side of a shopping centre has 88 m. */
 /** The middles of a row, as a list or as { from, to, count } at equal distances. */
 const row = listOr(X, { from: X, 'from!': true, to: X, 'to!': true, count: number(2, 60), 'count!': true })
+const spot = { test: (v) => Array.isArray(v) && v.length === 2 && X.test(v[0]) && Y.test(v[1]), say: 'a point [x, y] on the wall' }
 const DORMERS = ['box', 'arch', 'eye', 'tri']
 const surface = oneOf(Object.keys(SURFACE))
 
@@ -41,6 +42,8 @@ const FACE = {
   gable: { x: X, 'x!': true, w: SIZE, 'w!': true, rise: SIZE, 'rise!': true, lunette: SIZE, oval: SIZE, curved: yes },
   // A painting on the wall. `x` is its middle, and openings stay free.
   mural: { x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, h: SIZE, 'h!': true },
+  // A painting as flat shapes. A later one lies in front, and openings stay free. It can reach into the gable.
+  painting: listOf({ colour, 'colour!': true, points: listOf(spot), 'points!': true }),
   balconies: listOf({ x: X, 'x!': true, y: Y, 'y!': true, w: SIZE, 'w!': true, d: number(0.3, 3), 'd!': true, colour, parapet: colour, columns: listOf(X), greens: yes }),
   // A bay hangs on the wall from `y` to `y + h`. A tower is one more storey above the eave, under a steep roof of the height `roof`.
   // On a cut corner it can be wider than the wall,
@@ -120,6 +123,13 @@ function wallProblems(wall, real, path, measured) {
   return wallParts(wall, { length: real.length, tops: real.tops, usual: Math.max(...real.eaves) }).flatMap((part, i) => partProblems(part, real, wall.parts ? `${path}.parts[${i}]` : path, { measured, extent }))
 }
 
+/** The height of the measured roof above the wall at `x`. The tops count from the right end of the wall. */
+function roofOver({ length, tops = [] }, x) {
+  const s = length - x
+  const top = tops.find(({ s0, s1 }) => s >= s0 - 0.01 && s <= s1 + 0.01)
+  return top && top.y0 + ((top.y1 - top.y0) * (s - top.s0)) / (top.s1 - top.s0)
+}
+
 function partProblems({ front: wall, from, to, eave }, real, path, { measured, extent }) {
   const problems = []
   const size = extent === 'wall' ? `a wall of ${real.length.toFixed(2)} m` : `a part from ${from.toFixed(2)} to ${to.toFixed(2)} m`
@@ -164,6 +174,7 @@ function partProblems({ front: wall, from, to, eave }, real, path, { measured, e
   for (const { x, w, from: low = real.soil, to: high = low } of [wall.pilasters ?? []].flat()) for (const m of x) within('pilasters', [m - w / 2, m + w / 2, low, high])
   if (wall.gable) within('gable', [wall.gable.x - wall.gable.w / 2, wall.gable.x + wall.gable.w / 2, real.soil, real.soil])
   if (wall.mural) within('mural', [wall.mural.x - wall.mural.w / 2, wall.mural.x + wall.mural.w / 2, wall.mural.y, wall.mural.y + wall.mural.h])
+  for (const [i, { points }] of (wall.painting ?? []).entries()) for (const [x, y] of points) within(`painting[${i}]`, [x, x, y, y], roofOver(real, x) ?? eave)
   if (wall.plinth) within('plinth', [from, from, wall.plinth.to, wall.plinth.to])
   if (wall.mansard && !measured) problems.push(`${path}.mansard needs a measured roof`)
   ;(wall.zones ?? []).forEach(({ to: top }, i, all) => {
