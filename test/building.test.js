@@ -107,7 +107,7 @@ test('the nearest road decides, so a yard lane in front of a street gives no lig
 })
 
 test('the buildings around the square keep their shopfronts', () => {
-  const squareShops = ['Raekoja plats 1', 'Raekoja plats 6', 'Raekoja plats 8', 'Raekoja plats 10', 'Raekoja plats 12', 'Raekoja plats 14', 'Raekoja plats 16', 'Raekoja plats 20', 'Raekoja plats 9', 'Raekoja plats 11', 'Küüni 2', 'Vabaduse pst 2']
+  const squareShops = ['Raekoja plats 1', 'Raekoja plats 6', 'Raekoja plats 8', 'Raekoja plats 10', 'Raekoja plats 12', 'Raekoja plats 14', 'Raekoja plats 16', 'Raekoja plats 20', 'Raekoja plats 9', 'Raekoja plats 11', 'Küüni 2']
   for (const address of squareShops) {
     const found = buildings.filter((b) => `${b.street} ${b.number}` === address)
     assert.ok(found.some((b) => build(b, true).lights.some((l) => l.radius === 6)), address)

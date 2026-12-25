@@ -42,8 +42,11 @@ No photo or map confirms these details. They need a source and not repair work.
 - Raekoja plats 8, 10 and 12, and Küüni 1, 2, 3 and 5: the newest state is from photos of 25 December 2026 taken on the spot. They show the ground floors on one side only. The menus, the pictures on the round signs of Pahad Poisid and the coats of arms on the city flags are left out or simpler
 - Küüni: the letters of the steel bicycle rack at Küüni 1 are partly hidden on the photo, so KÜÜNI is a guess. The posters in the white frames are our own
 - Raekoja plats 8: the west wall is a guess, and the relief on the attic is missing
-- Raekoja plats 11: the small towers on the roof are missing, the bays are flat, and part of the ground floor is a guess
-- Raekoja plats 20: the east wall is a guess, and the statues are simple figures
+- Raekoja plats 11 and Vabaduse pst 2: the ground floor is from photos of 2015, 2022 and 2025. The ground floor of Vabaduse pst 2 towards the river is behind trees on all photos, and its windows are a guess
+- Raekoja plats 20: the rooms behind the arched windows towards the river are shown as offices, and that is a guess. The statues are simple figures
+- Vabaduse pst 4: the photos are from 2022 to 2024. The wall towards Raekoja plats 20 has no windows, and that is a guess. We do not know who uses the house, and its windows are dark
+- Küütri 14: the street photos are from October 2015, and the photos from the air are from 2022 to 2024. The kind of the rooms on the ground floor is a guess
+- Poe 8: we have photos from the air only. Trees and a long roof hide the ground floor towards the park, and its windows and its door are a guess
 - Loore: the lit sign in winter is a guess. Väike Kuuba: the heights and the place of the outside stairs are guesses. No source gives the name of the middle pavilion, and that it is closed in winter is a guess
 - Statues: no photo was found of Faehlmann and none from near of Tubin, and Schmidt was not compared with one. For this reason the pillar of Faehlmann and the direction of Tubin are guesses. The Latin text for Gustav II Adolf and the colours in lamp light are guesses too
 - Ülikooli 16: its lamps and the light on the painting are guesses
