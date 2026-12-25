@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 import { rgb } from '../../geo/MeshBuilder.js'
 
 // The painting on the south gable of Ülikooli 16. Students painted it in 2006 and 2007 after a lithograph from 1860 by
@@ -95,12 +96,13 @@ const overlap = (a, b) => [a, b].every((shape) => shape.every((p, i) => {
   return Math.max(...ka) > Math.min(...kb) + 1e-6 && Math.max(...kb) > Math.min(...ka) + 1e-6
 }))
 
-/** Gives each shape a layer above all earlier shapes that it covers. Two shapes in one plane flicker where they overlap. */
+/** Gives each shape, a list of convex parts, a layer above all earlier shapes that it covers. Two shapes in one plane flicker where they overlap. */
 function layered(list) {
   const done = []
-  for (const [, colour, points] of list.toSorted((a, b) => a[0] - b[0])) {
-    const layer = 1 + Math.max(0, ...done.filter((d) => overlap(d.points, points)).map((d) => d.layer))
-    done.push({ layer, colour, points })
+  for (const [, colour, ...parts] of list.toSorted((a, b) => a[0] - b[0])) {
+    const covers = (d) => d.parts.some((a) => parts.some((b) => overlap(a, b)))
+    const layer = 1 + Math.max(0, ...done.filter(covers).map((d) => d.layer))
+    done.push({ layer, colour, parts })
   }
   return done
 }
@@ -129,10 +131,23 @@ function around(points, { s0, s1, y0, y1 }) {
   return pieces
 }
 
+/** Draws shapes of any outline on a wall between its openings. Their points are { x, y } of the wall, and `sOf` gives the place along it. */
+export function painting(ctx, wall, shapes, holes, sOf) {
+  const out = [wall.n[0], 0, wall.n[1]]
+  const flat = shapes.map(({ colour, points }, i) => {
+    const outline = points.map(([x, y]) => new THREE.Vector2(sOf(x), y))
+    return [i, rgb(colour), ...THREE.ShapeUtils.triangulateShape(outline, []).map((corners) => corners.map((k) => outline[k].toArray()))]
+  })
+  for (const { layer, colour, parts } of layered(flat)) {
+    const pieces = holes.reduce((all, hole) => all.flatMap((piece) => around(piece, hole)), parts)
+    for (const piece of pieces) ctx.plaster.poly(piece.map(([s, y]) => wall.at(s, y, LAYER * layer)), out, colour)
+  }
+}
+
 /** Draws the painting on a wall between its openings. `s` is its middle, `y` its lower edge, and `holes` are { s0, s1, y0, y1 }. */
 export function mural(ctx, wall, { s, y, w, h }, holes, near) {
   const out = [wall.n[0], 0, wall.n[1]]
-  for (const { layer, colour, points } of layered(shapes(near))) {
+  for (const { layer, colour, parts: [points] } of layered(shapes(near))) {
     // `s` grows to the left for a person in front of the wall.
     let pieces = [points.map(([u, v]) => [s + w / 2 - (u / SIZE[0]) * w, y + (v / SIZE[1]) * h])]
     for (const hole of holes) pieces = pieces.flatMap((piece) => around(piece, hole))

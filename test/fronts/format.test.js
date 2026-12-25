@@ -66,6 +66,15 @@ test('impossible data gives one clear message', () => {
   assert.deepEqual(problems({}, {}, null), ['the map has no ordinary house with the id 7'])
 })
 
+test('a painting can reach into the gable, but not above its roof', () => {
+  const tops = [{ s0: 0, s1: 5, y0: 8, y1: 11 }, { s0: 5, s1: 10, y0: 11, y1: 8 }]
+  const real = { ...house, measured: true, walls: [wall(3, { tops })] }
+  const painted = (top) => problems({ painting: [{ colour: '#112233', points: [[1, 1], [9, 1], top] }] }, {}, real)
+  assert.deepEqual(painted([5, 10.9]), [])
+  assert.match(painted([2, 10.9])[0], /painting\[0\] ends at 10\.90 m, above the wall, which is 9\.20 m high/)
+  assert.match(painted([10.5, 3])[0], /painting\[0\] goes from 10\.50 to 10\.50 m/)
+})
+
 test('a wall with parts of different height is possible when each part has its own entry', () => {
   const tops = [{ s0: 0, s1: 4, y0: 5, y1: 5 }, { s0: 4, s1: 10, y0: 8, y1: 9 }]
   const real = { ...house, measured: true, walls: [wall(3, { eaves: [5, 8], tops })] }
