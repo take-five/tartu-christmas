@@ -1,11 +1,12 @@
 import { distanceToSegment } from '../geo/polygon.js'
+import { mealOf } from '../people/dining.js'
 import { nearestPath } from '../people/network.js'
 import { linger } from '../people/linger.js'
 import { advance, play } from '../people/playback.js'
 import { turn } from '../people/turn.js'
 import { stepTo } from '../passengers/moves.js'
 import { rng } from '../random.js'
-import { sittingAt, undress, wrapUp } from './guests.js'
+import { BAR, TOP, sittingAt, undress, wrapUp } from './guests.js'
 import { waysIn } from './ways.js'
 
 /** Seconds until the first visitor and between two visitors, at the counter, and on a chair. */
@@ -32,7 +33,7 @@ const isIn = ([, v]) => v > BEHIND - 0.3
 /**
  * One passer-by after another who comes into a room, orders at the counter, sits down for a while and goes back to the street.
  * It works only while the page draws the room. `visits` of the room has `order`, the place at the counter with its `turn`, and
- * `seats`, the free ones in the form of the guests.
+ * `seats`, the free ones in the form of the guests. `meal` is what the visitor has at a table.
  */
 export class Visits {
   /** The visitor, or null. */
@@ -92,7 +93,7 @@ export class Visits {
       if (step.isWarm) this.#change(true)
       if (step.until ? step.until() : (step.wait -= dt) <= 0) steps.shift()
     }
-    if (act !== 'sit' && !step.slide) {
+    if (act !== 'sit' && act !== 'dine' && !step.slide) {
       p.floor = this.walk(p.x, p.z, p.floor)
       p.y += (p.floor - p.y) * Math.min(1, CLIMB * dt)
     }
@@ -228,7 +229,7 @@ export class Visits {
   }
 
   #served() {
-    const { person: p, room: { visits: { order, seats } }, random } = this
+    const { person: p, room: { visits: { order, seats, meal } }, random } = this
     p.act = 'drink'
     const seat = random() < TAKEAWAY ? null : random.pick(seats)
     const way = seat && this.find(order.at, seat.at)
@@ -236,12 +237,16 @@ export class Visits {
     const [x, z] = this.#at(...seat.at)
     const heading = this.#heading(seat.turn)
     const up = this.#at(...way.at(-1))
+    const { table = TOP } = seat
+    const dines = seat.seat < BAR && Boolean(p.character.acts.dine)
+    const act = dines ? 'dine' : 'sit'
     this.steps = [
       ...this.#go(way),
-      { run: () => { p.act = 'sit' } },
-      { slide: { x, z, y: sittingAt(p, this.floor, seat.seat), heading }, time: SIT, act: 'sit' },
-      { wait: random.range(...STAY), act: 'sit', heading, isWarm: true },
-      { until: () => this.#change(false), act: 'sit', heading },
+      { run: () => { Object.assign(p, { act, meal: dines ? mealOf(meal, this.floor + table) : null }) } },
+      { slide: { x, z, y: sittingAt(p, this.floor, seat.seat, dines && table), heading }, time: SIT, act },
+      { wait: random.range(...STAY), act, heading, isWarm: true },
+      { until: () => this.#change(false), act, heading },
+      { run: () => { p.meal = null } },
       { slide: { x: up[0], z: up[1], y: this.floor, heading }, time: SIT, act: 'idle' },
       { run: () => this.#leave(way.at(-1)) },
     ]

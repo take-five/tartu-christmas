@@ -1,13 +1,22 @@
+import { mealOf, seatTogether } from '../people/dining.js'
 import { linger } from '../people/linger.js'
 import { advance, createMotion } from '../people/playback.js'
+import { TABLE } from '../people/tableware/holding.js'
 import { placeOn, walk } from './mall/walkers.js'
 
 /** The recordings of people who sit are from chairs of this height, in metres. */
 const USUAL_SEAT = 0.5
-const BAR = 0.6
+export const BAR = 0.6
+/** The height of most tables. */
+export const TOP = 0.76
+/** Somebody on a chair goes up or down by at most this much, so that the hands lie on the table. In metres. */
+const FITS = 0.02
 
-/** How high somebody is who sits on a seat of the height `seat`. */
-export const sittingAt = ({ character: { clips }, acts, scale }, floor, seat) => floor + seat - (clips[acts.sit].seat_height ?? USUAL_SEAT) * scale
+/** How high somebody is who sits on a seat of the height `seat`, at a table of the height `table` or at none. */
+export function sittingAt({ character: { clips }, acts, scale }, floor, seat, table) {
+  const fit = table ? Math.max(-FITS, Math.min(FITS, table - seat - TABLE * scale)) : 0
+  return floor + seat + fit - (clips[acts.sit].seat_height ?? USUAL_SEAT) * scale
+}
 
 /** The clothes of a twin have their own colours. */
 const OWN = { hair: '#ffffff', carried: null, check: false }
@@ -35,7 +44,7 @@ export function peopleOf(room, floor, cast, wardrobe) {
   const those = (isWanted) => cast.all.filter((c) => c.indoors && isWanted(c) && !taken.has(c.id)).map(({ id }) => id)
   const light = room.hall || room.isBright ? 'bright' : 'room'
   const standing = [...room.staff, ...room.guests].map((guest, i) => {
-    const { at, turn = 0, seat, look, who, isWarm } = guest
+    const { at, turn = 0, seat, look, who, isWarm, meal, table = TOP } = guest
     const isStaff = i < room.staff.length
     const { n } = room.stand(at, turn, 0)
     const [x, z] = room.frame.at(...at)
@@ -44,18 +53,20 @@ export function peopleOf(room, floor, cast, wardrobe) {
     if (ids) taken.add(person.character.id)
     const { character, acts } = person
     // Hands on the table and not in the lap. The stool at a bar is higher, and the table too.
-    const act = guest.act === 'sit' && isWarm && seat < BAR && character.acts?.dine ? 'dine' : guest.act ?? 'idle'
+    const act = guest.act === 'sit' && (isWarm || meal) && seat < BAR && character.acts?.dine ? 'dine' : guest.act ?? 'idle'
     const twin = ids && wardrobe.take(character)
     if (twin) undress(person, twin)
     const clip = acts[act]
     const level = floor + room.levelOf(guest)
-    const y = seat ? sittingAt(person, level, seat) : level
+    const y = seat ? sittingAt(person, level, seat, act === 'dine' && table) : level
     return Object.assign(person, {
       x, y, z, act, heading: Math.atan2(n[0], n[1]), speed: 0, isGuest: true, inside: true, light, slope: flat(level),
+      meal: meal && act === 'dine' ? mealOf(meal, level + table) : null,
       look: { ...person.look, ...(isStaff && APRON), ...look },
       motion: createMotion(clip, (i * 1.7) % character.clips[clip].duration),
     })
   })
+  seatTogether(standing)
   const walking = room.walkers.map((walker) => {
     const { way, far } = walker
     const { at } = placeOn(way, far)
