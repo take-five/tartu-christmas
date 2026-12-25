@@ -43,6 +43,7 @@
 - Kassitoome: the slope has lamps, strings of lights and sled tracks. Children ride down on four kinds of sled, walk up again with the sled on a rope and wait for their turn, and parents watch. It is in the "Go to" menu
 - Well-known houses in the centre: Tampere Maja, Elektriteater, Zeppelin, Genialistide Klubi, Jakobi 2, Munga 12, Ülikooli 6, 18a and 18b, the signs of Hotel Soho and Hotel Barclay, and the wall with arches at the corner of Ülikooli and Gildi
 - 28 office houses outside the centre have several storeys, where they had one very high one. 58 small high shops have a shop floor and normal storeys above
+- Buses leave a stop early when a car waits behind them, and streets that join keep their lanes. At Riia and Turu a car waits 14 seconds on average, where it was 29. `node tools/traffic/waits.mjs` measures all crossings
 - Car parks in the whole city have mostly bare lanes, thin snow between the cars and partly visible lines. Places outside the centre no longer keep white ground when the page asks for a tile too early
 - Lõunakeskus with its orange walls, round roof, entrances, signs, car park decks, cinema and sign post at the ring road, from photos of 2024 to 2026. It is in the Go to menu again
 - Raatuse street from the crossing with Pikk to number 82: 14 houses, pavements, lamps, fences, a hedge and signs from photos. Street files now work outside the centre too
@@ -96,7 +97,6 @@
 At most four tasks at the same time. After each round: merge, all tests, speed and heat, new page.
 
 - Round 1: speed on tablets with a readout at `?stats`. The cursor with a touchpad and the help text during a ride. Late pictures on the laptop. Blocked footpaths and passages through houses
-- Round 4: waiting times at Riia and Turu
 
 ## Next
 - Realistic ordinary houses and the space between them, block by block, with the pipeline of photos, data files, one generator and comparison. Raekoja plats, Rüütli and Küüni are described
@@ -156,7 +156,10 @@ Details that no source confirms are in `GUESSES.md`.
 - Some stop signs stand up to 9 m from the front door of the bus
 - About 1 jump in 30 has one picture of 33 ms, at changing places (Kassitoome, bus station, Christmas tree, Leaning House). The cause is not known
 - A jump to a new place takes about 0.1 s longer than before, and the cars appear some frames after it
-- Queues form near the roundabout at Lõunakeskus and at the crossing of Riia and Turu. At Riia and Turu a car waits 46 seconds on average, and a few wait for 3 to 4.5 minutes. Buses there wait for up to 3 minutes
+- Cars block each other for up to 27 minutes in front of the museum at (701, -1747), because the lanes of the two directions overlap. Long queues also stay at Narva mnt and Puiestee, and at Kalda tee (1485, 726)
+- Cars touch another vehicle 2 to 3 times in an hour of simulated traffic in the centre, for example on Vabaduse puiestee near (128, -110). A few cars pass a red light
+- With people on the streets, one bus waited 152 seconds at Riia and Turu. The reason is not known
+- At a fork of three lanes into two streets, two lanes become one. A repair helped at Kalda tee and made the queues at Lõunakeskus longer, and it was left out
 - The phases of the traffic lights are guesses, and all left turns share the green light with the traffic from the front. There are no turning arrows
 - Where the map has a cycleway or a pavement inside a street, as at Raekoja plats near (149, -47), people walk on the street without looking, and slow cars touch them. This is about 1 % of the places where a path meets a lane
 - At a red light other people push a person over the line of the kerb at times, by up to 0.6 m

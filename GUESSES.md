@@ -60,3 +60,5 @@ No photo or map confirms these details. They need a source and not repair work.
 - Shops with a plan below 1000 m²: 4.5 m for the ground floor and about 3.5 m for each storey above
 - Car parks: lanes of 6 m, spaces of 2.6 x 5 m at right angles to the lane, and the amount of snow
 - Lõunakeskus: the places and sizes of the snow piles and banks, and the edges of the cleared paving
+- Buses leave before their time when a car waits behind them. Real buses wait for the timetable
+- Where two streets join, each one keeps its own lane. The map does not say this
