@@ -1,0 +1,30 @@
+{
+  "id": 714912,
+  "address": "Raatuse 96",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1030082954065842 (richlv, CC BY-SA 4.0, 2019-04-21)", "front2": "https://www.mapillary.com/app/?pKey=1733092683565673 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#57412f",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#a96a3e",
+  "frame": "#f0eee8",
+  "pipe": "#7c8488",
+  "roof": {"cover": "tin", "colour": "#8d9ba3"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 10.7,
+      "source": "front",
+      "plinth": {"to": 1.25, "colour": "#93897c", "surface": "roughcast", "cellar": {"x": [2.9, 7.6], "y": 0.4, "w": 1.2, "h": 0.5}},
+      "windows": [{"x": [2.85, 6.1, 9.2], "y": 2.15, "w": 1.2, "h": 1.75, "panes": "cross", "surround": "boards"}],
+      "pilasters": {"x": [4.45, 7.75], "w": 0.16, "d": 0.1, "from": 1.25, "to": 4.6, "colour": "#8f6c48"},
+      "bands": [{"y": 1.25, "h": 0.35, "d": 0.05, "colour": "#9a5f38"}]
+    },
+    {
+      "ringPoint": 3,
+      "length": 11.9,
+      "source": "front2",
+      "windows": [{"x": [8.3], "y": 2.1, "w": 0.9, "h": 1.4, "panes": "cross", "surround": "boards"}],
+      "plinth": {"to": 0.8, "colour": "#93897c", "surface": "roughcast"}
+    }
+  ]
+}

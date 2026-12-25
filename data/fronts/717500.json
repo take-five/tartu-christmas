@@ -1,0 +1,36 @@
+{
+  "id": 717500,
+  "address": "Raatuse 92",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=587459378848521 (richlv, CC BY-SA 4.0, 2019-04-21)", "front2": "https://www.mapillary.com/app/?pKey=469354220794547 (richlv, CC BY-SA 4.0, 2019-04-21)", "side": "https://www.mapillary.com/app/?pKey=170595448316310 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#c89a3c",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#7d5a2c",
+  "frame": "#f1efe8",
+  "pipe": "#6d8a68",
+  "roof": {"cover": "slick", "colour": "#93383a"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 10.4,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 1.65, "plinth": {"to": 0.95, "colour": "#c9b79b", "surface": "plaster"}},
+        {"from": 1.65, "to": 9.1, "plinth": {"to": 0.95, "colour": "#c9b79b", "surface": "plaster", "cellar": {"x": [3.3, 7.95], "y": 0.3, "w": 1.2, "h": 0.5}}, "windows": [{"x": [3.3], "y": 1.75, "w": 1.15, "h": 1.7, "panes": "cross", "surround": "boards"}, {"x": [7.95], "y": 1.75, "w": 0.95, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [3.3], "y": 5.35, "w": 1.1, "h": 1.65, "panes": "cross", "surround": "boards"}, {"x": [7.95], "y": 5.35, "w": 0.95, "h": 1.6, "panes": "cross", "surround": "boards"}], "panels": [{"x": [3.3, 7.95], "y": 3.6, "w": 1.35, "h": 1.65, "d": 0.03, "colour": "#a87a34", "surface": "uprightBoards"}], "doors": [{"x": 5.65, "y": 0.35, "w": 0.85, "h": 2.15, "colour": "#5a3626", "surround": "flat", "trim": "#ece6d8"}], "canopies": [{"x": 5.65, "y": 2.6, "w": 1.9, "d": 0.55, "rise": 0.4, "colour": "#8d8577"}], "bands": [{"y": 4.6, "h": 0.08, "d": 0.05, "colour": "#7d5a2c"}], "gable": {"x": 5.9, "w": 4.6, "rise": 1.4, "curved": true, "oval": 0.55}},
+        {"from": 9.1, "to": 10.4, "plinth": {"to": 0.95, "colour": "#c9b79b", "surface": "plaster"}}
+      ]
+    },
+    {
+      "ringPoint": 3,
+      "length": 10.7,
+      "source": "side",
+      "colour": "#8a6a32",
+      "windows": [],
+      "painting": [
+        {"colour": "#efeee8", "points": [[5.15, 4.9], [6.45, 4.9], [6.45, 6.2], [5.15, 6.2]]},
+        {"colour": "#4a545c", "points": [[5.23, 4.98], [5.76, 4.98], [5.76, 6.12], [5.23, 6.12]]},
+        {"colour": "#4a545c", "points": [[5.84, 4.98], [6.37, 4.98], [6.37, 6.12], [5.84, 6.12]]}
+      ]
+    }
+  ]
+}
