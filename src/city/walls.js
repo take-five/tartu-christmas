@@ -88,8 +88,9 @@ export async function loadWalls(anisotropy, most = 1024) {
 export const WALL = {
   // Eyes get used to the orange lamps and still see the paint of a house. Without this, green, pink and white walls are all brown.
   neutral: 0.5,
-  vertexPars: 'attribute vec2 surf;\nvarying vec2 vM;\nvarying vec2 vSurf;',
-  vertex: 'vM = uv; vSurf = surf;',
+  // A tile has the water in `wet`, see tiles/pack.js, and a room in `surf`. The missing one is 0.
+  vertexPars: 'attribute vec2 surf;\nattribute float wet;\nvarying vec2 vM;\nvarying vec2 vSurf;',
+  vertex: 'vM = uv; vSurf = surf + vec2( 0.0, wet );',
   pars: 'varying vec2 vM;\nvarying vec2 vSurf;',
   surface: /* glsl */ `
     int layer = int( vSurf.x );

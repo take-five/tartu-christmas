@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DataUtils, HalfFloatType, RGBAFormat, RGBFormat, UnsignedInt101111Type } from 'three'
+import { HalfFloatType, RGBAFormat, RGBFormat, UnsignedInt101111Type } from 'three'
 import { gainAt, lightMap } from '../src/light/Ambient.js'
 import { LightField } from '../src/light/LightField.js'
 import { LightWindow } from '../src/light/LightWindow.js'
+import { packColour, unpackColour } from '../src/light/packLight.js'
 import { regionsOf } from '../src/light/regions.js'
 import { rng } from '../src/random.js'
 
@@ -32,7 +33,7 @@ function windowAt(options, x, z, lights, groundAt) {
 }
 /** deepEqual would print millions of numbers. */
 const assertSame = (a, b) => assert.ok(Buffer.from(a.buffer).equals(Buffer.from(b.buffer)))
-const value = (w, x, y, z) => Array.from(w.colour.subarray(w.offsetAt(x, y, z), w.offsetAt(x, y, z) + 3), DataUtils.fromHalfFloat)
+const value = (w, x, y, z) => unpackColour(w.colour[w.offsetAt(x, y, z)])
 
 for (const [name, options] of Object.entries({ fine: FINE, coarse: COARSE })) {
   test(`${name} window moved in steps equals a window computed at the end position`, () => {
@@ -68,7 +69,7 @@ test('a light at negative coordinates is brightest in its own cell', () => {
   const w = windowAt(FINE, -310, -500, [{ x: at[0], y: at[1], z: at[2], c: [1.6, 0.8, 0.4], radius: 10 }])
   assert.deepEqual(value(w, ...at).map((v) => +v.toFixed(3)), [2, 1, 0.5])
   // Cell -301 is in slot 211, and cell -514 is in slot 254.
-  assert.equal(w.offsetAt(...at), 4 * (211 + 256 * (4 + 32 * 254)))
+  assert.equal(w.offsetAt(...at), 211 + 256 * (4 + 32 * 254))
   assert.deepEqual(value(w, at[0] + 2, at[1], at[2]), value(w, at[0] - 2, at[1], at[2]))
   assert.deepEqual(value(w, at[0] + 11, at[1], at[2]), [0, 0, 0])
 })
@@ -78,16 +79,23 @@ test('light close to a lamp is limited and keeps its colour, and light at a norm
   const w = windowAt(FINE, 0, 0, [lamp])
   const light = [0, 1, 2, 3, 4, 6].map((d) => value(w, 0.5 + d, 3.5, 0.5))
   const brightness = light.map(([r, g, b]) => r * 0.3 + g * 0.6 + b * 0.1)
-  for (const [r, g, b] of light) assert.ok(Math.abs(g / r - 17 / 44) < 0.002 && Math.abs(b / r - 3.3 / 44) < 0.002)
+  for (const [r, g, b] of light) assert.ok(Math.abs(g / r - 17 / 44) < 0.004 && Math.abs(b / r - 3.3 / 44) < 0.004)
   assert.ok(brightness.every((v, i) => i === 0 || v < brightness[i - 1]), `${brightness}`)
   assert.ok(brightness[0] < 3.6 && brightness[1] > 3, `${brightness}`)
   const plain = (d) => (44 * (1 - d ** 2 / 400) ** 2) / (d ** 2 + 0.8)
   for (const [i, d] of [[4, 4], [5, 6]]) assert.ok(Math.abs(light[i][0] / plain(d) - 1) < 0.002)
 })
 
+test('a packed colour is almost the same, from the weakest light to the strongest', () => {
+  assert.deepEqual(unpackColour(packColour(0, 0, 0)), [0, 0, 0])
+  for (const colour of [[2, 1, 0.5], [3.6, 1.4, 0.27], [0.001, 0.0007, 0.0001], [0.9999, 0.9999, 0.9999], [511.9, 3, 1]]) {
+    unpackColour(packColour(...colour)).forEach((v, i) => assert.ok(Math.abs(v - colour[i]) <= Math.max(...colour) / 511, `${v} ${colour[i]}`))
+  }
+})
+
 test('neighbour cells on both sides of the wrap border are neighbours in the world', () => {
   const w = windowAt(FINE, 0, 0, [{ x: 0, y: 4.5, z: 0.5, c: [8, 4, 2], radius: 10 }])
-  assert.equal(w.offsetAt(-0.5, 0, 0) - w.offsetAt(0.5, 0, 0), 255 * 4)
+  assert.equal(w.offsetAt(-0.5, 0, 0) - w.offsetAt(0.5, 0, 0), 255)
   assert.deepEqual(value(w, -0.5, 4.5, 0.5), value(w, 0.5, 4.5, 0.5))
 })
 
@@ -190,8 +198,9 @@ function createCard() {
       if (!held.has(target)) return
       const { data, width, height } = source.image
       for (let z = min.z; z < max.z; z++) for (let y = min.y; y < max.y; y++) {
-        const from = 4 * (min.x + width * (y + height * z))
-        held.get(target).data.set(data.subarray(from, from + 4 * (max.x - min.x)), from)
+        const size = data.length / (width * height * source.image.depth)
+        const from = size * (min.x + width * (y + height * z))
+        held.get(target).data.set(data.subarray(from, from + size * (max.x - min.x)), from)
       }
     },
   }

@@ -16,7 +16,7 @@ function trackGpuMemory() {
     Object.entries({
       1: ['R8', 'R8UI'],
       2: ['RG8', 'R16F', 'DEPTH_COMPONENT16'],
-      4: ['RGBA', 'RGB8', 'RGBA8', 'SRGB8', 'SRGB8_ALPHA8', 'RGB10_A2', 'R11F_G11F_B10F', 'RGB9_E5', 'RG16F', 'R32F', 'R32UI', 'R32I', 'DEPTH_COMPONENT24', 'DEPTH_COMPONENT32F', 'DEPTH24_STENCIL8'],
+      4: ['RGBA', 'RGBA8_SNORM', 'RGB8', 'RGBA8', 'SRGB8', 'SRGB8_ALPHA8', 'RGB10_A2', 'R11F_G11F_B10F', 'RGB9_E5', 'RG16F', 'R32F', 'R32UI', 'R32I', 'DEPTH_COMPONENT24', 'DEPTH_COMPONENT32F', 'DEPTH24_STENCIL8'],
       8: ['RGBA16F', 'RG32F', 'DEPTH32F_STENCIL8'],
       16: ['RGBA32F', 'RGBA32UI', 'RGBA32I'],
     }).flatMap(([bytes, names]) => names.map((name) => [gl[name], Number(bytes)])),

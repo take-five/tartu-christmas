@@ -7,7 +7,7 @@ export function createCard() {
   const drawing = { index: null }
   let object = drawing
   const card = {
-    COPY_WRITE_BUFFER: 1, STATIC_DRAW: 2, FLOAT: 3, UNSIGNED_INT: 4, ELEMENT_ARRAY_BUFFER: 5, VERTEX_ARRAY_BINDING: 6,
+    COPY_WRITE_BUFFER: 1, STATIC_DRAW: 2, FLOAT: 3, UNSIGNED_INT: 4, ELEMENT_ARRAY_BUFFER: 5, VERTEX_ARRAY_BINDING: 6, UNSIGNED_SHORT: 7, HALF_FLOAT: 8, INT_2_10_10_10_REV: 9,
     live: new Set(),
     sent: 0,
     drawing,

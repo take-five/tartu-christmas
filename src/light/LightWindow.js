@@ -1,4 +1,4 @@
-import { DataUtils } from 'three'
+import { packColour, packPart } from './packLight.js'
 
 export const ACROSS = 256
 export const BLOCK = 8
@@ -23,7 +23,7 @@ const key = (bx, bz) => (bx + 32768) * 65536 + bz + 32768
  * World cell i is stored in slot i mod 256. A move therefore changes only the
  * blocks that enter the window, and values that stay do not change.
  * A block is a column of 8 x 8 cells over the full height.
- * Each cell stores the summed colour, softened near lamps, and the average direction to the light.
+ * Each cell stores the summed colour, softened near lamps, and the average direction to the light, in the numbers of packLight.js.
  */
 export class LightWindow {
   dirty = new Set()
@@ -33,8 +33,8 @@ export class LightWindow {
   /** `samples` is the number of points per cell on each axis. One point in a large cell can miss a lamp. */
   constructor({ cell, height, samples = [1, 1, 1] }, groundAt = () => 0) {
     Object.assign(this, { cell, height, samples, groundAt })
-    this.colour = new Uint16Array(ACROSS * height * ACROSS * 4)
-    this.direction = new Uint16Array(this.colour.length)
+    this.colour = new Uint32Array(ACROSS * height * ACROSS)
+    this.direction = new Int8Array(this.colour.length * 4)
     this.colourSum = new Float32Array(BLOCK * height * BLOCK * 4)
     this.directionSum = new Float32Array(this.colourSum.length)
     // Many lamps reach the same cells of a block, and the ground below a cell takes longer than its light.
@@ -131,23 +131,21 @@ export class LightWindow {
     for (const light of lights) this.sum(light, block)
     let from = 0
     for (let k = 0; k < BLOCK; k++) for (let j = 0; j < height; j++) {
-      let to = 4 * ((slot % BLOCKS) * BLOCK + ACROSS * (j + height * (Math.floor(slot / BLOCKS) * BLOCK + k)))
-      for (let i = 0; i < BLOCK; i++, from += 4, to += 4) {
+      let to = (slot % BLOCKS) * BLOCK + ACROSS * (j + height * (Math.floor(slot / BLOCKS) * BLOCK + k))
+      for (let i = 0; i < BLOCK; i++, from += 4, to++) {
         const w = directionSum[from + 3]
         const share = w && soften(w) / w
-        for (let c = 0; c < 3; c++) {
-          this.colour[to + c] = w && DataUtils.toHalfFloat(colourSum[from + c] * share)
-          this.direction[to + c] = w && DataUtils.toHalfFloat(directionSum[from + c] / w)
-        }
+        this.colour[to] = packColour(colourSum[from] * share, colourSum[from + 1] * share, colourSum[from + 2] * share)
+        for (let c = 0; c < 3; c++) this.direction[to * 4 + c] = w && packPart(directionSum[from + c] / w)
       }
     }
   }
 
   clearBlock(slot) {
     for (let k = 0; k < BLOCK; k++) for (let j = 0; j < this.height; j++) {
-      const from = 4 * ((slot % BLOCKS) * BLOCK + ACROSS * (j + this.height * (Math.floor(slot / BLOCKS) * BLOCK + k)))
-      this.colour.fill(0, from, from + BLOCK * 4)
-      this.direction.fill(0, from, from + BLOCK * 4)
+      const from = (slot % BLOCKS) * BLOCK + ACROSS * (j + this.height * (Math.floor(slot / BLOCKS) * BLOCK + k))
+      this.colour.fill(0, from, from + BLOCK)
+      this.direction.fill(0, from * 4, (from + BLOCK) * 4)
     }
   }
 
@@ -192,9 +190,9 @@ export class LightWindow {
     }
   }
 
-  /** Position in the arrays of the cell that contains a world point. */
+  /** Position in `colour` of the cell that contains a world point. In `direction` it is four times as much. */
   offsetAt(x, y, z) {
     const [i, j, k] = [x, y - this.groundAt(x, z), z].map((v, axis) => Math.floor(v / this.cell[axis]))
-    return 4 * (mod(i, ACROSS) + ACROSS * (Math.max(0, Math.min(this.height - 1, j)) + this.height * mod(k, ACROSS)))
+    return mod(i, ACROSS) + ACROSS * (Math.max(0, Math.min(this.height - 1, j)) + this.height * mod(k, ACROSS))
   }
 }

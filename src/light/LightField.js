@@ -89,7 +89,7 @@ export class LightField extends LightList {
 
   /**
    * Computes the light and the ground of another place in small steps, before a jump to it, and sends the light to new textures.
-   * The picture has those of the present place until then. All 50 MB in one frame made it late, so a step that yields true
+   * The picture has those of the present place until then. All 25 MB in one frame made it late, so a step that yields true
    * wants the rest of its frame. The first `follow` after the last step has to be at x, z. A newer preparation ends an older one.
    */
   *prepare(x, z) {
@@ -145,7 +145,7 @@ export class LightField extends LightList {
   }
 
   /**
-   * Sends changed light to one texture. A driver for a tablet can copy a whole texture of 17 MB when a part of it changes
+   * Sends changed light to one texture. A driver for a tablet can copy a whole texture of 8 MB when a part of it changes
    * while the picture before still reads it. So the changes are collected, and one frame changes one texture.
    */
   #send() {
@@ -174,7 +174,9 @@ export class LightField extends LightList {
  */
 function volume(data, height) {
   const texture = new THREE.Data3DTexture(data, ACROSS, height, ACROSS)
-  texture.type = THREE.HalfFloatType
+  if (data instanceof Uint32Array) Object.assign(texture, { format: THREE.RGBFormat, type: THREE.UnsignedInt5999Type })
+  // three.js does not find this format from the type.
+  else Object.assign(texture, { type: THREE.ByteType, internalFormat: 'RGBA8_SNORM' })
   texture.minFilter = texture.magFilter = THREE.LinearFilter
   // Repeat makes the filter read the right neighbour across the wrap border.
   texture.wrapS = texture.wrapR = THREE.RepeatWrapping

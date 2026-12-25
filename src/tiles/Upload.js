@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { SIZE } from '../geo/MeshBuilder.js'
+import { PACKED_SIZE } from './pack.js'
 
 /**
  * Sends the arrays of one mesh to the graphics card in slices, because the walls of one tile can have 7 MB and make a picture
@@ -57,19 +57,24 @@ export class Upload {
     return buffer
   }
 
+  /** The arrays have the number types of pack.js. */
   #add(name, array) {
     const { gl, geometry, buffer } = this
-    const isIndex = name === 'index'
-    const size = isIndex ? 1 : SIZE[name]
-    const attribute = new THREE.GLBufferAttribute(buffer, isIndex ? gl.UNSIGNED_INT : gl.FLOAT, size, array.BYTES_PER_ELEMENT, array.length / size)
-    if (isIndex) geometry.setIndex(attribute)
-    else geometry.setAttribute(name, attribute)
+    const of = (type, size, bytes = array.BYTES_PER_ELEMENT, normalized = false) => new THREE.GLBufferAttribute(buffer, type, size, bytes, array.byteLength / bytes / size, normalized)
+    if (name === 'index') geometry.setIndex(of(array instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, 1))
+    else if (name === 'normal' && array instanceof Uint32Array) geometry.setAttribute(name, of(gl.INT_2_10_10_10_REV, 4, 1, true))
+    else if (name === 'color' && array instanceof Uint16Array) {
+      // For three.js a colour with four numbers is transparent, so it gets three of the four. It takes the kind of the numbers from an array.
+      const four = Object.assign(of(gl.HALF_FLOAT, 4), { stride: 4, array: new Uint16Array(0) })
+      geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(four, 3, 0))
+      geometry.setAttribute('wet', new THREE.InterleavedBufferAttribute(four, 1, 3))
+    } else geometry.setAttribute(name, of(gl.FLOAT, PACKED_SIZE[name]))
   }
 
   /** Call instead of `geometry.dispose()`. three.js does not know the buffers of a mesh that was not drawn. */
   dispose() {
     const { gl, geometry } = this
     geometry.dispose()
-    for (const { buffer } of [...Object.values(geometry.attributes), geometry.index ?? {}, this]) if (buffer) gl.deleteBuffer(buffer)
+    for (const { buffer } of [...Object.values(geometry.attributes).map((a) => a.data ?? a), geometry.index ?? {}, this]) if (buffer) gl.deleteBuffer(buffer)
   }
 }
