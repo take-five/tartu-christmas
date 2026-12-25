@@ -180,6 +180,28 @@ for (const one of CASES) {
   })
 }
 
+test('the wall between the two houses of Tasku is closed, and its gap opens with the room', () => {
+  const { room, tiles, city, spot } = CASES.find((c) => c.room.name === 'tasku')
+  const [[u0, v], [u1]] = room.crossing
+  const count = { open: 0, closed: 0, beside: 0 }
+  const { into } = room.frame
+  for (const tile of tiles) {
+    const { parts, figures } = buildTile(...tile, true, city)
+    const hits = (u, { arrays }, isKept) => {
+      const [x, z] = spot(u, v - 0.3)
+      const ray = new THREE.Raycaster(new THREE.Vector3(x, room.floorAt(city.terrain.ground) + 1.5, z), new THREE.Vector3(into[0], 0, into[1]), 0, 0.6)
+      const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(arrays.position, 3)).setIndex([...arrays.index.filter(isKept)])
+      return ray.intersectObject(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))).length
+    }
+    const spans = figures.filter((f) => f.room === 'tasku').map((f) => f.spans.plaster).filter(Boolean)
+    const isFigure = (_, k) => spans.some(([from, size]) => k >= from && k < from + size)
+    count.closed += hits((u0 + u1) / 2, parts.plaster, isFigure)
+    count.open += hits((u0 + u1) / 2, parts.plaster, (i, k) => !isFigure(i, k))
+    count.beside += hits(u1 + 3, parts.plaster, (i, k) => !isFigure(i, k))
+  }
+  assert.deepEqual(count, { open: 0, closed: 2, beside: 2 })
+})
+
 test('a landmark with its own obstacles opens in the same way, and a door in it that slides leaves the way free', () => {
   // A plain hall on open ground near the test room stands for a mall.
   const { city, ground, spot } = CASES.find(({ room }) => room.name === TEST_ROOM.name)

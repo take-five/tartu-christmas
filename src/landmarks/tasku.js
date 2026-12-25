@@ -2,6 +2,7 @@ import { MALL } from '../city/facade/shopKinds.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
+import { wallAcross } from '../rooms/front.js'
 import { hollowed } from '../rooms/hollow.js'
 import { roomsOf } from '../rooms/list.js'
 import { curtain, face, flatRoof, footing, punched } from './parts/building.js'
@@ -35,9 +36,10 @@ export function build(ctx, site) {
     const wall = wallOf(ring, i)
     // The walls of the frame reach down to the ground, and the front draws the wall below its doors.
     if (!isFrame(i) && i !== ENTRANCE && !isBetween(i)) face(ctx.plaster, wall, 0, wall.length, low - 0.4, base + 0.2, STEEL)
-    // The passage of the mall goes through the first floor.
-    if (isBetween(i)) windows(wall, ROOF, { y0: base + 4.8, floors: 4 })
-    else if (isEast(i)) windows(wall, ROOF)
+    if (isBetween(i)) {
+      wallAcross(ctx, wall, rooms, (s0, s1) => face(ctx.plaster, wall, s0, s1, low - 0.4, base + 4.8, STONE))
+      windows(wall, ROOF, { y0: base + 4.8, floors: 4 })
+    } else if (isEast(i)) windows(wall, ROOF)
     else if (i < SOOLA) windows(wall, BLOCK)
   })
   riiaFront(ctx, ring, place)

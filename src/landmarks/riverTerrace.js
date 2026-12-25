@@ -3,6 +3,7 @@ import { SNOW } from '../city/building.js'
 import { SURFACE, surfaceValue } from '../city/wallSurfaces.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
+import { wallAcross } from '../rooms/front.js'
 import { roomsOf } from '../rooms/list.js'
 import { openFront } from './kvartal/entrances.js'
 import { ROUNDED } from './parts/glyphs.js'
@@ -53,7 +54,8 @@ function tall(ctx, { ring, far, ground }, base, low, random) {
       ctx.metal.box(wall, 0, L, base + 2.75, base + 2.95, 0, 1.6, DARK)
       ctx.field.add(...wall.at(L / 2, base + 2.4, 2), '#ffe6c4', 10, 9)
       if (!far) lettering(ctx.glow, wall, 'TASKU', { s: L / 2, y: base + 3.1, height: 0.55, width: 2.3, weight: 0.17, font: ROUNDED, d: 1.5, depth: 0.08, colour: SIGN, sides: true })
-    } else if (!BETWEEN.includes(i)) street(0, L, low - 0.4)
+    } else if (BETWEEN.includes(i)) wallAcross(ctx, wall, roomsOf(TALL), (s0, s1) => face(ctx.plaster, wall, s0, s1, low - 0.4, base + TERRACE, STEEL))
+    else street(0, L, low - 0.4)
     // Over the lobby the glass is pale and shows the sky. Further on it is dark.
     const river = i === ring.length - 2
     const split = river ? Math.max(0, L - 26) : L

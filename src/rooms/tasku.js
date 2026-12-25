@@ -96,6 +96,8 @@ export const TASKU = {
   name: 'tasku',
   house: 30237894,
   also: 30237695,
+  /** Where the passage goes through the wall between the two houses. */
+  crossing: [[-13.9, 63], [-8.6, 63]],
   /** The wall to Turu street, from the concrete frame to the corner with Soola street. */
   wall: [[439.18, 262.49], [482.02, 309.61]],
   plan: [
