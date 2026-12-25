@@ -4,7 +4,7 @@ All assets below are modified: fitted to a common skeleton, simplified, recolour
 
 ## Bodies, faces and recorded motion
 
-Microsoft Rocketbox Avatar Library, by Microsoft (original avatars by Rocketbox Studios). https://github.com/microsoft/Microsoft-Rocketbox. MIT License. Modified: face bones merged, trousers, shoes and hands repainted, hidden faces removed, motion cut to loops. The skating clip was made by hand for this project.
+Microsoft Rocketbox Avatar Library, by Microsoft (original avatars by Rocketbox Studios). https://github.com/microsoft/Microsoft-Rocketbox. MIT License. Modified: face bones merged, trousers, shoes and hands repainted, hidden faces removed, motion cut to loops. The skating clip was made by hand for this project. The files with `-in` in their names have the avatars in their own clothes, with an apron made for this project.
 
 Avatars used: Female_Adult_14, Business_Female_01, Female_Adult_03, Business_Female_02, Female_Adult_04, Female_Adult_07, Male_Adult_12, Male_Adult_03, Male_Adult_05, Male_Adult_10, Male_Adult_04, Male_Adult_02, Delivery_Male_01, Female_Child_01, Male_Child_01, Female_Child_02, Business_Female_03, Female_Adult_09, Female_Adult_01, Female_Adult_15, Female_Adult_13, Female_Adult_08, Business_Male_07, Medical_Male_03, Male_Adult_16, Male_Adult_06, Male_Adult_13, Male_Child_02.
 

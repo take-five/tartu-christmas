@@ -13,6 +13,7 @@ import { Network } from './network.js'
 import { PathFiles } from './PathFiles.js'
 import { PathPool } from './paths.js'
 import { Road, covers } from './Road.js'
+import { Wardrobe } from './Wardrobe.js'
 
 /** More than the pool, the square and the buses have together. */
 const CAPACITY = 340
@@ -50,7 +51,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   const files = new PathFiles({ network, town: city.town, terrain: city.terrain, read: readPaths })
   // The paths arrive while the characters load.
   files.follow(camera.position.x, camera.position.z)
-  const { characters, first, arrivals } = await loadCharacters(field, { pause })
+  const { characters, first, arrivals, twins, complete } = await loadCharacters(field, { pause })
   const group = new THREE.Group()
   const drawing = new PeopleRenderer(group, { capacity: CAPACITY, detailed: quality.detailedPeople, middle: quality.plainPeople })
   const skates = new Skates(group, field)
@@ -73,6 +74,22 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   await warmUp([meshes[0], drawing.contacts, skates.gear.mesh])
 
   const { walk } = city.terrain
+  const wardrobe = new Wardrobe({
+    twins,
+    load: async (twin) => {
+      await complete(twin)
+      await uploadTextures(renderer, twin, uploaded)
+      drawing.add(twin)
+    },
+    remove: (twin) => {
+      drawing.remove(twin)
+      for (const texture of [twin.material.map, twin.material.normalMap]) {
+        texture.dispose()
+        uploaded.delete(texture)
+      }
+      twin.material.dispose()
+    },
+  })
   const cast = new Cast(characters, rng(77), quality.faces)
   const visitors = new Crowd({ vendors: square.vendors, colliders: [...square.colliders, ...city.obstacles], ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors, rare: quality.rare }, cast)
   await pause()
@@ -94,6 +111,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
     drawing,
     characters,
     cast,
+    wardrobe,
     /** The people of the street scenes: { people, bodies }, and `spots` below their dogs. They move by themselves, see src/scenes. */
     get guests() {
       const all = [scenes, ...this.residents]

@@ -14,4 +14,8 @@ for k,v in c.items():
     if v.get('headscarf'):e['hairIs']='scarf'
     if v['garment'] in WOOL:e['check']=True
     people.append(e)
+for e in people:
+    v=c[e['id']]
+    if v.get('indoors'):e['indoors']=e['id']+'-in.glb.gz'
+    if v.get('indoors')=='apron':e['apron']=True
 json.dump({'units':'metres, metres per second, seconds','forward':'+z','sheet':{'colour':'clothes.webp','normal':'clothes-normals.webp'},'first':16,'characters':people},open(B+'/final/manifest.json','w'),separators=(',',':'))

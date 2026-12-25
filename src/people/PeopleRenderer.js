@@ -40,6 +40,18 @@ export class PeopleRenderer {
     return batches.map((b) => b.mesh)
   }
 
+  /** Frees the memory of a character that nobody has any more. */
+  remove(character) {
+    for (const { mesh } of this.batches.get(character)) {
+      this.scene.remove(mesh)
+      mesh.geometry.dispose()
+      mesh.dispose()
+    }
+    this.batches.delete(character)
+    this.ready.delete(character)
+    this.waiting = this.waiting.filter((c) => c !== character)
+  }
+
   /** Whether a person at this place is inside the view. Set by the last update. */
   sees(x, y, z) {
     this.body.center.set(x, y + 0.9, z)

@@ -73,14 +73,14 @@ export const CRUFFIN = {
     { at: [10.8, 5.3], y: 1.85, power: 6, shade: 'cone' },
   ],
   guests: [
-    { at: [11.75, 3], turn: -90, ...SIT, isWarm: true }, { at: [13.25, 3], turn: 90, ...SIT }, { at: [12.5, 3.75], turn: 0, ...SIT, isWarm: true },
+    { at: [11.75, 3], turn: -90, ...SIT, isWarm: true }, { at: [13.25, 3], turn: 90, ...SIT, isWarm: true }, { at: [12.5, 3.75], turn: 0, ...SIT, isWarm: true },
     { at: [16.95, 1.6], turn: -90, ...SIT, isWarm: true },
     { at: [11.35, 1.4], turn: 0, seat: 0.65, act: 'sit' },
   ],
   staff: [
-    { at: [TILL, 6], turn: 0, act: 'serve', who: 'w5' },
+    { at: [TILL, 6], turn: 0, act: 'serve', who: 'w9' },
     { at: [20.2, 6.05], turn: 180, act: 'serve', who: 'm10' },
-    { at: [16.5, 6.1], turn: 15, act: 'idle', who: 'w2' },
+    { at: [16.5, 6.1], turn: 15, act: 'idle', who: 'm11' },
   ],
   visits: {
     order: { at: [TILL, 4.4], turn: 180 },

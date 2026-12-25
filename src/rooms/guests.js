@@ -7,13 +7,18 @@ const USUAL_SEAT = 0.5
 /** How high somebody is who sits on a seat of the height `seat`. */
 export const sittingAt = ({ character: { clips }, acts, scale }, floor, seat) => floor + seat - (clips[acts.sit].seat_height ?? USUAL_SEAT) * scale
 
-/** The characters with hair all over their heads and a coat that looks like a pullover, and the colour of their hands. Most others have no hair below their hats. */
-const BAREHEADED = { w2: '#a06d4c', w5: '#d8a58c', w10: '#d9a48a', w11: '#dcaa90', m4: '#c99467', m10: '#dba88d', m11: '#cf9a7e' }
-const PULLOVERS = ['#5b6b78', '#7a4038', '#8c8373', '#44574a', '#b09468', '#4a4658']
-const APRON = { apron: true, coat: '#ddd6c8', scarf: '#a58f69', trousers: '#2b2b30', shoes: '#22242a' }
+/** The clothes of a twin have their own colours. */
+const OWN = { hair: '#ffffff', carried: null, check: false }
+const APRON = { apron: true, scarf: '#a58f69' }
 
-/** The clothes of somebody who has hung up the coat, or of the staff. */
-const indoors = ({ character: { id } }, i, isStaff) => ({ indoors: true, noHat: true, noScarf: true, carried: null, check: false, bag: BAREHEADED[id], coat: PULLOVERS[i % PULLOVERS.length], ...(isStaff && APRON) })
+/** Somebody takes off the coat and the hat. `twin` is the character indoors, see people/Wardrobe.js. */
+export function undress(person, twin) {
+  const { character, look } = person
+  Object.assign(person, { character: twin, look: { ...look, ...OWN }, outdoors: { character, look } })
+}
+
+/** The coat and the hat again. */
+export const wrapUp = (person) => Object.assign(person, person.outdoors, { outdoors: null })
 
 /** The floor below somebody. PeopleRenderer.js draws their shadow there. */
 const flat = (y) => ({ y, pitch: 0, roll: 0 })
@@ -21,26 +26,29 @@ const flat = (y) => ({ y, pitch: 0, roll: 0 })
 /**
  * The guests and the staff of a room, as PeopleRenderer.js wants them. They stay at their places and move as their recording
  * does. A guest who `isWarm` has no coat and no hat, and the others keep theirs. `who` is the character of somebody of the staff.
- * `cast` chooses the people, and `floor` is the height of the floor.
+ * `cast` chooses the people, `wardrobe` has their clothes, and `floor` is the height of the floor.
  */
-export function peopleOf(room, floor, cast) {
+export function peopleOf(room, floor, cast, wardrobe) {
   const taken = new Set(room.staff.map(({ who }) => who))
+  const those = (isWanted) => cast.all.filter((c) => c.indoors && isWanted(c) && !taken.has(c.id)).map(({ id }) => id)
   const light = room.hall ? 'bright' : 'room'
   const standing = [...room.staff, ...room.guests].map((guest, i) => {
     const { at, turn = 0, seat, act = 'idle', look, who, isWarm } = guest
     const isStaff = i < room.staff.length
     const { n } = room.stand(at, turn, 0)
     const [x, z] = room.frame.at(...at)
-    const ids = isStaff && who ? [who] : isStaff || isWarm ? Object.keys(BAREHEADED).filter((id) => !taken.has(id)) : null
+    const ids = isStaff && who ? [who] : isStaff ? those((c) => c.apron) : isWarm ? those(() => true) : null
     const person = cast.choose({ x, z }, { adult: true, carries: false, ids })
     if (ids) taken.add(person.character.id)
     const { character, acts } = person
+    const twin = ids && wardrobe.take(character)
+    if (twin) undress(person, twin)
     const clip = acts[act]
     const level = floor + room.levelOf(guest)
     const y = seat ? sittingAt(person, level, seat) : level
     return Object.assign(person, {
       x, y, z, act, heading: Math.atan2(n[0], n[1]), speed: 0, isGuest: true, inside: true, light, slope: flat(level),
-      look: { ...person.look, ...(ids && person.character.id in BAREHEADED && indoors(person, i, isStaff)), ...look },
+      look: { ...person.look, ...(isStaff && APRON), ...look },
       motion: createMotion(clip, (i * 1.7) % character.clips[clip].duration),
     })
   })

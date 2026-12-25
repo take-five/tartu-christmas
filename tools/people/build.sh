@@ -29,6 +29,7 @@ node "$here/packMotions.mjs" "$work" women men girls boys
 
 printf '%s\n' "$@" | xargs -P 3 -I{} bash -c 'run {} person.py "$work" {}'
 node "$here/pack.mjs" "$work" "$@"
+"$here/indoors.sh" "$work" "$@"
 node "$here/sheet.mjs" "$work"
 python3 -I "$here/manifest.py" "$work"
 for file in "$work"/final/*.glb; do gzip -9nc "$file" > "$file.gz"; done

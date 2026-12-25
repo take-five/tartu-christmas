@@ -4,7 +4,7 @@ import { advance, play } from '../people/playback.js'
 import { turn } from '../people/turn.js'
 import { stepTo } from '../passengers/moves.js'
 import { rng } from '../random.js'
-import { sittingAt } from './guests.js'
+import { sittingAt, undress, wrapUp } from './guests.js'
 import { waysIn } from './ways.js'
 
 /** Seconds until the first visitor and between two visitors, at the counter, and on a chair. */
@@ -32,7 +32,9 @@ const isIn = ([, v]) => v > BEHIND - 0.3
 export class Visits {
   /** The visitor, or null. */
   person = null
-  /** What the visitor does next: { to } is a place on the map, { wait, act, heading }, { slide, time } or { run }. */
+  /** The visitor without coat and hat, see people/Wardrobe.js, or null. */
+  twin = null
+  /** What the visitor does next: { to } is a place on the map, { wait, act, heading }, { until, act }, { slide, time } or { run }. */
   steps = []
   path = null
   blocked = 0
@@ -53,9 +55,9 @@ export class Visits {
     return this.people.filter(({ x, z }) => this.room.frame.local(x, z)[1] >= 1).map(({ x, z }) => ({ x, z, r: 0.25 }))
   }
 
-  /** `pool` has the people on the paths, see PathPool. Nobody comes in who has the face of one of the `others` in the room. */
-  update(dt, player, pool, others = []) {
-    this.pool = pool
+  /** `crowd` is the result of loadPeople(). Nobody comes in who has the face of one of the `others` in the room. */
+  update(dt, player, crowd, others = []) {
+    Object.assign(this, { pool: crowd.pool, wardrobe: crowd.wardrobe, player, sees: (p) => crowd.drawing.sees(p.x, p.y, p.z) })
     if (!this.person) return this.#invite(dt, others)
     const { person: p, steps } = this
     const from = { x: p.x, z: p.z }
@@ -81,8 +83,9 @@ export class Visits {
       if ((step.time -= dt) <= 0) steps.shift()
     } else {
       act = step.act
-      turn(p, step.heading, dt)
-      if ((step.wait -= dt) <= 0) steps.shift()
+      turn(p, step.heading ?? p.heading, dt)
+      if (step.isWarm) this.#change(true)
+      if (step.until ? step.until() : (step.wait -= dt) <= 0) steps.shift()
     }
     if (act !== 'sit' && !step.slide) {
       p.floor = this.walk(p.x, p.z, p.floor)
@@ -96,6 +99,22 @@ export class Visits {
   /** The page does not draw the room any more. A visitor on the street goes on as a passer-by, and one in the room stays there. */
   close() {
     if (this.person && !this.person.inside) this.#release()
+  }
+
+  /** The room leaves the memory. */
+  leave() {
+    if (this.twin) this.wardrobe.giveBack(this.twin)
+    this.twin = null
+  }
+
+  /** Takes the coat and the hat off or puts them on, while the player does not look. Returns whether the visitor is dressed like that. */
+  #change(isWarm) {
+    const { person: p, twin } = this
+    if (Boolean(p.outdoors) === isWarm) return true
+    if (this.sees(p) || !twin || (isWarm && !twin.isReady)) return false
+    if (isWarm) undress(p, twin)
+    else wrapUp(p)
+    return true
   }
 
   #at = (u, v) => this.room.frame.at(u, v)
@@ -146,13 +165,13 @@ export class Visits {
     if (this.version !== network.version) Object.assign(this, { version: network.version, path: nearestPath(network, this.#at(u, BEFORE), JOIN) })
     if (!this.path) return
     const place = this.#joint()
-    const person = pool.people.find((p) => p.character.age !== 'child' && !others.some((q) => q.character === p.character) && !p.partner && !p.street && !p.waits && Math.hypot(p.x - place[0], p.z - place[1]) < PASSING)
+    const person = pool.people.find((p) => p.character.age !== 'child' && !others.some((q) => q.character.id === p.character.id) && !p.partner && !p.street && !p.waits && Math.hypot(p.x - place[0], p.z - place[1]) < PASSING)
     const order = room.visits.order
     const way = person && this.find([u, BEHIND], order.at)
     if (!way) return
     pool.people = pool.people.filter((p) => p !== person)
     Object.assign(person, { isGuest: true, pause: 0 })
-    this.person = person
+    Object.assign(this, { person, twin: this.wardrobe.take(person.character) })
     this.steps = [
       ...this.#go([[u, BEFORE], [u, BEHIND], ...way]),
       { wait: this.random.range(...ORDER), act: 'talk', heading: this.#heading(order.turn) },
@@ -181,7 +200,8 @@ export class Visits {
       ...this.#go(way),
       { run: () => { p.act = 'sit' } },
       { slide: { x, z, y: sittingAt(p, this.floor, seat.seat), heading }, time: SIT, act: 'sit' },
-      { wait: random.range(...STAY), act: 'sit', heading },
+      { wait: random.range(...STAY), act: 'sit', heading, isWarm: true },
+      { until: () => this.#change(false), act: 'sit', heading },
       { slide: { x: up[0], z: up[1], y: this.floor, heading }, time: SIT, act: 'idle' },
       { run: () => this.#leave(way.at(-1)) },
     ]
@@ -193,6 +213,7 @@ export class Visits {
   }
 
   #release() {
+    this.leave()
     const { person: p, path, pool } = this
     Object.assign(p, { isGuest: false, inside: false, light: null, slope: null, floor: p.y })
     pool.strollers.adopt(p, path.edge, path.s, path.side || (this.random() < 0.5 ? 1 : -1))

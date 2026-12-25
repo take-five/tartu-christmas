@@ -33,7 +33,7 @@ import { clearInCity, clearOf } from '../../src/people/obstacles.js'
 import { rng } from '../../src/random.js'
 import { go, walkerIn } from '../support/walk.js'
 import { Cast } from '../../src/people/cast.js'
-import { loadPeople } from '../support/people.js'
+import { loadPeople, wardrobeOf } from '../support/people.js'
 import { loadTown } from '../town/town.js'
 
 addTestRoom()
@@ -257,7 +257,8 @@ for (const name of ['kaubamaja', 'kvartal', 'tasku', 'eeden']) test(`${name}: pe
 
 test('people in the hall walk on, and stop for the player', async () => {
   const { room } = CASES.find((c) => c.room.name === 'kaubamaja')
-  const people = peopleOf(room, 0, new Cast(await loadPeople('w1', 'm1', 'w2', 'w5'), rng(3)))
+  const characters = await loadPeople('w1', 'm1', 'w2', 'w9')
+  const people = peopleOf(room, 0, new Cast(characters, rng(3)), wardrobeOf(characters))
   // Each one has a shadow on the floor of their storey.
   for (const { slope } of people) assert.ok(room.hall.storeys.some(({ y }) => y === slope.y))
   const [one] = people.filter((p) => p.way)
@@ -440,7 +441,8 @@ test('without rooms near, the floors are those of the city', () => {
 
 test('the guests sit on their chairs, move a little and stay at their places', async () => {
   const { room } = CASES.find((c) => c.room.name === 'cruffin')
-  const people = peopleOf(room, 2, new Cast(await loadPeople('w1', 'm1', 'w2', 'w5', 'm10'), rng(3)))
+  const characters = await loadPeople('w1', 'm1', 'w2', 'w4', 'w6', 'm3', 'w9', 'm10', 'm11')
+  const people = peopleOf(room, 2, new Cast(characters, rng(3)), wardrobeOf(characters))
   assert.equal(people.length, room.guests.length + room.staff.length)
   const before = people.map(({ motion }) => motion.time)
   const places = people.map(({ x, y, z }) => [x, y, z])
@@ -450,6 +452,8 @@ test('the guests sit on their chairs, move a little and stay at their places', a
     assert.notEqual(p.motion.time, before[i])
     assert.deepEqual([p.x, p.y, p.z], places[i])
     assert.ok(room.covers(p.x, p.z))
+    assert.equal(Boolean(p.character.isTwin), i < room.staff.length || room.guests[i - room.staff.length].isWarm === true)
+    assert.equal(p.look.apron ?? false, i < room.staff.length)
     assert.ok(Math.abs(p.y - 2) < ([...room.staff, ...room.guests][i].seat > 0.5 ? 0.25 : 0.12), `${p.y}`)
   })
 })
@@ -494,44 +498,68 @@ test('a visitor finds a way from the door to the counter and to each free seat',
   }
 })
 
-test('a passer-by comes in, orders, sits down and goes back to the street, and does not walk through the furniture', async () => {
-  const { room, ground, city } = CASES.find((c) => c.room.name === 'cruffin')
+const FAR = { x: 1e3, z: 1e3 }
+/** Somebody who comes into a cafe from a path in front of it. `isSeen` tells whether the player looks at them. */
+async function comingIn(name, isSeen = () => false) {
+  const { room, ground, city, door } = CASES.find((c) => c.room.name === name)
   const furniture = [...furnitureColliders(room), ...peopleColliders(room)]
   const [character] = await loadPeople('w1')
   const network = connect([{ line: [room.frame.at(-10, -3), room.frame.at(40, -3)], kind: 'footway', crowd: 1, left: 1, right: 1 }].map((path) => ({ ...path, y: ground(...path.line[0]) })))
   const random = rng(5)
   const strollers = new Strollers({ network, walk: city.terrain.walk, random })
   const pool = { strollers, people: [] }
-  const [edge] = network.edges
-  const cast = new Cast([character], random)
+  const wardrobe = wardrobeOf([character])
+  const crowd = { pool, wardrobe, drawing: { sees: () => isSeen() } }
   const visits = new Visits({ room, floor: room.floorAt(ground), colliders: furniture, walk: city.terrain.walk, random: rng(11) })
-  const far = { x: 1e3, z: 1e3 }
-  const player = { x: room.frame.at(15, 1.8)[0], z: room.frame.at(15, 1.8)[1] }
-  const seen = { sat: 0, cup: 0, inside: 0 }
-  visits.update(10, far, pool)
-  const [x, z] = room.frame.at(13, -3)
-  const passer = Object.assign(strollers.create(cast.choose({ x, z }), edge, 24.3))
+  visits.update(10, FAR, crowd)
+  const [x, z] = room.frame.at(door - 1.3, -3)
+  const passer = Object.assign(strollers.create(new Cast([character], random).choose({ x, z }), network.edges[0], door + 10))
   pool.people.push(passer)
+  return { room, door, furniture, pool, crowd, visits, passer, wardrobe, character }
+}
+
+test('a passer-by comes in, orders, sits down without coat and hat and goes back to the street, and does not walk through the furniture', async () => {
+  const { room, furniture, pool, crowd, visits, passer, character } = await comingIn('cruffin')
+  const player = { x: room.frame.at(15, 1.8)[0], z: room.frame.at(15, 1.8)[1] }
+  const seen = { sat: 0, cup: 0, inside: 0, warm: 0 }
   for (let i = 0; i < 30 * 400 && (i < 60 || visits.person); i++) {
     // The player stands on the way from the door to the counter.
-    visits.update(1 / 30, visits.person?.inside ? player : far, pool)
+    visits.update(1 / 30, visits.person?.inside ? player : FAR, crowd)
+    await null
     const p = visits.person
     if (!p) continue
     assert.equal(p, passer)
-    // Two people cannot pass each other in the doorway, so a visitor there does not stop the player.
-    if (room.frame.local(p.x, p.z)[1] < 1) assert.deepEqual(visits.colliders, [])
-    else assert.equal(visits.colliders.length, 1)
+    assert.equal(visits.colliders.length, room.frame.local(p.x, p.z)[1] >= 1 ? 1 : 0)
     const isSitting = p.motion.clip === p.acts.sit
     if (p.inside) seen.inside++
     if (isSitting) seen.sat++
     if (p.act === 'drink') seen.cup++
+    if (p.character.isTwin) {
+      seen.warm++
+      assert.ok(p.inside)
+    }
     if (p.inside && visits.steps[0]?.to) assert.ok(furniture.every((c) => (c.ring ? !inside(c.ring, p.x, p.z) : Math.hypot(p.x - c.x, p.z - c.z) > c.r)), `${room.frame.local(p.x, p.z)}`)
   }
-  assert.ok(seen.inside > 0 && seen.cup > 0 && seen.sat > 30 * 20, JSON.stringify(seen))
+  assert.ok(seen.inside > 0 && seen.cup > 0 && seen.sat > 30 * 20 && seen.warm > 30 * 20, JSON.stringify(seen))
   assert.equal(visits.person, null)
   assert.deepEqual(pool.people, [passer])
   assert.equal(passer.inside, false)
+  assert.equal(passer.character, character)
   assert.ok(room.frame.local(passer.x, passer.z)[1] < -2)
+})
+
+test('nobody changes the clothes while the player looks', async () => {
+  let isSeen = true
+  const { crowd, visits, passer, character } = await comingIn('cruffin', () => isSeen)
+  const step = () => { visits.update(1 / 30, FAR, crowd) }
+  for (let i = 0; i < 30 * 400; i++) {
+    step()
+    await null
+    assert.equal(passer.character, character)
+  }
+  isSeen = false
+  for (let i = 0; i < 30 * 300 && visits.person; i++) step()
+  assert.equal(visits.person, null)
 })
 
 test('only the room near the player stays in memory', () => {

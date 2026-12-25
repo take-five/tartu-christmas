@@ -81,12 +81,12 @@ export const KARLOVA = {
   ],
   guests: [
     { at: [1.08, 2.75], turn: -90, ...SIT, isWarm: true },
-    { at: [7.1, 1.7], turn: -90, ...SIT, isWarm: true }, { at: [8.4, 1.7], turn: 90, ...SIT },
+    { at: [7.1, 1.7], turn: -90, ...SIT, isWarm: true }, { at: [8.4, 1.7], turn: 90, ...SIT, isWarm: true },
     { at: [9.5, 7.2], turn: 0, ...SIT, isWarm: true }, { at: [11.1, 5.7], turn: 180, ...SIT },
   ],
   staff: [
     { at: [TILL, 5.85], turn: 0, act: 'serve', who: 'w10' },
-    { at: [2.6, 6], turn: 10, act: 'serve', who: 'm4' },
+    { at: [2.6, 6], turn: 10, act: 'serve', who: 'm6' },
     { at: [4.9, 6.2], turn: -20, act: 'idle', who: 'w11' },
   ],
   visits: {
