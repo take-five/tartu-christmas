@@ -68,6 +68,8 @@ export async function loadWalls(anisotropy, most = 1024) {
 
 /** The surface of all walls. `vSurf` is the layer with the seed of the house, and how much water runs over this place. */
 export const WALL = {
+  // Eyes get used to the orange lamps and still see the paint of a house. Without this, green, pink and white walls are all brown.
+  neutral: 0.5,
   vertexPars: 'attribute vec2 surf;\nvarying vec2 vM;\nvarying vec2 vSurf;',
   vertex: 'vM = uv; vSurf = surf;',
   pars: 'varying vec2 vM;\nvarying vec2 vSurf;',
@@ -93,7 +95,7 @@ export const WALL = {
     diffuseColor.rgb *= skin.tone;
     // Paint fades unevenly over a large wall.
     float grey = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) );
-    diffuseColor.rgb = mix( vec3( grey ), diffuseColor.rgb, 0.52 + 0.26 * slow );
+    diffuseColor.rgb = mix( vec3( grey ), diffuseColor.rgb, 0.78 + 0.26 * slow );
     diffuseColor.rgb *= mix( 0.72, 1.2, slow ) * mix( 0.88, 1.1, cloud );
     if ( plastered && seed > 0.001 ) {
       // Repairs have a sharp outline and another shade.

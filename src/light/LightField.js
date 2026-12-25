@@ -208,12 +208,14 @@ export const FIELD_PARS = /* glsl */ `
   }
 `
 
-const FIELD_SHADE = /* glsl */ `
+/** `neutral` is the share of white in the light of the lamps, with the same brightness. */
+const fieldShade = (neutral) => /* glsl */ `
   {
     // Sampling a little in front of the surface keeps light from the far side of a wall out.
     vec3 lfWorldNormal = inverseTransformDirection( normal, viewMatrix );
     FieldLight lfHere = fieldAt( vWPos + lfWorldNormal * 0.55 );
     vec3 lfC = lfHere.color * occlusion;
+    ${neutral ? `lfC = mix( lfC, vec3( dot( lfC, vec3( 0.2126, 0.7152, 0.0722 ) ) ), ${neutral.toFixed(2)} );` : ''}
     vec3 lfD = lfHere.dir;
     float lfFocus = clamp( length( lfD ), 0.0, 1.0 );
     IncidentLight lfLight;
@@ -245,9 +247,9 @@ const isMatte = ({ roughness, metalness }, field) => Boolean(field.matte) && rou
 /**
  * Makes a standard material read the light field, with optional GLSL inserts.
  * `surface` runs before lighting and may change diffuseColor, roughnessFactor,
- * the view-space `normal` and `occlusion`.
+ * the view-space `normal` and `occlusion`. `neutral` makes the light of the lamps less orange, from 0 to 1.
  */
-export function lit(material, field, { vertexPars = '', vertex = '', pars = '', surface = '', emissive = '', uniforms = {} } = {}) {
+export function lit(material, field, { vertexPars = '', vertex = '', pars = '', surface = '', emissive = '', uniforms = {}, neutral = 0 } = {}) {
   const matte = isMatte(material, field)
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, field.uniforms, uniforms)
@@ -267,9 +269,9 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         float occlusion = 1.0;
         ${surface}
         ${emissive}`)
-      .replace('#include <lights_fragment_end>', `${field.isDark ? '' : FIELD_SHADE}\n#include <lights_fragment_end>`)
+      .replace('#include <lights_fragment_end>', `${field.isDark ? '' : fieldShade(neutral)}\n#include <lights_fragment_end>`)
   }
-  const key = [vertexPars, vertex, pars, surface, emissive, matte].join('|')
+  const key = [vertexPars, vertex, pars, surface, emissive, matte, neutral].join('|')
   // src/stats measures the picture without the lamps.
   material.customProgramCacheKey = () => (field.isDark ? `dark|${key}` : key)
   return material
