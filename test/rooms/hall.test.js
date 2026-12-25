@@ -8,16 +8,22 @@ import { turned } from '../../src/rooms/mall/storeys.js'
 const MALLS = ROOMS.filter(({ hall }) => hall)
 const MB = 1e6
 
-for (const room of MALLS) test(`${room.name}: the hall is one mesh of solid things, one of glass and one of goods, and is small in memory`, async () => {
+for (const room of MALLS) test(`${room.name}: each storey of the hall has its own meshes, and all are small in memory`, async () => {
   const parts = await hallParts(room, 0)
+  const last = room.hall.storeys.length - 1
+  const lowest = room.hall.storeys[0].y
+  room.hall.storeys.forEach((_, k) => assert.ok(parts.some(({ from, to, solid, goods }) => from === k && to === k && solid.index.length > 0 && goods.index.length > 0), `storey ${k}`))
+  assert.ok(parts.some(({ glass }) => glass.index.length > 0))
   let bytes = 0
-  for (const builder of Object.values(parts)) {
-    assert.ok(builder.index.length > 0)
-    assert.ok([...builder.position, ...builder.normal].every(Number.isFinite))
-    for (const array of Object.values(builder.arrays())) bytes += array.byteLength
+  for (const { from, to, solid, glass, goods } of parts) {
+    assert.ok(from >= 0 && from <= to && to <= last)
+    for (const builder of [solid, glass, goods]) {
+      assert.ok([...builder.position, ...builder.normal].every(Number.isFinite))
+      for (const array of Object.values(builder.arrays())) bytes += array.byteLength
+    }
+    for (let i = 1; i < solid.position.length; i += 3) assert.ok(solid.position[i] > lowest - 0.8 && solid.position[i] <= room.hall.top + 0.01)
   }
   assert.ok(bytes < 20 * MB, `${bytes / MB} MB`)
-  for (let i = 1; i < parts.solid.position.length; i += 3) assert.ok(parts.solid.position[i] > -0.8 && parts.solid.position[i] <= room.hall.top + 0.01)
 })
 
 test('a glass roof with a turn lies along the way of an escalator with this turn', () => {

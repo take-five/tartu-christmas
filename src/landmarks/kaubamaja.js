@@ -10,6 +10,7 @@ import { rng } from '../random.js'
 import { columnAt, curtain, face, flat, joined, pane, roomLights } from './parts/building.js'
 import { lettering } from './parts/lettering.js'
 import { disc, inset, paving, poster, recessed } from './parts/shapes.js'
+import { PORCH, drawPorch, porchFloors } from './kaubamaja/porch.js'
 
 // Department store under a deep flat roof on tall thin columns. Heights are scene heights, because the
 // ground falls by 4 m along Riia street and the roof is level. Sizes come from an evening photo of the
@@ -55,6 +56,9 @@ const CIRCLES = [
 /** The roof is a rectangle. The map has more corners on its long sides. */
 const roofOf = ({ ring }) => [ring[0], ring[3], ring[4], ring[7]]
 
+/** People walk up the steps to the doors at Uueturu street. */
+export const floors = (site) => porchFloors(roofOf(site), site.ground)
+
 export function build(ctx, site) {
   const { far, ground, terrain } = site
   const random = rng(ids[0])
@@ -72,8 +76,13 @@ export function build(ctx, site) {
   sides.forEach((side, i) => {
     roofEdge(side)
     columns(side, i)
-    paving(ctx.plaster, side, { s0: 0, s1: side.length, d0: -DEPTHS[i], d1: 0, ground: terrain.surface, cut: (piece) => terrain.cuttings.cut(piece), lift: far ? 0.12 : 0.07, step: far ? 9 : 1.4, colour: PAVING })
+    // The ground bends sharply at Uueturu street, so the pavement needs small pieces there, or snow shows through it.
+    const pave = (s0, s1, step) => paving(ctx.plaster, side, { s0, s1, d0: -DEPTHS[i], d1: 0, ground: terrain.surface, cut: (piece) => terrain.cuttings.cut(piece), lift: far ? 0.12 : 0.07, step: far ? 9 : step, colour: PAVING })
+    if (i) return pave(0, side.length, 1.4)
+    pave(0, PORCH[0], 0.7)
+    pave(PORCH[1], side.length, 1.4)
   })
+  drawPorch(ctx, sides[0], site)
   roofTop()
   townSide(walls[0], ends[0])
   vabaduseSide(walls[1], ends[1])
@@ -268,7 +277,7 @@ export function build(ctx, site) {
       for (const [a, b, y] of [[8, 10.2, 11.6], [11.5, 17, 9.4], [13, 21, 6.8]]) face(ctx.metal, wall, a, b, y, y + 0.45, METAL, 0.02)
       for (const [s, a, b] of [[8, 11.6, 15], [10.2, 11.6, 15], [17, 7.2, 9.4], [13, 2.6, 6.8]]) face(ctx.metal, wall, s, s + 0.05, a, b, DARK, 0.02)
     }
-    entrance(wall, 22.4, 32.2, 2.4)
+    entrance(3, 22.4, 32.2, 2.4, { s: 27.4, y: 2.62 })
     stairGlass(wall, 21, 26.2, 2.4)
     const band = [10.9, 13.1]
     shops(wall, 32.2, 49.7, -0.3, 2.4, 'clothes')
@@ -287,9 +296,10 @@ export function build(ctx, site) {
     lettering(ctx.glow, wall, 'tartu kaubamaja', { s: 12.5, y: 2.12, height: 0.5, width: 5, weight: 0.16, d: 0.05, depth: 0.08, colour: [2.2, 2, 2.6], sides: false })
   }
 
-  /** The glass doors to the hall, between dark posts. rooms/kaubamaja.js has their places. */
-  function entrance(wall, s0, s1, top) {
-    const list = rooms.flatMap((room) => measuredOpenings(room, core, ground)).map((o) => {
+  /** The glass doors to the hall in the wall number `i`, between dark posts. rooms/kaubamaja.js has their places. */
+  function entrance(i, s0, s1, top, name) {
+    const wall = walls[i]
+    const list = rooms.flatMap((room) => measuredOpenings(room, core, ground)).filter(({ ends }) => ends[0].i === i).map((o) => {
       const [a, b] = o.ends[0].corners.map(([x, z]) => (x - wall.at(0, 0)[0]) * wall.r[0] + (z - wall.at(0, 0)[2]) * wall.r[1]).sort((p, q) => p - q)
       return { ...o, a, b }
     }).sort((p, q) => p.a - q.a)
@@ -301,14 +311,14 @@ export function build(ctx, site) {
       s = o.b
     }
     face(ctx.metal, wall, s, s1, low, top, DARK)
-    lettering(ctx.glow, wall, 'tartu kaubamaja', { s: 27.4, y: 2.62, height: 0.42, width: 4.4, weight: 0.16, d: 0.12, depth: 0.05, colour: [1.5, 1.4, 1.7], sides: false })
+    if (!far) lettering(ctx.glow, wall, 'tartu kaubamaja', { ...name, height: 0.42, width: 4.4, weight: 0.16, d: 0.12, depth: 0.05, colour: [1.5, 1.4, 1.7], sides: false })
   }
 
   function townSide(wall, [s0, s1]) {
     shops(wall, s0, s0 + 14, -0.3, 2.4)
     panels(wall, s0, s0 + 14, 2.4, SOFFIT, SLATS, JOINT)
-    shops(wall, s0 + 14, s0 + 20, -0.4, 2.4)
-    stairGlass(wall, s0 + 14, s0 + 20, 2.4)
+    entrance(0, s0 + 14, s0 + 20, 3.5, { s: s0 + 17, y: 3.01 })
+    stairGlass(wall, s0 + 14, s0 + 20, 3.5)
     stone(wall, s0 + 20, s0 + 52, [{ from: -0.1, to: 2.2, lit: 1 }, { from: 10.9, to: 13.1, lit: 0.4 }])
     stone(wall, s0 + 52, s1)
   }
@@ -316,7 +326,9 @@ export function build(ctx, site) {
   function vabaduseSide(wall, [s0, s1]) {
     stone(wall, s0, s0 + 30, [{ from: 10.6, to: 12.4, lit: 0.6 }])
     stone(wall, s0 + 30, s1 - 17)
-    shops(wall, s1 - 17, s1 - 8, -3.2, 0.6)
+    // The doors to the floor with the food shops.
+    shops(wall, s1 - 17, s1 - 13.4, -3.2, 0.6, 'grocery')
+    entrance(1, s1 - 13.4, s1 - 8, 0.6, { s: s1 - 10.7, y: -0.52 })
     stairGlass(wall, s1 - 17, s1 - 8, 0.6)
     stone(wall, s1 - 8, s1)
     poster(ctx, sides[1], { s0: s1 - 34, s1: s1 - 27, y0: 3, y1: 11.5, d: -0.9, picture: 'tree', back: true })

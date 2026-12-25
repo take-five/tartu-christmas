@@ -1,7 +1,7 @@
 import { boxOf } from '../geo/Lookup.js'
 import { wallFrame } from '../geo/MeshBuilder.js'
 import { area, edge, inside } from '../geo/polygon.js'
-import { heightsAt, riseAt, withFeet } from './mall/storeys.js'
+import { heightsAt, riseAt, storeyAt, withFeet } from './mall/storeys.js'
 
 /** A door channel reaches this far into the room, so that the floor has no gap at the inner wall. */
 const OVERLAP = 0.05
@@ -59,7 +59,7 @@ export class Room {
     /** The part of the frame without snow, as weather/snowfall.js needs it. Its second axis goes to the street. */
     this.shelter = [Math.min(...us), -Math.max(...vs), Math.max(...us), 0]
     this.box = boxOf([this.ring, ...this.ways].flat())
-    if (this.hall) this.hall = withFeet(this.hall)
+    if (this.hall) this.hall = withFeet(this.hall, this.height)
   }
 
   /** True in the room and in its doorways. */
@@ -82,7 +82,12 @@ export class Room {
   /** True for a person whose feet are at the height `y`. */
   holds(x, y, z, ground) {
     const up = y - this.floorAt(ground)
-    return this.covers(x, z) && up > -STOREY && up < (this.hall?.top ?? STOREY)
+    return this.covers(x, z) && up > this.lowest - STOREY && up < (this.hall?.top ?? STOREY)
+  }
+
+  /** The height of the lowest storey above the floor at the first door. It is below 0 in a hall with a floor under that one. */
+  get lowest() {
+    return this.hall?.storeys[0].y ?? 0
   }
 
   /** The heights above the floor on which a person can stand at a place in the room. */
@@ -97,7 +102,7 @@ export class Room {
 
   /** The height above the first floor of the storey that an opening belongs to. */
   baseOf({ y }) {
-    return this.hall ? this.hall.storeys.findLast((storey) => y >= storey.y).y : 0
+    return this.hall ? this.hall.storeys[storeyAt(this.hall, y)].y : 0
   }
 
   /** The heights between which a thing on its storey is an obstacle. */
