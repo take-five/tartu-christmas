@@ -1,0 +1,57 @@
+{
+  "id": 30228227,
+  "address": "Magasini 12a",
+  "sources": {"north": "https://www.mapillary.com/app/?pKey=1137597069997123 (richlv, CC BY-SA 4.0, 2018-04-30)", "gable": "https://www.mapillary.com/app/?pKey=392895378571008 (richlv, CC BY-SA 4.0, 2018-04-30)", "2025": "https://commons.wikimedia.org/wiki/File:Grafiti_Tartus_Magasini_tn_12_2025.jpg (Tauno Erik, CC BY 4.0, 2025-08-20)"},
+  "colour": "#c4c5c6",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#e6e5e0",
+  "frame": "#efeeea",
+  "pipe": "#c9cbcc",
+  "roof": {"cover": "tin", "colour": "#7b8186", "source": "gable"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 17.8,
+      "source": "north",
+      "windows": [
+        {"x": [4.9], "y": 2.2, "w": 1.5, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [7.7, 10.1], "y": 2.2, "w": 1.15, "h": 1.35, "panes": "pair", "surround": "sill"},
+        {"x": [13.0], "y": 2.2, "w": 1.85, "h": 1.35, "panes": "triple", "surround": "sill"},
+        {"x": [4.9], "y": 5.05, "w": 1.5, "h": 1.55, "panes": "pair", "surround": "sill"},
+        {"x": [7.7, 10.1], "y": 5.05, "w": 1.15, "h": 1.55, "panes": "pair", "surround": "sill"},
+        {"x": [13.0], "y": 5.05, "w": 1.85, "h": 1.55, "panes": "triple", "surround": "sill"},
+        {"x": [4.9], "y": 8.0, "w": 1.5, "h": 1.5, "panes": "pair", "surround": "sill"},
+        {"x": [7.7, 10.1], "y": 8.0, "w": 1.15, "h": 1.5, "panes": "pair", "surround": "sill"},
+        {"x": [13.0], "y": 8.0, "w": 1.85, "h": 1.5, "panes": "triple", "surround": "sill"},
+        {"x": [4.9], "y": 10.95, "w": 1.5, "h": 1.5, "panes": "pair", "surround": "sill"},
+        {"x": [7.7, 10.1], "y": 10.95, "w": 1.15, "h": 1.5, "panes": "pair", "surround": "sill"},
+        {"x": [13.0], "y": 10.95, "w": 1.85, "h": 1.5, "panes": "triple", "surround": "sill"},
+        {"x": [16.1], "y": 3.9, "w": 1.6, "h": 10.6, "panes": "triple", "surround": "wide"}
+      ],
+      "doors": [{"x": 16.6, "y": 0.6, "w": 1.2, "h": 2.2, "kind": "panel", "colour": "#4a352a", "surround": "none"}],
+      "canopies": [{"x": 16.1, "y": 3.0, "w": 3.0, "d": 1.1, "rise": 0.25, "colour": "#d9d8d2"}],
+      "bands": [{"y": 1.45, "h": 0.08, "d": 0.06, "colour": "#a9aaab"}],
+      "cornice": {"h": 0.4, "d": 0.4, "colour": "#e6e5e0"},
+      "pipes": [17.65]
+    },
+    {
+      "ringPoint": 2,
+      "length": 14.4,
+      "source": "north",
+      "windows": [
+        {"x": [9.0], "y": 2.6, "w": 1.3, "h": 1.5, "panes": "pair", "surround": "sill"},
+        {"x": [9.0], "y": 6.0, "w": 1.3, "h": 1.5, "panes": "pair", "surround": "sill"},
+        {"x": [9.0], "y": 9.0, "w": 1.3, "h": 1.5, "panes": "pair", "surround": "sill"},
+        {"x": [9.0], "y": 12.0, "w": 1.3, "h": 1.5, "panes": "pair", "surround": "sill"}
+      ],
+      "plinth": {"to": 1.45, "colour": "#a9aaab", "surface": "plaster", "cellar": {"x": [6.0, 7.4, 8.8], "y": 0.85, "w": 0.8, "h": 0.4}}
+    },
+    {
+      "ringPoint": 0,
+      "length": 14.4,
+      "source": "gable",
+      "zones": [{"to": 11.8, "colour": "#8b6350", "surface": "brick"}, {"to": 20, "colour": "#b9ad9b", "surface": "plaster"}]
+    }
+  ]
+}

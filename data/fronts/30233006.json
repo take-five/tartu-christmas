@@ -1,0 +1,53 @@
+{
+  "id": 30233006,
+  "address": "Munga 18",
+  "sources": {"east": "https://www.mapillary.com/app/?pKey=1316065452422909 (ESTmapper1001, CC BY-SA 4.0, 2024-03-17)", "along": "https://www.mapillary.com/app/?pKey=1722836108487481 (jorrarro, CC BY-SA 4.0, 2024-08-17)", "north": "https://www.mapillary.com/app/?pKey=1504796390402890 (jorrarro, CC BY-SA 4.0, 2024-08-17)", "porch": "https://www.mapillary.com/app/?pKey=478628750060531 (jorrarro, CC BY-SA 4.0, 2020-10-09)", "south": "https://commons.wikimedia.org/wiki/File:Politseiplats,_Munga_18.jpg (sbamueller, CC BY-SA 2.0, 2012-05-28)"},
+  "colour": "#e8cdb4",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#e9e7e2",
+  "frame": "#54443c",
+  "pipe": "#cfcfca",
+  "roof": {"cover": "tile", "colour": "#a5573c", "source": "south"},
+  "walls": [
+    {
+      "ringPoint": 11,
+      "length": 44.5,
+      "source": "east",
+      "windows": [
+        {"x": {"from": 3.4, "to": 41.1, "count": 17}, "y": 3.75, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat"},
+        {"x": {"from": 3.4, "to": 41.1, "count": 17}, "y": 7.5, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat"},
+        {"x": {"from": 3.4, "to": 41.1, "count": 17}, "y": 11.2, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat"}
+      ],
+      "pilasters": {"x": [2.22, 4.58, 6.93, 9.29, 11.65, 14.0, 16.36, 18.72, 21.07, 23.43, 25.78, 28.14, 30.5, 32.85, 35.21, 37.57, 39.92, 42.28], "w": 0.95, "d": 0.2, "from": 2.7, "to": 13.4, "colour": "#a3a393"},
+      "bands": [{"y": 2.45, "h": 0.2, "d": 0.12, "colour": "#77736a"}, {"y": 13.4, "h": 0.18, "d": 0.24, "colour": "#a3a393"}],
+      "plinth": {"to": 2.45, "colour": "#77736a", "surface": "plaster", "cellar": {"x": [3.4, 5.76, 8.11, 10.47, 12.83, 15.18, 17.54, 19.89, 22.25, 24.61, 26.96, 29.32, 31.68, 34.03, 36.39, 38.74, 41.1], "y": 1.25, "w": 1.0, "h": 0.6}},
+      "cornice": {"h": 0.3, "d": 0.7, "colour": "#e6e6e2"},
+      "pipes": [0.3, 44.2]
+    },
+    {
+      "ringPoint": 13,
+      "length": 35.7,
+      "source": "south",
+      "parts": [
+        {"from": 0, "to": 4.2, "source": "porch", "colour": "#cdb5aa", "windows": [{"x": [2.1], "y": 3.1, "w": 2.6, "h": 1.9, "panes": "triple", "surround": "sill"}], "plinth": {"to": 2.2, "colour": "#8d817b", "surface": "plaster"}},
+        {"from": 4.2, "to": 35.7, "windows": [{"x": [6.45, 9.85, 13.3, 26.6, 30.05, 33.45], "y": 3.75, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat"}, {"x": [6.45, 9.85, 13.3, 26.6, 30.05, 33.45], "y": 7.5, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat"}, {"x": [6.45, 9.85, 13.3, 26.6, 30.05, 33.45], "y": 11.2, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "flat"}, {"x": [16.55, 19.95, 23.35], "y": 7.5, "w": 1.4, "h": 5.5, "panes": "triple", "surround": "none"}], "pilasters": [{"x": [4.85, 8.15, 11.55, 15.0, 24.9, 28.35, 31.75, 35.05], "w": 0.95, "d": 0.2, "from": 2.7, "to": 13.4, "colour": "#a3a393"}, {"x": [18.25, 21.65], "w": 0.95, "d": 0.2, "from": 6.6, "to": 13.4, "colour": "#a3a393"}], "bands": [{"y": 2.45, "h": 0.2, "d": 0.12, "colour": "#77736a"}, {"y": 13.4, "h": 0.18, "d": 0.24, "colour": "#a3a393"}], "doors": [{"x": 19.95, "y": 0.95, "w": 2.6, "h": 4.2, "kind": "panel", "colour": "#3a332d", "surround": "wide", "trim": "#77736a", "steps": 2}], "panels": [{"x": [17.4, 22.5], "y": 0.9, "w": 2.0, "h": 5.4, "d": 0.25, "colour": "#77736a"}], "plinth": {"to": 2.45, "colour": "#77736a", "surface": "plaster", "cellar": {"x": [6.45, 9.85, 13.3, 26.6, 30.05, 33.45], "y": 1.45, "w": 1.0, "h": 0.6}}, "cornice": {"h": 0.3, "d": 0.7, "colour": "#e6e6e2"}, "pipes": [4.5, 35.4]}
+      ]
+    },
+    {
+      "ringPoint": 9,
+      "length": 16.9,
+      "source": "north",
+      "windows": [
+        {"x": [5.8, 11.1], "y": 3.75, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "none"},
+        {"x": [5.8, 11.1], "y": 7.5, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "none"},
+        {"x": [5.8, 11.1], "y": 11.2, "w": 1.25, "h": 1.85, "panes": "cross", "surround": "none"},
+        {"x": [8.45], "y": 3.6, "w": 1.8, "h": 1.6, "panes": "triple", "surround": "none"},
+        {"x": [8.45], "y": 5.9, "w": 1.8, "h": 3.4, "panes": "triple", "surround": "none"},
+        {"x": [8.45], "y": 9.8, "w": 1.8, "h": 2.7, "panes": "triple", "surround": "none"}
+      ],
+      "plinth": {"to": 2.45, "colour": "#77736a", "surface": "plaster"},
+      "cornice": {"h": 0.3, "d": 0.7, "colour": "#e6e6e2"}
+    }
+  ]
+}

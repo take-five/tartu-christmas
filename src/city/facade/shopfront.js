@@ -40,8 +40,9 @@ export function openSign(ctx, wall, o) {
 export function hangingSign(ctx, wall, s, y, colour, text) {
   ctx.metal.box(wall, s - 0.015, s + 0.015, y + 0.5, y + 0.53, 0, 1.05, IRON)
   ctx.metal.box(wall, s - 0.012, s + 0.012, y - 0.05, y + 0.5, 0, 0.03, IRON)
-  const side = { r: wall.n, n: wall.r, at: (a, h, d) => wall.at(s + d, h, a) }
-  const other = { r: wall.n.map((v) => -v), n: wall.r.map((v) => -v), at: (a, h, d) => wall.at(s - d, h, 1.15 - a) }
+  // Each side has its own frame, in which the place grows to the left for a viewer.
+  const side = { r: wall.n.map((v) => -v), n: wall.r, at: (a, h, d) => wall.at(s + d, h, 1.15 - a) }
+  const other = { r: wall.n, n: wall.r.map((v) => -v), at: (a, h, d) => wall.at(s - d, h, a) }
   for (const face of [side, other]) {
     ctx.paint.box(face, 0.15, 1, y, y + 0.44, 0, 0.02, colour)
     word(ctx.paint, face, text, 0.575, y + 0.17, 0.1, 0.024, colour)
