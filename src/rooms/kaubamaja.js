@@ -1,0 +1,158 @@
+import { ceilingLamps } from './mall/lamps.js'
+
+/**
+ * Tartu Kaubamaja from the doors on Küüni street. Names, places and sizes of the shops are from the plan of the house,
+ * https://www.tartukaubamaja.ee/kontakt/keskuse-plaan/, and the materials are from the photo of the hall on
+ * https://visittartu.com/?p=33230 and from the pages of the shops, all seen on 2026-12-25. GUESSES.md has what they do not show.
+ */
+
+/** The floors of the house. The lowest one in the plan is number 0 and lies below the street. */
+const [HEIGHT, SECOND, THIRD, TOP] = [3.9, 5.07, 10.14, 16.6]
+
+const [BLACK, PALE, GREY] = ['#1c1a19', '#efece4', '#4c4a47']
+
+/** Each side starts at `from` and ends where the next one starts. They go round clockwise, as seen from above by a person who enters. */
+const FIRST_SIDES = [
+  { from: [41, 0.5], name: 'SPRINGFIELD', kind: 'clothes', board: BLACK },
+  { from: [40.2, 13.6] },
+  { from: [40, 14.2], name: 'SPRINGFIELD', kind: 'clothes', board: BLACK },
+  { from: [29.8, 14.2], name: 'TELE2', kind: 'phones', board: BLACK },
+  { from: [23.3, 14.4], name: 'TELIA', kind: 'phones', board: '#6a2a8c' },
+  { from: [13.8, 14.6], name: 'GUSTAV', kind: 'cafe', board: '#3a2c22' },
+  { from: [4, 14.6], isExit: true },
+  { from: [4, 21.3], name: 'FLYING TIGER', kind: 'gifts', sign: '#1c1a19', board: '#f4f2ec' },
+  { from: [7.6, 21.3], name: 'NS KING', kind: 'bags', board: '#7c1f24' },
+  { from: [19.2, 20.8] },
+  { from: [22, 20.6], name: 'YOLO', kind: 'clothes', sign: '#2f6fb5', board: PALE },
+  { from: [26.7, 20.4], name: 'GARDEST', kind: 'flowers', board: '#2f5a36' },
+  { from: [33.3, 20.1] },
+  { from: [36.3, 22.4] },
+  { from: [36.7, 22.7], name: 'EESTI JUVEEL', kind: 'jewellery', board: BLACK },
+  { from: [36.9, 29.2], name: 'TOM TAILOR', kind: 'clothes', board: BLACK },
+  { from: [37.1, 37], name: "women'secret", kind: 'clothes', sign: '#3f8f5a', board: PALE },
+  { from: [37.4, 45], name: 'INSTRUMENTARIUM', kind: 'optics', sign: '#c23a2c', board: PALE },
+  { from: [37.6, 50.6], name: 'INSTRUMENTARIUM', kind: 'optics', sign: '#c23a2c', board: PALE },
+  { from: [37.7, 57.4], name: 'NAISTEMAAILM', kind: 'clothes', board: GREY },
+  { from: [46, 57], name: 'ILUMAAILM', kind: 'beauty', board: GREY },
+  { from: [54.5, 56.6], name: 'PRO OPTIKA', kind: 'optics', board: '#1f4f7d' },
+  { from: [54.3, 50.8], name: 'CORTEFIEL', kind: 'clothes', board: BLACK },
+  { from: [54, 36.2], name: 'GOLDTIME', kind: 'jewellery', board: BLACK },
+  { from: [50.5, 29.2], name: 'C&C', kind: 'phones', board: BLACK },
+  { from: [50.3, 22.1], name: 'TOMMY HILFIGER', kind: 'clothes', board: '#1b2540' },
+  { from: [50.1, 13.1], name: 'BOOST', kind: 'cafe', board: '#3f7a3a' },
+  { from: [49.9, 4.8] },
+  { from: [49.9, 0.5], isStreet: true },
+]
+/** The upper floors have only the part around the openings. The passages beyond it are missing. */
+const SECOND_SIDES = [
+  { from: [40.3, 13.6], name: 'MYFITNESS', kind: 'empty', board: '#c2382e' },
+  { from: [36.7, 22.7], name: 'MYFITNESS', kind: 'empty', board: '#c2382e' },
+  { from: [37.1, 37] },
+  { from: [37.15, 38.5], name: "LEVI'S", kind: 'clothes', board: '#a3231f' },
+  { from: [37.5, 47], name: 'TRIUMPH', kind: 'clothes', board: BLACK },
+  { from: [37.6, 53], name: 'SAWERNA', kind: 'clothes', board: GREY },
+  { from: [37.7, 57.4], name: 'MEESTEMAAILM', kind: 'clothes', board: GREY },
+  { from: [54.5, 56.6], name: 'SOKISAHTEL', kind: 'clothes', board: PALE, sign: BLACK },
+  { from: [54.3, 50.8], name: 'DENIM DREAM', kind: 'clothes', board: BLACK },
+  { from: [54, 36.2], name: 'DENIM DREAM', kind: 'clothes', board: BLACK },
+  { from: [50.5, 29.2], name: 'LEVI', kind: 'clothes', board: GREY },
+  { from: [50.3, 22.1], name: 'HANSMARK', kind: 'bags', board: '#5a2f22' },
+  { from: [50.1, 13.6], name: 'MINIMELTS', kind: 'cafe', board: '#2f6fb5' },
+]
+const THIRD_SIDES = [
+  { from: [40.3, 13.6] },
+  { from: [36.7, 22.7], name: 'TOKUMARU', kind: 'restaurant', board: BLACK },
+  { from: [37.1, 37] },
+  { from: [37.2, 40], name: 'XS MÄNGUASJAD', kind: 'gifts', board: '#c2382e' },
+  { from: [37.7, 57.4], name: 'LASTEMAAILM', kind: 'clothes', board: GREY },
+  { from: [45.6, 57], name: 'KODUMAAILM', kind: 'gifts', board: GREY },
+  { from: [54.5, 56.6] },
+  { from: [54.3, 50.8], name: 'UNIVERSAAL UNIVERSUM', kind: 'gifts', board: '#2f4f6e' },
+  { from: [54.2, 45.8], name: 'LIANN LÕNGAD', kind: 'gifts', board: '#7a4a68' },
+  { from: [54, 36.2] },
+  { from: [50.5, 29.2], name: 'NORDBABY', kind: 'gifts', board: '#6a8f86' },
+  { from: [50.1, 13.6] },
+]
+const ringOf = (sides) => sides.map(({ from }) => from)
+
+/** The opening with the tree, and the one with the escalators, from [u, v] to [u, v]. */
+const OPENINGS = [[41.6, 29.4, 48.6, 36.8], [43.75, 39.3, 46.85, 50]]
+const LAMP = { y: 3.75, power: 8.5, reach: 9, colour: '#ffeed6' }
+const lampsOf = (sides, y, share = 1) => ceilingLamps(ringOf(sides), y ? OPENINGS : [OPENINGS[1]], y, { ...LAMP, power: LAMP.power * share })
+
+const COLUMNS = [[41, 38.4], [49.6, 38.4], [41, 46.4], [49.6, 46.4], [41, 54], [49.6, 54], [41, 28.6]]
+
+export const KAUBAMAJA = {
+  name: 'kaubamaja',
+  house: 30235841,
+  /** The wall below the deep roof, from Uueturu street to Riia street. */
+  wall: [[229.805, 248.888], [274.224, 298.89]],
+  plan: ringOf(FIRST_SIDES),
+  rise: 0.22,
+  height: HEIGHT,
+  hall: {
+    top: TOP,
+    openings: OPENINGS,
+    storeys: [{ y: 0, sides: FIRST_SIDES }, { y: SECOND, sides: SECOND_SIDES }, { y: THIRD, sides: THIRD_SIDES }],
+    escalators: [0, 1].map((storey) => ({ storey, at: [45.3, 39.2], run: 10.8, rise: SECOND })),
+  },
+  doors: [
+    { u: 43.9, w: 2.2, h: 2.5, slides: true, colour: '#2a2d2f' },
+    { u: 47.3, w: 2.2, h: 2.5, slides: true, colour: '#2a2d2f' },
+  ],
+  windows: [{ u: 41.95, y: 0, w: 1.3, h: 2.5 }, { u: 45.6, y: 0, w: 0.9, h: 2.5 }, { u: 49.1, y: 0, w: 1.1, h: 2.5 }],
+  colours: { floor: '#8f7c62', frame: '#33302c' },
+  furniture: [
+    ...[0, 1, 2].flatMap((storey) => COLUMNS.map((at) => ({ kind: 'column', at, storey, h: HEIGHT, floor: `${storey + 1}` }))),
+    { kind: 'lift', tall: true, at: [45.2, 26.4], h: THIRD + HEIGHT, floors: [0, SECOND, THIRD] },
+    { kind: 'hallTree', tall: true, at: [45.1, 33.2] },
+    { kind: 'armchair', at: [42.4, 33.6], turn: 90 },
+    { kind: 'arch', at: [42.3, 33.6], turn: 90 },
+    { kind: 'hanging', at: [45.1, 33.1], w: 6.2, d: 6.6, y: THIRD + HEIGHT, low: 7.4, count: 46 },
+    { kind: 'machine', at: [35.55, 21.82], turn: -37.5, text: 'SEB', colour: '#3f8a3a' },
+    { kind: 'machine', at: [34.35, 20.91], turn: -37.5, text: 'VALUUTA', colour: '#2c4a72' },
+    { kind: 'desk', at: [41.6, 49.5], turn: 90, w: 2.6, text: 'KINGITUSTE PAKKIMINE', gifts: true },
+    { kind: 'desk', at: [45.3, 53.9], turn: 0, w: 3, text: 'INFO  PILETILEVI' },
+    { kind: 'mat', at: [45.5, 1.9], w: 7.8, d: 2.4 },
+    { kind: 'garland', at: [45.45, 0.52], turn: 180, w: 8.6, y: 2.95 },
+    ...[42.9, 45.6, 48.4].map((u) => ({ kind: 'wreath', at: [u, 0.52], turn: 180, y: 3.35 })),
+    { kind: 'picture', at: [49.88, 2.7], turn: 90, text: 'RÕÕMSAID PÜHI' }, { kind: 'picture', at: [20.6, 20.68], text: 'RÕÕMSAID PÜHI', colour: '#1f4a35' },
+    ...[[45.2, 9], [45.2, 17.6]].map((at) => ({ kind: 'mallBench', at, turn: 90 })),
+    { kind: 'mallBench', at: [32, 17.4] }, { kind: 'mallBench', at: [22, 17.6] }, { kind: 'mallBench', at: [12, 17.8] },
+    { kind: 'mallBench', at: [52.9, 43], turn: 90 },
+    { kind: 'totem', at: [45.2, 13.2], text: 'JÕULUD' },
+    { kind: 'totem', at: [27, 17.5], turn: 90, text: 'JÕULUD', colour: '#1f4a35' },
+    { kind: 'crossing', at: [45.4, 5], w: 8.9, y: 3.8 }, { kind: 'crossing', at: [45.3, 11.5], w: 9.4, y: 3.8 },
+    { kind: 'crossing', at: [45.2, 20.5], w: 9.4, y: 3.8 },
+    ...[34, 25, 16, 8].map((u) => ({ kind: 'crossing', at: [u, 17.5], turn: 90, w: 5.7, y: 3.8 })),
+    { kind: 'crossing', at: [39.4, 34], w: 4.2, y: 3.8 }, { kind: 'crossing', at: [39.4, 42.5], w: 3.8, y: 3.8 },
+    { kind: 'crossing', at: [51.8, 42.5], w: 4.2, y: 3.8 }, { kind: 'crossing', at: [46, 52.2], w: 15, y: 3.8 },
+    ...[1, 2].flatMap((storey) => [
+      { kind: 'mallBench', storey, at: [45.3, 19.6] }, { kind: 'mallBench', storey, at: [52.7, 43], turn: 90 }, { kind: 'mallBench', storey, at: [46, 55.2] },
+      { kind: 'crossing', storey, at: [45.2, 16.5], w: 9.6, y: 3.8 }, { kind: 'crossing', storey, at: [46, 53], w: 15, y: 3.8 }, { kind: 'crossing', storey, at: [51.6, 42.5], w: 4.3, y: 3.8 },
+      { kind: 'totem', storey, at: [42.6, 23.6], text: 'JÕULUD', colour: storey > 1 ? '#1f4a35' : '#8e1f24' },
+    ]),
+  ],
+  lamps: [
+    ...lampsOf(FIRST_SIDES, 0), ...lampsOf(SECOND_SIDES, SECOND, 1.3), ...lampsOf(THIRD_SIDES, THIRD, 1.3),
+    { at: [45.1, 30.9], y: 2, power: 7, reach: 7 }, { at: [45.1, 35.5], y: 2, power: 7, reach: 7 }, { at: [43, 33.2], y: 4, power: 7, reach: 7 }, { at: [47.2, 33.2], y: 4, power: 7, reach: 7 },
+  ],
+  guests: [
+    { at: [45.2, 8.6], turn: 90, seat: 0.45, act: 'sit' }, { at: [45.2, 9.5], turn: 90, seat: 0.45, act: 'sit' },
+    { at: [32.4, 17.4], turn: 0, seat: 0.45, act: 'sit' }, { at: [52.9, 43.4], turn: 90, seat: 0.45, act: 'sit' },
+    { at: [40.5, 33], turn: -90, act: 'idle' }, { at: [40.6, 34.2], turn: -75, act: 'talk' }, { at: [48.4, 33.9], turn: 90, act: 'idle' },
+    { at: [36.1, 21.1], turn: 142.5, act: 'idle' }, { at: [52.6, 37.6], turn: -148, act: 'talk' }, { at: [53.1, 38.4], turn: 32, act: 'drink' },
+    { at: [41.3, 9.6], turn: 90, act: 'idle' }, { at: [25.6, 15.2], turn: 0, act: 'idle' }, { at: [45, 52.9], turn: 180, act: 'talk' },
+    { at: [40.6, 49.7], turn: -90, act: 'idle' },
+    { storey: 1, at: [45.8, 19.6], turn: 0, seat: 0.45, act: 'sit' }, { storey: 1, at: [40.7, 32], turn: -90, act: 'idle' }, { storey: 1, at: [48.2, 24.4], turn: 160, act: 'talk' }, { storey: 1, at: [48.6, 23.6], turn: -20, act: 'drink' },
+    { storey: 2, at: [44.8, 19.6], turn: 0, seat: 0.45, act: 'sit' }, { storey: 2, at: [49.6, 33.6], turn: 90, act: 'idle' },
+  ],
+  staff: [
+    { at: [42.3, 49.5], turn: 90, act: 'serve', look: { coat: '#2a2a2e' } }, { at: [45.6, 54.6], turn: 0, act: 'idle', look: { coat: '#2a2a2e' } },
+  ],
+  walkers: [
+    ...[0, 13, 31, 47, 62, 83, 104].map((far) => ({ far, way: [[47.6, 4], [47.8, 24], [50, 31.8], [51.2, 38], [51, 51.8], [45, 51.9], [39.3, 51.6], [39.1, 30], [39.2, 24.5], [42.7, 13.5], [42.9, 4]] })),
+    ...[5, 24, 44, 61].map((far) => ({ far, way: [[37.6, 16], [6.5, 16], [6.5, 19.5], [36.6, 18.9]] })),
+    ...[[1, 6], [1, 40], [1, 66], [2, 22], [2, 58]].map(([storey, far]) => ({ storey, far, way: [[48.6, 17], [48.3, 27.6], [50.9, 32.6], [51.1, 51.6], [39.3, 51.6], [39.2, 26], [41.4, 17]] })),
+  ],
+}

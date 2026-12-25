@@ -26,7 +26,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 
 ## Rooms
 - Cruffin: the menu has strokes in place of words, because a room has no letters. The guests keep their hats, because the models have no hair below them, and the hands of those who sit do not hold their cups
-- People and the dog do not go into a room or out of it. The guests are at their places when the player comes
+- People and the dog do not go into a room or out of it. The guests are at their places when the player comes, and in Kaubamaja some of them walk in circles
 - From a room the whole city in front of the camera is drawn while a window or a door is in the picture
 
 ## Traffic and buses
@@ -88,6 +88,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Circle K: the asphalt shows few reflections, and the posters and the banner show plain shapes. The map had a lane through the pumps, and its new place between them is a guess
 - The signs of the Kaubamaja car park at Riia street differ from the real ones. A photo on hansab.ee shows a board of about 6 m, a frame with red and white stripes, and signs for 1.9 m and 10 km/h
 - The steps and the stone slope at the Uueturu door of Kaubamaja are missing, and snow shows through the pavement there
+- Kaubamaja, inside: the player can enter from Küüni street alone. The doors to Uueturu are closed, because the steps there are missing. The lowest floor with the food shops, its doors to Riia and Vabaduse, and the passages of the second and third floor beyond the openings are missing. The shops are closed to the player, the lift does not move, and other people do not use the escalators
 - Some small or unclear names on Kvartal are missing. The rooms behind its white windows are flat pictures
 - The outside stairs beside Plasku cannot be climbed
 - Snow lies high against the wall inside the shed of Püssirohukelder, because the ground model has a bank there

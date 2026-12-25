@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { loadCity } from './centre.js'
 import { SHOP_KINDS } from '../src/city/facade/shopKinds.js'
 import { buildLandmark } from './support/landmark.js'
+import { ROOMS } from '../src/rooms/list.js'
 
 const city = loadCity()
 const [DOOR, FIRST] = [32, 2]
@@ -38,6 +39,9 @@ test('the windows of Kaubamaja show the shops that the map has there', () => {
   const windows = streetWindows(KAUBAMAJA)
   const near = (x, z) => windows.toSorted((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0].kind
   assert.equal(near(273.2, 295.5), 'restaurant')
+  // The plan of the house has Springfield and Telia beside the doors to Küüni street.
+  const { at } = ROOMS.find(({ house }) => house === KAUBAMAJA).frame
+  assert.deepEqual([10, 18, 35, 60].map((u) => near(...at(u, 0))), ['cafe', 'phones', 'clothes', 'restaurant'])
   assert.equal(near(298.4, 271), 'pharmacy')
   assert.equal(near(228.3, 255.3), 'cafe')
   assert.ok(new Set(windows.map(({ kind }) => kind)).size >= 4)

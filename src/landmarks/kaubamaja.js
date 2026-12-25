@@ -2,6 +2,9 @@ import { MALL } from '../city/facade/shopKinds.js'
 import { kindAt, shopsIn } from '../city/facade/shopsIn.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { SNOW } from '../city/building.js'
+import { addOpening, measuredOpenings } from '../rooms/front.js'
+import { hollowed } from '../rooms/hollow.js'
+import { roomsOf } from '../rooms/list.js'
 import { wallOf } from '../city/facade.js'
 import { rng } from '../random.js'
 import { columnAt, curtain, face, flat, joined, pane, roomLights } from './parts/building.js'
@@ -62,7 +65,8 @@ export function build(ctx, site) {
   /** Ends of the wall behind the roof edge. */
   const ends = sides.map((side, i) => [DEPTHS.at(i - 1), side.length - DEPTHS[(i + 1) % 4]])
   const known = shopsIn(site.ring)
-  ctx.colliders.push({ ring: core })
+  const rooms = roomsOf(ids[0])
+  ctx.colliders.push({ ring: core, hollow: hollowed([core], rooms) })
 
   sides.forEach((side, i) => {
     roofEdge(side)
@@ -171,9 +175,12 @@ export function build(ctx, site) {
     if (!far) for (let y = y0 + 0.42; y < y1; y += 0.42) face(ctx.plaster, wall, s0, s1, y, y + 0.035, joint, 0.012)
   }
 
-  function shops(wall, s0, s1, y0, y1) {
+  /** `kind` is the shop behind the glass, where the plan of the house tells it. */
+  function shops(wall, s0, s1, y0, y1, kind) {
     face(ctx.metal, wall, s0, s1, low, y0, DARK)
-    shopFronts(wall, s0, s1, (a, b, behind) => curtain(ctx, wall, { s0: a, s1: b, y0, y1, floors: 1, spandrel: 0, bay: 2.6, random, lit: 1, levels: [1.1, 1.25], run: 4, colour: DARK, far, behind }))
+    const glass = (a, b, behind) => curtain(ctx, wall, { s0: a, s1: b, y0, y1, floors: 1, spandrel: 0, bay: 2.6, random, lit: 1, levels: [1.1, 1.25], run: 4, colour: DARK, far, behind })
+    if (kind) glass(s0, s1, [kind])
+    else shopFronts(wall, s0, s1, glass)
   }
 
   /** The tall glass strip with the lit stairs behind it. */
@@ -240,29 +247,49 @@ export function build(ctx, site) {
   }
 
   function kyyniSide(wall, [s0, s1], side) {
-    shops(wall, s0, 21, -0.3, 2)
+    // From the right: Wok Stop, the hall, Springfield, Telia and Gustav.
+    shops(wall, s0, 21, -0.3, 2, 'restaurant')
+    shops(wall, 21, 22.4, -0.3, 2.4, 'restaurant')
     panels(wall, s0, 21, 2, SOFFIT, WOOD, GROOVE)
     if (!far) {
       // Narrow grey windows between the boards.
       for (const [a, b, y] of [[8, 10.2, 11.6], [11.5, 17, 9.4], [13, 21, 6.8]]) face(ctx.metal, wall, a, b, y, y + 0.45, METAL, 0.02)
       for (const [s, a, b] of [[8, 11.6, 15], [10.2, 11.6, 15], [17, 7.2, 9.4], [13, 2.6, 6.8]]) face(ctx.metal, wall, s, s + 0.05, a, b, DARK, 0.02)
     }
-    shops(wall, 21, 26.2, -0.3, 2.4)
+    entrance(wall, 22.4, 32.2, 2.4)
     stairGlass(wall, 21, 26.2, 2.4)
     const band = [10.9, 13.1]
-    shops(wall, 26.2, s1 - 14, -0.3, 2.4)
+    shops(wall, 32.2, 49.7, -0.3, 2.4, 'clothes')
+    shops(wall, 49.7, s1 - 14, -0.3, 2.4, 'phones')
     panels(wall, 26.2, 35.7, 2.4, band[0], WOOD, GROOVE)
     panels(wall, 26.2, 35.7, band[1], SOFFIT, WOOD, GROOVE)
     for (const [y0, y1] of [[2.4, band[0]], [band[1], SOFFIT]]) face(ctx.plaster, wall, 35.7, s1 - 14, y0, y1, STONE)
     ribbon(wall, 26.2, s1 - 14, ...band, { lit: 0.35 })
     // The corner to the town had dark slats in older photos.
-    shops(wall, s1 - 14, s1, -0.4, 2.4)
+    shops(wall, s1 - 14, s1, -0.4, 2.4, 'cafe')
     panels(wall, s1 - 14, s1, 2.4, SOFFIT, SLATS, JOINT)
     lettering(ctx.glow, side, 'tartu kaubamaja', { s: 38.2, y: 15.5, height: 1.85, width: 19.3, weight: 0.32, d: 0.03, depth: 0.02, colour: HALO, sides: false })
     lettering(ctx.plaster, side, 'tartu kaubamaja', { s: 38.2, y: 15.5, height: 1.85, width: 19.3, weight: 0.14, d: 0.1, depth: 0.18, colour: BROWN, sides: !far })
     poster(ctx, side, { s0: 42, s1: 48.4, y0: 2.6, y1: 11.6, d: -0.9, picture: 'ball', back: true })
     // Small lit name above each entrance.
     lettering(ctx.glow, wall, 'tartu kaubamaja', { s: 12.5, y: 2.12, height: 0.5, width: 5, weight: 0.16, d: 0.05, depth: 0.08, colour: [2.2, 2, 2.6], sides: false })
+  }
+
+  /** The glass doors to the hall, between dark posts. rooms/kaubamaja.js has their places. */
+  function entrance(wall, s0, s1, top) {
+    const list = rooms.flatMap((room) => measuredOpenings(room, core, ground)).map((o) => {
+      const [a, b] = o.ends[0].corners.map(([x, z]) => (x - wall.at(0, 0)[0]) * wall.r[0] + (z - wall.at(0, 0)[2]) * wall.r[1]).sort((p, q) => p - q)
+      return { ...o, a, b }
+    }).sort((p, q) => p.a - q.a)
+    let s = s0
+    for (const o of list) {
+      face(ctx.metal, wall, s, o.a, low, top, DARK)
+      face(ctx.metal, wall, o.a, o.b, o.top, top, DARK)
+      addOpening(ctx, o, { ground, colour: DARK, near: !far })
+      s = o.b
+    }
+    face(ctx.metal, wall, s, s1, low, top, DARK)
+    lettering(ctx.glow, wall, 'tartu kaubamaja', { s: 27.4, y: 2.62, height: 0.42, width: 4.4, weight: 0.16, d: 0.12, depth: 0.05, colour: [1.5, 1.4, 1.7], sides: false })
   }
 
   function townSide(wall, [s0, s1]) {
