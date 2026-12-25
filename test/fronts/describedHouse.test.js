@@ -6,6 +6,7 @@ import { shopSeed } from '../../src/city/facade/shopKinds.js'
 import { textsOf } from '../../src/city/fronts/format.js'
 import { SURFACE } from '../../src/city/wallSurfaces.js'
 import { createContext } from '../../src/tiles/buildTile.js'
+import { lettersIn } from '../letters.js'
 
 // The south wall looks along +z at a street. Its left end for a viewer is the point 3 of the ring, at x = 500.
 const ring = [[500, 500], [512, 500], [512, 510], [500, 510]]
@@ -108,21 +109,8 @@ test('a band stops at a door, and the roof has an edge below it', () => {
 
 test('no text of a sign is mirrored', () => {
   for (const [kind, turned] of [['board'], ['hanging'], ['board', true], ['hanging', true]]) {
-    const { position, normal, uv, index } = build(south({ signs: [{ text: 'KOHVIK', kind, ...(turned ? { turned, w: 0.5, h: 2 } : { w: 2, h: 0.5 }), x: 5, y: 3, colour: '#111111' }] })).builders.paint
-    const at = (list, i, n) => list.slice(i * n, i * n + n)
-    const minus = (a, b) => a.map((v, k) => v - b[k])
-    let letters = 0
-    for (let t = 0; t < index.length; t += 3) {
-      const [a, b, c] = index.slice(t, t + 3)
-      if (uv[a * 2 + 1] < TEXT_V) continue
-      const [e, f, [eu, ev], [fu, fv]] = [minus(at(position, b, 3), at(position, a, 3)), minus(at(position, c, 3), at(position, a, 3)), minus(at(uv, b, 2), at(uv, a, 2)), minus(at(uv, c, 2), at(uv, a, 2))]
-      // From the front, the cross product of the reading direction and the up direction points at the viewer.
-      const turn = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]
-      const front = turn.reduce((sum, v, k) => sum + v * normal[a * 3 + k], 0)
-      assert.ok(front * (eu * fv - ev * fu) > 0, kind)
-      letters++
-    }
-    assert.ok(letters >= 2, kind)
+    const letters = lettersIn(build(south({ signs: [{ text: 'KOHVIK', kind, ...(turned ? { turned, w: 0.5, h: 2 } : { w: 2, h: 0.5 }), x: 5, y: 3, colour: '#111111' }] })).builders.paint)
+    assert.ok(letters.length >= 2 && letters.every((l) => l.readable), kind)
   }
 })
 

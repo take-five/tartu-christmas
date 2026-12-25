@@ -8,6 +8,7 @@ import { Lookup, boxOf } from '../src/geo/Lookup.js'
 import { inside } from '../src/geo/polygon.js'
 import { baseOf, createContext } from '../src/tiles/buildTile.js'
 import { loadCity } from './centre.js'
+import { lettersIn } from './letters.js'
 import { index, loadTown } from './town/town.js'
 
 const city = loadCity()
@@ -92,6 +93,11 @@ test('a shed has no sign, and a wall behind another house has none', () => {
   const front = { ...corner, id: 3, ring: [[-5, 11], [18, 11], [18, 14], [-5, 14]] }
   const texts = (placeSigns(town([corner, front])).get(1) ?? []).map((s) => s.text)
   assert.ok(!texts.includes('Lai'))
+})
+
+test('no street name, house number or word of a shop is mirrored', () => {
+  const mirrored = built.filter(({ ctx }) => lettersIn(ctx.builders.paint).some((l) => !l.readable)).map(({ house }) => `${house.street} ${house.number}`)
+  assert.deepEqual(mirrored, [])
 })
 
 test('almost every chosen wall has room for its sign', () => {
