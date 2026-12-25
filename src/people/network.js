@@ -1,4 +1,5 @@
 import { boxOf } from '../geo/Lookup.js'
+import { closestOnSegment } from '../geo/polygon.js'
 
 // Points along a path are tested this often. A fence is thinner than one step, but nobody fits through it.
 const STEP = 0.5
@@ -167,4 +168,21 @@ export function withoutIslands(pieces, shortest) {
   const sizes = new Map()
   for (const p of pieces) sizes.set(root(ends(p)[0]), (sizes.get(root(ends(p)[0])) ?? 0) + lengthOf(p.line))
   return pieces.filter((p) => sizes.get(root(ends(p)[0])) >= shortest)
+}
+
+/** The place on a path that is nearest to a point and not farther than `reach`: { away, edge, s, side }, or null. `side` is 1 or -1 beside the path and 0 on it. */
+export function nearestPath(network, [x, z], reach) {
+  let best = { away: reach }
+  for (const edge of network.edges) {
+    const { box, line, along } = edge
+    if (x < box[0] - reach || x > box[1] + reach || z < box[2] - reach || z > box[3] + reach) continue
+    for (let i = 1; i < line.length; i++) {
+      const [px, pz] = closestOnSegment(x, z, line[i - 1], line[i])
+      const away = Math.hypot(px - x, pz - z)
+      if (away >= best.away) continue
+      const side = (z - pz) * (line[i][0] - line[i - 1][0]) - (x - px) * (line[i][1] - line[i - 1][1])
+      best = { away, edge, s: along[i - 1] + Math.hypot(px - line[i - 1][0], pz - line[i - 1][1]), side: away > 0.5 ? Math.sign(side) : 0 }
+    }
+  }
+  return best.edge ? best : null
 }

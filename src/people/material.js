@@ -23,10 +23,13 @@ const VERTEX_PARS = /* glsl */ `
   flat varying float vStyle;
   flat varying vec3 vTint;
   flat varying vec3 vBand;
+  flat varying vec3 vSkin;
+  flat varying vec3 vLegs;
   varying vec3 vRest;
   varying float vHeight;
   varying vec3 vToFlame;
   uniform float bodySize;
+  uniform float eyeHeight;
   mat3x4 poseAt( float row ) {
     vec2 size = vec2( textureSize( boneRows, 0 ) );
     mat3x4 m = mat3x4( 0.0 );
@@ -60,12 +63,15 @@ const VERTEX_PARS = /* glsl */ `
     if ( part < 0.5 ) { vTint = vec3( 1.0 ); vBand = unpacked( dressB.y ); }
     else if ( part < 1.5 ) vTint = unpacked( dressB.y );
     else if ( part < 2.5 ) vTint = unpacked( dressA.w );
-    else if ( part < 4.5 ) vTint = unpacked( dressB.x );
+    else if ( part < 4.5 ) vTint = unpacked( part > 3.5 && styled( dressB.w, 32768.0 ) ? dressB.z : dressB.x );
     else if ( part < 5.5 ) vTint = unpacked( dressA.x );
     else if ( part < 6.5 ) { vTint = unpacked( dressA.y ); vBand = unpacked( dressA.z ); }
     else if ( part < 7.5 ) { vTint = unpacked( dressA.z ); vBand = unpacked( dressA.y ); }
     else if ( part < 9.5 ) vTint = unpacked( dressB.z );
     else vTint = vec3( 0.8, 0.76, 0.7 );
+    if ( styled( dressB.w, 65536.0 ) && ( abs( part - 2.0 ) < 0.5 || abs( part - 5.0 ) < 0.5 ) ) vBand = unpacked( dressA.z );
+    vSkin = unpacked( dressB.z );
+    vLegs = unpacked( dressA.w );
   }
   bool absent() {
     if ( part > 5.5 && part < 7.5 ) return styled( dressB.w, part < 6.5 ? 256.0 : 512.0 );
@@ -77,6 +83,11 @@ const VERTEX_PARS = /* glsl */ `
 // The coat below a wrap is thinner, or the shoulders would come through the wrap in some steps.
 const UNDER_WRAP = 'if ( abs( part - 5.0 ) < 0.5 && styled( dressB.w, 4096.0 ) ) transformed -= normal * 0.04 * smoothstep( 1.0, 1.1, transformed.y );'
 
+/** A short sleeve ends this far from the middle of the body, as a share of the height of the eyes. */
+const SLEEVE = 0.2
+// A pullover is thinner than a coat, and an arm without a sleeve is thinner still.
+const INDOORS = `if ( styled( dressB.w, 32768.0 ) && abs( part - 5.0 ) < 0.5 ) transformed -= normal * ( styled( dressB.w, 65536.0 ) && abs( transformed.x ) > ${SLEEVE} * eyeHeight ? 0.022 : 0.012 );`
+
 const FRAGMENT_PARS = /* glsl */ `
   uniform sampler2D clothes;
   uniform sampler2D clothesNormals;
@@ -86,6 +97,8 @@ const FRAGMENT_PARS = /* glsl */ `
   flat varying float vStyle;
   flat varying vec3 vTint;
   flat varying vec3 vBand;
+  flat varying vec3 vSkin;
+  flat varying vec3 vLegs;
   varying vec3 vRest;
   varying float vHeight;
   // The knit of the scarf repeats inside its cell of the sheet of clothes. Its border of 4 pixels repeats too.
@@ -100,6 +113,8 @@ const COLOUR = /* glsl */ `
   vec2 atY = dFdy( at );
   bool onHead = vPart < 1.5;
   float vest = 0.0;
+  // The cloth of a shirt and an apron is too fine to see.
+  bool isFlat = false;
   if ( onHead ) {
     vec4 texel = textureGrad( map, at, atX, atY );
     if ( ${is('skin')} ) {
@@ -123,6 +138,33 @@ const COLOUR = /* glsl */ `
       vec2 wide = smoothstep( vec2( 0.24 ), vec2( 0.2 ), line );
       tint *= mix( 1.25, 0.6, ( wide.x + wide.y ) * 0.5 );
     }
+    if ( styled( 32768.0 ) ) {
+      vec3 on = vRest / eyeHeight;
+      bool isCoat = ${is('coat')};
+      if ( isCoat ) {
+        // The folds and pockets of the coat do not belong to a pullover, so it has the knit of the scarf at one size.
+        vec2 knit = vRest.xy * 5.0;
+        at = KNIT_AT + fract( knit ) * KNIT_SIZE;
+        atX = dFdx( knit ) * KNIT_SIZE;
+        atY = dFdy( knit ) * KNIT_SIZE;
+      }
+      if ( styled( 65536.0 ) && ! ${is('gloves')} ) {
+        isFlat = isCoat;
+        if ( isCoat && abs( on.x ) > ${SLEEVE} ) tint = vSkin;
+        else {
+          // The coat below the belt is a pair of wide trousers. The apron goes around the hips, and its bib is in front.
+          bool isLow = on.y < 0.615;
+          if ( isCoat && isLow ) tint = vLegs;
+          bool isBelt = abs( on.y - 0.615 ) < 0.008;
+          bool isStrap = on.y > 0.78 && on.y < 0.9 && abs( abs( on.x ) - 0.072 ) < 0.012;
+          bool isPiece = on.z > ( isLow ? -0.01 : 0.0 ) && on.y > 0.36 && on.y < 0.78 && abs( on.x ) < ( isLow ? 0.15 : 0.085 );
+          if ( isBelt || isStrap || isPiece ) {
+            tint = isBelt ? vBand * 0.75 : vBand;
+            isFlat = true;
+          }
+        }
+      }
+    }
     if ( ${is('coat')} && styled( 1024.0 ) ) {
       // A vest covers the coat without its sleeves. The two bands reflect the lamps.
       float up = vRest.y / eyeHeight;
@@ -132,13 +174,14 @@ const COLOUR = /* glsl */ `
         vest = band ? 0.1 : 0.05;
       }
     }
-    float grey = textureGrad( clothes, at, atX, atY ).r;
+    float grey = isFlat ? 0.8 : textureGrad( clothes, at, atX, atY ).r;
     diffuseColor = vec4( tint * pow( grey, 2.2 ), 1.0 );
   }
 `
 
 const BUMP = /* glsl */ `
   vec2 bump = ( onHead ? textureGrad( normalMap, at, atX, atY ) : textureGrad( clothesNormals, at, atX, atY ) ).xy * 2.0 - 1.0;
+  if ( isFlat ) bump = vec2( 0.0 );
   normal = normalize( tbn * vec3( bump, sqrt( clamp( 1.0 - dot( bump, bump ), 0.0, 1.0 ) ) ) );
   // A strand of hair has the normal of the head on both sides.
   if ( ${is('hair')} ) normal = normalize( vNormal );
@@ -152,16 +195,21 @@ const SURFACE = /* glsl */ `
     float up = inverseTransformDirection( normal, viewMatrix ).y;
     float dusted = smoothstep( 0.62, 0.95, up ) * smoothstep( 1.0, 1.3, vHeight ) * smoothstep( 0.4, 0.8, vnoise( vRest.xz * 420.0 ) * 0.6 + vnoise( vRest.xz * 60.0 ) * 0.4 );
     // Snow melts on people in a bus or in a room.
-    if ( ! styled( 64.0 ) && ! styled( 128.0 ) ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.84, 0.92 ), dusted * 0.5 );
+    if ( ! styled( 64.0 ) && ! styled( 128.0 ) && ! styled( 131072.0 ) ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.84, 0.92 ), dusted * 0.5 );
   }
 `
 
-// The lamps in a bus are not in the light field.
+// The lamps in a bus or a room are not in the light field.
 const EMISSIVE = /* glsl */ `
   totalEmissiveRadiance += diffuseColor.rgb * vest;
   if ( styled( 64.0 ) || styled( 128.0 ) ) {
     float above = 0.6 + 0.4 * inverseTransformDirection( normal, viewMatrix ).y;
     totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.95, 0.86 ) * above * ( styled( 64.0 ) ? 0.5 : 0.16 );
+  }
+  // The lamps of a room hang low and are warm, and little of their light comes to the feet.
+  if ( styled( 131072.0 ) ) {
+    float up = 0.5 + 0.5 * inverseTransformDirection( normal, viewMatrix ).y;
+    totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.76, 0.5 ) * ( 0.12 + 0.75 * up * up ) * ( 0.35 + 0.65 * smoothstep( 0.1, 1.2, vHeight ) );
   }
 `
 
@@ -202,7 +250,7 @@ export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6 }, 
   material.onBeforeCompile = (shader) => {
     withLight(shader)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};\nwear();\n${UNDER_WRAP}`)
+      .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};\nwear();\n${UNDER_WRAP}\n${INDOORS}`)
       .replace('#include <skinbase_vertex>', `
         mat3x4 posedBy = poseAt( pose.y );
         if ( pose.z < 1.0 ) posedBy = poseAt( pose.x ) * ( 1.0 - pose.z ) + posedBy * pose.z;`)
@@ -224,5 +272,5 @@ export const contactMaterial = () => new THREE.ShaderMaterial({
   polygonOffset: true,
   polygonOffsetFactor: -2,
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( position, 1.0 ); }',
-  fragmentShader: 'varying vec2 vUv; void main() { float d = length( vUv - 0.5 ) * 2.0; gl_FragColor = vec4( 0.004, 0.006, 0.012, 0.62 * pow( clamp( 1.0 - d, 0.0, 1.0 ), 1.6 ) ); }',
+  fragmentShader: 'varying vec2 vUv; void main() { float d = length( vUv - 0.5 ) * 2.0; gl_FragColor = vec4( 0.004, 0.006, 0.012, 0.75 * pow( clamp( 1.0 - d, 0.0, 1.0 ), 1.2 ) ); }',
 })

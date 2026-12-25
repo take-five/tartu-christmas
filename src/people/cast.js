@@ -23,25 +23,25 @@ export class Cast {
 
   /** At most `faces` adults and a third as many children are used, because each character is a draw call. Scenes choose theirs by name. */
   constructor(all, random, faces = Infinity) {
-    this.random = random
+    Object.assign(this, { all, random })
     const some = (list, most) => list.filter((_, i) => i % Math.max(1, Math.ceil(list.length / most)) === 0)
     const characters = [...some(all.filter((c) => c.age !== 'child'), faces), ...some(all.filter((c) => c.age === 'child'), faces / 3)]
     const child = characters.filter((c) => c.age === 'child')
     this.groups = { child, rider: child.filter((c) => !LONG_COATS.includes(c.id)), adult: characters.filter((c) => c.age !== 'child') }
   }
 
-  /** A new person for a place { x, z }. A child who `rides` can sit on a sled. */
-  choose(place, { adult = false, child = false, rides = false, carries = true } = {}) {
+  /** A new person for a place { x, z }. A child who `rides` can sit on a sled. `ids` are the characters to choose from. */
+  choose(place, { adult = false, child = false, rides = false, carries = true, ids = null } = {}) {
     const isChild = this.groups.child.length > 0 && (child || (!adult && this.random() < CHILDREN))
     const group = !isChild ? 'adult' : rides ? 'rider' : 'child'
-    const person = { group, carries, ...this.#look(place, group, carries) }
+    const person = { group, carries, ...this.#look(place, group, carries, null, ids && this.all.filter(({ id }) => ids.includes(id))) }
     this.people.push({ ...person, x: place.x, z: place.z })
     return person
   }
 
-  #look(place, group, carries, self) {
+  #look(place, group, carries, self, from) {
     const { random } = this
-    const crowding = new Map(this.groups[group].map((c) => [c, random() * 0.05]))
+    const crowding = new Map((from?.length ? from : this.groups[group]).map((c) => [c, random() * 0.05]))
     const worn = new Map()
     for (const q of this.people) {
       if (q === self) continue

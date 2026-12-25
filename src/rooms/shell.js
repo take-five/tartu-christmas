@@ -1,20 +1,19 @@
-import * as THREE from 'three'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
 import { edge } from '../geo/polygon.js'
 import { splitAt } from '../passages/cut.js'
+import { COVER } from './covers.js'
 import { drawFurniture } from './furniture.js'
+import { drawLamp, lampHeight } from './lamps.js'
 import { GLASS } from './front.js'
+import { shadeFurniture, shadeWalls } from './shade.js'
+import { sheet } from './sheet.js'
+import { drawVault } from './vault.js'
 import { heightOf, leafPanes, leavesOf } from './leaf.js'
 import { PANES } from '../city/facade/windows.js'
 
-/** Kinds of surface for the shader in material.js. */
-export const COVER = { plain: 0, boards: 1, tiles: 2 }
 const DADO = 1
-/** Colours above 1 are light, as in the tiles far away. */
-const BULB = [5, 3.8, 2.4]
-const PAPER = [1.75, 1.5, 1.15]
-const CORD = rgb('#1c1a18')
-const BRASS = rgb('#b08a45')
+/** Corners of the walls are this far from each other, in metres, and those of the floor half as far, because shade.js makes each one darker or lighter. */
+const NET = 0.4
 const UP = [0, 1, 0]
 const DOWN = [0, -1, 0]
 
@@ -33,7 +32,8 @@ function walls(builder, room, y0, y1) {
     })
     const piece = (s0, s1, from, to) => {
       for (const [low, high, colour] of [[from, Math.min(to, y0 + DADO), dado], [Math.max(from, y0 + DADO), to, wall]]) {
-        if (high - low > 0.001) builder.poly([at(s0, low), at(s1, low), at(s1, high), at(s0, high)], inwards, colour)
+        const [w, h] = [s1 - s0, high - low]
+        if (h > 0.001) sheet(builder, Math.ceil(w / NET), Math.ceil(h / NET), { at: (i, j) => at(s0 + w * i, low + h * j), uv: (i, j) => [s0 + w * i, low + h * j - y0], n: inwards }, colour)
       }
     }
     for (const { s0, s1, hole } of splitAt(length, holes)) {
@@ -55,29 +55,33 @@ function reveal(builder, room, { sides: [left, right], frame: { right: r }, y, h
   level(low, UP, door ? rgb(room.colours.floor) : colour)
 }
 
+/** The floor. Only one with four straight sides has a net, and the boards go along the front wall. */
+function ground(builder, room, floor) {
+  const [us, vs] = [0, 1].map((k) => [...new Set(room.plan.map((p) => p[k]))].sort((a, b) => a - b))
+  const colour = rgb(room.colours.floor)
+  if (room.plan.length !== 4 || us.length !== 2 || vs.length !== 2) return builder.concave(room.ring.map((p) => lift(p, floor)), UP, colour)
+  const place = (i, j) => [us[0] + (us[1] - us[0]) * i, vs[0] + (vs[1] - vs[0]) * j]
+  const [columns, rows] = [us, vs].map(([from, to]) => Math.ceil((to - from) / (NET / 2)))
+  sheet(builder, columns, rows, { at: (i, j) => lift(room.frame.at(...place(i, j)), floor), uv: (i, j) => place(i, j).reverse(), n: UP }, colour)
+}
+
 /** The room as one mesh: floor, walls, ceiling, furniture and lamps. `floor` is the height of the floor. */
 export function drawShell(builder, room, floor) {
   const top = floor + room.height
   builder.surface = COVER[room.flooring ?? 'plain']
-  builder.concave(room.ring.map((p) => lift(p, floor)), UP, rgb(room.colours.floor))
-  builder.surface = COVER.plain
-  builder.concave(room.ring.map((p) => lift(p, top)), DOWN, rgb(room.colours.ceiling))
+  ground(builder, room, floor)
+  builder.surface = COVER[room.walls ?? 'plain']
   walls(builder, room, floor, top)
+  if (room.vault) drawVault(builder, room, floor)
+  else builder.concave(room.ring.map((p) => lift(p, top)), DOWN, rgb(room.colours.ceiling))
+  shadeWalls(builder, room, floor)
+  builder.surface = COVER.plain
   for (const opening of room.openings) reveal(builder, room, opening, floor)
+  const start = builder.position.length / 3
   drawFurniture(builder, room, floor)
-  for (const lamp of room.lamps) {
-    const f = room.stand(lamp.at, 0, floor)
-    const y = lampHeight(room, lamp)
-    builder.box(f, -0.008, 0.008, y + 0.1, room.height, -0.008, 0.008, CORD, { back: true })
-    const put = (geometry, height, colour) => builder.add(geometry, new THREE.Matrix4().setPosition(...f.at(0, height, 0)), colour)
-    if (lamp.shade === 'paper') put(new THREE.SphereGeometry(0.36, 20, 10).scale(1, 0.55, 1), y + 0.05, PAPER)
-    else put(new THREE.SphereGeometry(0.06, 10, 8), y + 0.05, BULB)
-    if (lamp.shade === 'cone') put(new THREE.CylinderGeometry(0.03, 0.15, 0.17, 16, 1, true), y + 0.15, BRASS)
-  }
+  shadeFurniture(builder, room, floor, start)
+  for (const lamp of room.lamps) drawLamp(builder, room.stand(lamp.at, 0, floor), lampHeight(room, lamp), lamp.shade, room.height)
 }
-
-/** Metres above the floor. */
-export const lampHeight = (room, { y }) => y ?? Math.min(2.2, room.height - 0.45)
 
 const pane = (builder, f, [s0, s1, y0, y1]) => builder.poly([f.at(s0, y0), f.at(s1, y0), f.at(s1, y1), f.at(s0, y1)], [f.n[0], 0, f.n[1]], [1, 1, 1])
 

@@ -1,4 +1,4 @@
-import { closestOnSegment } from '../geo/polygon.js'
+import { nearestPath } from '../people/network.js'
 import { advance, createMotion, play } from '../people/playback.js'
 import { turn } from '../people/turn.js'
 import { stepTo } from './moves.js'
@@ -137,20 +137,7 @@ export class Platform {
   join(network) {
     if (this.version === network.version) return this.joined
     this.version = network.version
-    const [x, z] = this.out
-    let best = { away: JOIN }
-    for (const edge of network.edges) {
-      const { box, line, along } = edge
-      if (x < box[0] - JOIN || x > box[1] + JOIN || z < box[2] - JOIN || z > box[3] + JOIN) continue
-      for (let i = 1; i < line.length; i++) {
-        const [px, pz] = closestOnSegment(x, z, line[i - 1], line[i])
-        const away = Math.hypot(px - x, pz - z)
-        if (away >= best.away) continue
-        const side = (z - pz) * (line[i][0] - line[i - 1][0]) - (x - px) * (line[i][1] - line[i - 1][1])
-        best = { away, edge, s: along[i - 1] + Math.hypot(px - line[i - 1][0], pz - line[i - 1][1]), side: away > 0.5 ? Math.sign(side) : 0 }
-      }
-    }
-    this.joined = best.edge ? best : null
+    this.joined = nearestPath(network, this.out, JOIN)
     return this.joined
   }
 }
