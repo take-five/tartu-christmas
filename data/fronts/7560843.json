@@ -1,10 +1,7 @@
 {
   "id": 7560843,
   "address": "Küütri 2",
-  "sources": {
-    "drive22": "https://www.mapillary.com/app/?pKey=484901346960461 (marekontheroad, CC BY-SA 4.0, 2022-12-01)",
-    "photo": "https://commons.wikimedia.org/wiki/File:Tartu_Ülikooli_15.jpg (RobertRSMN, CC BY 3.0)"
-  },
+  "sources": {"drive22": "https://www.mapillary.com/app/?pKey=484901346960461 (marekontheroad, CC BY-SA 4.0, 2022-12-01)", "photo": "https://commons.wikimedia.org/wiki/File:Tartu_Ülikooli_15.jpg (RobertRSMN, CC BY 3.0)", "street": "https://www.mapillary.com/app/?pKey=463239581566775 (richlv, CC BY-SA 4.0, 2018-04-30)", "2012": "https://commons.wikimedia.org/wiki/File:Küütri_tänav_Tartus.jpg (Ireen Trummer, CC BY-SA 3.0, 2012-05-06)", "air": "Maa- ja Ruumiamet, fotoladu.maaruum.ee, aerial photos 7202414 (2023-05-10), 8090206 (2024-04-27) and 5612059 (2022-04-13), for looking at only", "osm": "OpenStreetMap, extract of 2026-12, ODbL"},
   "colour": "#e6cfc0",
   "surface": "plaster",
   "trim": "#efe6da",
@@ -25,11 +22,56 @@
       ],
       "panels": [{"x": [1.65, 3.7, 7.2, 9.6, 12, 15.4, 17.45], "y": 7.35, "w": 1.2, "h": 0.5, "d": 0.04, "colour": "#b9c4b0"}],
       "courses": [{"from": 1.7, "to": 3.5, "step": 0.5, "colour": "#7b7e82"}],
-      "bands": [{"y": 3.75, "h": 0.2, "d": 0.12}, {"y": 8.1, "h": 0.18, "d": 0.1}],
+      "bands": [
+        {"y": 3.75, "h": 0.2, "d": 0.12},
+        {"y": 8.1, "h": 0.18, "d": 0.1}
+      ],
       "cornice": {"h": 0.7, "d": 0.5, "dentils": true},
       "gable": {"x": 10.1, "w": 8, "rise": 1.9, "lunette": 1.6, "source": "guess"},
       "pipes": [18.9],
       "lamps": [{"x": 18.5, "y": 5, "source": "drive22"}]
+    },
+    {
+      "ringPoint": 1,
+      "length": 40.6,
+      "source": "street",
+      "eave": 11.12,
+      "zones": [{"to": 3.6, "colour": "#8d9094"}],
+      "windows": [
+        {"x": [7.2, 9.6, 12, 16.4, 24.4, 28.6, 30.8, 34.8, 38.7], "y": 8.5, "w": 1.05, "h": 1.6, "panes": "low", "surround": "none", "source": "air"},
+        {"x": [2.8, 5, 14.3, 18.5, 20.5, 22.5, 26.5, 32.8, 36.8], "y": 8.5, "w": 1.05, "h": 1.6, "kind": "blind", "surround": "none", "source": "air"},
+        {"x": [7.2, 9.6, 12, 16.4, 24.4, 26.5, 28.6, 34.8, 36.8, 38.7], "y": 4.3, "w": 1.05, "h": 2.2, "panes": "six", "surround": "none", "source": "air"},
+        {"x": [2.8, 5, 14.3, 18.5, 20.5, 22.5], "y": 4.3, "w": 1.05, "h": 2.2, "kind": "blind", "surround": "none", "source": "guess"},
+        {"x": [36.8, 38.9], "y": 1.0, "w": 1.3, "h": 1.9, "kind": "shop", "behind": "wine", "panes": "pair"},
+        {"x": [24.4, 26.6], "y": 1.1, "w": 1.3, "h": 1.8, "kind": "shop", "behind": "wine", "panes": "pair", "source": "guess"},
+        {"x": [2.8, 5, 7.2, 12, 14.3], "y": 1.6, "w": 1.3, "h": 1.4, "kind": "shop", "behind": "pub", "panes": "pair", "source": "guess"},
+        {"x": [16.4, 20.5, 22.5], "y": 1.3, "w": 1.3, "h": 1.65, "kind": "shop", "behind": "restaurant", "panes": "pair", "source": "guess"},
+        {"x": [31.7], "y": 4.75, "w": 1.5, "h": 0.12, "arch": true, "surround": "flat"}
+      ],
+      "doors": [
+        {"x": 34.75, "y": 0.25, "w": 1.15, "h": 2.6, "colour": "#3a342f"},
+        {"x": 28.6, "y": 0.4, "w": 1.2, "h": 2.6, "kind": "glass", "behind": "wine", "colour": "#4a3a30"},
+        {"x": 9.6, "y": 0.95, "w": 1.2, "h": 2.3, "kind": "glass", "behind": "pub", "colour": "#4a3a30", "source": "guess"},
+        {"x": 18.5, "y": 0.8, "w": 1.2, "h": 2.3, "kind": "glass", "behind": "restaurant", "colour": "#4a3a30", "source": "guess"}
+      ],
+      "passages": [{"x": 31.7, "y": 0.2, "w": 1.7, "h": 2.9}],
+      "panels": [{"x": [30.55, 32.85], "y": 0.2, "w": 0.5, "h": 3.3, "d": 0.12}],
+      "bands": [
+        {"y": 3.75, "h": 0.2, "d": 0.12},
+        {"y": 8.1, "h": 0.18, "d": 0.1}
+      ],
+      "courses": [{"from": 1.7, "to": 3.5, "step": 0.5, "colour": "#7b7e82"}],
+      "cornice": {"h": 0.7, "d": 0.5, "dentils": true},
+      "pipes": [0.5, 23.4, 40.3],
+      "lamps": [
+        {"x": 22.9, "y": 4.0},
+        {"x": 39.7, "y": 4.4}
+      ],
+      "signs": [
+        {"text": "MÜNCHEN", "kind": "hanging", "x": 10.75, "y": 2.75, "w": 1.0, "h": 0.6, "colour": "#1f3a5c", "source": "osm"},
+        {"text": "WASSUP", "kind": "hanging", "x": 19.6, "y": 2.75, "w": 1.0, "h": 0.6, "colour": "#26262a", "source": "osm"}
+      ],
+      "canopies": [{"x": 31.7, "y": 4.05, "w": 3.0, "d": 0.4, "colour": "#dccfc2"}]
     }
   ]
 }

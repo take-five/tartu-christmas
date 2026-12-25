@@ -114,6 +114,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Raekoja plats 2 has no sign, because no source shows what is in the house now
 - Vallikraavi 4: the plinth has even blocks and not field stones. The height and the slope of the roof are guesses
 - Lutsu 2: the door has a plain gable and not scrolls. The two photos disagree about the height of the roof by about 0.7 m. The side towards the gate has random windows, and the notice case is missing
+- Lutsu 14: the measured roof has small steps above the steep part towards the yard, and they show as pieces of wall. The gable has no half-round window, and the gate in the yard wall has no arch
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
 - Rüütli 9: the places of the two pipes are read from a slanted photo. The survey roof has a hole above the middle of the wall to the other side
 - Rüütli 11: the steps to the doors and the lamps on the wall are missing

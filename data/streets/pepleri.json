@@ -1,0 +1,10 @@
+{
+  "name": "Riia and Pepleri",
+  "sources": {
+    "2024": "Mapillary 416375540757892 and 786828693322202, 2024-03-03, by ESTmapper1001, CC BY-SA 4.0"
+  },
+  "lines": {},
+  "fences": [
+    {"line": [[-107.8, 743.3], [-99.6, 736.6]], "height": 1.4, "material": "bars", "colour": "#8a8d8a", "source": "2024"}
+  ]
+}
