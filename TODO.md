@@ -31,7 +31,6 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 5. Flicker: some surfaces share a plane
    - About 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
    - Small spots flicker at the feet of some walls. A scan of four tiles in the centre found 81 pairs of surfaces in one plane, each up to 0.03 m²
-6. More landmarks outside the old town with their real look, each with a shortcut: Physicum and Chemicum, Karlova manor and school, Aleksandri kirik. Every building in the "Go to" menu must look close to reality
 
 ## 4. Later
 - Driving a car, because the buildings come first. Unfinished work is on the local branch `worktree-agent-ac0ab48c3872389b8`, and nobody has reviewed it
