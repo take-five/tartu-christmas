@@ -1,0 +1,38 @@
+{
+  "id": 715830,
+  "address": "Raatuse 100",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=753486311990151 (richlv, CC BY-SA 4.0, 2019-04-21)", "front2": "https://www.mapillary.com/app/?pKey=849419132327493 (richlv, CC BY-SA 4.0, 2019-04-21)"},
+  "colour": "#8a6743",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6d4a30",
+  "frame": "#f1efe9",
+  "pipe": "#c9ccc9",
+  "roof": {"cover": "tin", "colour": "#87949a"},
+  "walls": [
+    {
+      "ringPoint": 5,
+      "length": 16.3,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 4.2, "windows": [{"x": [1.6, 3.65], "y": 3.55, "w": 0.95, "h": 1.45, "panes": "cross", "surround": "boards", "trim": "#eee9df"}, {"x": [1.6, 3.65], "y": 0.85, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "boards", "trim": "#eee9df"}], "pipes": [0.2]},
+        {"from": 4.2, "to": 12.1, "colour": "#e3c878", "zones": [{"to": 5.55, "colour": "#8a6743"}], "windows": [{"x": [6.0], "y": 3.55, "w": 0.95, "h": 1.45, "panes": "cross", "surround": "boards", "trim": "#7a5638"}, {"x": [8.9], "y": 3.55, "w": 0.95, "h": 1.45, "panes": "cross", "surround": "boards", "trim": "#eee9df"}, {"x": [8.9], "y": 0.85, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "boards", "trim": "#eee9df"}, {"x": [7.0, 9.1], "y": 6.35, "w": 0.95, "h": 1.5, "panes": "cross", "surround": "boards", "trim": "#efe6c8"}], "doors": [{"x": 6.0, "y": 0.2, "w": 1.0, "h": 2.25, "colour": "#8a4334"}], "bands": [{"y": 5.55, "h": 0.12, "d": 0.4, "colour": "#87949a"}], "pipes": [6.85]},
+        {"from": 12.1, "to": 16.3, "windows": [{"x": [12.75, 14.5], "y": 3.55, "w": 0.95, "h": 1.45, "panes": "cross", "surround": "boards", "trim": "#eee9df"}, {"x": [12.75, 14.5], "y": 0.85, "w": 1.0, "h": 1.55, "panes": "cross", "surround": "boards", "trim": "#eee9df"}]}
+      ]
+    },
+    {
+      "ringPoint": 6,
+      "length": 9.2,
+      "source": "front",
+      "windows": [
+        {"x": [2.0], "y": 3.75, "w": 1.05, "h": 1.45, "panes": "cross", "surround": "boards"},
+        {"x": [1.95], "y": 1.05, "w": 1.0, "h": 1.5, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#efeee8", "points": [[4.72, 6.4], [5.88, 6.4], [5.88, 7.7], [4.72, 7.7]]},
+        {"colour": "#4a545c", "points": [[4.8, 6.48], [5.26, 6.48], [5.26, 7.62], [4.8, 7.62]]},
+        {"colour": "#4a545c", "points": [[5.34, 6.48], [5.79, 6.48], [5.79, 7.62], [5.34, 7.62]]}
+      ]
+    }
+  ]
+}
