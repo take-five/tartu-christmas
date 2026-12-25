@@ -1,0 +1,40 @@
+{
+  "id": 715646,
+  "address": "Narva mnt 86",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1449974838957282 (jorrarro, CC BY-SA 4.0, 2024-05-05)", "front2": "https://www.mapillary.com/app/?pKey=1005689034166101 (jorrarro, CC BY-SA 4.0, 2022-09-03)", "side": "https://www.mapillary.com/app/?pKey=910419599538632 (jorrarro, CC BY-SA 4.0, 2020-10-08)"},
+  "colour": "#93534a",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#dcc995",
+  "frame": "#f0eee6",
+  "pipe": "#a9b0b3",
+  "roof": {"cover": "tin", "colour": "#9aa2a6"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 22.2,
+      "source": "front",
+      "plinth": {"to": 2.1, "colour": "#c9bda2", "surface": "plaster"},
+      "windows": [
+        {"x": [2.45, 5.6, 9.3, 12.5, 15.6, 19.1], "y": 6.65, "w": 1.0, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [5.6, 9.3, 12.5, 15.6, 19.1], "y": 2.95, "w": 1.0, "h": 1.85, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 2.4, "y": 0.75, "w": 1.15, "h": 4.1, "colour": "#b3805a"}],
+      "panels": [
+        {"x": [10.6], "y": 5.75, "w": 11.2, "h": 0.32, "d": 0.03, "colour": "#dcc995", "surface": "boards"},
+        {"x": [5.6, 9.3, 12.5, 15.6, 19.1], "y": 1.15, "w": 0.9, "h": 0.65, "d": 0.03, "colour": "#3b3a38", "surface": "plaster"}
+      ],
+      "pipes": [0.45, 11.2]
+    },
+    {
+      "ringPoint": 2,
+      "length": 25.5,
+      "source": "side",
+      "parts": [
+        {"from": 0, "to": 10.4, "plinth": {"to": 2.0, "colour": "#a3957f", "surface": "plaster"}, "windows": [{"x": [2.95, 5.6, 8.3], "y": 6.7, "w": 1.1, "h": 1.75, "panes": "cross", "surround": "boards", "trim": "#7a332d"}, {"x": [2.95, 5.6, 8.3], "y": 3.0, "w": 1.1, "h": 1.85, "panes": "cross", "surround": "boards", "trim": "#7a332d"}], "pipes": [10.0]},
+        {"from": 10.4, "to": 21.0, "source": "guess", "plinth": {"to": 2.0, "colour": "#a3957f", "surface": "plaster"}, "windows": [{"x": [12.0, 14.8, 17.6], "y": 6.7, "w": 1.1, "h": 1.75, "panes": "cross", "surround": "boards", "trim": "#7a332d"}, {"x": [12.0, 14.8, 17.6], "y": 3.0, "w": 1.1, "h": 1.85, "panes": "cross", "surround": "boards", "trim": "#7a332d"}]},
+        {"from": 21.0, "to": 25.5, "source": "guess", "plinth": {"to": 2.0, "colour": "#a3957f", "surface": "plaster"}, "windows": [{"x": [23.2], "y": 3.0, "w": 1.1, "h": 1.75, "panes": "cross", "surround": "boards", "trim": "#7a332d"}, {"x": [23.2], "y": 6.5, "w": 1.1, "h": 1.75, "panes": "cross", "surround": "boards", "trim": "#7a332d"}]}
+      ]
+    }
+  ]
+}
