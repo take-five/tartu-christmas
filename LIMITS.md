@@ -123,6 +123,8 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Jaani 20: the two round fields on the walls, the small window at the top of the gable, the roof windows, and the railing and the cellar door at Lai street are missing
 - Lai 23: the roof windows and the round sign are missing. Lai 24: the shutters have one colour, and two boards have no words. Lai 19: the fence has iron bars and not boards between concrete posts
 - Lai 27: the iron fence has a plain form, and the balcony has straight bars. Lai 28: the relief fields between the floors are plain, and the posters behind the cellar windows, the cellar stairs and their railing are missing. Lai 29: the entrance is not set back under the upper floors. Lai 30: the frames of the windows have no ornaments, and the banner on the balcony has no words
+- Lai 34: the steep roof is one plain slope, and the ornaments under its windows are missing. Lai 36: the two banners of the translation office have no words, because letters on a wall are hidden behind its columns. Lai 33: the second blind window is missing, and the capitals of its columns are plain
+- Lutsu 16: the field of the stairs has no edge, and the solid wall below the house comes from the map
 - Lai street: the wall of the botanical garden has no brick arches and no field stones. The board wall at the corner of Jaani has no white posts and no stone base. The bus shelter and the road signs are missing
 - Rüütli 7: the roof has no flat part with solar panels and no roof windows. The joints between the panels and the flags are missing. The two inner yard walls have random windows
 - Rüütli 9: the places of the two pipes are read from a slanted photo. The survey roof has a hole above the middle of the wall to the other side
