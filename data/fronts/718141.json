@@ -1,0 +1,43 @@
+{
+  "id": 718141,
+  "address": "Herne 36",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=369980854803179 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "side": "https://www.mapillary.com/app/?pKey=419377106276231 (jorrarro, CC BY-SA 4.0, 2021-09-25)"},
+  "colour": "#94794f",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#63492f",
+  "frame": "#eceae3",
+  "pipe": "#8c8f8f",
+  "roof": {"cover": "sheet", "colour": "#5c5950"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 15.9,
+      "source": "front",
+      "plinth": {"to": 1.25, "colour": "#a5a297", "surface": "plaster"},
+      "windows": [
+        {"x": [8.0, 10.85, 13.6], "y": 5.65, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [10.85, 13.6], "y": 2.2, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "boards"},
+        {"x": [2.3, 5.15], "y": 5.65, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards", "source": "guess"},
+        {"x": [2.3, 5.15], "y": 2.2, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "boards", "source": "guess"}
+      ],
+      "doors": [{"x": 8.0, "y": 0.9, "w": 1.25, "h": 2.6, "colour": "#74503a", "light": 0.55, "surround": "boards", "steps": 3}],
+      "pipes": [15.75]
+    },
+    {
+      "ringPoint": 1,
+      "length": 9.2,
+      "source": "side",
+      "plinth": {"to": 0.8, "colour": "#a5a297", "surface": "plaster"},
+      "windows": [
+        {"x": [6.9], "y": 5.0, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"},
+        {"x": [6.5], "y": 1.55, "w": 1.05, "h": 1.75, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#eceae3", "points": [[4.2, 8.35], [5.5, 8.35], [5.5, 9.65], [4.2, 9.65]]},
+        {"colour": "#4a545c", "points": [[4.28, 8.43], [4.81, 8.43], [4.81, 9.57], [4.28, 9.57]]},
+        {"colour": "#4a545c", "points": [[4.89, 8.43], [5.42, 8.43], [5.42, 9.57], [4.89, 9.57]]}
+      ]
+    }
+  ]
+}

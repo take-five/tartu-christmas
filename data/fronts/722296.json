@@ -1,0 +1,28 @@
+{
+  "id": 722296,
+  "address": "Herne 39",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=939650176630407 (jorrarro, CC BY-SA 4.0, 2021-09-25)"},
+  "colour": "#7b6238",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#a89a78",
+  "frame": "#eceae3",
+  "pipe": "#8c8f8f",
+  "roof": {"cover": "sheet", "colour": "#57534d"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 13.8,
+      "source": "front",
+      "plinth": {"to": 0.75, "colour": "#7f796c", "surface": "plaster"},
+      "windows": [
+        {"x": [1.85, 4.35, 6.95], "y": 4.35, "w": 1.05, "h": 1.5, "panes": "cross", "surround": "sill"},
+        {"x": [9.5, 12.0], "y": 4.35, "w": 1.05, "h": 1.5, "panes": "cross", "surround": "sill", "source": "guess"},
+        {"x": [1.85, 4.35], "y": 1.3, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "sill"},
+        {"x": [9.5, 12.0], "y": 1.3, "w": 1.05, "h": 1.65, "panes": "cross", "surround": "sill", "source": "guess"}
+      ],
+      "doors": [{"x": 7.0, "y": 0.45, "w": 1.4, "h": 2.75, "colour": "#5d4128", "light": 0.5, "surround": "boards", "trim": "#6a5330", "steps": 2}],
+      "pipes": [0.1]
+    }
+  ]
+}

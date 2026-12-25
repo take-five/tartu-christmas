@@ -1,0 +1,32 @@
+{
+  "id": 645010,
+  "address": "Võru 53",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=631039611568252 (jorrarro, CC BY-SA 4.0, 2022-08-13)", "side": "https://www.mapillary.com/app/?pKey=704768650789560 (black, CC BY-SA 4.0, 2022-01-23)"},
+  "colour": "#d6cdb8",
+  "surface": "brick",
+  "trim": "#b7bbbb",
+  "frame": "#eceae3",
+  "pipe": "#b7bbbb",
+  "roof": {"cover": "sheet", "colour": "#5a5d60", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 15.4,
+      "source": "front",
+      "plinth": {"to": 0.35, "colour": "#a69c8c", "surface": "plaster"},
+      "windows": [],
+      "doors": [{"x": 0.75, "y": 0.2, "w": 0.95, "h": 2.3, "colour": "#5a5452"}],
+      "bands": [{"y": 2.95, "h": 0.7, "d": 0.12, "colour": "#b7bbbb"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 13.6,
+      "source": "side",
+      "colour": "#5fa63f",
+      "surface": "plaster",
+      "windows": [],
+      "bands": [{"y": 3.0, "h": 0.6, "d": 0.12, "colour": "#b7bbbb"}],
+      "panels": [{"x": [1.3], "y": 0.7, "w": 1.9, "h": 2.2, "d": 0.08, "colour": "#ecebe6", "surface": "plaster"}]
+    }
+  ]
+}

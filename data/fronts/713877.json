@@ -1,0 +1,50 @@
+{
+  "id": 713877,
+  "address": "Võru 1a",
+  "empty": true,
+  "sources": {"corner": "https://www.mapillary.com/app/?pKey=415773260250546 (jorrarro, CC BY-SA 4.0, 2021-11-26)", "side": "https://www.mapillary.com/app/?pKey=909138876531002 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#d2b8ab",
+  "surface": "plaster",
+  "trim": "#c2a99d",
+  "frame": "#eceae3",
+  "pipe": "#8a8580",
+  "roof": {"cover": "sheet", "colour": "#6c6866"},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 6.4,
+      "source": "corner",
+      "plinth": {"to": 0.5, "colour": "#8f8c87", "surface": "plaster"},
+      "windows": [],
+      "bands": [{"y": 4.3, "h": 0.08, "d": 0.05, "colour": "#b09a90"}]
+    },
+    {
+      "ringPoint": 0,
+      "length": 10.7,
+      "source": "corner",
+      "plinth": {"to": 0.5, "colour": "#8f8c87", "surface": "plaster"},
+      "windows": [],
+      "doors": [
+        {"x": 0.95, "y": 0.45, "w": 0.9, "h": 2.1, "colour": "#4b3431", "steps": 1},
+        {"x": 3.2, "y": 0.45, "w": 0.9, "h": 2.1, "colour": "#4b3431", "steps": 1}
+      ],
+      "panels": [{"x": [0.95, 3.2], "y": 3.2, "w": 1.0, "h": 0.28, "d": 0.03, "colour": "#8d7a72", "surface": "plaster"}],
+      "pilasters": [{"x": [2.05, 4.3], "w": 0.3, "d": 0.08, "to": 4.1}],
+      "bands": [{"y": 4.1, "h": 0.2, "d": 0.2, "colour": "#c2a99d"}]
+    },
+    {
+      "ringPoint": 2,
+      "length": 10.7,
+      "source": "guess",
+      "plinth": {"to": 0.5, "colour": "#8f8c87", "surface": "plaster"},
+      "windows": []
+    },
+    {
+      "ringPoint": 3,
+      "length": 6.4,
+      "source": "guess",
+      "plinth": {"to": 0.5, "colour": "#8f8c87", "surface": "plaster"},
+      "windows": []
+    }
+  ]
+}

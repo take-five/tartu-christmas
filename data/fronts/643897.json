@@ -1,0 +1,32 @@
+{
+  "id": 643897,
+  "address": "Herne 50",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1117483438656764 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "front2": "https://www.mapillary.com/app/?pKey=1215967312254960 (jorrarro, CC BY-SA 4.0, 2021-09-25)"},
+  "colour": "#a9ab97",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#7d4a3c",
+  "frame": "#eceae3",
+  "pipe": "#3d3a38",
+  "roof": {"cover": "sheet", "colour": "#4a4644"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 8.0,
+      "source": "front2",
+      "plinth": {"to": 0.55, "colour": "#b0a68e", "surface": "plaster"},
+      "windows": [
+        {"x": [1.45, 5.55], "y": 4.4, "w": 1.0, "h": 1.5, "panes": "one", "surround": "boards"},
+        {"x": [1.45, 5.55], "y": 1.5, "w": 1.0, "h": 1.5, "panes": "one", "surround": "boards"}
+      ],
+      "pipes": [0.1]
+    },
+    {
+      "ringPoint": 3,
+      "length": 12.2,
+      "source": "guess",
+      "plinth": {"to": 0.55, "colour": "#b0a68e", "surface": "plaster"},
+      "windows": [{"x": [3.6, 7.4], "y": 1.5, "w": 1.0, "h": 1.5, "panes": "one", "surround": "boards"}]
+    }
+  ]
+}

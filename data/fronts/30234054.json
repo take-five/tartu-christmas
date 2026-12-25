@@ -1,0 +1,26 @@
+{
+  "id": 30234054,
+  "address": "Kroonuaia 50",
+  "sources": {"side": "https://www.mapillary.com/app/?pKey=1389745894814334 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#a0976c",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#8a8058",
+  "frame": "#f1f2ee",
+  "pipe": "#a3a9a8",
+  "roof": {"cover": "sheet", "colour": "#77736a"},
+  "walls": [
+    {
+      "ringPoint": 8,
+      "length": 14.5,
+      "source": "side",
+      "windows": [
+        {"x": [3.3, 11.0], "y": 3.75, "w": 0.95, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [6.2], "y": 3.7, "w": 0.45, "h": 1.5, "panes": "one", "surround": "boards"},
+        {"x": [9.95, 12.6], "y": 0.9, "w": 0.95, "h": 1.35, "panes": "pair", "surround": "boards"},
+        {"x": [3.3], "y": 0.9, "w": 0.95, "h": 1.35, "panes": "pair", "surround": "boards", "source": "guess"}
+      ],
+      "pipes": [14.35]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": 30223655,
+  "address": "Herne 1a",
+  "empty": true,
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=325944405553676 (richlv, CC BY-SA 4.0, 2018-04-30)", "side": "https://www.mapillary.com/app/?pKey=478225866964544 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#eef1ea",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#6b4038",
+  "frame": "#eceae3",
+  "pipe": "#a3a9a8",
+  "roof": {"cover": "tile", "colour": "#5d3630", "eave": 2.75, "slope": 0.15, "rise": 0.6, "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 7,
+      "length": 12.6,
+      "source": "front",
+      "windows": [],
+      "doors": [{"x": 4.6, "y": -0.05, "w": 2.7, "h": 2.25, "colour": "#6b5443", "steps": 1}],
+      "panels": [{"x": [0.6, 2.4, 7.0, 9.4, 11.8], "y": -0.05, "w": 0.14, "h": 2.6, "d": 0.04, "colour": "#cfd8ce", "surface": "plaster"}],
+      "pipes": [12.45]
+    },
+    {
+      "ringPoint": 0,
+      "length": 5.5,
+      "source": "side",
+      "surface": "plaster",
+      "colour": "#dbe5d8",
+      "windows": []
+    }
+  ]
+}

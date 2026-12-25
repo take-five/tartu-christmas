@@ -1,0 +1,23 @@
+{
+  "id": 714365,
+  "address": "Herne 6",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=2945065042443546 (richlv, CC BY-SA 4.0, 2018-04-30)", "front2": "https://www.mapillary.com/app/?pKey=4077259425646456 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#cabcb0",
+  "surface": "brick",
+  "sideSurface": "plaster",
+  "trim": "#4a2d25",
+  "frame": "#4a2d25",
+  "pipe": "#2f6b55",
+  "roof": {"cover": "tin", "colour": "#2c6451"},
+  "walls": [
+    {
+      "ringPoint": 3,
+      "length": 23.2,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 13.4, "windows": [{"x": [1.65, 3.95, 5.75, 7.65, 9.75, 11.75], "y": 4.0, "w": 0.95, "h": 1.6, "panes": "cross", "surround": "none"}, {"x": [5.9, 9.85, 11.95], "y": 0.9, "w": 1.05, "h": 1.5, "panes": "one", "surround": "none"}], "doors": [{"x": 2.3, "y": 0.35, "w": 1.5, "h": 2.05, "colour": "#4a2a26"}, {"x": 4.4, "y": 0.35, "w": 0.95, "h": 2.05, "colour": "#4a2d25", "kind": "glass", "behind": "goods"}, {"x": 7.9, "y": 0.35, "w": 0.95, "h": 2.05, "colour": "#4a2d25", "kind": "glass", "behind": "goods"}], "bands": [{"y": 5.95, "h": 0.18, "d": 0.25, "colour": "#4a2d25"}], "signs": [{"text": "Kalastuspaun", "kind": "board", "x": 7.8, "y": 3.05, "w": 2.3, "h": 0.5, "colour": "#3f98a0"}, {"text": "HERNE", "kind": "stacked", "x": 12.95, "y": 2.9, "w": 0.55, "h": 2.6, "out": 0.4, "colour": "#1f7f55", "ink": "#f2f4f0"}], "pipes": [0.1, 13.3]},
+        {"from": 13.4, "to": 23.2, "colour": "#f0eeea", "surface": "plaster", "windows": [{"x": [16.6, 21.0], "y": 0.6, "w": 2.4, "h": 2.0, "panes": "pair", "surround": "none", "kind": "shop", "behind": "grocery"}], "doors": [{"x": 18.9, "y": 0.35, "w": 1.1, "h": 2.25, "colour": "#4a2d25", "kind": "glass", "behind": "grocery"}], "bands": [{"y": 3.0, "h": 0.18, "d": 0.25, "colour": "#5a3a30"}]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": 5693972,
+  "address": "Marja 24",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=1143129896095137 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "corner": "https://www.mapillary.com/app/?pKey=582636836515527 (jorrarro, CC BY-SA 4.0, 2021-09-25)"},
+  "colour": "#efe2b8",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#c9cf9f",
+  "frame": "#eceae3",
+  "pipe": "#4a4644",
+  "roof": {"cover": "tin", "colour": "#4b4b4d"},
+  "walls": [
+    {
+      "ringPoint": 2,
+      "length": 13.9,
+      "source": "front",
+      "plinth": {"to": 0.35, "colour": "#8f8b7d", "surface": "plaster"},
+      "windows": [
+        {"x": [1.8, 4.35, 6.9, 9.45, 12.0], "y": 4.0, "w": 0.95, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [1.8, 4.35, 9.45, 12.0], "y": 0.95, "w": 0.95, "h": 1.5, "panes": "cross", "surround": "boards"}
+      ],
+      "doors": [{"x": 7.0, "y": 0.2, "w": 0.95, "h": 2.0, "colour": "#d5cba0", "light": 0.7}],
+      "pipes": [13.75]
+    },
+    {
+      "ringPoint": 1,
+      "length": 10.6,
+      "source": "corner",
+      "plinth": {"to": 0.35, "colour": "#8f8b7d", "surface": "plaster"},
+      "windows": [
+        {"x": [7.6], "y": 4.45, "w": 0.95, "h": 1.35, "panes": "cross", "surround": "boards"},
+        {"x": [7.8], "y": 1.25, "w": 0.95, "h": 1.4, "panes": "cross", "surround": "boards"}
+      ],
+      "painting": [
+        {"colour": "#eceae3", "points": [[4.08, 7.0], [4.92, 7.0], [4.92, 8.05], [4.08, 8.05]]},
+        {"colour": "#4a545c", "points": [[4.16, 7.08], [4.46, 7.08], [4.46, 7.97], [4.16, 7.97]]},
+        {"colour": "#4a545c", "points": [[4.54, 7.08], [4.84, 7.08], [4.84, 7.97], [4.54, 7.97]]}
+      ]
+    }
+  ]
+}

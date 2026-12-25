@@ -1,0 +1,36 @@
+{
+  "id": 718972,
+  "address": "Marja 26",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=633304527634705 (jorrarro, CC BY-SA 4.0, 2021-09-25)", "front2": "https://www.mapillary.com/app/?pKey=3025709687687898 (jorrarro, CC BY-SA 4.0, 2021-09-25)"},
+  "colour": "#98997c",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#69694a",
+  "frame": "#eceae3",
+  "pipe": "#a7a9a8",
+  "roof": {"cover": "tin", "colour": "#747a78"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 8.6,
+      "source": "front",
+      "plinth": {"to": 1.15, "colour": "#a3a9a9", "surface": "plaster"},
+      "windows": [{"x": [2.2, 6.5], "y": 1.75, "w": 0.85, "h": 1.55, "panes": "cross", "surround": "boards"}],
+      "panels": [{"x": [2.2, 6.5], "y": 3.5, "w": 0.85, "h": 0.25, "d": 0.05, "colour": "#d6cfb4", "surface": "uprightBoards"}],
+      "painting": [
+        {"colour": "#eceae3", "points": [[3.98, 4.75], [4.83, 4.75], [4.83, 6.2], [3.98, 6.2]]},
+        {"colour": "#4a545c", "points": [[4.06, 4.83], [4.36, 4.83], [4.36, 6.12], [4.06, 6.12]]},
+        {"colour": "#4a545c", "points": [[4.44, 4.83], [4.75, 4.83], [4.75, 6.12], [4.44, 6.12]]}
+      ],
+      "pipes": [0.1]
+    },
+    {
+      "ringPoint": 5,
+      "length": 15.7,
+      "source": "front2",
+      "plinth": {"to": 1.15, "colour": "#a3a9a9", "surface": "plaster"},
+      "windows": [{"x": [2.9, 6.4, 10.0, 13.0], "y": 1.75, "w": 0.85, "h": 1.55, "panes": "cross", "surround": "boards"}],
+      "panels": [{"x": [2.9, 6.4, 10.0, 13.0], "y": 3.5, "w": 0.85, "h": 0.25, "d": 0.05, "colour": "#d6cfb4", "surface": "uprightBoards"}]
+    }
+  ]
+}

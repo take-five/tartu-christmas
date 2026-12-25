@@ -1,0 +1,32 @@
+{
+  "id": 720087,
+  "address": "Võru 25",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=144228511506858 (roadexplorer001, CC BY-SA 4.0, 2022-05-05)", "near": "https://www.mapillary.com/app/?pKey=147325110703283 (jorrarro, CC BY-SA 4.0, 2020-07-31)"},
+  "colour": "#8f4a48",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#d9d5cc",
+  "frame": "#eceae3",
+  "pipe": "#d9d9d4",
+  "roof": {"cover": "tile", "colour": "#54585c"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 11.0,
+      "source": "front",
+      "plinth": {"to": 0.75, "colour": "#8b8c88", "surface": "plaster"},
+      "windows": [{"x": [2.7, 9.2], "y": 1.55, "w": 1.35, "h": 1.3, "panes": "pair", "surround": "boards"}],
+      "pipes": [0.1]
+    },
+    {
+      "ringPoint": 5,
+      "length": 7.7,
+      "source": "front",
+      "parts": [
+        {"from": 0, "to": 3.3, "colour": "#dcdcd8", "surface": "brick", "plinth": {"to": 0.75, "colour": "#4a4b4b", "surface": "plaster"}, "windows": []},
+        {"from": 3.3, "to": 3.9, "colour": "#dcdcd8", "surface": "brick", "plinth": {"to": 0.75, "colour": "#4a4b4b", "surface": "plaster"}, "windows": []},
+        {"from": 3.9, "to": 7.7, "colour": "#dcdcd8", "surface": "brick", "plinth": {"to": 0.75, "colour": "#4a4b4b", "surface": "plaster"}, "windows": []}
+      ]
+    }
+  ]
+}
