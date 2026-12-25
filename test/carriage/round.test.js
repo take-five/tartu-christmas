@@ -33,6 +33,23 @@ for (const seed of [2, 8]) test(`the carriage comes back to the square through c
   assert.ok(car > 0.4, `a car was ${car} m away`)
 })
 
+test('people make room before the horse and the wheels are beside them, and do not hop back to their path', () => {
+  // In these crowds a person came nearer than 0.3 m on the first metres of the round, because the path pulled them back to the wheels.
+  for (const seed of [10, 11, 12, 22]) {
+    let [near, quick] = [Infinity, 0]
+    drive(35, ({ carriage, pool }, t) => {
+      if (t === 0) carriage.start(0)
+      for (const p of pool.people) {
+        const away = Math.min(...carriage.outlines.map((ring) => distanceTo(ring, p.x, p.z)))
+        near = Math.min(near, away)
+        if (away < 1.5) quick = Math.max(quick, p.speed)
+      }
+    }, { seed })
+    assert.ok(near > 0.35, `crowd ${seed}: a person was ${near.toFixed(2)} m away`)
+    assert.ok(quick < 2.6, `crowd ${seed}: a person moved with ${quick.toFixed(1)} m/s`)
+  }
+})
+
 test('the horse waits for the player who stands in its way, and goes on when they leave', () => {
   let block = null
   let passed = null

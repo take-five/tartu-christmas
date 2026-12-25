@@ -80,7 +80,7 @@ export class Strollers {
     const { random } = this
     return Object.assign(person, {
       edge, s, dir, from: null, lane: random(), dodge: 0, pace: person.character.clips[person.acts.walk].speed * person.scale * random.range(0.88, 1.1),
-      speed: 0, blocked: 0, street: null, crossingWay: null, around: 0, jam: 0, waits: false, waited: 0, asks: null, nextGlance: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
+      speed: 0, blocked: 0, street: null, crossingWay: null, around: 0, isAside: false, jam: 0, waits: false, waited: 0, asks: null, nextGlance: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
     })
   }
 
@@ -91,7 +91,8 @@ export class Strollers {
     if (p.pause > 0) this.#wait(p, dt)
     else this.#stroll(p, dt, player, near)
     this.#keepApart(p, player, near)
-    if (!p.around) this.#keepToPath(p)
+    if (p.around) p.isAside = true
+    else this.#keepToPath(p, dt)
     // Those behind can not push a person who waits onto the street.
     if (p.waits && (p.x - from.x) * Math.sin(p.heading) + (p.z - from.z) * Math.cos(p.heading) > 0) Object.assign(p, from)
     // Several people can push at once. A person gives way at a run at most.
@@ -297,8 +298,8 @@ export class Strollers {
     push(player, PLAYER_BODY)
   }
 
-  /** Other people can push a person sideways, but not off the free room of the path. */
-  #keepToPath(p) {
+  /** Other people can push a person sideways, but not off the free room of the path. Who has walked around a vehicle comes back at a walk. */
+  #keepToPath(p, dt) {
     const way = (p.dir > 0 ? p.s : p.edge.length - p.s) - AHEAD
     // The person walks behind the aim, and may still be on the piece before this one.
     const { edge, dir } = way < 0 && p.from ? p.from : p
@@ -310,8 +311,10 @@ export class Strollers {
     const side = (p.z - at.z) * at.dx - (p.x - at.x) * at.dz
     const along = (p.x - at.x) * at.dx + (p.z - at.z) * at.dz
     const [left, right] = roomAt(edge, behind, 1)
-    const excess = side - clamp(side, -left - 0.1, right + 0.1)
-    if (!excess || Math.abs(along) > 0.6 || Math.abs(excess) > 0.5) return
+    const off = side - clamp(side, -left - 0.1, right + 0.1)
+    if (!off) p.isAside = false
+    const excess = p.isAside ? clamp(off, -AROUND * dt, AROUND * dt) : off
+    if (!off || Math.abs(along) > 0.6 || Math.abs(off) > 0.5) return
     p.x += at.dz * excess
     p.z -= at.dx * excess
   }
