@@ -133,7 +133,7 @@ async function start() {
   await loading
 
   await step('Lighting the lamps')
-  ambient = new Ambient(renderer, scene, city, [square.ice, materials.window, materials.pane, materials.water], quality.reflections)
+  ambient = new Ambient(renderer, scene, city, field, [square.ice, materials.window, materials.pane, materials.water], quality.reflections)
   ambient.capture((eye) => {
     trees.update(eye)
     shadow.follow(eye)

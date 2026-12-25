@@ -15,6 +15,8 @@ const BLEND = [100, 120]
 const END = [420, 480]
 const FRAME_BUDGET_MS = 2
 const TERRAIN_BUDGET_MS = 1
+/** The weakest street lamp or park lamp has a power of 26. */
+const LAMP = 20
 /** Changed light is sent after this many pictures, also when more is being computed. The window has room for this delay on a bus. */
 const LONGEST_DELAY = 12
 
@@ -62,6 +64,13 @@ export class LightField extends LightList {
     if (!lights) return
     this.tiles.delete(tileKey)
     for (const { window } of this.levels) window.remove(lights)
+  }
+
+  /** Metres to the nearest street or park lamp, and at most `reach`. Candles, garlands and lit windows do not count. */
+  nearestLamp(x, z, reach) {
+    let nearest = reach
+    for (const light of this.levels[1].window.around(x, z, reach)) if (Math.max(...light.c) >= LAMP) nearest = Math.min(nearest, Math.hypot(light.x - x, light.z - z))
+    return nearest
   }
 
   followTerrain(x, z) {

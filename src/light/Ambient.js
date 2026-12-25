@@ -6,6 +6,9 @@ const EYE = 3.2
 /** The sky dome has a radius of 900 m. */
 const VIEW = 1000
 const BLEND_SECONDS = 1.2
+const ADAPT_SECONDS = 0.8
+/** Metres above the ground where the roofs end. */
+const HIGH = 12
 const RIVER_REACH = 26
 
 // Where the light of each kind of place is captured. All points are in the tiles of the first view.
@@ -18,14 +21,20 @@ const ZONES = {
 }
 
 // Eyes adapt to a dark park. A lighter ambient there stands for it.
+// Far from all lamps the eyes adapt more, from 15 m to 45 m. There the snow would be almost black.
+const DARK = { from: 15, to: 45, gain: 0.9 }
+const LOOK_SECONDS = 0.3
 const STRENGTH = { square: 1.25, street: 1.25, river: 1.4, park: 1.5, hill: 1.5 }
+
+/** How much stronger the ambient light is at this distance from the nearest lamp. */
+export const gainAt = (metres) => 1 + DARK.gain * THREE.MathUtils.smoothstep(metres, DARK.from, DARK.to)
 
 /** The kind of place at a position. */
 export function zoneAt(x, y, z, { parks, terrain, centreArea }) {
   const [u, v] = locate(x, z)
   if (u > -45 && u < 124 && Math.abs(v) < 26) return 'square'
   // From above the roofs most of the light comes from the sky.
-  if (y > terrain.ground(x, z) + 12) return 'river'
+  if (y > terrain.ground(x, z) + HIGH) return 'river'
   // Beyond the centre the streets are wide and have few lamps.
   if (centreArea && !inside(centreArea, x, z)) return 'park'
   for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (terrain.bed(x + dx * RIVER_REACH, z + dz * RIVER_REACH) < terrain.level) return 'river'
@@ -45,10 +54,12 @@ export class Ambient {
   /** Seconds that each level of the current light still has to blend. */
   left = []
   level = 0
+  gain = 1
+  sinceLook = 0
 
   /** `glossy` materials have their own strength of reflections. `size` is the side of the pictures in texels. */
-  constructor(renderer, scene, city, glossy, size = 512) {
-    Object.assign(this, { renderer, scene, city, glossy, size })
+  constructor(renderer, scene, city, field, glossy, size = 512) {
+    Object.assign(this, { renderer, scene, city, field, glossy, size })
     this.material = blendMaterial()
     this.box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), this.material)
     this.stage = new THREE.Scene().add(this.box)
@@ -92,15 +103,24 @@ export class Ambient {
       this.left = this.current.texture.mipmaps.map(() => (this.instant ? 0 : BLEND_SECONDS))
       if (this.instant) {
         this.scene.environmentIntensity = STRENGTH[zone]
+        // The lamps of the new place can still be missing.
+        this.gain = 1
+        this.sinceLook = 0
         this.left.forEach((_, level) => this.mix(level, 1))
         this.left = []
       }
       this.instant = false
     }
+    this.sinceLook += dt
+    if (this.sinceLook > LOOK_SECONDS) {
+      this.sinceLook = 0
+      const isHigh = y > this.city.terrain.ground(x, z) + HIGH
+      this.gain = isHigh ? 1 : gainAt(this.field.nearestLamp(x, z, DARK.to))
+    }
+    this.scene.environmentIntensity += (STRENGTH[zone] * this.gain - this.scene.environmentIntensity) * (1 - Math.exp(-dt / ADAPT_SECONDS))
     if (!this.left.some((s) => s > 0)) return
     this.time += dt
     const still = Math.max(0, BLEND_SECONDS - this.time)
-    this.scene.environmentIntensity += (STRENGTH[zone] - this.scene.environmentIntensity) * Math.min(1, dt / (still + dt))
     // One level in each frame, because all levels take 50 draw calls. Each step mixes a
     // share of the goal into the current light. The last step of a level is the whole goal.
     this.level = (this.level + 1) % this.left.length

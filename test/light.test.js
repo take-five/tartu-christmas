@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DataUtils } from 'three'
+import { gainAt } from '../src/light/Ambient.js'
 import { LightField } from '../src/light/LightField.js'
 import { LightWindow } from '../src/light/LightWindow.js'
 import { regionsOf } from '../src/light/regions.js'
@@ -215,4 +216,19 @@ test('squares join to rectangles that cover each one once', () => {
     return inside
   })
   assert.deepEqual(covered.sort((a, b) => a - b), [...new Set(slots)].sort((a, b) => a - b))
+})
+
+test('the nearest lamp is found across blocks, and weak lights do not count', () => {
+  const field = new LightField()
+  field.addLights('a', [{ x: -40, y: 5, z: 3, c: [44, 20, 5], radius: 20 }, { x: 5, y: 2, z: 3, c: [5, 4, 3], radius: 9 }])
+  assert.equal(field.nearestLamp(0, 3, 70), 40)
+  assert.equal(field.nearestLamp(200, 3, 70), 70)
+  field.removeLights('a')
+  assert.equal(field.nearestLamp(0, 3, 70), 70)
+})
+
+test('the ambient light grows only far from lamps', () => {
+  assert.deepEqual([0, 15].map(gainAt), [1, 1])
+  assert.ok(gainAt(30) > 1 && gainAt(30) < gainAt(45))
+  assert.equal(gainAt(300), gainAt(45))
 })

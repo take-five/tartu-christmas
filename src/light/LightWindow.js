@@ -60,6 +60,14 @@ export class LightWindow {
     }
   }
 
+  /** The lights in the blocks within `reach` metres of a place. A light can come more than once. */
+  *around(x, z, reach) {
+    const [sx, sz] = [this.cell[0] * BLOCK, this.cell[2] * BLOCK]
+    for (let bz = Math.floor((z - reach) / sz); bz <= Math.floor((z + reach) / sz); bz++) {
+      for (let bx = Math.floor((x - reach) / sx); bx <= Math.floor((x + reach) / sx); bx++) yield* this.lightsIn.get(key(bx, bz)) ?? []
+    }
+  }
+
   /** Returns how many blocks the window moved. */
   moveTo(x, z) {
     const [bx, bz] = [Math.round(x / (this.cell[0] * BLOCK)), Math.round(z / (this.cell[2] * BLOCK))]
