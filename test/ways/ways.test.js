@@ -15,6 +15,7 @@ const CENTRE = {
   'the path at the other end of Vabadussild': [50.4, -529.4],
   'the path below the bridge between Tasku and Hotel Dorpat': [565.5, 154.9],
   'the steps of Musumägi': [-510.8, -114.8],
+  'the path below Delta': [179.4, -522.2],
 }
 const TOWN = {
   'the paths where two boardwalks meet': [1191.1, -1415.6],

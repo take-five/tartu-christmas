@@ -40,6 +40,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Touchpad: macOS possibly ignores it while keys are held. The 3 s before a click renews the lock, the turning speed of 1.6 rad/s and the 5 s of help text are our choice
 - Tablet: the low speed possibly comes from triangles, draw calls, light per pixel and processor work. The table of `?stats` from a real tablet will show it
 - Passages through houses: the width, height, wall colour, paving and lamps
+- Delta: the place where the ground floor ends at the south tip comes from street photos and was not measured
 - The bridge between Tasku and Hotel Dorpat is 4.6 m above the ground, and the gaps in the railings of Vabadussild are 3.8 m and 7.6 m wide
 - Town hall: the places of the poles and lamps come from photos of 2012 and 2018 and can be wrong by 0.7 m. The aerial photo suggests another place for the north lamp. The order of the flags is from September 2025
 - Heino Eller music school: the north and west windows of the brick block, the ground floor of the yellow front and the lower windows of the west house. The photos are from 2016 and 2017

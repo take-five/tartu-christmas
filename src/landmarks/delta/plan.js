@@ -31,9 +31,11 @@ export const HIGH = [INNER[0], [INNER[0][0] + alongYard[0] * 32, INNER[0][1] + a
 const foot = offset(RING, -0.9)
 /** How far the walls of the ground floor stand back along the river, from the corner at the bridge. */
 export const CAFE = { from: 27, to: 89, behind: 3 }
+/** The ground floor ends here. Street photos show a path to the river beside it, below the storeys. */
+const CORE_END = 92
 /** Ground floor. The storeys above it hang over the café and the way below the south tip. */
 export const GROUND = [
-  foot[0], foot[1], atRiver(101, 12.7), atRiver(101, 9), atRiver(CAFE.to, 9), atRiver(CAFE.to, CAFE.behind),
+  foot[0], foot[1], atRiver(CORE_END, 15.1), atRiver(CORE_END, 9), atRiver(CAFE.to, 9), atRiver(CAFE.to, CAFE.behind),
   atRiver(CAFE.from, CAFE.behind), atRiver(CAFE.from, 0.9), foot[4], foot[5], foot[6],
 ]
 export const COLUMNS = Array.from({ length: 11 }, (_, k) => atRiver(30 + k * 8.1, 1))
