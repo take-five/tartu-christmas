@@ -14,7 +14,7 @@ const CONCRETE = rgb('#8b8882')
 const PLANK = rgb('#4b3527')
 const ORANGE = rgb('#d8641c')
 const ARROW = rgb('#7a3b22')
-const BRONZE = rgb('#85796a')
+const BRONZE = rgb('#5f574e')
 const PATINA = rgb('#75847c')
 const GRANITE = rgb('#8a7468')
 

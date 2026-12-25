@@ -13,7 +13,7 @@ export const LAID = /* glsl */ `
   const vec3 LAID_COLOUR[${kinds.length}] = vec3[${kinds.length}](${kinds.map((k) => `vec3(${k.colour.map(float).join(', ')})`).join(', ')});
   // Length and width of a stone, half the joint, and the bond.
   const vec4 LAID_STONE[${kinds.length}] = vec4[${kinds.length}](${kinds.map((k) => `vec4(${[...k.stone, k.joint, BONDS.indexOf(k.bond)].map(float).join(', ')})`).join(', ')});
-  const float LAID_LINES[${kinds.length}] = float[${kinds.length}](${kinds.map((k) => float(k.lines ?? 0)).join(', ')});
+  const float LAID_LINES[${kinds.length}] = float[${kinds.length}](${kinds.map((k) => float(k.mixed ? -1 : k.lines ?? 0)).join(', ')});
   /** 'share' is the part of the pixel with described paving, and 'top' is 1 on a stone and 0 in a joint. */
   struct Laid { vec3 colour; float share; float top; };
   Laid laidAt( vec2 p, vec2 px, vec2 py ) {
@@ -62,6 +62,7 @@ export const LAID = /* glsl */ `
     }
     float lines = LAID_LINES[ kind ];
     if ( lines > 0.0 && min( mod( id.x, lines ), mod( id.y, lines ) ) == 0.0 ) laid.colour = mix( laid.colour, vec3( ${PAVING.brown.colour.map(float).join(', ')} ) * 1.5, laid.share );
+    if ( lines < 0.0 && hash21( id + 3.0 ) > 0.55 ) laid.colour = mix( laid.colour, vec3( 0.17, 0.172, 0.18 ), laid.share );
     vec2 edge = half2 - abs( at - middle );
     // A joint that is thinner than a pixel gets its share of the pixel, and far away all stones have one tone.
     float blur = max( size.x, size.y );

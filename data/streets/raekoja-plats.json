@@ -16,6 +16,7 @@
     "market": [[-6, -3], [24, -11], [70, -27], [118, -44.5]],
     "hall": [[-37, -16.5], [-22, 24]],
     "rink": [[8, 8.5], [-6, -16.5]],
+    "museum": [[126.6, -34.5], [116.6, -52], [112, -55.5]],
     "east": [[118, -44], [144, -55]]
   },
   "paving": [
@@ -37,9 +38,14 @@
     {"kind": "setts", "corners": [[-4.2, -10.7], [14.5, -16.1], [21, -5.2], [3.4, 1.9]], "source": "osm"},
     {"kind": "setts", "corners": [[119.6, -49.5], [143.8, -57.3], [146, -51.3], [123.4, -41.9]], "source": "osm"},
     {"kind": "slabs", "corners": [[-9.5, -16.5], [6.5, 9.7], [9.3, 8.5], [-6.6, -17.2]], "source": "night25"},
-    {"kind": "slabs", "corners": [[113.7, -53.2], [121.3, -37.9], [124.7, -39.4], [117.2, -54.5]], "source": "east22"}
+    {"kind": "slabs", "corners": [[113.7, -53.2], [121.3, -37.9], [124.7, -39.4], [117.2, -54.5]], "source": "east22"},
+    {"kind": "slabs", "corners": [[121.4, -37.1], [128.2, -40.2], [132, -32], [125, -29.2]], "source": "today"},
+    {"kind": "slabs", "corners": [[106.5, -48.2], [121, -53.8], [119.6, -58.4], [105.5, -53]], "source": "today"},
+    {"kind": "cobbles", "corners": [[128.2, -40.2], [118.4, -36.2], [112.5, -44.5], [122.5, -49]], "source": "today"},
+    {"kind": "oldPath", "corners": [[125.3, -38.6], [121.4, -37.1], [114.6, -48.7], [118.8, -50.7]], "source": "today"}
   ],
   "swept": [
+    {"line": "museum", "from": -2.6, "to": 2.6, "bare": 0.9, "source": "guess"},
     {"line": "northWalk", "from": -2.6, "to": 2.4, "bare": 0.9, "source": "rink24"},
     {"line": "southWalk", "from": -2.4, "to": 2.2, "bare": 0.9, "source": "rink24"},
     {"line": "hall", "from": -2.5, "to": 2.5, "bare": 0.9, "source": "rink24"},
@@ -48,9 +54,7 @@
     {"line": "east", "from": -3.5, "to": 3.5, "bare": 0.7, "source": "guess"}
   ],
   "things": [
-    {"kind": "museumWomen", "at": [112.7, -57], "facing": 200, "source": "east22"},
-    {"kind": "signpost", "at": [122.4, -39.6], "facing": 20, "count": 6, "source": "east22"},
-    {"kind": "squareBin", "at": [123, -40.2], "facing": 200, "source": "east22"},
+    {"kind": "museumWomen", "at": [112.15, -57.55], "facing": 159, "source": "today"},
     {"kind": "bicycleStand", "at": [15.5, 22.2], "facing": 60, "count": 5, "source": "osm"},
     {"kind": "bicycleStand", "at": [-13.9, 27], "facing": 331, "count": 3, "source": "osm"},
     {"kind": "bicycleStand", "at": [-46.9, -7.4], "facing": 335, "count": 4, "source": "osm"},

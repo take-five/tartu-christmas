@@ -43,7 +43,7 @@ A street without a file keeps the paving that `src/city/surfaces.js` takes from 
   - `line`, `from` and `to` for a strip beside a line. A narrow strip is good for a drain or a border.
   - `corners` for an area with four corners. The rows of stones lie across the way from the first side (last and first corner) to the opposite side.
     Both ends are drawn at a right angle to the way. Let a slanted end reach under the next area, and put that area later in the list.
-- `kind` of paving: `brown`, `red`, `rose` and `grey` pavers in rows across the street, `herringbone`, `orange` (the path of Küüni), `setts`, `flags` (large slabs), `slabs` (grey slabs with brown lines), `granite` (a light border), `drain` and `asphalt`. `src/city/streets/kinds.js` has their colours and sizes. Add a kind there when a photo shows another one.
+- `kind` of paving: `brown`, `red`, `rose` and `grey` pavers in rows across the street, `herringbone`, `orange` (the path of Küüni), `setts`, `flags` (large slabs), `slabs` (grey slabs with brown lines), `oldPath` (large red and grey stones), `cobbles`, `granite` (a light border), `drain` and `asphalt`. `src/city/streets/kinds.js` has their colours and sizes. Add a kind there when a photo shows another one.
 - `swept`: strips where people walk and the snow is gone. `bare` is the share without snow. Leave some snow at the feet of the houses.
 - `lampsKnown`: outlines where the file has all lamps. The page adds no lamp post of its own there. Lamps on a wall belong into `data/fronts`.
 - `hedges`: `line` and `height`, and a `colour` for an evergreen one. A hedge has a gap where a mapped path crosses it.

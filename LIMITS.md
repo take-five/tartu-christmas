@@ -83,6 +83,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Vanemuise kontserdimaja: the thujas, the ramp at the back and the stone pier at the driveway are missing. The paving in front has a hard straight edge to the snow
 - Heino Eller music school: the paving of the courtyard has one colour, but the real one has two. The bicycles are missing
 - Tasku has no text "moe- ja vabaajakeskus" below its roof sign
+- Leaning House: the posters in the two cases are our own, and the text on the small plates is missing
 - Leaning House: the windows of the ground floor are empty fields, and photos show framed posters there
 - Karlova, Supilinn and Annelinn: only the houses at the menu view follow photos, and some of their side walls are guesses. The yellow fence and the wooden poles with wires in Supilinn are missing
 - Turu street has no street sign in the centre, because its only sign was on the plain house at the place of Swedbank

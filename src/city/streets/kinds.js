@@ -1,5 +1,6 @@
 /**
  * The kinds of paving in data/streets. A stone is `stone` metres long and wide, and `joint` is half the width of the gap.
+ * `mixed` makes some of the stones grey, and the others keep the colour.
  * `lines` puts a row of brown stones after each group of that many, in both directions.
  * `bond` says how the stones lie: 'across' the street in rows with offset joints, in a 'grid', or in a 'herringbone'.
  * The colours are guesses from photos in daylight, as linear light.
@@ -14,6 +15,8 @@ export const PAVING = {
   setts: { colour: [0.165, 0.128, 0.112], stone: [0.2, 0.14], bond: 'across', joint: 0.01 },
   flags: { colour: [0.2, 0.188, 0.176], stone: [0.6, 0.4], bond: 'grid', joint: 0.006 },
   slabs: { colour: [0.215, 0.215, 0.205], stone: [0.5, 0.5], bond: 'grid', joint: 0.006, lines: 5 },
+  oldPath: { colour: [0.225, 0.15, 0.125], stone: [0.95, 0.62], bond: 'across', joint: 0.012, mixed: true },
+  cobbles: { colour: [0.15, 0.13, 0.115], stone: [0.19, 0.16], bond: 'across', joint: 0.022, mixed: true },
   granite: { colour: [0.29, 0.28, 0.265], stone: [0.3, 1], bond: 'grid', joint: 0.006 },
   drain: { colour: [0.075, 0.042, 0.028], stone: [0.25, 0.03], bond: 'grid', joint: 0.007 },
   // It has no stones. A pavement of it is lighter than a road.
