@@ -94,9 +94,9 @@ const mouthOf = (rig) => {
   return MOUTH.clone().applyQuaternion(turn).add(rig.at('Head'))
 }
 
-/** Seconds. The hand has the thing from the first to the second moment, see tableware/Tableware.js. */
-export const SIP = { duration: 5.2, held: [1.3, 4.2] }
-export const BITE = { duration: 5.4, held: [1.1, 4.4] }
+/** Seconds. The hand has the thing from the first to the second moment of `held`, see tableware/Tableware.js. The mouth is open during `mouth`, at most by the share `open`, see expression.js. */
+export const SIP = { duration: 5.2, held: [1.3, 4.2], mouth: [2.25, 3.35], open: 0.35 }
+export const BITE = { duration: 5.4, held: [1.1, 4.4], mouth: [2.45, 3.45], open: 0.9 }
 
 function sip(rig, phase, fit) {
   const t = phase * SIP.duration

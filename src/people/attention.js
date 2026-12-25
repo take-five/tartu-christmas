@@ -55,7 +55,7 @@ export class Attention {
 
   #live(p, near, player, dt) {
     const gaze = (p.gaze ??= { turn: new THREE.Euler(0, 0, 0, 'YXZ'), yaw: 0, pitch: 0, stoop: 0, blink: 0, midYaw: 0, midPitch: 0, left: random() * 2, target: null, aside: 0, nod: 0, rests: 0, isMet: false, open: random.range(...OPEN) })
-    const { clip } = p.motion
+    const { clip, time } = p.motion
     const share = clamp((SEEN - p.reach) / SOFT, 0, 1)
     gaze.rests -= dt
     gaze.left -= dt
@@ -101,7 +101,7 @@ export class Attention {
       const isMeeting = gaze.target === 'player' || Boolean(gaze.target?.character)
       const hears = () => near.some((q) => q.gaze?.face?.isSpeaking && isWith(p, q))
       const hasCompany = () => near.some((q) => isWith(p, q))
-      express((gaze.face ??= createExpression()), { clip, ahead: { yaw: yaw - gaze.yaw + past, pitch: pitch - gaze.pitch }, isMeeting, isListener: Boolean(speaker) && speaker !== p, hears, hasCompany }, dt)
+      express((gaze.face ??= createExpression()), { clip, time, ahead: { yaw: yaw - gaze.yaw + past, pitch: pitch - gaze.pitch }, isMeeting, isListener: Boolean(speaker) && speaker !== p, hears, hasCompany }, dt)
     } else gaze.face = null
 
     gaze.open -= dt

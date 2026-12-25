@@ -92,6 +92,27 @@ test('somebody who sits alone does not talk, and guests at one table do', () => 
   assert.ok(most([a, b]) > 0.3)
 })
 
+test('the mouth opens for the cup and the fork, and nobody talks while they drink or eat', () => {
+  for (const [name, reaches] of [['sip', 2.8], ['bite', 3]]) {
+    const at = { inside: true, isGuest: true }
+    const [a, b] = [someone('dine', at), someone('dine', { ...at, z: 1 })]
+    const attention = new Attention()
+    // Without this the guest could be silent by chance.
+    times(20, () => attention.update([a, b], FAR, DT))
+    a.gaze.face.isSpeaking = true
+    a.motion = createMotion(name)
+    const jaws = times(a.character.clips[name].duration - 0.1, (i) => {
+      a.motion.time = i * DT
+      attention.update([a, b], FAR, DT)
+      assert.equal(a.gaze.face.isSpeaking, false)
+      return a.gaze.face.jaw
+    })
+    assert.ok(jaws[Math.round(reaches / DT)] > 0.25, `${name}: ${jaws[Math.round(reaches / DT)]}`)
+    // The mouth is closed on the way there and back.
+    assert.ok(jaws.every((jaw, i) => Math.abs(i * DT - reaches) < 0.8 || i * DT < 0.3 || jaw < 0.01), name)
+  }
+})
+
 test('only the speaker of a group opens the mouth', () => {
   const group = { members: [] }
   const [a, b] = [someone('talk', { group }), someone('talk', { group, z: 1 })]
