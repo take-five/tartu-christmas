@@ -13,9 +13,9 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 3. The user has to listen to the new hooves (in or beside the carriage on Raekoja plats, on stone and on snow) and to the new carols near the market cabins. Also walk from the square into Küüni, from (25, 8) to (25, 30), where the houses must make the market music quieter. Nobody has heard them in the page yet
 
 ## 2. High value: visible in the main places
-1. Shop windows, malls and offices look generic up close, and this breaks the immersion as soon as the player comes near. The user reported it on 25.12.2026. One shader in `src/city/facade/glass.js` draws the rooms behind the glass of shops and offices, and the malls have their own simple rooms. The goods often do not match the shop. Start with the shops on the main walking streets, then the malls (Tasku, Kvartal, Lõunakeskus), then the offices
-2. The ground floors of Raekoja plats must be close to reality, house by house, with the real shops and cafes, their signs, windows and terraces. The user asked for it on 25.12.2026. Record the date of each source, because the tenants change
-3. The player can walk into cafes. The user asked for it on 25.12.2026. Start with one real cafe on Raekoja plats: a door that opens, a room with a counter, tables and guests, warm light and quieter sounds from the square. The room must cost no work while the player is far from it. Then add more cafes with the same parts
+1. Shop windows, malls and offices: the guests in cafes are flat, do not move, and are the same three people everywhere. Heads of shop dummies are too bright, and long clothes windows repeat the same dummies. Doors have no printed opening hours. Kaubamaja, Delta and the bus station were not checked from 1 to 3 m
+2. Raekoja plats: find sources for the terraces in winter, for the signs of 12 and 14, and for which windows belong to whom in 1 and 11. `data/tenants/raekoja-plats.json` has the sources
+3. The player can walk into cafes. The user asked for it on 25.12.2026. Start with Cruffin at Raekoja plats 6, because its room has good photos: a door that opens, a room with a counter, tables and guests, warm light and quieter sounds from the square. The room must cost no work while the player is far from it. Then add more cafes with the same parts
 4. Vehicles touch about once in three hours of simulated traffic in the centre, for example at (473, 327)
 5. Raekoja plats 2 still has its look from 2012. In April 2026 it stood behind scaffolding with banners of Radhaus. It needs a new photo when the work is finished
 
@@ -26,6 +26,7 @@ The order is by effect on a visitor, then by the number of visitors who notice i
 4. Pauses while the page loads
    - The first key press builds all sounds in one step, which stops the page for about 97 ms on a device 4 times slower than the Mac
    - Loading a new part of the city adds up to 6 ms to one picture on a slow device, mostly from light. Smaller steps were not worth the extra code
+   - The page uses 888 MB of graphics memory, and our limit is 900 MB. Rooms for cafes and malls need space first. The sheet `shop_rooms.avif` at 75 % of its size would free about 19 MB
    - Late pictures after a jump were repaired, but this was proven only with a slowed processor and not on a real tablet
 5. Flicker: some surfaces share a plane
    - About 12 m² of shared planes are left in the centre, in small corners of ledges and signs, and more with gaps of about 2 mm between houses outside the centre
