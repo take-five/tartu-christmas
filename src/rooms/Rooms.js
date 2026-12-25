@@ -7,6 +7,7 @@ import { GLASS } from './front.js'
 import { furnitureColliders } from './furniture.js'
 import { movePeople, peopleColliders, peopleOf } from './guests.js'
 import { leavesOf } from './leaf.js'
+import { hallPlaces } from '../windowGuests/places.js'
 import { ROOMS } from './list.js'
 import { roomField, roomMaterial } from './material.js'
 import { kindsOf, meshesOf } from './models.js'
@@ -177,6 +178,11 @@ export class Rooms {
     return this.shown?.colliders ?? []
   }
 
+  /** The cafes that the player can see from inside a hall, or null for a player on the street. */
+  get places() {
+    return this.inside && this.inside.places.filter(({ floor }) => this.inside.hasInPicture(floor))
+  }
+
   /** What Mixer.js needs to know about the room around the player. */
   heard() {
     return this.inside && { doors: Math.max(...this.inside.doors.map((d) => d.open)) }
@@ -264,6 +270,8 @@ export class Rooms {
     const light = await lightOf(room)
     const field = await (room.hall ? hallField : roomField)(this.field, room, floor, light)
     const model = new RoomModel(room, floor, field, this.materials, hall, light)
+    // The cafes behind the shop fronts, see windowGuests.
+    model.places = (hall ?? []).flatMap(({ from, to, goods }) => (from === to && goods.index.length ? hallPlaces(goods, { room, k: from, floor, buildings: this.city.buildingLookup }) : []))
     if (room.visits) model.visits = new Visits({ room, floor, colliders: model.furniture, walk })
     this.models.set(room, model)
     await compile(this.renderer, model.group, this.camera, this.scene)
