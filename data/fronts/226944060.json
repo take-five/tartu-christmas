@@ -1,0 +1,36 @@
+{
+  "id": 226944060,
+  "address": "Jakobi 13",
+  "sources": {"winter": "https://www.mapillary.com/app/?pKey=813486916399376 (marekontheroad, CC BY-SA 4.0, 2022-12-01)", "spring": "https://www.mapillary.com/app/?pKey=904814340353071 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#6d6459",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#a5966a",
+  "frame": "#e4e4e0",
+  "pipe": "#6b6a66",
+  "roof": {"cover": "tile", "colour": "#564e47", "source": "spring"},
+  "walls": [
+    {
+      "ringPoint": 4,
+      "length": 8.2,
+      "source": "winter",
+      "windows": [
+        {"x": [1.5, 3.8, 6.05], "y": 4.1, "w": 0.9, "h": 1.35, "panes": "low", "surround": "boards", "frame": "#99958a"},
+        {"x": [1.4, 3.75, 6.0], "y": 1.3, "w": 0.95, "h": 1.35, "panes": "cross", "surround": "boards"}
+      ],
+      "bands": [{"y": 3.2, "h": 0.15, "d": 0.08, "colour": "#6d6459"}],
+      "plinth": {"to": 0.6, "colour": "#5d564d", "surface": "boards"},
+      "cornice": {"h": 0.12, "d": 0.4, "colour": "#4a443d"}
+    },
+    {
+      "ringPoint": 3,
+      "length": 9.1,
+      "source": "winter",
+      "parts": [
+        {"from": 0, "to": 2.6, "windows": [], "bands": [{"y": 3.2, "h": 0.15, "d": 0.08, "colour": "#6d6459"}], "plinth": {"to": 0.6, "colour": "#5d564d", "surface": "boards"}},
+        {"from": 2.6, "to": 4.4, "windows": [{"x": [3.5], "y": 6.9, "w": 0.85, "h": 0.9, "panes": "low", "surround": "boards"}, {"x": [3.5], "y": 4.1, "w": 0.9, "h": 1.35, "panes": "low", "surround": "boards", "frame": "#99958a", "source": "guess"}, {"x": [3.5], "y": 1.3, "w": 0.95, "h": 1.35, "panes": "cross", "surround": "boards", "source": "guess"}], "bands": [{"y": 3.2, "h": 0.15, "d": 0.08, "colour": "#6d6459"}], "plinth": {"to": 0.6, "colour": "#5d564d", "surface": "boards"}},
+        {"from": 4.4, "to": 9.1, "windows": [{"x": [6.6], "y": 4.1, "w": 0.9, "h": 1.35, "panes": "low", "surround": "boards", "frame": "#99958a", "source": "guess"}, {"x": [6.6], "y": 1.3, "w": 0.95, "h": 1.35, "panes": "cross", "surround": "boards", "source": "guess"}], "bands": [{"y": 3.2, "h": 0.15, "d": 0.08, "colour": "#6d6459"}], "plinth": {"to": 0.6, "colour": "#5d564d", "surface": "boards"}}
+      ]
+    }
+  ]
+}

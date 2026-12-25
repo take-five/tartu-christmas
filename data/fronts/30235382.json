@@ -1,0 +1,58 @@
+{
+  "id": 30235382,
+  "address": "Jakobi 23",
+  "sources": {"corner": "https://www.mapillary.com/app/?pKey=549725616189974 (richlv, CC BY-SA 4.0, 2018-04-30)", "west": "https://www.mapillary.com/app/?pKey=814479402775662 (richlv, CC BY-SA 4.0, 2018-04-30)", "long": "https://www.mapillary.com/app/?pKey=158599512801842 (m2rtp, CC BY-SA 4.0, 2021-03-12)", "signs": "https://www.mapillary.com/app/?pKey=2981096268859942 (marekontheroad, CC BY-SA 4.0, 2022-12-01)"},
+  "colour": "#94887f",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#d9d6cf",
+  "frame": "#ecebe7",
+  "pipe": "#b9bcbd",
+  "roof": {"cover": "tin", "colour": "#9aa0a3", "source": "west"},
+  "walls": [
+    {
+      "ringPoint": 6,
+      "length": 8.1,
+      "source": "corner",
+      "cornice": {"h": 0.18, "d": 0.45, "colour": "#d9d6cf"},
+      "zones": [{"to": 2.65, "colour": "#a5a9ac", "surface": "plaster"}],
+      "bands": [{"y": 2.65, "h": 0.08, "d": 0.08}, {"y": 3.45, "h": 0.1, "d": 0.07}, {"y": 6.1, "h": 0.1, "d": 0.07}, {"y": 6.95, "h": 0.1, "d": 0.07}],
+      "windows": [
+        {"x": [2.35, 6.35], "y": 7.2, "w": 1.3, "h": 1.35, "panes": "wideShop", "surround": "boards"},
+        {"x": [6.2], "y": 3.7, "w": 1.3, "h": 1.5, "panes": "wideShop", "surround": "boards"},
+        {"x": [1.6], "y": 3.6, "w": 2.3, "h": 1.75, "panes": "wideShop", "surround": "boards", "behind": "office"},
+        {"x": [1.85], "y": 0.75, "w": 1.2, "h": 1.35, "panes": "cross", "surround": "none", "frame": "#dfe2e3", "behind": "office"},
+        {"x": [6.0], "y": 0.75, "w": 1.35, "h": 1.35, "panes": "cross", "surround": "none", "frame": "#dfe2e3", "behind": "office"}
+      ],
+      "doors": [{"x": 3.95, "y": 0.5, "w": 0.9, "h": 1.75, "kind": "glass", "colour": "#c6cacb", "behind": "office"}],
+      "canopies": [{"x": 3.7, "y": 2.3, "w": 2.0, "d": 0.9, "rise": 0.3, "colour": "#4a5055"}],
+      "signs": [{"text": "HELEN DORON ENGLISH", "x": 5.2, "y": 2.78, "w": 4.6, "h": 0.6, "colour": "#1f6fb5", "source": "signs"}],
+      "pipes": [7.95]
+    },
+    {
+      "ringPoint": 5,
+      "length": 14.0,
+      "source": "corner",
+      "eave": 9.2,
+      "cornice": {"h": 0.18, "d": 0.45, "colour": "#d9d6cf"},
+      "zones": [{"to": 2.65, "colour": "#a5a9ac", "surface": "plaster"}],
+      "bands": [{"y": 2.65, "h": 0.08, "d": 0.08}, {"y": 3.45, "h": 0.1, "d": 0.07}, {"y": 6.1, "h": 0.1, "d": 0.07}, {"y": 6.95, "h": 0.1, "d": 0.07}],
+      "windows": [
+        {"x": [2.85, 6.9, 11.1], "y": 7.05, "w": 1.05, "h": 1.5, "panes": "cross", "surround": "boards"},
+        {"x": [6.85, 11.05], "y": 3.7, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards"},
+        {"x": [2.75], "y": 3.7, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards", "kind": "blind"},
+        {"x": [2.6, 7.1], "y": 0.75, "w": 1.1, "h": 1.35, "panes": "cross", "surround": "none", "frame": "#dfe2e3", "behind": "office"}
+      ],
+      "pipes": [0.15]
+    },
+    {
+      "ringPoint": 0,
+      "length": 19.0,
+      "source": "long",
+      "parts": [
+        {"from": 0, "to": 3.0, "cornice": {"h": 0.18, "d": 0.45, "colour": "#d9d6cf"}, "bands": [{"y": 3.45, "h": 0.1, "d": 0.07}, {"y": 6.1, "h": 0.1, "d": 0.07}], "windows": [], "doors": [{"x": 1.95, "y": 2.95, "w": 1.1, "h": 2.15, "colour": "#7a4a38", "light": 0.3, "steps": 1, "surround": "boards"}], "canopies": [{"x": 1.95, "y": 5.3, "w": 1.9, "d": 1.0, "rise": 0.35, "colour": "#4a5055"}], "plinth": {"to": 2.65, "colour": "#a5a9ac", "surface": "plaster"}, "pipes": [2.85]},
+        {"from": 3.0, "to": 19.0, "cornice": {"h": 0.18, "d": 0.45, "colour": "#d9d6cf"}, "zones": [{"to": 2.65, "colour": "#a5a9ac", "surface": "plaster"}], "bands": [{"y": 2.65, "h": 0.08, "d": 0.08}, {"y": 3.45, "h": 0.1, "d": 0.07}, {"y": 6.1, "h": 0.1, "d": 0.07}, {"y": 6.95, "h": 0.1, "d": 0.07}], "windows": [{"x": [4.8, 8.0, 10.75, 13.1, 16.9], "y": 7.1, "w": 1.05, "h": 1.45, "panes": "cross", "surround": "boards"}, {"x": [4.8, 8.0], "y": 3.65, "w": 1.05, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [10.4], "y": 3.65, "w": 0.9, "h": 1.55, "panes": "cross", "surround": "boards"}, {"x": [13.05], "y": 3.6, "w": 3.5, "h": 2.1, "panes": "wideShop", "surround": "boards", "behind": "office"}, {"x": [17.1], "y": 3.6, "w": 3.0, "h": 2.1, "panes": "wideShop", "surround": "boards", "behind": "office"}], "pipes": [18.8]}
+      ]
+    }
+  ]
+}

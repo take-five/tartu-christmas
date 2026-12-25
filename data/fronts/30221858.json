@@ -1,0 +1,32 @@
+{
+  "id": 30221858,
+  "address": "Jakobi 19",
+  "sources": {"corner": "https://www.mapillary.com/app/?pKey=379835756534604 (richlv, CC BY-SA 4.0, 2018-04-30)", "long": "https://www.mapillary.com/app/?pKey=379064089968683 (richlv, CC BY-SA 4.0, 2018-04-30)", "near": "https://www.mapillary.com/app/?pKey=821558621783003 (richlv, CC BY-SA 4.0, 2018-04-30)", "north": "https://www.mapillary.com/app/?pKey=325086685699575 (richlv, CC BY-SA 4.0, 2018-04-30)", "winter": "https://www.mapillary.com/app/?pKey=1114013405944040 (marekontheroad, CC BY-SA 4.0, 2022-12-01)"},
+  "colour": "#b8ad80",
+  "surface": "boards",
+  "sideSurface": "boards",
+  "trim": "#837f58",
+  "frame": "#eceade",
+  "pipe": "#6f6f55",
+  "roof": {"cover": "tin", "colour": "#8f979b", "source": "corner", "chimneys": []},
+  "walls": [
+    {
+      "ringPoint": 1,
+      "length": 28.5,
+      "source": "corner",
+      "parts": [
+        {"from": 0, "to": 6.8, "windows": [{"x": [2.2, 4.7], "y": 7.75, "w": 1.1, "h": 2.1, "panes": "cross", "surround": "boards", "hood": "flat"}, {"x": [2.2, 4.7], "y": 3.15, "w": 1.1, "h": 1.95, "panes": "cross", "surround": "boards"}], "bands": [{"y": 6.7, "h": 0.22, "d": 0.12}, {"y": 10.45, "h": 0.3, "d": 0.3}], "pipes": [6.6]},
+        {"from": 6.8, "to": 28.5, "cornice": {"h": 0.15, "d": 0.45, "colour": "#837f58"}, "windows": [{"x": [7.9, 10.4, 12.9, 15.5, 18.0, 21.3, 24.9], "y": 6.85, "w": 1.15, "h": 2.05, "panes": "cross", "surround": "boards"}, {"x": [7.9, 12.9, 15.5, 18.0, 24.9], "y": 3.35, "w": 1.15, "h": 1.95, "panes": "cross", "surround": "boards"}], "doors": [{"x": 10.3, "y": 2.35, "w": 1.2, "h": 2.75, "light": 0.6, "colour": "#a99a80", "surround": "boards"}, {"x": 21.3, "y": 2.35, "w": 1.2, "h": 2.75, "light": 0.6, "colour": "#a99a80", "surround": "boards"}], "bands": [{"y": 5.9, "h": 0.22, "d": 0.12}], "pipes": [28.2], "source": "long"}
+      ]
+    },
+    {
+      "ringPoint": 2,
+      "length": 16.6,
+      "source": "corner",
+      "parts": [
+        {"from": 0, "to": 3.2, "windows": [{"x": [1.9], "y": 6.65, "w": 1.05, "h": 1.8, "panes": "cross", "surround": "boards"}], "doors": [{"x": 1.7, "y": 1.1, "w": 1.3, "h": 2.6, "light": 0.75, "colour": "#dcd8c6", "steps": 4, "surround": "boards", "source": "north"}]},
+        {"from": 3.2, "to": 16.6, "cornice": {"h": 0.15, "d": 0.45, "colour": "#837f58"}, "windows": [{"x": [5.8, 8.7, 11.6, 14.4], "y": 8.0, "w": 1.2, "h": 2.0, "panes": "cross", "surround": "boards"}, {"x": [5.8, 8.7, 11.6, 14.4], "y": 3.3, "w": 1.2, "h": 2.0, "panes": "cross", "surround": "boards"}], "pipes": [16.3]}
+      ]
+    }
+  ]
+}

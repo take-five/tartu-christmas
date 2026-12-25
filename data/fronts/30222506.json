@@ -1,0 +1,29 @@
+{
+  "id": 30222506,
+  "address": "Jakobi 33",
+  "sources": {"front": "https://www.mapillary.com/app/?pKey=474581530420151 (richlv, CC BY-SA 4.0, 2018-04-30)", "far": "https://www.mapillary.com/app/?pKey=1178807409222058 (richlv, CC BY-SA 4.0, 2018-04-30)"},
+  "colour": "#857d72",
+  "surface": "plaster",
+  "sideSurface": "plaster",
+  "trim": "#cfcabd",
+  "frame": "#e6e4dc",
+  "pipe": "#b9bcbd",
+  "roof": {"cover": "tin", "colour": "#6d6a66", "source": "guess"},
+  "walls": [
+    {
+      "ringPoint": 12,
+      "length": 14.2,
+      "source": "front",
+      "eave": 7.9,
+      "windows": [
+        {"x": [11.55], "y": 5.35, "w": 1.95, "h": 1.6, "panes": "wideShop", "surround": "sill"},
+        {"x": [7.2, 2.9], "y": 5.35, "w": 1.95, "h": 1.6, "panes": "wideShop", "surround": "sill", "source": "guess"},
+        {"x": [11.55], "y": 2.1, "w": 1.95, "h": 1.6, "panes": "wideShop", "surround": "sill", "shutters": "#5b5148"},
+        {"x": [7.2, 2.9], "y": 2.1, "w": 1.95, "h": 1.6, "panes": "wideShop", "surround": "sill", "shutters": "#5b5148", "source": "guess"}
+      ],
+      "cornice": {"h": 0.25, "d": 0.6, "colour": "#cfcabd"},
+      "dormers": [{"kind": "box", "x": [7.0], "w": 5.0, "h": 1.0, "back": 1.6, "colour": "#6d3a33"}],
+      "pipes": [14.0]
+    }
+  ]
+}
