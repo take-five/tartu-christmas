@@ -24,6 +24,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Rüütli 23: two of the round dormers are guesses, because no photo shows them
 - Raekoja plats 1: the right half behind the town hall, the wall to the south-west and part of the ground floor are guesses
 - Raekoja plats 4, 6, 8, 9, 10 and 16: the names on the signs are from lists of 2026, but nobody has seen where the signs hang
+- Raekoja plats 4: most of the ground floor is from a picture of the design from 2024. A photo of April 2026 confirms the colours, the wide entrance and the opening beside it, and hides the rest
 - Raekoja plats 8: the west wall is a guess, and the relief on the attic is missing
 - Raekoja plats 11: the small towers on the roof are missing, the bays are flat, and part of the ground floor is a guess
 - Raekoja plats 20: the east wall is a guess, and the statues are simple figures
@@ -92,3 +93,5 @@ No photo or map confirms these details. They need a source and not repair work.
 - Bus station: few photos show the side of the platforms, so its walls and board are guesses. The coaches do not drive, and the platforms have no numbers
 - The folk dress follows pictures and texts of Tartu-Maarja, Nõo and South Estonia on rahvaroivad.ee. The jacket below the wrap and the details of the patterns are guesses
 - Horse carriage: the route, the price and the colours
+- Kolm Venda, Pikk 43, 45 and 47: the windows to the yard and behind the timber frames, the windows of 45 near its north corner, the exact places of the lamps, and which rooms are lit
+- Delta centre: the walls to the yard, the exact place of each fin, the dark core below the south tip, and which rooms are lit. Of the black house at Narva mnt 20 a photo shows only the corner to the street
