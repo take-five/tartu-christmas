@@ -10,6 +10,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - Light level: districts beyond about 260 m are lost in the fog from the air. The draw calls are above the aim of half, because distant tiles and people need one call for each kind. A long bus ride on this level was not checked
 - On the light level the pictures for saving have the low resolution of the screen, about 340 x 450 pixels at the lowest step
 - Trees on the light level change a little at 60 m from the player
+- The big spruce has twigs with needles only below 4.4 m, and only while the player is within 15 m of the trunk, or 8 m on the light level. The boughs above are flat, because more twigs need more power
 - Some houses still have holes smaller than 1.2 m²
 - Kerbs are a soft line on the ground
 - Snow beside the bridge walls has sharp edges
