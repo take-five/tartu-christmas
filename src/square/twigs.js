@@ -6,6 +6,11 @@ const HIGHEST = 4.4
 /** The twigs are drawn within this distance from the trunk, in metres. They are gone again a little farther away. */
 const [REACH, KEEP] = [15, 17]
 const PLAIN_REACH = 8
+/** The tree is cut into this many sides like a cake. Each side is drawn alone. */
+const SIDES = 16
+const BOUGH_SIDES = 8
+/** A side is hidden when the player is behind a wall that stands this far from the trunk, in metres. */
+const HIDDEN = 1.1
 
 /** A twig of 1 m along +z: two halves that fold down from the stem, and the tip hangs. */
 export function twigGeometry() {
@@ -33,7 +38,7 @@ export function twigGeometry() {
 }
 
 /** Places of the twigs on the low boughs. A bough is a matrix that moves a frond of 1 m along +z, with the stem in its middle. */
-export function twigsOn(boughs, foot, { each = 36 } = {}) {
+export function twigsOn(boughs, foot, { each = 28 } = {}) {
   const random = rng(21)
   const out = []
   const [p, dir, up, right] = Array.from({ length: 4 }, () => new THREE.Vector3())
@@ -59,6 +64,35 @@ export function twigsOn(boughs, foot, { each = 36 } = {}) {
   }
   return out
 }
+
+/** The sides of the tree as { sin, cos, of }: the direction of its middle, and the numbers of the places that belong to it. */
+export function sidesOf(places, { x, z }, count = SIDES) {
+  const wide = (Math.PI * 2) / count
+  const sides = Array.from({ length: count }, (_, k) => ({ sin: Math.sin((k + 0.5) * wide), cos: Math.cos((k + 0.5) * wide), of: [] }))
+  places.forEach((p, i) => {
+    const angle = (Math.atan2(p.x - x, p.z - z) + Math.PI * 2) % (Math.PI * 2)
+    sides[Math.min(count - 1, Math.floor(angle / wide))].of.push(i)
+  })
+  return sides
+}
+
+export const isSeen = ({ sin, cos }, trunk, eye) => (eye.x - trunk.x) * sin + (eye.z - trunk.z) * cos > HIDDEN
+
+/**
+ * One mesh for each side of the tree. three.js draws the near sides first, and then the chip does not colour what is behind them.
+ * `tipAt` is a point of the shape, in its own metres, that tells to which side it belongs.
+ */
+function meshesOf(geometry, material, matrices, trunk, count, tipAt = 0) {
+  const places = matrices.map((m) => new THREE.Vector3(0, 0, tipAt).applyMatrix4(m))
+  return sidesOf(places, trunk, count).map((side) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, side.of.length)
+    side.of.forEach((i, k) => mesh.setMatrixAt(k, matrices[i]))
+    mesh.receiveShadow = true
+    return { ...side, mesh }
+  })
+}
+
+export const boughMeshes = (geometry, material, matrices, trunk) => meshesOf(geometry, material, matrices, trunk, BOUGH_SIDES, 1).map(({ mesh }) => Object.assign(mesh, { castShadow: true }))
 
 /** A stem with side stems, and short needles all around them. */
 function twigTexture() {
@@ -100,16 +134,20 @@ function twigTexture() {
 /** Thick twigs on the boughs that a person can reach. Without them a bough is a flat leaf from close by. `material` makes the material of the tree for a map. */
 export class Twigs {
   constructor(boughs, { x, z, foot }, material, plain) {
-    const places = twigsOn(boughs, foot, { each: plain ? 12 : 36 })
-    Object.assign(this, { x, z, reach: plain ? PLAIN_REACH : REACH, keep: (plain ? PLAIN_REACH : REACH) + KEEP - REACH })
-    this.mesh = new THREE.InstancedMesh(twigGeometry(), material(twigTexture()), places.length)
-    places.forEach((m, i) => this.mesh.setMatrixAt(i, m))
-    this.mesh.receiveShadow = true
-    this.mesh.frustumCulled = false
-    this.mesh.visible = false
+    const matrices = twigsOn(boughs, foot, { each: plain ? 12 : 28 })
+    Object.assign(this, { trunk: { x, z }, reach: plain ? PLAIN_REACH : REACH, keep: (plain ? PLAIN_REACH : REACH) + KEEP - REACH, isNear: false })
+    this.sides = meshesOf(twigGeometry(), material(twigTexture()), matrices, this.trunk, SIDES)
+    // Twigs are in front of the boughs.
+    for (const { mesh } of this.sides) Object.assign(mesh, { renderOrder: -1, visible: false })
   }
 
-  update({ x, z }) {
-    this.mesh.visible = Math.hypot(x - this.x, z - this.z) < (this.mesh.visible ? this.keep : this.reach)
+  get meshes() {
+    return this.sides.map(({ mesh }) => mesh)
+  }
+
+  update(eye) {
+    const { trunk } = this
+    this.isNear = Math.hypot(eye.x - trunk.x, eye.z - trunk.z) < (this.isNear ? this.keep : this.reach)
+    for (const side of this.sides) side.mesh.visible = this.isNear && isSeen(side, trunk, eye)
   }
 }

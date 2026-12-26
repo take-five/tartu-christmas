@@ -4,7 +4,7 @@ import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
 import { lifted } from '../tiles/lifted.js'
 import { CRIB, TREE, place } from './layout.js'
-import { Twigs } from './twigs.js'
+import { Twigs, boughMeshes } from './twigs.js'
 
 /** A spruce bough seen from above: one stem, side twigs, many needles. */
 function boughTexture() {
@@ -134,19 +134,18 @@ export function createTree(ctx, scene, ground) {
     surface: /* glsl */ `
       vec3 upN = inverseTransformDirection( normal, viewMatrix );
       float out01 = clamp( length( vWPos.xz - vec2( ${x.toFixed(2)}, ${z.toFixed(2)} ) ) / ( ${TREE.radius.toFixed(1)} * pow( clamp( 1.0 - ( vWPos.y - ( ${foot.toFixed(2)} ) ) / ${height.toFixed(1)}, 0.02, 1.0 ), 0.86 ) ), 0.0, 1.0 );
-      float flakes = smoothstep( 0.6, 0.8, fbm( vWPos.xz * 2.2 + vWPos.y ) + 0.22 * out01 );
+      // Three layers of noise and not fbm, because the boughs fill the picture from close by and overlap.
+      vec2 at = vWPos.xz * 2.2 + vWPos.y;
+      float flakes = smoothstep( 0.6, 0.8, vnoise( at ) * 0.5 + vnoise( at * 2.03 + 7.1 ) * 0.32 + 0.09 + 0.22 * out01 );
       // Snow lies in small lumps between the needles.
-      flakes *= 1.7 * smoothstep( 0.42, 0.62, fbm( vWPos.xz * 11.0 + vWPos.y * 9.0 ) );
+      flakes *= 1.7 * smoothstep( 0.36, 0.68, vnoise( vWPos.xz * 11.0 + vWPos.y * 9.0 ) );
       diffuseColor.rgb = mix( diffuseColor.rgb * tint, vec3( 0.42, 0.47, 0.54 ), min( 1.0, flakes * 0.5 ) * smoothstep( 0.2, 0.8, upN.y ) );
       occlusion = mix( inner, 0.85, out01 * out01 * out01 );
     `,
   })
-  const mesh = new THREE.InstancedMesh(boughGeometry(), needles(boughTexture(), 0.06, [0.75, 0.95, 0.8]), boughs.length)
-  boughs.forEach((m, i) => mesh.setMatrixAt(i, m))
-  mesh.castShadow = mesh.receiveShadow = true
-  mesh.frustumCulled = false
+  const meshes = boughMeshes(boughGeometry(), needles(boughTexture(), 0.06, [0.75, 0.95, 0.8]), boughs, { x, z })
   const twigs = new Twigs(boughs, { x, z, foot }, (map) => needles(map, 0.25, [1, 1.1, 0.95]), ctx.plain)
-  scene.add(mesh, twigs.mesh)
+  scene.add(...meshes, ...twigs.meshes)
   return twigs
 }
 
