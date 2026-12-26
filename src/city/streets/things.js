@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { rgb, wallFrame } from '../../geo/MeshBuilder.js'
 import { rinkFloor } from '../../square/rink.js'
 import { addFigure } from '../../statues/addFigure.js'
-import { bench } from '../furniture.js'
+import { bench } from '../bench.js'
 import { FURNITURE } from './furniture.js'
 import { PLANTS } from './plants.js'
 

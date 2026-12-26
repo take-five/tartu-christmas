@@ -115,6 +115,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The signpost at the river end of Raekoja plats has no names, and its place is right within about 3 m
 - The letters in the granite line of Küüni, the steel poster walls at its south end and the traffic signs of the three streets are missing
 - The benches of Küüni come from photos of 2018. More benches can stand there today
+- All mapped benches have the form of the one beside the art museum on Raekoja plats, seen in a photo of 25 December 2026. In other streets the real ones can look different
 - A hedge far away is a plain box with snow on it. Near the player it has a picture of twigs or needles at three depths and tips above the snow, but no single branches that stand out from the side
 - Yards and passages of the three streets have no description yet, because no street photo shows them
 - The pattern on the glass of Eesti Rahva Muuseum is computed and is not the real cornflower pattern. The clear panes and the hall behind them are simple, and their places are guesses

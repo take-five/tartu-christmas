@@ -4,6 +4,8 @@ import { createContext } from '../tiles/buildTile.js'
 import { createSteam } from '../weather/snowfall.js'
 import { place } from './layout.js'
 import { addMarket } from './market/market.js'
+import { createGoodsMaterial } from './market/material.js'
+import { StandDetails } from './market/StandDetails.js'
 import { addFountain, addLanterns, addLightStrings } from './props.js'
 import { addRink, rinkLevel } from './rink.js'
 import { Sight } from './sight.js'
@@ -37,7 +39,7 @@ export function createSquare(field, materials, city, plain = false) {
   const market = new THREE.Group()
   const { ground } = city.terrain
   const sight = new Sight(city.buildingLookup)
-  const ctx = { ...createContext({ plain }), field }
+  const ctx = { ...createContext({ plain }), field, stands: [] }
   const ice = createIceMaterial(field, materials)
   createTree(ctx, market, ground)
   trimTree(ctx, ground)
@@ -57,11 +59,13 @@ export function createSquare(field, materials, city, plain = false) {
   bulbs.renderOrder = 3
   bulbs.frustumCulled = false
   const steam = createSteam(field, ctx.steam)
-  market.add(bulbs, steam)
+  const stands = new StandDetails(ctx.stands, createGoodsMaterial(field), { plain })
+  market.add(bulbs, steam, stands.group)
 
   const follow = (eye) => {
     sight.update(eye)
     market.visible = sight.market && !(plain && sight.isHidden)
+    if (market.visible) stands.update(eye)
   }
   return { ice, iceLevel: rinkLevel(ground), steam: steam.material, colliders: ctx.colliders, vendors: ctx.vendors, sight, objects: [market], follow }
 }

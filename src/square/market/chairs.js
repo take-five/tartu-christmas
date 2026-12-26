@@ -23,8 +23,5 @@ export function wireChair(ctx, x, z, angle, hex, open = false) {
   if (!ctx.plain) for (let s = -0.17; s < 0.18; s += 0.043) line([[s, 0.44, 0.22], [s, 0.42, -0.19], [s, 0.82, -0.3]], 0.005)
 }
 
-/** A table in the open with a white cloth down to the ground. */
-export function clothTable(ctx, f, s, d, half = 0.6) {
-  ctx.fabric.box(f, s - half, s + half, 0, 0.76, d - 0.34, d + 0.34, rgb('#dfe3e6'), { back: true })
-  ctx.snow.box(f, s - half + 0.02, s + half - 0.02, 0.76, 0.81, d - 0.32, d + 0.32, SNOW, { back: true })
-}
+/** Snow on the white desk before a glass house. */
+export const deskSnow = (ctx, f, s, d) => ctx.snow.box(f, s - 0.58, s + 0.58, 0.76, 0.81, d - 0.32, d + 0.32, SNOW, { back: true })

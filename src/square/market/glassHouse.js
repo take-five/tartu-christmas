@@ -1,12 +1,14 @@
 import * as THREE from 'three'
-import { rgb } from '../../geo/MeshBuilder.js'
+import { MeshBuilder, rgb } from '../../geo/MeshBuilder.js'
 import { WARM } from '../../light/Bulbs.js'
 import { rng } from '../../random.js'
 import { lifted } from '../../tiles/lifted.js'
 import { GLASS_HOUSES, GLASS_ROOM, SPEAKER_HEIGHT } from '../layout.js'
 import { FOOT, beam, floorUnder, outline, propFrame } from '../propFrame.js'
-import { GREEN, YELLOW, clothTable, wireChair } from './chairs.js'
+import { GREEN, YELLOW, deskSnow, wireChair } from './chairs.js'
 import { goods } from './goods.js'
+import { placedAt } from './StandDetails.js'
+import { BALES, lampsOf, piecesOf } from './stands.js'
 import { pottedSpruce, spruceRope } from '../../geo/spruce.js'
 
 const WHITE = rgb('#d9dcdc')
@@ -22,14 +24,16 @@ export function addGlassHouses(ctx, ground) {
   GLASS_HOUSES.forEach((house, i) => {
     const { f, L, W } = frameOf(house)
     const random = rng(100 + i)
-    lifted(ctx, floorUnder(f, L, W, ground), () => {
+    const floor = floorUnder(f, L, W, ground)
+    lifted(ctx, floor, () => {
       // Warm air melts the snow at the high end, where the lamps hang.
       shell(ctx, house, { rail: RAIL, slats: true, snowTo: 0.25 })
       shop(ctx, house, random)
     })
+    ctx.stands?.push(stand(house, floor, random))
     // The height of a vendor is above the ground, and the counter is on the floor of the house.
     const [x, , z] = f.at(-0.5, 0, -0.7)
-    ctx.vendors.push({ position: [x, floorUnder(f, L, W, ground) - ground(x, z), z], angle: f.angle })
+    ctx.vendors.push({ position: [x, floor - ground(x, z), z], angle: f.angle })
     ctx.colliders.push(outline(f, L, W))
   })
   room(ctx, ground)
@@ -66,28 +70,42 @@ function shell(ctx, house, { rail, slats, snowTo }) {
   roof(ctx.snow, -L, L * snowTo, 0.12, SNOW)
 }
 
+/** The ends of the counter. It is in the low part of the house. */
+const counterOf = (L) => ({ from: -L + 0.3, to: 0.55 })
+
+/** What is drawn in two forms, see StandDetails.js: the goods, the straw, the shades of the lamps and the desk before the house. */
+function stand(house, y, random) {
+  const { f, L, W } = frameOf(house)
+  const simple = new MeshBuilder({ surfaces: true })
+  const raised = { ...f, at: (s, h, d) => f.at(s, y + h, d) }
+  const counter = counterOf(L)
+  const pieces = piecesOf(house, counter, random).map((piece) => placedAt(f, y, piece))
+  goods(simple, raised, house.goods, { ...counter, back: -W + 0.24 }, random)
+  simple.box(raised, -L + 0.03, L - 0.03, 0.03, 0.045, -W + 0.03, W - 0.03, rgb('#8a6d38'))
+  for (const [s, d] of BALES.map(([ds, d]) => [L + ds, d < 0 ? -W - d : d])) simple.box(raised, s - 0.42, s + 0.42, 0.04, 0.46, d - 0.24, d + 0.24, STRAW, { back: true })
+  for (const s of lampsOf(L)) simple.add(new THREE.ConeGeometry(0.2, 0.18, 12, 1, true), at(...raised.at(s, 2.05, 0.2)), rgb('#8a6236'))
+  simple.box(raised, -L + 0.15, -L + 1.35, 0, 0.76, W + 0.41, W + 1.09, rgb('#dfe3e6'), { back: true })
+  return { x: f.x, y, z: f.z, simple, pieces }
+}
+
 function shop(ctx, house, random) {
   const { f, L, W } = frameOf(house)
-  // The counter is in the low part, and a wall of boards covers its front.
-  const [from, to] = [-L + 0.3, 0.55]
+  // Boards close the counter at its front and at its ends.
+  const { from, to } = counterOf(L)
   ctx.wood.box(f, from, to, 0, 0.9, 0.02, 0.08, BOARD, { back: true })
+  for (const s of [from, to - 0.05]) ctx.wood.box(f, s, s + 0.05, 0, 0.9, -0.3, 0.02, BOARD, { back: true })
   ctx.wood.box(f, from, to, 0.9, 0.95, -0.35, 0.3, rgb('#d8d3c6'), { back: true })
   for (const y of [1.15, 1.55]) ctx.wood.box(f, from, to, y, y + 0.03, -W + 0.08, -W + 0.4, WHITE, { back: true })
-  goods(ctx, f, house.goods, { from, to, back: -W + 0.24 }, random)
-  // Bales of straw to sit on.
-  for (const [s, d] of [[L - 0.55, -W + 0.4], [L - 0.5, 0.35]]) ctx.fabric.box(f, s - 0.42, s + 0.42, 0.04, 0.46, d - 0.24, d + 0.24, STRAW, { back: true })
+  if (house.goods === 'coffee') ctx.steam.push(f.at(from + 0.6, 1.55, -0.1))
+  if (house.goods === 'mugs') ctx.steam.push(f.at(to - 0.33, 1.35, -0.04))
   bulbCluster(ctx, f, L * 0.42, house.high - 1.15)
-  for (const s of [-L * 0.6, -L * 0.1]) {
-    const [x, y, z] = f.at(s, 1.95, 0.2)
-    ctx.fabric.add(new THREE.ConeGeometry(0.2, 0.18, 12, 1, true), at(x, y + 0.1, z), rgb('#8a6236'))
-    ctx.glow.add(new THREE.SphereGeometry(0.055, 10, 8), at(x, y, z), [8, 4.6, 1.9])
-  }
+  for (const s of lampsOf(L)) ctx.glow.add(new THREE.SphereGeometry(0.055, 10, 8), at(...f.at(s, 1.95, 0.2)), [8, 4.6, 1.9])
   for (let d = -W + 0.15; d < W; d += 0.3) ctx.bulbs.line([f.at(L - 0.07, RAIL, d), f.at(L - 0.07, 0.6, d)], 0.16, WARM, 0.014, 0.2)
   for (const s of [-L * 0.4, L * 0.45]) ctx.field.add(...f.at(s, 1.95, 0.2), '#ffae5a', 9, 9)
   speaker(ctx, f, L + 0.16, W)
   const corner = f.at(L - 0.1, 0, W + 0.4)
   pottedSpruce(ctx, corner[0], 0, corner[2], 1.35, random)
-  clothTable(ctx, f, -L + 0.75, W + 0.75)
+  deskSnow(ctx, f, -L + 0.75, W + 0.75)
   const chair = (s, d, turn, hex) => { const [x, , z] = f.at(s, 0, d); wireChair(ctx, x, z, f.angle + turn, hex, true) }
   chair(-L + 0.55, W + 1.35, Math.PI, GREEN)
   chair(-L + 1.8, W + 0.75, -0.3, YELLOW)
