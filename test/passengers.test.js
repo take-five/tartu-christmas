@@ -22,8 +22,8 @@ import { index, loadTown } from './town/town.js'
 const city = loadTown(...index.chunks)
 const { terrain } = city
 const timetable = new Timetable(rides)
-const clips = { walk_a: { speed: 1.2, duration: 1 }, idle_a: { speed: 0, duration: 2 }, sit: { speed: 0, duration: 5, seat_height: 0.53 } }
-const characters = Array.from({ length: 24 }, (_, i) => ({ id: `p${i}`, face: `f${i}`, age: i < 5 ? 'child' : 'adult', sex: 'f', clips, acts: { walk: ['walk_a'], idle: ['idle_a'], sit: ['sit'] } }))
+const clips = { walk_a: { speed: 1.2, duration: 1 }, idle_a: { speed: 0, duration: 2 }, sit: { speed: 0, duration: 5, seat_height: 0.53 }, sit_b: { speed: 0, duration: 5, seat_height: 0.53 } }
+const characters = Array.from({ length: 24 }, (_, i) => ({ id: `p${i}`, face: `f${i}`, age: i < 5 ? 'child' : 'adult', sex: 'female', clips, acts: { walk: ['walk_a'], idle: ['idle_a'], sit: ['sit', 'sit_b'] } }))
 
 const platforms = index.chunks.flatMap(([cx, cz]) => readPlatforms(cx, cz).map((p) => {
   const { r } = stopFrame(city.town.chunks.get(`${cx},${cz}`).stops.find(({ id }) => id === p.id), terrain.ground)
@@ -77,6 +77,16 @@ test('people keep their distance: an empty pair first, then beside a passenger, 
     assert.deepEqual(kinds, kinds.toSorted(), `${kinds}`)
     assert.deepEqual([0, 1, 2].map((kind) => kinds.filter((k) => k === kind).length), [9, 6, 4])
   }
+})
+
+test('women lean on the backrest, because one recording leans forward', () => {
+  const { step } = ride(patterns[0])
+  let sitting = 0
+  for (let i = 0; i < 20 * 60; i++) for (const { ride: { sits }, motion } of step().people) if (sits === 1) {
+    sitting++
+    assert.equal(motion.clip, 'sit')
+  }
+  assert.ok(sitting > 0)
 })
 
 test('nobody sits next to the player on a ride', () => {
