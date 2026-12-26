@@ -159,12 +159,41 @@ export function createSolidMaterial(field, signs, news) {
   }))
 }
 
+/**
+ * What a side window mirrors for a player on board: the ceiling with its lamps, the rails, the seats and the wall on the other side.
+ * They are a few flat shapes, because drawing the cabin a second time would cost much more.
+ */
+const MIRROR = /* glsl */ `
+  vec3 cabinIn( vec3 n, vec3 to ) {
+    vec3 ray = reflect( to, n );
+    ray = mix( ray, vec3( 1e-4 ), lessThan( abs( ray ), vec3( 1e-4 ) ) );
+    vec3 way = ( mix( vec3( -1.2, 0.36, -5.3 ), vec3( 1.2, 2.66, 6.1 ), step( 0.0, ray ) ) - vBus ) / ray;
+    vec3 hit = vBus + ray * min( way.x, min( way.y, way.z ) );
+    vec3 seen = vec3( 0.0 );
+    if ( hit.y > 2.64 ) seen = vec3( 0.42, 0.41, 0.38 ) + 2.2 * smoothstep( 0.13, 0.08, abs( abs( hit.x ) - 0.7 ) ) * smoothstep( 5.2, 5.0, abs( hit.z - 0.2 ) );
+    else if ( hit.y < 0.38 ) seen = vec3( 0.1 );
+    else seen = vec3( 0.34, 0.33, 0.31 ) * max( smoothstep( 1.25, 1.05, hit.y ), smoothstep( 2.15, 2.3, hit.y ) );
+    float side = - sign( n.x );
+    vec3 rail = vBus + ray * ( side * 0.55 - vBus.x ) / ray.x;
+    seen = mix( seen, vec3( 0.5, 0.3, 0.02 ), smoothstep( 0.035, 0.015, abs( rail.y - 2.26 ) ) );
+    float back = smoothstep( 1.55, 1.3, rail.y ) * ( 0.6 + 0.4 * sin( rail.z * 7.85 ) ) * smoothstep( 1.2, 1.7, abs( rail.z ) );
+    return mix( seen, vec3( 0.12, 0.03, 0.03 ), back );
+  }
+`
+
 /** Dark glass from outside, and almost clear glass for a player on board. */
 export function createGlassMaterial(field) {
   const material = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.06 })
   return moving(lit(material, field, {
-    pars: PARS,
-    surface: 'diffuseColor = gl_FrontFacing ? vec4( 0.012, 0.015, 0.02, 0.42 ) : vec4( 0.02, 0.024, 0.03, 0.1 );',
+    pars: PARS + MIRROR,
+    surface: /* glsl */ `
+      diffuseColor = gl_FrontFacing ? vec4( 0.012, 0.015, 0.02, 0.42 ) : vec4( 0.02, 0.024, 0.03, 0.1 );
+      vec3 to = normalize( vBus - vEye ), pane = normalize( vBusN );
+      float slant = dot( to, pane );
+      if ( vMood.z > 0.5 && slant > 0.0 && abs( pane.x ) > 0.9 ) {
+        // The transparency of the glass is not that of the mirror image.
+        totalEmissiveRadiance += cabinIn( pane, to ) * vMood.y * ( 0.07 + 0.5 * pow( 1.0 - slant, 5.0 ) ) / diffuseColor.a;
+      }`,
   }))
 }
 
