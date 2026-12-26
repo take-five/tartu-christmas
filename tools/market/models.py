@@ -329,7 +329,7 @@ def mug(colour, mark):
 
 def wine_pot():
     """A copper pot with mulled wine, slices of orange and a ladle, on a small burner."""
-    copper = linear("#c98d58")
+    copper = linear("#8a5836")
     out = shine(lathe([(0.2, 0.05), (0.235, 0.07), (0.25, 0.12), (0.25, 0.3), (0.262, 0.31), (0.262, 0.318), (0.244, 0.32), (0.238, 0.27), (0.236, 0.262)], copper, 36), SATIN)
     dent = np.sin(np.arctan2(out.places[:, 2], out.places[:, 0]) * 18 + out.places[:, 1] * 120) * 0.0012
     out.places[:, [0, 2]] *= (1 + dent * 3)[:, None]
@@ -433,8 +433,8 @@ def robed(robe, cloak, h=0.12, hair=HAIR, lean=0.0, kneels=False, crown=None, ve
 
 def sheep(size=0.05):
     round_ = lambda r, a: np.sqrt(np.clip(1 - r**2.4, 0, 1)) * (1 + 0.1 * np.sin(a * 7 + r * 9) * r)
-    wool = dome(size * 0.62, size * 0.38, size * 0.36, round_, WHITE * 0.85, 6, 18)[0].move(y=size * 0.55)
-    wool += dome(size * 0.6, size * 0.2, size * 0.34, round_, WHITE * 0.55, 3, 14)[0].turn(180, "s").move(y=size * 0.56)
+    wool = dome(size * 0.62, size * 0.38, size * 0.36, round_, WHITE * 0.55, 6, 18)[0].move(y=size * 0.55)
+    wool += dome(size * 0.6, size * 0.2, size * 0.34, round_, WHITE * 0.35, 3, 14)[0].turn(180, "s").move(y=size * 0.56)
     dark = linear("#3a2f28")
     wool += sweep(np.array([(0.5, 0.78, 0), (0.7, 0.88, 0), (0.82, 0.82, 0), (0.94, 0.7, 0)]) * size, np.array([0.17, 0.16, 0.14, 0.07]) * size, dark, 7)
     for s in (-0.35, 0.35):
