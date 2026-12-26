@@ -8,7 +8,7 @@ const BACK = [[-0.235, 0.46], [-0.33, 0.9]]
 const along = ([a, b], t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 
 /** A bar from s0 to s1 with the convex cross-section `outline`, as points [d, y]. */
-function extruded(builder, frame, s0, s1, outline, colour) {
+export function extruded(builder, frame, s0, s1, outline, colour) {
   const middle = [0, 1].map((k) => outline.reduce((sum, p) => sum + p[k], 0) / outline.length)
   const at = (s, [d, y]) => frame.at(s, y, d)
   const way = (from, to) => { const v = to.map((q, k) => q - from[k]), l = Math.hypot(...v); return v.map((q) => q / l) }
@@ -22,7 +22,7 @@ function extruded(builder, frame, s0, s1, outline, colour) {
 }
 
 /** The cross-section of a straight bar from `a` to `b`, `wa` and `wb` thick at its ends. A `bevel` takes off its corners. */
-function section(a, b, wa, wb = wa, bevel = 0) {
+export function section(a, b, wa, wb = wa, bevel = 0) {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1])
   const [u, v] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
   const corner = (t, w) => [a[0] + u * t - v * w, a[1] + v * t + u * w]
@@ -32,12 +32,12 @@ function section(a, b, wa, wb = wa, bevel = 0) {
 }
 
 /** Snow with round edges and an uneven top, on a flat place from s0 to s1 and d0 to d1. */
-function pillow(builder, frame, [s0, s1], [d0, d1], y, high) {
-  const [across, deep] = [10, 5]
+export function pillow(builder, frame, [s0, s1], [d0, d1], y, high, [across, deep] = [10, 5]) {
   const at = (i, k) => {
-    const [a, b] = [(i / across) * 2 - 1, (k / deep) * 2 - 1]
+    // The steps are short at the edges, where the snow is round.
+    const [a, b] = [-Math.cos((i / across) * Math.PI), -Math.cos((k / deep) * Math.PI)]
     const round = Math.sqrt(Math.max(0, (1 - a ** 8) * (1 - b ** 4)))
-    return [s0 + ((s1 - s0) * i) / across, y + high * round * (0.85 + 0.15 * Math.sin(i * 1.9 + k * 1.3)), d0 + ((d1 - d0) * k) / deep]
+    return [s0 + ((s1 - s0) * (a + 1)) / 2, y + high * round * (0.85 + 0.15 * Math.sin(i * 1.9 + k * 1.3)), d0 + ((d1 - d0) * (b + 1)) / 2]
   }
   for (let i = 0; i < across; i++) for (let k = 0; k < deep; k++) {
     const [a, b, c, d] = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)]

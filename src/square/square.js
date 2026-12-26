@@ -41,7 +41,7 @@ export function createSquare(field, materials, city, plain = false) {
   const sight = new Sight(city.buildingLookup)
   const ctx = { ...createContext({ plain }), field, stands: [] }
   const ice = createIceMaterial(field, materials)
-  createTree(ctx, market, ground)
+  const twigs = createTree(ctx, market, ground)
   trimTree(ctx, ground)
   addFountain(ctx, ground)
   addRink(ctx, market, ice, ground)
@@ -65,7 +65,9 @@ export function createSquare(field, materials, city, plain = false) {
   const follow = (eye) => {
     sight.update(eye)
     market.visible = sight.market && !(plain && sight.isHidden)
-    if (market.visible) stands.update(eye)
+    if (!market.visible) return
+    stands.update(eye)
+    twigs.update(eye)
   }
   return { ice, iceLevel: rinkLevel(ground), steam: steam.material, colliders: ctx.colliders, vendors: ctx.vendors, sight, objects: [market], follow }
 }

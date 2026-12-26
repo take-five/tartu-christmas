@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { FIELD_PARS, lit } from '../../light/LightField.js'
 import { KIND } from './kinds.js'
+import { LIFTS } from './loft.js'
 import { PLATE_SHADER } from './plates.js'
 
 // `part` is { kind, movement, place, side } of the corner. `paint` is the colour of the vehicle. `state` is { wheel angle, steering, brakes,
@@ -41,7 +42,7 @@ function moving(material, name) {
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
         if ( part.y > 0.5 ) { vec3 hub = vec3( part.w, part.y - 1.0, part.z ); transformed = hub + rolled( position - hub ); }
         if ( part.x > ${KIND.driver - 0.5} && part.x < ${KIND.driver + 0.5} && mood.x < 0.5 ) transformed = vec3( 0.0, 0.6, part.z );
-        if ( part.x < 2.5 ) transformed += normal * mood.y * 0.045 * smoothstep( 0.55, 0.95, normal.y );
+        if ( part.x < 2.5 && uv.x > ${LIFTS - 0.5} ) transformed += normal * mood.y * 0.045 * ( uv.x - ${LIFTS}.0 );
         vKind = part.x; vPaint = paint; vCar = position; vCarN = objectNormal; vShow = uv; vState = state; vMood = mood;`)
   }
   material.customProgramCacheKey = () => `${name}|${key()}`
@@ -81,8 +82,14 @@ const SURFACE = /* glsl */ `
     // The lamp itself is bright, and the glass around it only glows.
     float bright = smoothstep( 0.62, 0.7, abs( vCar.x ) );
     glow = vec3( 1.0, 0.93, 0.8 ) * mix( 1.6, 3.6, bright ) * vMood.x;
-    roughnessFactor = 0.2;
+    // Without light one sees two round reflectors in a dark lamp.
+    vec2 cup = vec2( fract( vShow.x * 2.0 ) - 0.5, ( vShow.y - 0.5 ) * 0.9 );
+    float ring = smoothstep( 0.42, 0.36, length( cup ) ) * ( 0.35 + 0.65 * smoothstep( 0.1, 0.34, length( cup ) ) );
+    diffuseColor.rgb = mix( vec3( 0.05, 0.055, 0.06 ), vec3( 0.55, 0.57, 0.6 ), ring );
+    roughnessFactor = 0.12;
   } else if ( kind == ${KIND.tail} ) {
+    // The glass has fine ribs.
+    diffuseColor.rgb *= 0.75 + 0.5 * step( 0.5, fract( vCar.y * 45.0 ) );
     glow = vec3( 1.0, 0.012, 0.006 ) * mix( 0.38, 1.35, vState.z ) * vMood.x;
     roughnessFactor = 0.25;
   } else if ( kind == ${KIND.blinker} ) {

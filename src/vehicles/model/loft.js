@@ -13,6 +13,9 @@ export function along(line, z) {
   return line.at(-1)[1]
 }
 
+/** Added to the first number of `uv` of the body, so that the shader knows it. The rest is the share of the snow that lifts a corner. */
+export const LIFTS = 10
+
 /**
  * Collects the four-sided faces of a curved body, and adds them to shapes with smooth normals.
  * A face has { corners, out, paint } where `paint(shape)` tells the shape, colour and kind.
@@ -45,13 +48,16 @@ export class Skin {
     for (const { corners, unit, look } of this.faces) {
       if (!look) continue
       const { shape, kind, colour } = look
-      const from = shape.normal.length
+      const [from, first] = [shape.normal.length, shape.uv.length]
       const points = corners.filter((p, i) => key(p) !== key(corners[(i + 1) % corners.length]))
       shape.as({ kind }, () => shape.poly(points, unit.toArray(), colour))
       points.forEach((p, c) => {
         const sum = new THREE.Vector3()
         for (const other of at.get(key(p))) if (other.unit.dot(unit) > CREASE) sum.add(other.normal)
         sum.normalize().toArray().forEach((v, axis) => (shape.normal[from + c * 3 + axis] = v))
+        // All faces at a corner lift the same, because a gap would open at a sharp edge.
+        const flat = at.get(key(p)).reduce((low, other) => Math.min(low, other.unit.y), 1)
+        shape.uv[first + c * 2] = LIFTS + Math.max(0, Math.min(1, (flat - 0.55) / 0.4))
       })
     }
   }
