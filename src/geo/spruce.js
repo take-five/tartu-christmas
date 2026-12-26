@@ -13,8 +13,8 @@ function twig(needles) {
     const [a, y] = [i * 2.4, (i / needles) * 0.85]
     const [c, s] = [Math.cos(a), Math.sin(a)]
     // The last needle is the tip of the twig.
-    const [out, up] = i === needles - 1 ? [0, 0.15] : [0.19, 0.17]
-    const wide = 0.032
+    const [out, up] = i === needles - 1 ? [0, 0.15] : [0.14, 0.09]
+    const wide = 0.024
     position.push(-s * wide, y - 0.02, c * wide, s * wide, y - 0.02, -c * wide, c * out, y + up, s * out)
     for (let k = 0; k < 3; k++) normal.push(c * 0.8, 0.6, s * 0.8)
   }
@@ -27,7 +27,7 @@ function twig(needles) {
 const core = (length) => new THREE.CylinderGeometry(0.014, 0.014, length, 5, 1, true).translate(0, length / 2, 0)
 
 /** Short twigs in all directions around a line of points. `step` is the distance between them. */
-export function spruceRope(ctx, points, random, { r = 0.07, step = 0.008, size = 0.17, needles = 12 } = {}) {
+export function spruceRope(ctx, points, random, { r = 0.07, step = 0.01, size = 0.17, needles = 16 } = {}) {
   const sprig = twig(ctx.plain ? 6 : needles).scale(size, size, size)
   const gap = ctx.plain ? step * 3 : step
   for (let i = 1; i < points.length; i++) {
