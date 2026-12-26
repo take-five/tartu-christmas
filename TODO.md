@@ -22,6 +22,7 @@ The user named the first four on 25.12.2026 as the things that break the immersi
    - The two women at Raekoja plats 18 have crude faces and hands. Nobody has searched for a scan with a free licence yet
    - The boughs of the big spruce look flat from 1 to 2 m
    - The slide and the posts of the playground tower at Uueturu, the floor of the pavilion with the garlands, the sorting bins, the chalk board and the frame of the exhibition have simple forms or flat colours
+   - The two flat benches on Küüni have no back and are still simple boxes with black blocks as legs
    - Parked cars were not checked from close by
 5. More to do and more reaction, after the first four: order and sit down in a cafe, buy a hot drink at the market, sellers who greet, steps of other people
 6. Shop windows, malls and offices: All halls behind glass show the same two people on a bench. Only 17 doors have printed opening hours, because OpenStreetMap has no others that we could match
