@@ -65,3 +65,34 @@ test('no fold of the coat covers the beard', (t) => {
   // Its edge can lie below the edge of the collar.
   assert.ok(Math.min(...away) > -0.02, text(away))
 })
+
+const skin = wearer.faces(['skin'], { isClose: true, low: eye - 0.16, high: eye + 0.08 }).map((corners) => corners.map(({ p }) => p))
+/** Metres from the skin forward to a point of the beard or of the eyebrows, before Santa moves. */
+function beforeSkin(i) {
+  const [ray, hit] = [new THREE.Ray(new THREE.Vector3(position.getX(i), position.getY(i), 2), new THREE.Vector3(0, 0, -1)), new THREE.Vector3()]
+  return position.getZ(i) - Math.max(...skin.map((f) => (ray.intersectTriangle(...f, false, hit) ? hit.z : -Infinity)))
+}
+
+test('both eyebrows of Santa lie on his skin', () => {
+  for (const side of [-1, 1]) {
+    const brow = all.filter((i) => isBeard[i] && position.getY(i) > eye + 0.01 && position.getY(i) < eye + 0.05 && position.getX(i) * side > 0.015)
+    const seen = brow.map(beforeSkin).filter((far) => far > 0.002)
+    assert.ok(seen.length > brow.length / 2, `side ${side}: ${seen.length} of ${brow.length} points are before the skin`)
+    assert.ok(Math.max(...seen) < 0.016, text(seen))
+  }
+})
+
+test('the beard begins on the skin below the mouth, because a dark gap was there', () => {
+  const first = isBeard.indexOf(true)
+  const upper = Array.from({ length: BEARD.columns }, (_, k) => first + k).filter((i) => Math.abs(position.getX(i)) < 0.04)
+  const away = upper.map(beforeSkin)
+  assert.ok(upper.length > 5 && Math.max(...away) < 0.001, text(away))
+})
+
+test('the scarf does not come through the beard below the chin', (t) => {
+  const first = isBeard.indexOf(true)
+  const chin = Array.from({ length: BEARD.columns * 3 }, (_, k) => first + BEARD.columns + k).filter((i) => Math.abs(position.getX(i)) < 0.06)
+  const away = gaps(chin)
+  t.diagnostic(`below the chin: ${text(away)}`)
+  assert.ok(Math.min(...away) > 0, text(away))
+})

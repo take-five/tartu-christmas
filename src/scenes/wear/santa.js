@@ -106,6 +106,17 @@ export function addSantaHat(outfit, wearer) {
 
 export const BEARD = { rows: 13, columns: 27, half: 1.8 }
 
+/** The distance from an upright axis to the outermost of some faces, as a function (angle, y). A face is not the same on both sides, and `ringAt` hides that. */
+function surfaceOf(faces, { x, z }) {
+  const corners = faces.map((face) => face.map(({ p }) => p))
+  const [ray, hit] = [new THREE.Ray(), new THREE.Vector3()]
+  return (angle, y) => {
+    ray.origin.set(x, y, z)
+    ray.direction.set(Math.sin(angle), 0, Math.cos(angle))
+    return Math.max(0, ...corners.map((face) => (ray.intersectTriangle(...face, false, hit) ? hit.distanceTo(ray.origin) : 0)))
+  }
+}
+
 /** A long white beard with a moustache and white eyebrows. Its upper part moves with the head, and the lower one with the coat below it. It is made in parts, as the coat. */
 export function* addBeard(outfit, wearer) {
   const { eye } = wearer.person.character
@@ -116,6 +127,8 @@ export function* addBeard(outfit, wearer) {
   const ringAt = (y) => smooth(girth(face.filter((p) => Math.abs(p.y - y) < 0.018), centre, 32), 1)
   const rings = Array.from({ length: 6 }, (_, i) => ringAt(eye - 0.02 - i * 0.02))
   const skin = (angle, y) => around(rings[Math.max(0, Math.min(5, Math.round((eye - 0.02 - y) / 0.02)))], angle)
+  yield
+  const surface = surfaceOf(wearer.faces(['skin'], { isClose: true, low: eye - 0.16, high: eye + 0.08 }), centre)
   yield
   const first = eye - 0.1
   const over = yield* underBeard(wearer, { first, z: centre.z, fur: wearer.joints.Neck.origin.y - 0.03 })
@@ -142,7 +155,8 @@ export function* addBeard(outfit, wearer) {
     const thick = mix(0.03, 0.02, hangs) * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.02)) ** 0.6 * (1 - side ** 6 * 0.7)
     const base = mix(skin(angle, y), Math.max(skin(angle, first), over(angle, y, t ** 3) + mix(0.02, 0.013, clamp(hangs * 2.5)) * (1 - 0.4 * t ** 3)), clamp((eye - 0.075 - y) / 0.05))
     const lies = ease(clamp(hangs * 1.4))
-    const r = base - 0.004 + thick + (i && i < rows - 1 ? dents[i * columns + k] : 0)
+    // The upper edge is just below the skin. Otherwise one looks into the beard from above. The next row lies on the scarf already.
+    const r = (!i && surface(angle, y) - 0.003) || base - 0.004 + thick + (i && i < rows - 1 ? dents[i * columns + k] : 0)
     const p = [Math.sin(angle) * r, y, centre.z + Math.cos(angle) * r + 0.004]
     return {
       p, bones: bonesAt(p, lies), colour: '#efece6', motif: [share * 1.6, t * 1.5, layer('beard')],
@@ -162,12 +176,12 @@ export function* addBeard(outfit, wearer) {
       return { p: [middle.x, middle.y + Math.sin(a) * r, middle.z + Math.cos(a) * r], bones, colour: '#f6f3ee', motif: [k / 16, t * 0.5, layer('beard')] }
     })
     // The eyebrow lies on the skin.
-    const brow = ringAt(eye + 0.02)
     outfit.sheet(5, 7, (i, k) => {
       const angle = s * mix(0.14, 0.62, k / 6)
       const up = (i / 4) * 2 - 1
-      const r = around(brow, angle) + 0.007 * Math.sqrt(1 - up ** 2) * (1 - 0.6 * (k / 6)) - 0.001
-      return { p: [Math.sin(angle) * r, eye + 0.021 + 0.007 * Math.sin((k / 6) * Math.PI) + up * 0.0065 * (1 - 0.4 * (k / 6)), centre.z + Math.cos(angle) * r], bones, colour: '#e6e2da', motif: [i / 16, k / 12, layer('beard')] }
+      const y = eye + 0.021 + 0.007 * Math.sin((k / 6) * Math.PI) + up * 0.0065 * (1 - 0.4 * (k / 6))
+      const r = surface(angle, y) + 0.007 * Math.sqrt(1 - up ** 2) * (1 - 0.6 * (k / 6)) + (i % 4 ? 0.001 : -0.001)
+      return { p: [Math.sin(angle) * r, y, centre.z + Math.cos(angle) * r], bones, colour: '#e6e2da', motif: [i / 16, k / 12, layer('beard')] }
     })
   }
 }

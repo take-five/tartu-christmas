@@ -1,6 +1,6 @@
 import sys,os,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from avatar import *
-import accessories
+import accessories,hairline
 import bmesh
 B,pid=sys.argv[sys.argv.index('--')+1:][:2]
 C=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'people.json')))[pid];av=C['avatar']
@@ -24,7 +24,7 @@ print('SRC',pid,av,'S',S[:],'H',H[:],'neck',round(neck.z,3),'head',round(head.z,
 def arr(path,n):
     i=bpy.data.images.load(path);i.scale(n,n);a=np.empty(n*n*4,np.float32);i.pixels.foreach_get(a);bpy.data.images.remove(i);return a.reshape(n,n,4)
 def tex(suffix,n):
-    f=[x for x in sorted(glob.glob(f'{B}/rb-{av}/*.tga')) if x.endswith(suffix+'.tga')];return arr(f[0],n) if f else None
+    f=[x for x in sorted(glob.glob(f'{B}/rb-{av}/*.tga')) if x.endswith(suffix+'.tga') and 'glasses' not in x];return arr(f[0],n) if f else None
 def raster(tris,n):
     m=np.zeros((n,n),bool)
     for t in tris:
@@ -84,43 +84,33 @@ neutral('shoes',shoe,C.get('boots'),.6)
 neutral('gloves',glove,C.get('gloves'),.5,True)
 part=['skin' if k=='head' else 'hair' if k=='opacity' else 'glasses' if k=='glasses' else 'gloves' if glove(p) else 'shoes' if shoe(p) else 'trousers' for k,p in zip(kind,polys)]
 tail=[]
-# hair painted on the head: outside the face, and nearer to the colour of the hair than to the skin
-hm=np.zeros(hc.shape[:2])
-if C.get('hairpaint',True):
-    n=hc.shape[0];v,u=np.mgrid[0:n,0:n]/n
-    lum=lambda a:a[...,:3]@np.array([.3,.59,.11])
-    hz=(v>.70)&((u<.24)|(u>.76))&(lum(hc)>.004);sk=(abs(u-.5)<.12)&(v>.60)&(v<.66)
-    ho=np.median(hc[hz][:,:3],0);so=np.median(hc[sk][:,:3],0);ax_=ho-so;t=((hc[...,:3]-so)@ax_)/(ax_@ax_)
-    d=np.sqrt(((u-.5)/.155)**2+((v-.70)/.15)**2);out=np.clip((d-.92)/.16,0,1);low=np.clip((v-.47-.15*np.clip((.31-abs(u-.5))/.04,0,1))/.06,0,1)
-    m=np.clip((blur(t[...,None],2)[...,0]-.22)/.4,0,1)
-    sure=np.clip((abs(u-.5)-.27)/.03,0,1)*np.clip((v-.62)/.04,0,1)
-    if not C.get('balding'):sure=np.maximum(sure,np.clip((v-.93)/.02,0,1))
-    if C.get('blond'):sure=np.maximum(sure,np.clip((abs(u-.5)-.17)/.03,0,1)*np.clip((v-.80)/.03,0,1))
-    hm=np.maximum(m,sure)*out*low
+# hair painted on the head becomes grey, because the page gives it a colour
+n=hc.shape[0];v,u=np.mgrid[0:n,0:n]/n;lum=hairline.lum
+# pony tails and buns are islands of their own below the face
+par0={}
+def r0(a):
+    while par0.setdefault(a,a)!=a:a=par0[a]
+    return a
+k0=lambda t:(round(t[0]*2048),round(t[1]*2048));hp=[i for i in range(len(polys)) if kind[i]=='head']
+for i in hp:
+    for t_ in LU[i][1:]:par0[r0(k0(t_))]=r0(k0(LU[i][0]))
+size={}
+for i in hp:size[r0(k0(LU[i][0]))]=size.get(r0(k0(LU[i][0])),0)+1
+face_=max(size,key=size.get);tail=[] if C.get('headscarf') else [i for i in hp if r0(k0(LU[i][0]))!=face_ and np.mean([q[0] for q in LU[i]])>.42 and np.mean([q[1] for q in LU[i]])<.45]
+if C.get('headscarf') or C.get('hatcurve'):
+    so=np.median(hc[(abs(u-.5)<.12)&(v>.60)&(v<.66)][:,:3],0);hz=(v>.70)&((u<.24)|(u>.76))&(lum(hc)>.004)
     if C.get('headscarf'):
         ho=np.median(hc[(v>.55)&(u<.12)&(lum(hc)>.02)][:,:3],0);q=hc[...,:3]/np.maximum(lum(hc)[...,None],.02);qa,qs=ho/lum(ho),so/lum(so);hm=np.clip((((q-qs)@(qa-qs))/((qa-qs)@(qa-qs))-.35)/.3,0,1)*np.clip((np.sqrt(((u-.5)/.17)**2+((v-.68)/.17)**2)-.92)/.16,0,1)*(1-raster([(LU[i][0],LU[i][j],LU[i][j+1]) for i in range(len(polys)) if kind[i]=='head' and any(max(q[0] for q in LU[i])<a and max(q[1] for q in LU[i])<b for a,b in((.125,.37),(.32,.18))) for j in range(1,len(LU[i])-1)],n));hz=hm>.9
-    # pony tails and buns are islands of their own below the face
-    par0={}
-    def r0(a):
-        while par0.setdefault(a,a)!=a:a=par0[a]
-        return a
-    k0=lambda t:(round(t[0]*2048),round(t[1]*2048));hp=[i for i in range(len(polys)) if kind[i]=='head']
-    for i in hp:
-        for t_ in LU[i][1:]:par0[r0(k0(t_))]=r0(k0(LU[i][0]))
-    size={}
-    for i in hp:size[r0(k0(LU[i][0]))]=size.get(r0(k0(LU[i][0])),0)+1
-    face_=max(size,key=size.get);tail=[] if C.get('headscarf') else [i for i in hp if r0(k0(LU[i][0]))!=face_ and np.mean([q[0] for q in LU[i]])>.42 and np.mean([q[1] for q in LU[i]])<.45]
-    if tail:hm=np.maximum(hm,raster([(LU[i][0],LU[i][j],LU[i][j+1]) for i in tail for j in range(1,len(LU[i])-1)],n)*1.0)
-    if C.get('hatcurve'):   # the hat of this avatar is painted on the head
+    else:   # the hat of this avatar is painted on the head
         curve=np.array([(0,.177),(.06,.189),(.12,.215),(.15,.235),(.175,.262),(.20,.30),(.225,.318),(.25,.338),(.30,.362),(.35,.371),(.5,.374)])
         hm=np.clip((np.interp(abs(u-.5),curve[:,0],curve[:,1])-(1-v))/.004+.5,0,1);hz=hm>.9;ho=np.median(hc[hz][:,:3],0)
-    if C.get('fringe'):hm=np.maximum(hm,np.clip((blur(t[...,None],1)[...,0]-.3)/.3,0,1)*np.maximum(np.clip((v-.77)/.01,0,1),np.clip((abs(u-.5)-.13)/.02,0,1)*np.clip((v-.50)/.03,0,1)));hm=np.maximum(hm,np.clip((v-.80)/.01,0,1));hm=np.maximum(hm,((lum(hc)<.27)&((abs(u-.5)>.17)&(v>.36)))*1.0)
-    if C.get('sharp'):hm=np.clip((hm-.5)*3+.5,0,1)
-    med=np.median(lum(hc)[hz]);g=(GREY*(np.maximum(lum(hc),.004)/med)**.7).clip(C.get('hairfloor',.1),1)
-    hc[...,:3]=hc[...,:3]*(1-hm[...,None])+g[...,None]*hm[...,None];colours['hair']=[float(x) for x in np.clip(ho/GREY,0,1)]
-    print('HAIR',ho.round(2),'skin',so.round(2))
-    if op is not None:
-        k_=op[...,3]>.3;lo=lum(op);mo=np.median(lo[k_]);op[...,:3]=(GREY*(np.maximum(lo,.004)/mo)**.7).clip(C.get('hairfloor',.1),1)[...,None]
+    g=(GREY*(np.maximum(lum(hc),.004)/np.median(lum(hc)[hz]))**.7).clip(.1,1)
+    hc[...,:3]=hc[...,:3]*(1-hm[...,None])+g[...,None]*hm[...,None]
+else:
+    also=raster([(LU[i][0],LU[i][j],LU[i][j+1]) for i in tail for j in range(1,len(LU[i])-1)],n)*1.0 if tail else None
+    hc[...,:3],hm,ho=hairline.recolour(hc,C,also)
+colours['hair']=[float(x) for x in np.clip(ho/GREY,0,1)]
+if op is not None:op[...,:3]=hairline.grey_strands(op)[...,None]
 # ---------- garment
 def drop(o):bpy.data.objects.remove(o)
 def load(f):

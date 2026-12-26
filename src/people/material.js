@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
-import { BRIGHTEST, SKIN_PARS, SKIN_SHINE, SKIN_SURFACE } from './skin.js'
+import { HAIR, SKIN_PARS, SKIN_SHINE, SKIN_SURFACE, WOOL } from './skin.js'
 import { ADULT_EYE, CANDLE, LANTERN } from './candles.js'
 import { BLINK, BLINK_PARS, GAZE_PARS } from './gaze.js'
 import { faceUniforms, EYE_PARS, FACE_PARS, LOOK } from './face.js'
@@ -112,10 +112,11 @@ const COLOUR = /* glsl */ `
       ${LOOK}
     }
     vec4 texel = textureGrad( map, at, atX, atY );
+    hairLight = texel.g;
     if ( ${is('skin')} ) {
       // On the head, a lower alpha marks painted hair.
       hairiness = isEye ? 0.0 : clamp( 2.0 - 2.0 * texel.a, 0.0, 1.0 );
-      diffuseColor.rgb = mix( texel.rgb, min( texel.rgb, ${BRIGHTEST} ) * vBand, hairiness );
+      diffuseColor.rgb = texel.rgb * mix( vec3( 1.0 ), vBand, hairiness );
       diffuseColor.a = 1.0;
       ${BLINK}
     } else {
@@ -208,7 +209,7 @@ const CANDLE_LIGHT = /* glsl */ `
  * One material draws a whole person: head, clothes and bags. It takes the pose from the
  * bone texture, the head from its own textures, and all cloth from the shared grey sheet.
  */
-export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6, pivot, lid, face }, field) {
+export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6, pivot, lid, face, hairIs }, field) {
   const material = new THREE.MeshStandardMaterial({ map, normalMap, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.35, alphaToCoverage: true })
   lit(material, field, {
     vertexPars: VERTEX_PARS + GAZE_PARS + FACE_PARS,
@@ -216,7 +217,7 @@ export function personMaterial({ map, normalMap }, { bones, sheet, eye = 1.6, pi
     pars: FRAGMENT_PARS + BLINK_PARS + EYE_PARS + SKIN_PARS,
     surface: SURFACE + SKIN_SURFACE,
     emissive: EMISSIVE + SKIN_SHINE + CANDLE_LIGHT,
-    uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye }, bodySize: { value: eye / ADULT_EYE }, neckPivot: { value: pivot }, lidAt: { value: lid }, ...faceUniforms(face) },
+    uniforms: { boneRows: { value: bones }, clothes: { value: sheet?.colour }, clothesNormals: { value: sheet?.normal }, eyeHeight: { value: eye }, bodySize: { value: eye / ADULT_EYE }, neckPivot: { value: pivot }, lidAt: { value: lid }, hairRough: { value: hairIs ? WOOL : HAIR }, ...faceUniforms(face) },
   })
   material.userData.shared = { clothes: sheet?.colour, clothesNormals: sheet?.normal }
   const withLight = material.onBeforeCompile
