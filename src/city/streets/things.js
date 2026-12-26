@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { rgb, wallFrame } from '../../geo/MeshBuilder.js'
 import { rinkFloor } from '../../square/rink.js'
 import { addFigure } from '../../statues/addFigure.js'
-import { bench } from '../bench.js'
+import { bench, extruded, pillow, section } from '../bench.js'
 import { FURNITURE } from './furniture.js'
 import { PLANTS } from './plants.js'
 
@@ -120,9 +120,12 @@ export const THINGS = {
   /** A seat of planks without a back. The planks are in the metal mesh, because a mesh of wood is one more draw call there. */
   flatBench: { r: 0.8, build: (ctx, { frame, near }) => {
     if (!near) return
-    for (const s of [-0.7, 0.7]) ctx.metal.box(frame, s - 0.05, s + 0.05, 0, 0.4, -0.2, 0.2, IRON, { back: true })
-    for (const d of [-0.18, 0, 0.18]) ctx.metal.box(frame, -1, 1, 0.4, 0.46, d - 0.075, d + 0.075, PLANK, { back: true })
-    ctx.snow.box(frame, -0.96, 0.96, 0.46, 0.52, -0.24, 0.24, SNOW, { back: true })
+    for (const s of [-0.7, 0.7]) {
+      for (const d of [-0.2, 0.2]) extruded(ctx.metal, frame, s - 0.03, s + 0.03, section([d * 1.1, 0], [d, 0.4], 0.04), IRON)
+      extruded(ctx.metal, frame, s - 0.03, s + 0.03, section([-0.23, 0.385], [0.23, 0.385], 0.04), IRON)
+    }
+    for (let i = 0; i < 4; i++) extruded(ctx.metal, frame, -1, 1, section([-0.25 + i * 0.128, 0.43], [-0.134 + i * 0.128, 0.43], 0.05, 0.05, 0.008), PLANK)
+    for (let i = 0; i < 4; i++) pillow(ctx.snow, frame, [-0.95 + (i % 3) * 0.07, 0.96 - (i % 2) * 0.16], [-0.24 + i * 0.128, -0.144 + i * 0.128], 0.454, 0.04, [8, 3])
   } },
   bench: { r: 0.75, build: (ctx, { frame, near }) => bench(ctx, frame, near), own: true },
   ...PLANTS,

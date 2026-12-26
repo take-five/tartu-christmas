@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { rgb, wallFrame } from '../../geo/MeshBuilder.js'
 import { smallSpruce } from '../../geo/spruce.js'
+import { extruded, pillow, section } from '../bench.js'
 import { lettering } from '../../landmarks/parts/lettering.js'
 import { rng } from '../../random.js'
 import { beam, rod } from '../../square/propFrame.js'
@@ -50,6 +51,9 @@ function chair(ctx, frame, s, d, turn, colour) {
   for (const h of [0.56, 0.68, 0.8]) ctx.metal.box(own, -0.23, 0.23, h, h + 0.07, -0.235, -0.205, colour, { back: true })
 }
 
+/** Brown steel, and beams that the weather made black. */
+const RUST = rgb('#573c31')
+const BEAMS = ['#4a403a', '#574b43', '#3f3631'].map(rgb)
 const SLATE = rgb('#1c1f1e')
 const BOARD_FRAME = rgb('#6b4a30')
 const CHALK = ['#dcdcd4', '#d9b45a', '#a9c7bd'].map(rgb)
@@ -67,6 +71,39 @@ function writing(builder, wall, [s0, s1], [low, high], d, colour, random, step =
       s += w + 0.014
     }
   }
+}
+
+/**
+ * A low box of brown steel plates around a tree, and two flat seats of thick black beams that stand out over its edges.
+ * One seat covers the front, and the other the right side.
+ */
+function planter(ctx, frame, a, b, random) {
+  const PLATE = 0.012
+  for (const [s0, s1, d0, d1] of [[-a, a, b - PLATE, b], [-a, a, -b, -b + PLATE], [-a, -a + PLATE, -b, b], [a - PLATE, a, -b, b]]) ctx.metal.box(frame, s0, s1, 0, 0.3, d0, d1, RUST, { back: true })
+  // The upper edge of the plates is bent inwards.
+  for (const [s0, s1, d0, d1] of [[-a, a, b - 0.05, b], [-a, a, -b, -b + 0.05], [-a, -a + 0.05, -b, b], [a - 0.05, a, -b, b]]) ctx.metal.box(frame, s0, s1, 0.29, 0.302, d0, d1, RUST, { back: true })
+  // Seams between the plates.
+  for (const s of [-a / 3, a / 3]) for (const d of [-b - 0.003, b - 0.001]) ctx.metal.box(frame, s - 0.006, s + 0.006, 0, 0.29, d, d + 0.004, BLACK, { back: true })
+  const turned = { at: (s, y, d) => frame.at(d, y, s) }
+  // Four beams of 14 cm make a seat of 0.6 m. `from` and `to` are its ends, and `edge` is its outer side.
+  const seat = (own, from, to, edge) => {
+    for (let i = 0; i < 4; i++) {
+      const d = edge - 0.14 - i * 0.152
+      const ends = [from + random.range(0, 0.02), to - random.range(0, 0.02)]
+      extruded(ctx.metal, own, ...ends, section([d, 0.4], [d + 0.134, 0.4 + random.range(-0.006, 0.006)], 0.12, 0.12, 0.018), BEAMS[i % BEAMS.length])
+      // Snow stays on each beam and falls through the gaps. People brushed it off at one end.
+      const bare = from + (to - from) * random.range(0.5, 0.72)
+      pillow(ctx.snow, own, [from + random.range(0.03, 0.12), bare], [d + 0.012, d + 0.124], 0.457, 0.035, [8, 3])
+      if (i % 2) pillow(ctx.snow, own, [bare + random.range(0.15, 0.3), to - random.range(0.04, 0.2)], [d + 0.02, d + 0.11], 0.457, 0.02, [6, 2])
+    }
+    // Steel feet carry the beams on the box.
+    for (const s of [from + 0.35, (from + to) / 2, to - 0.35]) extruded(ctx.metal, own, s - 0.03, s + 0.03, [[edge - 0.58, 0.28], [edge - 0.14, 0.28], [edge - 0.14, 0.345], [edge - 0.58, 0.345]], BLACK)
+  }
+  seat(frame, -a - 0.1, a + 0.1, b + 0.13)
+  seat(turned, -b, b - 0.5, a + 0.1)
+  pillow(ctx.snow, frame, [-a + 0.03, a - 0.5], [-b + 0.03, b - 0.46], 0.17, 0.08)
+  pillow(ctx.snow, frame, [-a, a - 0.55], [-b, -b + 0.06], 0.3, 0.035)
+  pillow(ctx.snow, turned, [-b + 0.05, b - 0.5], [-a, -a + 0.06], 0.3, 0.035)
 }
 
 /** A black poster with a picture of a street in the evening, a title and small writing. */
@@ -138,14 +175,7 @@ export const FURNITURE = {
   treeBox: { own: true, r: 1.7, build: (ctx, { y, frame, near }, { size = 3 }) => {
     const [a, b] = [size / 2, size * 0.42]
     if (near) {
-      for (const [s0, s1, d0, d1] of [[-a, a, b - 0.08, b], [-a, a, -b, -b + 0.08], [-a, -a + 0.08, -b, b], [a - 0.08, a, -b, b]]) ctx.metal.box(frame, s0, s1, 0, 0.3, d0, d1, DARK_WOOD, { back: true })
-      for (const d of [b - 0.36, b - 0.16, b + 0.04]) ctx.metal.box(frame, -a - 0.1, a + 0.1, 0.36, 0.46, d - 0.09, d + 0.09, DARK_WOOD, { back: true })
-      for (const s of [a - 0.36, a - 0.16, a + 0.04]) ctx.metal.box(frame, s - 0.09, s + 0.09, 0.36, 0.46, -b, b - 0.47, DARK_WOOD, { back: true })
-      ctx.snow.box(frame, -a + 0.08, a - 0.47, 0.18, 0.24, -b + 0.08, b - 0.47, SNOW)
-      lies(ctx, frame, -a, a * 0.4, 0.46, b - 0.42, b + 0.08, 0.04)
-      lies(ctx, frame, a - 0.42, a + 0.08, 0.46, -b + 0.05, b - 0.5, 0.04)
-      lies(ctx, frame, -a, a, 0.3, -b, -b + 0.08, 0.04)
-      lies(ctx, frame, -a, -a + 0.08, 0.3, -b, b - 0.45, 0.04)
+      planter(ctx, frame, a, b, rng(Math.round(y * 100) + 3))
     } else {
       ctx.snow.box(frame, -a, a, 0, 0.3, -b, b, SNOW)
     }
