@@ -10,6 +10,8 @@ const [REACH, KEEP] = [14, 16]
 /** A device with a slow graphics chip has details at one stand only, and closer. */
 const [PLAIN_REACH, PLAIN_KEEP] = [6, 7.5]
 const PAUSE = 10
+/** At most about this many milliseconds of a picture go into joining models. In one step it made a pause of 0.1 s on a slow device. */
+const STEP_MS = 3
 
 const read = async () => {
   const response = await fetch('./market/models.glb.gz')
@@ -17,8 +19,8 @@ const read = async () => {
   return readModels(await unpacked(await response.arrayBuffer()))
 }
 
-/** One geometry from the models of a stand. Small numbers keep it at 28 bytes for each corner. */
-export function merged(models, pieces) {
+/** Joins the models of a stand to one geometry, one model in each step. Small numbers keep it at 28 bytes for each corner. */
+function* joining(models, pieces) {
   const parts = pieces.map(({ name, matrix }) => ({ matrix, geometry: models.get(name) }))
   const sum = (count) => parts.reduce((all, { geometry }) => all + count(geometry), 0)
   const corners = sum((g) => g.attributes.position.count)
@@ -39,6 +41,7 @@ export function merged(models, pieces) {
     }
     for (const i of geometry.index.array) index[next++] = first + i
     first += places.count
+    yield
   }
   const out = new THREE.BufferGeometry().setIndex(new THREE.BufferAttribute(index, 1))
   out.setAttribute('position', new THREE.BufferAttribute(position, 3))
@@ -53,6 +56,8 @@ export class StandDetails {
   group = new THREE.Group()
   models = null
   isLoading = false
+  /** The stand whose models are being joined, and the steps that are left. */
+  work = null
   pause = 0
 
   /** `stands` are { x, z, simple, pieces }: a MeshBuilder with the simple forms, and { name, matrix } for each model. */
@@ -63,6 +68,7 @@ export class StandDetails {
   }
 
   update({ x, y, z }) {
+    if (this.work) return this.#join()
     if (this.pause-- > 0) return
     this.pause = PAUSE
     const far = (stand) => Math.hypot(stand.x - x, stand.z - z, y - stand.y)
@@ -73,9 +79,8 @@ export class StandDetails {
     }
     const wanted = near.slice(0, this.most).filter(({ stand, d }) => d < (stand.details ? this.keep : this.reach)).map(({ stand }) => stand)
     for (const stand of this.stands) if (stand.details && !wanted.includes(stand)) this.#hide(stand)
-    // One stand at a time keeps the work of a picture short.
     const next = wanted.find(({ details }) => !details)
-    if (next) this.#show(next)
+    if (next) this.work = { stand: next, steps: joining(this.models, next.pieces) }
   }
 
   #fetch() {
@@ -84,8 +89,19 @@ export class StandDetails {
     this.ready = this.load().then((models) => { this.models = models }, (error) => console.warn(`The market keeps its simple goods: ${error.message}`))
   }
 
-  #show(stand) {
-    stand.details = new THREE.Mesh(merged(this.models, stand.pieces), this.material)
+  #join() {
+    const { stand, steps } = this.work
+    const end = performance.now() + STEP_MS
+    let step
+    do step = steps.next()
+    while (!step.done && performance.now() < end)
+    if (!step.done) return
+    this.work = null
+    this.#show(stand, step.value)
+  }
+
+  #show(stand, geometry) {
+    stand.details = new THREE.Mesh(geometry, this.material)
     stand.details.receiveShadow = true
     stand.simple.visible = false
     this.group.add(stand.details)

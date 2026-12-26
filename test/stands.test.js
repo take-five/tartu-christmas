@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { readModels } from '../src/rooms/models.js'
 import { GLASS_HOUSES, locate } from '../src/square/layout.js'
 import { addMarket } from '../src/square/market/market.js'
-import { StandDetails, merged } from '../src/square/market/StandDetails.js'
+import { StandDetails } from '../src/square/market/StandDetails.js'
 import { createContext } from '../src/tiles/buildTile.js'
 import { loadCity } from './centre.js'
 
@@ -93,6 +93,25 @@ test('only the stands beside the player have details, and the simple goods are h
   assert.equal(details.group.children.length, ctx.stands.length)
 })
 
+test('a slow device joins the models of a stand in several pictures, and shows the simple goods until then', async (t) => {
+  const details = detailsWith({ load: async () => models })
+  const [stand] = details.stands
+  details.update(eyeAt(stand, 2))
+  await details.ready
+  // Each look at the clock is 10 ms later, so there is time for one model in a picture.
+  let now = 0
+  t.mock.method(performance, 'now', () => (now += 10))
+  for (let i = 0; i < stand.pieces.length; i++) {
+    details.update(eyeAt(stand, 2))
+    assert.ok(!stand.details)
+    assert.equal(stand.simple.visible, true)
+  }
+  look(details, eyeAt(stand, 2))
+  assert.equal(stand.simple.visible, false)
+  const corners = stand.pieces.reduce((sum, { name }) => sum + models.get(name).attributes.position.count, 0)
+  assert.equal(stand.details.geometry.attributes.position.count, corners)
+})
+
 test('without the file the simple goods stay', async (t) => {
   const warn = t.mock.method(console, 'warn', () => {})
   const details = detailsWith({ load: async () => { throw new Error('missing') } })
@@ -104,5 +123,5 @@ test('without the file the simple goods stay', async (t) => {
 })
 
 test('a stand beside the player has at most 80,000 triangles', () => {
-  for (const { pieces } of ctx.stands) assert.ok(merged(models, pieces).index.count / 3 < 80_000)
+  for (const { pieces } of ctx.stands) assert.ok(pieces.reduce((sum, { name }) => sum + models.get(name).index.count / 3, 0) < 80_000)
 })
