@@ -75,25 +75,21 @@ function twigTexture() {
     c.moveTo(x0, y0)
     c.lineTo(x1, y1)
     c.stroke()
-    for (let s = 0; s < length; s += 1.7) for (const side of [-1, 1]) {
+    for (let s = 0; s < length; s += 3.4) for (const side of [-1, 1]) {
       const [x, y] = [x0 + Math.cos(angle) * s, y0 + Math.sin(angle) * s]
-      const a = angle + side * random.range(0.3, 1.05)
-      const r = random.range(12, 18) * (1 - 0.35 * (s / length) ** 3)
+      const a = angle + side * random.range(0.55, 1)
+      const r = random.range(26, 35) * (1 - 0.4 * (s / length) ** 3)
       // Young needles at the end are lighter.
       const g = random.range(95, 165) + 45 * (s / length) ** 2
-      c.strokeStyle = `rgb(${g * 0.5},${g},${g * 0.47})`
-      c.lineWidth = random.range(1.7, 2.4)
+      c.strokeStyle = `rgb(${g * 0.58},${g},${g * 0.52})`
+      c.lineWidth = random.range(2.2, 3.2)
       c.beginPath()
       c.moveTo(x, y)
       c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r)
       c.stroke()
     }
   }
-  for (let i = 0; i < 5; i++) for (const side of [-1, 1]) {
-    const x = 26 + i * 78 + (side > 0 ? 34 : 0)
-    const long = 120 * (1 - i / 9) * random.range(0.8, 1)
-    stem(x, h / 2, x + long * 0.8, h / 2 + side * long * 0.78)
-  }
+  for (const [x, side, long] of [[20, 1, 130], [95, -1, 135], [180, 1, 120], [265, -1, 95]]) stem(x, h / 2, x + long, h / 2 + side * long * 0.66)
   stem(0, h / 2, w - 26, h / 2)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace

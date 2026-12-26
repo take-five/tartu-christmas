@@ -3,7 +3,7 @@ import { rgb } from '../geo/MeshBuilder.js'
 import { lit } from '../light/LightField.js'
 import { rng } from '../random.js'
 import { lifted } from '../tiles/lifted.js'
-import { TREE, place } from './layout.js'
+import { CRIB, TREE, place } from './layout.js'
 import { Twigs } from './twigs.js'
 
 /** A spruce bough seen from above: one stem, side twigs, many needles. */
@@ -120,7 +120,12 @@ export function createTree(ctx, scene, ground) {
   const [x, z] = place(TREE.u, TREE.v)
   const { height } = TREE
   const foot = ground(x, z)
-  const boughs = boughsOf(x, foot, z)
+  const [cx, cz] = place(CRIB.u, CRIB.v)
+  // No bough goes through the walls of the crib, whose case is between 0.8 m and 1.7 m high.
+  const boughs = boughsOf(x, foot, z).filter((m) => {
+    const tip = new THREE.Vector3(0, -0.3, 1).applyMatrix4(m)
+    return tip.y - foot > 1.9 || Math.hypot(tip.x - cx, tip.z - cz) > 0.95
+  })
   /** `inner` is the light in the middle of the tree. */
   const needles = (map, inner, tint) => lit(new THREE.MeshStandardMaterial({ map, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.6 }), ctx.field, {
     surface: /* glsl */ `
