@@ -28,9 +28,7 @@ export function addGarlandPavilion(ctx, ground) {
     const at = (y) => new THREE.Matrix4().makeTranslation(x, y, z)
     ctx.wood.add(new THREE.CylinderGeometry(radius + 0.1, radius + 0.1, 0.1 - FOOT, 32), at((0.1 + FOOT) / 2 - 0.02), rgb('#4a3423'))
     ctx.fabric.add(new THREE.CircleGeometry(radius - 0.02, 32).rotateX(-Math.PI / 2), at(0.09), rgb('#6e4c30'))
-    // Snow falls through the open dome. It stays between the trees, and feet mix it with the wood chips near the posts.
-    const edge = (k) => { const a = (k / 72) * Math.PI * 2; return on(a, radius * (0.68 + 0.06 * Math.sin(a * 3 + 1) + 0.035 * Math.sin(a * 7) + 0.015 * Math.sin(a * 17)), 0.095) }
-    for (let k = 0; k < 72; k++) ctx.snow.poly([on(0, 0, 0.13), edge(k), edge(k + 1)], [0, 1, 0], SNOW)
+    floorCover(ctx, on, random)
     for (let k = 0; k < POSTS; k++) {
       const [a, next] = [post(k), post(k + 1)]
       beam(ctx.metal, on(a, radius, FOOT), on(a, radius, RING), 0.055, BLACK)
@@ -49,6 +47,34 @@ export function addGarlandPavilion(ctx, ground) {
   for (let k = 0; k < POSTS; k++) { const [px, , pz] = on(post(k), radius); ctx.colliders.push({ x: px, z: pz, r: 0.14 }) }
   ctx.colliders.push({ x, z, r: 1.7 })
   for (const [a, r] of STUMPS) { const [px, , pz] = on(a, r); ctx.colliders.push({ x: px, z: pz, r: 0.24 }) }
+}
+
+const CHIPS = ['#8a6240', '#6f4c30', '#a27a52', '#5a3c26', '#94694a'].map(rgb)
+
+/** Wood chips, and snow that falls through the open dome. It stays between the trees, and feet mix it with the chips near the posts. */
+function floorCover(ctx, on, random) {
+  const { radius } = GARLANDS
+  const edge = (a) => radius * (0.68 + 0.06 * Math.sin(a * 3 + 1) + 0.035 * Math.sin(a * 7) + 0.02 * Math.sin(a * 17) + 0.012 * Math.sin(a * 41 + 2))
+  const [around, up] = ctx.plain ? [48, 3] : [120, 5]
+  const snow = new THREE.PlaneGeometry(1, 1, around, up)
+  const { position } = snow.attributes
+  for (let k = 0; k <= up; k++) for (let i = 0; i <= around; i++) {
+    const [a, share] = [((i % around) / around) * Math.PI * 2, k / up]
+    const r = edge(a) * share
+    position.setXYZ(k * (around + 1) + i, ...on(a, r, 0.088 + (1 - share ** 6) * (0.045 + 0.018 * Math.sin(a * 5 + r * 3) * share)))
+  }
+  snow.computeVertexNormals()
+  ctx.snow.add(snow, new THREE.Matrix4(), SNOW)
+  for (let i = 0; i < (ctx.plain ? 250 : 1700); i++) {
+    const a = random() * Math.PI * 2
+    // Some chips lie on the edge of the snow.
+    const r = random.range(edge(a) - 0.16, radius - 0.05)
+    const [x, , z] = on(a, r)
+    const [turn, long, wide] = [random() * 6.3, random.range(0.025, 0.06), random.range(0.01, 0.022)]
+    const [c, s] = [Math.cos(turn), Math.sin(turn)]
+    const [tilt, y] = [random.range(-0.008, 0.008), r < edge(a) ? 0.112 : 0.102]
+    ctx.fabric.poly([[-long, -wide], [long, -wide], [long, wide], [-long, wide]].map(([p, q]) => [x + c * p - s * q, y + Math.sign(p) * tilt, z + s * p + c * q]), [0, 1, 0], random.pick(CHIPS))
+  }
 }
 
 function dome(ctx, on, at) {

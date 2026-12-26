@@ -50,6 +50,79 @@ function chair(ctx, frame, s, d, turn, colour) {
   for (const h of [0.56, 0.68, 0.8]) ctx.metal.box(own, -0.23, 0.23, h, h + 0.07, -0.235, -0.205, colour, { back: true })
 }
 
+const SLATE = rgb('#1c1f1e')
+const BOARD_FRAME = rgb('#6b4a30')
+const CHALK = ['#dcdcd4', '#d9b45a', '#a9c7bd'].map(rgb)
+
+/** Wall of a board that leans or stands: its front is at `d`, and `side` -1 is the back. */
+const boardWall = (frame, side) => ({ r: frame.r.map((v) => v * side), n: frame.n.map((v) => v * side), at: (s, y, d) => frame.at(s * side, y, d * side) })
+
+/** Rows of small writing that nobody can read: words of different lengths. */
+function writing(builder, wall, [s0, s1], [low, high], d, colour, random, step = 0.034) {
+  for (let y = high; y > low; y -= step) {
+    const end = y - step > low ? s1 : s0 + (s1 - s0) * random.range(0.3, 0.7)
+    for (let s = s0; s < end - 0.02;) {
+      const w = Math.min(random.range(0.025, 0.085), end - s)
+      builder.poly([[s, y], [s + w, y], [s + w, y + step * 0.36], [s, y + step * 0.36]].map(([a, h]) => wall.at(a, h, d)), [wall.n[0], 0, wall.n[1]], colour)
+      s += w + 0.014
+    }
+  }
+}
+
+/** A black poster with a picture of a street in the evening, a title and small writing. */
+function poster(ctx, frame, side, colour) {
+  const wall = boardWall(frame, side)
+  const random = rng(side + 7)
+  const n = [wall.n[0], 0, wall.n[1]]
+  const flat = (points, d, tone) => ctx.fabric.poly(points.map(([s, y]) => wall.at(s, y, d)), n, tone)
+  const tint = rgb(colour)
+  const shade = (k) => tint.map((v) => v * k)
+  const box = (s0, s1, y0, y1) => [[s0, y0], [s1, y0], [s1, y1], [s0, y1]]
+  for (let i = 0; i < 6; i++) flat(box(-0.42, 0.42, 1.08 + i * 0.12, 1.2 + i * 0.12), 0.053, shade(0.85 - i * 0.11))
+  for (let s = -0.42; s < 0.41;) {
+    const [w, high] = [Math.min(random.range(0.1, 0.2), 0.42 - s), random.range(0.2, 0.42)]
+    flat([[s, 1.08], [s + w, 1.08], [s + w, 1.08 + high], [s + w / 2, 1.14 + high], [s, 1.08 + high]], 0.0545, shade(random.range(0.08, 0.2)))
+    for (let y = 1.13; y < 1.02 + high; y += 0.075) for (let a = s + 0.02; a < s + w - 0.025; a += 0.036) if (random() < 0.5) flat(box(a, a + 0.016, y, y + 0.032), 0.056, tint)
+    s += w
+  }
+  lettering(ctx.fabric, wall, 'NÄITUS', { s: 0, y: 1.92, height: 0.13, width: 0.7, d: 0.053, depth: 0.001, colour: tint, sides: false })
+  lettering(ctx.fabric, wall, 'EXHIBITION', { s: 0, y: 0.93, height: 0.06, width: 0.5, d: 0.053, depth: 0.001, colour: WHITE, sides: false })
+  writing(ctx.fabric, wall, [-0.42, -0.03], [0.4, 0.84], 0.054, shade(0.8), random)
+  writing(ctx.fabric, wall, [0.03, 0.42], [0.4, 0.84], 0.054, rgb('#a9adb0'), random)
+}
+
+/** Colour of the sign, and the words in Estonian and in English. The photo is too small to read them, and they are a guess. */
+const WASTE = [['#d8b92c', 'SEGAOLME', 'MIXED WASTE'], ['#d8b92c', 'PAKEND', 'PACKAGING'], ['#4fb6a0', 'TAARA', 'DEPOSIT']]
+
+/** One of three dark bins in a row. A slanted pale rail goes over its opening, and a round sign tells the kind of waste. */
+function sortingBin(ctx, frame, s, body, [hex, name, english]) {
+  const [w, d] = [0.245, 0.3]
+  const n = [frame.n[0], 0, frame.n[1]]
+  ctx.metal.box(frame, s - w, s + w, 0.06, 1.05, -d, d - 0.02, body, { back: true })
+  const front = (points, out, colour, builder = ctx.metal) => builder.poly(points.map(([a, y]) => frame.at(s + a, y, d + out)), n, colour)
+  const circle = (r, y) => Array.from({ length: 20 }, (_, k) => [Math.cos((k / 10) * Math.PI) * r, y + Math.sin((k / 10) * Math.PI) * r])
+  // The door is below the rail, and the opening above it is dark. A viewer sees `s` from right to left.
+  const [low, high] = [0.8, 0.98]
+  const [left, right] = frame.r[0] * frame.n[1] - frame.r[1] * frame.n[0] > 0 ? [-w, w] : [w, -w]
+  front([[left, 0.07], [right, 0.07], [right, high], [left, low]], 0, body)
+  front([[left, low + 0.012], [right, high + 0.012], [right, 1.05], [left, 1.05]], -0.019, rgb('#050607'))
+  front([[left, low], [right * 0.93, high - 0.005], [right * 0.93, high + 0.017], [left, low + 0.022]], 0.012, rgb('#b9bcb8'), ctx.paint)
+  front(circle(0.062, 0.745), 0.002, rgb('#cfd2cc'), ctx.paint)
+  front(circle(0.052, 0.745), 0.003, rgb(hex), ctx.paint)
+  // Three arrows in a ring.
+  for (let k = 0; k < 3; k++) {
+    const at = (a, r) => [Math.cos((k * 2 * Math.PI) / 3 + a) * r, 0.745 + Math.sin((k * 2 * Math.PI) / 3 + a) * r]
+    front([at(0, 0.023), at(0.65, 0.023), at(1.3, 0.023), at(1.3, 0.032), at(0.65, 0.032), at(0, 0.032)].slice(0, 6), 0.004, body, ctx.paint)
+    front([at(1.25, 0.015), at(1.8, 0.028), at(1.25, 0.04)], 0.004, body, ctx.paint)
+  }
+  const line = (text, y, height, width) => lettering(ctx.paint, frame, text, { s, y, height, width, d: d + 0.002, depth: 0.001, colour: WHITE, sides: false })
+  line(name, 0.61, 0.036, 0.26)
+  line(english, 0.555, 0.024, 0.24)
+  // A slit between two bins, and the lock.
+  ctx.metal.box(frame, s - w - 0.005, s - w, 0.07, 1.04, d - 0.03, d + 0.002, BLACK)
+  front(circle(0.011, 0.7).map(([a, y]) => [a + left * 0.8, y]), 0.003, STEEL)
+}
+
 /** Snow on a flat top. */
 const lies = (ctx, frame, s0, s1, y, d0, d1, high = 0.05) => ctx.snow.box(frame, s0, s1, y, y + high, d0, d1, SNOW, { back: true })
 
@@ -103,10 +176,7 @@ export const FURNITURE = {
     lies(ctx, frame, -0.5, 0.5, 2.2, -0.05, 0.05, 0.03)
     for (const side of [1, -1]) {
       ctx.fabric.box(frame, -0.5, 0.5, 0.25, 2.2, side * 0.02, side * 0.05, BLACK, { back: true })
-      if (near) for (const [line, w] of [[1.95, 0.5], [0.8, 0.7], [0.65, 0.55], [0.5, 0.62]]) {
-        const [s0, s1] = side > 0 ? [-0.42, w - 0.42] : [0.42 - w, 0.42]
-        ctx.fabric.poly([frame.at(s0, line, side * 0.055), frame.at(s1, line, side * 0.055), frame.at(s1, line + 0.07, side * 0.055), frame.at(s0, line + 0.07, side * 0.055)], [frame.n[0] * side, 0, frame.n[1] * side], rgb(colour))
-      }
+      if (near) poster(ctx, frame, side, colour)
     }
     block(ctx, frame, y, -a, a, -a, a)
   } },
@@ -161,10 +231,25 @@ export const FURNITURE = {
   /** A folding board with chalk on it. */
   chalkBoard: { r: 0.35, build: (ctx, { frame, near }) => {
     if (!near) return
-    ctx.fabric.box(frame, -0.32, 0.32, 0.12, 1.05, -0.03, 0.03, BLACK, { back: true })
-    lies(ctx, frame, -0.36, 0.36, 1.1, -0.04, 0.04, 0.03)
-    for (const s of [-0.34, 0.34]) ctx.metal.box(frame, s - 0.025, s + 0.025, 0, 1.1, -0.04, 0.04, rgb('#6b4a30'), { back: true })
-    for (const [h, w] of [[0.88, 0.2], [0.7, 0.26], [0.55, 0.22], [0.4, 0.26]]) ctx.fabric.box(frame, -w, w, h, h + 0.035, 0.03, 0.034, WHITE)
+    // Two boards lean against each other. Each has a frame of wood and a menu in chalk.
+    for (const side of [1, -1]) {
+      const own = boardWall(frame, side)
+      const wall = { ...own, at: (s, h, d) => own.at(s, h * 0.985, 0.2 - h * 0.165 + d) }
+      const part = (builder, s0, s1, y0, y1, d0, d1, colour) => builder.box(wall, s0, s1, y0, y1, d0, d1, colour, { back: true })
+      part(ctx.fabric, -0.3, 0.3, 0.17, 1.03, -0.008, 0.008, SLATE)
+      for (const s of [-0.325, 0.325]) part(ctx.metal, s - 0.025, s + 0.025, 0, 1.08, -0.014, 0.014, BOARD_FRAME)
+      for (const h of [0.145, 1.055]) part(ctx.metal, -0.3, 0.3, h - 0.025, h + 0.025, -0.014, 0.014, BOARD_FRAME)
+      const line = (text, h, height, width, colour, s = 0) => lettering(ctx.fabric, wall, text, { s, y: h, height, width, weight: 0.12, lean: 0.12, d: 0.009, depth: 0.001, colour, sides: false })
+      line('TÄNA', 0.87, 0.1, 0.32, CHALK[0])
+      ctx.fabric.poly([[-0.2, 0.835], [0.2, 0.842], [0.2, 0.848], [-0.2, 0.841]].map(([s, h]) => wall.at(s, h, 0.01)), [own.n[0], 0, own.n[1]], CHALK[1])
+      for (const [i, [name, price, wide]] of [['HERNESUPP', '5', 0.3], ['VERIVORST', '9', 0.29], ['PIPARKOOK', '3', 0.3], ['KAKAO', '4', 0.18]].entries()) {
+        const h = 0.71 - i * 0.115
+        line(name, h, 0.052, wide, CHALK[i % 2 ? 2 : 0], -0.25 + wide / 2)
+        line(price, h, 0.052, 0.032, CHALK[1], 0.23)
+      }
+      line('KOHV', 0.21, 0.07, 0.24, CHALK[1])
+    }
+    lies(ctx, frame, -0.35, 0.35, 1.06, -0.04, 0.04, 0.03)
   } },
   stoneBin: { r: 0.25, build: (ctx, { x, y, z, near }) => {
     if (near) ctx.plaster.add(STONE_BIN, move(x, y, z), rgb('#6f6e6b'))
@@ -230,13 +315,12 @@ export const FURNITURE = {
   } },
   /** Three waste bins in one dark box, for glass, metal and paper. */
   sortingBins: { own: true, r: 0.8, build: (ctx, { y, frame, near }) => {
-    ctx.metal.box(frame, -0.75, 0.75, 0, 1.05, -0.3, 0.3, rgb('#1b2628'), { back: true })
-    if (near) for (const [i, hex] of ['#d8b92c', '#d8b92c', '#4fb6a0'].entries()) {
-      const s = i * 0.5 - 0.5
-      ctx.metal.poly(Array.from({ length: 10 }, (_, k) => frame.at(s + Math.cos((k / 5) * Math.PI) * 0.08, 0.8 + Math.sin((k / 5) * Math.PI) * 0.08, 0.305)), [frame.n[0], 0, frame.n[1]], rgb(hex))
-      ctx.paint.box(frame, s - 0.12, s + 0.12, 0.62, 0.65, 0.3, 0.304, WHITE)
-    }
-    ctx.snow.box(frame, -0.74, 0.74, 1.05, 1.1, -0.29, 0.29, SNOW, { back: true })
+    const body = rgb('#1a2024')
+    if (near) {
+      for (let i = 0; i < 3; i++) sortingBin(ctx, frame, i * 0.5 - 0.5, body, WASTE[i])
+      ctx.metal.box(frame, -0.72, 0.72, 0, 0.06, -0.27, 0.27, BLACK, { back: true })
+    } else ctx.metal.box(frame, -0.75, 0.75, 0, 1.05, -0.3, 0.3, body, { back: true })
+    ctx.snow.box(frame, -0.74, 0.74, 1.05, 1.1, -0.29, near ? 0.2 : 0.29, SNOW, { back: true })
     block(ctx, frame, y, -0.75, 0.75, -0.3, 0.3)
   } },
   /** The tall lamps before Kaubamaja, with a bowl at the end of two long arms. */
