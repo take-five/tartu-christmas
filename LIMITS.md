@@ -55,6 +55,10 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - At 29 lights cars stop on or next to the crossing or another street, and these places have no stop line
 - Some arrows allow a turn that the map does not have, because the cars of the page drive that way
 - The triangles of a give-way line are missing
+- The detailed cabin of the bus exists only for the bus of the player or one bus within about 4 m. All other buses have a simple cabin with flat seats
+- Inside the bus the side windows mirror only the ceiling, the lamps, a rail and a hint of the seats, not the people. There are fewer poles than in photos, because more would cover the next stop
+- Passengers leave the left window seat over the rear wheel empty, because the wheel cover is where their feet would be. They also leave the seat right before the player empty
+- The power use of the detailed cabin in watts, and the cabin on a real tablet, were not checked
 
 ## People and scenes
 - Horse carriage: it has one horse and iron wheels in every weather, and no sleigh for deep snow. Tartu had both in other years
