@@ -128,21 +128,24 @@ export function createTree(ctx, scene, ground) {
   })
   /** `inner` is the light in the middle of the tree. */
   const needles = (map, inner, tint) => lit(new THREE.MeshStandardMaterial({ map, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.6 }), ctx.field, {
+    // The twigs use the same program, so nothing is compiled when they appear.
+    uniforms: { tint: { value: new THREE.Vector3(...tint) }, inner: { value: inner } },
+    pars: 'uniform vec3 tint;\nuniform float inner;',
     surface: /* glsl */ `
       vec3 upN = inverseTransformDirection( normal, viewMatrix );
       float out01 = clamp( length( vWPos.xz - vec2( ${x.toFixed(2)}, ${z.toFixed(2)} ) ) / ( ${TREE.radius.toFixed(1)} * pow( clamp( 1.0 - ( vWPos.y - ( ${foot.toFixed(2)} ) ) / ${height.toFixed(1)}, 0.02, 1.0 ), 0.86 ) ), 0.0, 1.0 );
       float flakes = smoothstep( 0.6, 0.8, fbm( vWPos.xz * 2.2 + vWPos.y ) + 0.22 * out01 );
       // Snow lies in small lumps between the needles.
       flakes *= 1.7 * smoothstep( 0.42, 0.62, fbm( vWPos.xz * 11.0 + vWPos.y * 9.0 ) );
-      diffuseColor.rgb = mix( diffuseColor.rgb * vec3( ${tint} ), vec3( 0.42, 0.47, 0.54 ), min( 1.0, flakes * 0.5 ) * smoothstep( 0.2, 0.8, upN.y ) );
-      occlusion = mix( ${inner}, 0.85, out01 * out01 * out01 );
+      diffuseColor.rgb = mix( diffuseColor.rgb * tint, vec3( 0.42, 0.47, 0.54 ), min( 1.0, flakes * 0.5 ) * smoothstep( 0.2, 0.8, upN.y ) );
+      occlusion = mix( inner, 0.85, out01 * out01 * out01 );
     `,
   })
-  const mesh = new THREE.InstancedMesh(boughGeometry(), needles(boughTexture(), 0.06, '0.75, 0.95, 0.8'), boughs.length)
+  const mesh = new THREE.InstancedMesh(boughGeometry(), needles(boughTexture(), 0.06, [0.75, 0.95, 0.8]), boughs.length)
   boughs.forEach((m, i) => mesh.setMatrixAt(i, m))
   mesh.castShadow = mesh.receiveShadow = true
   mesh.frustumCulled = false
-  const twigs = new Twigs(boughs, { x, z, foot }, (map) => needles(map, 0.25, '1.0, 1.1, 0.95'), ctx.plain)
+  const twigs = new Twigs(boughs, { x, z, foot }, (map) => needles(map, 0.25, [1, 1.1, 0.95]), ctx.plain)
   scene.add(mesh, twigs.mesh)
   return twigs
 }
