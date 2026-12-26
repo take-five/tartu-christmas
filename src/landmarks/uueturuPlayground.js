@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { benchForm } from '../city/bench.js'
 import { rgb } from '../geo/MeshBuilder.js'
 import { rng } from '../random.js'
 import { slope } from './classic.js'
@@ -248,11 +249,13 @@ function hoops({ ctx, near, lay, round }) {
 
 function redBench(k) {
   const { ctx, near, f } = k
-  if (near) for (const s of [-0.8, 0.8]) block(ctx.metal, f, [s - 0.03, s + 0.03], [-0.25, 0.22], [-0.05, 0.42], DARK)
-  for (const t of [-0.17, 0, 0.17]) block(ctx.wood, f, [-0.95, 0.95], [t - 0.07, t + 0.07], [0.42, 0.46], rgb('#8f3527'))
-  for (const y of [0.55, 0.72]) block(ctx.wood, f, [-0.95, 0.95], [-0.29, -0.25], [y, y + 0.12], rgb('#8f3527'))
-  block(ctx.snow, f, [-0.94, 0.94], [-0.24, 0.23], [0.46, 0.52], SNOW)
-  block(ctx.snow, f, [-0.94, 0.94], [-0.3, -0.24], [0.84, 0.88], SNOW)
+  const red = rgb('#8f3527')
+  if (near) benchForm(ctx, { at: (s, y, d) => f.at(s, d, y) }, red)
+  else {
+    block(ctx.wood, f, [-0.95, 0.95], [-0.24, 0.24], [0.42, 0.46], red)
+    block(ctx.wood, f, [-0.95, 0.95], [-0.29, -0.25], [0.55, 0.84], red)
+    block(ctx.snow, f, [-0.94, 0.94], [-0.24, 0.23], [0.46, 0.52], SNOW)
+  }
   k.solid(-0.95, 0.95, -0.3, 0.25)
 }
 

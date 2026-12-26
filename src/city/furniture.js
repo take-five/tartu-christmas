@@ -1,24 +1,11 @@
 import * as THREE from 'three'
 import { rgb, wallFrame } from '../geo/MeshBuilder.js'
+import { bench } from './bench.js'
 
 const SNOW = rgb('#c9d2e0')
 const IRON = rgb('#1d2022')
-const PLANK = rgb('#7c5a3a')
 const STONE = rgb('#8b8882')
 const BRONZE = rgb('#4b4f45')
-
-/** `frame` has its origin at the middle of the bench, on the ground. */
-export function bench(ctx, frame, near = true) {
-  if (near) {
-    for (const s of [-0.75, 0.75]) ctx.metal.box(frame, s - 0.04, s + 0.04, 0, 0.44, -0.22, 0.22, IRON, { back: true })
-    for (const d of [-0.17, 0, 0.17]) ctx.wood.box(frame, -0.95, 0.95, 0.44, 0.48, d - 0.07, d + 0.07, PLANK, { back: true })
-    for (const y of [0.66, 0.84]) ctx.wood.box(frame, -0.95, 0.95, y, y + 0.12, -0.27, -0.23, PLANK, { back: true })
-    ctx.snow.box(frame, -0.93, 0.93, 0.48, 0.55, -0.22, 0.22, SNOW, { back: true })
-  }
-  const [x, y, z] = frame.at(0, 0, 0)
-  // Some mapped benches are below a bridge, and people walk over them.
-  ctx.colliders.push({ x, z, r: 0.75, y1: y + 1 })
-}
 
 /** A mapped bench with the direction from aimBenches. */
 export function addBench(ctx, { x, z, facing: n }, city, near) {
