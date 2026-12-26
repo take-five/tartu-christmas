@@ -17,6 +17,7 @@ const MOVES = /* glsl */ `
   varying vec2 vShow;
   varying vec4 vMood;
   varying float vRow;
+  varying vec3 vEye;
   vec3 turned( vec3 v ) {
     float a = state.y;
     v.yz = vec2( cos( a ) * v.y + sin( a ) * v.z, cos( a ) * v.z - sin( a ) * v.y );
@@ -47,7 +48,8 @@ function moving(material) {
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif ( part.y > 1.5 ) objectNormal = turned( objectNormal ); else if ( part.y > 0.5 ) objectNormal = swung( objectNormal );')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed = moved( transformed );
-        vKind = part.x; vBus = position; vBusN = objectNormal; vShow = uv; vMood = mood; vRow = state.w;`)
+        vKind = part.x; vBus = position; vBusN = objectNormal; vShow = uv; vMood = mood; vRow = state.w;
+        vEye = transpose( mat3( instanceMatrix ) ) * ( cameraPosition - instanceMatrix[ 3 ].xyz );`)
   }
   material.customProgramCacheKey = () => `bus|${key()}`
   return material
@@ -59,6 +61,7 @@ const PARS = /* glsl */ `
   varying vec2 vShow;
   varying vec4 vMood;
   varying float vRow;
+  varying vec3 vEye;
 `
 
 const LOOK = /* glsl */ `
@@ -74,6 +77,14 @@ const LOOK = /* glsl */ `
     vec2 q = fract( cell ) - 0.5;
     float lamp = mix( smoothstep( 0.5, 0.3, length( q ) ), 0.62, smoothstep( 0.2, 0.55, blur ) );
     return vec3( 1.0, 0.42, 0.05 ) * smoothstep( 0.3, 0.65, ink ) * lamp;
+  }
+  /** The two rows of lamps in the ceiling as a smooth surface in the bus shows them. */
+  float lampsIn( vec3 n, float soft ) {
+    vec3 ray = reflect( normalize( vBus - vEye ), n );
+    if ( ray.y < 0.02 ) return 0.0;
+    vec3 hit = vBus + ray * ( 2.66 - vBus.y ) / ray.y;
+    float wide = 0.1 + soft * distance( hit, vBus );
+    return smoothstep( wide, wide * 0.3, abs( abs( hit.x ) - 0.7 ) ) * smoothstep( 6.4, 5.4, abs( hit.z - 0.5 ) ) * 0.1 / wide;
   }
 `
 
@@ -116,6 +127,22 @@ const SURFACE = /* glsl */ `
     diffuseColor.rgb = vec3( 0.006 );
   } else if ( kind == 8 ) {
     glow = vec3( 1.0, 0.4, 0.04 ) * 2.2 * vMood.w;
+  } else if ( kind > 10 ) {
+    vec3 n = normalize( vBusN );
+    if ( kind == 13 ) {
+      // Velvet with darker blots, and brighter where it is seen from the side.
+      float blots = fbm( vShow * vec2( 8.0, 21.0 ) );
+      diffuseColor.rgb *= mix( 0.62, 1.12, smoothstep( 0.3, 0.7, blots ) ) * ( 0.9 + 0.2 * fbm( vShow * 160.0 ) );
+      diffuseColor.rgb *= 1.0 + 0.7 * pow( 1.0 - abs( dot( n, normalize( vEye - vBus ) ) ), 3.0 );
+    } else if ( kind == 14 ) diffuseColor.rgb *= 0.72 + 0.56 * fbm( ( vBus.xz + vBus.y * vec2( 1.3, 0.7 ) ) * 95.0 );
+    glow = diffuseColor.rgb;
+    if ( kind == 12 ) {
+      float edge = pow( 1.0 - abs( dot( n, normalize( vEye - vBus ) ) ), 5.0 );
+      glow += vec3( 0.05 + 0.4 * edge ) * lampsIn( n, 0.12 ) * 3.0;
+    } else if ( kind == 14 ) glow += vec3( 0.02 ) * lampsIn( n, 0.4 );
+    glow *= vMood.y * vec3( 1.0, 0.95, 0.86 );
+    diffuseColor.rgb *= 0.12;
+    roughnessFactor = 0.8;
   } else {
     diffuseColor.rgb *= 0.4;
   }

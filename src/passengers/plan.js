@@ -15,6 +15,12 @@ export const EDGE = 1
 
 const isOfPlayer = (x, z) => SEATS.some((s) => Math.hypot(s.x - x, s.z - z) < 0.35)
 
+/** Somebody in the seat before the player would fill half of the picture with a dark back. */
+const isBeforePlayer = (x, z) => SEATS.some((s) => Math.abs(s.x - x) < 0.2 && z < s.z && z > s.z - 1)
+
+/** The cover of a rear wheel is where the feet of somebody in this window seat would be. */
+const hasNoFootroom = (x, z) => Math.abs(x) > 0.75 && z - LEGS > BUS.wheelbase / 2 - 0.6 && z - LEGS < BUS.wheelbase / 2 + 0.6
+
 /** Two seats of one row are side by side when they are nearer than this, in metres. */
 const PAIR = 0.6
 
@@ -29,10 +35,10 @@ const coversNews = ({ x, cushion, hips }) => SEATS.some((eye) => {
 
 /**
  * The seats for passengers, in the axes of the bus: { x, z, floor, cushion, front, hips, inner }. The seats of the player stay free,
- * and so do those that would hide the panel with the next stop.
+ * and so do those right before them, those that would hide the panel with the next stop, and one behind the cover of a wheel.
  * `inner` is the seat between this one and the aisle.
  */
-export const PLACES = ROWS.flatMap(({ z, raise, xs }) => xs.filter((x) => !isOfPlayer(x, z)).map((x) => {
+export const PLACES = ROWS.flatMap(({ z, raise, xs }) => xs.filter((x) => !isOfPlayer(x, z) && !isBeforePlayer(x, z) && !hasNoFootroom(x, z)).map((x) => {
   const floor = BUS.floor + raise
   return { x, z, floor, cushion: floor + CUSHION, front: z - LEGS, hips: z - HIPS }
 }).filter((place) => !coversNews(place)))

@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { MeshBuilder } from '../../geo/MeshBuilder.js'
 
-/** What the shader does with a face. */
-export const KIND = { paint: 0, inside: 1, sign: 2, head: 3, tail: 4, snow: 5, lamp: 6, news: 7, blinker: 8, dark: 9, print: 10 }
+/** What the shader does with a face. The last four are for the detailed cabin, whose colours hold the light of its lamps. tools/bus/models.py has the same numbers. */
+export const KIND = { paint: 0, inside: 1, sign: 2, head: 3, tail: 4, snow: 5, lamp: 6, news: 7, blinker: 8, dark: 9, print: 10, matt: 11, gloss: 12, fabric: 13, floor: 14 }
 /** How a part moves: a door leaf swings into the bus, and a wheel turns. */
 export const MOVE = { none: 0, door: 1, wheel: 2 }
 

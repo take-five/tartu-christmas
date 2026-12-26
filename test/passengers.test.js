@@ -54,8 +54,11 @@ function ride(pattern, { mine = false, seat = 0, seed = 5 } = {}) {
 const patterns = [0, 7, 14, 21].filter((k) => rides.patterns[k])
 
 test('the seats of the player are not for passengers', () => {
-  assert.ok(PLACES.length > 20)
-  for (const { x, z } of SEATS) assert.ok(PLACES.every((p) => Math.hypot(p.x - x, p.z - z) > 0.35))
+  assert.ok(PLACES.length >= 19)
+  for (const { x, z } of SEATS) {
+    assert.ok(PLACES.every((p) => Math.hypot(p.x - x, p.z - z) > 0.35))
+    assert.ok(!PLACES.some((p) => Math.abs(p.x - x) < 0.2 && p.z < z && p.z > z - 1), 'nobody sits right before the eyes of the player')
+  }
 })
 
 const isBeside = (a, b) => a !== b && Math.abs(a.z - b.z) < 0.15 && Math.abs(a.x - b.x) < 0.6
@@ -72,7 +75,7 @@ test('people keep their distance: an empty pair first, then beside a passenger, 
       taken.add(seat)
     }
     assert.deepEqual(kinds, kinds.toSorted(), `${kinds}`)
-    assert.deepEqual([0, 1, 2].map((kind) => kinds.filter((k) => k === kind).length), [11, 7, 4])
+    assert.deepEqual([0, 1, 2].map((kind) => kinds.filter((k) => k === kind).length), [9, 6, 4])
   }
 })
 
