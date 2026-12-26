@@ -123,7 +123,7 @@ function tower(k) {
   const [h, deck] = [0.75, 1.45]
   const stands = [{ s: 0, deck, top: 3 }, { s: 3.1, deck: 1.65, top: 3.1 }, { s: 6.2, deck: 1.9, top: 2.95 }]
   for (const { s, deck: floorAt, top } of stands) {
-    for (const a of [-h, h]) for (const t of [-h, h]) k.post(ctx.wood, s + a, t, top, 0.06, WOOD)
+    for (const a of [-h, h]) for (const t of [-h, h]) k.timber(s + a, t, top, 0.075, WOOD)
     block(ctx.wood, f, [s - h, s + h], [-h, h], [floorAt - 0.1, floorAt], WOOD)
     slope(ctx.wood, [f.at(s - h, -h, floorAt - 0.1), f.at(s + h, -h, floorAt - 0.1), f.at(s + h, h, floorAt - 0.1), f.at(s - h, h, floorAt - 0.1)], WOOD, -1)
     k.solid(s - h - 0.06, s + h + 0.06, -h - 0.06, h + 0.06)
@@ -161,9 +161,12 @@ function tower(k) {
   spiral(k, 6.2 + h, 1.95)
 }
 
+/** Cross-section of the slide from its middle: distance outwards and height. The outer side is higher, and both edges are rolled. */
+const PIPE = [[-0.42, 0.2], [-0.39, 0.24], [-0.35, 0.1], [-0.28, 0.025], [-0.14, 0], [0.12, 0], [0.27, 0.03], [0.36, 0.13], [0.44, 0.38], [0.48, 0.34]]
+
 /** A half pipe that goes down around a post for one turn and a quarter. */
 function spiral({ ctx, near, f, bar, round }, s, top) {
-  const [r, half, steps] = [0.78, 0.33, near ? 22 : 7]
+  const [r, half, steps] = [0.78, 0.33, near ? 32 : 7]
   const middle = [s + 0.35, r]
   bar(ctx.metal, [...middle, -0.1], [...middle, top + 0.75], 0.06, DARK)
   const at = (i, over, up) => {
@@ -171,13 +174,18 @@ function spiral({ ctx, near, f, bar, round }, s, top) {
     const y = 0.22 + (top - 0.22) * (1 - i / steps)
     return f.at(middle[0] + Math.cos(turn) * (r + over), middle[1] + Math.sin(turn) * (r + over), y + up)
   }
-  for (let i = 0; i < steps; i++) {
-    const strip = (o0, u0, o1, u1, way) => slope(ctx.paint, [at(i, o0, u0), at(i + 1, o0, u0), at(i + 1, o1, u1), at(i, o1, u1)], SLIDE, way)
-    for (const way of [1, -1]) {
-      strip(-half, 0, half, 0, way)
-      strip(half, 0, half + 0.12, 0.36, way)
-      strip(-half, 0, -half - 0.05, 0.2, way)
+  for (const way of near ? [1, -1] : [1]) {
+    // Nobody comes close to the lower side.
+    const shape = near && way > 0 ? PIPE : [PIPE[1], PIPE[4], PIPE[5], PIPE[8]]
+    const pipe = new THREE.PlaneGeometry(1, 1, steps, shape.length - 1)
+    const { position } = pipe.attributes
+    for (let k = 0; k < shape.length; k++) for (let i = 0; i <= steps; i++) {
+      // The other side of the sheet is a little below, and its corners go the other way round.
+      const [over, up] = shape[way > 0 ? k : shape.length - 1 - k]
+      position.setXYZ(k * (steps + 1) + i, ...at(i, over, up - (way > 0 ? 0 : 0.012)))
     }
+    pipe.computeVertexNormals()
+    ctx.paint.add(pipe, new THREE.Matrix4(), SLIDE)
   }
   round(...middle, r + half)
 }
@@ -185,9 +193,9 @@ function spiral({ ctx, near, f, bar, round }, s, top) {
 /** A green hill with blue holds for climbing. */
 function mound({ ctx, near, lay, round }) {
   const [r, high] = [1.9, 0.95]
-  lay(ctx.plaster, new THREE.SphereGeometry(1, near ? 36 : 8, near ? 10 : 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(r, high, r), [0, 0, -0.08], LIGHT_GREEN)
+  lay(ctx.plaster, new THREE.SphereGeometry(1, near ? 32 : 8, near ? 8 : 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(r, high, r), [0, 0, -0.08], LIGHT_GREEN)
   // Children climb it from all sides, so the snow stays on its upper part, and its edge is uneven.
-  const [around, up] = near ? [48, 8] : [10, 2]
+  const [around, up] = near ? [40, 6] : [10, 2]
   const snow = new THREE.SphereGeometry(1, around, up, 0, Math.PI * 2, 0, 1.2)
   const { position } = snow.attributes
   for (let i = 0; i < position.count; i++) {

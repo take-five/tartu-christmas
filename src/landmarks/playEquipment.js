@@ -21,6 +21,13 @@ const LEGS = rgb('#1e2f27')
 
 const UP = new THREE.Vector3(0, 1, 0)
 
+/** The planks of the wood texture run along the first number of `uv`. A round timber has the grain of one plank along its length. */
+function alongGrain(geometry, length) {
+  const { uv } = geometry.attributes
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * length, 0.05 + uv.getX(i) * 0.09)
+  return geometry
+}
+
 /** A place with its own axes: s along `angle`, t to the left of it, y up. All parts of one item share it. */
 export function spot(ctx, site, x, z, angle) {
   const near = !site.far
@@ -32,10 +39,16 @@ export function spot(ctx, site, x, z, angle) {
       const [p, q] = [a, b].map((v) => new THREE.Vector3(...f.at(...v)))
       const way = q.clone().sub(p)
       const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, way.clone().normalize()))
-      builder.add(new THREE.CylinderGeometry(r, r, way.length(), sides, 1, true), turn.setPosition(p.add(q).multiplyScalar(0.5)), colour)
+      builder.add(alongGrain(new THREE.CylinderGeometry(r, r, way.length(), sides, 1, true), way.length()), turn.setPosition(p.add(q).multiplyScalar(0.5)), colour)
     },
     post(builder, s, t, y, r, colour) {
       block(builder, f, [s - r, s + r], [t - r, t + r], [-0.3, y], colour)
+    },
+    /** A round timber with a flat top. */
+    timber(s, t, y, r, colour) {
+      if (!near) return this.post(ctx.wood, s, t, y, r, colour)
+      this.bar(ctx.wood, [s, t, -0.3], [s, t, y], r, colour, 8)
+      lay(ctx.wood, new THREE.CircleGeometry(r, 8).rotateX(-Math.PI / 2), [s, t, y], colour)
     },
     /** Flat plate that stands along s. Points are [s, y]. */
     plate(points, t, colour) {
