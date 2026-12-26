@@ -110,7 +110,9 @@ function shop(ctx, house, random) {
   chair(-L + 0.55, W + 1.35, Math.PI, GREEN)
   chair(-L + 1.8, W + 0.75, -0.3, YELLOW)
   const seats = f.at(-L + 1, 0, W + 0.95)
-  ctx.colliders.push({ x: corner[0], z: corner[2], r: 0.3 }, { x: seats[0], z: seats[2], r: 0.75 })
+  // The desk reaches out of the circle around the chairs. Nobody fits between it and the house.
+  const desk = [[0.15, 0], [1.35, 0], [1.35, 1.09], [0.15, 1.09]].map(([s, d]) => { const [x, , z] = f.at(s - L, 0, W + d); return [x, z] })
+  ctx.colliders.push({ x: corner[0], z: corner[2], r: 0.3 }, { x: seats[0], z: seats[2], r: 0.75 }, { ring: desk })
 }
 
 function bulbCluster(ctx, f, s, y) {

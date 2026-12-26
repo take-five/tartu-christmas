@@ -12,6 +12,7 @@ import { CRIB, FOUNTAIN, GARLANDS, GLASS_HOUSES, GLASS_ROOM, LANTERNS, RINK, SEA
 import { addMarket } from '../src/square/market/market.js'
 import { clearOf } from '../src/people/obstacles.js'
 import { addFountain, addLanterns, addLightStrings } from '../src/square/props.js'
+import { propFrame } from '../src/square/propFrame.js'
 import { addRink, rinkLevel, rinkPoint } from '../src/square/rink.js'
 import { lightStringAnchors } from '../src/square/square.js'
 import { trimTree } from '../src/square/tree.js'
@@ -98,6 +99,19 @@ test('the paths over the square are free of the market', () => {
   trimTree(ctx, ground)
   const free = clearOf(ctx.colliders, 0.8)
   for (const [u, v] of [[14.5, -5], [14.5, 5], [13, 13], [40, -9.4], [58, -7], [71, -7.6], [71, 5.6], [55, 0], [38, 14.6]]) assert.ok(free(...place(u, v), 0), `u=${u} v=${v}`)
+})
+
+test('the player keeps away from the desk before a glass house', () => {
+  const { ctx } = built(addMarket, ground)
+  const free = clearOf(ctx.colliders, 0.35)
+  for (const { u, v, front, length, width } of GLASS_HOUSES) {
+    const f = propFrame(u, v, ...front)
+    // The desk is 1.2 m long and 0.68 m deep, and here each side has 0.2 m more.
+    for (let s = -0.05; s <= 1.55; s += 0.1) for (let d = 0.21; d <= 1.29; d += 0.09) {
+      const [x, , z] = f.at(s - length / 2, 0, width / 2 + d)
+      assert.ok(!free(x, z), `${s} m along and ${d} m before the house at u ${u}`)
+    }
+  }
 })
 
 test('the crib stands beside the tree and looks to the river', () => {
