@@ -183,26 +183,36 @@ function spiral({ ctx, near, f, bar, round }, s, top) {
 }
 
 /** A green hill with blue holds for climbing. */
-function mound({ ctx, near, f, lay, round }) {
+function mound({ ctx, near, lay, round }) {
   const [r, high] = [1.9, 0.95]
-  lay(ctx.plaster, new THREE.SphereGeometry(1, near ? 20 : 8, near ? 6 : 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(r, high, r), [0, 0, -0.08], LIGHT_GREEN)
+  lay(ctx.plaster, new THREE.SphereGeometry(1, near ? 36 : 8, near ? 10 : 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(r, high, r), [0, 0, -0.08], LIGHT_GREEN)
   // Children climb it from all sides, so the snow stays on its upper part, and its edge is uneven.
-  const [around, up] = near ? [28, 5] : [10, 2]
-  const at = (i, k) => {
-    const turn = (i / around) * Math.PI * 2
-    const share = k / up
-    const tilt = share * (1.12 + 0.16 * Math.sin(turn * 3 + 1) + 0.1 * Math.sin(turn * 7))
-    // The edge goes a little into the hill.
-    const lift = 1.045 - 0.06 * share ** 3
-    return f.at(Math.cos(turn) * Math.sin(tilt) * r * lift, Math.sin(turn) * Math.sin(tilt) * r * lift, Math.cos(tilt) * high * lift - 0.08)
+  const [around, up] = near ? [48, 8] : [10, 2]
+  const snow = new THREE.SphereGeometry(1, around, up, 0, Math.PI * 2, 0, 1.2)
+  const { position } = snow.attributes
+  for (let i = 0; i < position.count; i++) {
+    const [turn, share] = [((i % (around + 1)) / around) * Math.PI * -2, Math.floor(i / (around + 1)) / up]
+    const tilt = share * (1.02 + 0.13 * Math.sin(turn * 2 + 1) + 0.07 * Math.sin(turn * 5) + 0.035 * Math.sin(turn * 11 + 2))
+    // Snow is thick and round at its edge, and the edge itself goes a little into the hill.
+    const lift = 1.045 + 0.008 * Math.sin(turn * 4 + share * 9) - 0.06 * share ** 8
+    position.setXYZ(i, Math.cos(turn) * Math.sin(tilt) * r * lift, Math.cos(tilt) * high * lift, Math.sin(turn) * Math.sin(tilt) * r * lift)
   }
-  for (let i = 0; i < around; i++) for (let k = 0; k < up; k++) {
-    slope(ctx.snow, k ? [at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)] : [at(0, 0), at(i, 1), at(i + 1, 1)], SNOW)
+  // The two ends of the ring meet, and their normals have to be the same.
+  snow.computeVertexNormals()
+  const { normal } = snow.attributes
+  for (let k = 0; k <= up; k++) {
+    const [a, b] = [k * (around + 1), k * (around + 1) + around]
+    const n = new THREE.Vector3().fromBufferAttribute(normal, a).add(new THREE.Vector3().fromBufferAttribute(normal, b)).normalize()
+    for (const end of [a, b]) normal.setXYZ(end, ...n)
   }
+  lay(ctx.snow, snow, [0, 0, -0.08], SNOW)
   const random = rng(5)
+  // Flat grips to climb on.
   for (let i = 0; i < 9 && near; i++) {
     const [turn, tilt] = [i * 0.7, random.range(0.7, 1.35)]
-    lay(ctx.paint, new THREE.SphereGeometry(0.13, 7, 4), [Math.cos(turn) * Math.sin(tilt) * r, Math.sin(turn) * Math.sin(tilt) * r, Math.cos(tilt) * high - 0.08], BLUE)
+    const out = new THREE.Vector3(Math.cos(turn) * Math.sin(tilt) / r, Math.cos(tilt) / high, Math.sin(turn) * Math.sin(tilt) / r).normalize()
+    const grip = new THREE.SphereGeometry(0.13, 14, 8).scale(1, 0.55, 0.75).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), out))
+    lay(ctx.paint, grip, [Math.cos(turn) * Math.sin(tilt) * r, Math.sin(turn) * Math.sin(tilt) * r, Math.cos(tilt) * high - 0.08], BLUE)
   }
   round(0, 0, r * 0.8)
 }
