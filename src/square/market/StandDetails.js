@@ -48,7 +48,7 @@ export function merged(models, pieces) {
   return out
 }
 
-/** Draws the goods and the straw of the market. The stands beside the player have models with all details, and the others have simple forms. */
+/** Draws the goods, the straw and the crib of the market. The stands beside the player have models with all details, and the others have simple forms. */
 export class StandDetails {
   group = new THREE.Group()
   models = null

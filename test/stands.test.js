@@ -32,8 +32,8 @@ const detailsWith = (options) => new StandDetails(ctx.stands, new THREE.MeshBasi
 /** The details look at the player only in some of the pictures. */
 const look = (details, eye) => { for (let i = 0; i < 40; i++) details.update(eye) }
 
-test('each glass house has models, and all of them are in the file', () => {
-  assert.equal(ctx.stands.length, GLASS_HOUSES.length)
+test('each glass house and the crib have models, and all of them are in the file', () => {
+  assert.equal(ctx.stands.length, GLASS_HOUSES.length + 1)
   for (const { pieces, simple } of ctx.stands) {
     assert.ok(pieces.length && simple.index.length)
     for (const { name } of pieces) assert.ok(models.has(name), name)
