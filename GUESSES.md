@@ -8,7 +8,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - Beside many main streets the map has no pavement, so the pavement where people walk there is a guess
 - The number of people in a street is a guess from the shops, stops and houses around it, not from a count
 - The buses have no small stickers and no fleet numbers, and all have the same invented number plate
-- The seat colours, the driver's place and the back wall inside the bus are guesses
+- Inside the bus: no photo of the inside of a Tartu bus was found. The forms are from photos of the same model, the Scania Citywide LF with a gas engine, in Warsaw, in Biała Podlaska and for sale in Estonia. Two photos of Tartu buses show dark red seats, yellow poles and yellow bows on the doors through the windows, and one of 2023 shows a driver in red. Guesses are the pattern of the fabric, the grey handles and straps, the form and the places of the ticket readers, the notices behind the driver, the colours of the walls, and the place of each seat. The number of 27 seats is from ERR, 1 July 2019. The blue light of the readers is from tartu.ee
 - The opening of the Kaubamaja way in at Uueturu is a guess, because no photo shows it
 - The sides of Kvartal towards Soola street and its courtyards are guesses, and so is the side towards Aleksandri street beyond the glass corner. The windows of its new floors above Riia street are guesses too
 - The backs of Hotel Tartu and Vanemuise kontserdimaja are guesses, because no photo shows them
@@ -173,7 +173,7 @@ No photo or map confirms these details. They need a source and not repair work.
 - The times and the pitch of the bell of Jaani kirik are guesses. The recording is from a church in France
 - The phases of the traffic lights are guesses, and all left turns share the green light with the traffic from the front. There are no turning arrows
 - The numbers of cars per street are guesses from the kind of street. Parked cars stand where there is room, because the map has few marked places
-- The places of the rails and poles inside the bus come from a photo of a Scania city bus in Poland, because no photo of the inside of a Tartu bus was found. The rails have gaps before the displays
+- The places of the rails and poles inside the bus come from photos of the same model in other cities. The rails have gaps before the displays, and there are fewer poles than in the photos, because they would cover the next stop
 - The ice rink stands on a wooden base that is about 1 m high at the end towards the tree. Its base and steps are guesses
 - The front of Kvartal to Riia street follows a photo of about 2020. The curtains of light there are a guess from Turu street
 - The yard side of Tasku and its side to Soola street are guesses. Only the heights and the canopy there are from the survey data
