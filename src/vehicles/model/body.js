@@ -163,11 +163,30 @@ function addEnds(solid, outside, near) {
     patch(solid, (s, t) => outside.end(end, mix(u, -u, s) * -end, y + t * 0.112, 0.012), near ? 4 : 1, 1, [0, 0, end], PLATE, KIND.plate, true)
     if (near) patch(solid, (s, t) => outside.end(end, mix(u + 0.012, -u - 0.012, s), y - 0.01 + t * 0.132, 0.008), 4, 1, [0, 0, end], TRIM, KIND.trim)
   }
+  /** A lamp goes around the corner of the body in one piece. The first number of its uv runs along the front. */
   const lamp = (end, side, [y0, y1], from, colour, kind, lift = 0.012) => {
     const lean = (y1 - y0) * 0.22
-    patch(solid, (s, t) => outside.end(end, side * mix(from, 0.985, s), mix(y0, y1, t) + s * lean * -end, lift), columns, 1, [side * 0.3, 0, end], colour, kind)
-    const [z, back] = end < 0 ? [type.nose, near ? 0.3 : 0.24] : [type.tail, near ? 0.22 : 0.18]
-    patch(solid, (s, t) => outside.side(z - end * mix(0.004, back, s), mix(y0, y1 - 0.02 * s, t) + lean * -end, side, lift * 0.6), near ? 3 : 1, 1, [side, 0, end * 0.4], colour, kind)
+    const back = end < 0 ? (near ? 0.3 : 0.24) : near ? 0.22 : 0.18
+    const z = end < 0 ? type.nose : type.tail
+    const [ahead, beside] = near ? [5, 4] : [2, 1]
+    const at = (i, t) => {
+      const s = Math.min(1, i / ahead)
+      const b = Math.max(0, i - ahead) / beside
+      const y = mix(y0 + b * lean, y1 - 0.02 * b, t) + s * lean * -end
+      const [x, , bent] = outside.bend([mix(from, 1, s) * outside.wide(z - end * back * b), y, z - end * back * b])
+      // At the corner the lamp stands out to both sides.
+      const turn = b ? 1 : s ** 6
+      return [side * (x + lift * turn), y, bent + end * lift * (b ? 1 - b : 1)]
+    }
+    solid.as({ kind }, () => {
+      for (let i = 0; i < ahead + beside; i++) {
+        const corners = [[i, 0], [i + 1, 0], [i + 1, 1], [i, 1]]
+        const [n, m] = [i, i + 1].map((k) => { const q = Math.min(1, Math.max(0, (k - ahead + 1.5) / 2)); return [side * (0.3 + q * 0.7), 0, end * (1 - q * 0.8)] })
+        const first = solid.normal.length
+        solid.poly(corners.map(([k, t]) => at(k, t)), [side * 0.5, 0, end], colour, corners.map(([k, t]) => [Math.min(1, k / ahead) + Math.max(0, k - ahead) * 0.12, t]))
+        ;[n, m, m, n].forEach((v, c) => { const l = Math.hypot(...v); v.forEach((q, axis) => (solid.normal[first + c * 3 + axis] = q / l)) })
+      }
+    })
   }
   const [front, rear] = [along(type.top, type.nose), along(type.top, type.tail)]
   const [head, tail] = [[front - 0.165, front - 0.045], [rear - (type.rearDoors ? 0.42 : 0.2), rear - 0.05]]
@@ -178,7 +197,7 @@ function addEnds(solid, outside, near) {
     lamp(1, side, tail, type.rearDoors ? 0.86 : 0.66, RED, KIND.tail)
     if (near) patch(solid, (s, t) => outside.end(1, side * mix(0.7, 0.92, s), mix(tail[0] + 0.02, tail[0] + 0.055, t), 0.018), 3, 1, [0, 0, 1], AMBER, KIND.blinker)
     patch(solid, (s, t) => outside.end(1, side * mix(0.62, 0.84, s), mix(0.33, 0.37, t), 0.012), 2, 1, [0, 0, 1], RED, KIND.trim)
-    if (near) patch(solid, (s, t) => outside.end(-1, side * mix(0.62, 0.8, s), mix(0.33, 0.4, t), 0.012), 2, 1, [0, 0, -1], LAMP, KIND.chrome)
+    if (near) patch(solid, (s, t) => outside.end(-1, side * mix(0.64, 0.78, s), mix(0.34, 0.385, t), 0.012), 2, 1, [0, 0, -1], RIM, KIND.chrome)
   }
   const dark = (end, u, y0, y1) => patch(solid, (s, t) => outside.end(end, mix(-u, u, s), mix(y0, y1, t), 0.007), near ? 8 : 4, 1, [0, 0, end], GRILLE, KIND.trim)
   dark(-1, 0.56, front - 0.17, front - 0.055)
@@ -200,7 +219,8 @@ function addDetails(solid, outside) {
   const { type } = outside
   const line = (z, y0, y1, side) => patch(solid, (s, t) => outside.side(z + (s - 0.5) * 0.011, mix(y0, y1, t), side, 0.0025), 1, 7, [side, 0, 0], GRILLE, KIND.trim)
   for (const side of [-1, 1]) {
-    const belt = (z) => along(type.belt, z) - 0.005
+    // On the bonnet the edge of the body is lower than the line of the windows.
+    const belt = (z) => Math.min(along(type.belt, z), along(type.top, z) - 0.035) - 0.005
     type.doors.forEach((z, i) => {
       line(z, Math.max(type.sill + 0.09, outside.low(z) + 0.02), belt(z), side)
       const next = type.doors[i + 1]
@@ -213,9 +233,12 @@ function addDetails(solid, outside) {
     patch(solid, (s, t) => outside.side(mix(type.nose + 0.45, type.tail - 0.3, s), belt(mix(type.nose + 0.45, type.tail - 0.3, s)) - 0.005 + t * 0.012, side, 0.004), 14, 1, [side, 0.4, 0], TRIM, KIND.trim)
     const z = type.panes[0][0] + 0.06
     const [x, y] = outside.side(z, belt(z), side)
-    const ball = new THREE.SphereGeometry(1, 10, 7)
+    const ball = new THREE.SphereGeometry(1, 14, 9)
+    // The back of the housing is flat and has the glass.
+    const { position } = ball.attributes
+    for (let i = 0; i < position.count; i++) position.setZ(i, Math.min(position.getZ(i), 0.45))
     solid.as({ kind: KIND.paint }, () => solid.add(ball, new THREE.Matrix4().makeScale(0.115, 0.075, 0.062).setPosition(x + side * 0.12, y + 0.085, z), WHITE))
-    solid.as({ kind: KIND.chrome }, () => solid.poly([[0.035, 0.04], [0.21, 0.04], [0.21, 0.13], [0.035, 0.13]].map(([a, b]) => [x + side * a, y + b, z + 0.064]), [0, 0, 1], RIM))
+    solid.as({ kind: KIND.chrome }, () => solid.poly(steps(0, Math.PI * 2, 14).slice(1).map((a) => [x + side * 0.12 + Math.cos(a) * 0.09, y + 0.085 + Math.sin(a) * 0.056, z + 0.03]), [0, 0, 1], RIM))
     solid.as({ kind: KIND.trim }, () => solid.bar([[x - side * 0.03, y + 0.02, z], [x + side * 0.07, y + 0.05, z]], 0.017, TRIM, 5))
     if (type.rails) {
       const at = (s) => outside.section(s)[2]
