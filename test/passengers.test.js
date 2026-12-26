@@ -22,8 +22,8 @@ import { index, loadTown } from './town/town.js'
 const city = loadTown(...index.chunks)
 const { terrain } = city
 const timetable = new Timetable(rides)
-const clips = { walk_a: { speed: 1.2, duration: 1 }, idle_a: { speed: 0, duration: 2 }, sit: { speed: 0, duration: 5, seat_height: 0.53 } }
-const characters = Array.from({ length: 24 }, (_, i) => ({ id: `p${i}`, face: `f${i}`, age: i < 5 ? 'child' : 'adult', sex: 'f', clips, acts: { walk: ['walk_a'], idle: ['idle_a'], sit: ['sit'] } }))
+const clips = { walk_a: { speed: 1.2, duration: 1 }, idle_a: { speed: 0, duration: 2 }, sit: { speed: 0, duration: 5, seat_height: 0.53 }, sit_b: { speed: 0, duration: 5, seat_height: 0.53 } }
+const characters = Array.from({ length: 24 }, (_, i) => ({ id: `p${i}`, face: `f${i}`, age: i < 5 ? 'child' : 'adult', sex: 'female', clips, acts: { walk: ['walk_a'], idle: ['idle_a'], sit: ['sit', 'sit_b'] } }))
 
 const platforms = index.chunks.flatMap(([cx, cz]) => readPlatforms(cx, cz).map((p) => {
   const { r } = stopFrame(city.town.chunks.get(`${cx},${cz}`).stops.find(({ id }) => id === p.id), terrain.ground)
@@ -54,8 +54,11 @@ function ride(pattern, { mine = false, seat = 0, seed = 5 } = {}) {
 const patterns = [0, 7, 14, 21].filter((k) => rides.patterns[k])
 
 test('the seats of the player are not for passengers', () => {
-  assert.ok(PLACES.length > 20)
-  for (const { x, z } of SEATS) assert.ok(PLACES.every((p) => Math.hypot(p.x - x, p.z - z) > 0.35))
+  assert.ok(PLACES.length >= 19)
+  for (const { x, z } of SEATS) {
+    assert.ok(PLACES.every((p) => Math.hypot(p.x - x, p.z - z) > 0.35))
+    assert.ok(!PLACES.some((p) => Math.abs(p.x - x) < 0.2 && p.z < z && p.z > z - 1), 'nobody sits right before the eyes of the player')
+  }
 })
 
 const isBeside = (a, b) => a !== b && Math.abs(a.z - b.z) < 0.15 && Math.abs(a.x - b.x) < 0.6
@@ -72,8 +75,18 @@ test('people keep their distance: an empty pair first, then beside a passenger, 
       taken.add(seat)
     }
     assert.deepEqual(kinds, kinds.toSorted(), `${kinds}`)
-    assert.deepEqual([0, 1, 2].map((kind) => kinds.filter((k) => k === kind).length), [11, 7, 4])
+    assert.deepEqual([0, 1, 2].map((kind) => kinds.filter((k) => k === kind).length), [9, 6, 4])
   }
+})
+
+test('women lean on the backrest, because one recording leans forward', () => {
+  const { step } = ride(patterns[0])
+  let sitting = 0
+  for (let i = 0; i < 20 * 60; i++) for (const { ride: { sits }, motion } of step().people) if (sits === 1) {
+    sitting++
+    assert.equal(motion.clip, 'sit')
+  }
+  assert.ok(sitting > 0)
 })
 
 test('nobody sits next to the player on a ride', () => {

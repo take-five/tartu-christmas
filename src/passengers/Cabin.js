@@ -15,6 +15,9 @@ const CALM = 0.85
 const CLIMB = 9
 const FORWARD = Math.PI
 
+/** The clip of somebody on a seat. In `sit_b` women and girls lean forward, about 10 cm away from the backrest. */
+export const poseOf = ({ acts, character }) => (character.sex === 'female' && acts.sit === 'sit_b' ? 'sit' : acts.sit)
+
 /** Metres between two people in the aisle. */
 const SPACE = 0.5
 
@@ -58,7 +61,7 @@ export class Cabin {
   seat(person, seat) {
     person.ride = { seat, sits: 1, body: { x: seat.x, z: seat.hips, y: seat.floor, heading: FORWARD }, way: [], leaves: false }
     this.people.add(person)
-    play(person.motion, person.acts.sit)
+    play(person.motion, poseOf(person))
     this.#place(person)
   }
 
@@ -155,7 +158,7 @@ export class Cabin {
       body.y += (goal - body.y) * Math.min(1, CLIMB * dt)
     }
     const sits = ride.leaves ? ride.sits > 0.6 : ride.sits > 0
-    play(person.motion, person.acts[sits ? 'sit' : moved > 0.1 * dt ? 'walk' : 'idle'])
+    play(person.motion, sits ? poseOf(person) : person.acts[moved > 0.1 * dt ? 'walk' : 'idle'])
     advance(person.motion, person.character.clips, dt, moved / person.scale)
     this.#place(person)
   }
@@ -197,7 +200,7 @@ export class Cabin {
     const { bus } = this
     const { body, sits, seat } = person.ride
     // The hips of a person who sits are on the cushion, so the legs of short people do not reach the floor.
-    const seated = seat.cushion - (person.character.clips[person.acts.sit].seat_height ?? 0.5) * person.scale
+    const seated = seat.cushion - (person.character.clips[poseOf(person)].seat_height ?? 0.5) * person.scale
     const y = sits ? seat.floor + (seated - seat.floor) * smooth(sits) : body.y
     if (sits) body.y = seat.floor
     ;[person.x, person.y, person.z] = within(axesOf(bus.place, bus.pose), { x: body.x, y, z: body.z })

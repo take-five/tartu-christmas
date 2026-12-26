@@ -3,7 +3,7 @@ import { BUS, DOORS } from '../bus/size.js'
 import { DETAIL } from '../bus/BusRenderer.js'
 import { createMotion } from '../people/playback.js'
 import { rng } from '../random.js'
-import { Cabin } from './Cabin.js'
+import { Cabin, poseOf } from './Cabin.js'
 import { Platform } from './Platform.js'
 import { BESIDE, nearestDoor, quietest } from './plan.js'
 
@@ -76,7 +76,7 @@ export class Passengers {
       const hidden = Math.hypot(bus.place.x - player.x, bus.place.z - player.z) > DETAIL && !cabin.isMine
       for (const p of cabin.people) {
         p.hidden = hidden && p.inside
-        p.light = p.inside ? (cabin.isMine ? 'calm' : 'bright') : null
+        p.light = p.inside ? 'bright' : null
         this.people.push(p)
       }
     }
@@ -141,7 +141,7 @@ export class Passengers {
         const seat = this.random.pick(quietest(cabin.free, cabin.taken))
         const [x, z] = beside(bus.place, seat.x, seat.z)
         const who = this.cast.choose({ x, z }, { carries: false })
-        cabin.seat({ ...who, motion: createMotion(who.acts.sit, this.random() * 5) }, seat)
+        cabin.seat({ ...who, motion: createMotion(poseOf(who), this.random() * 5) }, seat)
       }
       return
     }

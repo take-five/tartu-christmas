@@ -1,7 +1,9 @@
 import * as THREE from 'three'
-import { warmUp } from '../render/loading.js'
+import { pause as nextStep, warmUp } from '../render/loading.js'
+import { LOAD, closeUp, distanceTo } from './closeUp.js'
 import { addBody } from './model/body.js'
-import { addCabin, addFarCabin } from './model/cabin.js'
+import { addCabin, addFarCabin, addNews } from './model/cabin.js'
+import { readCabin } from './model/detailedCabin.js'
 import { POOL, createGlassMaterial, createRoadLight, createSolidMaterial } from './model/material.js'
 import { Shape } from './model/Shape.js'
 import { News, createSheet, rowsOf } from './model/sheet.js'
@@ -13,18 +15,23 @@ import { valueAt } from './Track.js'
 export const DETAIL = 55
 const [NEAR_COUNT, FAR_COUNT] = [12, 60]
 /** Light inside for others, and for a player on board, who wants to see the city through the windows. */
-const [BRIGHT, CALM, FAR] = [1, 0.42, 0.62]
+const [BRIGHT, CALM, FAR] = [1, 0.62, 0.62]
 const RADIUS = 7
 
-/** Builds one level of detail, [solid, glass] geometries. `pause` runs between the parts, because all of them take too long for one frame. */
+/**
+ * Builds one level of detail: [solid, glass], and for the near one also the simple cabin, which the detailed one replaces.
+ * `pause` runs between the parts, because all of them take too long for one frame.
+ */
 export async function buildModel(near, pause = () => {}) {
-  const [solid, glass] = [new Shape(), new Shape()]
+  const [solid, glass, cabin] = [new Shape(), new Shape(), new Shape()]
   addBody(solid, glass, { near })
   await pause()
-  if (near) addCabin(solid, glass)
-  else addFarCabin(solid)
+  if (near) {
+    addCabin(cabin, glass)
+    addNews(solid)
+  } else addFarCabin(solid)
   await pause()
-  return [solid, glass].map((shape) => shape.build())
+  return [solid, glass, ...(near ? [cabin] : [])].map((shape) => shape.build())
 }
 
 function roadSheet() {
@@ -34,19 +41,26 @@ function roadSheet() {
 
 /** Draws all buses in sight with a few draw calls. */
 export class BusRenderer {
-  /** `near` and `far` are models of `buildModel`. */
-  constructor({ scene, field, patterns, near, far }) {
+  /** The detailed cabin, when it is loaded, and the bus that has it now. */
+  detailed = null
+  close = null
+
+  /** `near` and `far` are models of `buildModel`, and `load` reads the detailed cabin. */
+  constructor({ scene, field, patterns, near, far, load = () => readCabin({ pause: nextStep }) }) {
+    this.load = load
     this.rows = rowsOf(patterns)
     this.news = new News()
     const solid = createSolidMaterial(field, createSheet(this.rows), this.news.texture)
     const glass = createGlassMaterial(field)
+    this.materials = [solid, glass]
     this.near = this.#level([[near[0], solid], [near[1], glass]], NEAR_COUNT)
+    this.cabins = this.#level([[near[2], solid]], NEAR_COUNT)
     this.far = this.#level([[far[0], solid]], FAR_COUNT)
     this.road = this.#level([[roadSheet(), createRoadLight(field)]], NEAR_COUNT + FAR_COUNT)
     this.near.meshes[1].renderOrder = 4
     this.road.meshes[0].renderOrder = 1
     this.group = new THREE.Group()
-    this.group.add(...[this.near, this.far, this.road].flatMap((level) => level.meshes))
+    this.group.add(...[this.near, this.cabins, this.far, this.road].flatMap((level) => level.meshes))
     scene.add(this.group)
   }
 
@@ -63,12 +77,23 @@ export class BusRenderer {
     return { data, meshes, count: 0, most: count }
   }
 
+  /** Without the file all buses keep their simple cabins. */
+  #fetch() {
+    this.loading ??= this.load().then((geometries) => {
+      this.detailed = this.#level(geometries.map((geometry, i) => [geometry, this.materials[i]]), 1)
+      this.detailed.meshes[1].renderOrder = 4
+      this.group.add(...this.detailed.meshes)
+    }, (error) => console.warn(`The bus keeps its simple cabin: ${error.message}`))
+  }
+
   warmUp = () => warmUp(this.group.children)
 
   /** `mine` is the bus of the player. */
   update(buses, camera, mine, t) {
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-    const levels = [this.near, this.far, this.road]
+    if (!this.loading && (mine || buses.some((bus) => bus.pose && distanceTo(bus, camera.position.x, camera.position.z) < LOAD))) this.#fetch()
+    this.close = this.detailed && closeUp(buses, camera.position, mine, this.close)
+    const levels = [this.near, this.cabins, this.far, this.road, ...(this.detailed ? [this.detailed] : [])]
     for (const level of levels) level.count = 0
     for (const bus of buses) {
       if (!bus.pose) continue
@@ -80,7 +105,10 @@ export class BusRenderer {
       const detailed = away < DETAIL
       this.#put(this.road, bus, axes, 1, mine, t)
       ball.radius = RADIUS
-      if (frustum.intersectsSphere(ball)) this.#put(detailed ? this.near : this.far, bus, axes, bus === mine ? CALM : detailed ? BRIGHT : FAR, mine, t)
+      if (!frustum.intersectsSphere(ball)) continue
+      const light = bus === mine ? CALM : detailed ? BRIGHT : FAR
+      this.#put(detailed ? this.near : this.far, bus, axes, light, mine, t)
+      if (detailed) this.#put(bus === this.close ? this.detailed : this.cabins, bus, axes, light, mine, t)
     }
     for (const { data, meshes, count } of levels) {
       for (const mesh of meshes) Object.assign(mesh, { count, visible: count > 0 })

@@ -31,7 +31,7 @@ export const SIDE = [FRONT + 0.34, REAR - 0.12]
 export const OPENINGS = DOORS.map((d) => [d - HALF_DOOR, d + HALF_DOOR])
 
 /** Edges of the glass between pillars, for the right and for the left side. */
-const PANES = {
+export const PANES = {
   1: [[-4.02, -2.62], [-2.54, -1.42], [-1.34, -0.35], [1.05, 2.42], [2.5, 3.85]],
   '-1': [[-5.28, -4.05], [-3.95, -2.62], [-2.54, -1.15], [-1.07, 0.35], [0.43, 1.85], [1.93, 3.35], [3.43, 4.85]],
 }
@@ -239,11 +239,20 @@ function addDoors(solid, glass, near) {
         const frame = 0.055
         const bars = [[a, a + frame, y0, y1], [b - frame, b, y0, y1], [a + frame, b - frame, y0, y0 + 0.1], [a + frame, b - frame, y1 - frame, y1]]
         for (const [z0, z1, low, high] of bars) solid.block([x - 0.03, x], [low, high], [z0, z1], BLACK)
-        if (near) solid.bar([[x - 0.07, 0.95, middle + leaf * 0.12], [x - 0.07, 1.6, middle + leaf * 0.12]], 0.014, YELLOW, 5)
+        if (near) addDoorBow(solid, x - 0.03, leaf < 0 ? from : to, middle, -leaf)
       })
       glass.as({ move }, () => glass.poly([[x - 0.012, y0, a], [x - 0.012, y0, b], [x - 0.012, y1, b], [x - 0.012, y1, a]], [1, 0, 0], [1, 1, 1]))
     }
   }
+}
+
+/** The yellow handle inside a leaf: from a dark plate at the hinge it goes in a bow down to the middle of the door. `way` is 1 or -1 along the bus. */
+function addDoorBow(solid, x, hinge, middle, way) {
+  const at = (along, y, off) => [x - off, y, hinge + way * along]
+  const wide = Math.abs(middle - hinge)
+  solid.block([x - 0.02, x], [1.26, 1.44], [hinge + way * 0.09 - 0.065, hinge + way * 0.09 + 0.065], BLACK)
+  const bow = steps(0, Math.PI / 2, 5).map((a) => at(0.2 + (wide - 0.29) * Math.sin(a), 1.02 + 0.35 * Math.cos(a), 0.06))
+  solid.bar([at(0.09, 1.37, 0.01), at(0.12, 1.37, 0.06), ...bow, at(wide - 0.09, 0.86, 0.06), at(wide - 0.06, 0.84, 0.01)], 0.014, YELLOW)
 }
 
 /** A cover on the roof: its side view, and its half width at each height. */

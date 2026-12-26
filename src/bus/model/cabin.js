@@ -6,25 +6,25 @@ import { KIND } from './Shape.js'
 
 const WALL = rgb('#a9adb0')
 const CEILING = rgb('#c9c9c4')
-const FLOOR = rgb('#5d6167')
+const FLOOR = rgb('#7a7771')
 const STEP = rgb('#d0a21c')
-const SHELL = rgb('#6f757d')
-const FABRIC = rgb('#2b3d66')
-const HEAD = rgb('#a02a26')
+const SHELL = rgb('#777c82')
+const FABRIC = rgb('#8c1720')
+const HEAD = rgb('#5a6068')
 const YELLOW = rgb('#e0ac18')
 const DASH = rgb('#24262a')
-const COAT = rgb('#1d2738')
+const COAT = rgb('#7d1a1e')
 const SKIN = rgb('#b98a6c')
 const HAIR = rgb('#2c2119')
 
 const [WIDE, FLOOR_Y, TOP] = [1.2, BUS.floor, 2.44]
-/** Rows of seats: { z, raise, xs }. The seats of the player in ../seats.js are some of them. */
+/** Rows of seats: { z, raise, xs }. They are 27, as in the buses of Tartu. The seats of the player in ../seats.js are some of them. */
 export const ROWS = [
-  { z: -1.95, raise: 0, xs: [0.5, 0.96] }, { z: -1.15, raise: 0, xs: [0.5, 0.96] },
+  { z: -1.85, raise: 0, xs: [0.5, 0.96] }, { z: -1.1, raise: 0, xs: [0.5, 0.96] },
   { z: 1.75, raise: 0, xs: [0.5, 0.96] }, { z: 2.65, raise: 0.3, xs: [0.5, 0.96] }, { z: 3.4, raise: 0.3, xs: [0.5, 0.96] },
-  { z: -2.95, raise: 0.3, xs: [-0.96] }, { z: -2.05, raise: 0, xs: [-0.96, -0.5] }, { z: -1.25, raise: 0, xs: [-0.96, -0.5] },
+  { z: -1.85, raise: 0, xs: [-0.96, -0.5] }, { z: -1.1, raise: 0, xs: [-0.96, -0.5] },
   { z: 1.75, raise: 0, xs: [-0.96, -0.5] }, { z: 2.65, raise: 0.3, xs: [-0.96, -0.5] }, { z: 3.4, raise: 0.3, xs: [-0.96, -0.5] }, { z: 4.35, raise: 0, xs: [-0.96, -0.5] },
-  { z: 5.6, raise: 0.38, xs: [-0.96, -0.48, 0, 0.48, 0.96] },
+  { z: 5.64, raise: 0.38, xs: [-0.96, -0.48, 0, 0.48, 0.96] },
 ]
 
 /**
@@ -37,15 +37,21 @@ export const NEWS = [
   { x: [-0.56, 0.56], y: [2.145, 2.425], z: 1.153 },
 ]
 /** People who stand hold the straps below these rails: { x, z: [from, to], straps }. They are 1.9 m above the floor. */
-const RAIL = BUS.floor + 1.9
+export const RAIL = BUS.floor + 1.9
 /** The rails have gaps where they would cross the line from the eyes of the player to a panel. */
-const RAILS = [
+export const RAILS = [
   { x: -0.55, z: [-3.1, 0.95], straps: [-2.4, -1.8, -0.2, 0.4] },
   { x: -0.55, z: [1.95, 5], straps: [2.3, 2.9, 4.3] },
   { x: 0.55, z: [1.95, 5], straps: [3.9, 4.6] },
 ]
 /** Places of the poles from the back of a seat to the ceiling, for the same reason only at these rows. */
-const SEAT_POLES = [{ x: -0.27, z: -1.25, raise: 0 }, { x: -0.27, z: 3.4, raise: 0.3 }, { x: 0.27, z: 3.4, raise: 0.3 }]
+export const SEAT_POLES = [{ x: -0.27, z: -1.1, raise: 0 }, { x: -0.27, z: 3.4, raise: 0.3 }, { x: 0.27, z: 3.4, raise: 0.3 }]
+
+/** Pillars between the windows, for the right and for the left side: [from, to]. */
+export const PILLARS = {
+  1: [[-4.1, -4.02], [-2.62, -2.54], [-1.42, -1.34], [-0.35, -0.27], [0.97, 1.05], [2.42, 2.5], [3.85, 3.93], [5.17, 6.1]],
+  '-1': [[-4.05, -3.95], [-2.62, -2.54], [-1.15, -1.07], [0.35, 0.43], [1.85, 1.93], [3.35, 3.43], [4.85, 6.1]],
+}
 
 /** Everything that is seen through the windows and by a player on board. The lamps of the bus light it. */
 export function addCabin(solid, glass) {
@@ -57,6 +63,10 @@ export function addCabin(solid, glass) {
   })
   for (const x of [-0.74, 0.74]) solid.as({ kind: KIND.lamp }, () => solid.poly([[x - 0.07, TOP - 0.012, -4.6], [x + 0.07, TOP - 0.012, -4.6], [x + 0.07, TOP - 0.012, 5.7], [x - 0.07, TOP - 0.012, 5.7]], [0, -1, 0], [1, 0.97, 0.9]))
   for (const { z } of NEWS.slice(1)) solid.as({ kind: KIND.inside }, () => solid.block([-0.6, 0.6], [2.12, TOP], [z - 0.083, z - 0.003], DASH))
+}
+
+/** The displays with the next stop, which the simple and the detailed cabin have. */
+export function addNews(solid) {
   for (const { x, y, z } of NEWS) display(solid, x, y, z, [0, 0, 1], 1, KIND.news)
 }
 
@@ -87,8 +97,7 @@ function addShell(solid) {
     }
     wall(z0, z1, LEVEL.glass - 0.02, TOP, WALL)
     solid.poly([[x, LEVEL.glass - 0.02, z0], [x, LEVEL.glass - 0.02, z1], [side * 1.265, LEVEL.glass - 0.02, z1], [side * 1.265, LEVEL.glass - 0.02, z0]], [0, -1, 0], WALL)
-    const pillars = side > 0 ? [[-4.1, -4.02], [-2.62, -2.54], [-1.42, -1.34], [-0.35, -0.27], [0.97, 1.05], [2.42, 2.5], [3.85, 3.93], [5.17, 6.1]] : [[-4.05, -3.95], [-2.62, -2.54], [-1.15, -1.07], [0.35, 0.43], [1.85, 1.93], [3.35, 3.43], [4.85, 6.1]]
-    for (const [a, b] of pillars) solid.block(side > 0 ? [WIDE - 0.02, 1.262] : [-1.262, 0.02 - WIDE], [LEVEL.sill, LEVEL.glass], [a, b], SHELL, '-y+y')
+    for (const [a, b] of PILLARS[side]) solid.block(side > 0 ? [WIDE - 0.02, 1.262] : [-1.262, 0.02 - WIDE], [LEVEL.sill, LEVEL.glass], [a, b], SHELL, '-y+y')
     // Boxes over the wheels.
     for (const z of [-3, 3]) solid.block([Math.min(side * 0.72, x), Math.max(side * 0.72, x)], [FLOOR_Y, z < 0 ? 1.06 : FLOOR_Y + 0.3], [z - 0.62, z + (z < 0 ? 0.6 : 0.72)], WALL, side > 0 ? '-y+x' : '-y-x')
   }
