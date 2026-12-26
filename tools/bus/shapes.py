@@ -136,7 +136,11 @@ def cushion(us, vs, at, front, back, colour, kind):
     thick = np.sqrt(1 - (1 - edge) ** 2)[:, None]
     net = grid(len(us), len(vs))
     places = np.vstack([p + n * thick * front, p - n * thick * back])
-    return closed(welded(Form(places, net + [tuple(i + len(p) for i in f[::-1]) for f in net], colour, kind, np.vstack([p[:, :2] + p[:, [2]], p[:, :2] + p[:, [2]]]))))
+    # Metres along the surface, so that a pattern has the same size on the seat and on the back.
+    long = np.array([at(0.5, t) for t in np.linspace(0, 1, 101)])
+    long = np.interp(v, np.linspace(0, 1, 101), np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(long, axis=0), axis=1))]))
+    uv = np.column_stack([p[:, 0], long])
+    return closed(welded(Form(places, net + [tuple(i + len(p) for i in f[::-1]) for f in net], colour, kind, np.vstack([uv, uv]))))
 
 
 def ring(centre, r, thick, colour, kind, tilt=0.0, count=24, sides=6):

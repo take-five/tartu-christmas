@@ -121,7 +121,8 @@ const SURFACE = /* glsl */ `
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.84, 0.92 ), cover );
     roughnessFactor = mix( 0.4, 0.88, cover );
   } else if ( kind == 6 ) {
-    glow = diffuseColor.rgb * 1.7 * vMood.y;
+    // The eyes of a player on board are used to the lamps. Brighter ones would put a haze over the picture.
+    glow = diffuseColor.rgb * ( vMood.z > 0.5 ? 0.8 : 1.7 * vMood.y );
   } else if ( kind == 7 ) {
     glow = leds( vShow, vec2( 172.0, 43.0 ), vMood.z > 0.5 ) * 0.95;
     diffuseColor.rgb = vec3( 0.006 );
@@ -130,10 +131,11 @@ const SURFACE = /* glsl */ `
   } else if ( kind > 10 ) {
     vec3 n = normalize( vBusN );
     if ( kind == 13 ) {
-      // Velvet with darker blots, and brighter where it is seen from the side.
-      float blots = fbm( vShow * vec2( 8.0, 21.0 ) );
-      diffuseColor.rgb *= mix( 0.62, 1.12, smoothstep( 0.3, 0.7, blots ) ) * ( 0.9 + 0.2 * fbm( vShow * 160.0 ) );
-      diffuseColor.rgb *= 1.0 + 0.7 * pow( 1.0 - abs( dot( n, normalize( vEye - vBus ) ) ), 3.0 );
+      // Velvet with large dark clouds, and brighter where it is seen from the side.
+      vec2 at = vShow * vec2( 9.0, 13.0 ) + 20.0;
+      float cloud = smoothstep( 0.22, 0.72, vnoise( at ) * 0.72 + vnoise( at * 2.6 + 4.1 ) * 0.28 );
+      diffuseColor.rgb *= mix( vec3( 0.4, 0.5, 0.75 ), vec3( 1.1 ), cloud ) * ( 0.85 + 0.3 * vnoise( vShow * 420.0 ) );
+      diffuseColor.rgb *= 1.0 + 0.5 * pow( 1.0 - abs( dot( n, normalize( vEye - vBus ) ) ), 3.0 );
     } else if ( kind == 14 ) diffuseColor.rgb *= 0.72 + 0.56 * fbm( ( vBus.xz + vBus.y * vec2( 1.3, 0.7 ) ) * 95.0 );
     glow = diffuseColor.rgb;
     if ( kind == 12 ) {

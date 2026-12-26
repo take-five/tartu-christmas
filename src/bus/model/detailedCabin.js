@@ -26,11 +26,13 @@ async function joined(parts, pause) {
   for (const { geometry, matrixWorld } of parts) {
     const { position: places, normal: ways, color: colours, uv: metres, _cover: kinds } = geometry.attributes
     turned.getNormalMatrix(matrixWorld)
+    // Each seat has another piece of the fabric.
+    const [along, across] = [matrixWorld.elements[14] * 1.7, matrixWorld.elements[12] * 2.3]
     for (let i = 0, k = first; i < places.count; i++, k++) {
       v.fromBufferAttribute(places, i).applyMatrix4(matrixWorld).toArray(position, k * 3)
       v.fromBufferAttribute(ways, i).applyMatrix3(turned).normalize().multiplyScalar(127).round().toArray(normal, k * 4)
       for (let c = 0; c < 3; c++) color[k * 3 + c] = colours.getComponent(i, c)
-      uv.set([metres.getX(i), metres.getY(i)], k * 2)
+      uv.set([metres.getX(i) + across, metres.getY(i) + along], k * 2)
       part[k * 4] = Math.round(kinds.getX(i))
     }
     for (const i of geometry.index.array) index[next++] = first + i

@@ -191,3 +191,25 @@ test('nothing in the detailed cabin is where the open doors stand', () => {
   const inTheWay = corners(detailed, () => true).filter(([x, y, z]) => x > 0.62 && x < 1.1 && y > 0.75 && y < 2.25 && OPENINGS.some(([from, to]) => z > from - 0.075 && z < to + 0.075))
   assert.deepEqual(inTheWay.slice(0, 3), [])
 })
+
+const triangles = (geometry, kind) => {
+  const { index, attributes: { position, uv, color, part } } = geometry
+  const read = (from, i, size) => Array.from({ length: size }, (_, k) => from.getComponent(i, k))
+  return Array.from({ length: index.count / 3 }, (_, t) => [0, 1, 2].map((k) => index.getX(t * 3 + k))).filter(([a]) => part.getX(a) === kind)
+    .map((abc) => abc.map((i) => ({ at: read(position, i, 3), uv: read(uv, i, 2), light: Math.max(...read(color, i, 3)) })))
+}
+
+test('the pattern of the fabric is not stretched on the seats', () => {
+  const far = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]))
+  const sides = triangles(detailed, KIND.fabric).flatMap(([a, b, c]) => [[a, b], [b, c], [c, a]]).filter(([a, b]) => far(a.at, b.at) > 0.04)
+  const stretched = sides.filter(([a, b]) => Math.abs(far(a.uv, b.uv) / far(a.at, b.at) - 1) > 0.25)
+  assert.ok(sides.length > 1000)
+  assert.ok(stretched.length < sides.length * 0.1, `${stretched.length} of ${sides.length}`)
+})
+
+test('the lamps light the floor and the fabric in the whole bus', () => {
+  for (const [kind, least] of [[KIND.floor, 0.1], [KIND.fabric, 0.22]]) {
+    const lights = triangles(detailed, kind).flat().map(({ light }) => light).sort((a, b) => a - b)
+    assert.ok(lights[Math.floor(lights.length / 2)] > least, `${kind}: ${lights[Math.floor(lights.length / 2)]}`)
+  }
+})

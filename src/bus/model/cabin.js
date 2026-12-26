@@ -6,10 +6,10 @@ import { KIND } from './Shape.js'
 
 const WALL = rgb('#a9adb0')
 const CEILING = rgb('#c9c9c4')
-const FLOOR = rgb('#5d6167')
+const FLOOR = rgb('#7a7771')
 const STEP = rgb('#d0a21c')
-const SHELL = rgb('#5f656c')
-const FABRIC = rgb('#7a1420')
+const SHELL = rgb('#777c82')
+const FABRIC = rgb('#8c1720')
 const HEAD = rgb('#5a6068')
 const YELLOW = rgb('#e0ac18')
 const DASH = rgb('#24262a')

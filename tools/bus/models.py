@@ -21,8 +21,8 @@ from shapes import box, closed, cushion, disc, ring, sheet, tube, welded  # noqa
 
 # Kinds of surface, the same numbers as KIND in src/bus/model/Shape.js.
 LAMP, MATT, GLOSS, FABRIC, FLOOR = 6, 11, 12, 13, 14
-YELLOW, JOINT, SHELL, WALL, LINING, BASE, DARK, CEILING, RED = [linear(c) for c in ("#e2a714", "#1f2124", "#5f656c", "#a9a9a4", "#c6c5bf", "#4a4e53", "#1b1d20", "#d2d0c9", "#801521")]
-GROUND, STRIPE, PILLAR, SIGNAL, WHITE, SKIN, HAIR, COAT, TROUSERS = [linear(c) for c in ("#565a5e", "#d6a51c", "#b9b9b5", "#c4161c", "#d8d8d4", "#b98a6c", "#2c2119", "#7d1a1e", "#20242c")]
+YELLOW, JOINT, SHELL, WALL, LINING, BASE, DARK, CEILING, RED = [linear(c) for c in ("#e2a714", "#1f2124", "#777c82", "#b3b2ac", "#cfcdc6", "#70757a", "#26282c", "#c4c2bb", "#a8131d")]
+GROUND, STRIPE, PILLAR, SIGNAL, WHITE, SKIN, HAIR, COAT, TROUSERS = [linear(c) for c in ("#7a7771", "#d6a51c", "#b9b9b5", "#c4161c", "#d8d8d4", "#b98a6c", "#2c2119", "#7d1a1e", "#20242c")]
 SCREEN, DIAL, GREEN = np.array([0.05, 0.16, 0.42]), np.array([0.32, 0.34, 0.36]), np.array([0.03, 0.2, 0.06])
 
 args = sys.argv[sys.argv.index("--") + 1:]
@@ -547,7 +547,7 @@ def lit(things, rays=48):
                     continue
                 if tree.ray_cast(start, Vector(way), away - 0.03)[0] is None:
                     direct += facing * way[1] / away**2
-            form.colour[i] *= min(1.35, 0.58 * free / rays + 0.092 * direct)
+            form.colour[i] *= min(1.3, 0.2 + 0.6 * free / rays + 0.092 * direct)
 
 
 def normals_of(form):
