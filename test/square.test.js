@@ -87,7 +87,7 @@ test('the pavilion has room to walk between its posts, and the dome closes above
   const { ctx, points } = built(addMarket, ground)
   const [x, z] = place(GARLANDS.u, GARLANDS.v)
   const above = points.filter((p) => Math.hypot(p[0] - x, p[2] - z) < GARLANDS.radius + 0.1).map((p) => p[1] - ground(x, z))
-  near(Math.max(...above), 8.25, 0.3, 'top of the dome')
+  near(above.reduce((a, b) => Math.max(a, b)), 8.25, 0.3, 'top of the dome')
   const free = clearOf(ctx.colliders, 0.28)
   const gaps = Array.from({ length: 8 }, (_, k) => (k / 8) * Math.PI * 2)
   for (const a of gaps) assert.ok(free(x + Math.sin(a) * GARLANDS.radius, z + Math.cos(a) * GARLANDS.radius, ground(x, z)), `gap ${a}`)

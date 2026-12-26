@@ -66,16 +66,16 @@ function dome(ctx, on, at) {
 /** The green ring, the strands that hang from it, and the white balls below them. */
 function greenery(ctx, on, random) {
   const { radius } = GARLANDS
-  spruceRope(ctx, Array.from({ length: 41 }, (_, k) => on((k / 40) * Math.PI * 2, radius, RING + 0.06)), random, { r: 0.2, step: 0.012, size: 0.26 })
+  spruceRope(ctx, Array.from({ length: 41 }, (_, k) => on((k / 40) * Math.PI * 2, radius, RING + 0.06)), random, { r: 0.2, step: 0.012, size: 0.26, needles: 9 })
   const ball = new THREE.SphereGeometry(1, ...(ctx.plain ? [8, 6] : [16, 12]))
   const strands = 34
   for (let k = 0; k < strands; k++) {
     const a = (k / strands) * Math.PI * 2 + random.range(-0.05, 0.05)
     const r = radius * (k % 3 === 0 ? 0.6 : random.range(0.84, 0.95))
     const low = random.range(2.55, 3.3)
-    spruceRope(ctx, [on(a, r, RING), on(a, r, low)], random, { r: 0.11, step: 0.02, size: 0.2 })
+    spruceRope(ctx, [on(a, r, RING), on(a, r, low)], random, { r: 0.11, step: 0.03, size: 0.2, needles: 9 })
     // A knot of green ends the strand.
-    spruceRope(ctx, [on(a, r, low + 0.12), on(a, r, low - 0.12)], random, { r: 0.2, step: 0.005, size: 0.18 })
+    spruceRope(ctx, [on(a, r, low + 0.12), on(a, r, low - 0.12)], random, { r: 0.2, step: 0.008, size: 0.18, needles: 9 })
     ctx.bulbs.line([on(a, r - 0.08, RING), on(a, r - 0.08, low + 0.3)], 0.3, WARM, 0.016, 0.25)
     if (k % 2) continue
     const [bx, , bz] = on(a + 0.09, r)
