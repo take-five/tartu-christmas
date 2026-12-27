@@ -1,9 +1,33 @@
 import { rng } from '../../random.js'
-import { finish, ring } from '../wake/ringing.js'
 import { five, hertz } from './scale.js'
 
 const TURN = Math.PI * 2
 const empty = (rate, seconds) => new Float32Array(Math.round(rate * seconds))
+
+/** Adds tones that fade. Two multiplications for each sample are much faster than a sine and a power. */
+export function ring(out, rate, note, tones, apart = 0) {
+  const pairs = apart ? [-apart, apart] : [0]
+  for (const [share, loud, lasts] of tones) for (const d of pairs) {
+    const w = (2 * Math.PI * note * share * (1 + d)) / rate
+    if (w > Math.PI * 0.9) continue
+    const fade = 0.001 ** (1 / (lasts * rate))
+    const [a, b] = [2 * fade * Math.cos(w), fade * fade]
+    let [last, before] = [0, (-loud / pairs.length) * Math.sin(w) / fade]
+    for (let i = 0; i < out.length; i++) {
+      const next = a * last - b * before
+      out[i] += next
+      ;[before, last] = [last, next]
+    }
+  }
+}
+
+/** Makes the loudest sample 1, starts within a millisecond and ends in silence. */
+export function finish(out, rate) {
+  const most = out.reduce((max, v) => Math.max(max, Math.abs(v)), 0)
+  const [start, end] = [rate * 0.001, rate * 0.4]
+  for (let i = 0; i < out.length; i++) out[i] *= (Math.min(1, i / start) * Math.min(1, (out.length - i) / end)) / most
+  return out
+}
 
 /** Makes the loudest sample as loud as `most`. */
 export function level(out, most = 1) {

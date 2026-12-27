@@ -3,7 +3,6 @@ import { hear } from '../../sound/ear.js'
 import { rng } from '../../random.js'
 import { SQUARE } from './districts.js'
 import { STROKES } from './swing.js'
-import { STAR } from './Wake.js'
 
 /** The belfry of the town hall. The bell is loud on the whole square. */
 const TOWER = { x: SQUARE.from[0] - 9, y: 35, z: SQUARE.from[1] + 3, near: 60, reach: 700 }
@@ -12,6 +11,8 @@ const LOUD = { bell: 0.42, glass: 0.05, star: 0.09, ice: 0.035, air: 0.12 }
 const SCALE = [0, 2, 4, 7, 9]
 const noteAt = (step) => 0.415 * 2 ** ((SCALE[step % 5] + 12 * Math.floor(step / 5)) / 12)
 const [NOTES, FROM, TO] = [34, 0.9, 6.1]
+/** Seconds after the pull when the star of the tree lights up. */
+const STAR = 6.4
 
 /** What the player hears when the square wakes: the bell, glass notes that rise with the wave, icicles that break, and a chord for the star. */
 export class WakeSound {
