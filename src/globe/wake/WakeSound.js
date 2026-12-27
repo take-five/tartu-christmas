@@ -1,19 +1,28 @@
 import { Channel } from '../../sound/Channel.js'
 import { hear } from '../../sound/ear.js'
 import { rng } from '../../random.js'
-import { GREAT_BELL, LANTERN, SQUARE } from './districts.js'
+import { ANGEL, BAND, DEVIL, DOOR, GREAT_BELL, LANTERN, OWL, SQUARE, SWITCH } from './districts.js'
 import { GREAT_BELL_SWING, TOWN_BELL } from './swing.js'
 
+const at = ([x, z], y, near = 14, reach = 160) => ({ x, y, z, near, reach })
 /** Where the sound of each stage comes from. The bells are loud in the whole district. */
 const PLACES = {
+  bridge: at(LANTERN, 0),
+  house: at(DOOR, 5),
   square: { x: SQUARE.from[0] - 9, y: 35, z: SQUARE.from[1] + 3, near: 60, reach: 700 },
-  river: { x: LANTERN[0], y: 0, z: LANTERN[1], near: 14, reach: 160 },
-  rest: { x: GREAT_BELL[0], y: 31, z: GREAT_BELL[1], near: 40, reach: 900 },
+  ruutli: at(SWITCH, 1),
+  university: at(OWL, 3),
+  music: at(BAND, 8),
+  angel: at(ANGEL, 26),
+  devil: at(DEVIL, 32, 26),
+  ruins: at(GREAT_BELL, 31, 40, 900),
 }
 /** Its samples are made in a worker, see ../sound/samples.js. */
-const MADE = { bell: 'townBell', great: 'greatBell', glass: 'glass' }
+const MADE = { bell: 'townBell', great: 'greatBell', glass: 'glass', small: 'smallBell92', timber: 'timber1', ...Object.fromEntries(['knock', 'yawn', 'hoot', 'giggle', 'puff', 'swish', 'lever'].map((name) => [name, name])) }
+/** How loud the small sounds of a place that is awake are, and how near the player hears them, in metres. */
+const SMALL = { loud: 0.22, near: 7, reach: 60 }
 /** The mixer makes all of this 1.4 times louder, and the whole has to stay below 0.7. */
-const LOUD = { bell: 0.42, great: 0.45 }
+const LOUD = { bell: 0.41, great: 0.45 }
 /** Notes without half tones, so any two of them sound well together. As shares of 1000 Hz. */
 const SCALE = [0, 2, 4, 7, 9]
 const noteAt = (step) => 0.415 * 2 ** ((SCALE[step % 5] + 12 * Math.floor(step / 5)) / 12)
@@ -22,16 +31,20 @@ const noteAt = (step) => 0.415 * 2 ** ((SCALE[step % 5] + 12 * Math.floor(step /
 export class WakeSound {
   #made
   #channels = {}
-  scores = { square: this.#square, river: this.#river, rest: this.#rest }
+  scores = { bridge: this.#bridge, house: this.#house, square: this.#square, ruutli: this.#ruutli, university: this.#university, music: this.#music, angel: this.#angel, devil: this.#devil, ruins: this.#ruins }
+  #ear = null
 
   constructor({ context, sounds, world }, wake) {
     Object.assign(this, { context, noise: sounds.get('noise') })
     this.output = new GainNode(context)
     this.output.connect(world)
+    this.small = new GainNode(context)
+    this.small.connect(world)
     for (const id of Object.keys(PLACES)) this.#channels[id] = new Channel(context, this.output)
     this.#made = Object.fromEntries(Object.entries(MADE).map(([name, sound]) => [name, sounds.get(sound).buffer]))
     wake.on('ring', ({ id }) => this.#play(id))
     wake.on('change', () => this.#hush())
+    wake.on('sound', (one) => this.#small(one))
   }
 
   #note(name, when, gain, output, { rate = 1, pan = 0 } = {}) {
@@ -72,7 +85,7 @@ export class WakeSound {
   }
 
   /** The flame leaps up, each lamp of the bridge has a note, and low glass hums below the ice. */
-  #river(now, random, place) {
+  #bridge(now, random, place) {
     this.#air(now, { from: 0.05, top: 0.35, to: 1.3, tones: [500, 1500], loud: 0.14, output: place })
     for (const step of [0, 2, 4]) this.#note('glass', now + 0.35 + step * 0.05, 0.1, place, { rate: noteAt(step + 3) })
     for (let k = 0; k < 14; k++) this.#note('glass', now + 1.1 + k * 0.19, 0.065, this.output, { rate: noteAt(3 + Math.floor(k * 0.7)), pan: -0.6 + k * 0.09 })
@@ -82,8 +95,63 @@ export class WakeSound {
     this.#air(now, { from: 1, top: 3.5, to: 7, tones: [220, 1500], loud: 0.1 })
   }
 
+  /** Three knocks, wood that moves, a long yawn, and a warm chord when the eyes open. */
+  #house(now, random, place) {
+    for (const t of [0, 0.25, 0.5]) this.#note('knock', now + 0.02 + t, 0.5, place)
+    this.#note('timber', now + 0.9, 0.2, place, { rate: 0.7 })
+    this.#note('yawn', now + 1, 0.42, place)
+    this.#rise(now, [1.2, 4], [2, 9], 16, random, 0.035)
+    this.#chord(now + 3.8, [1, 3, 5, 8], 0.09)
+  }
+
+  /** The lever, and then each garland rings with a small bell, farther and farther away. */
+  #ruutli(now, random, place) {
+    this.#note('lever', now, 0.5, place)
+    for (let k = 0; k < 16; k++) this.#note('small', now + 0.5 + k * 0.24, 0.1 * (1 - k * 0.035), this.output, { rate: noteAt(k % 2 ? 4 + Math.floor(k * 0.5) : 2 + Math.floor(k * 0.5)) / noteAt(9), pan: (k % 2 ? 1 : -1) * 0.6 })
+    this.#rise(now, [0.5, 4.4], [5, 14], 26, random, 0.04)
+    this.#chord(now + 4.5, [5, 8, 10], 0.08)
+  }
+
+  /** The owl hoots, the bell of the school rings, and the pupils shout. */
+  #university(now, random, place) {
+    this.#note('hoot', now + 0.15, 0.45, place)
+    for (let k = 0; k < 12; k++) this.#note('small', now + 1.5 + k * 0.13, 0.11, place, { rate: k % 2 ? 0.8 : 0.72 })
+    this.#rise(now, [1, 5], [3, 12], 18, random, 0.03)
+    this.#note('hoot', now + 4.6, 0.26, place, { rate: 1.12 })
+  }
+
+  /** Four beats with the sticks. The band plays by itself after that, see path/scenes/band.js. */
+  #music(now, random, place) {
+    for (let k = 0; k < 4; k++) this.#note('knock', now + k * 0.12, 0.3, place, { rate: 2.1 })
+    this.#rise(now, [0.7, 4.8], [4, 13], 14, random, 0.022)
+  }
+
+  /** A harp that goes up while the angel rises, and a high chord. */
+  #angel(now, random, place) {
+    for (let k = 0; k < 22; k++) this.#note('glass', now + 0.5 + k * 0.085, 0.085, place, { rate: noteAt(Math.floor(k * 0.75)), pan: Math.sin(k * 0.6) * 0.6 })
+    this.#chord(now + 2.6, [5, 8, 10, 12, 15], 0.11)
+    this.#chord(now + 4.4, [7, 10, 14], 0.07)
+    this.#air(now, { from: 0.8, top: 2.4, to: 5, tones: [600, 2600], loud: 0.1 })
+  }
+
+  /** The devil laughs, and low wood answers. */
+  #devil(now, random, place) {
+    this.#note('giggle', now + 0.35, 0.38, place)
+    this.#note('puff', now + 0.4, 0.36, place, { rate: 0.6 })
+    for (let k = 0; k < 6; k++) this.#note('glass', now + 0.6 + k * 0.3, 0.09, place, { rate: noteAt([4, 3, 5, 2, 4, 0][k]) * 0.5 })
+    this.#note('giggle', now + 3.6, 0.3, place, { rate: 0.9 })
+    this.#rise(now, [1.5, 5], [1, 9], 14, random, 0.03)
+  }
+
+  /** One sound of a figure at a place that is awake. */
+  #small({ name, x, y, z, gain = 1, rate = 1 }) {
+    if (this.context.state !== 'running' || !this.#ear) return
+    const heard = hear(this.#ear, { x, y, z, near: SMALL.near, reach: SMALL.reach })
+    if (heard.gain > 0.01) this.#note(name, this.context.currentTime + 0.01, heard.gain * gain * SMALL.loud, this.small, { rate, pan: heard.pan })
+  }
+
   /** The great bell, the bells of the town that answer it one after another, and two long waves of glass. */
-  #rest(now, random, place) {
+  #ruins(now, random, place) {
     for (const { at, strength } of GREAT_BELL_SWING.strokes) this.#note('great', now + at, LOUD.great * strength, place)
     for (const [at, rate, pan, loud] of [[3.1, 1, 0.5, 0.3], [4.4, 0.75, -0.5, 0.26], [5.3, 1.122, 0.1, 0.22], [6.1, 1, 0.5, 0.24], [7.2, 0.75, -0.5, 0.22], [8.0, 1.122, 0.1, 0.2], [8.8, 1.5, 0.6, 0.18], [9.7, 1, 0.5, 0.18], [10.9, 0.75, -0.5, 0.15]]) this.#note('bell', now + at, loud * 1.3, this.output, { rate, pan })
     this.#rise(now, [1.2, 6], [0, 12], 40, random)
@@ -115,6 +183,7 @@ export class WakeSound {
   }
 
   update({ ear }) {
+    this.#ear = ear
     for (const [id, place] of Object.entries(PLACES)) {
       const { gain, pan, cutoff } = hear(ear, place)
       this.#channels[id].set({ gain, pan, cutoff: Math.max(2500, cutoff) }, 0.2)

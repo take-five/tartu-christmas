@@ -2,15 +2,15 @@ import { CHORDS, JUBILO, read } from './melodies.js'
 import { five } from './scale.js'
 
 /**
- * The instruments in the order in which they join. The first one plays when the square is awake, and all of them play when the whole town is.
+ * The instruments in the order in which they join. The first one plays when Kaarsild is awake, and all of them play when the whole town is.
  */
 export const LAYERS = ['box', 'celesta', 'strings', 'bells', 'pad']
 
-/** How many instruments play when `awake` of `all` places are awake. Each place adds at least one, as long as some are left. */
+/** How many instruments play when `awake` of `all` places are awake. They come at even steps, so that the first and the last place each change something. */
 export function layersFor(awake, all) {
   if (awake <= 0) return 0
   if (awake >= all) return LAYERS.length
-  return Math.min(LAYERS.length - 1, Math.max(awake, 1 + Math.round(((awake - 1) * (LAYERS.length - 1)) / (all - 1))))
+  return 1 + Math.floor(((awake - 1) * (LAYERS.length - 1)) / (all - 1))
 }
 
 /** Seconds of a beat. The spring of the box is weak at the end, and then it takes longer by the second share. */

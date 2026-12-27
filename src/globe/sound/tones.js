@@ -271,3 +271,42 @@ export function clockwork(rate, { seconds = 6, seed = 91 } = {}) {
   }
   return level(out)
 }
+
+/** A value of a list of [second, value] at a time, with straight lines between its points. */
+function lineAt(points, t) {
+  const k = points.findLastIndex(([at]) => at <= t)
+  if (k < 0) return points[0][1]
+  const [[from, a], [to, b]] = [points[k], points[k + 1] ?? points[k]]
+  return to > from ? a + ((b - a) * (t - from)) / (to - from) : a
+}
+
+/** A voice that glides without words, as a yawn or a hoot. `hertz` and `loud` are lists of [second, value], `mouth` are two tones in Hz that the mouth makes louder, and `air` is the share of breath. */
+export function glide(rate, { seconds, hertz: tones, loud, mouth, air = 0.1, rough = 0, seed = 1 }) {
+  const random = rng(seed)
+  const out = empty(rate, seconds)
+  const bands = mouth.map((hz) => band(rate, hz, 4))
+  let turn = 0
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate
+    turn += lineAt(tones, t) / rate
+    const wave = 2 * (turn % 1) - 1
+    const v = wave * (1 - rough * (0.5 + 0.5 * Math.sin(t * TURN * 27))) + (random() * 2 - 1) * air
+    out[i] = bands.reduce((sum, pass, k) => sum + pass(v) * (k ? 0.45 : 1), 0) * lineAt(loud, t)
+  }
+  return soften(level(out), rate, 0.004, 0.03)
+}
+
+/** A short soft hit: a low tone that falls, and noise around `hz`. */
+export function thud(rate, { seconds, tone, hz, noise = 0.5, seed = 1 }) {
+  const random = rng(seed)
+  const out = empty(rate, seconds)
+  const pass = band(rate, hz, 1.1)
+  let turn = 0
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate
+    turn += (tone * (1 + 0.8 * Math.exp(-t * 60))) / rate
+    const fades = Math.exp((-t * 5.5) / seconds)
+    out[i] = Math.sin(turn * TURN) * (1 - noise) * fades * fades + pass(random() * 2 - 1) * noise * 2 * fades
+  }
+  return soften(level(out), rate, 0.001, 0.02)
+}

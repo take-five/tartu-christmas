@@ -46,16 +46,20 @@ async function render({ name, rate }) {
   const { world } = window
   const near = place(BRAZIERS[1].u, BRAZIERS[1].v + 2.5)
   const rink = place(RINK.u + 6, RINK.v + 8)
-  const [ALL, SQUARE] = ['["square","river","rest"]', '["square"]']
+  const { STAGES } = await import('/src/globe/wake/stages.js')
+  const { WAY } = await import('/src/globe/path/way.js')
+  const ids = STAGES.map(({ id }) => id)
+  const before = (id) => JSON.stringify(ids.slice(0, ids.indexOf(id)))
+  const [ALL, SQUARE] = [JSON.stringify(ids), before('ruutli')]
   const choir = { piece: CHOIR, at: [-29.7, 6], near: 9, reach: 85, loudness: 0.42 }
   const PLACES = {
     frozen: { at: near, seconds: 45 },
-    bell: { at: place(-20, 4), seconds: 60, ring: 2 },
-    lantern: { at: [162.3, -55.6], seconds: 40, ring: 2, kept: SQUARE },
-    finale: { at: [-443, -13], seconds: 60, ring: 2, kept: '["square","river"]' },
-    square: { at: near, seconds: 60, kept: SQUARE },
+    // Each place of the way at the moment of its press.
+    ...Object.fromEntries(ids.map((id) => [id, { at: WAY[id].at(-1), seconds: id === 'ruins' ? 60 : 30, ring: 2, kept: before(id) }])),
+    bell: { at: place(-20, 4), seconds: 60, ring: 2, kept: before('square') },
+    market: { at: near, seconds: 60, kept: SQUARE },
     all: { at: near, seconds: 60, kept: ALL },
-    music: { at: near, seconds: 60, kept: ALL, only: ['MusicBox'] },
+    tune: { at: near, seconds: 60, kept: ALL, only: ['MusicBox'] },
     ...Object.fromEntries(LAYERS.map((layer) => [layer, { at: near, seconds: 40, kept: ALL, only: ['MusicBox'], layer }])),
     things: { at: near, seconds: 40, kept: ALL, only: ['Things'] },
     air: { at: near, seconds: 20, only: ['GlobeAir'] },
@@ -68,7 +72,7 @@ async function render({ name, rate }) {
     tractorAlone: { at: near, seconds: 30, kept: SQUARE, tractor: true, only: ['ToyTractor'] },
     church: { at: [-180, -284.8], seconds: 30, kept: ALL, late: 30 },
     flight: { at: [160, -61], seconds: 20, kept: ALL, height: 46, speed: 24 },
-    worst: { at: place(-22, 6), seconds: 30, ring: 2, concert: { ...choir, from: 1 }, height: 46, speed: 24 },
+    worst: { at: place(-22, 6), seconds: 30, ring: 2, kept: before('square'), concert: { ...choir, from: 1 }, height: 46, speed: 24 },
     // The city at the same place, to compare the levels and the cost.
     city: { at: near, seconds: 30, isCity: true },
   }

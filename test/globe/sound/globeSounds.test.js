@@ -5,6 +5,7 @@ import { FELT_SCENES } from '../../../src/globe/felt/scenes.js'
 import { globeSounds } from '../../../src/globe/sound/globeSounds.js'
 import { CHOIR, FIDDLE } from '../../../src/globe/sound/pieces.js'
 import { LAYERS } from '../../../src/globe/sound/turn.js'
+import { STAGES } from '../../../src/globe/wake/stages.js'
 import { Wake } from '../../../src/globe/wake/Wake.js'
 import { Performance } from '../../../src/scenes/music/Performance.js'
 import { SCENES } from '../../../src/scenes/groups/groups.js'
@@ -33,6 +34,8 @@ function listen(world, { seconds, isStill = () => false, wake, concerts = [], co
   }
   return { context, sounds, mixer, names: new Set(context.started.map(({ buffer }) => buffer.name)) }
 }
+const IDS = STAGES.map(({ id }) => id)
+const before = (id) => JSON.stringify(IDS.slice(0, IDS.indexOf(id)))
 const store = (value = null) => ({ read: () => value, write(next) { value = next } })
 const globe = (value, more) => {
   const wake = new Wake(store(value))
@@ -42,7 +45,7 @@ const globe = (value, more) => {
 test('the globe plays no speech, no recording of music and no road, and fetches no file', () => {
   const asked = []
   globalThis.fetch = (file) => { asked.push(file); return Promise.reject(new Error('no file')) }
-  const { sounds } = globe('["square","river","rest"]', { seconds: 200, concerts: [concert(CHOIR), concert(FIDDLE)] })
+  const { sounds } = globe(JSON.stringify(IDS), { seconds: 200, concerts: [concert(CHOIR), concert(FIDDLE)] })
   const { leftOut } = globeSounds(new Wake(store()))
   assert.ok(leftOut.includes('murmur') && leftOut.includes('murmur2'))
   assert.deepEqual([...sounds.asked].filter((name) => leftOut.includes(name)), [])
@@ -73,29 +76,33 @@ test('the frozen town has single notes, cold air and ice, but no tune, no voice 
   for (const name of names) assert.doesNotMatch(name, /^(winding|celesta|string|smallBell|pad|small\d|large|bear|timber|stroke)/)
 })
 
-test('each of the three waves plays its own bells, and a press while the audio stands still plays nothing', () => {
-  const bells = (kept, context = fakeContext()) => {
+test('each wave plays its own sounds, and a press while the audio stands still plays nothing', () => {
+  const heard = (kept, context = fakeContext()) => {
     const wake = new Wake(store(kept))
     const mixer = new Mixer(context, fakeSounds(), city, { createParts: globeSounds(wake).createParts })
+    // The air and the clockwork start with the page.
+    const quiet = context.started.length
     wake.ring()
     assert.ok(mixer.parts.length > 0)
-    return new Set(context.started.map(({ buffer }) => buffer.name).filter((name) => /^(townBell|greatBell|glass)$/.test(name)))
+    return context.started.slice(quiet).map(({ buffer, when }) => `${buffer.name}@${when.toFixed(2)}`).sort().join(' ')
   }
-  assert.deepEqual(bells(null), new Set(['townBell', 'glass']))
-  assert.deepEqual(bells('["square"]'), new Set(['glass']))
-  assert.deepEqual(bells('["square","river"]'), new Set(['greatBell', 'townBell', 'glass']))
-  assert.deepEqual(bells(null, Object.assign(fakeContext(), { state: 'suspended' })), new Set())
+  const all = IDS.map((id) => heard(before(id)))
+  assert.equal(new Set(all).size, IDS.length)
+  assert.match(all[IDS.indexOf('square')], /townBell/)
+  assert.match(all.at(-1), /greatBell/)
+  all.slice(0, -1).forEach((names) => assert.doesNotMatch(names, /greatBell/))
+  for (const id of IDS) assert.equal(heard(before(id), Object.assign(fakeContext(), { state: 'suspended' })), '')
 })
 
-test('the tune starts only after the wave of the bell', () => {
+test('the tune starts only after the wave of the lantern', () => {
   const wake = new Wake(store())
   wake.ring()
   const { context } = listen(globeSounds(wake), { wake, seconds: 40, isStill: () => false })
   const starts = context.started.filter(({ buffer }) => /^(winding|tine)/.test(buffer.name)).map(({ when }) => when)
-  assert.ok(Math.min(...starts) > 7.6 && Math.min(...starts) < 11, `${Math.min(...starts)}`)
+  assert.ok(Math.min(...starts) > 7 && Math.min(...starts) < 11, `${Math.min(...starts)}`)
 })
 
-test('each stage adds an instrument, for the stages of today and for a longer list', () => {
+test('the instruments come one after another, for the stages of today and for a shorter list', () => {
   const instruments = { celesta: 'celesta', strings: 'string', bells: 'smallBell', pad: 'pad' }
   const stages = ['square', 'river', 'market', 'rest'].map((id) => ({ id }))
   const count = (awake) => {
@@ -109,12 +116,12 @@ test('each stage adds an instrument, for the stages of today and for a longer li
   counts.forEach((n, i) => assert.ok(i === 0 || n > counts[i - 1], counts.join()))
   assert.equal(counts.at(-1), LAYERS.length)
   const layersOf = (kept) => globe(JSON.stringify(kept), { seconds: 60 }).mixer.parts.find(({ layers }) => layers).layers
-  assert.deepEqual([['square'], ['square', 'river'], ['square', 'river', 'rest']].map(layersOf), [1, 3, 5])
+  assert.deepEqual(IDS.map((_, i) => layersOf(IDS.slice(0, i + 1))), [1, 1, 2, 2, 3, 3, 4, 4, 5])
 })
 
 test('the music box rests while the choir sings, and comes back later', () => {
   const song = concert(CHOIR)
-  const { context } = globe('["square"]', { seconds: 90, concerts: [song] })
+  const { context } = globe(before('ruutli'), { seconds: 90, concerts: [song] })
   const times = (name) => context.started.filter(({ buffer }) => buffer.name.startsWith(name)).map(({ when }) => when)
   const [from, to] = [Math.min(...times('pipe')), Math.max(...times('pipe').filter((t) => t < CHOIR.seconds + 5))]
   assert.ok(to - from > 25)
@@ -124,28 +131,28 @@ test('the music box rests while the choir sings, and comes back later', () => {
 
 test('figures speak rarely, one at a time, and only near the player', () => {
   const voices = ({ context }) => context.started.filter(({ buffer }) => /^(small\d|large|bear)/.test(buffer.name)).map(({ when }) => when)
-  const near = voices(globe('["square"]', { seconds: 300 }))
+  const near = voices(globe(before('ruutli'), { seconds: 300 }))
   assert.ok(near.length >= 5 && near.length <= 40, `${near.length} voices in 5 minutes`)
   near.forEach((t, i) => assert.ok(i === 0 || t - near[i - 1] > 4))
   for (const p of people) p.x += 50
-  assert.deepEqual(voices(globe('["square"]', { seconds: 300 })), [])
+  assert.deepEqual(voices(globe(before('ruutli'), { seconds: 300 })), [])
   for (const p of people) p.x -= 50
 })
 
 test('nothing starts while the sound is off or the tab is hidden, and notes do not pile up after it', () => {
-  const wake = new Wake(store('["square"]'))
+  const wake = new Wake(store(before('ruutli')))
   const context = fakeContext()
   const mixer = new Mixer(context, fakeSounds(), city, { createParts: globeSounds(wake).createParts })
   const sound = Object.assign(Object.create(Sound.prototype), { context, mixer })
   const scene = { walker, people: () => people, vehicles: () => [] }
   const run = (seconds) => { for (let t = 0; t < seconds; t += 0.1) { context.currentTime += context.state === 'running' ? 0.1 : 0; sound.update(0.1, scene) } }
   run(8)
-  const before = context.started.length
-  assert.ok(before > 5)
+  const count = context.started.length
+  assert.ok(count > 5)
   context.state = 'suspended'
   run(60)
-  assert.equal(context.started.length, before)
+  assert.equal(context.started.length, count)
   context.state = 'running'
   sound.update(0.1, scene)
-  assert.ok(context.started.length - before < 8)
+  assert.ok(context.started.length - count < 8)
 })

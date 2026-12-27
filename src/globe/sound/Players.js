@@ -3,7 +3,7 @@ import { concertHeard, nextStep } from '../../sound/Concerts.js'
 import { Reader, playNote } from './notes.js'
 import { soundFor } from './samples.js'
 
-const LOUD = { pipe: 0.24, rubbed: 0.3 }
+const LOUD = { pipe: 0.24, rubbed: 0.3, reed: 0.2 }
 
 /** The choir and the fiddler play notes from pieces.js where the city plays recordings, see src/sound/Concerts.js. */
 export class Players {

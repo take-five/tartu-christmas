@@ -1,4 +1,4 @@
-import { ROSE, WALTZ, read } from './melodies.js'
+import { MARCH as TUNE, ROSE, WALTZ, read } from './melodies.js'
 
 const STEP = 0.05
 
@@ -23,3 +23,6 @@ export const CHOIR = piece('pipe', ROSE.map((text, k) => ({ notes: read(text).no
 const [first, second] = WALTZ.map(read)
 const halves = [first, first, second, second]
 export const FIDDLE = piece('rubbed', [{ gain: 1, notes: halves.flatMap(({ notes, beats }, k) => notes.map((n) => ({ ...n, at: n.at + k * beats }))) }], 60 / 112, halves.reduce((sum, { beats }) => sum + beats, 0))
+
+/** The band at the foot of Toome hill: a reed for the tune, short chords on the weak beats, and a low note on the strong ones. */
+export const MARCH = piece('reed', TUNE.map((text, k) => ({ notes: read(text).notes.map((n) => ({ ...n, beats: n.beats * [0.9, 0.45, 0.6][k] })), gain: [1, 0.4, 0.75][k] })), 60 / 126, read(TUNE[0]).beats)

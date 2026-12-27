@@ -1,7 +1,7 @@
 /** Notes are planned this many seconds before they sound, so a picture that comes late does not move them. */
 export const AHEAD = 0.6
 /** Seconds in which a note of a pipe or of the pad comes and goes. */
-const EDGES = { pad: [0.9, 1.3], pipe: [0.07, 0.16], rubbed: [0.09, 0.2] }
+const EDGES = { pad: [0.9, 1.3], pipe: [0.07, 0.16], rubbed: [0.09, 0.2], reed: [0.03, 0.07] }
 
 /** Plays one note with a sound from samples.js. A struck note fades by itself, and one that can go round needs `lasts`, its length in seconds. */
 export function playNote(context, { buffer, loop }, instrument, output, { when, gain, rate, lasts }) {

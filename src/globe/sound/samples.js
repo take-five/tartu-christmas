@@ -1,7 +1,7 @@
 import { HARNESS, bellSamples as harnessSamples } from '../../sound/Carriage.js'
 import { bellSamples, glassSamples } from '../wake/ringing.js'
 import { hertz } from './scale.js'
-import { babble, clockwork, coldAir, crackle, creak, level, plucked, steady, struck, stroke, underGlass, winding } from './tones.js'
+import { babble, clockwork, coldAir, crackle, creak, glide, level, plucked, steady, struck, stroke, thud, underGlass, winding } from './tones.js'
 
 /** Seconds of the echo, which are in the notes already. An echo that is computed while the page runs costs much more. */
 const DOME = { wet: 0.5, seconds: 1.6 }
@@ -15,6 +15,8 @@ const FAR_BELL = [[0.5, 0.5, 8], [1, 1, 6], [2, 0.6, 3.4], [3, 0.28, 2], [4, 0.1
 const PAD = [[1, 1], [2, 0.4], [3, 0.12]]
 const PIPE = [[1, 1], [2, 0.16], [3, 0.14], [5, 0.03]]
 /** A glass that somebody rubs with a wet finger. */
+/** The metal tongues of a concertina. */
+const REED = [[1, 1], [2, 0.62], [3, 0.5], [4, 0.26], [5, 0.24], [6, 0.12], [7, 0.1]]
 const RUBBED = [[1, 1], [2, 0.22], [3, 0.1], [4, 0.05]]
 
 /** Each instrument is made at some notes, and plays the notes between them faster or slower. */
@@ -30,6 +32,15 @@ export const SAMPLES = [
   ...notesOf('pad', [46, 58], (rate, note) => [steady(rate, { note, tones: PAD, beat: 0.5 })]).map((one) => ({ ...one, loop: true })),
   ...notesOf('pipe', [48, 60, 72], (rate, note) => [steady(rate, { note, tones: PIPE, beat: 1 })]).map((one) => ({ ...one, loop: true })),
   ...notesOf('rubbed', [72], (rate, note) => [steady(rate, { note, tones: RUBBED, beat: 0.5 })]).map((one) => ({ ...one, loop: true })),
+  ...notesOf('reed', [48, 60, 72], (rate, note) => [steady(rate, { note, tones: REED, beat: 2.5 })]).map((one) => ({ ...one, loop: true })),
+  // What the places of the story do: a knock on wood, the yawn of the house, the hoot of the owl, the laugh of the devil, a snowball, and a lever.
+  { name: 'knock', make: (rate) => [thud(rate, { seconds: 0.22, tone: 165, hz: 700, noise: 0.35, seed: 3 })] },
+  { name: 'yawn', make: (rate) => [glide(rate, { seconds: 2.5, hertz: [[0, 92], [0.7, 150], [1.2, 138], [2.5, 66]], loud: [[0, 0], [0.5, 0.7], [1.1, 1], [1.9, 0.5], [2.5, 0]], mouth: [430, 900], air: 0.35, seed: 4 })] },
+  { name: 'hoot', make: (rate) => [glide(rate, { seconds: 1.5, hertz: [[0, 330], [0.12, 392], [0.3, 370], [0.5, 340], [0.62, 392], [1.3, 366], [1.5, 330]], loud: [[0, 0], [0.06, 0.8], [0.24, 0.7], [0.34, 0], [0.52, 0], [0.6, 1], [1.1, 0.8], [1.5, 0]], mouth: [390, 780], air: 0.12, seed: 5 })] },
+  { name: 'giggle', make: (rate) => [glide(rate, { seconds: 1.05, hertz: [[0, 300], [0.15, 350], [0.3, 320], [0.45, 370], [0.6, 330], [1.05, 240]], loud: [[0, 0], [0.04, 1], [0.12, 0], [0.17, 0.9], [0.26, 0], [0.31, 1], [0.41, 0], [0.46, 0.9], [0.56, 0], [0.61, 0.8], [0.75, 0], [0.8, 0.5], [1.05, 0]], mouth: [820, 1700], air: 0.25, rough: 0.5, seed: 6 })] },
+  { name: 'puff', make: (rate) => [thud(rate, { seconds: 0.2, tone: 110, hz: 1500, noise: 0.85, seed: 7 })] },
+  { name: 'swish', make: (rate) => [stroke(rate, { seed: 58 })] },
+  { name: 'lever', make: (rate) => [thud(rate, { seconds: 0.26, tone: 240, hz: 2300, noise: 0.6, seed: 9 })] },
   { name: 'townBell', make: (rate) => [bellSamples(rate)] },
   // An E flat, the fifth of the key, more than an octave below the town hall.
   { name: 'greatBell', make: (rate) => [bellSamples(rate, { note: hertz(51), seconds: 11 })] },

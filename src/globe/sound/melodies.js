@@ -48,3 +48,10 @@ export const WALTZ = [
   'c5/1 a4/1 f4/1 | g4/1 a4/0.5 bb4/0.5 g4/1 | a4/1 f4/1 d4/1 | e4/2 c4/1 | f4/1 a4/1 c5/1 | d5/1 c5/0.5 bb4/0.5 a4/1 | g4/1 e4/1 g4/1 | f4/3',
   'd5/1 d5/0.5 c5/0.5 bb4/1 | c5/1 a4/1 f4/1 | bb4/1 bb4/0.5 a4/0.5 g4/1 | a4/2 c5/1 | d5/1 f5/1 d5/1 | c5/1 a4/1 f4/1 | g4/1 bb4/0.5 a4/0.5 g4/1 | f4/3',
 ]
+
+/** Our own tune for the band, a quick march in two beats: the tune, the chords above and the low notes. */
+export const MARCH = [
+  'c5/1 c5/0.5 d5/0.5 | c5/1 a4/1 | f4/1 a4/0.5 c5/0.5 | bb4/1 g4/1 | bb4/1 bb4/0.5 c5/0.5 | bb4/1 g4/1 | e4/1 g4/0.5 bb4/0.5 | a4/2 | c5/1 c5/0.5 d5/0.5 | c5/1 f5/1 | d5/1 bb4/0.5 d5/0.5 | c5/1 a4/1 | bb4/1 g4/0.5 a4/0.5 | bb4/0.5 a4/0.5 g4/0.5 e4/0.5 | f4/1 a4/1 | f4/2',
+  'r/1 a4/1 | r/1 a4/1 | r/1 a4/1 | r/1 e4/1 | r/1 e4/1 | r/1 e4/1 | r/1 e4/1 | r/1 f4/1 | r/1 a4/1 | r/1 a4/1 | r/1 f4/1 | r/1 f4/1 | r/1 d4/1 | r/1 e4/1 | r/1 f4/1 | a3/1 r/1',
+  'f3/1 c3/1 | f3/1 c3/1 | f3/1 c3/1 | c3/1 g3/1 | c3/1 g3/1 | c3/1 g3/1 | c3/1 e3/1 | f3/1 c3/1 | f3/1 c3/1 | f3/1 a3/1 | bb2/1 f3/1 | f3/1 c3/1 | g3/1 d3/1 | c3/1 g3/1 | f3/1 c3/1 | f3/1 r/1',
+]
