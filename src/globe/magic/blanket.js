@@ -10,6 +10,10 @@ const [THICK, SHARE] = [0.46, 0.55]
 const [NARROW, SMALL] = [0.035, 0.012]
 /** The soft edge: how far out and up each row lies, as shares of the overhang and of the thickness. */
 const EDGE = [[0, 1, 1], [0.48, 0.94, 1], [0.86, 0.7, 1], [1, 0.32, 0.96], [0.84, -0.06, 0.6], [0.36, -0.2, 0.15], [-0.25, -0.12, 0]]
+/** The rows that are left: for wide snow, for small things, from afar, and for ledges from afar, where the snow is thinner than two pixels. */
+const ROWS = [EDGE, [0, 2, 4, 6].map((i) => EDGE[i]), [0, 3, 6].map((i) => EDGE[i]), [0, 4].map((i) => EDGE[i])]
+/** Snow that is narrower than this is a ledge, in metres. */
+const LEDGE = 0.25
 /** The edge gets a new point after this many metres, on small things after the second one, and from afar after the third. */
 const STEPS = [1, 1.8, 3]
 /** Snow that is wider than this has all rows of its edge, in metres. */
@@ -164,7 +168,7 @@ export function layBlanket(from, to, { range = [0, from.index.length], near = tr
     const parts = Math.max(1, Math.round(length / STEPS[near ? (isFine ? 0 : 1) : 2]))
     const [ta, tb] = [thickAt(a, patch) * steepAt(a), thickAt(b, patch) * steepAt(b)]
     const [oa, ob] = [cornerOut(a, out), cornerOut(b, out)]
-    const rows = isFine ? EDGE : [EDGE[0], EDGE[2], EDGE[4], EDGE[6]]
+    const rows = ROWS[isFine ? 0 : near ? 1 : widthOf(patch) > LEDGE ? 2 : 3]
     let last = null
     for (let k = 0; k <= parts; k++) {
       const t = k / parts
