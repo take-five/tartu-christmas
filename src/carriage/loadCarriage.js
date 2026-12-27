@@ -26,10 +26,11 @@ async function fetchHorse() {
   return readAnimal(await unpacked(await response.arrayBuffer()))
 }
 
-/** The horse and its carriage. `people` is the result of loadPeople(), `buses()` lists the buses, and `traffic` has the cars, or is missing without them. */
-export async function loadCarriage({ renderer, scene, camera, field, city, tiles, walker, interactions, square, people, traffic, buses }) {
+/** The horse and its carriage. `people` is the result of loadPeople(), `buses()` lists the buses, and `traffic` has the cars, or is missing without them. `animals(kind, model)` changes the horse in another world and returns its picture. */
+export async function loadCarriage({ renderer, scene, camera, field, city, tiles, walker, interactions, square, people, traffic, buses, animals }) {
   const { terrain } = city
-  const [model, map] = await Promise.all([fetchHorse(), new THREE.TextureLoader().loadAsync('./tex/horse.webp')])
+  const [model, picture] = await Promise.all([fetchHorse(), new THREE.TextureLoader().loadAsync('./tex/horse.webp')])
+  const map = animals?.('horse', { ...model, map: picture }) ?? picture
   Object.assign(map, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 4 })
   await pause()
   const drawing = new CarriageDrawing(model, { field, terrain, map })

@@ -19,10 +19,10 @@ import { addFeltHat } from './wear/headwear.js'
 const NOW = 16 + 50 / 60
 
 /** Loads the street scenes after the people and the streets. Each visit has its own scenes. `groups` replaces those of groups/groups.js in another world. */
-export async function loadScenes({ renderer, scene, camera, field, city, people, traffic, walker, interactions, photos, quiet, quality, groups: known = SCENES }) {
+export async function loadScenes({ renderer, scene, camera, field, city, people, traffic, walker, interactions, photos, quiet, quality, groups: known = SCENES, animals }) {
   const characters = new Map(people.characters.map((c) => [c.id, c]))
   // A missing file leaves some characters without a body, and their groups stay at home.
-  const dogs = await loadDog({ renderer, scene, camera, field, quality }).catch((error) => console.warn('The dog is missing:', error))
+  const dogs = await loadDog({ renderer, scene, camera, field, quality, animals }).catch((error) => console.warn('The dog is missing:', error))
   const groups = known.filter(({ members }) => members.every(({ id, animal }) => (animal ? dogs : characters.get(id)?.levels)))
   const material = clothMaterial(field)
   await prepare({ renderer, scene, camera, material, characters })

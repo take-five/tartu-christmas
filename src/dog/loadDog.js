@@ -4,11 +4,12 @@ import { unpacked } from '../people/characters.js'
 import { compile, pause, warmUp } from '../render/loading.js'
 import { DogDrawing } from './DogDrawing.js'
 
-/** Loads the dog in small steps, and draws both of its models once with bones of zero size. */
-export async function loadDog({ renderer, scene, camera, field, quality }) {
-  const [data, map] = await Promise.all([read(), new THREE.TextureLoader().loadAsync('./tex/dog.webp')])
+/** Loads the dog in small steps, and draws both of its models once with bones of zero size. `animals` is the same as in carriage/loadCarriage.js. */
+export async function loadDog({ renderer, scene, camera, field, quality, animals }) {
+  const [data, picture] = await Promise.all([read(), new THREE.TextureLoader().loadAsync('./tex/dog.webp')])
   await pause()
   const { levels } = readAnimal(data)
+  const map = animals?.('dog', { levels, map: picture }) ?? picture
   // The model has its texture coordinates from the top, as in a glTF file.
   Object.assign(map, { flipY: false, colorSpace: THREE.SRGBColorSpace, anisotropy: quality.anisotropy })
   await pause()
