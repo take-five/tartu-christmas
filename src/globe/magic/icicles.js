@@ -33,7 +33,7 @@ export function growIcicles(lines, to, { near, ground, seed = 1 }) {
     if (flat < 0.3 || Math.abs(b[1] - a[1]) > flat * 0.3) continue
     const height = Math.min(a[1], b[1]) - ground((a[0] + b[0]) / 2, (a[2] + b[2]) / 2)
     if (height < HIGH) continue
-    for (let s = random() * 0.3; s < flat; s += (near ? 0.12 : 0.6) + random() * (near ? 0.3 : 0.8)) {
+    for (let s = random() * 0.3; s < flat; s += (near ? 0.24 : 0.7) + random() * (near ? 0.36 : 0.8)) {
       const t = s / flat
       const [x, y, z] = [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t)
       const group = Math.max(0, noise(x * 0.45 + 31, z * 0.45) * 2.3 - 0.86)
@@ -41,7 +41,7 @@ export function growIcicles(lines, to, { near, ground, seed = 1 }) {
       const length = Math.min(LONGEST, height * 0.3, 0.12 + group * group * (0.35 + random() * 1.15))
       if (!near && length < 0.4) continue
       const o = over * (0.15 + random() * 0.6)
-      icicle(to, [x + out[0] * o, y - thick * 0.1, z + out[1] * o], length, 0.022 + length * 0.05, near ? 4 : 3)
+      icicle(to, [x + out[0] * o, y - thick * 0.1, z + out[1] * o], length, 0.022 + length * 0.05, 3)
     }
   }
 }

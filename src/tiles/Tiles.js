@@ -44,8 +44,8 @@ export class Tiles {
   job = 0
 
   /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. `tilesFrom(x, z, detail)` gives a fixed list instead. `builder` is more for the worker, see worker.js. `plain` tiles have fewer triangles. `slice` is the most bytes of meshes in one frame. */
-  constructor({ gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, tilesFrom = null, builder = {}, plain = false, slice = Infinity, wear }) {
-    Object.assign(this, { gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, tilesFrom, builder, plain, slice, wear })
+  constructor({ gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, tilesFrom = null, builder = {}, quiet = [], plain = false, slice = Infinity, wear }) {
+    Object.assign(this, { gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, tilesFrom, builder, quiet, plain, slice, wear })
     this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
     this.worker.onmessage = ({ data }) => this.receive(data)
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
@@ -200,7 +200,7 @@ export class Tiles {
     if (name === 'ground') this.materials.dressGround?.(material)
     const mesh = name === 'bulbs' ? new THREE.Points(geometry, material) : new THREE.Mesh(geometry, material)
     mesh.userData.upload = upload
-    mesh.castShadow = near && !QUIET.has(name)
+    mesh.castShadow = near && !QUIET.has(name) && !this.quiet.includes(name)
     mesh.receiveShadow = name !== 'glow' && name !== 'bulbs'
     mesh.renderOrder = ORDER[name] ?? 0
     mesh.matrixAutoUpdate = false

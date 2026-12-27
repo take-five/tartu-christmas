@@ -14,10 +14,12 @@ const EDGE = [[0, 1, 1], [0.48, 0.94, 1], [0.86, 0.7, 1], [1, 0.32, 0.96], [0.84
 const ROWS = [EDGE, [0, 2, 4, 6].map((i) => EDGE[i]), [0, 3, 6].map((i) => EDGE[i]), [0, 4].map((i) => EDGE[i])]
 /** Snow that is narrower than this is a ledge, in metres. */
 const LEDGE = 0.25
+/** Narrower snow than this looks the same with fewer rows, also from close up. In metres. */
+const SLIM = 0.24
 /** The edge gets a new point after this many metres, on small things after the second one, and from afar after the third. */
-const STEPS = [1, 1.8, 3]
+const STEPS = [1.8, 4, 6]
 /** Snow that is wider than this has all rows of its edge, in metres. */
-const FINE = 0.4
+const FINE = 0.8
 /** Two faces that meet at a larger angle have a soft roll of snow on their ridge. */
 const RIDGE = 0.94
 /** Two faces that meet at a smaller angle look like one round surface. The number is the cosine. */
@@ -168,7 +170,7 @@ export function layBlanket(from, to, { range = [0, from.index.length], near = tr
     const parts = Math.max(1, Math.round(length / STEPS[near ? (isFine ? 0 : 1) : 2]))
     const [ta, tb] = [thickAt(a, patch) * steepAt(a), thickAt(b, patch) * steepAt(b)]
     const [oa, ob] = [cornerOut(a, out), cornerOut(b, out)]
-    const rows = ROWS[isFine ? 0 : near ? 1 : widthOf(patch) > LEDGE ? 2 : 3]
+    const rows = ROWS[isFine ? 0 : near && widthOf(patch) > SLIM ? 1 : near || widthOf(patch) > LEDGE ? 2 : 3]
     let last = null
     for (let k = 0; k <= parts; k++) {
       const t = k / parts

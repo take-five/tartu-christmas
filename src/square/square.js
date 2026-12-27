@@ -52,7 +52,7 @@ export function createSquare(field, materials, city, plain = false) {
   field.addLights('square', field.lights)
   for (const [name, builder] of Object.entries(ctx.builders)) {
     if (!builder.index.length) continue
-    const mesh = builder.mesh(materials[name], { cast: !['glow', 'pane', 'window'].includes(name), receive: name !== 'glow' })
+    const mesh = builder.mesh(materials[name], { cast: !['glow', 'pane', 'window', ...(city.magic?.quiet ?? [])].includes(name), receive: name !== 'glow' })
     if (name === 'pane') mesh.renderOrder = 2
     market.add(mesh)
   }

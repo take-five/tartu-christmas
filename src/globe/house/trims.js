@@ -10,6 +10,8 @@ const RED = rgb('#b3202c')
 const FIR = ['#1f4a34', '#2a6142', '#173c2c'].map(rgb)
 const lathe = (points, sides) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), sides)
 const ball = new THREE.SphereGeometry(1, 7, 5)
+/** Berries are 8 cm wide, so nobody sees their corners. */
+const berry = new THREE.OctahedronGeometry(1)
 const at = ([x, y, z], sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z)
 const wallNormal = ({ n }) => [n[0], 0, n[1]]
 const dim = (c, k) => c.map((v) => v * k)
@@ -73,9 +75,9 @@ export function crown(ctx, wall, o, { colour, pale, pattern }, near) {
 export function firBox(ctx, wall, o, { colour }, random) {
   const [s0, s1, y] = [o.s0 - 0.12, o.s1 + 0.12, o.y0 - 0.1]
   ctx.paint.box(wall, s0, s1, y - 0.3, y, 0.06, 0.42, colour)
-  for (let s = s0 + 0.08; s < s1; s += 0.17) {
-    ctx.fabric.add(ball, at(wall.at(s, y + 0.03, 0.27 + random.range(-0.05, 0.1)), 0.12, 0.13), random.pick(FIR))
-    if (random() < 0.5) ctx.fabric.add(ball, at(wall.at(s + 0.05, y + 0.08, 0.38), 0.04), RED)
+  for (let s = s0 + 0.08; s < s1; s += 0.21) {
+    ctx.fabric.add(ball, at(wall.at(s, y + 0.03, 0.27 + random.range(-0.05, 0.1)), 0.14, 0.14), random.pick(FIR))
+    if (random() < 0.5) ctx.fabric.add(berry, at(wall.at(s + 0.05, y + 0.08, 0.38), 0.045), RED)
   }
   ctx.snow.add(ball, at(wall.at((s0 + s1) / 2, y + 0.1, 0.22), (s1 - s0) * 0.3, 0.09, (s1 - s0) * 0.3 > 0.3 ? 0.16 : 0.12), SNOW)
 }

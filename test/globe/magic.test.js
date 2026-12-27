@@ -68,7 +68,7 @@ test('a tile of the square has thick snow, the same obstacles near and far, and 
   assert.ok(size(far) < 160_000, `${size(far)}`)
 })
 
-test('snow on a ledge has a third of the edge triangles from afar, and still reaches over the ledge', () => {
+test('snow on a ledge has half of the edge triangles from afar, and still reaches over the ledge', () => {
   const lay = (near) => {
     const [ledge, snow] = [new MeshBuilder(), new MeshBuilder()]
     ledge.poly([[0, 5, 0], [1, 5, 0], [1, 5, 0.2], [0, 5, 0.2]], [0, 1, 0], [1, 1, 1])
@@ -77,6 +77,6 @@ test('snow on a ledge has a third of the edge triangles from afar, and still rea
     return { edge: snow.index.length / 3 - 2, out: Math.min(...snow.position.filter((_, i) => i % 3 === 2)) }
   }
   const [near, far] = [lay(true), lay(false)]
-  assert.equal(far.edge * 3, near.edge)
+  assert.equal(far.edge * 2, near.edge)
   assert.ok(far.out < -0.02, `${far.out}`)
 })

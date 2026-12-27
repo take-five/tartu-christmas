@@ -21,6 +21,9 @@ const LOW = 0.35
 /** Nothing wider than this gets more snow close to a bridge, because people walk on it. */
 const PATH = 0.7
 
+/** The thick snow lies on roofs that have a shadow already, and garlands, railings and benches are small. Their shadows cost 1.3 million triangles each time the map is drawn. */
+export const QUIET = ['snow', 'fabric', 'metal', 'wood']
+
 /** What the snow globe adds to each tile and to the square. It runs once, in the worker for the tiles, so it costs nothing in a picture. */
 export function magic({ decks, terrain }) {
   const { ground } = terrain
@@ -42,6 +45,7 @@ export function magic({ decks, terrain }) {
 
   return {
     bend,
+    quiet: QUIET,
     enchant,
     /** `around` is what stands near the house, as from City.around(). */
     house: (ctx, options, build) => addHouse(ctx, { ...options, ground }, build),
