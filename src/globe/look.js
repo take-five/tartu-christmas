@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
+import { WAKE_PARS } from './wake/shader.js'
+import { FROST, WINDOW_WAKE, dressBulbsForWake, dressGlow } from './wake/look.js'
 
-/** Adds to a material of lit(): `surface` runs after its own surface and before the light, and `swap` replaces parts of its text. */
-function glaze(material, { pars = '', surface = '', swap = [] }) {
+/** Adds to a material of lit(): `surface` runs after its own surface and before the light, `vertex` can move `transformed`, and `swap` replaces parts of its text. */
+function glaze(material, { pars = '', surface = '', vertex = '', swap = [] }) {
   const { onBeforeCompile } = material
   const key = material.customProgramCacheKey.bind(material)
   material.onBeforeCompile = (shader, renderer) => {
@@ -11,11 +13,14 @@ function glaze(material, { pars = '', surface = '', swap = [] }) {
       if (!shader.fragmentShader.includes(from)) throw new Error(`The snow globe expects "${from}" in a shader`)
       shader.fragmentShader = shader.fragmentShader.replace(from, () => to)
     }
+    if (vertex) shader.vertexShader = shader.vertexShader
+      .replace('void main() {', () => `${WAKE_PARS}\nvoid main() {`)
+      .replace('#include <begin_vertex>', () => `#include <begin_vertex>\n{${vertex}}`)
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', () => `${pars}\nvoid main() {`)
       .replace('#include <lights_physical_fragment>', () => `{${surface}}\n#include <lights_physical_fragment>`)
   }
-  material.customProgramCacheKey = () => `${key()}|globe|${pars}|${surface}|${swap.join()}`
+  material.customProgramCacheKey = () => `${key()}|globe|${pars}|${surface}|${vertex}|${swap.join()}`
 }
 
 /** Pale walls look grey in blue light, so they get more colour. Walls with a strong colour, like brick, get less of it, and orange ones least. */
@@ -48,7 +53,7 @@ const WINDOW = /* glsl */ `
     }
     tint *= mix( 0.16, 1.0, smoothstep( -0.015, 0.03, shape ) );
   }
-  totalEmissiveRadiance *= tint;`
+  totalEmissiveRadiance *= tint;${WINDOW_WAKE}`
 
 /** Few single crystals that flash when the viewer moves. `share` is where there is snow. */
 const SPARKLE = /* glsl */ `
@@ -61,7 +66,13 @@ const SPARKLE = /* glsl */ `
     return share * step( 0.965, seed ) * smoothstep( 0.86, 1.0, turn ) * exp( - away * 0.09 );
   }`
 
+/** An icicle has one corner that looks down, its tip. In the frozen town it is longer. */
+const LONG_ICICLES = /* glsl */ `
+  if ( color.b > 1.0 && color.r < 0.7 && normal.y < -0.9 ) transformed.y -= ( 1.0 - awakeAt( position.xz ) ) * ( 0.12 + 0.5 * fract( sin( dot( position.xz, vec2( 12.9, 78.2 ) ) ) * 437.5 ) );`
+
 const SNOW = /* glsl */ `
+  diffuseColor.rgb *= mix( vec3( 0.8, 0.95, 1.15 ), vec3( 1.0 ), awakeAt( vWPos.xz ) );
+  if ( max( totalEmissiveRadiance.r, totalEmissiveRadiance.b ) > 0.0 ) totalEmissiveRadiance *= litAt( vWPos.xz );
   float white = smoothstep( 0.36, 0.44, min( diffuseColor.r, diffuseColor.g ) ) * step( vColor.b, 1.0 );
   if ( vColor.b > 1.0 && vColor.r < 0.7 ) {
     // Ice: clear, wet, and with light that comes through from behind.
@@ -77,16 +88,17 @@ const SNOW = /* glsl */ `
     vec2 slope = vec2( vnoise( p + vec2( 0.3, 0.0 ) ) - vnoise( p - vec2( 0.3, 0.0 ) ), vnoise( p + vec2( 0.0, 0.3 ) ) - vnoise( p - vec2( 0.0, 0.3 ) ) );
     vec3 lump = vec3( slope.x, 0.0, slope.y ) * 0.8 * ( 1.0 - smoothstep( 60.0, 200.0, length( cameraPosition - vWPos ) ) * 0.6 );
     normal = normalize( normal - white * ( viewMatrix * vec4( lump, 0.0 ) ).xyz );
-    totalEmissiveRadiance += glint( vWPos, white ) * ( vec3( 0.7, 0.75, 1.1 ) + fieldAt( vWPos ).color );
+    totalEmissiveRadiance += glint( vWPos, white ) * ( vec3( 0.7, 0.75, 1.1 ) * ( 2.2 - 1.2 * awakeAt( vWPos.xz ) ) + fieldAt( vWPos ).color );
   }`
 
 const GROUND = /* glsl */ `
+  diffuseColor.rgb *= mix( vec3( 0.78, 0.94, 1.15 ), vec3( 1.0 ), awakeAt( vWPos.xz ) );
   float white = smoothstep( 0.3, 0.6, diffuseColor.b );
   vec2 p = vWPos.xz * mat2( 0.4, 0.22, -0.22, 0.4 );
   p += 0.8 * vnoise( p * 0.5 + 4.0 );
   vec2 slope = vec2( vnoise( p + vec2( 0.3, 0.0 ) ) - vnoise( p - vec2( 0.3, 0.0 ) ), vnoise( p + vec2( 0.0, 0.3 ) ) - vnoise( p - vec2( 0.0, 0.3 ) ) );
   normal = normalize( normal - white * ( viewMatrix * vec4( slope.x * 0.55, 0.0, slope.y * 0.55, 0.0 ) ).xyz );
-  totalEmissiveRadiance += glint( vWPos, white ) * ( vec3( 0.6, 0.65, 1.0 ) + fieldAt( vWPos ).color );`
+  totalEmissiveRadiance += glint( vWPos, white ) * ( vec3( 0.6, 0.65, 1.0 ) * ( 2.4 - 1.4 * awakeAt( vWPos.xz ) ) + fieldAt( vWPos ).color );`
 
 /**
  * Smoke and halos are bulbs too, so they need no draw call of their own. `shape.y` from 2 to 3 is smoke with its place in the
@@ -118,9 +130,12 @@ function dressBulbs(material) {
 /** Changes the materials of the city for the snow globe. */
 export function dressMaterials(materials) {
   dressBulbs(materials.bulbs)
-  for (const name of ['plaster', 'paint', 'wood', 'fabric']) glaze(materials[name], { surface: RICH })
+  dressBulbsForWake(materials.bulbs)
+  dressGlow(materials.glow)
+  for (const name of ['plaster', 'paint', 'wood', 'fabric']) glaze(materials[name], { surface: RICH + FROST })
   glaze(materials.brick, { surface: BRICK })
-  glaze(materials.snow, { pars: SPARKLE, surface: SNOW })
+  glaze(materials.metal, { surface: FROST })
+  glaze(materials.snow, { pars: SPARKLE, surface: SNOW, vertex: LONG_ICICLES })
   glaze(materials.window, { surface: WINDOW })
   glaze(materials.bark, { surface: 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.07, 0.1 ), 0.55 * ( 1.0 - smoothstep( 0.2, 0.6, diffuseColor.b ) ) );' })
   glaze(materials.spruce, { swap: [['smoothstep( 0.24, 0.32, patches', 'smoothstep( 0.1, 0.2, patches'], ['vec3( 0.62, 0.68, 0.78 )', 'vec3( 0.74, 0.77, 0.88 )']], surface: 'diffuseColor.rgb *= vec3( 1.0, 1.05, 1.15 );' })

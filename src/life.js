@@ -12,6 +12,7 @@ import { loadVehicles } from './vehicles/vehicles.js'
  * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js,
  * and `world.photos` takes pictures. `without` { traffic, folk, groups } leaves out everything that drives.
  * `folk` loads other figures instead of the real people, `groups` are their street scenes, `more` their encounters, and `animals` changes the horse and the dog.
+ * `world.isStill(x, z)` tells where nothing moves.
  */
 export function loadLife({ goTo, square, materials, without = {}, ...world }) {
   const life = { people: null, buses: null, vehicles: null, scenes: null, carriage: null, encounters: null }

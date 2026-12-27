@@ -9,6 +9,7 @@ import { markOf, measure, startIn, windowsOn } from './read.js'
 import { lightWindows } from './house.js'
 import { HALO } from './roof.js'
 import { cut, reshape, swell, tallRoof } from './shape.js'
+import { BELL, belfryHeight } from '../../city/townHall/tower.js'
 import { bow, candles, firBox, garland, wallLantern } from './trims.js'
 
 const GOLD = rgb('#e8b24a')
@@ -68,20 +69,17 @@ function footAt(s, d) {
   return Math.max(0, 1 - Math.hypot(Math.max(0, Math.abs(s) - half), Math.max(0, Math.abs(d) - half)) / wide)
 }
 
-/** The town hall is the most magical house of the square: a tall crooked tower with a great clock and a star, garlands, and warm light. */
-export function addTownHall(ctx, { ring, ground, near, bend }, build) {
-  const mark = markOf(ctx)
-  build()
+/** The wall of the town hall above the square. */
+const frontOf = (walls) => walls.reduce((best, w) => (w.length > 25 && (!best || w.n[0] > best.n[0]) ? w : best), null)
+
+/** The place of the tower and the form of the roof below it. The page needs it for the bell. */
+function plan(ring, ground, bend) {
   const walls = ring.map((_, i) => wallOf(ring, i))
-  const front = walls.reduce((best, w) => (w.length > 25 && (!best || w.n[0] > best.n[0]) ? w : best), null)
+  const front = frontOf(walls)
   const [fx, , fz] = front.at(front.length / 2, 0, 2.6)
   const base = ground(fx, fz)
   const eave = base + EAVE + 0.4
-  const random = rng(1789)
-  cut(ctx, mark, eave - 0.2, near)
   const tall = tallRoof(eave, walls, { steep: STEEP, out: 0.5 })
-  reshape(ctx, mark, tall)
-
   const middle = [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / ring.length)
   const ridge = tall(middle[0], base + RIDGE, middle[1], false)[1]
   const heightOf = (y) => tall(middle[0], base + RIDGE + y, middle[1], false)[1] + LIFT
@@ -95,6 +93,33 @@ export function addTownHall(ctx, { ring, ground, near, bend }, build) {
     const move = bend.at(...p)
     return p.map((v, k) => v - (move[k] - still[k]) * UPRIGHT)
   }
+  return { walls, front, base, eave, tall, ridge, heightOf, frame, upright }
+}
+
+/** The front wall of the town hall, the ground before it, and the place [x, y, z] where the bell hangs after all bends. */
+export function bellPlace({ ring }, ground, bend) {
+  const { front, base, frame, heightOf, upright } = plan(ring, ground, bend)
+  const p = upright(...frame.at(0, heightOf(belfryHeight), 0))
+  const move = bend.at(...p)
+  return { front, base, bell: p.map((v, k) => v + move[k]) }
+}
+
+/** The bell of the city is a lamp without a rope. The page hangs a bell that swings in its place, see ../wake/Bell.js. */
+function takeBell({ position, color }, from) {
+  for (let v = from; v < position.length / 3; v++) if (BELL.every((c, k) => color[v * 3 + k] === c)) for (let k = 0; k < 3; k++) position[v * 3 + k] = position[from * 3 + k]
+}
+
+/** The town hall is the most magical house of the square: a tall crooked tower with a great clock and a star, garlands, and warm light. */
+export function addTownHall(ctx, { ring, ground, near, bend }, build) {
+  const mark = markOf(ctx)
+  build()
+  takeBell(ctx.glow, startIn(mark, ctx.glow).vertex)
+  const { walls, front, base, eave, tall, ridge, heightOf, frame, upright } = plan(ring, ground, bend)
+  const { r, n } = front
+  const random = rng(1789)
+  cut(ctx, mark, eave - 0.2, near)
+  reshape(ctx, mark, tall)
+
   const inTower = measure(frame)
   // The roof rises in a curve to the walls of the tower, so the tower grows out of it. In front the roof is far below its ridge and climbs more.
   split(ctx.roof, () => true, { from: startIn(mark, ctx.roof).index, longest: (x, y, z) => { const [s, , d] = inTower(x, y, z); return footAt(s, d) ? (near ? 0.9 : 3) : Infinity } })

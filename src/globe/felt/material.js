@@ -166,6 +166,18 @@ const SNOW_AND_ROOMS = /* glsl */ `
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.84, 0.94 ), flakes * 0.7 );
   }
 `
+/** Frost on the figures of the frozen town: more on what looks up, with a cold light at the outline. */
+const FROST = /* glsl */ `
+  float cold = 1.0 - awakeAt( vWPos.xz );
+  if ( cold > 0.001 ) {
+    float lies = inverseTransformDirection( normal, viewMatrix ).y;
+    float hoar = smoothstep( 0.3, 0.75, vnoise( vThread * 1.3 ) * 0.4 + vnoise( vThread * 0.3 ) * 0.4 + 0.45 * lies );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.68, 0.78, 0.96 ), cold * ( 0.16 + 0.54 * hoar ) );
+    totalEmissiveRadiance += vec3( 0.1, 0.17, 0.36 ) * cold * edge * edge;
+    float star = hash21( floor( vThread * 1.7 ) );
+    totalEmissiveRadiance += vec3( 0.8, 0.9, 1.2 ) * cold * hoar * step( 0.965, star ) * smoothstep( 0.7, 1.0, sin( star * 900.0 + dot( cameraPosition, vec3( 3.1, 2.3, 2.7 ) ) ) ) * smoothstep( 14.0, 5.0, eyeAway );
+  }
+`
 /** The lamps in a bus or a room are not in the light field, see people/material.js. */
 const ROOM_LIGHT = /* glsl */ `
   if ( isIndoors ) {
@@ -199,7 +211,7 @@ export function feltMaterial(field, { bones, pivot } = {}) {
     vertexPars: COMMON_VERTEX + (bones ? CROWD_VERTEX : ''),
     vertex: 'vHeight = transformed.y;',
     pars: FRAGMENT + (bones ? 'flat varying float vStyle;' : ''),
-    surface: SURFACE + (bones ? SNOW_AND_ROOMS : ''),
+    surface: SURFACE + (bones ? SNOW_AND_ROOMS : '') + (field.pars ? FROST : ''),
     emissive: SHINE + (bones ? ROOM_LIGHT : ''),
     uniforms: { yarns: { value: yarns }, charts: { value: charts }, ...(bones && { boneRows: { value: bones }, neckPivot: { value: pivot } }) },
   })

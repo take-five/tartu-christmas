@@ -12,6 +12,8 @@ import { Manners, lookAt } from './watch.js'
 const ACTIVE = 40
 /** Seconds between two looks for walls and booths before him. */
 const LOOKS = 0.2
+/** Seconds after he wakes up in which he blinks: from, to. */
+const BLINKS = [[0.25, 0.5], [0.75, 0.9], [1, 1.15]]
 /** Seconds in which he turns his head by most of the way. */
 const SLOW = 0.35
 const vec = (...p) => new THREE.Vector3(...p)
@@ -26,7 +28,7 @@ const SHOULDER = [0.36, 1.13, 0.02]
 const [ARM, FORE] = [0.4, 0.42]
 
 const REST = {
-  Base: vec(0, 0, 0), Torso: vec(0, 0.75, 0), Head: vec(-0.01, 1.35, 0), Hat: vec(-0.02, 1.725, 0),
+  Base: vec(0, 0, 0), Torso: vec(0, 0.75, 0), Head: vec(-0.01, 1.35, 0), Hat: vec(-0.02, 1.725, 0), Eyes: vec(-0.02, 1.6, 0.27),
   LUpper: vec(...SHOULDER), LFore: vec(SHOULDER[0] + ARM, SHOULDER[1], 0.02), RUpper: vec(-SHOULDER[0], ...SHOULDER.slice(1)), RFore: vec(-SHOULDER[0] - ARM, SHOULDER[1], 0.02),
 }
 
@@ -67,7 +69,7 @@ function sewSnowman(sew) {
   sewBall(sew, SKULL, 2.6, 'Head')
   const head = new Head(vec(...SKULL.at), SKULL.size)
   const k = head.size
-  for (const [side, r] of [[-1, 0.041], [1, 0.046]]) coal(sew, head.on(side * 0.36, 0.13 + side * 0.02, 0.004), r, 'Head', side)
+  for (const [side, r] of [[-1, 0.041], [1, 0.046]]) coal(sew, head.on(side * 0.36, 0.13 + side * 0.02, 0.004), r, 'Eyes', side)
   // The mouth is a row of small coals, a little higher on one side.
   for (let i = 0; i < 7; i++) {
     const t = i / 3 - 1
@@ -119,6 +121,8 @@ export class Snowman {
   clock = 0
   pause = 0
   wanted = null
+  /** Seconds since he woke up. */
+  awake = Infinity
 
   /** `lists(x, z)` returns the obstacles around a place. */
   constructor({ scene, field, city, lists }) {
@@ -138,11 +142,17 @@ export class Snowman {
     this.#pose()
   }
 
+  /** He blinks before he looks around. */
+  wakeUp() {
+    this.awake = 0
+  }
+
   update(dt, player) {
     const far = Math.hypot(player.x - this.at[0], player.z - this.at[2])
     this.puppet.show(far)
     if (far > ACTIVE) return
     this.clock += dt
+    this.awake += dt
     this.pause -= dt
     if (this.pause < 0) {
       this.pause = LOOKS
@@ -166,6 +176,8 @@ export class Snowman {
     const onTorso = (name) => torso.clone().multiply(new THREE.Matrix4().makeTranslation(...REST[name].clone().sub(REST.Torso).toArray()))
     const head = onTorso('Head').multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(nod + 0.2 * bow, turn * 0.86, 0.09 * sin(clock * 0.7) + 0.08 * lift, 'YXZ')))
     puppet.set('Head', head)
+    const shut = Math.max(0, ...BLINKS.map(([from, to]) => sin(Math.PI * Math.max(0, Math.min(1, (this.awake - from) / (to - from))))))
+    puppet.set('Eyes', head.clone().multiply(new THREE.Matrix4().makeScale(1, 1 - 0.9 * shut, 1).setPosition(REST.Eyes.clone().sub(REST.Head))))
     // The brim is where the fingers take the hat, on his right side.
     const onHead = (p) => p.clone().sub(REST.Head).applyMatrix4(head)
     const off = vec(-0.16, 0.24, 0.05).multiplyScalar(lift)
