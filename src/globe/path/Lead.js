@@ -18,7 +18,7 @@ export class Lead {
     this.#quiet = 0
   }
 
-  /** `turn` is the stage that waits, `away` the metres to its place, and `isFlying` tells that the player cannot use the key. `isBusy` is true during a wave. */
+  /** `turn` is the stage that waits, `away` the metres to its place, and `isFlying` tells that the player cannot use the key. `isBusy` is true in the first seconds of a wave. */
   update(dt, { turn, away = Infinity, isFlying = false, isBusy = false }) {
     if (isBusy) {
       this.text = ''

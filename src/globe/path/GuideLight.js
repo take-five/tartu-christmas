@@ -17,7 +17,7 @@ export class GuideLight {
     this.mesh = createBeam()
   }
 
-  /** `turn` is the stage that waits, or null. `since` is the seconds after the last press, or null. */
+  /** `turn` is the stage to which the beam leads, or null. `since` is the seconds after the last press, or null. */
   update(dt, turn, since, time, player, isCalm) {
     const goal = turn && (turn === this.#stage || !this.#strength) ? 1 : 0
     if (goal && turn !== this.#stage) this.#stand(turn)
