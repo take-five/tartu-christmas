@@ -11,7 +11,7 @@ const APART = 0.0011
 const GLASS = [[1, 1, 2.4], [2.76, 0.4, 1.1], [5.4, 0.22, 0.5]]
 
 /** Adds tones that fade. Two multiplications for each sample are much faster than a sine and a power. */
-function ring(out, rate, note, tones, apart = 0) {
+export function ring(out, rate, note, tones, apart = 0) {
   const pairs = apart ? [-apart, apart] : [0]
   for (const [share, loud, lasts] of tones) for (const d of pairs) {
     const w = (2 * Math.PI * note * share * (1 + d)) / rate
@@ -28,7 +28,7 @@ function ring(out, rate, note, tones, apart = 0) {
 }
 
 /** Makes the loudest sample 1, starts within a millisecond and ends in silence. */
-function finish(out, rate) {
+export function finish(out, rate) {
   const most = out.reduce((max, v) => Math.max(max, Math.abs(v)), 0)
   const [start, end] = [rate * 0.001, rate * 0.4]
   for (let i = 0; i < out.length; i++) out[i] *= (Math.min(1, i / start) * Math.min(1, (out.length - i) / end)) / most

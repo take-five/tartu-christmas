@@ -1,0 +1,56 @@
+import { HARNESS, bellSamples as harnessSamples } from '../../sound/Carriage.js'
+import { bellSamples, glassSamples } from '../wake/ringing.js'
+import { hertz } from './scale.js'
+import { babble, coldAir, crackle, creak, level, plucked, steady, struck, stroke, underGlass, winding } from './tones.js'
+
+/** Seconds of the echo, which are in the notes already. An echo that is computed while the page runs costs much more. */
+const DOME = { wet: 0.5, seconds: 1.6 }
+/** A tongue of steel in the comb of a music box: almost only its own note, and a short bright start. */
+const TINE = [[1, 1, 3.4], [2.01, 0.05, 1.1], [6.27, 0.15, 0.3], [17.5, 0.035, 0.06]]
+/** A plate of steel over a box of wood, with a soft hammer. */
+const CELESTA = [[1, 1, 2.1], [3.98, 0.2, 0.6], [9.9, 0.03, 0.12]]
+const SMALL_BELL = [[1, 1, 3], [2, 0.42, 2], [3, 0.22, 1.3], [4.2, 0.1, 0.5]]
+/** A church bell without the minor third of a real one, because that note is not in the key. */
+const FAR_BELL = [[0.5, 0.5, 8], [1, 1, 6], [2, 0.6, 3.4], [3, 0.28, 2], [4, 0.14, 1.1]]
+const PAD = [[1, 1], [2, 0.4], [3, 0.12]]
+const PIPE = [[1, 1], [2, 0.16], [3, 0.14], [5, 0.03]]
+/** A glass that somebody rubs with a wet finger. */
+const RUBBED = [[1, 1], [2, 0.22], [3, 0.1], [4, 0.05]]
+
+/** Each instrument is made at some notes, and plays the notes between them faster or slower. */
+const notesOf = (name, notes, make) => notes.map((note) => ({ name: `${name}${note}`, instrument: name, note, make: (rate) => make(rate, note) }))
+const row = (name, seeds, make) => seeds.map((seed, i) => ({ name: `${name}${i}`, make: (rate) => [make(rate, seed)] }))
+
+/** Everything that the globe hears and no recording gives: { name, make(rate) }. `make` returns the sides of the sound. A `loop` can go round. */
+export const SAMPLES = [
+  ...notesOf('tine', [56, 68, 78, 87], (rate, note) => underGlass(struck(rate, { note, seconds: 3.4, tones: TINE.map(([share, loud, lasts]) => [share, loud, lasts * (note > 80 ? 0.75 : 1)]), knock: 0.25 }), rate, DOME)),
+  ...notesOf('celesta', [80, 92], (rate, note) => underGlass(struck(rate, { note, seconds: 2.4, tones: CELESTA, knock: 0.08 }), rate, DOME)),
+  ...notesOf('string', [46, 56, 66], (rate, note) => underGlass(plucked(rate, { note, seconds: 2 }), rate, DOME)),
+  ...notesOf('smallBell', [92], (rate, note) => underGlass(struck(rate, { note, seconds: 3, tones: SMALL_BELL, apart: 0.0006 }), rate, DOME)),
+  ...notesOf('pad', [46, 58], (rate, note) => [steady(rate, { note, tones: PAD, beat: 0.5 })]).map((one) => ({ ...one, loop: true })),
+  ...notesOf('pipe', [48, 60, 72], (rate, note) => [steady(rate, { note, tones: PIPE, beat: 1 })]).map((one) => ({ ...one, loop: true })),
+  ...notesOf('rubbed', [72], (rate, note) => [steady(rate, { note, tones: RUBBED, beat: 0.5 })]).map((one) => ({ ...one, loop: true })),
+  { name: 'townBell', make: (rate) => [bellSamples(rate)] },
+  { name: 'glass', make: (rate) => [glassSamples(rate)] },
+  { name: 'churchBell', make: (rate) => [level(struck(rate, { note: 63, seconds: 7, tones: FAR_BELL, apart: 0.0009, knock: 0.3 }), 0.55)] },
+  ...HARNESS.map((seed) => ({ name: `harness${seed}`, make: (rate) => [harnessSamples(rate, seed)] })),
+  { name: 'coldAir', loop: true, make: (rate) => [coldAir(rate)] },
+  { name: 'crackle', loop: true, make: (rate) => [crackle(rate)] },
+  { name: 'winding', make: (rate) => [winding(rate)] },
+  ...row('ice', [21, 22, 23], (rate, seed) => creak(rate, { seed, seconds: 1.1 + (seed % 3) * 0.3, tones: [310, 720, 1650], steps: [9, 70], q: 14 })),
+  ...row('pane', [31, 32], (rate, seed) => creak(rate, { seed, seconds: 0.8, tones: [1900, 3100, 4700], steps: [30, 150], q: 26 })),
+  ...row('timber', [41, 42, 43], (rate, seed) => creak(rate, { seed, seconds: 0.7 + (seed % 2) * 0.35, tones: [260, 540, 980], steps: [24, 95], q: 7 })),
+  ...row('stroke', [51, 52, 53, 54], (rate, seed) => stroke(rate, { seed })),
+  ...row('small', [61, 62, 63, 64, 65, 66], (rate, seed) => babble(rate, { seed, note: 3, long: [0.11, 0.2], bright: 900 })),
+  ...row('large', [71, 72, 73, 74, 75, 76], (rate, seed) => babble(rate, { seed, note: -3, long: [0.16, 0.3], bright: 520 })),
+  ...row('bear', [81, 82, 83], (rate, seed) => babble(rate, { seed, note: -8, long: [0.24, 0.4], bright: 330 })),
+]
+
+/** The names of a row like `ice`, whose sounds take turns. */
+export const rowOf = (name) => SAMPLES.map((one) => one.name).filter((one) => one.replace(/\d$/, '') === name)
+
+/** The sound of an instrument that is nearest to a note, and how fast it plays to become that note. */
+export function soundFor(instrument, note) {
+  const [best] = SAMPLES.filter((one) => one.instrument === instrument).sort((a, b) => Math.abs(a.note - note) - Math.abs(b.note - note))
+  return { name: best.name, rate: hertz(note) / hertz(best.note) }
+}

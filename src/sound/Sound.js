@@ -10,7 +10,7 @@ const choice = createChoice('tartu-sound')
 /**
  * Starts the sounds after the first click or key, because a browser allows none before it, and not before `ready`.
  * Without sound nothing is downloaded. `fetchPack()` loads public/sound.bin. Create it while the page waits for the worker.
- * `more` and `isStill` are for the Mixer.
+ * `world` tells what this world sounds like, see src/stage.js, and `isStill` is for the Mixer.
  */
 export class Sound {
   isOn = choice.read() !== 'off'
@@ -18,8 +18,8 @@ export class Sound {
   context = new AudioContext({ latencyHint: 'interactive' })
   mixer = null
 
-  constructor({ city, fetchPack, ready, more, isStill }) {
-    Object.assign(this, { city, fetchPack, ready, more, isStill })
+  constructor({ city, fetchPack, ready, world = {}, isStill }) {
+    Object.assign(this, { city, fetchPack, ready, world, isStill })
     for (const type of GESTURES) addEventListener(type, () => this.wake(), { capture: true, passive: true })
     document.addEventListener('visibilitychange', () => this.wake())
   }
@@ -47,8 +47,11 @@ export class Sound {
 
   async load() {
     await this.ready
-    const sounds = await decode(this.context, unpack(await this.fetchPack()))
-    this.mixer = new Mixer(this.context, sounds, this.city, { more: this.more, isStill: this.isStill })
+    const { leftOut = [], prepare, createParts } = this.world
+    const pack = unpack(await this.fetchPack())
+    for (const name of leftOut) pack.delete(name)
+    const [recorded, made] = await Promise.all([decode(this.context, pack), prepare?.(this.context)])
+    this.mixer = new Mixer(this.context, new Map([...recorded, ...(made ?? [])]), this.city, { createParts, isStill: this.isStill })
     if (this.isOn) this.mixer.fade(1, 2)
   }
 

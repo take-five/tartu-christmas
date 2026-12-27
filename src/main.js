@@ -109,7 +109,7 @@ async function start(stage) {
   const sky = stage.createSky()
   scene.add(...square.objects, sky, shadow.light, shadow.light.target)
   let startSound
-  const sound = new Sound({ city, fetchPack: () => fetchFile('./sound.bin', 'arrayBuffer'), ready: new Promise((done) => { startSound = done }), more: stage.sounds, isStill })
+  const sound = new Sound({ city, fetchPack: () => fetchFile('./sound.bin', 'arrayBuffer'), ready: new Promise((done) => { startSound = done }), world: stage.sounds, isStill })
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),

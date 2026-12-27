@@ -2,13 +2,12 @@ import { Channel } from '../../sound/Channel.js'
 import { hear } from '../../sound/ear.js'
 import { rng } from '../../random.js'
 import { SQUARE } from './districts.js'
-import { bellSamples, glassSamples } from './ringing.js'
 import { STROKES } from './swing.js'
 import { STAR } from './Wake.js'
 
 /** The belfry of the town hall. The bell is loud on the whole square. */
 const TOWER = { x: SQUARE.from[0] - 9, y: 35, z: SQUARE.from[1] + 3, near: 60, reach: 700 }
-const LOUD = { bell: 0.6, glass: 0.05, star: 0.09, ice: 0.035, air: 0.12 }
+const LOUD = { bell: 0.42, glass: 0.05, star: 0.09, ice: 0.035, air: 0.12 }
 /** The notes of the wave rise over two and a half octaves without half tones, so any two of them sound well together. As shares of 1000 Hz. */
 const SCALE = [0, 2, 4, 7, 9]
 const noteAt = (step) => 0.415 * 2 ** ((SCALE[step % 5] + 12 * Math.floor(step / 5)) / 12)
@@ -21,16 +20,10 @@ export class WakeSound {
     this.output = new GainNode(context)
     this.output.connect(world)
     this.tower = new Channel(context, this.output)
-    this.bell = this.#buffer(bellSamples(context.sampleRate))
-    this.glass = this.#buffer(glassSamples(context.sampleRate))
+    this.bell = sounds.get('townBell').buffer
+    this.glass = sounds.get('glass').buffer
     wake.on('ring', () => this.#play())
     wake.on('change', () => this.#hush())
-  }
-
-  #buffer(samples) {
-    const buffer = this.context.createBuffer(1, samples.length, this.context.sampleRate)
-    buffer.copyToChannel(samples, 0)
-    return buffer
   }
 
   #note(buffer, when, gain, output, { rate = 1, pan = 0 } = {}) {

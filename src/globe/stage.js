@@ -10,10 +10,10 @@ import { createGlass } from './glass.js'
 import { HAZE, STRENGTH, SUN, layFog } from './light.js'
 import { createIceSheet, dressMaterials } from './look.js'
 import { preparePage } from './page.js'
+import { globeSounds } from './sound/globeSounds.js'
 import { GLOBE_VIEWS } from './views.js'
 import { createChoice } from '../ui/choice.js'
 import { Wake } from './wake/Wake.js'
-import { WakeSound } from './wake/WakeSound.js'
 import { createStory } from './wake/story.js'
 import { showWake, wakeField, wakeUniforms } from './wake/shader.js'
 import { place } from '../square/layout.js'
@@ -64,7 +64,7 @@ export const GLOBE = {
     },
   },
   life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => heroes(world, wake), animals: sewAnimal },
-  sounds: [(parts) => new WakeSound(parts, wake)],
+  sounds: globeSounds(wake),
   isStill: (x, z) => !wake.isAwake(x, z),
   createStory: (world) => createStory(wake, world),
 }
