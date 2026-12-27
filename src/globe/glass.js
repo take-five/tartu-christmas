@@ -78,7 +78,11 @@ export function createGlass() {
         // Outside these heights no window is reflected.
         float light = ball.y < 22.0 || ball.y > 54.0 ? 0.0 : 0.8 * pane( a, vec2( 8.0, 11.0 ) ) + 0.55 * pane( b, vec2( 6.0, 9.0 ) ) + 0.5 * pane( c, vec2( 7.0, 9.0 ) );
         colour += vec3( 0.3, 0.4, 0.75 ) * ( light * ( 0.24 + 0.2 * soft ) + band * 0.09 );
-        if ( aurora > 0.0 && v.y > 0.05 ) colour += 1.9 * aurora * ( curtain( ball, 24.0, 0.1 ) + 0.7 * curtain( ball + vec2( 70.0, 0.0 ), 44.0, 0.63 ) );
+        if ( aurora > 0.0 && v.y > 0.05 ) {
+          // The room behind the glass becomes darker, so that the lights are the brightest thing above.
+          colour *= 1.0 - 0.6 * aurora * smoothstep( 0.05, 0.3, v.y );
+          colour += 3.0 * aurora * ( curtain( ball, 24.0, 0.1 ) + 0.7 * curtain( ball + vec2( 70.0, 0.0 ), 44.0, 0.63 ) );
+        }
         // Frost climbs up from the snow, and the far drifts fade into it.
         float frost = smoothstep( 9.0, -2.0, degrees( asin( v.y ) ) - 11.0 * soft );
         colour = mix( colour, mix( haze, GLOW, pow( max( 0.0, dot( v, sun ) ), 4.0 ) * 0.75 ), frost * 0.85 );
