@@ -17,13 +17,13 @@ export function stay({ at: [x, z], heading }, random, lasts = random.range(...LA
  * People who stay at one place. A member stands at `at`, metres to the right and forward as the scene looks, and looks along `faces`, radians
  * to the left of that. `poses` are clips that the person changes. `room` lists more places that others walk around, for example between a camera
  * and the people in front of it. `story` makes an object with update(dt, player) and `offers`, for a scene in which the player takes part.
- * With `isBusy` it keeps the scene for some time, and `things` are more obstacles for the player.
+ * `piece` is the music of a story, see music/Performance.js. With `isBusy` it keeps the scene for some time, and `things` are more obstacles for the player.
  */
 export class StandingGroup {
   s = 0
 
-  constructor({ members, room = [], story }, { spot, length }, { walk, random, s = 0, world }) {
-    Object.assign(this, { members, spot, length, walk, random, s })
+  constructor({ members, room = [], story, piece }, { spot, length }, { walk, random, s = 0, world }) {
+    Object.assign(this, { members, spot, length, walk, random, s, piece })
     for (const p of members) {
       Object.assign(p, this.place(p.at), { facing: spot.heading + (p.faces ?? 0), changes: random() * KEEPS[1], group: this })
       p.heading = p.facing

@@ -4,6 +4,7 @@ import { addViolin, addViolinCase } from '../wear/violin.js'
 /** A violinist on Küüni street with an open case for coins. */
 export const musician = {
   name: 'musician',
+  piece: 'bourree',
   members: [
     {
       id: 'm9', size: 1, at: [0, 0], pose: 'pose-violinRest',
