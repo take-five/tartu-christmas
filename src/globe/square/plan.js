@@ -34,10 +34,13 @@ export const BARRELS = [[33.4, -11.3], [34, -10.6], [75.3, -12], [95.6, -12], [8
 /** Round lamps hang between the lanterns of each side of the square. */
 export const LAMP_LINES = [LANTERNS.filter(({ v }) => v < 0), LANTERNS.filter(({ v }) => v > 0 )]
 
+/** The snowman beside the way from the gate to the tree, and the place [u, v] that he looks at. */
+export const SNOWMAN = { u: 118, v: -5.2, to: [132, 3] }
+
 const circle = (r) => ({ u, v }) => ({ at: place(u, v), r })
 /** Circles that the paths of the city do not cross, because people do not know about these things. */
 export const TAKEN = [
-  ...BOOTHS.map(circle(2)), ...BAUBLES.map((b) => circle(b.r + 0.4)(b)), ...BRAZIERS.map(circle(0.8)),
+  ...BOOTHS.map(circle(2)), ...BAUBLES.map((b) => circle(b.r + 0.4)(b)), ...BRAZIERS.map(circle(0.8)), circle(1.2)(SNOWMAN),
   ...[-1, 1].map((side) => circle(2.6)({ u: GATE.u, v: GATE.v + (side * (GATE.open + GATE.pier)) / 2 })),
 ]
 /** The roofs of the glass houses, which get their full snow in the globe. */

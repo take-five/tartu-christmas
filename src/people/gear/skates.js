@@ -69,8 +69,12 @@ export const skateGeometry = () => joinParts([
   ...[0.3, 0.2, 0.1].map((z, i) => ({ geometry: new THREE.BoxGeometry(0.3, 0.005, 0.016).rotateX(0.5).translate(0, 0.087 + i * 0.013, z), colour: LACE })),
 ])
 
+/** Felt boots are thick and round, so the sole and the blade stay below them, in shares of the boot. */
+const BELOW_FELT = [0.62, 0.9]
+
 /** Where the skates of a character sit in its rest pose: { bone, matrix } for each foot. */
-export function fitSkates({ levels, skeleton }) {
+export function fitSkates({ levels, skeleton, isFelt }) {
+  const [wide, long] = isFelt ? BELOW_FELT : [1, 1]
   const { position, part } = levels[0].attributes
   const points = []
   for (let i = 0; i < position.count; i++) {
@@ -85,7 +89,7 @@ export function fitSkates({ levels, skeleton }) {
     const box = new THREE.Box3()
     for (const p of points) if (p.x * ankle.x > 0) box.expandByPoint(p.clone().applyMatrix4(straight))
     const [middle, size] = [box.getCenter(new THREE.Vector3()), box.getSize(new THREE.Vector3())]
-    const scale = new THREE.Matrix4().makeScale(size.x + 2 * ROOM, 1, size.z + 2 * ROOM).setPosition(middle.x, 0, middle.z)
+    const scale = new THREE.Matrix4().makeScale((size.x + 2 * ROOM) * wide, 1, (size.z + 2 * ROOM) * long).setPosition(middle.x, 0, middle.z)
     return { bone, matrix: new THREE.Matrix4().makeRotationY(angle).multiply(scale) }
   })
 }
