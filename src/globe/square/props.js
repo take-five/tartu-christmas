@@ -2,9 +2,11 @@ import * as THREE from 'three'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { smallSpruce } from '../../geo/spruce.js'
 import { rng } from '../../random.js'
-import { LANTERNS, place } from '../../square/layout.js'
+import { FOUNTAIN, LANTERNS, place } from '../../square/layout.js'
 import { beam, propFrame } from '../../square/propFrame.js'
+import { rinkFloor } from '../../square/rink.js'
 import { heap } from '../magic/drifts.js'
+import { icicle } from '../magic/icicles.js'
 import { BARRELS, BAUBLES, BRAZIERS, GLASS_HOUSES, LAMP_LINES, PRESENTS, SLEDS, SPRUCES } from './plan.js'
 
 const [IRON, GOLD, WOOD] = [rgb('#23242c'), rgb('#e0b060'), rgb('#8f6a50')]
@@ -41,6 +43,23 @@ function brazier(ctx, item, ground) {
   }
   ctx.field.add(x, y + 1.5, z, '#ff8434', 38, 11)
   ctx.colliders.push({ x, z, r: 0.5 })
+}
+
+/** Snow and ice on the fountain, because its students have left the plinth. */
+function frozenFountain(ctx, ground, random) {
+  const [x, z] = place(FOUNTAIN.u, FOUNTAIN.v)
+  const y = rinkFloor(ground)
+  const cushion = [[0.68, 1.5], [0.76, 1.62], [0.72, 1.8], [0.55, 1.98], [0.3, 2.1], [0, 2.14]].map(([r, h]) => new THREE.Vector2(r, h))
+  ctx.snow.add(new THREE.LatheGeometry(cushion, 24), at(x, y, z), SNOW)
+  const ring = (count, r, h, most) => {
+    for (let k = 0; k < count; k++) {
+      const a = (k / count) * Math.PI * 2 + random() * 0.1
+      const long = most * (0.25 + 0.75 * random() ** 1.6)
+      icicle(ctx.snow, [x + Math.sin(a) * r, y + h, z + Math.cos(a) * r], long, 0.03 + long * 0.05, 6)
+    }
+  }
+  ring(26, 0.64, 1.56, 0.95)
+  ring(110, FOUNTAIN.radius + 0.15, 0.72, 0.5)
 }
 
 const RIBBONS = ['#f0dcb0', '#c8333c', '#f0dcb0', '#3f62a3'].map(rgb)
@@ -124,6 +143,7 @@ export function addProps(ctx, ground) {
   for (const item of BARRELS) barrel(ctx, item, ground)
   for (const line of LAMP_LINES) lampLine(ctx, line, ground, random)
   for (const house of GLASS_HOUSES) glassRoof(ctx, house, ground)
+  frozenFountain(ctx, ground, rng(1998))
   for (const { u, v, height } of SPRUCES) {
     const [x, y, z] = spot({ u, v }, ground)
     smallSpruce(ctx, x, y - 0.1, z, height, random)

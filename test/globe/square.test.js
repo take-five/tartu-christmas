@@ -30,6 +30,12 @@ test('the new things do not stand in the stands and lanterns of the market', () 
   for (const { u, v } of [...BOOTHS, ...BAUBLES]) { const [x, z] = place(u, v); assert.ok(isFree(x, z, ground(x, z)), `${u}, ${v}`) }
 })
 
+test('the bronze students are not in the globe, and other bronze figures are', () => {
+  const kinds = new Set([...city.byTile.things.values()].flat().map(({ kind }) => kind))
+  assert.equal(kinds.has('kissingStudents'), false)
+  assert.ok(kinds.size > 10, `${[...kinds]}`)
+})
+
 test('the player walks from the gate over the whole square', () => {
   const { from } = GLOBE_VIEWS[0]
   const obstacles = [...old.colliders, ...ctx.colliders]
