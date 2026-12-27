@@ -2,10 +2,12 @@ import * as THREE from 'three'
 import { wallOf } from '../../city/facade.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { rng } from '../../random.js'
+import { rod } from '../../square/propFrame.js'
 import { noise } from '../magic/noise.js'
 import { strip } from '../magic/wind.js'
 import { markOf, measure, windowsOn } from './read.js'
 import { lightWindows } from './house.js'
+import { smoke } from './roof.js'
 import { cut, reshape } from './shape.js'
 import { candles, wallLantern } from './trims.js'
 
@@ -15,7 +17,8 @@ const [EAVE, NECK] = [13.6, [7.95, 9.35]]
 const LEAN = 0.0068
 const [WINE, CREAM, TEAL, OCHRE] = ['#a02c3c', '#efe0c4', '#2f7478', '#d39a3c'].map(rgb)
 const WHITE = [0.8, 0.82, 0.92]
-const DARK = rgb('#4a3038')
+const DARK = rgb('#3a2228')
+const [LID, BROW, NOSE, ROSE] = ['#dca594', '#6b4031', '#d47f6d', '#d9707a'].map(rgb)
 
 /** Each second stitch is darker, so wool looks knitted from the street. */
 const stitch = (colour, k) => (k % 2 ? colour : colour.map((c) => c * 0.62))
@@ -42,7 +45,7 @@ function loft(builder, rows, colourOf) {
 function nightcap(ctx, front, eave, near) {
   const [rows, sides] = near ? [39, 48] : [8, 12]
   const half = front.length / 2
-  const path = (t) => ({ s: half + 5.6 * t ** 2.3, y: eave + 0.2 + 7.4 * (1 - (1 - t) ** 1.7) - 4.4 * t ** 5, d: -4.3 + 1.6 * t })
+  const path = (t) => ({ s: half + 5.6 * t ** 2.3, y: eave + 0.2 + 8 * (1 - (1 - t) ** 1.7) - 4.4 * t ** 5, d: -4.3 + 3.6 * t })
   const list = Array.from({ length: rows + 1 }, (_, k) => {
     const t = k / rows
     const c = path(t)
@@ -119,19 +122,26 @@ function scarf(ctx, front, base, near) {
   ctx.fabric.add(new THREE.SphereGeometry(0.56, near ? 14 : 6, near ? 10 : 4), new THREE.Matrix4().makeScale(1.05, 0.95, 0.6).setPosition(...front.at(L - 0.75, base + NECK[0] + 0.55, 0.52)), TEAL)
 }
 
-/** The closed shutters of the upper floor are two closed eyes with lashes. */
-function eyes(ctx, front, base, near) {
-  const out = [front.n[0], 0, front.n[1]]
+/** A sleeping face around the upper windows: eyelids over the two closed shutters, brows, a nose with breath, and cheeks. It is large, so that it can be read across the square. */
+function sleep(ctx, front, base, near) {
+  const parts = near ? 12 : 5
+  const half = front.length / 2
+  const turn = new THREE.Matrix4().makeRotationY(Math.atan2(front.n[0], front.n[1]))
+  const [round, lid, under] = [[], [0, Math.PI / 2], [Math.PI / 2, Math.PI / 2]].map((part) => new THREE.SphereGeometry(1, near ? 20 : 8, near ? 8 : 4, 0, Math.PI * 2, ...part))
+  const put = (builder, shape, [s, y, d], size, colour) => builder.add(shape, turn.clone().scale(new THREE.Vector3(...size)).setPosition(...front.at(s, base + y, d)), colour)
+  const line = (points, r, colour) => { for (let k = 1; k < points.length; k++) rod(ctx.paint, front.at(...points[k - 1]), front.at(...points[k]), r, colour) }
   for (const side of [-1, 1]) {
-    const [s, y] = [front.length / 2 + side * 1.93, base + 10.75]
-    const p = (a, r) => front.at(s + Math.cos(a) * r * 1.05, y - Math.sin(a) * r * 0.8, -0.1)
-    const parts = near ? 12 : 4
-    for (let k = 0; k < parts; k++) {
-      const [a, b] = [0, 1].map((i) => 0.12 + ((Math.PI - 0.24) * (k + i)) / parts)
-      ctx.paint.poly([p(a, 0.4), p(b, 0.4), p(b, 0.5), p(a, 0.5)], out, DARK)
-    }
-    for (const a of [0.5, 1.05, 1.57, 2.09, 2.64]) ctx.paint.poly([p(a - 0.07, 0.48), p(a + 0.07, 0.48), p(a + 0.03, 0.74), p(a - 0.03, 0.74)], out, DARK)
+    const [s, y] = [half + side * 1.93, 10.62]
+    put(ctx.paint, lid, [s, y, 0.12], [0.98, 0.86, 0.3], LID)
+    put(ctx.paint, under, [s, y, 0.12], [0.98, 0.6, 0.3], LID)
+    const edge = (a, out) => [s + Math.cos(a) * out, base + y + 0.12 - Math.sin(a) * out * 0.66, 0.18 + 0.26 * Math.sin(a) ** 0.5]
+    line(Array.from({ length: parts + 1 }, (_, k) => edge((Math.PI * k) / parts, 0.95)), 0.085, DARK)
+    for (const a of [0.3, 0.85, 1.4, 1.95, 2.5]) line([edge(a + (Math.PI / 2 - 1.4), 0.95), edge(a + (Math.PI / 2 - 1.4), 1.5)], 0.06, DARK)
+    line(Array.from({ length: parts + 1 }, (_, k) => { const t = (k / parts) * 2 - 1; return [s + t * 0.85, base + 11.68 + 0.34 * (1 - t * t), 0.26] }), 0.12, BROW)
+    put(ctx.fabric, round, [half + side * 2.75, 9.62, 0.1], [0.46, 0.36, 0.16], ROSE)
   }
+  put(ctx.paint, round, [half, 9.95, 0.25], [0.52, 0.46, 0.6], NOSE)
+  smoke(ctx, front.at(half + 0.3, base + 9.8, 1), 0.55)
 }
 
 /** The Leaning House sleeps while it leans: it has a nightcap and a scarf, and its plan, windows and colours stay. */
@@ -146,11 +156,16 @@ export function addLeaningHouse(ctx, { ring, ground, near }, build) {
   for (const wall of walls) {
     const windows = windowsOn(ctx, mark, wall)
     lightWindows(ctx, windows, random)
-    for (const o of windows) if (o.y0 > base + 4.5 && random() < 0.5) candles(ctx, wall, o)
+    // It is dark behind the face, because the house sleeps.
+    const { win } = ctx.builders.window
+    for (const o of windows) {
+      if (wall === front && o.y0 > base + 9) for (let v = o.first; v < o.first + o.count; v++) win[v * 4 + 3] = 0.1
+      else if (o.y0 > base + 4.5 && random() < 0.5) candles(ctx, wall, o)
+    }
   }
   // The first tilt is that of the real house, which its own module has made for the rest.
   const added = markOf(ctx)
-  eyes(ctx, front, base, near)
+  sleep(ctx, front, base, near)
   nightcap(ctx, front, base + EAVE, near)
   scarf(ctx, front, base, near)
   wallLantern(ctx, front, 0.7, base + 3.2, { near, random })
