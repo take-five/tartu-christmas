@@ -1,9 +1,12 @@
 import { compile, pause } from '../../../render/loading.js'
+import { Tractor } from '../../../tractor/Tractor.js'
 import { Pair } from './Pair.js'
 import { Snowman } from './Snowman.js'
+import { toyTractor } from './toyTractor.js'
 
 /** The figures of the snow globe that are more than a part of the crowd, for encounters/loadEncounters.js. They stand still until `wake` reaches them. */
-export function heroes({ renderer, camera, scene, field, city, square, tiles, people }, wake) {
+export function heroes(world, wake) {
+  const { renderer, camera, scene, field, city, square, tiles, people } = world
   // They come while the player looks around, so each step of the work has its own frame.
   const prepare = async (group, textures) => {
     for (const texture of textures) {
@@ -32,5 +35,15 @@ export function heroes({ renderer, camera, scene, field, city, square, tiles, pe
     if (!was) snowman.wakeUp()
     watch(dt, player)
   }
-  return { pair, snowman }
+  const tractor = new Tractor(world, toyTractor(prepare))
+  // In the frozen town it stands on its way.
+  tractor.round.isAway = false
+  const drive = tractor.update.bind(tractor)
+  tractor.update = (dt, player) => {
+    const { place } = tractor.round
+    const isAwake = wake.isAwake(place.x, place.z)
+    tractor.state.lamps.value = Number(isAwake)
+    drive(isAwake ? dt : 0, player)
+  }
+  return { pair, snowman, tractor }
 }

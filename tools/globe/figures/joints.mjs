@@ -3,6 +3,7 @@
 import { felt } from '../../../test/globe/felt/folk.js'
 import { FIGURES } from '../../../src/globe/felt/figures/builds.js'
 import { REST } from '../../../src/globe/felt/heroes/Snowman.js'
+import { REST as TRACTOR } from '../../../src/globe/felt/heroes/toyTractor.js'
 import { HER, HIM, jointsOf } from '../../../src/globe/felt/heroes/students.js'
 
 const { characters } = await felt()
@@ -20,7 +21,7 @@ function ends(places) {
   return { LFinger2: LHand.clone().addScaledVector(way, 0.1), LFinger01: LHand.clone().addScaledVector(way, 0.04).setZ(0.05), LToe0: LFoot.clone().setZ(0.12) }
 }
 // The heroes of the square have bones of their own.
-for (const [id, places] of Object.entries({ him: jointsOf(HIM), her: jointsOf(HER), snowman: REST })) {
+for (const [id, places] of Object.entries({ him: jointsOf(HIM), her: jointsOf(HER), snowman: REST, tractor: TRACTOR })) {
   out[id] = { names: Object.keys(places), joints: Object.fromEntries(Object.entries({ ...places, ...ends(places) }).map(([name, at]) => [name, at.toArray()])), cup: null }
 }
 console.log(JSON.stringify(out))

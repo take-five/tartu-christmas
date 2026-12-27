@@ -6,8 +6,8 @@ import { TRACTOR } from './size.js'
 /** The orange lamp turns once in this time, in seconds. */
 export const TURNING = 1.9
 
-/** `spin` has the angles of the big wheels, the small wheels and the brush, `steer` the angle of the small wheels, and `beam` the direction of the orange lamp. */
-export const createState = () => ({ spin: { value: new THREE.Vector3() }, steer: { value: 0 }, beam: { value: 0 } })
+/** `spin` has the angles of the big wheels, the small wheels and the brush, `steer` the angle of the small wheels, `beam` the direction of the orange lamp, and `lamps` is 0 while all lamps are out. */
+export const createState = () => ({ spin: { value: new THREE.Vector3() }, steer: { value: 0 }, beam: { value: 0 }, lamps: { value: 1 } })
 
 export function bodyMaterial(field, state) {
   const material = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), field, {
@@ -87,7 +87,7 @@ export const SHEET = { aside: 5.5, behind: 5.5, ahead: 11 }
 /** The light of the lamps and of the orange lamp on the ground, and the dark place below the tractor. */
 export function groundLight(field, state) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...field.uniforms, beam: state.beam, fogColor: { value: new THREE.Color() }, fogDensity: { value: 0 } },
+    uniforms: { ...field.uniforms, beam: state.beam, lamps: state.lamps, fogColor: { value: new THREE.Color() }, fogDensity: { value: 0 } },
     fog: true,
     transparent: true,
     depthWrite: false,
@@ -112,7 +112,7 @@ export function groundLight(field, state) {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float fogDensity, beam;
+      uniform float fogDensity, beam, lamps;
       varying vec2 vAt, vOut;
       varying float vAway;
       void main() {
@@ -127,7 +127,7 @@ export function groundLight(field, state) {
         light += vec3( 1.0, 0.36, 0.03 ) * ( 0.012 + 0.085 * seen * seen * seen ) * smoothstep( 0.5, 1.6, away ) * smoothstep( ${SHEET.aside}, 1.2, away );
         light += vec3( 1.0, 0.05, 0.02 ) * exp( - p.x * p.x ) * smoothstep( - ${TRACTOR.rear}, - ${TRACTOR.rear + 0.4}, p.y ) * exp( ( p.y + ${TRACTOR.rear} ) * 1.2 ) * 0.05;
         float clear = exp( - fogDensity * fogDensity * vAway * vAway );
-        gl_FragColor = vec4( light, dark ) * clear;
+        gl_FragColor = vec4( light * lamps, dark ) * clear;
       }`,
   })
 }
