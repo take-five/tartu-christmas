@@ -43,16 +43,16 @@ export class Tiles {
   swaps = []
   job = 0
 
-  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. `plain` tiles have fewer triangles. `slice` is the most bytes of meshes in one frame. */
-  constructor({ gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, plain = false, slice = Infinity, wear }) {
-    Object.assign(this, { gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, plain, slice, wear })
+  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. `tilesFrom(x, z, detail)` gives a fixed list instead. `builder` is more for the worker, see worker.js. `plain` tiles have fewer triangles. `slice` is the most bytes of meshes in one frame. */
+  constructor({ gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, tilesFrom = null, builder = {}, plain = false, slice = Infinity, wear }) {
+    Object.assign(this, { gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, tilesFrom, builder, plain, slice, wear })
     this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
     this.worker.onmessage = ({ data }) => this.receive(data)
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
   }
 
   open(map, fronts, streets, heights, town, markings, hasTestRoom = false) {
-    this.worker.postMessage({ map, fronts, streets, heights, town, markings, hasTestRoom, plain: this.plain, wear: this.wear })
+    this.worker.postMessage({ map, fronts, streets, heights, town, markings, hasTestRoom, plain: this.plain, wear: this.wear, ...this.builder })
   }
 
   /** Builds the tiles that waited for a part of the city. Tiles that were built without it start again. */
@@ -95,10 +95,10 @@ export class Tiles {
 
   /** Returns false when the same tiles are wanted as before. */
   choose(x, z) {
-    if (this.reach) {
+    if (this.reach || this.tilesFrom) {
       if (this.centre && Math.hypot(x - this.centre[0], z - this.centre[1]) < STEP) return false
       this.centre = [x, z]
-      this.wanted = tilesWithin(x, z, this.reach, this.wanted)
+      this.wanted = this.tilesFrom ? this.tilesFrom(x, z, this.reach?.detail, this.wanted) : tilesWithin(x, z, this.reach, this.wanted)
       return true
     }
     const centre = centreTile(x, z, this.centre)
@@ -197,6 +197,7 @@ export class Tiles {
   mesh(name, upload, { tx, tz, near }, wear, marks) {
     const { geometry } = upload
     const material = name === 'ground' ? createGroundMaterial(this.field, this.materials, this.wearTexture(wear), marksTexture(marks), tx, tz) : this.materials[name]
+    if (name === 'ground') this.materials.dressGround?.(material)
     const mesh = name === 'bulbs' ? new THREE.Points(geometry, material) : new THREE.Mesh(geometry, material)
     mesh.userData.upload = upload
     mesh.castShadow = near && !QUIET.has(name)

@@ -22,10 +22,14 @@ export class PlayerShadow {
   light = new THREE.DirectionalLight('#9db4ea', 0.24)
   drawnAt = new THREE.Vector3(Infinity, 0, 0)
 
-  /** `reversed` is true when the renderer stores near things with a large depth. `size` is the side of the map in texels, and with 0 nothing has a shadow. */
-  constructor(reversed = false, size = 4096) {
+  /** `reversed` is true when the renderer stores near things with a large depth. `size` is the side of the map in texels, and with 0 nothing has a shadow.
+   * The last options are for another light than that of the clouds, and `direction` is about 120 m long. */
+  constructor(reversed = false, size = 4096, { colour, strength, direction = DIRECTION } = {}) {
     const { shadow } = this.light
-    this.light.position.copy(DIRECTION).negate()
+    this.direction = direction
+    if (colour) this.light.color.set(colour)
+    if (strength) this.light.intensity = strength
+    this.light.position.copy(direction).negate()
     if (!size) return
     this.light.castShadow = true
     shadow.mapSize.set(size, size)
@@ -38,7 +42,7 @@ export class PlayerShadow {
     shadow.radius = (9 * size) / 4096
     shadow.normalBias = 0.12
     shadow.autoUpdate = false
-    const turn = new THREE.Matrix4().lookAt(new THREE.Vector3(), DIRECTION, shadow.camera.up)
+    const turn = new THREE.Matrix4().lookAt(new THREE.Vector3(), direction, shadow.camera.up)
     this.axes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
     turn.extractBasis(...this.axes)
     this.texel = [230 / shadow.mapSize.x, 140 / shadow.mapSize.y]
@@ -66,7 +70,7 @@ export class PlayerShadow {
       .addScaledVector(right, steps[0])
       .addScaledVector(up, steps[1])
       .addScaledVector(back, position.dot(back))
-    this.light.position.copy(this.light.target.position).sub(DIRECTION)
+    this.light.position.copy(this.light.target.position).sub(this.direction)
     this.redraw()
   }
 }

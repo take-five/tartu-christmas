@@ -1,4 +1,4 @@
-import { rng } from '../random.js'
+import { rng } from '../../random.js'
 import { GLASS, ISLAND, groundAt } from './layout.js'
 
 /** So many flakes fall at all times. The others lie on the ground until somebody shakes the globe. */

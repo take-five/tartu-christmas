@@ -10,9 +10,9 @@ import { loadVehicles } from './vehicles/vehicles.js'
  * Loads everything that moves: { people, buses, vehicles, scenes, carriage, encounters }. Each part is null until it is there, and `arrival` tells
  * when the last one has come. The city also works when a part is missing. `lit` resolves when the lamps give light, because
  * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js,
- * and `world.photos` takes pictures.
+ * and `world.photos` takes pictures. `without` { traffic } leaves out everything that drives.
  */
-export function loadLife({ goTo, square, materials, ...world }) {
+export function loadLife({ goTo, square, materials, without = {}, ...world }) {
   const life = { people: null, buses: null, vehicles: null, scenes: null, carriage: null, encounters: null }
   const part = (missing, loading) => loading.catch((error) => {
     console.warn(`The town has no ${missing}:`, error)
@@ -22,9 +22,12 @@ export function loadLife({ goTo, square, materials, ...world }) {
   const load = async () => {
     const encounters = world.lit.then(() => { life.encounters = loadEncounters({ ...world, materials, people: () => life.people }) })
     const people = part('people', loadPeople({ ...world, square })).then((loaded) => { life.people = loaded })
-    const roads = await part('traffic', loadTraffic(world.quality))
-    life.buses = await part('buses', loadBuses({ ...world, goTo, people: crowd, cars: () => (life.vehicles ? roads.traffic.cars : []), ...roads }))
-    life.vehicles = await part('cars', loadVehicles({ ...world, ...roads, buses: () => life.buses, crowd, claims: () => life.people?.claims ?? [] }))
+    let roads
+    if (!without.traffic) {
+      roads = await part('traffic', loadTraffic(world.quality))
+      life.buses = await part('buses', loadBuses({ ...world, goTo, people: crowd, cars: () => (life.vehicles ? roads.traffic.cars : []), ...roads }))
+      life.vehicles = await part('cars', loadVehicles({ ...world, ...roads, buses: () => life.buses, crowd, claims: () => life.people?.claims ?? [] }))
+    }
     await Promise.all([people, encounters])
     if (!life.people) return
     if (life.vehicles) life.people.watch(roads)

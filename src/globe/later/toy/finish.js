@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { rng } from '../../random.js'
+import { rng } from '../../../random.js'
 import { BRIGHT, LAMPS, REACH } from '../lamps.js'
 
 /** What a piece is made of. The shader below knows the numbers. */

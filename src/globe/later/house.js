@@ -1,4 +1,4 @@
-import { rng } from '../random.js'
+import { rng } from '../../random.js'
 import { arch, ball, bulb, cookie, plate, quilt, rod, softBox, turned } from './toy/shapes.js'
 import { BULB, FELT, GLOW, GOLD, SNOW, TILES, WOOD } from './toy/finish.js'
 import * as THREE from 'three'

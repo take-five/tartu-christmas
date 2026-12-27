@@ -1,36 +1,12 @@
-import { createSaverButton } from '../ui/saverButton.js'
+const HINT = 'Walk or fly through the centre of Tartu, inside a snow globe. W A S D to walk, Shift to run, click or drag to look, Q and R to turn. Space to take off or rise, look down to land. G for the places you can go to. E to join what the line on the screen offers. M for sound. P for the battery saver'
 
-const HINT = 'W A S D to walk, Shift to run, click or drag to look, Q and R to turn. Space to shake the globe'
-const TOUCH_HINT = 'Slide your left thumb on the wheel to walk, and further to run. Slide a finger anywhere else to look around. Touch the button to shake the globe'
-
-/** Changes the page of the city into the page of the globe. */
-export function preparePage({ onShake, onSaver }) {
+/** Changes the words of the page of the city. The buttons for the buses stay hidden, because no bus comes here. */
+export function preparePage() {
   document.title = 'Tartu in a snow globe'
   document.querySelector('h1').textContent = 'Tartu in a snow globe'
   document.querySelector('#hint .keys').textContent = HINT
-  document.querySelector('#hint .fingers').textContent = TOUCH_HINT
   document.querySelector('#edge').textContent = 'The glass is here.'
-  for (const name of ['#bus', '#phone', '#places', '#lines', '#go-to', '#ride', '#sound', '#flight', '#offer', '#carriage', '#photo', '#credits', 'footer small']) document.querySelector(name).remove()
-
-  const shake = document.createElement('button')
-  Object.assign(shake, { type: 'button', id: 'shake' })
-  shake.append('Shake the globe', Object.assign(document.createElement('span'), { className: 'key', textContent: ' (Space)' }))
-  // The colour of the most important button of the page, as for a ride in a bus.
-  shake.style.background = '#a5232b'
-  const back = document.createElement('button')
-  Object.assign(back, { type: 'button', id: 'city', textContent: 'Back to the city' })
+  const back = Object.assign(document.createElement('button'), { type: 'button', id: 'city', textContent: 'Back to the city' })
   back.addEventListener('click', () => location.assign(location.pathname))
-  const menu = document.querySelector('#menu')
-  menu.setAttribute('aria-label', 'Snow globe')
-  menu.prepend(shake, ' ')
-  menu.append(' ', back)
-  shake.addEventListener('click', () => {
-    onShake()
-    // The keys for walking belong to the game again.
-    shake.blur()
-  })
-  addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement !== back) onShake()
-  })
-  createSaverButton(onSaver)
+  document.querySelector('#menu').append(' ', back)
 }

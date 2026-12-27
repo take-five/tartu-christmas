@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { rng } from '../../random.js'
+import { rng } from '../../../random.js'
 
 /** Lines of a grid along one side of a box. The two outer strips become the round edge. */
 function lines(half, r, parts) {
@@ -134,3 +134,9 @@ export function quilt(corners, { nu = 10, nv = 5, thick = 0.3, wave = 0, seed = 
   }
   return geometryOf(position, index, uv)
 }
+
+const HEART = Array.from({ length: 18 }, (_, k) => {
+  const a = (k / 18) * Math.PI * 2
+  return [Math.sin(a) ** 3, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16]
+})
+export const heart = (size, depth, bevel = 0.04) => cookie(HEART.map(([x, y]) => [x * size, y * size]), depth, bevel)

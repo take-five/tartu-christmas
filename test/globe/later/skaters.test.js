@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FOUNTAIN, RINK } from '../../src/globe/layout.js'
-import { ROUND, danceAt } from '../../src/globe/skaters/dance.js'
-import { Skaters } from '../../src/globe/skaters/Skaters.js'
+import { FOUNTAIN, RINK } from '../../../src/globe/later/layout.js'
+import { ROUND, danceAt } from '../../../src/globe/later/skaters/dance.js'
+import { Skaters } from '../../../src/globe/later/skaters/Skaters.js'
 
 const STEP = 1 / 30
 const run = (skaters, seconds, look = () => {}) => {

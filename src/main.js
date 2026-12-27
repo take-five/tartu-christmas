@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { City } from './city/City.js'
 import { createSpruceMaterial } from './city/spruce/material.js'
 import { Trees, createTreeMaterial } from './city/trees.js'
 import { Ambient } from './light/Ambient.js'
@@ -24,19 +23,16 @@ import { Sound } from './sound/Sound.js'
 import { busesHeard } from './sound/Vehicles.js'
 import { StatueDetails } from './statues/StatueDetails.js'
 import { createSquare } from './square/square.js'
+import { CITY } from './stage.js'
 import { Tiles } from './tiles/Tiles.js'
-import { ChunkLoader } from './town/ChunkLoader.js'
 import { GroundPatches } from './town/GroundPatches.js'
-import { joinTown } from './town/wholeCity.js'
 import { createControlNotice } from './ui/controlNotice.js'
 import { createCreditsPanel } from './ui/creditsPanel.js'
 import { createGoToMenu } from './ui/goToMenu.js'
 import { isOnTheWay } from './ui/rideHint.js'
 import { createSaverButton } from './ui/saverButton.js'
 import { createSoundButton } from './ui/soundButton.js'
-import { VIEWS } from './views.js'
 import { WindowGuests } from './windowGuests/WindowGuests.js'
-import { FOG, createSky } from './weather/sky.js'
 import { createSnowfall } from './weather/snowfall.js'
 
 /** The page waits this long for people and vehicles after the city is there. */
@@ -60,27 +56,31 @@ async function fetchFile(path, read) {
   return response[read]()
 }
 
-async function start() {
+/** `stage` tells which world opens, see stage.js. */
+async function start(stage) {
   createCreditsPanel()
+  stage.preparePage()
   const quality = qualityFor(matchMedia('(pointer: coarse)').matches, location.search)
   const renderer = createRenderer()
   document.body.prepend(renderer.domElement)
   const scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(FOG, quality.fog)
+  scene.fog = new THREE.FogExp2(stage.fog, stage.density(quality))
   const camera = new THREE.PerspectiveCamera(62, 1, 0.12, FAR)
 
   await step('Loading the map')
   const [map, fronts, streets, heights, town, markings] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./fronts.json', 'text'), fetchFile('./streets.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json'), fetchFile('./town/markings.json', 'text')])
   const hasTestRoom = import.meta.env.DEV && new URLSearchParams(location.search).has('room')
   if (hasTestRoom) addTestRoom()
-  const city = joinTown(new City({ ...JSON.parse(map), fronts: JSON.parse(fronts), streets: JSON.parse(streets) }, heights), town)
+  const city = stage.createCity({ ...JSON.parse(map), fronts: JSON.parse(fronts), streets: JSON.parse(streets) }, heights, town)
   const field = new LightField(renderer, city.terrain, quality)
   const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy, city.labels, quality.wallTexture)
-  const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer, quality.shadowMap)
+  const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer, quality.shadowMap, stage.shadow)
   shadow.trim(renderer)
-  const trees = new Trees(scene, createTreeMaterial(field), createSpruceMaterial(field), quality.trees)
-  const loader = new ChunkLoader({
+  Object.assign(materials, { bark: createTreeMaterial(field), spruce: createSpruceMaterial(field) })
+  stage.dress(materials, field)
+  const trees = new Trees(scene, materials.bark, materials.spruce, quality.trees)
+  const loader = stage.createLoader({
     town: city.town,
     fetchText: (name) => fetchFile(`./town/${name}`, 'text'),
     post: (message) => tiles.worker.postMessage(message),
@@ -92,7 +92,7 @@ async function start() {
   })
   let life = null
   let ambient = null
-  const tiles = new Tiles({ gl: renderer.getContext(), scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain, slice: quality.slice, wear: quality.wear })
+  const tiles = new Tiles({ gl: renderer.getContext(), scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain, slice: quality.slice, wear: quality.wear, ...stage.tiles })
   tiles.open(map, fronts, streets, heights, town, markings, hasTestRoom)
   const rooms = new Rooms({ scene, camera, renderer, field, tiles, city, materials, shadow })
   const windowGuests = new WindowGuests({ scene, camera, renderer, field, tiles, rooms, materials, most: quality.windowGuests })
@@ -100,12 +100,13 @@ async function start() {
   shadow.light.layers.enable(1)
 
   // The worker builds the tiles while the page builds the square.
-  const [first] = VIEWS
+  const [first] = stage.views
   const loading = tiles.load(first.from[0], first.from[2], (share) => (status.textContent = `Building the town, ${Math.round(share * 100)}%`))
   await step('Decorating the square')
   const square = createSquare(field, materials, city, quality.plain)
-  const sky = createSky()
+  const sky = stage.createSky()
   scene.add(...square.objects, sky, shadow.light, shadow.light.target)
+  const decorated = stage.decorate({ scene, field, materials, city, square, tiles })
   let startSound
   const sound = new Sound({ city, fetchPack: () => fetchFile('./sound.bin', 'arrayBuffer'), ready: new Promise((done) => { startSound = done }) })
   const walker = new Walker(camera, renderer.domElement, {
@@ -113,7 +114,7 @@ async function start() {
     isOpen: (x, z) => tiles.isOpen(x, z),
     isIndoors: () => rooms.inside !== null,
     // The walls of a landmark come after the furniture, because the last one has the last word.
-    collidersAround: (x, z) => [...rooms.colliders, ...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? []), ...(life?.encounters?.colliders ?? [])],
+    collidersAround: (x, z) => [...rooms.colliders, ...square.colliders, ...(decorated?.colliders ?? []), ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? []), ...(life?.encounters?.colliders ?? [])],
   })
   const interactions = new Interactions({ walker, isTaken: () => Boolean(life?.buses?.ride.near) })
   const showOffer = createOfferLine(interactions)
@@ -125,7 +126,7 @@ async function start() {
   const goTo = async (view) => {
     const [x, , z] = view.from
     const jump = ++jumps
-    loader.expect(x, z)
+    loader?.expect(x, z)
     // The present place stays in the picture for these 0.1 to 0.3 seconds, because the work in one step made a pause of 0.1 s.
     await inSteps(field.prepare(x, z), PREPARE_MS)
     if (jump !== jumps) return false
@@ -141,11 +142,11 @@ async function start() {
   // The loaders of people and cars start with the places around the camera.
   camera.position.set(...first.from)
   const lamps = Promise.withResolvers()
-  life = loadLife({ renderer, scene, camera, field, city, tiles, square, walker, goTo, interactions, photos, quiet: () => sound.quiet, materials, quality, lit: lamps.promise })
+  life = loadLife({ renderer, scene, camera, field, city, tiles, square, walker, goTo, interactions, photos, quiet: () => sound.quiet, materials, quality, without: stage.life, lit: lamps.promise })
   await loading
 
   await step('Lighting the lamps')
-  ambient = new Ambient(renderer, scene, city, field, [square.ice, materials.window, materials.pane, materials.water], quality.reflections)
+  ambient = new Ambient(renderer, scene, city, field, [square.ice, materials.window, materials.pane, materials.water], quality.reflections, stage.ambient)
   ambient.capture((eye) => {
     trees.update(eye)
     shadow.follow(eye)
@@ -158,7 +159,7 @@ async function start() {
   scene.add(snowfall)
 
   const picture = new Picture(renderer, scene, camera, [materials.bulbs, snowfall.material, square.steam], quality)
-  const show = createGoToMenu(VIEWS, goTo)
+  const show = createGoToMenu(stage.views, goTo)
 
   createSoundButton(sound)
   let saver = false
@@ -203,6 +204,7 @@ async function start() {
     tiles.update(...(ahead ?? [position.x, position.z]), files ?? undefined)
     trees.update(position, camera)
     square.follow(position)
+    decorated?.follow(position, dt)
     statues.update(position)
     shadow.follow(position)
     field.follow(position.x, position.z)
@@ -258,8 +260,8 @@ async function start() {
   renderer.setAnimationLoop(loop)
 }
 
-/** `?globe` opens the snow globe. The city then loads nothing. */
-const begin = new URLSearchParams(location.search).has('globe') ? async () => (await import('./globe/start.js')).startGlobe() : start
+/** `?globe` opens the centre of Tartu in a snow globe. */
+const begin = async () => start(new URLSearchParams(location.search).has('globe') ? (await import('./globe/stage.js')).GLOBE : CITY)
 
 begin().catch((error) => {
   console.error(error)

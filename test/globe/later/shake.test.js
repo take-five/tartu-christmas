@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { sleepAt } from '../../src/globe/LeaningHouse.js'
-import { Shake } from '../../src/globe/Shake.js'
+import { sleepAt } from '../../../src/globe/later/LeaningHouse.js'
+import { Shake } from '../../../src/globe/later/Shake.js'
 
 const STILL = { x: 0, y: 0, roll: 0, pitch: 0 }
 const largest = (shake) => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ALWAYS, Snow } from '../../src/globe/Snow.js'
-import { GLASS, groundAt } from '../../src/globe/layout.js'
+import { ALWAYS, Snow } from '../../../src/globe/later/Snow.js'
+import { GLASS, groundAt } from '../../../src/globe/later/layout.js'
 
 const COUNT = 2000
 const run = (snow, seconds) => { for (let k = 0; k < seconds * 30; k++) snow.update(1 / 30) }

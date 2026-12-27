@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { RINK } from '../layout.js'
-import { heart } from '../stall.js'
+import { heart } from '../toy/shapes.js'
 import { GLOSS } from '../toy/finish.js'
 import { Puppet } from '../toy/Puppet.js'
 import { FALL, danceAt, fallAt, mix, smooth } from './dance.js'

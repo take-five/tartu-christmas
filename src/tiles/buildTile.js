@@ -51,7 +51,9 @@ export function baseOf(building, ground) {
 function placeBuilding(ctx, building, city, near) {
   const { ground } = city.terrain
   const base = baseOf(building, ground)
-  lifted(ctx, base, () => addBuilding(ctx, building, { ...city.around(building.ring), near, signs: near ? city.signsOf(building) : [], texts: city.labels.signs, ground: (x, z) => ground(x, z) - base }))
+  const build = () => lifted(ctx, base, () => addBuilding(ctx, building, { ...city.around(building.ring), near, signs: near ? city.signsOf(building) : [], texts: city.labels.signs, ground: (x, z) => ground(x, z) - base }))
+  if (city.magic) city.magic.house(ctx, base, building, build)
+  else build()
 }
 
 /** Landmarks work with real heights. */
@@ -83,6 +85,7 @@ function water(ctx, city, tx, tz) {
  * Everything that stands in one tile, without any use of the DOM.
  * `places` are the cafes whose guests the page can show, see windowGuests/places.js.
  * `lights` and `colliders` are equal for near and far, so only the look changes. `fronts` are more obstacles for the player, only near.
+ * `city.magic` changes the shapes of the houses in the snow globe, see src/globe/magic.
  */
 export function buildTile(tx, tz, near, city, plain = false) {
   const ctx = Object.assign(createContext({ merged: !near, plain }), { modelOf })
@@ -111,6 +114,8 @@ export function buildTile(tx, tz, near, city, plain = false) {
   const trees = [...of('trees'), ...more, ...ctx.trees].map(([x, z, height, crown, conifer]) => ({ x, y: ground(x, z), z, height, crown, conifer: Boolean(conifer) }))
   for (const t of trees) if (t.conifer) t.base = crownBase(t, city)
   for (const t of trees) ctx.colliders.push({ x: t.x, z: t.z, r: t.conifer ? spruceCollider(t) : t.height > 12 ? 0.4 : 0.25 })
+
+  city.magic?.tile(ctx, { near, tx, tz, trees })
 
   const houses = city.town?.at(tx * TILE + 1, tz * TILE + 1)?.of('houses', tx, tz) ?? []
   const outlines = [...[...of('buildings'), ...houses].map(({ ring }) => ring), ...ctx.colliders.flatMap(({ ring }) => (ring ? [ring] : []))]

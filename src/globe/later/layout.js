@@ -1,4 +1,7 @@
 /*
+ * The page does not use this folder yet. It has the shake, the skating couple and the sleeping house of the first small globe,
+ * with the places that they need. They will move to the real square.
+ *
  * The places of all things in the globe, in metres. The town hall is at the north end, where z is negative. The visitor arrives in the south.
  * The real square is only a guide: the Leaning House is near the other end from the town hall, on its north side, and the tree is before it.
  * `turn` is the rotation about y. At 0 the front looks to the south, towards positive z.

@@ -69,9 +69,10 @@ export class Ambient {
   gain = 1
   sinceLook = 0
 
-  /** `glossy` materials have their own strength of reflections. `size` is the side of the pictures in texels. */
-  constructor(renderer, scene, city, field, glossy, size = 512) {
-    Object.assign(this, { renderer, scene, city, field, glossy, size })
+  /** `glossy` materials have their own strength of reflections. `size` is the side of the pictures in texels.
+   * `places` and `strength` replace those of the city for some or all kinds of places. */
+  constructor(renderer, scene, city, field, glossy, size = 512, { places = {}, strength = STRENGTH } = {}) {
+    Object.assign(this, { renderer, scene, city, field, glossy, size, strength, places: { ...ZONES, ...places } })
     this.material = blendMaterial()
     this.box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), this.material)
     this.stage = new THREE.Scene().add(this.box)
@@ -91,7 +92,7 @@ export class Ambient {
     const camera = new THREE.CubeCamera(0.3, VIEW, probe)
     const generator = new THREE.PMREMGenerator(renderer)
     scene.environment = null
-    for (const [zone, [x, z]] of Object.entries(ZONES)) {
+    for (const [zone, [x, z]] of Object.entries(this.places)) {
       camera.position.set(x, this.city.terrain.ground(x, z) + EYE, z)
       prepare(camera.position)
       camera.update(renderer, scene)
@@ -101,7 +102,7 @@ export class Ambient {
     generator.dispose()
     probe.dispose()
     scene.environment = this.current.texture
-    scene.environmentIntensity = STRENGTH.square
+    scene.environmentIntensity = this.strength.square
     for (const m of this.glossy) {
       m.envMap = this.current.texture
       m.needsUpdate = true
@@ -115,7 +116,7 @@ export class Ambient {
       this.time = 0
       this.left = this.current.texture.mipmaps.map(() => (this.instant ? 0 : BLEND_SECONDS))
       if (this.instant) {
-        this.scene.environmentIntensity = STRENGTH[zone]
+        this.scene.environmentIntensity = this.strength[zone]
         // The lamps of the new place can still be missing.
         this.gain = 1
         this.sinceLook = 0
@@ -130,7 +131,7 @@ export class Ambient {
       const isHigh = y > this.city.terrain.ground(x, z) + HIGH
       this.gain = isHigh ? 1 : gainAt(this.field.nearestLamp(x, z, DARK.to))
     }
-    this.scene.environmentIntensity += (STRENGTH[zone] * this.gain - this.scene.environmentIntensity) * (1 - Math.exp(-dt / ADAPT_SECONDS))
+    this.scene.environmentIntensity += (this.strength[zone] * this.gain - this.scene.environmentIntensity) * (1 - Math.exp(-dt / ADAPT_SECONDS))
     if (!this.left.some((s) => s > 0)) return
     this.time += dt
     const still = Math.max(0, BLEND_SECONDS - this.time)

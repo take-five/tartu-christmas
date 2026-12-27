@@ -14,7 +14,8 @@ const distance = ([cx, cz], x, z) => Math.hypot(Math.max(cx * CHUNK - x, x - (cx
 export const REGION = 3
 export const regionOf = (cx, cz) => `${Math.floor(cx / REGION)}_${Math.floor(cz / REGION)}`
 
-/** Fetches the paths around the player into a network. A part waits until the ground below it is loaded. */
+/** Fetches the paths around the player into a network. A part waits until the ground below it is loaded.
+ * `town.holds(path)` leaves out the paths that go beyond the border of a smaller world. */
 export class PathFiles {
   #files = new Map()
   /** The platforms of the bus stops of each chunk in the network. */
@@ -42,7 +43,7 @@ export class PathFiles {
       if (!file || this.now() > file.again) this.#fetch(regionOf(...chunk))
       else if (file.data && !this.network.has(key) && this.town.chunks.has(key)) {
         const paths = file.data[key]
-        this.network.add(key, paths ? unpack(paths, this.terrain) : [])
+        this.network.add(key, (paths ? unpack(paths, this.terrain) : []).filter(this.town.holds ?? Boolean))
         this.platforms.set(key, unpackStops(paths?.stops))
         return
       }
