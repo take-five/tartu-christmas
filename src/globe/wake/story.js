@@ -1,5 +1,7 @@
 import { lightStringAnchors } from '../../square/square.js'
 import { createBeam } from '../beam.js'
+import { archFir } from '../festive/arch.js'
+import { firMesh } from '../festive/fir.js'
 import { bellPlace } from '../house/townHall.js'
 import { SUN } from '../light.js'
 import { Bell } from './Bell.js'
@@ -25,7 +27,7 @@ const GLARE = [6, 45]
 const WARM = 3
 
 /** Wakes the town: the bell rope, the bell, and what flies and opens while the wave runs. */
-export function createStory(wake, { scene, city, materials, walker, interactions, shadow, life }) {
+export function createStory(wake, { scene, city, field, materials, walker, interactions, shadow, life }) {
   const { ground } = city.terrain
   const hall = bellPlace(city.landmarks.find(({ id }) => id === TOWN_HALL), ground, city.magic.bend)
   const rope = new Rope(hall, materials.fabric)
@@ -33,6 +35,8 @@ export function createStory(wake, { scene, city, materials, walker, interactions
   const shutters = new Shutters(ground, materials.wood)
   const sparks = new Sparks({ ground, eaves: lightStringAnchors(city).flat(), points: materials.bulbs.uniforms })
   const beam = createBeam({ at: rope.foot, ...BEAM })
+  const fir = firMesh(city.magic.bend.moved(archFir(ground)), field)
+  scene.add(fir)
   scene.add(rope.mesh, rope.arm, bell.mesh, shutters.mesh, sparks.mesh, beam)
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -67,6 +71,7 @@ export function createStory(wake, { scene, city, materials, walker, interactions
       time += dt
       if (since !== null) since += dt
       showWake(wake)
+      fir.follow(walker)
       wakeUniforms.wkCalm.value = calm.matches ? 1 : 0
       const isWaiting = wake.canRing
       bell.update(since ?? 0)

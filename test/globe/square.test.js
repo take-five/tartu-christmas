@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { pathsUnderGlass } from '../../src/globe/city.js'
-import { BAUBLES, BOOTHS, GATE, LAMP_LINES } from '../../src/globe/square/plan.js'
+import { BAUBLES, BOOTHS, ARCH, LAMP_LINES } from '../../src/globe/square/plan.js'
 import { GLOBE_VIEWS } from '../../src/globe/views.js'
 import { STANDERS } from '../../src/people/crowd.js'
 import { clearOf } from '../../src/people/obstacles.js'
@@ -36,16 +36,16 @@ test('the bronze students are not in the globe, and other bronze figures are', (
   assert.ok(kinds.size > 10, `${[...kinds]}`)
 })
 
-test('the player walks from the gate over the whole square', () => {
+test('the player walks from the arch over the whole square', () => {
   const { from } = GLOBE_VIEWS[0]
   const obstacles = [...old.colliders, ...ctx.colliders]
   const player = walkerIn(city)(from[0], from[2], { collidersAround: () => obstacles })
-  for (const [u, v] of [[GATE.u - 6, 4.4], [110, 2], [84, 6.5], [56, 0], [30, -6], [10, -7.5]]) assert.ok(go(player, ...place(u, v), 30), `${u}, ${v}`)
+  for (const [u, v] of [[ARCH.u - 6, 4.4], [110, 2], [84, 6.5], [56, 0], [30, -6], [10, -7.5]]) assert.ok(go(player, ...place(u, v), 30), `${u}, ${v}`)
 })
 
-test('the piers of the gate stop the player', () => {
-  const player = walkerIn(city)(...place(GATE.u + 6, GATE.v + 4.5), { collidersAround: () => ctx.colliders })
-  assert.equal(go(player, ...place(GATE.u - 6, GATE.v + 4.5), 8), false)
+test('the feet of the arch stop the player', () => {
+  const player = walkerIn(city)(...place(ARCH.u + 6, ARCH.v + 3.6), { collidersAround: () => ctx.colliders })
+  assert.equal(go(player, ...place(ARCH.u - 6, ARCH.v + 3.6), 8), false)
 })
 
 test('the square has finite numbers and stays within its share of triangles', () => {
@@ -55,10 +55,10 @@ test('the square has finite numbers and stays within its share of triangles', ()
   assert.equal(LAMP_LINES.every((line) => line.length > 1), true)
 })
 
-test('paths of the city stay under the glass and do not lead through the gate piers', () => {
+test('paths of the city stay under the glass and do not lead through the feet of the arch', () => {
   const { holds } = pathsUnderGlass()
-  assert.equal(holds({ line: [place(145, GATE.v + 5), place(130, GATE.v + 5)] }), false)
-  assert.equal(holds({ line: [place(145, GATE.v), place(130, GATE.v)] }), true)
+  assert.equal(holds({ line: [place(145, ARCH.v + 3.6), place(130, ARCH.v + 3.6)] }), false)
+  assert.equal(holds({ line: [place(145, ARCH.v), place(130, ARCH.v)] }), true)
   assert.equal(holds({ line: [[0, 0], [900, 0]] }), false)
 })
 

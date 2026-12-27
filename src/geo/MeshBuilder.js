@@ -95,6 +95,13 @@ export class MeshBuilder {
     else for (let i = 0; i < position.count; i++) this.index.push(base + i)
   }
 
+  /** Takes over all parts of another builder of the same kind. */
+  append(other) {
+    const base = this.position.length / 3
+    for (const list of ['position', 'normal', 'uv', 'color', 'win', 'surf']) for (const v of other[list]) this[list].push(v)
+    for (const i of other.index) this.index.push(base + i)
+  }
+
   /** Typed arrays that a worker can hand over without a copy. */
   arrays() {
     const part = { position: new Float32Array(this.position), normal: new Float32Array(this.normal), uv: new Float32Array(this.uv), color: new Float32Array(this.color), index: new Uint32Array(this.index) }

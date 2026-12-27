@@ -1,3 +1,4 @@
+import { MeshBuilder } from '../../geo/MeshBuilder.js'
 import { Bend } from './bend.js'
 import { layBlanket } from './blanket.js'
 import { RUINS } from '../beam.js'
@@ -8,7 +9,7 @@ import { addLeaningHouse } from '../house/leaningHouse.js'
 import { addTownHall } from '../house/townHall.js'
 import { tileOf } from '../../tiles/grid.js'
 import { addBooth } from '../square/booth.js'
-import { addGate } from '../square/gate.js'
+import { addArch } from '../festive/arch.js'
 import { BOOTHS } from '../square/plan.js'
 import { addProps } from '../square/props.js'
 
@@ -56,10 +57,14 @@ export function magic({ decks, terrain }) {
     },
     /** The square with its market, which the page builds. `group` has lines that also hang between the houses. */
     square(ctx, group) {
-      addGate(ctx, ground)
+      // This snow has its form already, and the blanket would make it twice as thick.
+      const laid = new MeshBuilder()
+      addArch({ ...ctx, laid, builders: { ...ctx.builders, laid } }, ground)
       for (const booth of BOOTHS) addBooth(ctx, booth, ground)
       addProps(ctx, ground)
       enchant(ctx, { near: true, seed: 24 })
+      bend.move(laid.position)
+      ctx.snow.append(laid)
       for (const { isLineSegments, geometry } of group.children) if (isLineSegments) bend.move(geometry.attributes.position.array)
     },
   }

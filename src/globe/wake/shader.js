@@ -3,8 +3,8 @@ import { LANTERNS, DIR, place } from '../../square/layout.js'
 import { FIELD_PARS } from '../../light/LightField.js'
 import { DISTRICTS, EDGE, SQUARE } from './districts.js'
 
-/** The few lamps that burn in the frozen square. They lead from the gate to the town hall: [u, v, metres of light]. */
-const GUIDES = [...LANTERNS.filter(({ u, v }) => (v < 0 ? [10, 42, 74, 106] : [-8, 58, 90]).includes(u)).map(({ u, v }) => [u, v, 7]), [138, 8.6, 6], [-31, 0, 8]]
+/** The few lamps that burn in the frozen square. They lead from the arch to the town hall: [u, v, metres of light]. */
+const GUIDES = [...LANTERNS.filter(({ u, v }) => (v < 0 ? [10, 42, 74, 106] : [-8, 58, 90]).includes(u)).map(({ u, v }) => [u, v, 7]), [138, 5.1, 5], [138, 12.1, 5], [-31, 0, 8]]
 
 const num = (v) => v.toFixed(4)
 const vec2 = ([a, b]) => `vec2( ${num(a)}, ${num(b)} )`

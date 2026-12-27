@@ -43,7 +43,9 @@ export function dressBulbsForWake(material) {
   swapIn(material, 'vertexShader', 'void main() {', `${WAKE_PARS}\nvoid main() {`)
   swapIn(material, 'vertexShader', 'vColor = color *', `
       vec3 wake = wakeOf( position.xz, vSoft > 0.5 ? 0.0 : phase * 5.0 );
-      float lit = ( shape.y >= 3.0 ? litAt( position.xz ) : wake.x ) * climbAt( position, 0.0 );
+      // Beside a lamp that burns in the frozen town some small bulbs still glow.
+      float weak = phase < 0.3 && wake.x < 0.999 ? 0.45 * wake.y * smoothstep( 0.2, 0.7, guideAt( position.xz, 1.0 ) ) : 0.0;
+      float lit = ( shape.y >= 3.0 ? litAt( position.xz ) : max( wake.x, weak ) ) * climbAt( position, 0.0 );
       vColor = lit * ( 1.0 + 1.5 * ( 1.0 - vSoft ) * flareOf( wake ) ) * color *`)
 }
 

@@ -29,7 +29,7 @@ const UPRIGHT = 0.92
 
 const matrix = (frame, s, y, d) => new THREE.Matrix4().makeRotationY(Math.atan2(frame.n[0], frame.n[1])).setPosition(...frame.at(s, y, d))
 
-/** A clock as large as the tower allows, which the visitors can read from the gate. */
+/** A clock as large as the tower allows, which the visitors can read from the arch. */
 function clock(ctx, frame, y, d, near) {
   const m = matrix(frame, 0, y, d)
   const part = (builder, geometry, colour) => builder.add(geometry, m, colour)
