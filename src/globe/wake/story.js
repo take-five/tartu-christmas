@@ -27,8 +27,6 @@ const REACH = 7
 const BESIDE = 2.5
 /** The cold light from the window of the room is this much stronger while the town sleeps, because no lamp lights the snow. */
 const MOONLIGHT = 1.45
-/** Frames behind the cover of the page in which everything is drawn once, so that nothing is compiled during a wave. */
-const WARM = 3
 /** The bells of a stage move for this long after the press, in seconds. */
 const MOVES = 60
 /** Seconds after the great bell until the lights in the sky begin and are at their strongest, and the share that stays. */
@@ -73,7 +71,6 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
   let pressed = null
   let since = null
   let time = 0
-  let left = WARM
   const [first, river, last] = ['square', 'river', 'rest'].map((id) => wake.stages.find((stage) => stage.id === id))
   /** Seconds since the last stage, for the sky. A visitor who comes later finds it as it stays. */
   let sung = wake.has(last) ? 1e3 : null
@@ -131,8 +128,6 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
       lead.update(dt, { turn, away: at ? Math.hypot(walker.x - at.x, walker.z - at.z) : Infinity, isFlying: walker.free, isBusy: wake.time !== null })
       showLead()
       shadow.light.intensity = SUN.strength * (1 + (MOONLIGHT - 1) * (1 - wake.shareAt(walker.x, walker.z)))
-      if (left > 0) for (const mesh of flying) mesh.visible = true
-      left--
     },
   }
 }
