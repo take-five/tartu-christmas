@@ -28,7 +28,9 @@ export function layFog() {
         // The mist is as thick as at a third of the way, which is close enough and needs no steps.
         float fogLow = exp( - max( 0.0, cameraPosition.y + vFogWay.y * 0.65 + 4.0 ) * 0.09 );
         float fogShare = 1.0 - exp( - pow( fogFar * fogDensity * ( 1.0 + 1.5 * fogLow ), 1.35 ) );
-        float fogSun = pow( max( 0.0, dot( vFogWay / fogFar, ${vec(WINDOW)} ) ), 4.0 );
+        float fogSun = max( 0.0, dot( vFogWay / fogFar, ${vec(WINDOW)} ) );
+        fogSun *= fogSun;
+        fogSun *= fogSun;
         gl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, ${vec(GLOW)}, fogSun * 0.75 ), fogShare );
       #endif`,
   })

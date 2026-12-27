@@ -63,7 +63,8 @@ export function createGlass() {
         a.x += a.y * 0.2 + 0.012 * a.y * a.y;
         b.x -= b.y * 0.26 + 0.01 * b.y * b.y;
         c.x += 0.012 * c.y * c.y;
-        float light = 0.8 * pane( a, vec2( 8.0, 11.0 ) ) + 0.55 * pane( b, vec2( 6.0, 9.0 ) ) + 0.5 * pane( c, vec2( 7.0, 9.0 ) );
+        // Outside these heights no window is reflected.
+        float light = ball.y < 22.0 || ball.y > 54.0 ? 0.0 : 0.8 * pane( a, vec2( 8.0, 11.0 ) ) + 0.55 * pane( b, vec2( 6.0, 9.0 ) ) + 0.5 * pane( c, vec2( 7.0, 9.0 ) );
         colour += vec3( 0.3, 0.4, 0.75 ) * ( light * ( 0.24 + 0.2 * soft ) + band * 0.09 );
         // Frost climbs up from the snow, and the far drifts fade into it.
         float frost = smoothstep( 9.0, -2.0, degrees( asin( v.y ) ) - 11.0 * soft );

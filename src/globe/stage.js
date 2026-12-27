@@ -41,7 +41,7 @@ export const GLOBE = {
     showWake(wake)
   },
   dress(materials, field) {
-    dressMaterials(materials)
+    dressMaterials(materials, field)
     feltShops(materials.tex)
     materials.water = createIceSheet(field, materials)
   },
