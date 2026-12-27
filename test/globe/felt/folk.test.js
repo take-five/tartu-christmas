@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { FIGURES } from '../../../src/globe/felt/figures/builds.js'
+import { SANTA } from '../../../src/globe/felt/figures/casting.js'
 import { FELT_SCENES } from '../../../src/globe/felt/scenes.js'
 import { boneMatrix } from '../../../src/people/gear/bone.js'
 import { BLADE, fitSkates } from '../../../src/people/gear/skates.js'
 import { REACH } from '../../../src/people/material.js'
 import { createMotion } from '../../../src/people/playback.js'
 import { rng } from '../../../src/random.js'
+import { WHO } from '../../../src/iceFishing/Fishers.js'
 import { Cast } from '../../../src/people/cast.js'
 import { SCENES } from '../../../src/scenes/groups/groups.js'
 import { felt } from './folk.js'
@@ -28,14 +29,7 @@ test('every character of the town has a body of felt, and the bodies of real peo
   assert.ok(asked.length < 10, `${asked.length} files`)
 })
 
-/** The mean of the real people on the three levels, from public/people. */
-const REAL = [13015, 3542, 1229]
-
-test('a sewn figure has no more triangles than a real person, and each point hangs on bones with a full weight', () => {
-  // Those from Blender have their own limits in figures.test.js.
-  const sewn = characters.filter(({ id }) => !FIGURES[id])
-  const average = [0, 1, 2].map((level) => sewn.reduce((sum, c) => sum + c.levels[level].index.count / 3, 0) / sewn.length)
-  assert.ok(average.every((v, i) => v < REAL[i]), average.join())
+test('each point hangs on bones with a full weight', () => {
   for (const { id, levels } of characters) for (const { attributes: { position, skinWeight } } of levels) {
     const places = Array.from({ length: position.count * 3 }, (_, i) => position.getComponent(Math.floor(i / 3), i % 3))
     assert.ok(places.every(Number.isFinite), id)
@@ -74,13 +68,14 @@ test('the blades are under the boots of each figure', () => {
   }
 })
 
-test('otters and bears skate, the bakers serve, and Santa does not come by chance', () => {
+test('only those with a role skate and serve, and Santa does not come by chance', () => {
   const cast = new Cast(characters, rng(3))
   const at = (i) => ({ x: i * 6, z: 0 })
   const chosen = (extra) => Array.from({ length: 30 }, (_, i) => cast.choose({ ...at(i), ...extra }).character)
   assert.ok(chosen({ act: 'serve' }).filter((c) => c.age !== 'child').every((c) => c.roles.includes('serve')))
   assert.ok(chosen({ skates: 1 }).filter((c) => c.age !== 'child').every((c) => c.roles.includes('skate')))
-  assert.ok(!chosen({}).some(({ id }) => id === 'm3'))
+  assert.ok(!chosen({}).some(({ id }) => id === SANTA))
+  assert.ok(!by(SANTA).indoors)
 })
 
 test('the street scenes have only figures that exist and no clothes that were cut for real people', () => {
@@ -88,4 +83,12 @@ test('the street scenes have only figures that exist and no clothes that were cu
   const kept = new Set(FELT_SCENES.flatMap(({ members }) => members.flatMap(({ dress = [] }) => dress)).map(({ name }) => name))
   for (const name of kept) assert.ok(!/coat|hat|cap|sash|veil|skirt|gown/i.test(name), name)
   for (const { members } of FELT_SCENES) for (const { id, animal } of members) assert.ok(animal || by(id), id)
+})
+
+test('each member of a scene has the clips for it', () => {
+  for (const scene of FELT_SCENES) for (const { id, animal, pose, poses = [pose ?? 'idle_a'], walk = 'walk_a', hold } of scene.members) {
+    if (animal) continue
+    for (const clip of hold ? [`walk-${hold}`, `idle-${hold}`] : pose ? poses : [walk, ...poses]) assert.ok(by(id).clips[clip], `${scene.id}: ${id} (${by(id).figure}) has no ${clip}`)
+  }
+  for (const { id } of WHO) assert.ok(by(id).clips.fish, id)
 })

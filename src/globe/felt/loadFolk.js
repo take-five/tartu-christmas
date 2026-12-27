@@ -6,48 +6,18 @@ import { bakeClips, boneTexture } from '../../people/clips.js'
 import { pivotOf } from '../../people/gaze.js'
 import { short } from '../../people/moves/Rig.js'
 import { movesFrom } from '../../people/moves/index.js'
-import { Sewing, mix, smooth } from './Sewing.js'
-import { Body } from './body.js'
 import { FIGURES } from './figures/builds.js'
+import { castOf } from './figures/casting.js'
 import { loadFigure } from './figures/load.js'
 import { dyesOf, figureMaterial, handless } from './figures/material.js'
-import { FOLK, SHAPES } from './folk/index.js'
-import { Head } from './head.js'
-import { feltMaterial } from './material.js'
-import { BUILDS, parentsOf, softPoses } from './proportions.js'
+import { parentsOf, softPoses, softRest } from './proportions.js'
 
-const LEVELS = [0, 1, 2]
-/** Single fibres of a figure beside the player. */
-const FUZZ = 1000
-/** Half width, half height and half depth of a head, in metres. */
-const SKULLS = { adult: [0.285, 0.258, 0.265], child: [0.255, 0.235, 0.24], bear: [0.305, 0.265, 0.28] }
-
-/** From these distances a figure has fewer stitches, in metres. The best model has 13,000 triangles, four times as many as the second one. */
-const STEPS = [10, 40]
-/** A figure from Blender has more triangles, and its single fibres end here. */
-const NEAR_STEPS = [8, STEPS[1]]
-
+/** From these distances a figure has fewer stitches, in metres. Its single fibres end at the first one. */
+const STEPS = [8, 40]
 /** Short legs take quicker steps. */
 const HASTE = 1.3
-/** Who sells and who skates in the crowd. */
-const ROLES = { serve: ['m6', 'w9', 'w4', 'w8', 'm7'], skate: ['m8', 'w6', 'm7', 'm12', 'w3', 'w10', 'm1', 'c5', 'c1', 'c2', 'c7'] }
-const SANTA = 'm3'
-
-export const buildOf = ({ id, age }) => (id === 'm7' ? 'bear' : age === 'child' ? 'child' : 'adult')
-
-/** Rings of the coat for a build: the outline that the hands avoid, closed around the neck. */
-function formOf({ girth, head }, { hem: edge = 1, belly = 1 } = {}) {
-  const neck = head - 0.04
-  const low = girth[1][0] * 0.9
-  const rings = girth.filter(([y]) => y > low + 0.05 && y < neck - 0.02).map(([y, w, d]) => [y, w, d, 0])
-  const [, w, d] = girth[1]
-  // The collar goes up into the head, so there is no gap when the head turns.
-  return [[low, w * 0.97, d * 0.97, 0], ...rings, [neck + 0.01, girth[4][1] * 0.7, girth[4][2] * 0.7, 0], [neck + 0.1, girth[4][1] * 0.6, girth[4][2] * 0.6, 0]].map(([y, x, z, ahead], i, all) => {
-    // A pear, an apple or a stick, but the shoulders stay where the arms are.
-    const by = mix(1, y < 0.5 * all.at(-1)[0] ? edge : belly, smooth(0.86 * neck, 0.7 * neck, y))
-    return [y, x * by, z * by, ahead]
-  })
-}
+/** Its clips are for all figures with the clips of the men. */
+const MAN = 'm1'
 
 /** The directions up and ahead of a hand that drinks, in the frame of its bone. */
 function cupIn({ data, width, clips }, hand) {
@@ -60,39 +30,46 @@ function cupIn({ data, width, clips }, hand) {
   return { up, ahead }
 }
 
-/** The three levels of one figure. `joints` are the places of the bones by name. */
-export function sewFigure(id, names, joints, build, cup) {
-  const make = FOLK[id]
-  return LEVELS.map((level) => {
-    const sew = new Sewing(names, level)
-    const body = new Body(joints, formOf(BUILDS[build], SHAPES[id]))
-    const head = new Head(new THREE.Vector3(0, BUILDS[build].skull, 0), SKULLS[build].map((r, i) => r * (SHAPES[id]?.head?.[i] ?? 1)))
-    make({ sew, body, head })
-    if (cup) body.mug(sew, cup)
-    sew.fuzz(FUZZ)
-    return sew.build()
-  })
+/** The poses of some clips only. */
+function cropped({ data, width, clips }, only) {
+  const wide = width * 4
+  const kept = Object.entries(clips).filter(([name]) => only.test(name))
+  const height = kept.reduce((sum, [, { frames }]) => sum + frames + 1, 0)
+  const out = new Uint16Array(height * wide)
+  let row = 0
+  const index = {}
+  for (const [name, clip] of kept) {
+    out.set(data.subarray(clip.row * wide, (clip.row + clip.frames + 1) * wide), row * wide)
+    index[name] = { ...clip, row }
+    row += clip.frames + 1
+  }
+  return { data: out, width, height, clips: index }
+}
+
+/** The same mesh for another crowd: the numbers of the copies are set on the geometry, so each crowd needs its own one. The points stay shared. */
+function sameMesh(geometry) {
+  const copy = new THREE.BufferGeometry().setIndex(geometry.index)
+  for (const [name, attribute] of Object.entries(geometry.attributes)) copy.setAttribute(name, attribute)
+  return copy
 }
 
 /**
- * Has the same result as loadCharacters() of people/, but all characters are figures of felt and wool. They keep the numbers, the clips and the
- * acts of the real people, so all other code can use them. Those in figures/builds.js come from Blender, but not with `plain`. Of the files of the people only the clips and one skeleton for each set of clips are fetched.
+ * Has the same result as loadCharacters() of people/, but all characters are figures of felt and wool, see figures/casting.js. They keep the numbers, the clips and the
+ * acts of the real people, so all other code can use them. Of the files of the people only the clips and one skeleton for each set of clips are fetched.
+ * Characters with the same figure and the same clips have the same `levels`, so PeopleRenderer.js draws them together.
  */
-export async function loadFolk(field, { folder = './people/', pause = () => {}, tallest, plain = false } = {}) {
+export async function loadFolk(field, { folder = './people/', pause = () => {}, tallest } = {}) {
   const read = async (file, as = 'arrayBuffer') => {
     const response = await fetch(folder + file)
     if (!response.ok) throw new Error(`${folder}${file} is missing (${response.status})`)
     return response[as]()
   }
   const { characters: entries } = await read('manifest.json', 'json')
-  const characters = entries.map((entry) => ({
-    ...describe(entry), isFelt: true, steps: STEPS, haste: HASTE, isAlone: entry.id === SANTA,
-    roles: Object.keys(ROLES).filter((role) => ROLES[role].includes(entry.id)),
-  }))
+  const man = entries.find(({ id }) => id === MAN)
+  const characters = entries.map((entry) => ({ ...describe(castOf(entry, man)), isFelt: true, steps: STEPS, haste: HASTE }))
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const parse = async (file) => loader.parseAsync(await unpacked(await read(file)), folder)
-  const recordings = new Map()
-  const rigs = new Map()
+  const [recordings, rigs, bodies] = [new Map(), new Map(), new Map()]
 
   /** The poses of real people for one set of clips. */
   const record = async (character) => {
@@ -111,43 +88,67 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
     const names = bones.map((b) => short(b.name))
     return { bake, names, rest, parents: parentsOf(names, bones), eye: character.eye }
   }
+  const recorded = async (animations) => {
+    if (!recordings.has(animations)) recordings.set(animations, await record(characters.find((c) => c.animations === animations && !c.only)))
+    return recordings.get(animations)
+  }
 
-  // Without its file a figure is sewn here, like all others.
-  const figures = Object.fromEntries(Object.keys(plain ? {} : FIGURES).map((id) => [id, loadFigure(id).catch((error) => console.warn(error.message))]))
+  // An ad blocker can stop a file. Then another figure takes the place of the missing one.
+  const figures = Object.fromEntries(Object.keys(FIGURES).map((name) => [name, loadFigure(name).catch((error) => console.warn(error.message))]))
+  const figureOf = async (name) => {
+    for (const other of [name, ...Object.keys(FIGURES)]) {
+      const figure = await figures[other]
+      if (figure) return { figure, ...FIGURES[other] }
+    }
+    throw new Error('No figure of felt could be loaded')
+  }
 
-  const rigFor = async (character) => {
-    const own = !plain && FIGURES[character.id]
-    const build = own ? character.id : buildOf(character)
-    const sizes = own || BUILDS[build]
-    const key = `${character.animations}|${build}`
-    if (rigs.has(key)) return rigs.get(key)
-    if (!recordings.has(character.animations)) recordings.set(character.animations, await record(character))
-    const recording = recordings.get(character.animations)
-    const work = softPoses(recording.bake, recording, sizes, recording.eye)
+  const rigFor = async ({ animations, only }, { build, clips: home }) => {
+    const key = [animations, only ?? ''].join()
+    if (!rigs.has(build)) rigs.set(build, new Map())
+    if (rigs.get(build).has(key)) return rigs.get(build).get(key)
+    const recording = await recorded(animations)
+    const { names, parents, rest: real } = await recorded(home)
+    // The mesh was made around these joints. The arms and the feet of another recording have other lengths.
+    const { joints: made } = softRest(names, parents, real, build)
+    const work = softPoses(only ? { ...recording.bake, ...cropped(recording.bake, only) } : recording.bake, recording, build, recording.eye, made)
     let step = work.next()
     for (; !step.done; step = work.next()) await pause()
     const { bake, rest, joints, strides } = step.value
-    const skeleton = { names: recording.names, rest }
+    const skeleton = { names, rest }
     skeleton.pivot = pivotOf(skeleton)
-    const rig = { build, bake, strides, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, recording.names.indexOf('RHand')), sizes, texture: boneTexture(own ? handless(bake) : bake) }
-    rigs.set(key, rig)
+    const rig = { bake, strides, skeleton, joints: Object.fromEntries(names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, names.indexOf('RHand')), texture: boneTexture(handless(bake)) }
+    rigs.get(build).set(key, rig)
     return rig
+  }
+
+  /** What all characters with one figure and one set of clips share. */
+  const bodyFor = async (character) => {
+    const key = [character.figure, character.animations, character.only ?? ''].join()
+    if (!bodies.has(key)) {
+      const { figure, ...sizes } = await figureOf(character.figure)
+      const rig = await rigFor(character, sizes)
+      const { texture: bones, skeleton, bake, cup } = rig
+      const wardrobe = new THREE.Vector4(...(sizes.hats ?? [0, 1]), ...(sizes.necks ?? [0, 1]))
+      const material = figureMaterial(field, { ...figure, bones, pivot: skeleton.pivot, dyes: dyesOf(character.dyes ?? sizes.dyes), wardrobe })
+      bodies.set(key, { rig, body: { eye: sizes.build.skull, hasApron: sizes.hasApron, cup, skeleton, bake, bones, material, levels: figure.levels.map(sameMesh) } })
+    }
+    return bodies.get(key)
   }
 
   async function* arrivals() {
     for (const character of characters) {
-      const { build, sizes, bake, strides, skeleton, joints, cup, texture } = await rigFor(character)
+      const { rig, body } = await bodyFor(character)
       await pause()
       for (const [name, clip] of Object.entries(character.clips)) {
-        Object.assign(clip, bake.clips[name])
-        if (clip.speed) clip.speed *= strides[name]
+        if (!rig.bake.clips[name]) {
+          delete character.clips[name]
+          continue
+        }
+        Object.assign(clip, rig.bake.clips[name])
+        if (clip.speed) clip.speed *= rig.strides[name]
       }
-      const figure = figures[character.id] && await figures[character.id]
-      const { levels, material } = figure
-        ? { levels: figure.levels, material: figureMaterial(field, { ...figure, bones: texture, pivot: skeleton.pivot, dyes: dyesOf(sizes.dyes), wardrobe: new THREE.Vector4(...(sizes.hats ?? [0, 1]), ...(sizes.necks ?? [0, 1])) }) }
-        : { levels: sewFigure(character.id, skeleton.names, joints, buildOf(character), cup), material: feltMaterial(field, { bones: texture, pivot: skeleton.pivot }) }
-      if (figure) Object.assign(character, { steps: NEAR_STEPS, hasApron: sizes.hasApron })
-      yield Object.assign(character, { eye: sizes.skull, cup, skeleton, bake, bones: texture, material, levels })
+      yield Object.assign(character, body)
     }
     recordings.clear()
   }

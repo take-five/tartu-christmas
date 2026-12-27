@@ -2,7 +2,7 @@
 import numpy as np
 import parts
 import wool
-from baker import paw
+from hedgehog import paw
 from kit import threads
 from parts import Face, Wrap, along, angles, fur, only
 from shape import (TURN, Creases, bar, cut, egg, frame, join, lathe, layers, mix, moved, noise, placed, radial, rgb, rotation, scattered, smooth, tube, unit,
@@ -26,11 +26,11 @@ def make(fig):
     fig.add('Leg', limb, (12, 6), parts.leg(fig), lambda s: wool.hues(rgb(BROWN), s.p, 0.13), lambda s: wool.felt(s.p, 0.002), both=True, fibres=fur(7000, 0.026, 0.0011, 0.9, down, 0.25, 0.2), density=0.6, counts=[(12, 6), (7, 3), (5, 2)], dye=1.0, slot='fur')
     boots(fig, dye=1.0, slot='hat')
 
-    # The tail lies on the ground behind and curls up at its end.
+    # The tail lies on the ground behind and curls up at its end. It is not there on a seat with a back.
     path = [[0, 0.40, -0.12], [0.0, 0.31, -0.26], [0.02, 0.17, -0.42], [0.07, 0.085, -0.60], [0.15, 0.075, -0.76], [0.235, 0.12, -0.87]]
     way = lambda p: np.broadcast_to(vec(0.2, -0.3, -1), p.shape)
     fig.add('Tail', tube(path, [[0, 0.125], [0.3, 0.118], [0.6, 0.088], [0.85, 0.055], [1, 0.03]], flat=0.82, up=(0, 1, 0)), (14, 12), only('Pelvis'), lambda s: wool.hues(mix(rgb(BROWN), rgb(DARK), smooth(0.4, 1.0, s.v)[..., None]), s.p, 0.14), lambda s: wool.felt(s.p, 0.003),
-            fibres=fur(15000, 0.032, 0.0012, 0.88, way, 0.25, 0.22), density=0.8, counts=[(14, 12), (8, 6), (5, 4)], dye=1.0, slot='fur')
+            fibres=fur(15000, 0.032, 0.0012, 0.88, way, 0.25, 0.22), density=0.8, counts=[(14, 12), (8, 6), (5, 4)], dye=1.0, slot='fur', worn='free')
 
     sweater(fig, trunk)
     head(fig)

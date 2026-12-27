@@ -1,7 +1,8 @@
 import * as THREE from 'three'
-import { mix } from '../Sewing.js'
 
 const vec = (...p) => new THREE.Vector3(...p)
+
+const mix = (a, b, t) => a + (b - a) * t
 
 /** The bones of the free end of a scarf. */
 export const PARTS = 7

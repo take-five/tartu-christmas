@@ -2,8 +2,8 @@
 import numpy as np
 import parts
 import wool
-from parts import HALF, Face, Wrap, along, angles, fur, only
-from shape import (TURN, Creases, bar, cut, egg, frame, join, lathe, mix, moved, noise, placed, rgb, rotation, scattered, smooth, tube,
+from parts import HALF, Wrap, along, fur, only
+from shape import (TURN, Creases, frame, lathe, mix, moved, noise, placed, rgb, rotation, scattered, smooth, tube,
                    unit, vec)
 
 SKIN, HAIR, KNIT = '#f7d6b6', '#cfc4b8', '#c25a4a'
@@ -209,52 +209,9 @@ def scarf(fig):
 
 def head(fig):
     y0 = 1.2
-    c = vec(0, y0, 0)
-    solid = join(egg((0, y0 + 0.035, -0.005), (0.19, 0.19, 0.19)), egg((0, y0 - 0.06, 0.03), (0.178, 0.13, 0.165)), 0.05)
-    for s in (1, -1):
-        solid = join(solid, egg((0.092 * s, y0 - 0.042, 0.128), (0.076, 0.064, 0.062)), 0.03)
-        solid = join(solid, bar((0.04 * s, y0 + 0.085, 0.165), (0.12 * s, y0 + 0.078, 0.13), 0.024, 0.024), 0.03)
-    solid = join(solid, egg((0, y0 - 0.122, 0.14), (0.055, 0.038, 0.042)), 0.03)
-    # The nose is one round ball of felt, a little to the side.
-    solid = join(solid, bar((0, y0 + 0.05, 0.175), (0.004, y0 + 0.002, 0.216), 0.022, 0.034), 0.022)
-    solid = join(solid, bar((0, y0 - 0.1, 0.0), (0, y0 - 0.26, -0.005), 0.085, 0.085), 0.04)
-    face = Face(fig, solid, c)
-    # The lower lip.
-    solid = join(solid, bar((-0.026, y0 - 0.095, 0.176), (0.026, y0 - 0.095, 0.176), 0.012), 0.012)
-    az, el, r = 0.42, 0.17, 0.038
-    for s in (1, -1):
-        m = face.frame(az * s, el)
-        solid = cut(solid, egg(m[:3, 3] + m[:3, 2] * 0.012, r * 1.15), 0.025)
-    face.refresh(solid)
-    base, blush = rgb(SKIN), rgb('#d8644f')
-
-    def skin(s):
-        a, e = angles(s.p, c)
-        q = s.p - [0, y0 - 0.03, 0.15]
-        cheek = np.exp(-((np.abs(q[..., 0]) - 0.1) / 0.042) ** 2 - (q[..., 1] / 0.038) ** 2) * (s.p[..., 2] > 0)
-        nose = np.exp(-(np.linalg.norm(s.p - [0.004, y0 - 0.005, 0.245], axis=-1) / 0.038) ** 2)
-        lip = np.exp(-((q[..., 0]) / 0.03) ** 2 - ((q[..., 1] + 0.068) / 0.012) ** 2) * (s.p[..., 2] > 0)
-        round_ = np.exp(-((np.abs(a) - az) / 0.2) ** 2 - ((e - el) / 0.17) ** 2)
-        col = mix(base, rgb('#d39a74'), (0.4 * round_)[..., None])
-        col = mix(col, blush, np.clip(0.62 * cheek + 0.42 * nose + 0.4 * lip, 0, 0.8)[..., None])
-        # Small freckles of darker wool.
-        dots = smooth(0.62, 0.75, noise(s.p, 0.012, 5)) * np.exp(-((np.abs(q[..., 0]) - 0.07) / 0.05) ** 2 - ((q[..., 1] - 0.02) / 0.03) ** 2)
-        col = mix(col, rgb('#a8643f'), (0.5 * dots)[..., None])
-        return wool.hues(col, s.p, 0.06)
-    neck = lambda p: {'Head': smooth(0.97, 1.05, p[:, 1]), 'Neck': 1 - smooth(0.97, 1.05, p[:, 1])}
-    fig.add('Head', parts.warped_face(face.surface, 0.4, 4.4, -1.35, 0.95), (36, 24), neck, skin, lambda s: wool.felt(s.p, 0.0016), fibres=fur(60000, 0.014, 0.0006, 0.985, None, 1.0, 0.06), density=1.9, fine=0.002, closed=False, inside=False, counts=[(36, 24), (17, 11), (10, 6)])
-    # A carved mouth was not visible in the page, so the smile is a thick thread.
-    a = np.linspace(-0.52, 0.55, 15)
-    line = np.array([face.surface.along(vec(np.sin(t) * 0.17, -0.076 + 0.036 * (t / 0.5) ** 2, np.cos(t) * 0.17)) for t in a])
-    line = line + unit(line - c) * 0.002
-    fig.add('Smile', tube(line, [[0, 0.0042], [0.08, 0.0062], [0.5, 0.0058], [0.92, 0.0062], [1, 0.0042]]), (6, 14), only('Head'), lambda s: wool.hues(rgb('#8f3a34'), s.p, 0.12), lambda s: 0.0007 * np.sin((s.along / 0.009 + s.u) * TURN), density=1.4, fine=0.0006, counts=[(6, 14), (4, 8), (3, 5)])
-    lid = lambda s: wool.hues(rgb('#eebf98'), s.p, 0.06)
-    for side, open_, tilt in ((1, 0.8, -0.12), (-1, 0.74, -0.14)):
-        parts.add_eye(fig, face, side, az, el, r, None, lid, sink=0.0, open_=open_, tilt=tilt, low_open=-0.36, hood=0.14, felt=fur(1500, 0.01, 0.0006, 0.97), iris='#4a7088', lashes='#4a332a', size=0.92, hole=0.5)
-    grey = lambda s: wool.hues(rgb('#a3968a'), s.p, 0.14)
-    parts.brow(fig, face, 'BrowL', [(0.2, 0.55), (0.42, 0.62), (0.64, 0.5)], 0.0048, grey, 1, count=700, long=0.02)
-    parts.brow(fig, face, 'BrowR', [(-0.2, 0.57), (-0.42, 0.65), (-0.64, 0.54)], 0.0048, grey, 2, count=700, long=0.02)
-    hair(fig, face, c, y0)
+    # A doll and not a small person, because real features on felt looked strange from close up.
+    face = parts.doll_head(fig, y0, (0.19, 0.19, 0.185), SKIN, '#e0604e', nose=0.022)
+    hair(fig, face, vec(0, y0, 0), y0)
 
 
 def hair(fig, face, c, y0):

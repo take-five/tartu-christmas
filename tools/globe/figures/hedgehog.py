@@ -9,6 +9,9 @@ from shape import (TURN, Creases, ball, bar, cut, egg, frame, join, lathe, layer
 
 FACE, FUR, DARK, LIGHT = '#f0d6b2', '#6d4a35', '#3c271d', '#e3c59c'
 SWEATER, CREAM, LINEN, RED, HEART, KNIT = '#3d6f78', '#efe3cd', '#d8c8a8', '#b2342f', '#c4262e', '#c9803a'
+# The front of the sweater from the bottom: dots, a zigzag, trees with a star between them, and dots again. Twelve stitches wide.
+PATTERN = ['#...#...#...', '............', '.....#......', '....###.....', '.....#.....#', '....###...#.', '...#####.#.#', '....###...#.', '..#######..#', '...#####....', '.#########..', '.....#......', '............',
+           '#.....#.....', '##...###...#', '.##.##.##.##', '..###...###.', '...#.....#..', '............', '#...#...#...']
 
 
 def make(fig):
@@ -34,7 +37,13 @@ def make(fig):
         c, r = s.stitches(columns)
         edge = smooth(0.13, 0.115, s.along)
         return mix(wool.knit(c, r), wool.rib(c, r, 2, 1), edge)
-    fig.add('Sweater', lathe(rings, drop), (38, 17), trunk, wool.yarn(rgb(SWEATER)), sweater, dye=1.0, counts=[(38, 17), (18, 9), (10, 5)])
+
+    def is_light(s):
+        c, r = s.stitches(columns)
+        return wool.chart(PATTERN, c + 6.5, r - 5) & (r > 5) & (r < 5 + len(PATTERN))
+    # One plain dark shape was all that one saw of a hedgehog without an apron.
+    wools = lambda s: np.where(is_light(s)[..., None], rgb(CREAM), rgb(SWEATER))
+    fig.add('Sweater', lathe(rings, drop), (38, 17), trunk, wool.yarn(wools), sweater, dye=lambda s: 1 - is_light(s).astype(float), counts=[(38, 17), (18, 9), (10, 5)])
 
     # Short trousers of thick felt.
     hip, knee, ankle = j['LThigh'], j['LCalf'], j['LFoot']

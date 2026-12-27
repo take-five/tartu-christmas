@@ -360,6 +360,76 @@ def add_eye(fig, face, side, az, el, r, colour, skin, sink=0.35, open_=0.42, til
     return m
 
 
+def animal_head(fig, solid, c, mouth, eyes, tone, lid, neck=None, arc=TURN * 0.999, low=-1.3, high=1.05, fuzz=(60000, 0.022), iris='#3a1d10', groove=(0.0105, 0.022), counts=((38, 23), (17, 11), (10, 6)), flow=None, line='#2c120c', **dyed):
+    """A head of felt with fur, a carved mouth and two eyes of glass between lids. `solid` is the mass around `c`, and `mouth` lists the points of the left half of the mouth.
+    `eyes` are { az, el, r, open_, tilt, sink } and `tone(spot, turn, height)` is the colour of the fur."""
+    face = Face(fig, solid, c)
+    lines = []
+    for s in (1, -1):
+        solid, cut_ = carve(face, solid, [(x * s, y + (0.007 if s > 0 and i == len(mouth) - 1 else 0), z) for i, (x, y, z) in enumerate(mouth)], groove[0], 0.01, 0.5)
+        lines.append(cut_)
+    az, el, r = eyes['az'], eyes['el'], eyes['r']
+    for s in (1, -1):
+        m = face.frame(az * s, el)
+        solid = cut(solid, egg(m[:3, 3] + m[:3, 2] * 0.011, r * 1.1), 0.03)
+    face.refresh(solid)
+    apart = near(lines, 0.005)
+
+    def skin(s):
+        a, e = angles(s.p, c)
+        return mix(wool.hues(tone(s, a, e), s.p, 0.1), rgb(line), (0.95 * smooth(groove[1], groove[1] - 0.007, apart(s.p)))[..., None])
+    flow = flow or (lambda p: unit((p - c) * [1.2, 0.5, 0] + [0, -0.02, 0] - [0, 0, 0.12]))
+    fig.add('Head', warped_face(face.surface, 0.38, arc, low, high), counts[0], neck or only('Head'), skin, lambda s: wool.felt(s.p, 0.0022),
+            fibres=fur(fuzz[0], fuzz[1], 0.0009, 0.94, flow, 0.4, 0.14, where=lambda s: 1 - 0.97 * smooth(groove[1] + 0.004, groove[1] - 0.002, apart(s.p))), density=1.5, fine=0.0022, closed=False, inside=False, counts=list(counts), **dyed)
+    for side, more in ((1, 0.0), (-1, eyes.get('lazy', -0.08))):
+        add_eye(fig, face, side, az, el, r, None, lambda s: wool.hues(rgb(lid), s.p, 0.12), sink=eyes.get('sink', 0.04), open_=eyes['open_'] + more, tilt=eyes.get('tilt', -0.15), low_open=eyes.get('low', -0.6), hood=0.16, felt=fur(1600, 0.013, 0.0009, 0.92), iris=iris, size=0.8, hole=eyes.get('hole', 0.5))
+    return face
+
+
+def doll_head(fig, y0, size, skin, blush, nose=0.03, cheeks=(0.1, 0.075), eyes=(0.4, 0.1, 0.027), mouth=(0.36, -0.077, 0.026), brows=(0.46, 0.066, 0.05), thread='#8f3a34', pink='#e59c88', hair='#8a7d72', neck=0.085, fine_hair=26000, low=-1.35, high=0.95, arc=4.4):
+    """The head of a sewn doll: one soft ball with full cheeks, two beads as eyes, a small ball as a nose and a mouth of one thread.
+    `eyes` are the turn and the height on the ball and the size, and `mouth` is [half of its turn, height, how far the corners go up].
+    `brows` are single stitches of thick thread: [height, length, how much the outer end drops]."""
+    c = vec(0, y0, 0)
+    w, h, d = size
+    solid = join(egg((0, y0 + h * 0.12, -0.005), (w, h, d)), egg((0, y0 - h * 0.34, 0.02), (w * 0.97, h * 0.68, d * 0.9)), 0.07)
+    for s in (1, -1):
+        solid = join(solid, egg((cheeks[0] * s, y0 - 0.045, d * 0.6), (cheeks[1], cheeks[1] * 0.9, cheeks[1] * 0.85)), 0.06)
+    solid = join(solid, bar((0, y0 - h * 0.5, 0.0), (0, y0 - h * 1.4, -0.005), neck, neck), 0.04)
+    face = Face(fig, solid, c)
+    az, el, r = eyes
+    # The thread that holds a bead pulls the felt in.
+    for s in (1, -1):
+        solid = cut(solid, egg(face.on(az * s, el), r * 1.25), 0.03)
+    face.refresh(solid)
+    base, red = rgb(skin), rgb(blush)
+
+    def colour(s):
+        q = s.p - [0, y0 - 0.04, 0]
+        cheek = smooth(0.055, 0.02, np.hypot(np.abs(q[..., 0]) - cheeks[0] * 1.08, q[..., 1])) * (s.p[..., 2] > 0)
+        return wool.hues(mix(base, red, (0.5 * cheek)[..., None]), s.p, 0.035)
+    neck_ = lambda p: {'Head': smooth(y0 - 0.23, y0 - 0.15, p[:, 1]), 'Neck': 1 - smooth(y0 - 0.23, y0 - 0.15, p[:, 1])}
+    fig.add('Head', warped_face(face.surface, 0.4, arc, low, high), (32, 20), neck_, colour, lambda s: 0.0007 * noise(s.p, 0.03, 4), fibres=fur(fine_hair, 0.013, 0.0007, 0.97, None, 1.0, 0.05), density=1.6, fine=0.0022, closed=False, inside=False, counts=[(32, 20), (15, 9), (9, 5)])
+    for s in (1, -1):
+        m = frame(face.on(az * s, el, -r * 0.05), unit(face.out(az * s, el) * 0.6 + vec(0.1 * s, 0, 0.6)))
+        side = 'LR'[s < 0]
+        fig.add('Eye' + side, moved(ball((0, 0, 0), (r, r * 1.12, r * 0.62)), m), (12, 8), only('Head'), '#120c0b', flags=GLOSS, density=0.8, fine=0.0014, counts=[(12, 8), (8, 5), (5, 3)])
+    wide, height, up = mouth
+    a = np.linspace(-wide, wide, 15)
+    line = np.array([face.surface.along(vec(np.sin(t) * w, height + up * (t / wide) ** 2, np.cos(t) * w)) for t in a])
+    line = line + unit(line - c) * 0.002
+    fig.add('Smile', tube(line, [[0, 0.004], [0.08, 0.0056], [0.5, 0.0052], [0.92, 0.0056], [1, 0.004]]), (6, 14), only('Head'), lambda s: wool.hues(rgb(thread), s.p, 0.12), lambda s: 0.0007 * np.sin((s.along / 0.009 + s.u) * TURN), density=1.3, fine=0.0006, counts=[(6, 14), (4, 8), (3, 5)])
+    high_, long, drop = brows
+    for s in (1, -1):
+        t = np.linspace(-1, 1, 7)
+        line = face.on((az + t * long / w) * s, high_ + (0.03 if s < 0 else 0) - drop * (t + 0.35) ** 2, 0.002)
+        fig.add('Brow' + 'LR'[s < 0], tube(line, [[0, 0.0035], [0.2, 0.0065], [0.8, 0.006], [1, 0.0035]]), (6, 7), only('Head'), lambda s: wool.hues(rgb(hair), s.p, 0.12), lambda s: 0.0009 * np.sin((s.along / 0.011 + s.u) * TURN), density=1.0, fine=0.0007, counts=[(6, 7), (4, 4), (3, 2)])
+    if nose:
+        at = face.on(0.0, (eyes[1] - 0.2) * 0.9, nose * 0.45)
+        fig.add('Nose', ball(at, (nose * 1.08, nose * 0.95, nose * 0.9)), (12, 8), only('Head'), lambda s: wool.hues(rgb(pink), s.p, 0.06), lambda s: wool.felt(s.p, 0.0008), fibres=fur(1800, 0.01, 0.0007, 0.95, None, 1.0, 0.08), density=1.2, counts=[(12, 8), (7, 5), (5, 3)])
+    return face
+
+
 def brow(fig, face, name, line, thick, colour, seed=1, lift=0.4, count=2600, long=0.035, levels=(0, 1), bone='Head'):
     """A bushy brow along [az, el] points: a soft roll with long strands."""
     points = face.on(*np.array(line, float).T) + face.out(*np.array(line, float).T) * thick * lift
@@ -382,6 +452,16 @@ def add_button(fig, name, m, r, bones, colour, holes=4, thread='#f3e9d6', wood=F
     p, f, c, d = threads(lines, r * 0.1, thread)
     piece.extra.append((p @ m[:3, :3].T + m[:3, 3], f, c, d))
     return piece
+
+
+def slack(rows, folds, sag=None, sag_at=(0.45, 0.25)):
+    """A round garment over `rows` with creases, whose lower edge does not hang even."""
+    def drop(p, a, v):
+        q = p + unit(p * [1, 0, 1]) * folds(a / TURN + 0.5, v)[..., None]
+        if sag:
+            q[..., 1] += sag(a) * smooth(*sag_at, p[..., 1])
+        return q
+    return lathe(rows, drop)
 
 
 def cord(fig, name, points, r, bones, colour, plies=3, low=(6, 20), turns=None, **options):
