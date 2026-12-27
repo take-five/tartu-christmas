@@ -1,4 +1,3 @@
-import * as THREE from 'three'
 import { lanternHead } from '../../city/lampPosts.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { spanOf } from '../../landmarks/parts/span.js'

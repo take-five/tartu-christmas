@@ -12,7 +12,6 @@ import { COLOURS, bauble, berries, cone, crate, guyRope, mistletoe, ribbonBow, s
 const PINE = rgb('#c99a62').map((c) => c * 1.7)
 const SHADE = rgb('#16301f')
 const SNOW = [0.8, 0.82, 0.92]
-const ball = new THREE.SphereGeometry(1, 12, 8)
 const lamp = new THREE.SphereGeometry(1, 8, 6)
 const at = ([x, y, z], sx, sy = sx, sz = sx) => new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z)
 /** The arch is straight up to this height, in metres. */
