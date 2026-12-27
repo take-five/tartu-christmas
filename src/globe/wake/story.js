@@ -7,7 +7,7 @@ import { firMesh } from '../festive/fir.js'
 import { ropeFir } from '../festive/ropePost.js'
 import { sky } from '../glass.js'
 import { SUN } from '../light.js'
-import { Beacon } from '../path/Beacon.js'
+import { GuideLight } from '../path/GuideLight.js'
 import { Fish } from '../path/Fish.js'
 import { Lead, createLeadLine } from '../path/Lead.js'
 import { SkyLanterns } from '../path/SkyLanterns.js'
@@ -47,12 +47,12 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
     return [id, new Sparks((put) => FLIGHTS[id]?.(put, { ground, walk, arrives, eaves, tree }), { arrives, eye, points })]
   }))
   const posts = postsOn(terrain)
-  const beacon = new Beacon(feet)
+  const guideLight = new GuideLight(feet)
   // The ways share the lanterns of the square, so the first way is the beginning of the second one, back to front.
   const trails = new TrailLights({ river: posts.slice(0, TRAILS.river.length).toReversed(), rest: posts }, feet)
   const fish = new Fish(terrain, [202, -72])
   const lanterns = new SkyLanterns(terrain, GREAT_BELL, points)
-  const flying = [...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, beacon.mesh, ...Object.values(trails.meshes), fish.mesh, lanterns.mesh]
+  const flying = [...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, guideLight.mesh, ...Object.values(trails.meshes), fish.mesh, lanterns.mesh]
   scene.add(...firs, ...Object.values(places).flatMap(({ meshes }) => meshes), trails.group, ...flying.filter(({ parent }) => !parent))
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -121,7 +121,7 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
         sparks[id].update(calm.matches ? null : own)
       }
       shutters.update(!wake.has(first) ? 0 : wake.stage === first && wake.time !== null ? wake.time : Infinity)
-      beacon.update(dt, turn, since, time, walker, calm.matches)
+      guideLight.update(dt, turn, since, time, walker, calm.matches)
       trails.update(dt, turn, !wake.has(first), time, calm.matches)
       show(dt)
       const at = turn && feet[turn.id]

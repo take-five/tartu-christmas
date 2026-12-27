@@ -5,8 +5,9 @@ const GLARE = [6, 45]
 /** Seconds until it is gone after the press, and until the next one stands. */
 const [FADES, RISES] = [2.2, 2.5]
 
+// Ad blockers refuse any file with the name beacon.js, so this one has another name.
 /** The one beam of light in the town. It stands at the place whose turn it is, so no other place can have one. */
-export class Beacon {
+export class GuideLight {
   #stage = null
   #strength = 0
 
