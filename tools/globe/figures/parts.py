@@ -46,11 +46,12 @@ def arm(fig, side='L', shoulder=0.07):
     a, b, c = (j[side + n] for n in ('UpperArm', 'Forearm', 'Hand'))
     way = unit(c - a)
     elbow = (b - a) @ way
+    has_clavicle = side + 'Clavicle' in j
 
     def f(p):
         s = (p - a) @ way
         k, body = smooth(elbow - 0.075, elbow + 0.075, s), 1 - smooth(-shoulder, shoulder * 0.8, s)
-        return {side + 'UpperArm': (1 - k) * (1 - body), side + 'Forearm': k * (1 - body), 'Spine2': body * 0.6, side + 'Clavicle': body * 0.4}
+        return {side + 'UpperArm': (1 - k) * (1 - body), side + 'Forearm': k * (1 - body), 'Spine2': body * (0.6 if has_clavicle else 1), **({side + 'Clavicle': body * 0.4} if has_clavicle else {})}
     return f
 
 
@@ -299,7 +300,8 @@ def warped_face(surface, wide=0.45, arc=TURN, low=-1.45, high=1.45):
     return f
 
 
-def eye_colour(gaze, iris='#4a2a16', pupil='#070505', rim='#120a08', size=0.62, hole=0.36):
+def eye_colour(gaze, iris='#4a2a16', pupil='#070505', rim='#120a08', size=0.62, hole=0.36, white=None):
+    """`white` is the colour of the ball beside the iris. A lid that turns leaves a part of it bare."""
     dark, brown, edge = rgb(pupil), rgb(iris), rgb(rim)
 
     def f(s, centre, r):
@@ -307,12 +309,13 @@ def eye_colour(gaze, iris='#4a2a16', pupil='#070505', rim='#120a08', size=0.62, 
         k = smooth(hole - 0.04, hole + 0.04, d)[..., None]
         shine = (0.55 + 0.9 * smooth(0.2, -0.8, (s.p[..., 1] - centre[1]) / r) * smooth(hole, size, d))[..., None]
         c = mix(dark, brown * shine * 1.3, k)
-        return mix(c, edge, smooth(size - 0.08, size + 0.05, d)[..., None])
+        c = mix(c, edge, smooth(size - 0.08, size + 0.05, d)[..., None])
+        return c if white is None else mix(c, rgb(white), smooth(size + 0.16, size + 0.24, d)[..., None])
     return f
 
 
-def add_eye(fig, face, side, az, el, r, colour, skin, sink=0.35, open_=0.42, tilt=0.12, low_open=-0.55, iris='#4a2a16', look=(0.0, 0.0), hood=0.3, felt=None, lashes=None, at=None, size=0.62, hole=0.36):
-    """A ball of glass between two lids of felt. `open_` is the angle of the edge of the upper lid, and `tilt` lifts its outer corner."""
+def add_eye(fig, face, side, az, el, r, colour, skin, sink=0.35, open_=0.42, tilt=0.12, low_open=-0.55, iris='#4a2a16', look=(0.0, 0.0), hood=0.3, felt=None, lashes=None, at=None, size=0.62, hole=0.36, lid_bone='Head', far=1.75, white=None):
+    """A ball of glass between two lids of felt. `open_` is the angle of the edge of the upper lid, and `tilt` lifts its outer corner. A lid that turns has a bone in the middle of the eye, and goes on to `far` behind it."""
     m = face.frame(az * side, el)
     # The eyes of an animal look ahead more than its face does.
     z = unit(m[:3, 2] * 0.45 + vec(0.14 * side, 0.02, 0.75))
@@ -322,7 +325,7 @@ def add_eye(fig, face, side, az, el, r, colour, skin, sink=0.35, open_=0.42, til
     centre = m[:3, 3]
     gaze = m[:3, :3] @ unit(vec(look[0], look[1], 1))
     name = 'LR'[side < 0]
-    paint_ = eye_colour(gaze, iris, size=size, hole=hole)
+    paint_ = eye_colour(gaze, iris, size=size, hole=hole, white=white)
     fig.add('Eye' + name, moved(ball((0, 0, 0), r), m), (16, 10), only('Head'), lambda s: paint_(s, centre, r), flags=GLOSS, density=0.9, fine=0.0012, counts=[(16, 10), (9, 6), (6, 4)])
 
     def lid(edge, far, thick, puff, tip):
@@ -340,7 +343,7 @@ def add_eye(fig, face, side, az, el, r, colour, skin, sink=0.35, open_=0.42, til
             return np.stack([np.sin(lon) * np.cos(e) * deep, np.sin(e) * deep, np.cos(lon) * np.cos(e) * deep], -1)
         return f
     mine = dict(closed=False, fibres=felt, density=1.2, fine=0.0016)
-    upper = fig.add('Lid' + name, moved(lid(open_, 1.75, 0.2, hood, 1), m), (12, 7), only('Head'), skin, lambda s: wool.felt(s.p, 0.0012), **mine, counts=[(12, 7), (7, 3), (4, 1)])
+    upper = fig.add('Lid' + name, moved(lid(open_, far, 0.2, hood, 1), m), (12, 7), only(lid_bone), skin, lambda s: wool.felt(s.p, 0.0012), **mine, counts=[(12, 7), (7, 3), (4, 1)])
     lower = fig.add('LowLid' + name, moved(lid(low_open, -1.75, 0.16, hood * 0.6, -1), m), (12, 5), only('Head'), skin, lambda s: wool.felt(s.p, 0.0012), **mine, counts=[(12, 5), (6, 2), (4, 1)])
     for piece in (upper, lower):
         n = np.cross(np.gradient(piece.surface(*np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 1, 9))), axis=1), np.gradient(piece.surface(*np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 1, 9))), axis=0))
@@ -357,23 +360,23 @@ def add_eye(fig, face, side, az, el, r, colour, skin, sink=0.35, open_=0.42, til
     return m
 
 
-def brow(fig, face, name, line, thick, colour, seed=1, lift=0.4, count=2600, long=0.035, levels=(0, 1)):
+def brow(fig, face, name, line, thick, colour, seed=1, lift=0.4, count=2600, long=0.035, levels=(0, 1), bone='Head'):
     """A bushy brow along [az, el] points: a soft roll with long strands."""
     points = face.on(*np.array(line, float).T) + face.out(*np.array(line, float).T) * thick * lift
     way = unit(points[-1] - points[0])
     surface = tube(points, [[0, thick * 0.6], [0.35, thick], [1, thick * 0.45]], up=(0, 0, 1), flat=0.75)
-    fig.add(name, surface, (7, 6), only('Head'), colour, lambda s: layers(s.p, 0.012, seed, 3) * thick * 0.35,
+    fig.add(name, surface, (7, 6), only(bone), colour, lambda s: layers(s.p, 0.012, seed, 3) * thick * 0.35,
             fibres=dict(count=count, long=long, thick=0.0013, lie=0.35, flow=lambda p: way * np.sign(0.4 + 0 * p[:, :1]) + vec(0, 0.35, 0), curl=0.35, seed=seed, tint=0.25), density=1.0, levels=levels, counts=[(7, 6), (5, 3), (4, 2)])
 
 
 # Small things.
 
-def add_button(fig, name, m, r, bones, colour, holes=4, thread='#f3e9d6', wood=False, levels=(0, 1)):
+def add_button(fig, name, m, r, bones, colour, holes=4, thread='#f3e9d6', wood=False, levels=(0, 1), worn='all'):
     rings = [[-r * 0.1, r * 0.7], [0, r * 0.98], [r * 0.2, r * 1.04], [r * 0.36, r * 0.95], [r * 0.34, r * 0.74], [r * 0.24, r * 0.62], [r * 0.25, 0]]
     face = lathe(rings)
     turn = placed((0, 0, 0), rotation(x=HALF))
     grain = lambda s: wool.hues(rgb(colour), s.p * [1, 6, 1] if wood else s.p, 0.22 if wood else 0.05, 4, 0.02)
-    piece = fig.add(name, moved(face, m @ turn), (10, 5), bones, grain, density=1.2, flags=GLOSS if not wood else 0, fine=0.0012, levels=levels, counts=[(10, 5), (6, 3), (5, 2)])
+    piece = fig.add(name, moved(face, m @ turn), (10, 5), bones, grain, density=1.2, flags=GLOSS if not wood else 0, fine=0.0012, levels=levels, counts=[(10, 5), (6, 3), (5, 2)], worn=worn)
     h = r * 0.24
     lines = np.array([[[-h, -h, 0], [0, 0, r * 0.12], [h, h, 0]], [[-h, h, 0], [0, 0, r * 0.12], [h, -h, 0]]]) + [0, 0, r * 0.27]
     p, f, c, d = threads(lines, r * 0.1, thread)
@@ -442,28 +445,84 @@ def near(lines, fade=0.0):
     return lambda p: np.min([d(p) for d in parts], 0)
 
 
+def yarn_hair(centre, pole, thick=0.013, seed=1, wobble=0.35):
+    """Hair of thick yarn that is combed from the parting in the middle to a point on each side. `pole` is the direction of the left one.
+    Returns the relief and a colour that is a function of the base colour."""
+    c, q = np.asarray(centre, float), unit(np.asarray(pole, float))
+    e = unit(np.cross(q, vec(0, 1, 0.2)))
+    f = np.cross(q, e)
+
+    def threads_of(p):
+        d = (p - c) * np.where(p[..., :1] - c[0] < 0, [-1.0, 1, 1], [1.0, 1, 1])
+        size = np.linalg.norm(d, axis=-1)
+        d = d / size[..., None]
+        far = np.arccos(np.clip(d @ q, -1, 1))
+        around = np.arctan2(d @ f, d @ e)
+        # Fewer threads near the point, so none of them becomes too thin.
+        n = TURN * size.mean() / thick
+        k = around / TURN * n + wobble * noise(np.stack([around * 2, far * 3], -1), 1.0, seed) * 2 + (p[..., 0] < c[0]) * 1000
+        return k, far * size
+
+    def relief(s):
+        k, along = threads_of(s.p)
+        x = (k - np.floor(k) - 0.5) * 2
+        high = noise(np.stack([np.floor(k) * 7.3, 0 * k], -1), 1.0, seed + 1)
+        ply = np.abs(np.sin((along / (thick * 1.9) + x * 0.4) * np.pi)) ** 0.8
+        return thick * (0.42 * np.sqrt(np.clip(1 - x * x, 0, 1)) * (0.72 + 0.28 * ply) + 0.13 * high)
+
+    def tone(base):
+        def f_(s):
+            k, along = threads_of(s.p)
+            own = noise(np.stack([np.floor(k) * 5.1, 0 * k + 3], -1), 1.0, seed + 2)[..., None]
+            x = np.abs(k - np.floor(k) - 0.5) * 2
+            return wool.hues(base * (1 + 0.24 * own), s.p, 0.08) * mix(1.12, 0.42, smooth(0.55, 1.0, x))[..., None]
+        return f_
+    return relief, tone
+
+
+def rope(fig, name, points, r, bones, base, plies=3, turns=None, up=(0, 0, 1), **options):
+    """A braid as `plies` ropes of yarn that go around each other."""
+    t = np.linspace(0, 1, 121)
+    line = spline(np.asarray(points, float), t)
+    long = np.linalg.norm(np.diff(line, axis=0), axis=1).sum()
+    turns = turns or long / (r * 5.2)
+    way = unit(np.gradient(line, axis=0))
+    side = unit(np.cross(way, np.asarray(up, float)))
+    out = np.cross(side, way)
+    counts = options.pop('counts', None)
+    size = options.pop('size', lambda t: 1 + 0 * t)(t)[:, None]
+    for k in range(plies):
+        phase = t * turns * TURN / 1.0 + k * TURN / plies
+        path = line + side * (np.sin(phase)[:, None] * r * 0.62) * size + out * (np.sin(2 * phase)[:, None] * r * 0.34) * size
+        own = tube(path, np.column_stack([t, r * 0.62 * size[:, 0]]), flat=0.8, up=up)
+        n = max(2, round(TURN * r * 0.62 / 0.013))
+        relief = lambda s, n=n: 0.0052 * np.sqrt(np.clip(1 - (((s.u * n + s.along * 9) % 1 - 0.5) * 2) ** 2, 0, 1)) * (0.8 + 0.2 * np.abs(np.sin((s.along / 0.024 + s.u * n * 0.4) * np.pi)))
+        tone = lambda s: wool.hues(base, s.p, 0.1) * mix(0.4, 1.12, np.clip(s.high / 0.005, 0, 1))[..., None]
+        fig.add(f'{name}{k}', own, (7, 20), bones, tone, relief, counts=counts, **options)
+
+
 def angles(p, c):
     d = p - c
     return np.arctan2(d[..., 0], d[..., 2]), np.arctan2(d[..., 1], np.hypot(d[..., 0], d[..., 2]))
 
 
-def add_ear(fig, name, m, r, colour, inner, deep=1.0, fibres=None):
+def add_ear(fig, name, m, r, colour, inner, deep=1.0, fibres=None, **more):
     """A round ear with a hollow. y is up and z is the front."""
     shell = lathe([[-0.02, 0.0], [-0.02, r * 0.78], [-0.004, r * 0.98], [0.014, r], [0.021, r * 0.86], [0.006, r * 0.66], [-0.006 * deep, r * 0.3], [-0.008 * deep, 0]])
     fig.add(name, moved(shell, m @ placed((0, r * 0.7, 0), rotation(x=HALF))), (14, 7), only('Head'), lambda s: mix(wool.hues(rgb(colour), s.p, 0.12), rgb(inner), smooth(0.6, 0.72, s.v)[..., None]), lambda s: wool.felt(s.p, 0.0014),
-            fibres=fibres or fur(2200, 0.016), counts=[(14, 7), (7, 4), (5, 2)])
+            fibres=fibres or fur(2200, 0.016), counts=[(14, 7), (7, 4), (5, 2)], **more)
 
 
-def pompon(fig, name, at, r, bones, colour, second=None, dye=0.0, seed=7):
+def pompon(fig, name, at, r, bones, colour, second=None, dye=0.0, seed=7, **more):
     """A ball of cut yarn."""
     lumps = lambda s: r * 0.09 * layers(s.p, r * 0.35, seed, 3)
     base = rgb(colour)
     tone = lambda s: wool.hues(base if second is None else np.where((noise(s.p, r * 0.4, 3) > 0.1)[..., None], base, rgb(second)), s.p, 0.12)
     spikes = dict(count=5200, long=r * 0.42, thick=0.0022, lie=0.0, flow=None, curl=1, tint=0.2, seed=seed, lift=r * 0.12)
-    fig.add(name, ball(at, r), (12, 8), bones, tone, lumps, dye=dye, fibres=spikes, density=0.9, counts=[(12, 8), (7, 5), (5, 3)])
+    fig.add(name, ball(at, r), (12, 8), bones, tone, lumps, dye=dye, fibres=spikes, density=0.9, counts=[(12, 8), (7, 5), (5, 3)], **more)
 
 
-def scarf_ring(fig, neck, wide, deep, y, r, colour, relief, dye, tilt=0.02, turns=((0.0, 0.0), (0.045, -0.012)), low=(11, 26), flat=0.75):
+def scarf_ring(fig, name, wide, deep, y, r, colour, relief, dye, tilt=0.02, turns=((0.0, 0.0), (0.045, -0.012)), low=(11, 26), flat=0.75, **more):
     """A thick scarf in turns that press into each other."""
     bones = lambda p: {'Spine2': 0.65 + 0 * p[:, 0], 'Neck': 0.35 + 0 * p[:, 0]}
     for i, (up, out) in enumerate(turns):
@@ -478,10 +537,10 @@ def scarf_ring(fig, neck, wide, deep, y, r, colour, relief, dye, tilt=0.02, turn
             u, v = np.asarray(u), np.asarray(v)
             fold = 0.16 * np.sin((u * 2 + v * 3 + i * 0.3) * TURN) + 0.12 * np.sin((u * 3 - v * 5) * TURN)
             return p + n * (r * fold)[..., None]
-        fig.add(f'Scarf{i}', rolled, low, bones, colour, relief, dye=dye, density=0.95, counts=[low, (6, 12), (4, 7)])
+        fig.add(f'{name}{i}', rolled, low, bones, colour, relief, dye=dye, density=0.95, counts=[low, (6, 12), (4, 7)], **more)
 
 
-def scarf_end(fig, name, path, normals, wide, thick, bones, colour, relief, dye, low=(12, 10), fringe_colour='#f3e9d6', long=0.07, ripple=0.4, flare=1.15):
+def scarf_end(fig, name, path, normals, wide, thick, bones, colour, relief, dye, low=(12, 10), fringe_colour='#f3e9d6', long=0.07, ripple=0.4, flare=1.15, **more):
     """An end of a scarf: a thick band along `path` that hangs in soft waves, with a fringe."""
     t = np.linspace(0, 1, len(path))
     path, normals = np.asarray(path, float), np.asarray(normals, float)
@@ -494,7 +553,7 @@ def scarf_end(fig, name, path, normals, wide, thick, bones, colour, relief, dye,
         w = wide * mix(0.8, flare, smooth(0, 0.5, v))
         bend = ripple * wide * (0.35 * np.sin(x * 2.4 + v * 5 + 1) * smooth(0, 0.3, v) + 0.18 * np.sin(v * 13 + x))
         return p + side * (x * w)[..., None] + n * (lift + bend)[..., None]
-    fig.add(name, slab(at, thick, 0.16), low, bones, colour, relief, dye=dye, open_cage=0.8, density=0.95, counts=[low, (7, 5), (5, 2)])
+    fig.add(name, slab(at, thick, 0.16), low, bones, colour, relief, dye=dye, open_cage=0.8, density=0.95, counts=[low, (7, 5), (5, 2)], **more)
     # Tassels.
     e = np.linspace(-0.88, 0.88, 7)
     ends = at(e, 0 * e + 0.985, 0 * e)
@@ -502,7 +561,7 @@ def scarf_end(fig, name, path, normals, wide, thick, bones, colour, relief, dye,
     n = unit(normals[-1])
     copies = [(along(p, -down + vec(0.12 * np.sin(i * 2.1), 0, 0.1 * np.cos(i * 1.7)), n), bones) for i, p in enumerate(ends)]
     tassel = tube([[0, 0.004, 0], [0, -0.02, 0.002], [0.003, -long * 0.6, 0], [0, -long, 0.003]], [[0, 0.006], [0.12, 0.0095], [0.25, 0.0075], [0.8, 0.0125], [1, 0.009]], round_ends=False)
-    fig.add(name + 'Fringe', tassel, (5, 4), None, fringe_colour if isinstance(fringe_colour, str) else fringe_colour, lambda s: 0.0018 * np.abs(np.sin((s.u * 4 + s.v * 0.6) * np.pi)), copies=copies, dye=dye if fringe_colour is colour else 0.0, density=0.8, levels=(0, 1), counts=[(5, 3), (3, 1), (3, 1)])
+    fig.add(name + 'Fringe', tassel, (5, 4), None, fringe_colour if isinstance(fringe_colour, str) else fringe_colour, lambda s: 0.0018 * np.abs(np.sin((s.u * 4 + s.v * 0.6) * np.pi)), copies=copies, dye=dye if fringe_colour is colour else 0.0, density=0.8, levels=(0, 1), counts=[(5, 3), (3, 1), (3, 1)], **more)
 
 
 def along(at, way, up=(0, 0, 1), size=1.0):

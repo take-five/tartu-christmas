@@ -5,30 +5,65 @@ import { REACH } from '../../../people/material.js'
 import { POSE_VERTEX, ROOM_LIGHT, SHINE, frost, posed } from '../material.js'
 
 /** The bits of the last byte of `ink`, as in tools/globe/figures/kit.py. */
-const [GLOSS, FIBRE, CUP, METAL] = [1, 2, 4, 8]
-/** Copies of a figure have wool of other colours. */
-const DYES = 4
+const [GLOSS, FIBRE, CUP, METAL, DYED, LOCK, GLOW, TURNING] = [1, 2, 4, 8, 16, 32, 64, 128]
+/** The slots of kit.py with the number of a coat in people/look.js that picks the colour, and the colours of each slot. */
+const SLOTS = { coat: 'dressA.x', hat: 'dressA.y', fur: 'dressB.x', cloth: 'dressA.w' }
+const COLOURS = 4
 /** Single fibres are thinner than a pixel from here on, in metres. */
 const [NEAR, GONE] = [3, 7]
+/** Nothing in a coat shows a finger, so the texture with the poses has no fingers. These are the bones before those of the left hand, and their number. */
+const FINGERS = { from: 20, count: 15 }
+
+/** The poses of people/clips.js without the fingers. */
+export function handless({ data, width, height }) {
+  const kept = [[0, FINGERS.from], [FINGERS.from + FINGERS.count, width / 3 - FINGERS.count]].map((ends) => ends.map((bone) => bone * 12))
+  const wide = kept.reduce((sum, [from, to]) => sum + to - from, 0)
+  const out = new data.constructor(wide * height)
+  for (let y = 0; y < height; y++) {
+    const row = y * width * 4
+    out.set(data.subarray(row + kept[0][0], row + kept[0][1]), y * wide)
+    out.set(data.subarray(row + kept[1][0], row + kept[1][1]), y * wide + kept[0][1])
+  }
+  return { data: out, width: wide / 4, height }
+}
+const boneRow = `( skinIndex[ i ] - ( skinIndex[ i ] > ${FINGERS.from - 1}.5 ? ${FINGERS.count}.0 : 0.0 ) )`
 
 const VERTEX = /* glsl */ `
   attribute vec4 ink;
-  uniform vec3 dyes[ ${DYES} ];
+  attribute float part;
+  uniform vec3 dyes[ ${COLOURS * Object.keys(SLOTS).length} ];
   flat varying vec4 vInk;
   flat varying vec3 vWool;
   varying vec2 vThread;
   varying float vHeight;
   bool isPart( float bit ) { return mod( floor( ink.w / bit ), 2.0 ) > 0.5; }
-  bool absent() {
-    if ( isPart( ${FIBRE}.0 ) && distance( cameraPosition, ( modelMatrix * instanceMatrix[ 3 ] ).xyz ) > ${GONE}.0 ) return true;
-    return isPart( ${CUP}.0 ) && ! has( 32.0 );
-  }
-  void sew() {
+  int slotOf() { return int( mod( floor( part / 8.0 ), 4.0 ) ); }
+  void sew( int colour ) {
     vThread = uv;
     vInk = vec4( pow( ink.rgb / 255.0, vec3( 2.2 ) ), ink.w );
-    vStyle = dressB.w;
-    // The coats of real people have too many dull colours for a toy, so the coat only chooses one of the dyes.
-    vWool = dyes[ int( mod( floor( dressA.x / 5.0 ), ${DYES}.0 ) ) ];
+    vWool = dyes[ slotOf() * ${COLOURS} + colour ];
+  }
+`
+
+/** The colours of the clothes of a person choose the dyes, the hat and the scarf. */
+const DRESS = /* glsl */ `
+  uniform vec4 wardrobe;
+  int pick( float colour, float count ) { return int( mod( floor( colour / 5.0 ), count ) ); }
+  bool absent() {
+    if ( isPart( ${FIBRE}.0 ) && ! isPart( ${LOCK}.0 ) && distance( cameraPosition, ( modelMatrix * instanceMatrix[ 3 ] ).xyz ) > ${GONE}.0 ) return true;
+    if ( isPart( ${CUP}.0 ) ) return ! has( 32.0 );
+    int worn = int( floor( part / 32.0 ) );
+    if ( worn == 0 ) return false;
+    bool works = has( 32768.0 );
+    if ( worn > 6 ) return works == ( worn == 8 );
+    if ( worn > 3 ) return worn - 4 != ( works ? 0 : int( wardrobe.z ) + pick( dressA.z, wardrobe.w - wardrobe.z ) );
+    return worn - 1 != ( works ? 0 : int( wardrobe.x ) + pick( dressA.y, wardrobe.y - wardrobe.x ) );
+  }
+  int colourOf() {
+    int slot = slotOf();
+    // The colour of a hat must not depend on its kind.
+    ${Object.values(SLOTS).map((from, i) => `if ( slot == ${i} ) return pick( ${i === 1 ? `floor( ${from} / ( wardrobe.y - wardrobe.x ) )` : from}, ${COLOURS}.0 );`).join('\n    ')}
+    return 0;
   }
 `
 
@@ -37,7 +72,6 @@ const FRAGMENT = /* glsl */ `
   uniform mediump sampler2D relief;
   flat varying vec4 vInk;
   flat varying vec3 vWool;
-  flat varying float vStyle;
   varying vec2 vThread;
   varying float vHeight;
   bool isPart( float bit ) { return mod( floor( vInk.w / bit ), 2.0 ) > 0.5; }
@@ -49,7 +83,7 @@ const COLOUR = /* glsl */ `
   bool isFibre = isPart( ${FIBRE}.0 );
   bool isMetal = isPart( ${METAL}.0 );
   vec4 thread = texture2D( wool, vThread );
-  diffuseColor = isFibre ? vec4( vInk.rgb, thread.a ) : vec4( thread.rgb * mix( vec3( 1.0 ), vWool, thread.a ), 1.0 );
+  diffuseColor = isFibre ? vec4( thread.rgb * ( isPart( ${DYED}.0 ) ? vInk.rgb * vWool : vInk.rgb ), thread.a ) : vec4( thread.rgb * mix( vec3( 1.0 ), vWool, thread.a ), 1.0 );
 `
 
 /** Turns the relief to the direction of the picture, without tangents in the mesh. */
@@ -69,44 +103,64 @@ const SURFACE = /* glsl */ `
   float edge = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) );
   // Fine fibres catch the light along the outline.
   if ( ! isGloss && ! isMetal ) diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.45 + 0.03, edge * edge * edge * 0.6 );
-  if ( isFibre ) diffuseColor.a *= 1.0 - smoothstep( ${NEAR}.0, ${GONE}.0, length( vViewPosition ) );
+  if ( isFibre && ! isPart( ${LOCK}.0 ) ) diffuseColor.a *= 1.0 - smoothstep( ${NEAR}.0, ${GONE}.0, length( vViewPosition ) );
   diffuseColor.a *= 1.0 - smoothstep( ${FADE}.0, ${FAR - 4}.0, distance( vWPos, cameraPosition ) );
   occlusion = mix( 0.62, 1.0, smoothstep( 0.0, 0.6, vHeight ) );
   roughnessFactor = isGloss ? 0.16 : isMetal ? 0.35 : 0.95;
+`
+/** The lamps of a thing with its own bones. They are out in the frozen town. `glow` has the light of GLOW and of TURNING. */
+const lamps = (isAwake) => /* glsl */ `
+  totalEmissiveRadiance += diffuseColor.rgb * ( isPart( ${GLOW}.0 ) ? glow.x : isPart( ${TURNING}.0 ) ? glow.y : 0.0 ) * ${isAwake};
+`
+const ROOM = /* glsl */ `
   float up = inverseTransformDirection( normal, viewMatrix ).y;
   bool isIndoors = mod( floor( vStyle / 64.0 ), 4.0 ) > 0.5 || vStyle > 65535.0;
 `
 
-/** Felt and wool from a baked picture for the crowd. `dyes` are factors for the colour of the dyed parts. */
-export function figureMaterial(field, { colour, relief, bones, pivot, dyes }) {
+/**
+ * Felt and wool from a baked picture. `dyes` are factors for the colours of the dyed parts, see dyesOf(). With `bones`, a texture of poses without
+ * fingers, it draws a crowd, and `wardrobe` is the range of hats and of scarves, see builds.js. Without them it draws a skinned mesh of three.js,
+ * and `glow` is the uniform for its lamps.
+ */
+export function figureMaterial(field, { colour, relief, bones, pivot, dyes, wardrobe, glow }) {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.95, alphaToCoverage: true, side: THREE.DoubleSide })
   lit(material, field, {
-    vertexPars: POSE_VERTEX + VERTEX,
+    vertexPars: (bones ? POSE_VERTEX.replace('skinIndex[ i ]', boneRow) : '') + VERTEX + (bones ? DRESS : ''),
     vertex: 'vHeight = transformed.y;',
-    pars: FRAGMENT,
+    pars: FRAGMENT + (bones ? 'flat varying float vStyle;' : glow ? 'uniform vec2 glow;' : ''),
     // The picture has about this many stitches along one side.
-    surface: SURFACE + (field.pars ? frost('vThread * 260.0') : ''),
-    emissive: SHINE + ROOM_LIGHT,
-    uniforms: { wool: { value: colour }, relief: { value: relief }, boneRows: { value: bones }, neckPivot: { value: pivot }, dyes: { value: dyes } },
+    surface: SURFACE + (bones ? ROOM : '') + (field.pars ? frost('vThread * 260.0') : ''),
+    emissive: SHINE + (bones ? ROOM_LIGHT : glow ? lamps(field.pars ? 'awakeAt( vWPos.xz )' : '1.0') : ''),
+    uniforms: { wool: { value: colour }, relief: { value: relief }, dyes: { value: dyes }, ...(glow && { glow }), ...(bones && { boneRows: { value: bones }, neckPivot: { value: pivot }, wardrobe: { value: wardrobe } }) },
   })
   // people.js sends them to the GPU before the figure comes.
   material.userData.shared = { clothes: colour, clothesNormals: relief }
   const withLight = material.onBeforeCompile
   material.onBeforeCompile = (shader) => {
     withLight(shader)
-    shader.vertexShader = posed(shader.vertexShader).replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};
-      sew();
-      transformed = neckPivot + turnedHead * ( transformed - neckPivot );`)
+    shader.vertexShader = bones
+      ? posed(shader.vertexShader).replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};
+        sew( colourOf() );
+        vStyle = dressB.w;
+        transformed = neckPivot + turnedHead * ( transformed - neckPivot );`)
+      // The inverse of each bone has the REACH in it.
+      : shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        sew( 0 );
+        if ( isPart( ${FIBRE}.0 ) && ! isPart( ${LOCK}.0 ) && distance( cameraPosition, ( modelMatrix * boneMatX[ 3 ] ).xyz ) > ${GONE}.0 ) transformed *= 0.0;`)
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', COLOUR).replace('#include <normal_fragment_maps>', BUMP)
   }
   const key = material.customProgramCacheKey
-  material.customProgramCacheKey = () => `figure|${key()}`
+  material.customProgramCacheKey = () => `figure|${Boolean(bones)}|${Boolean(glow)}|${key()}`
   return material
 }
 
-/** The factors that give the dyed wool other colours. The first one keeps the colour of the picture. */
-export function dyesOf(own, others) {
-  const base = new THREE.Color(own)
-  const factor = (hex) => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r / base.r, c.g / base.g, c.b / base.b) }
-  return [new THREE.Vector3(1, 1, 1), ...others.map(factor)]
+/** Four factors for each slot. `dyes` maps a slot to its colours, and the first one is the colour of the picture. */
+export function dyesOf(dyes = {}) {
+  return Object.keys(SLOTS).flatMap((slot) => {
+    const [base, ...others] = (dyes[slot] ?? ['#ffffff']).map((hex) => new THREE.Color(hex))
+    return Array.from({ length: COLOURS }, (_, i) => {
+      const { r, g, b } = others[i - 1] ?? base
+      return new THREE.Vector3(r / base.r, g / base.g, b / base.b)
+    })
+  })
 }

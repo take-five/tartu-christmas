@@ -1,10 +1,19 @@
+import { compile, pause } from '../../../render/loading.js'
 import { Pair } from './Pair.js'
 import { Snowman } from './Snowman.js'
 
 /** The figures of the snow globe that are more than a part of the crowd, for encounters/loadEncounters.js. They stand still until `wake` reaches them. */
-export function heroes({ scene, field, city, square, tiles, people }, wake) {
-  const pair = new Pair({ scene, field, ice: square.iceLevel })
-  const snowman = new Snowman({ scene, field, city, lists: (x, z) => [square.colliders, ...tiles.colliderLists(x, z)] })
+export function heroes({ renderer, camera, scene, field, city, square, tiles, people }, wake) {
+  // They come while the player looks around, so each step of the work has its own frame.
+  const prepare = async (group, textures) => {
+    for (const texture of textures) {
+      renderer.initTexture(texture)
+      await pause()
+    }
+    await compile(renderer, group, camera, scene)
+  }
+  const pair = new Pair({ scene, field, prepare, ice: square.iceLevel })
+  const snowman = new Snowman({ scene, field, prepare, city, lists: (x, z) => [square.colliders, ...tiles.colliderLists(x, z)] })
   const far = (player, { x, z }) => Math.hypot(player.x - x, player.z - z)
   const update = pair.update.bind(pair)
   pair.update = (dt, player) => {

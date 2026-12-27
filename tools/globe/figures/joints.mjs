@@ -2,6 +2,8 @@
 // The places of the bones of each figure and the directions of a hand that drinks, for the scripts in Blender.
 import { felt } from '../../../test/globe/felt/folk.js'
 import { FIGURES } from '../../../src/globe/felt/figures/builds.js'
+import { REST } from '../../../src/globe/felt/heroes/Snowman.js'
+import { HER, HIM, jointsOf } from '../../../src/globe/felt/heroes/students.js'
 
 const { characters } = await felt()
 const out = {}
@@ -9,5 +11,16 @@ for (const id of Object.keys(FIGURES)) {
   const { skeleton: { names, rest }, cup } = characters.find((c) => c.id === id)
   const joints = Object.fromEntries(names.map((name, i) => [name, [12, 13, 14].map((k) => rest[i].elements[k])]))
   out[id] = { names, joints, cup: cup && { up: cup.up.toArray(), ahead: cup.ahead.toArray() } }
+}
+/** Their hands and feet are one bone each, but a mitten and a boot need a direction. */
+function ends(places) {
+  const { LHand, LForearm, LFoot } = places
+  if (!LHand) return {}
+  const way = LHand.clone().sub(LForearm).normalize()
+  return { LFinger2: LHand.clone().addScaledVector(way, 0.1), LFinger01: LHand.clone().addScaledVector(way, 0.04).setZ(0.05), LToe0: LFoot.clone().setZ(0.12) }
+}
+// The heroes of the square have bones of their own.
+for (const [id, places] of Object.entries({ him: jointsOf(HIM), her: jointsOf(HER), snowman: REST })) {
+  out[id] = { names: Object.keys(places), joints: Object.fromEntries(Object.entries({ ...places, ...ends(places) }).map(([name, at]) => [name, at.toArray()])), cup: null }
 }
 console.log(JSON.stringify(out))

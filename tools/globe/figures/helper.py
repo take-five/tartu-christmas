@@ -4,9 +4,9 @@ import parts
 import wool
 from parts import HALF, Face, Wrap, along, angles, fur, only
 from shape import (TURN, Creases, ball, bar, cut, egg, frame, join, lathe, layers, mix, moved, noise, placed, radial, rgb, rotation, scattered, smooth, tube,
-                   unit, vec)
+                   spline, unit, vec)
 
-SKIN, BEARD, COAT, TRIM, BOOT, GOLD = '#e6ad86', '#ded0b8', '#55703c', '#e9dcc2', '#8a4a30', '#d8a23a'
+SKIN, BEARD, COAT, TRIM, BOOT, GOLD = '#e6ad86', '#e8dfd0', '#55703c', '#e9dcc2', '#8a4a30', '#d8a23a'
 HAT, FLEECE = '#a82c30', '#c9b08a'
 
 
@@ -112,8 +112,8 @@ def head(fig):
     for side, open_, tilt in ((1, 0.92, -0.24), (-1, 1.0, -0.22)):
         parts.add_eye(fig, face, side, az, el, r, None, lid, sink=0.0, open_=open_, tilt=tilt, low_open=-0.42, hood=0.2, felt=fur(1500, 0.012, 0.0008, 0.94), iris='#3d5a35', size=0.92, hole=0.5)
     grey = lambda s: wool.hues(rgb('#e9dfcf'), s.p, 0.12)
-    parts.brow(fig, face, 'BrowL', [(0.15, 0.49), (0.42, 0.52), (0.74, 0.3)], 0.019, grey, 1, count=2600, long=0.045, lift=0.7)
-    parts.brow(fig, face, 'BrowR', [(-0.15, 0.53), (-0.42, 0.58), (-0.74, 0.38)], 0.019, grey, 2, count=2600, long=0.045, lift=0.7)
+    parts.brow(fig, face, 'BrowL', [(0.15, 0.49), (0.42, 0.52), (0.74, 0.3)], 0.014, grey, 1, count=2400, long=0.036, lift=0.6)
+    parts.brow(fig, face, 'BrowR', [(-0.15, 0.53), (-0.42, 0.58), (-0.74, 0.38)], 0.014, grey, 2, count=2400, long=0.036, lift=0.6)
     nose = join(egg((0.006, y0 - 0.002, 0.247), (0.06, 0.054, 0.056)), egg((0, y0 + 0.03, 0.2), (0.032, 0.04, 0.036)), 0.02)
     fig.add('Nose', radial(nose, (0.004, y0 + 0.004, 0.235), 0.25), (14, 9), only('Head'), lambda s: wool.hues(mix(rgb('#dd8a68'), rgb('#cf4f3a'), smooth(0.2, 0.3, s.p[..., 2])[..., None]), s.p, 0.08), lambda s: wool.felt(s.p, 0.0016), fibres=fur(4500, 0.015, 0.0008, 0.95, None, 1.0, 0.1), density=1.4, fine=0.002, counts=[(14, 9), (8, 5), (5, 3)])
     for side in (1, -1):
@@ -123,63 +123,77 @@ def head(fig):
 
 
 def beard(fig, face):
-    """Locks of combed wool in three layers over a full cushion, and a moustache on top."""
+    """A full cushion of carded wool, with many thin wavy locks that hang over it in rows, and a moustache on top."""
     c = face.centre
     y0 = c[1]
     white = rgb(BEARD)
-    tone = lambda s: wool.hues(white, s.p, 0.08) * mix(0.5, 1.1, np.clip(s.high / 0.0068, 0, 1))[..., None]
-    comb = lambda waves, twist, seed: lambda s: 0.0065 * (np.abs(np.sin((s.u * waves + twist * s.v + 0.4 * noise(np.stack([s.u * 8, s.v * 4], -1), 1.0, seed)) * np.pi)) ** 0.75 + 0.35 * np.abs(np.sin((s.u * waves * 2.6 + twist * 1.5 * s.v) * np.pi))) * smooth(0, 0.06, s.v) * smooth(1, 0.94, s.v)
+    mine = dict(dye=1.0, slot='fur')
     bones = lambda p: {'Head': mix(0.45, 1.0, smooth(0.45, 0.68, p[:, 1])), 'Spine2': mix(0.55, 0.0, smooth(0.45, 0.68, p[:, 1]))}
-    hang = lambda n, long: fur(n, long, 0.0013, 0.965, lambda p: np.broadcast_to(vec(0, -1, 0.05), p.shape), 0.22, 0.22)
-    # The cushion from ear to ear down to the belt.
-    depth = lambda a: 0.36 * np.cos(np.clip(a / 1.62, -1, 1) * HALF) ** 0.55
+    down = lambda n, long, lie=0.95: fur(n, long, 0.0011, lie, lambda p: np.broadcast_to(vec(0, -1, 0.05), p.shape), 0.3, 0.2)
+    # Soft waves of wool and no grooves, because grooves look like wood.
+    soft = lambda s: 0.006 * layers(np.stack([s.u * s.around * 1.0, s.along * 0.35], -1), 0.035, 6, 3) + 0.0012 * np.sin(s.u * s.around * 900 + 3 * noise(s.p, 0.03, 2))
+    tone = lambda s: wool.hues(white, s.p, 0.09) * mix(0.72, 1.06, smooth(-0.004, 0.005, s.high))[..., None]
+    depth = lambda a: 0.34 * np.cos(np.clip(a / 1.62, -1, 1) * HALF) ** 0.6
 
     def cushion(x, t, lift):
         a = x * 1.5
         top = face.surface.on(a, -0.12 + 0.12 * np.abs(x) ** 2)
-        y = top[..., 1] - 0.0 - (1 - t) * (0.06 + depth(a)) * (1 + 0.05 * np.sin(a * 9))
+        y = top[..., 1] - (1 - t) * (0.05 + depth(a))
         # It lies on the chin, then on the chest and the belly.
         k = 1 - t
-        out = 0.05 * np.sin(np.clip(k * 1.15, 0, 1) * np.pi) ** 0.7
+        out = 0.052 * np.sin(np.clip(k * 1.1, 0, 1) * np.pi) ** 0.7
         head_ = np.stack([np.sin(a) * 0.205, y, np.cos(a) * 0.2 + 0.02], -1)
-        chest = fig.body.at(a * 0.62, np.clip(y, 0.14, 0.62), 0.02)
+        chest = fig.body.at(a * 0.62, np.clip(y, 0.1, 0.62), 0.02)
         s = smooth(0.72, 0.56, y)[..., None]
         p = mix(head_, np.stack([chest[..., 0], y, chest[..., 2]], -1), s)
         return p + unit(p * [1, 0, 1]) * (out + lift)[..., None]
-    fig.add('Beard', parts.slab(cushion, 0.03, 0.12), (30, 13), bones, tone, comb(34, 0.6, 3), open_cage=1.0, density=0.8, fibres=hang(9000, 0.06), counts=[(30, 13), (14, 6), (8, 4)])
+    fig.add('Beard', parts.slab(cushion, 0.03, 0.12), (30, 11), bones, tone, soft, open_cage=1.0, density=0.85, fibres=down(26000, 0.045), counts=[(30, 11), (14, 6), (8, 4)], **mine)
 
     r = np.random.default_rng(21)
-    kinds = [[], [], []]
-    for row, (t, count, spread, size) in enumerate(((0.33, 8, 0.7, 1.08), (0.54, 9, 0.82, 1.02), (0.76, 10, 0.9, 0.96), (0.9, 10, 0.93, 0.88))):
+    # The rows start at the lower edge, so the upper locks lie on top.
+    for row, (t, count, spread) in enumerate(((0.2, 13, 0.78), (0.4, 15, 0.86), (0.58, 16, 0.93), (0.76, 17, 0.97), (0.93, 17, 0.99))):
         for i in range(count):
-            x = (i + 0.5) / count * 2 - 1 + r.normal() * 0.03
-            x *= spread
-            g = lambda t_: cushion(np.array([x]), np.array([np.clip(t_, 0.01, 0.99)]), np.array([0.016]))[0]
-            p, q = g(t + 0.05), g(t - 0.32)
-            out = unit(p * [1, 0, 1])
-            fall = unit(q - p + vec(0, -0.02, 0))
-            kinds[r.integers(3)].append((along(p - out * 0.017, -fall + out * 0.06, out, size * r.uniform(0.9, 1.12) * (1 - 0.18 * abs(x))), bones))
-    waves = (0.013, -0.015, 0.009)
-    for k, copies in enumerate(kinds):
-        w = waves[k]
-        lock = tube([[0, 0.02, -0.024], [w, -0.035, 0.004], [-w, -0.09, 0.016], [w * 1.1, -0.14, 0.012], [-w * 0.3, -0.182, 0.02], [w * 1.2, -0.21, 0.027]], [[0, 0.006], [0.2, 0.024], [0.45, 0.031], [0.75, 0.021], [0.92, 0.01], [1, 0.002]], flat=0.66)
-        fig.add(f'Lock{k}', lock, (7, 9), None, tone, comb(9, 1.4 * np.sign(w), k + 5), copies=copies, density=1.3, fine=0.0018, fibres=hang(700, 0.05), counts=[(7, 8), (4, 3), (3, 2)])
-    # The moustache: two thick waves from below the nose.
+            x = np.clip(((i + 0.5) / count * 2 - 1) * spread + r.normal() * 0.02, -1, 1)
+            long = r.uniform(0.3, 0.42) if row else r.uniform(0.24, 0.42)
+            swing, turn = r.uniform(0.012, 0.022) * (1 if (i + row) % 2 else -1), r.uniform(0, 1)
+            pts, out = [], []
+            for k in np.linspace(0, 1, 5):
+                at = t + 0.06 - k * long
+                q = cushion(np.array([x]), np.array([max(at, 0.0)]), np.array([0.016 + 0.004 * row]))[0]
+                q[1] += min(at, 0) * 0.33
+                n = unit(q * [1, 0, 1])
+                side = np.cross(vec(0, 1, 0), n)
+                # A lock starts in the wool, stands out in its middle and curls at its end.
+                pts.append(q + n * (0.021 * np.sin(k * np.pi * 0.8) - 0.012 * (k == 0)) + side * swing * np.sin((k * 1.3 + turn) * TURN) * k)
+                out.append(unit(n + [0, 0.25, 0]))
+            fig.lock(pts, out, r.uniform(0.05, 0.07), white * r.uniform(0.82, 1.06), bones, slot='fur')
+    # The moustache: two thick waves from below the nose, with locks along them.
     for side in (1, -1):
-        path = np.array([[0.004, y0 - 0.052, 0.25], [0.05 * side, y0 - 0.062, 0.262], [0.105 * side, y0 - 0.09, 0.236], [0.155 * side, y0 - 0.1, 0.196], [0.2 * side, y0 - 0.07 + (0.012 if side > 0 else 0), 0.168], [0.212 * side, y0 - 0.035 + (0.012 if side > 0 else 0), 0.16]])
-        fig.add('Moustache' + 'LR'[side < 0], tube(path, [[0, 0.02], [0.25, 0.04], [0.55, 0.034], [0.85, 0.016], [1, 0.004]], flat=0.8), (9, 10), only('Head'), tone, comb(10, 1.0 * side, 8), density=1.3, fine=0.0018, fibres=fur(1500, 0.05, 0.0013, 0.88, lambda p: unit(np.stack([np.sign(p[:, 0]), -0.3 + 0 * p[:, 0], -0.4 + 0 * p[:, 0]], -1)), 0.2, 0.22), counts=[(9, 10), (6, 5), (4, 3)])
+        up = 0.012 if side > 0 else 0
+        path = np.array([[0.004, y0 - 0.052, 0.25], [0.05 * side, y0 - 0.062, 0.262], [0.105 * side, y0 - 0.09, 0.236], [0.155 * side, y0 - 0.1, 0.196], [0.2 * side, y0 - 0.07 + up, 0.168], [0.212 * side, y0 - 0.035 + up, 0.16]])
+        way = lambda p, side=side: unit(np.stack([np.full(len(p), side), -0.35 + 0 * p[:, 0], -0.4 + 0 * p[:, 0]], -1))
+        fig.add('Moustache' + 'LR'[side < 0], tube(path, [[0, 0.02], [0.25, 0.037], [0.55, 0.031], [0.85, 0.014], [1, 0.004]], flat=0.8), (9, 10), only('Head'), tone, lambda s: 0.004 * layers(np.stack([s.u * s.around, s.along * 0.3], -1), 0.03, 8, 3), density=1.3, fine=0.0018, fibres=fur(5000, 0.045, 0.001, 0.92, way, 0.25, 0.2), counts=[(9, 10), (6, 5), (4, 3)], **mine)
+        for i in range(11):
+            s0 = 0.02 + 0.05 * i
+            k = np.linspace(s0, s0 + 0.42, 5)
+            p = spline(path, np.minimum(k, 1))
+            n = unit(p - [0, y0 - 0.1, 0.06])
+            lift = np.interp(k, [0, 0.25, 0.55, 0.85, 1], [0.02, 0.037, 0.031, 0.016, 0.006])
+            around = (i % 4 - 1.2) * 0.55
+            q = n * np.cos(around) + vec(0, 1, 0) * np.sin(around)
+            fig.lock(p + q * (lift * 0.95 + 0.004)[:, None], unit(q), 0.05, white * r.uniform(0.85, 1.06), only('Head'), slot='fur')
 
 
 def back_hair(fig, face):
     """The hair from ear to ear around the back, and the collar of curly wool below it."""
-    tone = lambda s: wool.hues(rgb(BEARD), s.p, 0.1) * mix(0.5, 1.1, np.clip(s.high / 0.006, 0, 1))[..., None]
-    comb = lambda s: 0.0065 * np.abs(np.sin((s.u * 40 + 0.5 * noise(np.stack([s.u * 12, s.v * 4], -1), 1.0, 4)) * np.pi)) ** 0.75
+    tone = lambda s: wool.hues(rgb(BEARD), s.p, 0.1) * mix(0.72, 1.06, smooth(-0.004, 0.005, s.high))[..., None]
+    comb = lambda s: 0.006 * layers(np.stack([s.u * s.around, s.along * 0.35], -1), 0.035, 4, 3)
 
     def at(x, t, lift):
         a = np.pi + x * 1.55
         p = face.surface.on(a, mix(-0.62 + 0.1 * np.sin(x * 14), 0.5, t))
         return p + unit(p - face.centre) * (lift + 0.012 + 0.03 * np.sin(np.clip(t * 1.1, 0, 1) * np.pi))[..., None]
-    fig.add('Hair', parts.slab(at, 0.02, 0.08), (20, 6), only('Head'), tone, comb, density=0.6, fibres=fur(5000, 0.05, 0.0013, 0.88, lambda p: np.broadcast_to(vec(0, -1, 0), p.shape), 0.25, 0.22), counts=[(20, 6), (10, 3), (6, 2)])
+    fig.add('Hair', parts.slab(at, 0.02, 0.08), (20, 6), only('Head'), tone, comb, density=0.6, dye=1.0, slot='fur', fibres=fur(9000, 0.045, 0.0011, 0.93, lambda p: np.broadcast_to(vec(0, -1, 0), p.shape), 0.3, 0.2), counts=[(20, 6), (10, 3), (6, 2)])
     a = np.linspace(np.pi, 3 * np.pi, 33)
     ring = np.stack([np.sin(a) * 0.165, 0.6 + 0.012 * np.sin(a * 2) - 0.02 * np.cos(a), np.cos(a) * 0.17 - 0.005], -1)
     white = lambda s: wool.hues(rgb(FLEECE), s.p, 0.12) * mix(0.7, 1.1, smooth(-0.004, 0.01, s.high))[..., None]
@@ -198,7 +212,7 @@ def hat(fig):
         p = base(u, v)
         return p + unit(p - mid(u, v)) * folds(u, v)[..., None]
     red = lambda s: wool.hues(rgb(HAT), s.p, 0.14)
-    fig.add('Hat', felt, (24, 26), only('Head'), red, lambda s: wool.felt(s.p, 0.0024), fibres=fur(20000, 0.022, 0.0009, 0.95, None, 1.0, 0.12), density=0.95, counts=[(24, 26), (12, 12), (7, 6)])
+    fig.add('Hat', felt, (24, 26), only('Head'), red, dye=1.0, slot='hat', relief=lambda s: wool.felt(s.p, 0.0024), fibres=fur(20000, 0.022, 0.0009, 0.95, None, 1.0, 0.12), density=0.95, counts=[(24, 26), (12, 12), (7, 6)])
     # The band is knitted and turned up, with a pattern.
     m = placed((0, y0 + 0.1, -0.022), rotation(x=-0.26, z=0.04))
     band = lathe([[0.03, 0.212, 0.205], [-0.004, 0.226, 0.22], [0.0, 0.25, 0.243], [0.035, 0.257, 0.25], [0.078, 0.252, 0.246], [0.09, 0.238, 0.232], [0.082, 0.222, 0.216]], lambda p, a, v: p + np.stack([0 * a, 0.009 * np.sin(a * 2 + 1.4) + 0.004 * np.sin(a * 5), 0 * a], -1))

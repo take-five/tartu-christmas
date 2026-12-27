@@ -4,10 +4,12 @@ import { danceAt, mix } from '../../later/skaters/dance.js'
 import { Scarf } from '../../later/skaters/Scarf.js'
 import { elbowOf } from '../limb.js'
 import { FeltPuppet } from './FeltPuppet.js'
-import { HER, HIM, POLE, jointsOf, sewHeart, sewHer, sewHim, sewTail, sewUmbrella } from './students.js'
+import { HER, HIM, PARTS, POLE, jointsOf } from './students.js'
 
 /** The dance was made for larger dolls. This is the share of its places, and the share of its speed. */
 const [SMALLER, SLOWER] = [0.7, 0.8]
+/** With closed eyes they come this much nearer to each other, until their noses touch. */
+const NEARER = 0.2
 /** The pair skates in the middle between the fountain and the boards. Its other skaters keep to both sides. */
 const LANE = 0.5
 const [INNER, OUTER] = [1, 1.05]
@@ -17,7 +19,8 @@ const QUICK = 15
 const BLADE = 0.082
 /** Beyond this distance they stand still. */
 const ACTIVE = 90
-const PARTS = 7
+/** How far a lid turns until it covers the eye, in radians. */
+const SHUT = 1.55
 /** Behind somebody at the first distance the pair stands, and from the second one it has its full speed, in metres. */
 const [CLOSE, OPEN] = [1.5, 3.2]
 const UP = new THREE.Vector3(0, 1, 0)
@@ -41,14 +44,14 @@ export const roomAhead = (x, z, ahead, others) => others.reduce((share, { u, v }
 
 /** One of the two: the bones with a prefix, and a pose of dance.js in the place of their joints. */
 class Skater {
-  constructor(name, size, joints, puppet, scarf) {
+  constructor(name, size, joints, puppet) {
     Object.assign(this, { name, size, joints, puppet, root: new THREE.Matrix4(), body: new THREE.Matrix4(), head: new THREE.Matrix4() })
     this.nape = vec()
     this.ahead = vec()
     this.around = { x: 0, z: 0, radius: 0.26 }
     const bones = []
     const stub = { bone: () => bones[bones.push(new THREE.Object3D()) - 1] }
-    this.scarf = new Scarf(stub, { getWorldPosition: (out) => out.copy(this.nape), getWorldDirection: (out) => out.copy(this.ahead) }, { length: scarf, body: this.around })
+    this.scarf = new Scarf(stub, { getWorldPosition: (out) => out.copy(this.nape), getWorldDirection: (out) => out.copy(this.ahead) }, { length: size.scarf, body: this.around })
     this.blink = 0
     this.untilBlink = 2
   }
@@ -115,14 +118,15 @@ class Skater {
     if (this.untilBlink < 0) [this.blink, this.untilBlink] = [1, 1.6 + ((time * 7.3) % 3)]
     this.blink = max(0, this.blink - dt * 6)
     const lid = max(p.lid < 0.3 ? 0 : p.lid, sin(this.blink * Math.PI))
-    const onHead = (bone, up, scale) => this.#set(bone, head.clone().multiply(new THREE.Matrix4().makeScale(...scale).setPosition(joints[bone].clone().sub(joints.Head).add(vec(0, up, 0)))))
+    const onHead = (bone, up, matrix) => this.#set(bone, head.clone().multiply(matrix.setPosition(joints[bone].clone().sub(joints.Head).add(vec(0, up, 0)))))
+    const sized = (...scale) => new THREE.Matrix4().makeScale(...scale)
     for (const side of ['L', 'R']) {
-      onHead(`${side}Lid`, 0, lid > 0.05 ? [1, max(0.05, lid), 1] : [0.001, 0.001, 0.001])
-      onHead(`${side}Brow`, 0.03 * p.brow, [1, 1, 1])
+      onHead(`${side}Lid`, 0, new THREE.Matrix4().makeRotationX(SHUT * lid))
+      onHead(`${side}Brow`, 0.02 * p.brow, sized(1, 1, 1))
     }
     const small = 1 - 0.95 * Math.min(1, p.oh * 1.4)
-    onHead('Smile', 0, [max(0.02, (0.45 + 0.6 * p.smile) * small), max(0.05, p.smile), 1])
-    onHead('Oh', 0, Array(3).fill(max(0.01, p.oh)))
+    onHead('Smile', 0, sized(max(0.02, (0.45 + 0.6 * p.smile) * small), max(0.05, p.smile), 1))
+    onHead('Oh', 0, sized(...Array(3).fill(max(0.01, p.oh))))
   }
 }
 
@@ -137,26 +141,13 @@ export class Pair {
   others = []
   share = 1
 
-  constructor({ scene, field, ice }) {
+  constructor({ scene, field, ice, prepare }) {
     const parts = { his: jointsOf(HIM), her: jointsOf(HER) }
-    const rest = { umbrella: vec(), heart: vec() }
-    for (const [name, joints] of Object.entries(parts)) {
-      for (const [bone, at] of Object.entries(joints)) rest[name + bone] = at
-      for (let k = 0; k < PARTS; k++) rest[`${name}Tail${k}`] = vec(0, (-k / (PARTS - 1)) * SCARVES[name], 0)
-    }
-    this.puppet = new FeltPuppet(field, rest, (sew) => {
-      // The recipes know the short names of the bones.
-      const as = (name) => Object.assign(Object.create(sew), { sheet: (rows, uv, style) => sew.sheet(rows, uv, { ...style, bind: named(style.bind, name) }) })
-      sewHim(as('his'), parts.his)
-      sewHer(as('her'), parts.her)
-      const tail = (name) => Array.from({ length: PARTS }, (_, k) => `${name}Tail${k}`)
-      sewTail(sew, tail('his'), SCARVES.his, { colour: '#e8612f', second: '#f8efdc', chart: 'stripes', wide: 0.075 })
-      sewTail(sew, tail('her'), SCARVES.her, { colour: '#f0b63c', second: '#fbf0d0', chart: 'zigzag', wide: 0.068 })
-      sewUmbrella(sew, 'umbrella')
-      sewHeart(sew, 'heart')
-    }, { ball: [1.2, 2.2], spots: 2 })
-    this.him = new Skater('his', HIM, parts.his, this.puppet, SCARVES.his)
-    this.her = new Skater('her', HER, parts.her, this.puppet, SCARVES.her)
+    const named = Object.entries(parts).map(([name, joints]) => Object.entries(joints).map(([bone, at]) => [name + bone, at]))
+    const [his, hers] = named.map((bones) => bones.map(([bone]) => bone))
+    this.puppet = new FeltPuppet(field, Object.fromEntries(named.flat()), { him: his, her: hers }, { ball: [1.2, 2.2], spots: 2, prepare })
+    this.him = new Skater('his', HIM, parts.his, this.puppet)
+    this.her = new Skater('her', HER, parts.her, this.puppet)
     const [x, z] = place(RINK.u, RINK.v)
     const [ux, uz] = place(RINK.u + 1, RINK.v)
     this.middle = { x, z }
@@ -199,7 +190,8 @@ export class Pair {
     const k = dt === 0 ? 1 : 1 - Math.exp(-dt * QUICK)
     for (const name of ['him', 'her']) this.poses[name] = this.poses[name] ? mix(this.poses[name], plan[name], k) : plan[name]
     const { him, her } = this.poses
-    const [a, b] = [him, her].map((p) => this.#onIce(p.x * SMALLER, 0, p.z * SMALLER))
+    const near = SMALLER * (1 - NEARER * Math.min(him.lid, her.lid))
+    const [a, b] = [him, her].map((p) => this.#onIce(p.x * near, 0, p.z * near))
     const hand = this.#onIce(((him.x + her.x) / 2 + 0.06) * SMALLER, 0.76 + ((him.up + her.up) / 2) * SMALLER, ((him.z + her.z) / 2 + 0.06) * SMALLER)
     this.him.pose(him, a.x, a.z, turn + him.yaw, 'L', hand, dt, this.clock)
     this.her.pose(her, b.x, b.z, turn + her.yaw, 'R', hand, dt, this.clock + 1.7)
@@ -219,15 +211,12 @@ export class Pair {
     const { grip } = this.him
     const over = vec((a.x + b.x) / 2, grip.y + POLE * 1.5, (a.z + b.z) / 2)
     const lean = over.sub(grip).normalize()
-    this.puppet.set('umbrella', new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, lean)).setPosition(grip))
+    this.puppet.set('hisumbrella', new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, lean)).setPosition(grip))
   }
 
   #rise(size, turn) {
     const s = max(1e-3, size * (1 + 0.1 * sin(this.clock * 7)))
     const at = this.#onIce(0, 2.35 + size * 0.45 + 0.03 * sin(this.clock * 3), 0)
-    this.puppet.set('heart', new THREE.Matrix4().makeRotationY(turn + Math.PI / 2 + sin(this.clock * 1.4) * 0.5).scale(vec(s, s, s)).setPosition(at))
+    this.puppet.set('herheart', new THREE.Matrix4().makeRotationY(turn + Math.PI / 2 + sin(this.clock * 1.4) * 0.5).scale(vec(s, s, s)).setPosition(at))
   }
 }
-
-const SCARVES = { his: 0.95, her: 0.62 }
-const named = (bind, name) => (typeof bind === 'function' ? (p) => bind(p).map(([bone, w]) => [name + bone, w]) : name + bind)

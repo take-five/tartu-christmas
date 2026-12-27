@@ -1,45 +1,56 @@
 import * as THREE from 'three'
 import { contactMaterial, REACH } from '../../../people/material.js'
-import { Sewing } from '../Sewing.js'
-import { feltMaterial } from '../material.js'
+import { loadFigure } from '../figures/load.js'
+import { dyesOf, figureMaterial } from '../figures/material.js'
 
-/** From this distance the simple model is enough, and beyond the second one nothing is drawn, in metres. */
-const [NEAR, FAR] = [12, 130]
-/** Single fibres on the close model. */
-const FUZZ = 1800
+/** From these distances the simpler models are enough, and beyond the last one nothing is drawn, in metres. */
+const [NEAR, MIDDLE, FAR] = [8, 40, 130]
 
 /**
- * A figure of felt with bones of its own, in one mesh. All bones are in the space of the mesh, and nobody is the parent of another:
- * the owner sets the matrix of each one with set(). `rest` maps the name of a bone to its place while the pieces are sewn by `sew(sewing)`.
+ * Figures of felt from Blender with bones of their own. All bones are in the space of the puppet, and nobody is the parent of another:
+ * the owner sets the matrix of each one with set(). `rest` maps the name of a bone to its place in the model.
  */
 export class FeltPuppet {
-  /** `ball` is [height of the middle, radius] around everything that can move, and `spots` is the number of soft shadows on the ground. */
-  constructor(field, rest, sew, { ball: [up, radius], spots = 1 }) {
-    this.rest = rest
-    const names = Object.keys(rest)
-    this.bones = Object.fromEntries(names.map((name) => [name, Object.assign(new THREE.Bone(), { matrixAutoUpdate: false })]))
-    // The pieces are in shares of REACH, see Sewing.build().
-    const inverses = names.map((name) => new THREE.Matrix4().makeTranslation(...rest[name].clone().negate().toArray()).scale(new THREE.Vector3(REACH, REACH, REACH)))
-    const skeleton = new THREE.Skeleton(Object.values(this.bones), inverses)
-    const material = feltMaterial(field)
+  /** The meshes of each figure from near to far. They are empty until `ready` resolves. */
+  figures = []
+
+  /**
+   * `files` maps the names of the files in public/globe/figures to the names of their bones. `ball` is [height of the middle, radius] around
+   * everything that can move, and `spots` is the number of soft shadows on the ground. `prepare(group, textures)` sends both to the GPU before they are drawn. `glow` is the light of lamps, see material.js.
+   */
+  constructor(field, rest, files, { ball: [up, radius], spots = 1, glow, prepare = async () => {} }) {
+    Object.assign(this, { rest, glow })
+    this.bones = Object.fromEntries(Object.keys(rest).map((name) => [name, Object.assign(new THREE.Bone(), { matrixAutoUpdate: false })]))
+    this.sphere = new THREE.Sphere(new THREE.Vector3(0, up, 0), radius)
     this.group = new THREE.Group()
-    this.levels = [0, 1].map((level) => {
-      const sewing = new Sewing(names, level)
-      sew(sewing)
-      sewing.fuzz(FUZZ)
-      const mesh = new THREE.SkinnedMesh(sewing.build(), material)
-      mesh.bind(skeleton, new THREE.Matrix4())
-      // The bones are in the space of the mesh.
-      mesh.bindMode = THREE.DetachedBindMode
-      mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, up, 0), radius)
-      mesh.receiveShadow = true
-      return mesh
-    })
     this.shade = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-Math.PI / 2), contactMaterial(), spots)
     this.shade.frustumCulled = false
     this.shade.renderOrder = 1
-    this.group.add(...this.levels, this.shade)
-    for (const name of names) this.set(name, new THREE.Matrix4().setPosition(rest[name]))
+    if (spots) this.group.add(this.shade)
+    for (const name of Object.keys(rest)) this.set(name, new THREE.Matrix4().setPosition(rest[name]))
+    this.ready = Promise.all(Object.entries(files).map(([file, names]) => this.#load(field, file, names, prepare))).catch((error) => console.warn('A figure is missing:', error))
+  }
+
+  async #load(field, file, names, prepare) {
+    const { levels, colour, relief } = await loadFigure(file)
+    // The places in the file are shares of REACH.
+    const inverses = names.map((name) => new THREE.Matrix4().makeTranslation(...this.rest[name].clone().negate().toArray()).scale(new THREE.Vector3(REACH, REACH, REACH)))
+    const skeleton = new THREE.Skeleton(names.map((name) => this.bones[name]), inverses)
+    const material = figureMaterial(field, { colour, relief, dyes: dyesOf(), glow: this.glow })
+    const meshes = levels.map((geometry) => {
+      const mesh = new THREE.SkinnedMesh(geometry, material)
+      mesh.bind(skeleton, new THREE.Matrix4())
+      // The bones are in the space of the mesh.
+      mesh.bindMode = THREE.DetachedBindMode
+      mesh.boundingSphere = this.sphere
+      mesh.receiveShadow = true
+      return mesh
+    })
+    const group = new THREE.Group().add(...meshes)
+    await prepare(group, [colour, relief])
+    for (const mesh of meshes) mesh.visible = false
+    this.figures.push(meshes)
+    this.group.add(group)
   }
 
   /** `matrix` is the place and the turn of the joint itself. */
@@ -47,14 +58,15 @@ export class FeltPuppet {
     this.bones[name].matrixWorld.copy(matrix)
   }
 
-  /** The middle of the figure moves, so the page knows when it is out of the picture. */
+  /** The middle of the figures moves, so the page knows when they are out of the picture. */
   follow(x, z) {
-    for (const { boundingSphere } of this.levels) boundingSphere.center.setX(x).setZ(z)
+    this.sphere.center.setX(x).setZ(z)
   }
 
   /** `distance` is from the player. */
   show(distance) {
     this.group.visible = distance < FAR
-    this.levels.forEach((mesh, level) => { mesh.visible = (distance < NEAR) === (level === 0) })
+    const best = distance < NEAR ? 0 : distance < MIDDLE ? 1 : 2
+    for (const meshes of this.figures) meshes.forEach((mesh, level) => { mesh.visible = level === best })
   }
 }

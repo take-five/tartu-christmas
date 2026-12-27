@@ -1,20 +1,26 @@
 import assert from 'node:assert/strict'
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
+import { gunzipSync } from 'node:zlib'
 import * as THREE from 'three'
 import { FIGURES } from '../../../src/globe/felt/figures/builds.js'
 import { boneMatrix } from '../../../src/people/gear/bone.js'
 import { pickLevels } from '../../../src/people/levels.js'
 import { REACH } from '../../../src/people/material.js'
 import { createMotion } from '../../../src/people/playback.js'
+import { readLevels } from '../../../src/globe/felt/figures/load.js'
+import { REST } from '../../../src/globe/felt/heroes/Snowman.js'
+import { HER, HIM, jointsOf } from '../../../src/globe/felt/heroes/students.js'
 import { felt } from './folk.js'
 
 const { characters } = await felt()
 const made = characters.filter(({ id }) => FIGURES[id])
 
 /** The most triangles of a figure from Blender on the three levels. */
-const MOST = [20500, 4700, 1500]
+const MOST = [22500, 5300, 1700]
 const CUP = 4
+const HEROES = { him: jointsOf(HIM), her: jointsOf(HER), snowman: REST }
+const file = (name) => new URL(`../../../public/globe/figures/${name}`, import.meta.url)
 
 /** The places of the points of a level while the figure plays a clip. */
 function posed(character, level, clip, t) {
@@ -43,9 +49,9 @@ test('the best level is only for figures beside the player', () => {
   assert.deepEqual(people.map(({ level }) => level), made.flatMap(() => [0, 1]))
 })
 
-test('a figure and its pictures are below 1 MB', () => {
-  for (const id of Object.keys(FIGURES)) {
-    const size = ['.bin.gz', '.webp', '-relief.webp'].reduce((sum, end) => sum + statSync(new URL(`../../../public/globe/figures/${id}${end}`, import.meta.url)).size, 0)
+test('a figure and its picture are below 1 MB', () => {
+  for (const id of [...Object.keys(FIGURES), ...Object.keys(HEROES)]) {
+    const size = ['.bin.gz', '.webp'].reduce((sum, end) => sum + statSync(file(id + end)).size, 0)
     assert.ok(size < 1e6, `${id}: ${size}`)
   }
 })
@@ -73,5 +79,21 @@ test('no triangle is torn when a figure walks or sits', () => {
       }
       assert.ok(most < 0.25, `${character.id} ${clip}: ${most.toFixed(2)} m longer`)
     }
+  }
+})
+
+test('each bone of the pair and of the snowman moves something near it', () => {
+  for (const [id, places] of Object.entries(HEROES)) {
+    const names = Object.keys(places)
+    const zipped = gunzipSync(readFileSync(file(`${id}.bin.gz`)))
+    const levels = readLevels(zipped.buffer.slice(zipped.byteOffset, zipped.byteOffset + zipped.byteLength))
+    levels.forEach(({ index }, i) => assert.ok(index.count / 3 <= MOST[i], `${id}, level ${i}: ${index.count / 3}`))
+    const { position, skinIndex, skinWeight } = levels[0].attributes
+    const near = names.map(() => Infinity)
+    for (let i = 0; i < position.count; i++) {
+      const p = new THREE.Vector3().fromBufferAttribute(position, i).multiplyScalar(REACH)
+      for (let k = 0; k < 4; k++) if (skinWeight.getComponent(i, k) > 0.3) near[skinIndex.getComponent(i, k)] = Math.min(near[skinIndex.getComponent(i, k)], p.distanceTo(places[names[skinIndex.getComponent(i, k)]]))
+    }
+    names.forEach((name, k) => assert.ok(near[k] < 0.4, `${id} ${name}: ${near[k]}`))
   }
 })

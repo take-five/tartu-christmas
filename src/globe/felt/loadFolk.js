@@ -10,7 +10,7 @@ import { Sewing, mix, smooth } from './Sewing.js'
 import { Body } from './body.js'
 import { FIGURES } from './figures/builds.js'
 import { loadFigure } from './figures/load.js'
-import { dyesOf, figureMaterial } from './figures/material.js'
+import { dyesOf, figureMaterial, handless } from './figures/material.js'
 import { FOLK, SHAPES } from './folk/index.js'
 import { Head } from './head.js'
 import { feltMaterial } from './material.js'
@@ -129,7 +129,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
     const { bake, rest, joints, strides } = step.value
     const skeleton = { names: recording.names, rest }
     skeleton.pivot = pivotOf(skeleton)
-    const rig = { build, bake, strides, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, recording.names.indexOf('RHand')), sizes, texture: boneTexture(bake) }
+    const rig = { build, bake, strides, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, recording.names.indexOf('RHand')), sizes, texture: boneTexture(own ? handless(bake) : bake) }
     rigs.set(key, rig)
     return rig
   }
@@ -144,7 +144,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
       }
       const figure = figures[character.id] && await figures[character.id]
       const { levels, material } = figure
-        ? { levels: figure.levels, material: figureMaterial(field, { ...figure, bones: texture, pivot: skeleton.pivot, dyes: dyesOf(sizes.wool, sizes.dyes) }) }
+        ? { levels: figure.levels, material: figureMaterial(field, { ...figure, bones: texture, pivot: skeleton.pivot, dyes: dyesOf(sizes.dyes), wardrobe: new THREE.Vector4(...(sizes.hats ?? [0, 1]), ...(sizes.necks ?? [0, 1])) }) }
         : { levels: sewFigure(character.id, skeleton.names, joints, buildOf(character), cup), material: feltMaterial(field, { bones: texture, pivot: skeleton.pivot }) }
       if (figure) character.steps = NEAR_STEPS
       yield Object.assign(character, { eye: sizes.skull, cup, skeleton, bake, bones: texture, material, levels })

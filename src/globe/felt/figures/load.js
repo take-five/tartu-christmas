@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { unpacked } from '../../../people/characters.js'
+import { loadPictures } from './pictures.js'
 
 /** The lists of a level in their order in the file: name, kind, numbers for each point, and whether they are shares. tools/globe/figures/export.py writes them. */
 const LISTS = [['points', Int16Array, 4], ['normal', Int8Array, 4, true], ['uv', Uint16Array, 2, true], ['skinIndex', Uint8Array, 4], ['skinWeight', Uint8Array, 4, true], ['ink', Uint8Array, 4]]
@@ -19,7 +20,7 @@ export function readLevels(buffer) {
     for (const [name, Kind, size, isShare = false] of LISTS) {
       const list = take(Kind, points * size)
       if (name === 'points') {
-        // The fourth number is the part of the figure, which only the code that fits skates reads.
+        // The fourth number is the part, see kit.py. The code that fits skates looks for the shoes there.
         const shared = new THREE.InterleavedBuffer(list, 4)
         geometry.setAttribute('position', new THREE.InterleavedBufferAttribute(shared, 3, 0, true))
         geometry.setAttribute('part', new THREE.InterleavedBufferAttribute(shared, 1, 3))
@@ -35,19 +36,11 @@ async function fetchFile(path) {
   return response
 }
 
-async function picture(path, options) {
-  // Node has no pictures, and its tests need only the shapes.
-  if (!globalThis.createImageBitmap) return null
-  const image = await createImageBitmap(await (await fetchFile(path)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
-  return Object.assign(new THREE.Texture(image), { flipY: false, anisotropy: 4, needsUpdate: true, ...options })
-}
-
 /** { levels, colour, relief } of a figure of felt from Blender. */
 export async function loadFigure(id, folder = './globe/figures/') {
-  const [levels, colour, relief] = await Promise.all([
+  const [levels, pictures] = await Promise.all([
     fetchFile(`${folder}${id}.bin.gz`).then(async (response) => readLevels(await unpacked(await response.arrayBuffer()))),
-    picture(`${folder}${id}.webp`, { colorSpace: THREE.SRGBColorSpace }),
-    picture(`${folder}${id}-relief.webp`, { format: THREE.RGFormat }),
+    loadPictures(`${folder}${id}.webp`),
   ])
-  return { levels, colour, relief }
+  return { levels, ...pictures }
 }

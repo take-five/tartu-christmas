@@ -2,12 +2,13 @@
 import numpy as np
 import parts
 import wool
+from kit import threads
 from parts import HALF, Face, Wrap, along, only
 from shape import (TURN, Creases, ball, bar, cut, egg, frame, join, lathe, layers, mix, moved, noise, placed, rgb, rotation, scattered, smooth, tube,
                    unit, vec)
 
 FACE, FUR, DARK, LIGHT = '#f0d6b2', '#6d4a35', '#3c271d', '#e3c59c'
-SWEATER, CREAM, LINEN, RED = '#3d6f78', '#efe3cd', '#d8c8a8', '#b2342f'
+SWEATER, CREAM, LINEN, RED, HEART, KNIT = '#3d6f78', '#efe3cd', '#d8c8a8', '#b2342f', '#c4262e', '#c9803a'
 
 
 def make(fig):
@@ -67,11 +68,11 @@ def make(fig):
 
     apron(fig, body, trunk, folds)
     head(fig, y0)
-    kerchief(fig)
+    kerchief(fig, body)
     parts.add_mug(fig, RED, CREAM, 1.05)
 
 
-def paw(fig, fur, colour=FACE, size=1.0, claws=None):
+def paw(fig, fur, colour=FACE, size=1.0, **more):
     """A hand of felt with three thick fingers that are held together."""
     m = parts.hand_frame(fig)
     k = size
@@ -81,9 +82,9 @@ def paw(fig, fur, colour=FACE, size=1.0, claws=None):
     solid = join(solid, bar(vec(0, -0.04, 0) * k, vec(0, 0.01, 0) * k, 0.047 * k), 0.02 * k)
     from shape import radial
     shape = radial(solid, vec(0, 0.045, 0) * k, 0.4)
-    fig.add('Paw', moved(shape, m), (16, 10), only('LHand'), lambda s: wool.hues(rgb(colour), s.p, 0.12), lambda s: wool.felt(s.p, 0.0014), both=True, fibres={**fur, 'count': 6000, 'long': 0.018}, density=1.2, counts=[(16, 10), (9, 5), (6, 3)])
+    fig.add('Paw', moved(shape, m), (16, 10), only('LHand'), lambda s: wool.hues(rgb(colour), s.p, 0.12), lambda s: wool.felt(s.p, 0.0014), both=True, fibres={**fur, 'count': 6000, 'long': 0.018}, density=1.2, counts=[(16, 10), (9, 5), (6, 3)], **more)
     thumb = tube(np.array([[0.03, 0.0, 0.0], [0.062, 0.022, -0.004], [0.084, 0.056, -0.014]]) * k, [[0, 0.03 * k], [0.6, 0.027 * k], [1, 0.022 * k]])
-    fig.add('Thumb', moved(thumb, m), (8, 5), only('LHand'), lambda s: wool.hues(rgb(colour), s.p, 0.12), lambda s: wool.felt(s.p, 0.0014), both=True, fibres={**fur, 'count': 1800, 'long': 0.018}, density=1.1, counts=[(8, 5), (5, 3), (4, 2)])
+    fig.add('Thumb', moved(thumb, m), (8, 5), only('LHand'), lambda s: wool.hues(rgb(colour), s.p, 0.12), lambda s: wool.felt(s.p, 0.0014), both=True, fibres={**fur, 'count': 1800, 'long': 0.018}, density=1.1, counts=[(8, 5), (5, 3), (4, 2)], **more)
 
 
 def apron(fig, body, bones, folds):
@@ -105,6 +106,19 @@ def apron(fig, body, bones, folds):
         return body.at(a, y, lift + 0.021 + pleats(a, y) - pull + np.maximum(0, 0.8 * folds(u, np.clip((y - 0.22) / 0.78, 0, 1))))
     cloth = parts.slab(at, 0.02, 0.035)
 
+    # Knitted hearts that somebody sewed on: [angle, height, size].
+    patches = [[0.0, 0.745, 0.05]] + [[a, 0.39 + 0.012 * np.sin(a * 5), 0.047] for a in (-1.5, -1.02, 0.12, 0.6, 1.06, 1.52)]
+    across = lambda y: np.interp(y, [0.2, 0.42, 0.62, 0.86], [0.34, 0.43, 0.38, 0.25])
+    stitch = lambda s: (np.arctan2(s.p[..., 0], s.p[..., 2]) * across(s.p[..., 1]) / 0.0125, s.p[..., 1] / 0.0105)
+
+    def hearts(p):
+        a, y = np.arctan2(p[..., 0], p[..., 2]), p[..., 1]
+        inside = np.zeros(a.shape, bool)
+        for a0, y0, r in patches:
+            u, v = (a - a0) * across(y) / r / 0.92, (y - y0) / r / 0.92 + 0.12
+            inside |= (u * u + v * v - 1) ** 3 - u * u * v ** 3 < 0
+        return inside
+
     def weave(s):
         f = s.p * 420
         return 0.0006 * (np.sin(f[..., 0]) * np.sin(f[..., 1])) + wool.felt(s.p, 0.0008, 0.02)
@@ -115,26 +129,36 @@ def apron(fig, body, bones, folds):
         y = s.p[..., 1]
         stripe = (np.abs((s.v * 1.0 - 0.062) * 0.7) < 0.0045) | (np.abs((s.v - 0.088) * 0.7) < 0.002)
         cross = (np.abs((s.v - 0.118) * 0.7) < 0.011) & (np.abs(((s.u / 0.74) * 46) % 1 - 0.5) + np.abs((s.v - 0.118) * 0.7) / 0.026 < 0.42)
-        return np.where((stripe | cross)[..., None], rgb(RED), c)
-    piece = fig.add('Apron', cloth, (44, 13), bones, colour, weave, density=1.0, open_cage=0.8, counts=[(60, 11), (28, 5), (13, 3)])
+        c = np.where((stripe | cross)[..., None], rgb(RED), c)
+        red = rgb(HEART) * mix(0.55, 1.12, np.clip(wool.legs(*stitch(s)), 0, 1))[..., None]
+        return np.where(hearts(s.p)[..., None], red, c)
+    cloth_of = lambda s: weave(s) + np.where(hearts(s.p), 0.0035 + 0.9 * wool.knit(*stitch(s), 0.006), 0)
+    piece = fig.add('Apron', cloth, (44, 13), bones, colour, cloth_of, density=1.0, open_cage=0.8, counts=[(60, 11), (28, 5), (13, 3)], worn='work')
     x = np.linspace(-0.955, 0.955, 120)
     line = at(x, 0 * x + 0.016, 0.02)
     piece.extra.append(parts.along_edge(line, 0.013, 0.016, body.out(x * 1.6, 0 * x + 0.2), colour=RED))
+    # Thick cream thread over the edge of each heart.
+    lie = lambda a, y, lift: body.at(a, y, 0.041 + lift + pleats(a, y) - 0.008 * np.exp(-((y - waist) / 0.025) ** 2) + np.maximum(0, 0.8 * folds(a / TURN + 0.5, np.clip((y - 0.22) / 0.78, 0, 1))))
+    for a0, y0, r in patches:
+        t = (np.arange(18) + 0.5) / 18 * TURN
+        shape = np.stack([16 * np.sin(t) ** 3, 13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)], -1) / 15.5
+        lines = np.stack([lie(a0 + shape[:, 0] * k * r / across(y0), y0 + shape[:, 1] * k * r, 0.007) for k in (0.76, 0.93, 1.1)], 1)
+        piece.extra.append(threads(lines, 0.0021, CREAM))
 
     string = lambda y, lift: [body.at(a, y + 0.006 * np.sin(a * 2), mix(lift, 0.012, smooth(0.75, 1.35, abs(a)))) for a in np.linspace(-np.pi, np.pi, 25)]
-    fig.add('Band', tube(string(waist, 0.03), 0.021, flat=0.5, up=(0, 0.2, 1), round_ends=False, warp=None), (7, 30), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.7, counts=[(7, 30), (4, 14), (3, 8)])
+    fig.add('Band', tube(string(waist, 0.03), 0.021, flat=0.5, up=(0, 0.2, 1), round_ends=False, warp=None), (7, 30), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.7, counts=[(7, 30), (4, 14), (3, 8)], worn='work')
     # The bow of the band on the back.
     m = body.frame(np.pi, waist, 0.045)
     for i, (sx, long, dip) in enumerate(((1, 0.12, 0.02), (-1, 0.105, 0.035))):
         loop = tube(np.array([[0, 0, 0], [0.05 * sx, 0.045, 0.012], [long * sx, 0.02 - dip, 0.02], [0.055 * sx, -0.035 - dip, 0.02], [0, 0, 0.006]]), 0.016, flat=0.4, up=(0, 0, 1))
-        fig.add(f'Loop{i}', moved(loop, m), (6, 10), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.5, levels=(0, 1), counts=[(6, 10), (4, 6), (3, 3)])
+        fig.add(f'Loop{i}', moved(loop, m), (6, 10), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.5, levels=(0, 1), counts=[(6, 10), (4, 6), (3, 3)], worn='work')
         end = tube(np.array([[0, 0, 0.004], [0.03 * sx, -0.07, 0.014], [0.055 * sx, -0.15, 0.008], [0.06 * sx, -0.22 - dip, 0.02]]), 0.016, flat=0.4)
-        fig.add(f'End{i}', moved(end, m), (6, 7), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.5, levels=(0, 1), counts=[(6, 7), (4, 4), (3, 3)])
+        fig.add(f'End{i}', moved(end, m), (6, 7), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.5, levels=(0, 1), counts=[(6, 7), (4, 4), (3, 3)], worn='work')
     # Straps from the bib over the shoulders.
     for side in (1, -1):
         path = [body.at(side * 0.47, 0.835, 0.03), body.at(side * 0.5, 0.88, 0.03), vec(side * 0.15, 0.965, 0.09), vec(side * 0.165, 0.985, -0.02), vec(side * 0.13, 0.93, -0.16), body.at(side * 0.12 + np.pi, 0.8, 0.02), body.at(np.pi - side * 0.18, waist, 0.03)]
-        fig.add('Strap' + 'LR'[side < 0], tube(path, 0.02, flat=0.4, up=(0, 0, 1)), (6, 14), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.6, levels=(0, 1), counts=[(6, 14), (4, 8), (3, 3)])
-        parts.add_button(fig, 'Button' + 'LR'[side < 0], body.frame(side * 0.44, 0.83, 0.045), 0.019, only('Spine2'), '#7a4a2a', wood=True, levels=(0,))
+        fig.add('Strap' + 'LR'[side < 0], tube(path, 0.02, flat=0.4, up=(0, 0, 1)), (6, 14), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.6, levels=(0, 1), counts=[(6, 14), (4, 8), (3, 3)], worn='work')
+        parts.add_button(fig, 'Button' + 'LR'[side < 0], body.frame(side * 0.44, 0.83, 0.045), 0.019, only('Spine2'), '#7a4a2a', wood=True, levels=(0,), worn='work')
 
     # A pocket that hangs open, with a wooden spoon and a whisk of twigs.
     def pocket(x, t, lift):
@@ -142,7 +166,7 @@ def apron(fig, body, bones, folds):
         a = -0.42 + x * (0.27 + 0.02 * t) * (1 - 0.12 * np.maximum(0, 0.3 - t) / 0.3 * np.abs(x) ** 2)
         gape = 0.028 * smooth(0.45, 1, t) * (1 - x * x)
         return body.at(a, y - 0.012 * (1 - x * x) * t + 0.02 * np.abs(x) ** 5 * smooth(0.4, 0, t), lift + 0.034 + gape + pleats(a, y))
-    fig.add('Pocket', parts.slab(pocket, 0.008, 0.08), (16, 5), bones, lambda s: wool.hues(rgb('#c9b48f'), s.p, 0.08), weave, open_cage=0.8, density=1.0, levels=(0, 1), counts=[(16, 5), (8, 2), (6, 1)])
+    fig.add('Pocket', parts.slab(pocket, 0.008, 0.08), (16, 5), bones, lambda s: wool.hues(rgb('#c9b48f'), s.p, 0.08), weave, open_cage=0.8, density=1.0, levels=(0, 1), counts=[(16, 5), (8, 2), (6, 1)], worn='work')
     x = np.linspace(-0.97, 0.97, 50)
     n = body.out(-0.42 + x * 0.27, 0 * x + 0.4)
     for t, k in ((0.86, 1),):
@@ -153,7 +177,7 @@ def apron(fig, body, bones, folds):
         head_ = body.at(np.arctan2(head_[0], head_[2] - 0.05), head_[1], 0.075)
         way = unit(head_ - foot_)
         spoon = tube([foot_, mix(foot_, head_, 0.5), head_ - way * 0.03, head_, head_ + way * tip[1]], [[0, 0.009], [0.72, 0.009], [0.86, tip[0]], [0.96, tip[0] * 0.8], [1, 0.004]], flat=lambda t: mix(1, tip[2] / tip[0], smooth(0.7, 0.85, t)), up=body.out(a, 0.5))
-        fig.add(f'Spoon{i}', spoon, (7, 9), bones, lambda s: wool.hues(rgb('#a9713f'), s.p * [6, 1, 6], 0.2, 4, 0.05), density=0.9, levels=(0, 1), counts=[(7, 9), (4, 5), (3, 2)])
+        fig.add(f'Spoon{i}', spoon, (7, 9), bones, lambda s: wool.hues(rgb('#a9713f'), s.p * [6, 1, 6], 0.2, 4, 0.05), density=0.9, levels=(0, 1), counts=[(7, 9), (4, 5), (3, 2)], worn='work')
 
 
 def head(fig, y0):
@@ -245,7 +269,7 @@ def spines(fig, face, edge, c):
         return p + n * lift[..., None] + vec(0, -0.10, -0.10) * back[..., None]
     needles = dict(count=9000, long=0.07, thick=0.0024, lie=0.45, flow=lambda p: unit((p - c) * [1, 0.2, 1] + [0, -0.12, -0.12]), curl=0.2, tint=0.5, seed=5)
     neck = lambda p: {'Head': 1 - 0.55 * smooth(1.02, 0.9, p[:, 1]), 'Neck': 0.3 * smooth(1.02, 0.9, p[:, 1]), 'Spine2': 0.25 * smooth(1.02, 0.9, p[:, 1])}
-    fig.add('Mantle', mantle, (22, 14), neck, lambda s: wool.hues(rgb('#4f3526'), s.p, 0.2), closed=False, fibres=needles, density=0.5, inside=None, counts=[(18, 11), (10, 7), (6, 4)])
+    fig.add('Mantle', mantle, (22, 14), neck, lambda s: wool.hues(rgb('#4f3526'), s.p, 0.2), closed=False, fibres=needles, density=0.5, inside=None, dye=1.0, slot='fur', counts=[(18, 11), (10, 7), (6, 4)])
     piece = fig.pieces[-1]
     g = np.linspace(0, 1, 9)
     p = piece.surface(*np.meshgrid(g, g))
@@ -280,7 +304,7 @@ def spines(fig, face, edge, c):
         root, band, tip = (rgb(t) for t in tones[k])
         bend = (0.012, -0.008, 0.016)[k]
         quill = tube([[0, 0, 0], [0, 0.045, bend * 0.2], [0, 0.085, bend * 0.8], [0, 0.125, bend * 1.9]], [[0, 0.0105], [0.3, 0.0112], [0.7, 0.0072], [1, 0.0012]], round_ends=False)
-        fig.add(f'Quill{k}', quill, (5, 3), None, lambda s, root=root, band=band, tip=tip: wool.hues(mix(mix(root, band, smooth(0.2, 0.62, s.v)[..., None]), tip, smooth(0.72, 0.86, s.v)[..., None]), s.p, 0.12, 4, 0.01), lambda s: wool.felt(s.p, 0.0008, 0.005), copies=copies, density=0.9, fine=0.002, counts=[(4, 2), (3, 1), (3, 1)])
+        fig.add(f'Quill{k}', quill, (5, 3), None, lambda s, root=root, band=band, tip=tip: wool.hues(mix(mix(root, band, smooth(0.2, 0.62, s.v)[..., None]), tip, smooth(0.72, 0.86, s.v)[..., None]), s.p, 0.12, 4, 0.01), lambda s: wool.felt(s.p, 0.0008, 0.005), copies=copies, density=0.9, fine=0.002, dye=1.0, slot='fur', counts=[(4, 2), (3, 1), (3, 1)], thins=True)
 
 
 def turned(at, way, roll, size=1.0):
@@ -298,7 +322,7 @@ def hat(fig, y0):
     m = placed((-0.012, y0 + 0.225, -0.05), rotation(x=-0.16, z=0.1))
     line = lambda s: wool.hues(rgb('#e4d9c4'), s.p, 0.05, size=0.08)
     band = lathe([[0.0, 0.165], [-0.012, 0.188], [0.0, 0.2], [0.05, 0.203], [0.088, 0.2], [0.095, 0.185]], lambda p, a, v: p + unit(p * [1, 0, 1]) * (0.004 * np.sin(a * 5 + 1))[..., None])
-    fig.add('HatBand', moved(band, m), (24, 6), only('Head'), line, lambda s: 0.0016 * np.abs(np.sin(s.along * 230)) + wool.felt(s.p, 0.001), density=0.85, counts=[(24, 6), (12, 3), (8, 2)])
+    fig.add('HatBand', moved(band, m), (24, 6), only('Head'), line, lambda s: 0.0016 * np.abs(np.sin(s.along * 230)) + wool.felt(s.p, 0.001), density=0.85, counts=[(24, 6), (12, 3), (8, 2)], worn='hat1')
     fold = Creases([[0.2, 0.42, 0.42, 0.58, 0.05, 0.022], [0.55, 0.5, 0.8, 0.44, 0.05, 0.024], [0.85, 0.6, 1.1, 0.5, 0.055, 0.02], [0.35, 0.72, 0.65, 0.66, 0.06, 0.022], [0.1, 0.75, 0.3, 0.68, 0.05, 0.018], [0.68, 0.72, 0.95, 0.78, 0.05, 0.02]], wide=2.2)
 
     def slump(p, a, v):
@@ -312,10 +336,22 @@ def hat(fig, y0):
         q[..., 1] -= smooth(0.05, -0.32, q[..., 0]) * 0.095 * k + 0.02 * np.sin(a * 3 + 1) * k
         return q
     crown = lathe([[0.075, 0.185], [0.095, 0.21], [0.12, 0.268], [0.17, 0.3], [0.225, 0.292], [0.262, 0.235], [0.275, 0.14], [0.268, 0.05], [0.262, 0.0]], slump)
-    fig.add('Crown', moved(crown, m), (42, 14), only('Head'), line, lambda s: wool.felt(s.p, 0.0014, 0.015), density=0.85, counts=[(42, 14), (18, 7), (11, 4)])
+    fig.add('Crown', moved(crown, m), (42, 14), only('Head'), line, lambda s: wool.felt(s.p, 0.0014, 0.015), density=0.85, counts=[(42, 14), (18, 7), (11, 4)], worn='hat1')
+    beanie(fig, m)
 
 
-def kerchief(fig):
+def beanie(fig, m):
+    """What hedgehogs wear when they do not bake: a knitted hat between the ears."""
+    mine = dict(slot='hat', worn='hat2', dye=1.0)
+    slump = lambda p, a, v: p + vec(0.03, -0.01, -0.05) * smooth(0.4, 1, v)[..., None]
+    crown = lathe([[0.03, 0.185, 0.18], [0.07, 0.2, 0.195], [0.13, 0.19, 0.185], [0.18, 0.15, 0.145], [0.21, 0.09, 0.09], [0.22, 0.0, 0.0]], slump)
+    fig.add('Beanie', moved(crown, m), (24, 9), only('Head'), wool.yarn(rgb(KNIT)), lambda s: wool.knit(*s.stitches(56), 0.0095), density=0.8, counts=[(24, 9), (12, 5), (8, 3)], **mine)
+    brim = lathe([[0.02, 0.17, 0.165], [-0.012, 0.192, 0.188], [-0.004, 0.214, 0.208], [0.03, 0.22, 0.214], [0.066, 0.214, 0.208], [0.074, 0.196, 0.19]], lambda p, a, v: p + np.stack([0 * a, 0.007 * np.sin(a * 2 + 1), 0 * a], -1))
+    fig.add('BeanieBrim', moved(brim, m), (24, 6), only('Head'), wool.yarn(rgb(KNIT) * 1.15), lambda s: wool.rib(*s.stitches(60), 2, 1, 0.01), density=0.8, counts=[(24, 6), (12, 3), (8, 2)], **mine)
+    parts.pompon(fig, 'BeaniePompon', (m @ vec(0.03, 0.25, -0.05, 1))[:3], 0.068, only('Head'), CREAM, slot='hat', worn='hat2')
+
+
+def kerchief(fig, body):
     """A red cloth, tied in front below the chin."""
     neck = lambda p: {'Spine2': 0.7 + 0 * p[:, 0], 'Neck': 0.3 + 0 * p[:, 0]}
     ring = [vec(np.sin(a) * 0.186, 0.925 + 0.02 * np.cos(a * 2) - 0.03 * np.cos(a), np.cos(a) * 0.196 + 0.012) for a in np.linspace(np.pi, 3 * np.pi, 21)]
@@ -326,12 +362,19 @@ def kerchief(fig):
         p, q = base(u, v), mid(u, v)
         return p + unit(p - q) * (0.008 * np.sin((np.asarray(u) * 3 + np.asarray(v) * 7) * TURN))[..., None]
     dots = lambda s: np.where((np.hypot((s.u * 6) % 1 - 0.5, (s.v * 34 + 0.5 * np.floor(s.u * 6)) % 1 - 0.5) < 0.2)[..., None], rgb(CREAM), wool.hues(rgb(RED), s.p, 0.1))
-    fig.add('Kerchief', rolled, (9, 26), neck, dots, lambda s: wool.felt(s.p, 0.001), density=0.8, counts=[(9, 26), (6, 12), (4, 7)])
+    fig.add('Kerchief', rolled, (9, 26), neck, dots, lambda s: wool.felt(s.p, 0.001), density=0.8, counts=[(9, 26), (6, 12), (4, 7)], worn='neck1')
     m = placed((0.012, 0.892, 0.236), rotation(x=-0.25, z=0.2))
-    fig.add('Knot', moved(ball((0, 0, 0), (0.036, 0.03, 0.03)), m), (9, 6), neck, dots, lambda s: 0.003 * np.sin(s.u * TURN * 5), density=0.8, levels=(0, 1), counts=[(9, 6), (6, 3), (4, 2)])
+    fig.add('Knot', moved(ball((0, 0, 0), (0.036, 0.03, 0.03)), m), (9, 6), neck, dots, lambda s: 0.003 * np.sin(s.u * TURN * 5), density=0.8, levels=(0, 1), counts=[(9, 6), (6, 3), (4, 2)], worn='neck1')
     for i, (sx, long, turn_) in enumerate(((1, 0.12, 0.5), (-1, 0.105, -0.75))):
         def tip(x, t, lift, sx=sx, long=long, turn_=turn_):
             w = mix(0.018, 0.052, t ** 0.8)
             p = np.stack([x * w, -t * long * (1 - 0.22 * np.abs(x)), 0.012 + 0.014 * np.sin(x * 2.6 + t * 2) * t + lift + 0.02 * t], -1)
             return p @ rotation(z=turn_).T
-        fig.add(f'Tip{i}', moved(parts.slab(tip, 0.007, 0.12), m), (12, 5), only('Spine2'), dots, lambda s: wool.felt(s.p, 0.001), density=0.7, levels=(0, 1), open_cage=0.8, counts=[(12, 5), (6, 2), (4, 1)])
+        fig.add(f'Tip{i}', moved(parts.slab(tip, 0.007, 0.12), m), (12, 5), only('Spine2'), dots, lambda s: wool.felt(s.p, 0.001), density=0.7, levels=(0, 1), open_cage=0.8, counts=[(12, 5), (6, 2), (4, 1)], worn='neck1')
+    # The other choice is a thick scarf.
+    mine = dict(slot='hat', worn='neck2')
+    knit = lambda s: wool.rib(s.v * s.long / 0.022, s.u * s.around / 0.018, 2, 1, 0.009)
+    parts.scarf_ring(fig, 'Scarf', 0.195, 0.205, 0.925, 0.055, wool.yarn(rgb(KNIT)), knit, 1.0, low=(9, 20), **mine)
+    ys = [0.92, 0.85, 0.76, 0.66, 0.57]
+    path = [body.at(0.36 - 0.02 * i, y, 0.055 + 0.01 * np.sin(i * 1.3) - (0.02 if i == 0 else 0)) for i, y in enumerate(ys)]
+    parts.scarf_end(fig, 'ScarfEnd', path, [body.out(0.36, y) for y in ys], 0.068, 0.022, parts.torso(fig), wool.yarn(rgb(KNIT)), lambda s: wool.rib(s.u * s.around / 0.021, s.along / 0.018, 2, 1, 0.009), 1.0, low=(10, 7), fringe_colour=KNIT, **mine)

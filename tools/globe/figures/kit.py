@@ -9,7 +9,14 @@ from shape import TURN, rgb, unit
 FINE = 0.0028
 SHARES = [1, 0.5, 0.25]
 # The bits of the last byte of `ink`: what the shader does with a part. The numbers are also in src/globe/felt/figures/material.js.
-GLOSS, FIBRE, CUP, METAL = 1, 2, 4, 8
+GLOSS, FIBRE, CUP, METAL, DYED, LOCK, GLOW, TURNING = 1, 2, 4, 8, 16, 32, 64, 128
+# The colours that a copy can change, and the pieces that not every copy wears. They are in builds.js and in the shader too.
+SLOTS = ['coat', 'hat', 'fur', 'cloth']
+WORN = ['all', 'hat1', 'hat2', 'hat3', 'neck1', 'neck2', 'neck3', 'work', 'free']
+
+
+def tag_of(slot='coat', worn='all'):
+    return 8 * SLOTS.index(slot) + 32 * WORN.index(worn)
 
 
 class Spot:
@@ -27,12 +34,15 @@ class Spot:
 
 class Piece:
     def __init__(self, name, surface, low, bones, colour='#ffffff', relief=None, dye=0.0, flags=0, part=0, both=False, copies=None, density=1.0, fine=FINE,
-                 levels=(0, 1, 2), closed=True, fibres=None, inside=None, open_cage=False, counts=None):
+                 levels=(0, 1, 2), closed=True, fibres=None, inside=None, open_cage=False, counts=None, slot='coat', worn='all', thins=False):
         """`surface(u, v)` gives places. `low` is the number of columns and rows for the near level, and `counts` replaces those of the others.
-        `bones(p)` gives { bone: share }. `both` adds a mirrored copy on the right. `copies` are 4 x 4 matrices with a bone each. `fibres` is { count, long, thick, lie, colour }."""
+        `bones(p)` gives { bone: share }. `both` adds a mirrored copy on the right. `copies` are 4 x 4 matrices with a bone each. `fibres` is { count, long, thick, lie, colour }. `slot` names the colour that `dye` changes, and `worn` the copies that have the piece. With `thins` the far levels have fewer and thicker `copies`."""
         self.__dict__.update(locals())
         del self.self
         self.extra = []
+        # One number for the shader: the part of the body, the dye and who wears it.
+        self.tag = part + tag_of(slot, worn)
+        self.is_dyed = callable(dye) or dye > 0
         self.measure()
 
     def measure(self):
@@ -160,6 +170,17 @@ def threads(lines, thick, colour, dye=0.0, sides=5, twist=0):
     return p.reshape(-1, 3), faces, np.broadcast_to(colour, (m * k * sides, 3)), dye
 
 
+def lock_threads(seed, points, out, wide, colour):
+    """The hairs of a lock for the pictures."""
+    r = np.random.default_rng(seed)
+    k = len(points)
+    side = unit(np.cross(np.gradient(points, axis=0), out))
+    t = np.linspace(0, 1, k)
+    across = r.uniform(-0.5, 0.5, (16, 1)) * (1 - 0.6 * t ** 2) + 0.12 * np.sin(t * 7 + r.uniform(0, 6, (16, 1)))
+    lines = points[None] + side[None] * (across * wide)[..., None]
+    return threads(lines, 0.0011, np.clip(colour * r.uniform(0.75, 1.2, (16, 1)), 0, 1), sides=3)
+
+
 def fibres(p, s, colour, dye, count=20000, long=0.03, thick=0.0011, lie=0.9, flow=None, seed=1, tint=0.16, lift=0.0, where=None, curl=0.5):
     """Fine strands that lie on a piece, as in felt made with a needle. `flow(spot points)` gives the direction of fur."""
     r = np.random.default_rng(seed)
@@ -256,14 +277,24 @@ def use_gpu(scene, samples):
 
 class Figure:
     def __init__(self, name, joints):
-        self.name, self.pieces = name, []
+        self.name, self.pieces, self.locks = name, [], []
         self.names, self.cup = joints['names'], joints['cup']
         self.joints = {k: np.array(v) for k, v in joints['joints'].items()}
 
     def add(self, *args, **options):
         piece = Piece(*args, **options)
+        assert all(p.name != piece.name for p in self.pieces), f'two pieces have the name {piece.name}'
         self.pieces.append(piece)
         return piece
+
+    def lock(self, points, out, wide, colour, bones, levels=(0, 1), slot=None, worn='all'):
+        """A thin lock of hair: a strip along `points` with a picture of single hairs, see export.py. `out` are the normals there. With a `slot` it has a dye."""
+        flags = FIBRE | LOCK | (DYED if slot else 0)
+        self.locks.append((np.asarray(points, float), np.asarray(out, float), wide, np.asarray(colour, float), bones, levels, flags, tag_of(slot or 'coat', worn)))
+
+    def worn_by(self, obj):
+        # Locks leave no shadow in the picture.
+        return next((p.worn for p in self.pieces if obj in self.fine[p.name]), None)
 
     # Pictures of the fine mesh.
 
@@ -285,15 +316,21 @@ class Figure:
             elif piece.both:
                 other = again(obj, None)
                 other.scale = (-1, 1, 1)
+        if self.locks:
+            obj = mesh_of('Locks', *joined([lock_threads(i, *lock[:4]) for i, lock in enumerate(self.locks)]))
+            obj.data.materials.append(wool_material('wool'))
+            self.fine['Locks'] = [obj]
         print(f'{self.name}: {total} fine faces in {len(self.pieces)} pieces')
 
-    def pictures(self, path, views, size=(520, 760), samples=48, hide=('Cup',)):
+    def pictures(self, path, views, size=(520, 760), samples=48, wear=()):
         scene = bpy.context.scene
         use_gpu(scene, samples)
         light_scene(scene)
+        own = {w.rstrip('123') for w in wear}
+        worn = {'all', *wear} | {w for w in ('hat1', 'neck1', 'work') if w.rstrip('1') not in own and not (w == 'work' and 'free' in own)}
         for name, objects in self.fine.items():
             for o in objects:
-                o.hide_render = name.startswith(hide)
+                o.hide_render = name.startswith(('Cup', 'Oh')) and name not in wear or name != 'Locks' and self.worn_by(o) not in worn
         shots = [shot(scene, *view, size) for view in views]
         save_picture(path, np.concatenate(shots, 1))
 
@@ -306,7 +343,7 @@ class Figure:
         low, high, best = 50, 4000, None
         for _ in range(22):
             scale = (low + high) / 2
-            places = arranged([('tufts', 192 + gap, 64 + gap), *((n, max(8, int(w * scale)) + gap, max(8, int(h * scale)) + gap) for n, w, h in sizes)], size)
+            places = arranged([('tufts', 192 + gap, 64 + gap), *([('locks', 288 + gap, 256 + gap)] if self.locks else []), *((n, max(8, int(w * scale)) + gap, max(8, int(h * scale)) + gap) for n, w, h in sizes)], size)
             if places:
                 low, best = scale, places
             else:
@@ -314,6 +351,7 @@ class Figure:
         self.boxes = {name: ((x + gap / 2) / size, (y + gap / 2) / size, (w - gap) / size, (h - gap) / size, turned) for name, (x, y, w, h, turned) in best.items()}
         # A corner for the tufts of fibres, see export.py.
         self.card = self.boxes.pop('tufts')[:4]
+        self.lock_card = self.boxes.pop('locks')[:4] if self.locks else None
         self.texels = low
         print(f'{self.name}: {sum(w * h for _, _, w, h, _ in best.values()) / size ** 2:.0%} of the picture is used')
 
@@ -377,15 +415,22 @@ class Figure:
             scene.cycles.samples = 1
             bpy.ops.object.bake(type='NORMAL', cage_extrusion=reach * (piece.open_cage or 1), max_ray_distance=reach * 3)
             own.data.materials[0] = mine
+            together = outfit(piece.worn)
             for o in everything:
                 # All copies have one picture, so the shadow of the place of the first one must not be in it.
-                o.hide_render = o is not own if piece.copies else o.name.startswith('Cup') and not own.name.startswith('Cup')
+                o.hide_render = o is not own if piece.copies else self.worn_by(o) not in together or o.name.startswith('Cup') and not own.name.startswith('Cup')
             target.image = images['ao']
             scene.cycles.samples = samples
             bpy.ops.object.bake(type='AO', cage_extrusion=reach * (piece.open_cage or 1), max_ray_distance=reach * 3)
             bpy.data.objects.remove(low)
         print(f'{self.name}: baked in {time.time() - start:.0f} s')
         self.maps = {k: np.array(i.pixels[:], dtype=np.float32).reshape(size, size, 4)[..., :3] for k, i in images.items()}
+
+
+def outfit(worn='all'):
+    """What somebody wears together with a piece: the first hat and scarf, if the piece is not another one."""
+    kind = worn.rstrip('123')
+    return {'all', worn} | {first for first in ('hat1', 'neck1', 'work') if first.rstrip('1') != kind and not (kind == 'free' and first == 'work')}
 
 
 def arranged(boxes, size):
@@ -395,7 +440,7 @@ def arranged(boxes, size):
         best = None
         for fx, fy, fw, fh in free:
             for a, b, turned in ((w, h, False), (h, w, True)):
-                if a <= fw and b <= fh and not (turned and name == 'tufts'):
+                if a <= fw and b <= fh and not (turned and name in ('tufts', 'locks')):
                     score = (min(fw - a, fh - b), max(fw - a, fh - b))
                     if best is None or score < best[0]:
                         best = (score, fx, fy, a, b, turned)
