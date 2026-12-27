@@ -6,7 +6,10 @@ export const FROST = /* glsl */ `
   if ( cold > 0.001 ) {
     float up = inverseTransformDirection( normal, viewMatrix ).y;
     vec2 at = vWPos.xz * 1.7 + vWPos.y * vec2( 1.1, 1.4 );
-    float hoar = smoothstep( 0.35, 0.8, vnoise( at ) * 0.6 + vnoise( at * 5.3 ) * 0.4 + 0.3 * max( up, 0.0 ) );
+    // From afar the small crystals are smaller than a pixel.
+    float away = length( vViewPosition );
+    float small = away < 60.0 ? mix( vnoise( at * 5.3 ), 0.5, smoothstep( 25.0, 60.0, away ) ) : 0.5;
+    float hoar = smoothstep( 0.35, 0.8, vnoise( at ) * 0.6 + small * 0.4 + 0.3 * max( up, 0.0 ) );
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.52, 0.64, 0.88 ), cold * ( 0.16 + 0.5 * hoar ) );
     float rim = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) );
     totalEmissiveRadiance += vec3( 0.05, 0.09, 0.2 ) * cold * rim * rim;
