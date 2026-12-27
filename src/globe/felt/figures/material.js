@@ -6,8 +6,8 @@ import { POSE_VERTEX, ROOM_LIGHT, SHINE, frost, posed } from '../material.js'
 
 /** The bits of the last byte of `ink`, as in tools/globe/figures/kit.py. */
 const [GLOSS, FIBRE, CUP, METAL, DYED, LOCK, GLOW, TURNING] = [1, 2, 4, 8, 16, 32, 64, 128]
-/** The slots of kit.py with the number of a coat in people/look.js that picks the colour, and the colours of each slot. */
-const SLOTS = { coat: 'dressA.x', hat: 'dressA.y', fur: 'dressB.x', cloth: 'dressA.w' }
+/** The slots of kit.py, each with a number that spreads the choices of `person()`, and the colours of each slot. */
+const SLOTS = { coat: 1, hat: 5, fur: 23, cloth: 97 }
 const COLOURS = 4
 /** Single fibres are thinner than a pixel from here on, in metres. */
 const [NEAR, GONE] = [3, 7]
@@ -48,7 +48,9 @@ const VERTEX = /* glsl */ `
 /** The colours of the clothes of a person choose the dyes, the hat and the scarf. */
 const DRESS = /* glsl */ `
   uniform vec4 wardrobe;
-  int pick( float colour, float count ) { return int( mod( floor( colour / 5.0 ), count ) ); }
+  // A number from all colours of the person, because those of one garment are only a few and most hats became green.
+  float person() { return mod( dressA.x, 997.0 ) + mod( dressA.y, 991.0 ) + mod( dressA.w, 983.0 ) + mod( dressB.x, 977.0 ); }
+  int pick( float spread, float count ) { return int( mod( floor( person() / spread ), count ) ); }
   bool absent() {
     if ( isPart( ${FIBRE}.0 ) && ! isPart( ${LOCK}.0 ) && distance( cameraPosition, ( modelMatrix * instanceMatrix[ 3 ] ).xyz ) > ${GONE}.0 ) return true;
     if ( isPart( ${CUP}.0 ) ) return ! has( 32.0 );
@@ -56,13 +58,12 @@ const DRESS = /* glsl */ `
     if ( worn == 0 ) return false;
     bool works = has( 32768.0 );
     if ( worn > 6 ) return works == ( worn == 8 );
-    if ( worn > 3 ) return worn - 4 != ( works ? 0 : int( wardrobe.z ) + pick( dressA.z, wardrobe.w - wardrobe.z ) );
-    return worn - 1 != ( works ? 0 : int( wardrobe.x ) + pick( dressA.y, wardrobe.y - wardrobe.x ) );
+    if ( worn > 3 ) return worn - 4 != ( works ? 0 : int( wardrobe.z ) + pick( 11.0, wardrobe.w - wardrobe.z ) );
+    return worn - 1 != ( works ? 0 : int( wardrobe.x ) + pick( 3.0, wardrobe.y - wardrobe.x ) );
   }
   int colourOf() {
     int slot = slotOf();
-    // The colour of a hat must not depend on its kind.
-    ${Object.values(SLOTS).map((from, i) => `if ( slot == ${i} ) return pick( ${i === 1 ? `floor( ${from} / ( wardrobe.y - wardrobe.x ) )` : from}, ${COLOURS}.0 );`).join('\n    ')}
+    ${Object.values(SLOTS).map((spread, i) => `if ( slot == ${i} ) return pick( ${spread}.0, ${COLOURS}.0 );`).join('\n    ')}
     return 0;
   }
 `

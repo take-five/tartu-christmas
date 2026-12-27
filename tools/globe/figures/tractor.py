@@ -122,7 +122,7 @@ def frame_of(fig, body):
         name = 'LR'[side < 0]
         x = side * 0.19
         t, r = painted(TEAL, seed=6)
-        fig.add('Arm' + name, tube([[x, 0.42, 1.0], [x, 0.425, 1.15], [x * 1.05, 0.46, 1.32 + side * 0.03], [x * 1.1, 0.56, 1.455 + side * 0.04]], 0.04, flat=0.8), (9, 9), body, t, r, flags=GLOSS, density=0.6, counts=[(9, 9), (6, 4), (4, 2)])
+        fig.add('Arm' + name, tube([[x, 0.42, 1.0], [x, 0.425, 1.15], [x * 1.05, 0.46, 1.32 + side * 0.03], [x * 1.1, 0.56, 1.4 + side * 0.04]], 0.04, flat=0.8), (9, 9), body, t, r, flags=GLOSS, density=0.6, counts=[(9, 9), (6, 4), (4, 2)])
 
 
 def seat(fig, body):

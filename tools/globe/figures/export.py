@@ -114,6 +114,8 @@ def pictures(fig, folder, size):
     shade = m['ao'][..., :1]
     # Wool that is in shadow keeps its colour, so the shadow is darker and also more saturated.
     lit = 0.38 + 0.62 * smooth(0.05, 0.9, shade)
+    # Light goes from one side of a hollow to the other when both are white, and snow became grey without this.
+    lit = mix(lit, 1.0, 0.6 * smooth(0.55, 0.8, m['colour'][..., :3].min(-1, keepdims=True)))
     # The evening in the globe is darker than the light of a studio.
     colour = half(GAIN * m['colour'] / (1 + (GAIN - 1) * m['colour']) * lit ** np.array([0.8, 1.0, 1.0]), size)
     dye = half(m['dye'][..., :1], size)

@@ -8,7 +8,7 @@ from parts import HALF, Face, along, fur, only
 from shape import (TURN, Creases, ball, bar, cut, egg, frame, join, lathe, layers, mix, moved, noise, placed, radial, rgb, rotation, smooth, spline, tube,
                    unit, vec)
 
-SNOW, COLD, TWIG, RED, CREAM, GREEN = '#f3f4fa', '#b9c6e2', '#6b4a35', '#b8283a', '#f5ead4', '#24705f'
+SNOW, COLD, TWIG, RED, CREAM, GREEN = '#fbfcff', '#d6e0f4', '#6b4a35', '#b8283a', '#f5ead4', '#24705f'
 STAR = ['.......#........', '...#...#...#....', '...##..#..##....', '...###.#.###....', '....###.###.....', '.....##.##......', '.######.######..', '...............#', '.######.######..', '.....##.##......', '....###.###.....', '...###.#.###....',
         '...##..#..##....', '...#...#...#....', '.......#........']
 

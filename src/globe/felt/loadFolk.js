@@ -146,7 +146,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
       const { levels, material } = figure
         ? { levels: figure.levels, material: figureMaterial(field, { ...figure, bones: texture, pivot: skeleton.pivot, dyes: dyesOf(sizes.dyes), wardrobe: new THREE.Vector4(...(sizes.hats ?? [0, 1]), ...(sizes.necks ?? [0, 1])) }) }
         : { levels: sewFigure(character.id, skeleton.names, joints, buildOf(character), cup), material: feltMaterial(field, { bones: texture, pivot: skeleton.pivot }) }
-      if (figure) character.steps = NEAR_STEPS
+      if (figure) Object.assign(character, { steps: NEAR_STEPS, hasApron: sizes.hasApron })
       yield Object.assign(character, { eye: sizes.skull, cup, skeleton, bake, bones: texture, material, levels })
     }
     recordings.clear()

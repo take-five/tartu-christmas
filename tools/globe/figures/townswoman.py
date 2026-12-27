@@ -61,7 +61,7 @@ def skirt(fig, bones):
         thread = 0.86 + 0.14 * np.sin(s.along * 900)
         return wool.hues(c, s.p, 0.08) * thread[..., None]
     weave = lambda s: 0.0009 * np.sin(s.along * 900) * np.sin(s.u * TURN * 230) + wool.felt(s.p, 0.0012, 0.02)
-    fig.add('Skirt', lathe(rings, fall), (63, 10), bones, cloth, weave, density=0.68, counts=[(105, 9), (42, 4), (16, 3)])
+    fig.add('Skirt', lathe(rings, fall), (63, 10), bones, cloth, weave, density=0.68, counts=[(84, 8), (42, 4), (16, 3)])
 
 
 def cardigan(fig, trunk):
@@ -122,7 +122,7 @@ def cardigan(fig, trunk):
         h = wool.purl(c, r)
         up, ok = wool.cable((c - 18) % 29, r, 7, 11, 0.015, 1)
         return np.where(ok, np.maximum(up, h * 0.6), h)
-    fig.add('Sleeve', base, (16, 17), parts.arm(fig), wool.yarn(rgb(CARDIGAN)), sleeve, dye=1.0, both=True, counts=[(16, 17), (8, 8), (6, 4)])
+    fig.add('Sleeve', base, (16, 17), parts.arm(fig), wool.yarn(rgb(CARDIGAN)), sleeve, dye=1.0, both=True, counts=[(20, 22), (8, 8), (6, 4)])
     a, b, c = j['LUpperArm'], j['LForearm'], j['LHand']
     # Mittens with the pattern of an island, and long cuffs that the sleeve sits on.
     around = 26
@@ -200,7 +200,7 @@ def scarf(fig):
     """The other choice: a thick scarf over the cardigan."""
     mine = dict(slot='hat', worn='neck2')
     knit = lambda s: wool.rib(s.v * s.long / 0.021, s.u * s.around / 0.017, 2, 1, 0.009)
-    parts.scarf_ring(fig, 'Scarf', 0.165, 0.17, 0.96, 0.054, wool.yarn(rgb(KNIT)), knit, 1.0, tilt=0.01, low=(10, 22), **mine)
+    parts.scarf_ring(fig, 'Scarf', 0.165, 0.17, 0.945, 0.054, wool.yarn(rgb(KNIT)), knit, 1.0, tilt=0.01, low=(10, 22), **mine)
     ys = [0.96, 0.89, 0.79, 0.68, 0.58]
     path = [fig.body.at(-0.35 + 0.03 * i, y, 0.06 + 0.01 * np.sin(i * 1.3) - (0.02 if i == 0 else 0)) for i, y in enumerate(ys)]
     face = lambda s: wool.rib(s.u * s.around / 0.02, s.along / 0.017, 2, 1, 0.009)
@@ -219,18 +219,13 @@ def head(fig):
     solid = join(solid, bar((0, y0 + 0.05, 0.175), (0.004, y0 + 0.002, 0.216), 0.022, 0.034), 0.022)
     solid = join(solid, bar((0, y0 - 0.1, 0.0), (0, y0 - 0.26, -0.005), 0.085, 0.085), 0.04)
     face = Face(fig, solid, c)
-    lines = []
-    for s in (1, -1):
-        solid, line = parts.carve(face, solid, [(0, y0 - 0.082, 0.2), (0.03 * s, y0 - 0.084, 0.2), (0.065 * s, y0 - 0.072, 0.18), (0.094 * s, y0 - 0.048 + (0.005 if s > 0 else 0), 0.16)], 0.0085, 0.008)
-        lines.append(line)
     # The lower lip.
-    solid = join(solid, bar((-0.026, y0 - 0.1, 0.176), (0.026, y0 - 0.1, 0.176), 0.012), 0.012)
+    solid = join(solid, bar((-0.026, y0 - 0.095, 0.176), (0.026, y0 - 0.095, 0.176), 0.012), 0.012)
     az, el, r = 0.42, 0.17, 0.038
     for s in (1, -1):
         m = face.frame(az * s, el)
         solid = cut(solid, egg(m[:3, 3] + m[:3, 2] * 0.012, r * 1.15), 0.025)
     face.refresh(solid)
-    groove = parts.near(lines, 0.002)
     base, blush = rgb(SKIN), rgb('#d8644f')
 
     def skin(s):
@@ -245,15 +240,20 @@ def head(fig):
         # Small freckles of darker wool.
         dots = smooth(0.62, 0.75, noise(s.p, 0.012, 5)) * np.exp(-((np.abs(q[..., 0]) - 0.07) / 0.05) ** 2 - ((q[..., 1] - 0.02) / 0.03) ** 2)
         col = mix(col, rgb('#a8643f'), (0.5 * dots)[..., None])
-        return mix(wool.hues(col, s.p, 0.06), rgb('#5a2018'), (0.95 * smooth(0.0115, 0.005, groove(s.p)))[..., None])
+        return wool.hues(col, s.p, 0.06)
     neck = lambda p: {'Head': smooth(0.97, 1.05, p[:, 1]), 'Neck': 1 - smooth(0.97, 1.05, p[:, 1])}
-    fig.add('Head', parts.warped_face(face.surface, 0.4, 4.4, -1.35, 0.95), (36, 24), neck, skin, lambda s: wool.felt(s.p, 0.0016), fibres=fur(60000, 0.014, 0.0006, 0.985, None, 1.0, 0.06, where=lambda s: 1 - 0.98 * smooth(0.016, 0.01, groove(s.p))), density=1.9, fine=0.002, closed=False, inside=False, counts=[(36, 24), (17, 11), (10, 6)])
+    fig.add('Head', parts.warped_face(face.surface, 0.4, 4.4, -1.35, 0.95), (36, 24), neck, skin, lambda s: wool.felt(s.p, 0.0016), fibres=fur(60000, 0.014, 0.0006, 0.985, None, 1.0, 0.06), density=1.9, fine=0.002, closed=False, inside=False, counts=[(36, 24), (17, 11), (10, 6)])
+    # A carved mouth was not visible in the page, so the smile is a thick thread.
+    a = np.linspace(-0.52, 0.55, 15)
+    line = np.array([face.surface.along(vec(np.sin(t) * 0.17, -0.076 + 0.036 * (t / 0.5) ** 2, np.cos(t) * 0.17)) for t in a])
+    line = line + unit(line - c) * 0.002
+    fig.add('Smile', tube(line, [[0, 0.0042], [0.08, 0.0062], [0.5, 0.0058], [0.92, 0.0062], [1, 0.0042]]), (6, 14), only('Head'), lambda s: wool.hues(rgb('#8f3a34'), s.p, 0.12), lambda s: 0.0007 * np.sin((s.along / 0.009 + s.u) * TURN), density=1.4, fine=0.0006, counts=[(6, 14), (4, 8), (3, 5)])
     lid = lambda s: wool.hues(rgb('#eebf98'), s.p, 0.06)
-    for side, open_, tilt in ((1, 0.62, -0.12), (-1, 0.55, -0.14)):
+    for side, open_, tilt in ((1, 0.8, -0.12), (-1, 0.74, -0.14)):
         parts.add_eye(fig, face, side, az, el, r, None, lid, sink=0.0, open_=open_, tilt=tilt, low_open=-0.36, hood=0.14, felt=fur(1500, 0.01, 0.0006, 0.97), iris='#4a7088', lashes='#4a332a', size=0.92, hole=0.5)
     grey = lambda s: wool.hues(rgb('#a3968a'), s.p, 0.14)
-    parts.brow(fig, face, 'BrowL', [(0.2, 0.46), (0.42, 0.56), (0.64, 0.47)], 0.0048, grey, 1, count=700, long=0.02)
-    parts.brow(fig, face, 'BrowR', [(-0.2, 0.49), (-0.42, 0.6), (-0.64, 0.52)], 0.0048, grey, 2, count=700, long=0.02)
+    parts.brow(fig, face, 'BrowL', [(0.2, 0.55), (0.42, 0.62), (0.64, 0.5)], 0.0048, grey, 1, count=700, long=0.02)
+    parts.brow(fig, face, 'BrowR', [(-0.2, 0.57), (-0.42, 0.65), (-0.64, 0.54)], 0.0048, grey, 2, count=700, long=0.02)
     hair(fig, face, c, y0)
 
 
@@ -273,11 +273,11 @@ def hair(fig, face, c, y0):
         part = np.exp(-(p[..., 0] / 0.01) ** 2) * (p[..., 2] > -0.05)
         return p + unit(p - c) * (lift - 0.013 * part)[..., None]
     loose = fur(5000, 0.03, 0.0008, 0.95, None, 0.9, 0.2)
-    fig.add('Hair', cap, (32, 11), only('Head'), tone(base), relief, dye=1.0, slot='fur', density=1.15, fine=0.0022, fibres=loose, counts=[(32, 11), (15, 5), (8, 3)])
+    fig.add('Hair', cap, (32, 11), only('Head'), tone(base), relief, dye=1.0, slot='fur', density=1.15, fine=0.0022, fibres=loose, counts=[(42, 13), (15, 5), (8, 3)])
     a = np.linspace(np.pi, 3 * np.pi, 41)
     m = placed((0, y0 + 0.185, -0.025), rotation(x=-0.16, z=0.05))
     ring = np.stack([np.sin(a) * 0.15, 0.014 * np.cos(a), np.cos(a) * 0.15], -1) @ m[:3, :3].T + m[:3, 3]
-    parts.rope(fig, 'Braid', ring, 0.05, only('Head'), base, turns=5, up=(0, 1, 0), dye=1.0, slot='fur', worn='hat1', density=0.75, fibres=fur(1800, 0.03, 0.0008, 0.93, None, 0.8, 0.2), counts=[(7, 38), (4, 20), (3, 12)])
+    parts.rope(fig, 'Braid', ring, 0.05, only('Head'), base, turns=5, up=(0, 1, 0), dye=1.0, slot='fur', worn='hat1', density=0.75, fibres=fur(1800, 0.03, 0.0008, 0.93, None, 0.8, 0.2), counts=[(9, 58), (4, 20), (3, 12)])
     # Two knitting needles hold the braid.
     for i, (p, q) in enumerate(((vec(-0.2, 1.36, -0.02), vec(0.17, 1.52, -0.13)), (vec(0.19, 1.35, -0.1), vec(-0.16, 1.54, -0.05)))):
         fig.add(f'Needle{i}', tube([p, mix(p, q, 0.5), q - (q - p) * 0.03, q, q + (q - p) * 0.03], [[0, 0.003], [0.05, 0.006], [0.9, 0.006], [0.95, 0.013], [1, 0.011]]), (5, 5), only('Head'), lambda s: mix(rgb('#c99a5a'), rgb(RED), (s.v > 0.93)[..., None]), density=0.4, levels=(0, 1), counts=[(5, 6), (3, 3), (3, 2)], worn='hat1')

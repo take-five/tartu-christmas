@@ -8,7 +8,7 @@ export const RADIUS = { rear: 0.52, front: 0.3, brush: 0.29 }
 /** The places of the bones in the model of tools/globe/figures/tractor.py. The brush stands across by `BRUSH.yaw` of src/tractor/model.js. */
 export const REST = {
   Body: vec(0, 0, 0), Rear: vec(0, RADIUS.rear, -0.7), LFront: vec(0.45, RADIUS.front, 0.7), RFront: vec(-0.45, RADIUS.front, 0.7),
-  Brush: vec(0, RADIUS.brush, 1.7), Key: vec(0, 1.12, -1.02), Puff: vec(-0.13, 1.4, 0.76),
+  Brush: vec(0, RADIUS.brush, 1.64), Key: vec(0, 1.12, -1.02), Puff: vec(-0.13, 1.4, 0.76),
 }
 
 /** The direction of the stick of the brush. */

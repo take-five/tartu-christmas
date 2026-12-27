@@ -4,6 +4,7 @@ These scripts model figures of felt and wool in Blender for the page with `?glob
 
 - The crowd: `baker.py` (m6, a hedgehog), `townswoman.py` (w7), `otter.py` (m8) and `helper.py` (c8, a päkapikk). The page still sews all other people by the code in `src/globe/felt`. It also sews one of these four when its file is missing.
 - The heroes: `students.py` (him and her, the Kissing Students) and `snowman.py`. They have bones of their own, see `src/globe/felt/heroes`.
+- `tractor.py`: the wind-up snow tractor. Its bones are in `src/globe/felt/heroes/toyTractor.js`. The city keeps the tractor of `src/tractor`.
 
 Needs Blender 5.2 and `cwebp`. `BLENDER` can name another program file.
 
@@ -32,7 +33,7 @@ It has four squares of 1024 pixels, from the top: the colour, the share of the d
 A copy costs no material and no draw call of its own. The colours of the clothes that a person has in `people/look.js` choose from two things:
 
 - `slot` of a piece (coat, hat, fur, cloth) has four colours in `dyes` of `builds.js`. The first one must be the colour of the piece in the script. A light first colour gives the other three more choice, because the page multiplies.
-- `worn` of a piece is `hat1`, `hat2`, `neck1` and so on. A copy has one hat and one scarf. The mesh has all of them, and the page hides the rest. `work` is only for people who sell.
+- `worn` of a piece is `hat1`, `hat2`, `neck1` and so on. A copy has one hat and one scarf. The mesh has all of them, and the page hides the rest. `work` is only for somebody in an apron, see `hasApron` in `builds.js`.
 
 ## Another figure
 

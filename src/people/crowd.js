@@ -66,7 +66,10 @@ export class Crowd {
       const [x, z] = place(u, v)
       spawn({ kind: 'stand', x, z, facing: heading(facing[0] - u, facing[1] - v), act: ['idle', 'drink', 'talk', 'idle', 'idle'][mood], circle: group ?? null })
     }
-    for (const { position: [x, y, z], angle } of vendors) spawn({ kind: 'stand', x, y, z, facing: angle, turns: 0.3, act: 'serve', raised: y }, { adult: true, carries: false })
+    for (const { position: [x, y, z], angle } of vendors) {
+      const vendor = spawn({ kind: 'stand', x, y, z, facing: angle, turns: 0.3, act: 'serve', raised: y }, { adult: true, carries: false })
+      if (vendor.character.hasApron) vendor.look = { ...vendor.look, apron: true }
+    }
     this.skaters = new Skaters({ spawn, random, ice, share })
 
     this.strollers = new Strollers({ paths: loopPaths(colliders, walk), walk, random })
