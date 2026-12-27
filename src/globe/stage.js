@@ -2,6 +2,7 @@ import { pageCity } from './city.js'
 import { tilesFrom } from './circle.js'
 import { loadFolk } from './felt/loadFolk.js'
 import { FELT_SCENES } from './felt/scenes.js'
+import { feltShops } from './felt/shopPictures.js'
 import { createGlass } from './glass.js'
 import { HAZE, STRENGTH, SUN, layFog } from './light.js'
 import { createIceSheet, dressMaterials } from './look.js'
@@ -25,6 +26,7 @@ export const GLOBE = {
   createLoader: () => null,
   dress(materials, field) {
     dressMaterials(materials)
+    feltShops(materials.tex)
     materials.water = createIceSheet(field, materials)
   },
   createSky: createGlass,
