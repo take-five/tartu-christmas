@@ -5,6 +5,7 @@ import { heroes } from './felt/heroes/heroes.js'
 import { sewAnimal } from './felt/livestock.js'
 import { FELT_SCENES } from './felt/scenes.js'
 import { feltShops } from './felt/shopPictures.js'
+import { DULL } from './dullLight.js'
 import { createGlass } from './glass.js'
 import { HAZE, STRENGTH, SUN, layFog } from './light.js'
 import { createIceSheet, dressMaterials } from './look.js'
@@ -36,6 +37,7 @@ export const GLOBE = {
   createLoader: () => null,
   light(field, { terrain }) {
     wakeField(field, terrain.ground)
+    field.dull = DULL
     showWake(wake)
   },
   dress(materials, field) {
