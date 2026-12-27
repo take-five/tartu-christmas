@@ -103,7 +103,7 @@ def apron(fig, body, bones, folds):
         u = a / TURN + 0.5
         pull = 0.008 * np.exp(-((y - waist) / 0.025) ** 2)
         return body.at(a, y, lift + 0.021 + pleats(a, y) - pull + np.maximum(0, 0.8 * folds(u, np.clip((y - 0.22) / 0.78, 0, 1))))
-    cloth = parts.slab(at, 0.009, 0.035)
+    cloth = parts.slab(at, 0.02, 0.035)
 
     def weave(s):
         f = s.p * 420
@@ -116,12 +116,12 @@ def apron(fig, body, bones, folds):
         stripe = (np.abs((s.v * 1.0 - 0.062) * 0.7) < 0.0045) | (np.abs((s.v - 0.088) * 0.7) < 0.002)
         cross = (np.abs((s.v - 0.118) * 0.7) < 0.011) & (np.abs(((s.u / 0.74) * 46) % 1 - 0.5) + np.abs((s.v - 0.118) * 0.7) / 0.026 < 0.42)
         return np.where((stripe | cross)[..., None], rgb(RED), c)
-    piece = fig.add('Apron', cloth, (44, 13), bones, colour, weave, density=1.0, open_cage=0.8, counts=[(40, 14), (24, 6), (12, 3)])
+    piece = fig.add('Apron', cloth, (44, 13), bones, colour, weave, density=1.0, open_cage=0.8, counts=[(60, 11), (28, 5), (13, 3)])
     x = np.linspace(-0.955, 0.955, 120)
-    line = at(x, 0 * x + 0.016, 0.009)
+    line = at(x, 0 * x + 0.016, 0.02)
     piece.extra.append(parts.along_edge(line, 0.013, 0.016, body.out(x * 1.6, 0 * x + 0.2), colour=RED))
 
-    string = lambda y, lift: [body.at(a, y + 0.006 * np.sin(a * 2), mix(lift, 0.017, smooth(1.2, 1.5, abs(a)))) for a in np.linspace(-np.pi, np.pi, 25)]
+    string = lambda y, lift: [body.at(a, y + 0.006 * np.sin(a * 2), mix(lift, 0.012, smooth(0.75, 1.35, abs(a)))) for a in np.linspace(-np.pi, np.pi, 25)]
     fig.add('Band', tube(string(waist, 0.03), 0.021, flat=0.5, up=(0, 0.2, 1), round_ends=False, warp=None), (7, 30), bones, LINEN, lambda s: 0.0012 * np.sin(s.along * 900), density=0.7, counts=[(7, 30), (4, 14), (3, 8)])
     # The bow of the band on the back.
     m = body.frame(np.pi, waist, 0.045)

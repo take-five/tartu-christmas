@@ -104,7 +104,7 @@ class Piece:
         """Arrays of the piece on a level: places, normals, uv from 0 to 1 and triangles."""
         a, b = self.counts[level] if self.counts else [max(least, round(n * SHARES[level])) for n, least in zip(self.low, (5, 1 if self.low[1] < 3 else 2))]
         way = np.interp(np.linspace(0, 1, b + 1), self.rows, self.keys)
-        u, v = np.meshgrid(np.linspace(0, 1, a + 1), way)
+        u, v = np.meshgrid(self.surface.columns(a) if hasattr(self.surface, 'columns') else np.linspace(0, 1, a + 1), way)
         s = self.spot(u, v)
         p = s.p + s.n * getattr(self, 'lift', 0)
         n = self.normals(p)
@@ -378,7 +378,8 @@ class Figure:
             bpy.ops.object.bake(type='NORMAL', cage_extrusion=reach * (piece.open_cage or 1), max_ray_distance=reach * 3)
             own.data.materials[0] = mine
             for o in everything:
-                o.hide_render = o.name.startswith('Cup') and not own.name.startswith('Cup')
+                # All copies have one picture, so the shadow of the place of the first one must not be in it.
+                o.hide_render = o is not own if piece.copies else o.name.startswith('Cup') and not own.name.startswith('Cup')
             target.image = images['ao']
             scene.cycles.samples = samples
             bpy.ops.object.bake(type='AO', cage_extrusion=reach * (piece.open_cage or 1), max_ray_distance=reach * 3)

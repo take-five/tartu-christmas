@@ -47,7 +47,7 @@ def coat(fig, trunk):
     red = lambda s: wool.hues(rgb(COAT), s.p, 0.13)
     cloth = lambda s: wool.felt(s.p, 0.0022)
     hairs = fur(16000, 0.02, 0.0009, 0.95, None, 1.0, 0.12)
-    fig.add('Coat', lathe(rings, drop), (44, 14), trunk, red, cloth, dye=1.0, density=0.95, fibres=hairs, counts=[(44, 14), (20, 7), (11, 4)])
+    fig.add('Coat', lathe(rings, drop), (44, 14), trunk, red, cloth, dye=1.0, density=0.95, fibres=hairs, counts=[(66, 12), (30, 6), (12, 4)])
     # The edge of the coat is a roll of curly wool.
     line = []
     for a in np.linspace(-np.pi, np.pi, 67):
@@ -56,7 +56,7 @@ def coat(fig, trunk):
     curls = lambda s: 0.009 * layers(s.p, 0.03, 6, 3) + 0.004 * np.abs(noise(s.p, 0.012, 9))
     white = lambda s: wool.hues(rgb(FLEECE), s.p, 0.12) * mix(0.7, 1.1, smooth(-0.004, 0.01, s.high))[..., None]
     fleece = lambda n: fur(n, 0.02, 0.0014, 0.55, None, 1.5, 0.12)
-    fig.add('Hem', tube(line, 0.027, round_ends=False, up=(0, 1, 0)), (7, 44), trunk, white, curls, density=0.85, fibres=fleece(9000), counts=[(7, 44), (4, 20), (3, 11)])
+    fig.add('Hem', tube(line, 0.027, round_ends=False, up=(0, 1, 0)), (7, 44), trunk, white, curls, density=0.85, fibres=fleece(9000), counts=[(7, 60), (4, 24), (3, 12)])
     # A broad belt with a buckle.
     ring = [fig.body.at(a, belt + 0.008 * np.sin(a + 0.5), -0.006) for a in np.linspace(-np.pi, np.pi, 25)]
     fig.add('Belt', tube(ring, 0.031, flat=0.34, up=(0, 0.02, 1), round_ends=False), (7, 28), trunk, lambda s: wool.hues(rgb('#4a2d1c'), s.p, 0.15), lambda s: wool.felt(s.p, 0.001) + 0.0015 * smooth(0.03, 0.0, np.abs((s.u * 2) % 1 - 0.86)), density=0.8, counts=[(7, 28), (4, 14), (3, 8)])
@@ -91,7 +91,7 @@ def head(fig):
     solid = join(egg((0, y0 + 0.02, -0.005), (0.215, 0.19, 0.2)), egg((0, y0 - 0.045, 0.03), (0.21, 0.135, 0.175)), 0.05)
     for s in (1, -1):
         solid = join(solid, egg((0.105 * s, y0 - 0.02, 0.15), (0.08, 0.062, 0.062)), 0.03)
-        solid = join(solid, bar((0.045 * s, y0 + 0.088, 0.19), (0.14 * s, y0 + 0.078, 0.145), 0.03, 0.028), 0.03)
+        solid = join(solid, bar((0.05 * s, y0 + 0.108, 0.175), (0.15 * s, y0 + 0.078, 0.145), 0.024, 0.028), 0.03)
     face = Face(fig, solid, c)
     az, el, r = 0.44, 0.17, 0.041
     for s in (1, -1):
@@ -105,15 +105,15 @@ def head(fig):
         q = s.p - [0, y0 - 0.012, 0.15]
         cheek = np.exp(-((np.abs(q[..., 0]) - 0.115) / 0.05) ** 2 - (q[..., 1] / 0.042) ** 2) * (s.p[..., 2] > 0)
         round_ = np.exp(-((np.abs(a) - az) / 0.2) ** 2 - ((e - el) / 0.17) ** 2)
-        col = mix(base, rgb('#bd7a58'), (0.5 * round_)[..., None])
+        col = mix(base, rgb('#cf9070'), (0.35 * round_)[..., None])
         return wool.hues(mix(col, rgb('#d3573f'), (0.7 * cheek)[..., None]), s.p, 0.07)
     fig.add('Head', parts.warped_face(face.surface, 0.4, TURN * 0.999, -1.2, 0.8), (34, 17), only('Head'), skin, lambda s: wool.felt(s.p, 0.0018), fibres=fur(36000, 0.017, 0.0008, 0.96, None, 1.0, 0.1), density=1.5, fine=0.002, closed=False, inside=False, counts=[(34, 17), (15, 8), (9, 5)])
-    lid = lambda s: wool.hues(rgb('#d0926a'), s.p, 0.08)
-    for side, open_, tilt in ((1, 0.78, -0.12), (-1, 0.88, -0.1)):
+    lid = lambda s: wool.hues(rgb('#e0a680'), s.p, 0.08)
+    for side, open_, tilt in ((1, 0.92, -0.24), (-1, 1.0, -0.22)):
         parts.add_eye(fig, face, side, az, el, r, None, lid, sink=0.0, open_=open_, tilt=tilt, low_open=-0.42, hood=0.2, felt=fur(1500, 0.012, 0.0008, 0.94), iris='#3d5a35', size=0.92, hole=0.5)
     grey = lambda s: wool.hues(rgb('#e9dfcf'), s.p, 0.12)
-    parts.brow(fig, face, 'BrowL', [(0.12, 0.4), (0.4, 0.5), (0.74, 0.32)], 0.019, grey, 1, count=2600, long=0.045, lift=0.7)
-    parts.brow(fig, face, 'BrowR', [(-0.12, 0.43), (-0.4, 0.57), (-0.74, 0.42)], 0.019, grey, 2, count=2600, long=0.045, lift=0.7)
+    parts.brow(fig, face, 'BrowL', [(0.15, 0.49), (0.42, 0.52), (0.74, 0.3)], 0.019, grey, 1, count=2600, long=0.045, lift=0.7)
+    parts.brow(fig, face, 'BrowR', [(-0.15, 0.53), (-0.42, 0.58), (-0.74, 0.38)], 0.019, grey, 2, count=2600, long=0.045, lift=0.7)
     nose = join(egg((0.006, y0 - 0.002, 0.247), (0.06, 0.054, 0.056)), egg((0, y0 + 0.03, 0.2), (0.032, 0.04, 0.036)), 0.02)
     fig.add('Nose', radial(nose, (0.004, y0 + 0.004, 0.235), 0.25), (14, 9), only('Head'), lambda s: wool.hues(mix(rgb('#dd8a68'), rgb('#cf4f3a'), smooth(0.2, 0.3, s.p[..., 2])[..., None]), s.p, 0.08), lambda s: wool.felt(s.p, 0.0016), fibres=fur(4500, 0.015, 0.0008, 0.95, None, 1.0, 0.1), density=1.4, fine=0.002, counts=[(14, 9), (8, 5), (5, 3)])
     for side in (1, -1):
@@ -150,7 +150,7 @@ def beard(fig, face):
 
     r = np.random.default_rng(21)
     kinds = [[], [], []]
-    for row, (t, count, spread, size) in enumerate(((0.36, 9, 0.74, 1.08), (0.62, 10, 0.86, 1.0), (0.9, 11, 0.95, 0.88))):
+    for row, (t, count, spread, size) in enumerate(((0.33, 8, 0.7, 1.08), (0.54, 9, 0.82, 1.02), (0.76, 10, 0.9, 0.96), (0.9, 10, 0.93, 0.88))):
         for i in range(count):
             x = (i + 0.5) / count * 2 - 1 + r.normal() * 0.03
             x *= spread
@@ -158,12 +158,12 @@ def beard(fig, face):
             p, q = g(t + 0.05), g(t - 0.32)
             out = unit(p * [1, 0, 1])
             fall = unit(q - p + vec(0, -0.02, 0))
-            kinds[r.integers(3)].append((along(p - out * 0.012, -fall + out * 0.06, out, size * r.uniform(0.9, 1.12) * (1 - 0.18 * abs(x))), bones))
+            kinds[r.integers(3)].append((along(p - out * 0.017, -fall + out * 0.06, out, size * r.uniform(0.9, 1.12) * (1 - 0.18 * abs(x))), bones))
     waves = (0.013, -0.015, 0.009)
     for k, copies in enumerate(kinds):
         w = waves[k]
-        lock = tube([[0, 0.02, -0.004], [w, -0.035, 0.012], [-w, -0.09, 0.016], [w * 1.1, -0.14, 0.012], [-w * 0.3, -0.182, 0.02], [w * 1.8, -0.2, 0.036]], [[0, 0.012], [0.2, 0.031], [0.5, 0.03], [0.78, 0.019], [1, 0.003]], flat=0.66)
-        fig.add(f'Lock{k}', lock, (7, 7), None, tone, comb(9, 1.4 * np.sign(w), k + 5), copies=copies, density=1.3, fine=0.0018, fibres=hang(700, 0.05), counts=[(7, 7), (4, 3), (3, 2)])
+        lock = tube([[0, 0.02, -0.024], [w, -0.035, 0.004], [-w, -0.09, 0.016], [w * 1.1, -0.14, 0.012], [-w * 0.3, -0.182, 0.02], [w * 1.2, -0.21, 0.027]], [[0, 0.006], [0.2, 0.024], [0.45, 0.031], [0.75, 0.021], [0.92, 0.01], [1, 0.002]], flat=0.66)
+        fig.add(f'Lock{k}', lock, (7, 9), None, tone, comb(9, 1.4 * np.sign(w), k + 5), copies=copies, density=1.3, fine=0.0018, fibres=hang(700, 0.05), counts=[(7, 8), (4, 3), (3, 2)])
     # The moustache: two thick waves from below the nose.
     for side in (1, -1):
         path = np.array([[0.004, y0 - 0.052, 0.25], [0.05 * side, y0 - 0.062, 0.262], [0.105 * side, y0 - 0.09, 0.236], [0.155 * side, y0 - 0.1, 0.196], [0.2 * side, y0 - 0.07 + (0.012 if side > 0 else 0), 0.168], [0.212 * side, y0 - 0.035 + (0.012 if side > 0 else 0), 0.16]])
@@ -189,8 +189,8 @@ def back_hair(fig, face):
 def hat(fig):
     """Thick felt that is too tall to stand: it breaks twice and the end hangs down on the left."""
     y0 = 0.79
-    path = [[0, y0 + 0.105, -0.02], [0.0, y0 + 0.2, -0.045], [-0.012, y0 + 0.31, -0.075], [0.0, y0 + 0.42, -0.085], [0.05, y0 + 0.515, -0.1], [0.13, y0 + 0.535, -0.1], [0.195, y0 + 0.47, -0.08], [0.222, y0 + 0.37, -0.055]]
-    rows = [[0, 0.225], [0.12, 0.232], [0.26, 0.2], [0.4, 0.15], [0.52, 0.112], [0.64, 0.085], [0.76, 0.062], [0.88, 0.042], [1, 0.022]]
+    path = [[0, y0 + 0.128, -0.03], [0.0, y0 + 0.2, -0.045], [-0.012, y0 + 0.31, -0.075], [0.0, y0 + 0.42, -0.085], [0.05, y0 + 0.515, -0.1], [0.13, y0 + 0.535, -0.1], [0.195, y0 + 0.47, -0.08], [0.222, y0 + 0.37, -0.055]]
+    rows = [[0, 0.212], [0.12, 0.228], [0.26, 0.2], [0.4, 0.15], [0.52, 0.112], [0.64, 0.085], [0.76, 0.062], [0.88, 0.042], [1, 0.022]]
     folds = Creases([[0.1, 0.24, 0.5, 0.28, 0.035, 0.026], [0.45, 0.31, 0.9, 0.27, 0.035, 0.028], [0.85, 0.36, 1.25, 0.33, 0.033, 0.024], [0.2, 0.42, 0.6, 0.45, 0.03, 0.022], [0.6, 0.47, 1.05, 0.43, 0.03, 0.022], [0.0, 0.53, 0.4, 0.55, 0.026, 0.016], [0.5, 0.6, 0.95, 0.57, 0.026, 0.015], [0.1, 0.67, 0.6, 0.69, 0.024, 0.013], [0.3, 0.12, 0.42, 0.24, 0.035, 0.014], [0.7, 0.1, 0.62, 0.22, 0.035, 0.014], [0.95, 0.14, 1.05, 0.26, 0.035, 0.014]], wide=1.3)
     base, mid = tube(path, rows, up=(0, 0, 1), round_ends=False), tube(path, 1e-5, up=(0, 0, 1), round_ends=False)
 

@@ -115,7 +115,15 @@ def slab(at, thick=0.008, edge=0.06, front=0.74):
         lift = np.where(outer, 1, -1) * round_ * thick / 2
         close = np.sqrt(np.clip(1 - np.clip(np.abs(v * 2 - 1) - 0.985, 0, 1) ** 2 / 0.015 ** 2, 0, 1))
         return at(x, v, lift * close + thick / 2)
-    f.front = front
+
+    def columns(n):
+        # A coarse mesh must have a column on each edge, or the cloth ends in teeth.
+        outside = max(2, min(n - 1, round(n * 0.8)))
+        x = np.linspace(-1, 1, outside + 1)
+        if outside > 6:
+            x[1:-1] = np.linspace(edge - 1, 1 - edge, outside - 1)
+        return np.concatenate([(x + 1) / 2 * front, np.linspace(front, 1, n - outside + 1)[1:]])
+    f.columns = columns
     return f
 
 
@@ -415,17 +423,23 @@ def fur(count, long=0.02, thick=0.0009, lie=0.94, flow=None, curl=0.4, tint=0.14
     return dict(count=count, long=long, thick=thick, lie=lie, flow=flow, curl=curl, tint=tint, seed=seed, where=where)
 
 
-def carve(face, solid, line, r=0.0115, soft=0.01):
-    """A groove along points near the head, for a mouth. Returns the new solid and the points on the skin."""
+def carve(face, solid, line, r=0.0115, soft=0.01, end=1.0):
+    """A groove along points near the head, for a mouth. It ends in a share `end` of the radius. Returns the new solid and the line on the skin."""
     pts = np.array([face.surface.along(np.asarray(p, float) - face.centre) for p in line])
-    for a, b in zip(pts[:-1], pts[1:]):
-        solid = cut(solid, bar(a, b, r), soft)
-    fine = np.concatenate([np.linspace(a, b, 8) for a, b in zip(pts[:-1], pts[1:])])
-    return solid, fine
+    size = r * np.linspace(1, end, len(pts))
+    for a, b, ra, rb in zip(pts[:-1], pts[1:], size[:-1], size[1:]):
+        solid = cut(solid, bar(a, b, ra, rb), soft)
+    return solid, pts
 
 
-def near(points):
-    return lambda p: np.min(np.linalg.norm(p[..., None, :] - points, axis=-1), -1)
+def near(lines, fade=0.0):
+    """The distance to the closest of the lines. At their ends it is larger by `fade`, so a mouth becomes thin there."""
+    parts = []
+    for line in lines:
+        more = fade * np.linspace(0, 1, len(line)) ** 2
+        # A bar with a negative radius is a line that is farther away.
+        parts += [bar(p, q, -m, -n) for p, q, m, n in zip(line[:-1], line[1:], more[:-1], more[1:])]
+    return lambda p: np.min([d(p) for d in parts], 0)
 
 
 def angles(p, c):

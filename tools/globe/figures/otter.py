@@ -90,7 +90,7 @@ def sweater(fig, trunk):
             h = np.where(ok, np.maximum(up, h * 0.6), h)
         return mix(h, wool.rib(c, r, 2, 1), edge)
     knit = lambda s: cables(*s.stitches(columns), smooth(0.115, 0.1, s.along))
-    fig.add('Sweater', lathe(rings, drop), (34, 16), trunk, wool.yarn(rgb(WOOL), 0.06, 0.6), knit, density=1.15, counts=[(34, 16), (16, 8), (9, 4)])
+    fig.add('Sweater', lathe(rings, drop), (34, 16), trunk, wool.yarn(rgb(WOOL), 0.06, 0.6), knit, density=1.15, open_cage=1.6, counts=[(34, 16), (16, 8), (9, 4)])
 
     j = fig.joints
     a, b, c = j['LUpperArm'], j['LForearm'], j['LHand']
@@ -126,14 +126,14 @@ def head(fig):
     y = y0
     lines = []
     for s in (1, -1):
-        solid, line = parts.carve(face, solid, [(0, y - 0.04, 0.30), (0.012 * s, y - 0.082, 0.28), (0.05 * s, y - 0.098, 0.25), (0.1 * s, y - 0.09, 0.2), (0.155 * s, y - 0.055 + (0.008 if s > 0 else 0), 0.16)], 0.0095, 0.009)
+        solid, line = parts.carve(face, solid, [(0, y - 0.04, 0.30), (0.012 * s, y - 0.082, 0.28), (0.05 * s, y - 0.098, 0.25), (0.1 * s, y - 0.09, 0.2), (0.155 * s, y - 0.055 + (0.008 if s > 0 else 0), 0.16)], 0.0095, 0.009, 0.45)
         lines.append(line)
     az, el, r = 0.6, 0.27, 0.046
     for s in (1, -1):
         m = face.frame(az * s, el)
         solid = cut(solid, egg(m[:3, 3] + m[:3, 2] * 0.01, r * 1.1), 0.03)
     face.refresh(solid)
-    groove = parts.near(np.concatenate(lines))
+    groove = parts.near(lines, 0.0055)
     brown, cream, dark = rgb(BROWN), rgb(CREAM), rgb(DARK)
 
     def skin(s):
@@ -153,12 +153,12 @@ def head(fig):
         for dx, dy in ((0.05, 0.012), (0.075, 0.0), (0.055, -0.014), (0.082, -0.022), (0.098, 0.008)):
             dots = np.maximum(dots, smooth(0.0065, 0.004, np.hypot(np.abs(q[..., 0]) - dx, q[..., 1] - dy)) * (s.p[..., 2] > 0.15))
         col = mix(wool.hues(col, s.p, 0.1), dark, (0.8 * dots)[..., None])
-        return mix(col, rgb('#38180f'), (0.95 * smooth(0.0185, 0.0115, groove(s.p)))[..., None])
+        return mix(col, rgb('#38180f'), (0.95 * smooth(0.0155, 0.0095, groove(s.p)))[..., None])
     flow = lambda p: unit((p - c) * [1.2, 0.4, 0] + [0, -0.03, 0] - [0, 0, 0.12])
     fig.add('Head', parts.warped_face(face.surface, 0.35, TURN * 0.999, -1.3, 1.05), (40, 24), lambda p: {'Head': smooth(1.0, 1.09, p[:, 1]), 'Neck': 1 - smooth(1.0, 1.09, p[:, 1])}, skin, lambda s: wool.felt(s.p, 0.0022),
             fibres=fur(62000, 0.021, 0.0009, 0.94, flow, 0.35, 0.14, where=lambda s: 1 - 0.97 * smooth(0.024, 0.018, groove(s.p))), density=1.6, fine=0.0022, closed=False, inside=False, counts=[(40, 24), (18, 11), (11, 6)])
     lid = lambda s: wool.hues(rgb('#744930'), s.p, 0.12)
-    for side, open_, tilt in ((1, 0.92, -0.06), (-1, 0.8, -0.1)):
+    for side, open_, tilt in ((1, 1.08, -0.2), (-1, 0.98, -0.24)):
         parts.add_eye(fig, face, side, az, el, r, None, lid, sink=0.02, open_=open_, tilt=tilt, low_open=-0.6, hood=0.16, felt=fur(1800, 0.013, 0.0009, 0.92), iris='#3a1d10', size=0.8, hole=0.5)
     parts.brow(fig, face, 'BrowL', [(0.34, 0.6), (0.56, 0.68), (0.76, 0.58)], 0.009, lambda s: wool.hues(dark * 0.8, s.p, 0.2), 1, count=1200, long=0.025)
     parts.brow(fig, face, 'BrowR', [(-0.36, 0.63), (-0.58, 0.76), (-0.8, 0.68)], 0.009, lambda s: wool.hues(dark * 0.8, s.p, 0.2), 2, count=1200, long=0.025)

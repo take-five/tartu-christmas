@@ -6,7 +6,7 @@ from parts import HALF, Face, Wrap, along, angles, fur, only
 from shape import (TURN, Creases, bar, cut, egg, frame, join, lathe, mix, moved, noise, placed, rgb, rotation, scattered, smooth, tube,
                    unit, vec)
 
-SKIN, HAIR = '#efc29c', '#b5a696'
+SKIN, HAIR = '#f7d6b6', '#b5a696'
 CARDIGAN, CREAM, SHAWL, NAVY, RED = '#8f3540', '#efe4cf', '#e6dccb', '#27365c', '#b2322e'
 # The star with eight points, for the back of a hand, and small crosses between.
 STAR = ['......#......', '.....###.....', '.##..#.#..##.', '.###.#.#.###.', '..###...###..', '...##.#.##...', '###...#...###', '#..#######..#', '###...#...###', '...##.#.##...',
@@ -60,7 +60,7 @@ def skirt(fig, bones):
         thread = 0.86 + 0.14 * np.sin(s.along * 900)
         return wool.hues(c, s.p, 0.08) * thread[..., None]
     weave = lambda s: 0.0009 * np.sin(s.along * 900) * np.sin(s.u * TURN * 230) + wool.felt(s.p, 0.0012, 0.02)
-    fig.add('Skirt', lathe(rings, fall), (63, 10), bones, cloth, weave, density=1.0, counts=[(63, 11), (28, 5), (13, 3)])
+    fig.add('Skirt', lathe(rings, fall), (63, 10), bones, cloth, weave, density=0.68, counts=[(105, 9), (42, 4), (16, 3)])
 
 
 def cardigan(fig, trunk):
@@ -145,7 +145,7 @@ def shawl(fig):
 
     def at(x, t, lift):
         # x goes around from the right front over the back to the left front.
-        a = np.pi + x * (np.pi + 0.12)
+        a = np.pi + x * (np.pi + 0.26)
         a_ = (a + np.pi) % TURN - np.pi
         front = smooth(1.5, 0.35, np.abs(a_))
         back = np.exp(-((np.abs(a_) - np.pi) / 1.0) ** 2)
@@ -155,10 +155,12 @@ def shawl(fig):
         y = mix(low, 1.072 - 0.055 * front, s)
         folds = 0.024 * (1 - 2 * np.abs(np.sin(x * 11 + 0.9 * np.sin(x * 4) + s * 0.8)) ** 1.4) * smooth(1.0, 0.3, s) + 0.019 * np.sin((s * 3.3 + 0.35 * np.sin(x * 5 + 1)) * np.pi) * smooth(0.45, 0.85, s)
         roll = 0.022 * np.exp(-((s - 0.93) / 0.06) ** 2)
-        over = 0.016 * smooth(0.9, 1.0, x)
+        over = 0.009 * smooth(0.8, 0.9, x)
+        # The two ends lie flat under the brooch.
+        flat = smooth(0.88, 0.7, np.abs(x))
         # The cloth lies on the arms, which stand out from the body.
-        arm = np.exp(-((np.abs(a_) - HALF - 0.05) / 0.62) ** 2) * (0.028 + 0.035 * smooth(1.0, 0.85, y) + 0.022 * np.exp(-((y - 0.95) / 0.05) ** 2))
-        return rows.at(a, y, lift + 0.022 + folds + roll + over + arm)
+        arm = np.exp(-((np.abs(a_) - HALF - 0.05) / 0.62) ** 2) * (0.028 + 0.035 * smooth(1.0, 0.85, y) + 0.034 * np.exp(-((y - 0.95) / 0.05) ** 2))
+        return rows.at(a, y, lift + 0.022 + folds * flat + roll + over + arm)
     fig.shawl = at
 
     def bones(p):
@@ -177,7 +179,7 @@ def shawl(fig):
         hole = smooth(0.2, 0.1, np.hypot(a - 0.5, b - 0.5)) * (s.v < 0.8)
         return wool.knit(x * 2.4, y * 2.9, 0.004) * 0.8 + (net * 0.006 - hole * 0.005) * smooth(0, 0.03, s.v) * smooth(1, 0.96, s.v)
     border = lambda s: mix(rgb(SHAWL), rgb('#a9b4c6'), (((s.v > 0.045) & (s.v < 0.07)) | ((s.v > 0.09) & (s.v < 0.1)))[..., None])
-    fig.add('Shawl', parts.slab(at, 0.014, 0.03), (54, 12), bones, wool.yarn(border, 0.05, 0.55, 0.009), lace, open_cage=0.9, density=0.95, counts=[(54, 12), (24, 5), (12, 3)])
+    fig.add('Shawl', parts.slab(at, 0.014, 0.03), (54, 12), bones, wool.yarn(border, 0.05, 0.55, 0.009), lace, open_cage=0.9, density=0.68, counts=[(54, 12), (24, 5), (12, 3)])
     x = np.linspace(-0.985, 0.985, 62)
     ends = at(x, 0 * x + 0.004, 0 * x)
     out = unit(ends * [1, 0, 1])
@@ -220,7 +222,7 @@ def head(fig):
         m = face.frame(az * s, el)
         solid = cut(solid, egg(m[:3, 3] + m[:3, 2] * 0.012, r * 1.15), 0.025)
     face.refresh(solid)
-    groove = parts.near(np.concatenate(lines))
+    groove = parts.near(lines, 0.002)
     base, blush = rgb(SKIN), rgb('#d8644f')
 
     def skin(s):
@@ -238,7 +240,7 @@ def head(fig):
         return mix(wool.hues(col, s.p, 0.06), rgb('#5a2018'), (0.95 * smooth(0.0115, 0.005, groove(s.p)))[..., None])
     neck = lambda p: {'Head': smooth(0.97, 1.05, p[:, 1]), 'Neck': 1 - smooth(0.97, 1.05, p[:, 1])}
     fig.add('Head', parts.warped_face(face.surface, 0.4, 4.4, -1.35, 0.95), (36, 24), neck, skin, lambda s: wool.felt(s.p, 0.0016), fibres=fur(60000, 0.014, 0.0006, 0.985, None, 1.0, 0.06, where=lambda s: 1 - 0.98 * smooth(0.016, 0.01, groove(s.p))), density=1.9, fine=0.002, closed=False, inside=False, counts=[(36, 24), (17, 11), (10, 6)])
-    lid = lambda s: wool.hues(rgb('#e3ad86'), s.p, 0.06)
+    lid = lambda s: wool.hues(rgb('#eebf98'), s.p, 0.06)
     for side, open_, tilt in ((1, 0.62, -0.12), (-1, 0.55, -0.14)):
         parts.add_eye(fig, face, side, az, el, r, None, lid, sink=0.0, open_=open_, tilt=tilt, low_open=-0.36, hood=0.14, felt=fur(1500, 0.01, 0.0006, 0.97), iris='#4a7088', lashes='#4a332a', size=0.92, hole=0.5)
     grey = lambda s: wool.hues(rgb('#a3968a'), s.p, 0.14)
