@@ -6,12 +6,12 @@ const PASSED = 9999
 /** Seconds for the choices in the menu. */
 const FADE = 1.6
 
-/** Reads the names of what is awake. A value of another version counts as none. */
-function namesIn(text) {
+/** Reads how many stages are awake. They wake in their order, so any other list is of another version of the page, and the story begins again. */
+function countIn(text, stages) {
   try {
     const names = JSON.parse(text)
-    return Array.isArray(names) ? names : []
-  } catch { return [] }
+    return names.length <= stages.length && names.every((name, i) => name === stages[i].id) ? names.length : 0
+  } catch { return 0 }
 }
 
 /** Which stages of the town are awake, and the wave that wakes the next one. `kept` has read() and write(text), see ui/choice.js. */
@@ -31,19 +31,18 @@ export class Wake {
   constructor(kept, stages = STAGES) {
     Object.assign(this, { kept, stages })
     this.map = new WakeMap(stages.map(({ district }) => district))
-    const names = namesIn(kept.read())
-    // The last stage wakes the whole town, so nothing is asleep after it, also what a later version added before it.
-    this.#awake = new Set(names.includes(stages.at(-1).id) ? stages : stages.filter(({ id }) => names.includes(id)))
+    this.#awake = new Set(stages.slice(0, countIn(kept.read(), stages)))
     this.#settle()
   }
 
-  /** `event` is 'ring' or 'done', both with the stage, or 'change' for the choices in the menu. */
+  /** `event` is 'ring' or 'done', both with the stage, 'change' for the choices in the menu, or 'sound'. */
   on(event, run) {
     (this.#listeners[event] ??= []).push(run)
   }
 
-  #tell(event, stage) {
-    for (const run of this.#listeners[event] ?? []) run(stage)
+  /** Tells those who listen. `what` is the stage, or for 'sound' a small sound { name, x, y, z, gain, rate } of a place that is awake. */
+  tell(event, what) {
+    for (const run of this.#listeners[event] ?? []) run(what)
   }
 
   #keep() {
@@ -74,7 +73,12 @@ export class Wake {
 
   /** The stage that the player can wake now, or null during a wave and when all are awake. */
   get turn() {
-    return this.time === null ? this.stages.find((stage) => !this.has(stage)) ?? null : null
+    return this.time === null ? this.next : null
+  }
+
+  /** The first stage that sleeps, also during a wave. The light and the bird lead there while the wave still runs. */
+  get next() {
+    return this.stages.find((stage) => !this.has(stage)) ?? null
   }
 
   get isAllAwake() {
@@ -91,18 +95,18 @@ export class Wake {
     const stage = this.turn
     if (!stage) return false
     this.#change([...this.#awake, stage], { stage, time: 0, reach: 0, hold: 1, ...(stage.tree && { climb: 0, star: 0 }) })
-    this.#tell('ring', stage)
+    this.tell('ring', stage)
     return true
   }
 
   wakeAll() {
     this.#change(this.stages, { time: null, reach: PASSED, hold: 0, climb: 1, star: 1 })
-    this.#tell('change')
+    this.tell('change')
   }
 
   freeze() {
     this.#change([], { time: null, reach: PASSED, hold: 0 })
-    this.#tell('change')
+    this.tell('change')
   }
 
   update(dt) {
@@ -116,7 +120,7 @@ export class Wake {
     if (time >= stage.wave.done) {
       this.time = null
       this.#settle()
-      this.#tell('done', stage)
+      this.tell('done', stage)
       return
     }
     this.reach = stage.wave.reachAt(time)

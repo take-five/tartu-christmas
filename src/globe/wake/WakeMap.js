@@ -1,13 +1,16 @@
 import { LANTERNS, place } from '../../square/layout.js'
 import { ROPE } from '../square/plan.js'
-import { shareOf } from './districts.js'
+import { LANTERN, boxAround, shareOf } from './districts.js'
 
 /** Points on each side of the map, its middle in the world [x, z], and half its side in metres. It is a little larger than the glass. */
 export const [SIZE, MIDDLE, HALF] = [512, [-120, -20], 432]
 const STEP = (HALF * 2) / SIZE
 
-/** The few lamps that burn in the frozen square. They lead from the arch to the bell rope: [u, v, metres of light]. */
-const GUIDES = [...LANTERNS.filter(({ u, v }) => (v < 0 ? [10, 42, 74, 106] : [-8, 58, 90]).includes(u)).map(({ u, v }) => [u, v, 7]), [138, 5.1, 5], [138, 12.1, 5], [ROPE.u, ROPE.v, 8]]
+/** The few lamps that burn in the frozen town: at the first place, at both ends of Kaarsild, at the arch and in the square. [x, z, metres of light]. */
+const GUIDES = [
+  [...LANTERN, 8], [166, -56, 5], [233.6, -94.6, 6],
+  ...[...LANTERNS.filter(({ u, v }) => (v < 0 ? [10, 42, 74, 106] : [-8, 58, 90]).includes(u)).map(({ u, v }) => [u, v, 7]), [138, 5.1, 5], [138, 12.1, 5], [ROPE.u, ROPE.v, 8]].map(([u, v, r]) => [...place(u, v), r]),
+]
 
 const BEFORE = 0
 const AFTER = 1
@@ -15,7 +18,11 @@ const DARK = 2
 const GUIDE = 3
 
 const at = (i) => (i + 0.5) * STEP - HALF
-const each = (run) => { for (let k = 0, i = 0; k < SIZE; k++) for (let j = 0; j < SIZE; j++, i++) run(i, MIDDLE[0] + at(j), MIDDLE[1] + at(k)) }
+const indexOf = (c, k) => Math.min(SIZE, Math.max(0, Math.round((c - MIDDLE[k] + HALF) / STEP)))
+/** Runs for each point of the map, or for those in a box [x0, x1, z0, z1]. */
+const each = (run, [x0, x1, z0, z1] = [-Infinity, Infinity, -Infinity, Infinity]) => {
+  for (let k = indexOf(z0, 1); k < indexOf(z1, 1); k++) for (let j = indexOf(x0, 0); j < indexOf(x1, 0); j++) run(k * SIZE + j, MIDDLE[0] + at(j), MIDDLE[1] + at(k))
+}
 
 /**
  * A map of the town for the shaders, so that one more district costs nothing per pixel. The channels of a point: how much it was awake
@@ -29,11 +36,13 @@ export class WakeMap {
   constructor(districts) {
     this.areas = new Map(districts.map((district) => {
       const area = new Uint8Array(SIZE * SIZE)
-      each((i, x, z) => { area[i] = Math.round(shareOf(district, x, z) * 255) })
+      const box = boxAround(district)
+      if (!box) area.fill(255)
+      else each((i, x, z) => { area[i] = Math.round(shareOf(district, x, z) * 255) }, box)
       return [district, area]
     }))
     // Outside the districts with an edge quiet lamps burn in the frozen town.
-    for (const district of districts) if (district.middle) this.#most(DARK, this.areas.get(district))
+    for (const district of districts) if (district.areas) this.#most(DARK, this.areas.get(district))
     this.#light()
   }
 
@@ -42,12 +51,10 @@ export class WakeMap {
   }
 
   #light() {
-    const lamps = GUIDES.map(([u, v, r]) => [...place(u, v), r])
-    each((i, x, z) => {
-      let least = 9
-      for (const [lx, lz, r] of lamps) least = Math.min(least, ((x - lx) ** 2 + (z - lz) ** 2) / r ** 2)
-      this.data[i * 4 + GUIDE] = Math.round(Math.exp(-least) * 255)
-    })
+    for (const [lx, lz, r] of GUIDES) each((i, x, z) => {
+      const light = Math.round(Math.exp(-((x - lx) ** 2 + (z - lz) ** 2) / r ** 2) * 255)
+      if (light > this.data[i * 4 + GUIDE]) this.data[i * 4 + GUIDE] = light
+    }, [lx - 3 * r, lx + 3 * r, lz - 3 * r, lz + 3 * r])
   }
 
   /** The next change goes to these districts. `now(x, z)` is how much each place is awake at this moment, from 0 to 1. Without it the last change is over. */

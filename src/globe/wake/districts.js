@@ -1,38 +1,64 @@
+import { distanceToSegment } from '../../geo/polygon.js'
 import { TREE, locate, place } from '../../square/layout.js'
 
-/** Where the player lights the lantern, before Kaarsild, and where the great bell hangs in the cathedral ruins, [x, z]. */
-export const LANTERN = [167.3, -58.9]
+/** The things that the player uses or wakes, [x, z]. The bell rope is in square/plan.js. */
+export const LANTERN = [231.6, -87.6]
+export const DOOR = [110, -56.1]
+export const SWITCH = [-28.6, -101.4]
+export const OWL = [-121.2, -91.6]
+export const BAND = [-155.5, 17.5]
+export const ANGEL = [-281.6, 55.6]
+export const DEVIL = [-384.4, 127.7]
 export const GREAT_BELL = [-447.5, -16.4]
 
 /**
- * A district is a part of the town that wakes up as one. Its area is a rectangle with round corners, `middle` and `half` in
- * metres of the square, see square/layout.js. `from` is where the wave starts, [x, z], and
- * `last` is what lights up at the end, from the ground to its top.
+ * A district is a part of the town that wakes up as one. Its `areas` are rectangles with round corners, `middle` and `half` in metres of the
+ * square, see square/layout.js, and streets: all within `wide` metres of the line `street` of points [x, z]. `from` is where the wave
+ * starts, [x, z], and `last` is what lights up at the end, from the ground to its top. Each district goes on almost to the next place.
  */
+const street = (wide, ...points) => ({ street: points, wide })
+export const BRIDGE = { id: 'bridge', from: LANTERN, areas: [street(36, [244, -97], [150, -56]), street(30, [205, -58], [195, -80])] }
+export const HOUSE = { id: 'house', from: DOOR, areas: [street(30, [152, -56], [132, -42]), street(26, [132, -46], [108, -62])] }
 export const SQUARE = {
   id: 'square',
-  middle: [45, -3],
-  half: [108, 48],
-  corner: 12,
   from: place(-33, 0),
+  areas: [{ middle: [45, -3], half: [108, 48], corner: 12 }, street(20, [-12, -40], [-22, -68])],
   last: { at: place(TREE.u, TREE.v), reach: TREE.radius + 1.2, height: TREE.height },
 }
-
-/** Kaarsild with both banks of the river. It begins inside the edge of the square, so that no strip between them stays asleep. */
-export const RIVER = { id: 'river', middle: [228, -5], half: [86, 122], corner: 30, from: LANTERN }
-
+export const RUUTLI = { id: 'ruutli', from: SWITCH, areas: [street(24, [-20, -62], [-34, -104], [-58, -180]), street(20, [-36, -102], [-100, -83])] }
+export const UNIVERSITY = { id: 'university', from: OWL, areas: [street(30, [-131, -150], [-122, -84], [-94, -28], [-88, -12]), street(20, [-96, -20], [-124, -7]), street(32, [-138, -130], [-134, -90]), street(18, [-88, -12], [-60, -14])] }
+export const HILLFOOT = { id: 'music', from: BAND, areas: [street(32, [-94, -14], [-150, 6], [-205, 28], [-232, 38]), street(38, [-150, 20], [-136, 86])] }
+export const ANGELS = { id: 'angel', from: ANGEL, areas: [street(34, [-228, 36], [-284, 57], [-346, 84])] }
+export const DEVILS = { id: 'devil', from: DEVIL, areas: [street(32, [-340, 82], [-384, 126]), street(34, [-366, 98], [-384, 60], [-420, 24])] }
 /** All of the town. It has no edge. */
-export const TOWN = { id: 'rest', from: GREAT_BELL }
+export const TOWN = { id: 'ruins', from: GREAT_BELL }
 
 /** Metres in which the light of a district ends. */
 export const EDGE = 9
 
-/** How much a place belongs to a district, from 0 to 1. WakeMap.js draws it. */
-export function shareOf({ middle, half, corner }, x, z) {
-  if (!middle) return 1
+/** Metres from a place to the edge of an area, below 0 inside. */
+function outside(area, x, z) {
+  if (area.street) return Math.min(...area.street.slice(1).map((b, i) => distanceToSegment(x, z, area.street[i], b))) - area.wide
+  const { middle, half, corner } = area
   const [u, v] = locate(x, z)
   const across = [Math.abs(u - middle[0]) - half[0] + corner, Math.abs(v - middle[1]) - half[1] + corner]
-  const outside = Math.hypot(Math.max(across[0], 0), Math.max(across[1], 0)) + Math.min(Math.max(...across), 0) - corner
-  const t = Math.min(1, Math.max(0, -outside / EDGE))
+  return Math.hypot(Math.max(across[0], 0), Math.max(across[1], 0)) + Math.min(Math.max(...across), 0) - corner
+}
+
+/** The box [x0, x1, z0, z1] around a district, or null for one without an edge. Nothing outside it belongs to the district. */
+export function boxAround({ areas }) {
+  if (!areas) return null
+  const boxes = areas.map(({ street: line, wide, middle, half }) => {
+    const corners = line ?? [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => place(middle[0] + a * half[0], middle[1] + b * half[1]))
+    const [xs, zs] = [0, 1].map((k) => corners.map((p) => p[k]))
+    return [Math.min(...xs) - (wide ?? 0), Math.max(...xs) + (wide ?? 0), Math.min(...zs) - (wide ?? 0), Math.max(...zs) + (wide ?? 0)]
+  })
+  return [0, 1, 2, 3].map((k) => Math[k % 2 ? 'max' : 'min'](...boxes.map((box) => box[k])))
+}
+
+/** How much a place belongs to a district, from 0 to 1. WakeMap.js draws it. */
+export function shareOf({ areas }, x, z) {
+  if (!areas) return 1
+  const t = Math.min(1, Math.max(0, -Math.min(...areas.map((area) => outside(area, x, z))) / EDGE))
   return t * t * (3 - 2 * t)
 }

@@ -9,6 +9,7 @@ import { STAGES } from './stages.js'
 const [LONG, LOW, HIGH] = [3.24, 0.9, 2.06]
 /** Seconds in which a booth opens, and the wait after the wave has reached it. */
 const [OPENS, WAITS] = [0.8, 0.35]
+const { wave } = STAGES.find(({ id }) => id === SQUARE.id)
 const WOOD = ['#8a7468', '#9a8478', '#7f6c66'].map(rgb)
 
 const ease = (t) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k) }
@@ -26,7 +27,7 @@ export class Shutters {
     this.booths = BOOTHS.map(({ u, v, front, length, width }) => {
       const f = propFrame(u, v, ...front)
       const [x, , z] = f.at(0, 0, width / 2 + 0.24)
-      return { x, z, y: floorUnder(f, length / 2, width / 2, ground), turn: f.angle, opens: STAGES[0].wave.timeAt(Math.hypot(x - SQUARE.from[0], z - SQUARE.from[1])) + WAITS }
+      return { x, z, y: floorUnder(f, length / 2, width / 2, ground), turn: f.angle, opens: wave.timeAt(Math.hypot(x - SQUARE.from[0], z - SQUARE.from[1])) + WAITS }
     })
   }
 
