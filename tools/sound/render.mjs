@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import { wav } from './wav.mjs'
 
 const [output, ...wanted] = [resolve(process.argv[2]), ...process.argv.slice(3)]
 const RATE = 48000
@@ -136,23 +137,6 @@ async function joins() {
   return report
 }
 
-function wav(pcm) {
-  const head = Buffer.alloc(44)
-  head.write('RIFF', 0)
-  head.writeUInt32LE(36 + pcm.length, 4)
-  head.write('WAVEfmt ', 8)
-  head.writeUInt32LE(16, 16)
-  head.writeUInt16LE(1, 20)
-  head.writeUInt16LE(2, 22)
-  head.writeUInt32LE(RATE, 24)
-  head.writeUInt32LE(RATE * 4, 28)
-  head.writeUInt16LE(4, 32)
-  head.writeUInt16LE(16, 34)
-  head.write('data', 36)
-  head.writeUInt32LE(pcm.length, 40)
-  return Buffer.concat([head, pcm])
-}
-
 await mkdir(output, { recursive: true })
 const server = await createServer({ root: fileURLToPath(new URL('../..', import.meta.url)), logLevel: 'warn', server: { host: '127.0.0.1', port: 5391, hmr: false, watch: null } })
 await server.listen()
@@ -171,7 +155,7 @@ try {
     const [name, only] = wish.split(':')
     const report = await page.evaluate(render, { name, seconds: SECONDS[name] ?? 20, rate: RATE, only })
     const { pcm, ...rest } = report
-    await writeFile(join(output, `${wish.replace(':', '-')}.wav`), wav(Buffer.from(pcm, 'base64')))
+    await writeFile(join(output, `${wish.replace(':', '-')}.wav`), wav(Buffer.from(pcm, 'base64'), RATE))
     reports.push({ ...rest, name: wish })
   }
   console.table(reports)
