@@ -144,12 +144,13 @@ export const TOWNSFOLK = {
     longHat(sew, head, { chart: 'stripes', second: '#f3e9d6' })
     body.scarf(sew, { ends: [[-0.55, 0.2]] })
   },
-  /** Folk dress: a wide skirt with stripes, an apron, a shawl and a silver brooch. */
+  /** Folk dress: a wide skirt with stripes, an apron, a white shirt, a laced bodice and a silver brooch. */
   w12(kit) {
     const { sew, body, head } = kit
     basics(sew, body, head, { ...kit, skin: SKINS[0], coat: null, sleeves: { yarn: 'felt', dye: undefined, colour: '#f4eee0', cuff: { colour: RED } }, face: { eyes: { lashes: true }, brows: { dye: 'hair' } }, mittens: { colour: '#f3e9d6', second: '#2f6a52', chart: 'rose' }, boots: { colour: '#3d3436', sock: { colour: RED } } })
     body.coat(sew, { from: 0, to: 0.66, folds: 0.07, yarn: 'felt', colour: '#9c2433', second: '#2e6a57', chart: 'skirt', stitches: 128, around: 48 })
-    body.coat(sew, { from: 0.62, to: 1, yarn: 'felt', dye: 'coat', lift: 0.008 })
+    body.coat(sew, { from: 0.62, to: 1, yarn: 'felt', colour: '#f7f1e4', lift: 0.004 })
+    bodice(sew, body, { colour: '#2f63a8', edge: '#f0c64e', lace: RED })
     body.roll(sew, 0.695, 0.016, { yarn: 'knit', colour: RED, second: '#f3e9d6', chart: 'slanted', flat: 2 })
     apron(sew, body, { colour: '#f7f1e4', chart: 'star', second: RED, from: 0.27 })
     sideHair(sew, head, { long: -0.5, front: 0.72 })
@@ -273,6 +274,23 @@ export function headscarf(sew, head, { chart = 'rose', second = '#f3e9d6', ...st
   sew.sheet(rows, (i, j) => [(j / n) * 96, (i / m) * 34], { ...mine, chart, second, ...style, inside: true })
   const chin = new THREE.Matrix4().makeTranslation(...head.on(0, -0.98, 0.05).toArray())
   bow(sew, chin, 0.055 * k, { ...mine })
+}
+
+/** A bodice that is open at the front, with laces across the shirt. Its colours are its own, because a brown coat colour looks like bare skin here. */
+function bodice(sew, body, { colour, edge, lace }) {
+  const k = body.size
+  const [low, high] = [0.69, 0.915]
+  const [n, m] = [sew.count(30, 10), sew.count(10, 4)]
+  const gap = (t) => mix(0.2, 0.62, t)
+  const at = (angle, t, lift) => body.on(angle, mix(low, high, t) * k, lift * k)
+  const mine = { bind: body.torso }
+  sew.sheet(Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => at(mix(gap(i / m), TURN - gap(i / m), j / n), i / m, 0.02))), (i, j) => [(j / n) * 96, (i / m) * 24], { ...mine, yarn: 'felt', colour })
+  const edges = [-1, 1].map((side) => (t) => at(side * (gap(t) + 0.02), t, 0.024))
+  for (const on of edges) sew.tube([0, 0.33, 0.66, 1].map(on), 0.011 * k, { ...mine, around: 6, rows: 8, yarn: 'strands', colour: edge })
+  for (let i = 0; i < 4; i++) for (const [a, b] of [edges, [...edges].reverse()]) {
+    const [p, q] = [a(0.06 + i * 0.13), b(0.19 + i * 0.13)]
+    sew.tube([p, at(0, 0.125 + i * 0.13, 0.034), q], 0.0075 * k, { ...mine, around: 6, rows: 4, yarn: 'strands', colour: lace, least: 1 })
+  }
 }
 
 /** A cloth from the waist down on the front, with a pattern. */

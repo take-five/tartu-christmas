@@ -7,15 +7,11 @@ const LEFT_OUT = ['wedding', 'snowmanFamily']
 
 const without = ({ dress, ...member }) => member
 const as = (id, look) => (member) => ({ ...without(member), id, look: { ...member.look, ...look } })
-const FOLK_COATS = ['#2f3a55', '#5a2a34', '#2f4a3a']
 
 /** Clothes that are cut for the bodies of real people go away, and the figures wear their own. Things in the hands stay. */
 const CHANGES = {
-  folkDress: ({ members, ...group }) => {
-    let women = 0
-    // Only one figure wears the folk dress, so the three women have coats of other colours.
-    return { ...group, members: members.map((m) => (m.hold === 'wrap' ? as('w12', { coat: FOLK_COATS[women++], scarf: '#c8812a' })(m) : as({ m4: 'm1', m9: 'm5' }[m.id] ?? m.id, { coat: '#2b3a63', noHat: false })(m))) }
-  },
+  // Only one figure wears the folk dress, so the three women look the same, like dancers of one group.
+  folkDress: ({ members, ...group }) => ({ ...group, members: members.map((m) => (m.hold === 'wrap' ? as('w12')(m) : as({ m4: 'm1', m9: 'm5' }[m.id] ?? m.id, { coat: '#2b3a63', noHat: false })(m))) }),
   students: ({ members, ...group }) => ({ ...group, members: members.map(without) }),
   santa: ({ members: [him, ...others], ...group }) => ({ ...group, members: [{ ...him, width: 1, dress: [addSack] }, ...others] }),
   choir: ({ members, ...group }) => ({ ...group, members: members.map((m, i) => ({ ...m, id: m.id === 'm3' ? 'm1' : m.id, dress: i ? [addFolder] : [] })) }),
