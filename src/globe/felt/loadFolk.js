@@ -19,6 +19,9 @@ const FUZZ = 1000
 /** Half width, half height and half depth of a head, in metres. */
 const SKULLS = { adult: [0.285, 0.258, 0.265], child: [0.255, 0.235, 0.24], bear: [0.305, 0.265, 0.28] }
 
+/** From these distances a figure has fewer stitches, in metres. The best model has 13,000 triangles, four times as many as the second one. */
+const STEPS = [10, 40]
+
 /** Short legs take quicker steps. */
 const HASTE = 1.3
 /** Who sells and who skates in the crowd. */
@@ -78,7 +81,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
   }
   const { characters: entries } = await read('manifest.json', 'json')
   const characters = entries.map((entry) => ({
-    ...describe(entry), isFelt: true, haste: HASTE, isAlone: entry.id === SANTA,
+    ...describe(entry), isFelt: true, steps: STEPS, haste: HASTE, isAlone: entry.id === SANTA,
     roles: Object.keys(ROLES).filter((role) => ROLES[role].includes(entry.id)),
   }))
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
