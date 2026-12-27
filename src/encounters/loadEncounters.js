@@ -9,7 +9,7 @@ import { WindowCat } from '../windowCat/WindowCat.js'
 /**
  * Small things that the player comes across: { update(dt, player) }. Each one exists only near the player.
  * An encounter with people also has `people` and `bodies`, as people.js wants them, one with obstacles has `colliders`,
- * and one with an engine has `heard`, as src/sound/Vehicles.js wants it.
+ * one with an engine has `heard`, as src/sound/Vehicles.js wants it, and one with music has `concerts`, as src/sound/Concerts.js wants them.
  * `world.people()` returns the loaded people or null, and `world.more(parts)` adds the encounters of another world.
  * Where `world.isStill(x, z)` is true, none of those of the city comes near the player.
  */
@@ -29,6 +29,9 @@ export function loadEncounters(world) {
     },
     get heard() {
       return all.flatMap(({ heard }) => heard ?? [])
+    },
+    get concerts() {
+      return all.flatMap(({ concerts }) => concerts ?? [])
     },
     /** Makes everything before the player is near. `draw` shows it once behind the cover of the page. */
     async prepare(draw) {

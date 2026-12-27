@@ -175,7 +175,7 @@ async function start(stage) {
     carriage: () => life.carriage?.heard() ?? null,
     snow: () => life.scenes?.heard() ?? [],
     room: () => rooms.heard(),
-    concerts: () => life.scenes?.concerts ?? [],
+    concerts: () => [...(life.scenes?.concerts ?? []), ...(life.encounters?.concerts ?? [])],
     vehicles: () => [...(life.buses ? busesHeard(life.buses) : []), ...(life.vehicles?.heard() ?? []), ...(life.encounters?.heard ?? [])],
   }
 
