@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Beacon } from '../../../src/globe/path/Beacon.js'
+import { GuideLight } from '../../../src/globe/path/GuideLight.js'
 import { Lead } from '../../../src/globe/path/Lead.js'
 import { onEight } from '../../../src/globe/path/Otters.js'
 import { TRAILS, WAYS } from '../../../src/globe/path/trails.js'
@@ -21,26 +21,26 @@ const away = ([a, b], [x, z]) => Math.hypot(a - x, b - z)
 const run = (seconds, step) => { for (let t = 0; t < seconds; t += 0.1) step(0.1) }
 
 test('one beam stands in the town, at the place whose turn it is', () => {
-  const beacon = new Beacon(PLACES)
-  const footOf = () => beacon.mesh.material.uniforms.foot.value.x
+  const guideLight = new GuideLight(PLACES)
+  const footOf = () => guideLight.mesh.material.uniforms.foot.value.x
   const [square, river] = STAGES
-  run(4, (dt) => beacon.update(dt, square, null, 0, FAR, false))
-  assert.deepEqual([beacon.mesh.visible, footOf()], [true, 0])
-  run(4, (dt) => beacon.update(dt, null, 1, 0, FAR, false))
-  assert.equal(beacon.mesh.visible, false, 'no beam stands while a wave runs')
-  run(0.5, (dt) => beacon.update(dt, river, null, 0, FAR, false))
-  assert.deepEqual([beacon.mesh.visible, footOf()], [true, 100])
-  run(4, (dt) => beacon.update(dt, null, null, 0, FAR, false))
-  assert.equal(beacon.mesh.visible, false, 'no beam stands when all is awake')
+  run(4, (dt) => guideLight.update(dt, square, null, 0, FAR, false))
+  assert.deepEqual([guideLight.mesh.visible, footOf()], [true, 0])
+  run(4, (dt) => guideLight.update(dt, null, 1, 0, FAR, false))
+  assert.equal(guideLight.mesh.visible, false, 'no beam stands while a wave runs')
+  run(0.5, (dt) => guideLight.update(dt, river, null, 0, FAR, false))
+  assert.deepEqual([guideLight.mesh.visible, footOf()], [true, 100])
+  run(4, (dt) => guideLight.update(dt, null, null, 0, FAR, false))
+  assert.equal(guideLight.mesh.visible, false, 'no beam stands when all is awake')
 })
 
 test('the beam does not jump while it is still seen at the old place', () => {
-  const beacon = new Beacon(PLACES)
-  run(4, (dt) => beacon.update(dt, STAGES[0], null, 0, FAR, false))
-  beacon.update(0.1, STAGES[1], null, 0, FAR, false)
-  assert.equal(beacon.mesh.material.uniforms.foot.value.x, 0)
-  run(6, (dt) => beacon.update(dt, STAGES[1], null, 0, FAR, false))
-  assert.equal(beacon.mesh.material.uniforms.foot.value.x, 100)
+  const guideLight = new GuideLight(PLACES)
+  run(4, (dt) => guideLight.update(dt, STAGES[0], null, 0, FAR, false))
+  guideLight.update(0.1, STAGES[1], null, 0, FAR, false)
+  assert.equal(guideLight.mesh.material.uniforms.foot.value.x, 0)
+  run(6, (dt) => guideLight.update(dt, STAGES[1], null, 0, FAR, false))
+  assert.equal(guideLight.mesh.material.uniforms.foot.value.x, 100)
 })
 
 test('a line tells where to go, stays long enough to read, and comes again', () => {
