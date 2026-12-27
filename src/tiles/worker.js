@@ -3,7 +3,6 @@ import { Markings } from '../city/markings/Markings.js'
 import { pavingOf } from '../city/streets/paving.js'
 import { wearMap } from '../city/wear.js'
 import { addTestRoom } from '../rooms/list.js'
-import { globeCity } from '../globe/city.js'
 import { detailedModel } from '../statues/detailedModel.js'
 import { joinTown } from '../town/wholeCity.js'
 import { buildTile } from './buildTile.js'
@@ -13,8 +12,20 @@ const FAR_WEAR = 192
 let city
 let plain
 let nearWear
+let globeCity
+/** Other messages wait for this. Only the globe sets it, because the city does not need the code of the globe. */
+let loading = null
+
+/** The page hears about an error of the worker, but not about a rejected promise. */
+const report = (error) => setTimeout(() => { throw error })
 
 self.onmessage = ({ data }) => {
+  if (data.isGlobe && !globeCity) loading = import('../globe/city.js').then((module) => { globeCity = module.globeCity; loading = null })
+  if (loading) loading.then(() => handle(data)).catch(report)
+  else handle(data)
+}
+
+function handle(data) {
   if (data.map) {
     plain = data.plain
     nearWear = data.wear

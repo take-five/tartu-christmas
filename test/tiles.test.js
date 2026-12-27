@@ -130,3 +130,15 @@ test('the worker sends what the builder returns, with packed meshes', async () =
   assert.ok(isDeepStrictEqual(sent, [structuredClone({ job: 5, wear: new Uint8Array(8), marks: city.markings.map(0, -1), ...tile })]), 'The worker sent another tile')
   assert.ok(sent[0].marks.length > 0)
 })
+
+test('the worker loads the globe first and then builds the tiles that were asked for in the meantime', async () => {
+  const sent = []
+  self.postMessage = (data) => sent.push(data.job)
+  const read = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url))
+  const heights = read('heights.bin')
+  self.onmessage({ data: { isGlobe: true, map: read('city.json').toString(), fronts: read('fronts.json').toString(), streets: read('streets.json').toString(), heights: heights.buffer.slice(heights.byteOffset, heights.byteOffset + heights.byteLength), markings: read('town/markings.json').toString() } })
+  for (const job of [6, 7]) self.onmessage({ data: { tx: 0, tz: -1, near: false, job } })
+  assert.deepEqual(sent, [])
+  while (sent.length < 2) await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.deepEqual(sent, [6, 7])
+})
