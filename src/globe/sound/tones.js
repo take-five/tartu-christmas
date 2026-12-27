@@ -243,3 +243,31 @@ export function babble(rate, { seed, note, long: [least, most], bright }) {
   }
   return soften(level(out), rate, 0.01, 0.03)
 }
+
+/**
+ * A wind-up tractor of tin and wood that sweeps snow, as a loop at its full speed: a soft tick and tock of the spring, small wheels that whirr,
+ * loose wood that rattles now and then, and the brush. Each tick is a little different, because an exact one is tiring after some seconds.
+ */
+export function clockwork(rate, { seconds = 6, seed = 91 } = {}) {
+  const random = rng(seed)
+  const out = empty(rate, seconds)
+  const noise = out.map(() => random() * 2 - 1)
+  const [brush, wheels] = [band(rate, 2300, 0.8), band(rate, 640, 3)]
+  // The first round only fills the filters.
+  for (const v of noise) [brush(v), wheels(v)]
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate
+    out[i] = brush(noise[i]) * 0.17 * (0.55 + 0.45 * Math.sin(TURN * 1.5 * t) ** 2) + wheels(noise[i]) * 0.2 * (0.6 + 0.4 * Math.sin(TURN * 12 * t))
+  }
+  const knock = (at, hz, q, loud) => {
+    const pass = band(rate, hz, q)
+    const start = Math.round(at * rate)
+    for (let i = 0; i < rate * 0.04; i++) out[(start + i) % out.length] += pass(i < rate * 0.0006 ? 1 : 0) * loud
+  }
+  for (let k = 0; k < seconds * 6; k++) knock(k / 6 + random() * 0.012, (k % 2 ? 1050 : 1400) * random.range(0.96, 1.04), 6, random.range(1.1, 1.6))
+  for (let k = 0; k < seconds * 1.5; k++) {
+    const [at, hz] = [random() * seconds, random.range(380, 620)]
+    for (let i = 0; i < 3; i++) knock(at + i * random.range(0.035, 0.06), hz, 5, random.range(0.9, 1.6) * (1 - i * 0.25))
+  }
+  return level(out)
+}

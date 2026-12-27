@@ -31,6 +31,6 @@ export const fakeContext = () => ({
 /** Sounds by name. The buffer of each knows its name, and `asked` has the names that somebody took. */
 export function fakeSounds() {
   const asked = new Set()
-  const sounds = { asked, get: (name) => { asked.add(name); return { buffer: { name }, loop: /murmur|noise|water|engine|coldAir|crackle|pad|pipe|rubbed/.test(name) ? [0, 1] : undefined, row: { count: 7, every: 0, lead: 0.01, length: 1 } } } }
+  const sounds = { asked, get: (name) => { asked.add(name); return { buffer: { name }, loop: /murmur|noise|water|engine|coldAir|crackle|clockwork|pad|pipe|rubbed/.test(name) ? [0, 1] : undefined, row: { count: 7, every: 0, lead: 0.01, length: 1 } } } }
   return sounds
 }

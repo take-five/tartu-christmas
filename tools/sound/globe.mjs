@@ -61,13 +61,16 @@ async function render({ name, rate }) {
     rink: { at: rink, seconds: 30, kept: SQUARE },
     choir: { at: place(-22, 6), seconds: 50, kept: SQUARE, concert: choir },
     fiddle: { at: [115.7, 164], seconds: 60, kept: ALL, concert: { piece: FIDDLE, at: [115.7, 158.9], near: 5, reach: 70, loudness: 0.4 } },
+    // The toy comes from the left, waits for two seconds in front of the player and drives on.
+    tractor: { at: near, seconds: 30, kept: SQUARE, tractor: true },
+    tractorAlone: { at: near, seconds: 30, kept: SQUARE, tractor: true, only: ['ToyTractor'] },
     church: { at: [-180, -284.8], seconds: 30, kept: ALL, late: 30 },
     flight: { at: [160, -61], seconds: 20, kept: ALL, height: 46, speed: 24 },
     worst: { at: place(-22, 6), seconds: 30, ring: 2, concert: { ...choir, from: 1 }, height: 46, speed: 24 },
     // The city at the same place, to compare the levels and the cost.
     city: { at: near, seconds: 30, isCity: true },
   }
-  const { at, seconds, kept = null, ring, only, layer, concert, late = 0, height = 0, speed = 0, isCity } = PLACES[name]
+  const { at, seconds, kept = null, ring, only, layer, concert, late = 0, height = 0, speed = 0, isCity, tractor } = PLACES[name]
   const context = new OfflineAudioContext(2, seconds * rate, rate)
   // The page plays nothing while its audio stands still, and this one stands still at each step.
   Object.defineProperty(context, 'state', { value: 'running' })
@@ -88,6 +91,7 @@ async function render({ name, rate }) {
   const skaters = name !== 'rink' ? [] : [0, 1, 2].map((k) => person('m8', 'adult', 0, 0, { kind: 'skate', speed: 2.2, a: k * 2, acts: { skate: 's' }, motion: { clip: 's', time: k * 0.4 }, character: { id: 'm8', clips: { s: { duration: 1.5 } } } }))
   const music = concert && Object.assign(new Performance(concert.piece, concert, { random: rng(1), first: [0, 0], pause: [99, 99] }), { x: concert.at[0], y: y + 1.6, z: concert.at[1], at: null, left: concert.from ?? 1 })
   const walker = { x, z, y: y + 1.68 + height, floor: y, yaw: 0, stride: 0, free: height > 0, seat: null, speed: { x: speed, z: 0 } }
+  const toy = { key: 'tractor', kind: 'tractor', x: x - 16, y: y + 0.9, z: z - 2, speed: 1.25 }
   let [t, longest, busy] = [0, 0, 0]
   const step = (dt) => {
     t += dt
@@ -100,7 +104,9 @@ async function render({ name, rate }) {
       p.motion.time = (p.motion.time + dt) % 1.5
       ;[p.x, p.z] = place(RINK.u + Math.cos(p.a) * 9.5, RINK.v + Math.sin(p.a) * 8)
     }
-    mixer.update(dt, { walker, people: () => [...people, ...skaters].filter((p) => !isStill?.(p.x, p.z)), vehicles: () => [], concerts: () => (music ? [music] : []), time: () => late + t })
+    toy.speed = Math.max(0, Math.min(1.25, toy.speed + (t > 12 && t < 15 ? -1.6 : 0.45) * dt))
+    toy.x += toy.speed * dt
+    mixer.update(dt, { walker, people: () => [...people, ...skaters].filter((p) => !isStill?.(p.x, p.z)), vehicles: () => (tractor ? [toy] : []), concerts: () => (music ? [music] : []), time: () => late + t })
     const took = performance.now() - from
     busy += took
     if (t > 0.3) longest = Math.max(longest, took)
@@ -146,7 +152,7 @@ try {
   await page.goto(`${server.resolvedUrls.local[0]}empty.html`)
   console.log(await page.evaluate(open, RATE))
   const reports = []
-  for (const name of wanted.length ? wanted : ['frozen', 'bell', 'square', 'all', 'music', 'box', 'celesta', 'strings', 'bells', 'pad', 'things', 'air', 'figures', 'rink', 'choir', 'fiddle', 'church', 'flight', 'worst', 'city']) {
+  for (const name of wanted.length ? wanted : ['frozen', 'bell', 'square', 'all', 'music', 'box', 'celesta', 'strings', 'bells', 'pad', 'things', 'air', 'figures', 'rink', 'choir', 'fiddle', 'tractor', 'tractorAlone', 'church', 'flight', 'worst', 'city']) {
     const { pcm, ...rest } = await page.evaluate(render, { name, rate: RATE })
     await writeFile(join(output, `${name}.wav`), wav(Buffer.from(pcm, 'base64'), RATE))
     reports.push(rest)

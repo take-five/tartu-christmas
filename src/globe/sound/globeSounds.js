@@ -8,6 +8,7 @@ import { GlobeAir } from './GlobeAir.js'
 import { MusicBox } from './MusicBox.js'
 import { Players } from './Players.js'
 import { Things } from './Things.js'
+import { ToyTractor } from './ToyTractor.js'
 import { prepareSounds } from './prepare.js'
 
 /**
@@ -20,6 +21,6 @@ export const globeSounds = (wake) => ({
   prepare: prepareSounds,
   createParts: (parts, { terrain: { ground } }) => {
     const bell = new Map([['bell', parts.sounds.get('churchBell')]])
-    return [new GlobeAir(parts), new MusicBox(parts, wake), new Players(parts), new Figures(parts), new Bell({ ...parts, sounds: bell }), new Things(parts, ground), new Sleds(parts), new Carriage(parts), new Snow(parts), new WakeSound(parts, wake)]
+    return [new GlobeAir(parts), new MusicBox(parts, wake), new Players(parts), new Figures(parts), new Bell({ ...parts, sounds: bell }), new Things(parts, ground), new ToyTractor(parts), new Sleds(parts), new Carriage(parts), new Snow(parts), new WakeSound(parts, wake)]
   },
 })

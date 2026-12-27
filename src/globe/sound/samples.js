@@ -1,7 +1,7 @@
 import { HARNESS, bellSamples as harnessSamples } from '../../sound/Carriage.js'
 import { bellSamples, glassSamples } from '../wake/ringing.js'
 import { hertz } from './scale.js'
-import { babble, coldAir, crackle, creak, level, plucked, steady, struck, stroke, underGlass, winding } from './tones.js'
+import { babble, clockwork, coldAir, crackle, creak, level, plucked, steady, struck, stroke, underGlass, winding } from './tones.js'
 
 /** Seconds of the echo, which are in the notes already. An echo that is computed while the page runs costs much more. */
 const DOME = { wet: 0.5, seconds: 1.6 }
@@ -36,6 +36,7 @@ export const SAMPLES = [
   ...HARNESS.map((seed) => ({ name: `harness${seed}`, make: (rate) => [harnessSamples(rate, seed)] })),
   { name: 'coldAir', loop: true, make: (rate) => [coldAir(rate)] },
   { name: 'crackle', loop: true, make: (rate) => [crackle(rate)] },
+  { name: 'clockwork', loop: true, make: (rate) => [clockwork(rate)] },
   { name: 'winding', make: (rate) => [winding(rate)] },
   ...row('ice', [21, 22, 23], (rate, seed) => creak(rate, { seed, seconds: 1.1 + (seed % 3) * 0.3, tones: [310, 720, 1650], steps: [9, 70], q: 14 })),
   ...row('pane', [31, 32], (rate, seed) => creak(rate, { seed, seconds: 0.8, tones: [1900, 3100, 4700], steps: [30, 150], q: 26 })),
