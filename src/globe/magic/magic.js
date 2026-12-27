@@ -1,15 +1,16 @@
 import { MeshBuilder } from '../../geo/MeshBuilder.js'
 import { Bend } from './bend.js'
 import { layBlanket } from './blanket.js'
-import { RUINS } from '../beam.js'
 import { heap } from './drifts.js'
 import { growIcicles } from './icicles.js'
 import { addHouse } from '../house/house.js'
 import { addLeaningHouse } from '../house/leaningHouse.js'
 import { addTownHall } from '../house/townHall.js'
-import { tileOf } from '../../tiles/grid.js'
 import { addBooth } from '../square/booth.js'
 import { addArch } from '../festive/arch.js'
+import { addEvent } from '../festive/event.js'
+import { KAARSILD, dressBridge } from '../festive/bridge.js'
+import { addRopePost } from '../festive/ropePost.js'
 import { BOOTHS } from '../square/plan.js'
 import { addProps } from '../square/props.js'
 
@@ -48,12 +49,12 @@ export function magic({ decks, terrain }) {
       const add = OWN[site.id]
       if (add) add(ctx, { ring: site.ring, ground: site.ground, near: !site.far, bend }, build)
       else build()
+      if (site.id === KAARSILD) dressBridge(ctx, site, !site.far)
     },
     tile(ctx, { near, tx, tz, trees }) {
-      // The foot of the beam lights the walls of the ruins from inside.
-      if (tileOf(RUINS.x, RUINS.z).join() === `${tx},${tz}`) for (const [dx, dy, dz] of [[0, 4, 0], [14, 8, 3], [-14, 8, -3], [26, 6, 6], [-26, 6, -6]]) ctx.field.add(RUINS.x + dx, RUINS.y + dy, RUINS.z + dz, '#ffb468', 60, 24)
       if (near) for (const { x, z, height } of trees) heap(ctx.builders.snow, [x, z], ground, 0.7 + height * 0.05, 0.22 + height * 0.012)
       enchant(ctx, { near, seed: tx * 1000 + tz })
+      addEvent(ctx, { near, tx, tz, terrain })
     },
     /** The square with its market, which the page builds. `group` has lines that also hang between the houses. */
     square(ctx, group) {
@@ -65,6 +66,7 @@ export function magic({ decks, terrain }) {
       enchant(ctx, { near: true, seed: 24 })
       bend.move(laid.position)
       ctx.snow.append(laid)
+      addRopePost({ ...ctx, laid: ctx.snow }, ground)
       for (const { isLineSegments, geometry } of group.children) if (isLineSegments) bend.move(geometry.attributes.position.array)
     },
   }

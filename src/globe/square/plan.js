@@ -5,6 +5,9 @@ import { GLASS_HOUSES, LANTERNS, place } from '../../square/layout.js'
 /** An arch of fir branches on a wooden frame, put up for the market at the river end. `open` and `high` are the width and the height of the opening. */
 export const ARCH = { u: 138, v: 8.6, open: 6.2, high: 4.7, thick: 0.95, depth: 1.1 }
 
+/** The bell rope of the town hall hangs from a post between the ice and the tree. From here the player sees the tower and both rows of houses. */
+export const ROPE = { u: 7.5, v: 4.5, post: { u: 7.5, v: 5.65 } }
+
 /** Wooden booths of the market. `front` is the direction (du, dv) of the counter. */
 export const BOOTHS = [
   { u: 14.5, v: -10.9, front: [0.1, 1], colour: '#a8665c', cloth: '#d8c8b0', goods: 'gingerbread' },
@@ -37,7 +40,7 @@ export const SNOWMAN = { u: 118, v: -5.2, to: [132, 3] }
 const circle = (r) => ({ u, v }) => ({ at: place(u, v), r })
 /** Circles that the paths of the city do not cross, because people do not know about these things. */
 export const TAKEN = [
-  ...BOOTHS.map(circle(2)), ...BAUBLES.map((b) => circle(b.r + 0.4)(b)), ...BRAZIERS.map(circle(0.8)), circle(1.2)(SNOWMAN),
+  ...BOOTHS.map(circle(2)), ...BAUBLES.map((b) => circle(b.r + 0.4)(b)), ...BRAZIERS.map(circle(0.8)), circle(1.2)(SNOWMAN), circle(1.2)(ROPE),
   ...[-1, 1].map((side) => circle(1)({ u: ARCH.u, v: ARCH.v + (side * (ARCH.open + ARCH.thick)) / 2 })),
 ]
 /** The roofs of the glass houses, which get their full snow in the globe. */

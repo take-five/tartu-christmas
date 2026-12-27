@@ -10,8 +10,8 @@ const APART = 0.0011
 /** A small bar of glass. */
 const GLASS = [[1, 1, 2.4], [2.76, 0.4, 1.1], [5.4, 0.22, 0.5]]
 
-/** Adds tones that fade. Two multiplications for each sample are much faster than a sine and a power. */
-function ring(out, rate, note, tones, apart = 0) {
+/** Adds tones that fade, and stops after each of them, because all together take longer than a frame. Two multiplications for each sample are much faster than a sine and a power. */
+function* ring(out, rate, note, tones, apart = 0) {
   const pairs = apart ? [-apart, apart] : [0]
   for (const [share, loud, lasts] of tones) for (const d of pairs) {
     const w = (2 * Math.PI * note * share * (1 + d)) / rate
@@ -24,6 +24,7 @@ function ring(out, rate, note, tones, apart = 0) {
       out[i] += next
       ;[before, last] = [last, next]
     }
+    yield
   }
 }
 
@@ -35,10 +36,10 @@ function finish(out, rate) {
   return out
 }
 
-/** One stroke of the town hall bell as samples. */
-export function bellSamples(rate, { note = 415, seconds = 7 } = {}) {
+/** One stroke of a bell as samples. `note` is that of the town hall. It is a generator, see inSteps() of render/loading.js. */
+export function* castBell(rate, { note = 415, seconds = 7 } = {}) {
   const out = new Float32Array(Math.round(rate * seconds))
-  ring(out, rate, note, BELL, APART)
+  yield* ring(out, rate, note, BELL, APART)
   // The iron of the clapper on the bronze.
   const random = rng(3)
   for (let i = 0; i < rate * 0.03; i++) out[i] += (random() - 0.5) * 2.6 * Math.exp(-i / (rate * 0.005))
@@ -46,8 +47,8 @@ export function bellSamples(rate, { note = 415, seconds = 7 } = {}) {
 }
 
 /** One note of glass, for the wave and for the icicles. */
-export function glassSamples(rate, { note = 1000, seconds = 1.8 } = {}) {
+export function* castGlass(rate, { note = 1000, seconds = 1.8 } = {}) {
   const out = new Float32Array(Math.round(rate * seconds))
-  ring(out, rate, note, GLASS)
+  yield* ring(out, rate, note, GLASS)
   return finish(out, rate)
 }

@@ -154,3 +154,11 @@ export function guyRope(ctx, from, to) {
   beam(ctx.wood, [to[0], to[1] - 0.2, to[2]], [to[0], to[1] + 0.22, to[2]], 0.025, BROWN)
 }
 export const COLOURS = { RED, DEEP, GOLD }
+
+/** One side of a star of lamp glass with five points. */
+export function goldStar(ctx, at, n, r) {
+  const m = hook(at, n)
+  const p = (x, y, z) => vec([x, y, z]).applyMatrix4(m).toArray()
+  const tips = Array.from({ length: 10 }, (_, i) => { const k = i % 2 ? r * 0.44 : r; return [Math.sin((i * Math.PI) / 5) * k, Math.cos((i * Math.PI) / 5) * k] })
+  tips.forEach((q, i) => ctx.glow.poly([p(0, 0, r * 0.25), p(...q, 0), p(...tips[(i + 1) % 10], 0)], n, i % 2 ? [3.4, 1.9, 0.6] : [2.6, 1.3, 0.4]))
+}

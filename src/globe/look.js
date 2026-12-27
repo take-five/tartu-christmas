@@ -179,6 +179,8 @@ export function dressMaterials(materials, field) {
       ['mix( vnoise( p * 9.0 ), 0.5, smoothstep( 15.0, 50.0, away ) )', 'away < 50.0 ? mix( vnoise( p * 9.0 ), 0.5, smoothstep( 15.0, 50.0, away ) ) : 0.5'],
       ['mix( fbm( p * 5.0 ), 0.5, smoothstep( 12.0, 40.0, away ) )', 'away < 40.0 ? mix( fbm( p * 5.0 ), 0.5, smoothstep( 12.0, 40.0, away ) ) : 0.5'],
       ['totalEmissiveRadiance += spark * reach * cover * fieldAt( vWPos + vec3( 0.0, 1.0, 0.0 ) ).color * 0.5;', 'flash += spark * reach * cover * 0.5;'],
+      // WebGL allows 16 textures, and the map of the wake-up needs the place of this one. The noise has the same small differences.
+      ['texture2D( snow_c, p * 0.23 ).r', '( 0.62 + 0.4 * fine )'],
       ...(field.noise === 2 ? [] : [['float fine = fbm( p * 1.3 );', FINE]])],
   })
 }
@@ -223,6 +225,7 @@ export function createIceSheet(field, { tex, samplers }) {
       normal = bump( normal, reliefOf( texture2D( snow_n, p * 0.09 ).xy ), p, 0.06 + drift * 0.6 );
     `,
     // Light goes through the ice, so it is not as dark as water.
-    emissive: 'totalEmissiveRadiance += sheet * vec3( 0.1, 0.14, 0.2 ) * ( 1.0 - drift ) + glint( vWPos, 0.4 + 0.6 * drift ) * vec3( 0.6, 0.7, 1.0 );',
+    emissive: /* glsl */ `
+      totalEmissiveRadiance += sheet * vec3( 0.1, 0.14, 0.2 ) * ( 1.0 - drift ) + glint( vWPos, 0.4 + 0.6 * drift ) * vec3( 0.6, 0.7, 1.0 );`,
   })
 }

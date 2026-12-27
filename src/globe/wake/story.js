@@ -1,90 +1,112 @@
 import { lightStringAnchors } from '../../square/square.js'
-import { createBeam } from '../beam.js'
 import { archFir } from '../festive/arch.js'
+import { frameFir } from '../festive/bellFrame.js'
+import { KAARSILD, bridgeFir } from '../festive/bridge.js'
+import { lanternFir } from '../festive/bigLantern.js'
 import { firMesh } from '../festive/fir.js'
-import { bellPlace } from '../house/townHall.js'
+import { ropeFir } from '../festive/ropePost.js'
 import { SUN } from '../light.js'
-import { Bell } from './Bell.js'
-import { Rope } from './Rope.js'
+import { Beacon } from '../path/Beacon.js'
+import { Lead, createLeadLine } from '../path/Lead.js'
+import { TrailLights } from '../path/TrailLights.js'
+import { TRAILS, postsOn } from '../path/trails.js'
 import { Shutters } from './Shutters.js'
 import { Sparks } from './Sparks.js'
-import { SQUARE } from './districts.js'
+import { FLIGHTS } from './flights.js'
 import { createWakeMenu } from './menu.js'
+import { createPlaces } from './places.js'
 import { showWake, wakeUniforms } from './shader.js'
 
-const TOWN_HALL = 30236407
-/** The player can pull the rope from this far, in metres. */
-const REACH = 3.6
+/** The player can use the thing of a stage from this far, in metres. */
+const REACH = 7
 /** This close they can also have walked past it, and need not look at it. */
-const BESIDE = 2
+const BESIDE = 2.5
 /** The cold light from the window of the room is this much stronger while the town sleeps, because no lamp lights the snow. */
 const MOONLIGHT = 1.45
-/** The beam over the rope: its height and half its width in metres, and the seconds until it is gone after the pull. */
-const [BEAM, FADES] = [{ height: 130, half: 2.8 }, 2.2]
-/** Close to the rope the beam is weak, so that it does not hide what the player looks for. In metres. */
-const GLARE = [6, 45]
-/** Frames behind the cover of the page in which everything is drawn once, so that nothing is compiled during the wave. */
+/** Frames behind the cover of the page in which everything is drawn once, so that nothing is compiled during a wave. */
 const WARM = 3
+/** The bells of a stage move for this long after the press, in seconds. */
+const MOVES = 60
 
-/** Wakes the town: the bell rope, the bell, and what flies and opens while the wave runs. */
+/** Wakes the town stage by stage: the things of each place, the light that leads there, and what flies and opens while a wave runs. */
 export function createStory(wake, { scene, city, field, materials, walker, interactions, shadow, life }) {
-  const { ground } = city.terrain
-  const hall = bellPlace(city.landmarks.find(({ id }) => id === TOWN_HALL), ground, city.magic.bend)
-  const rope = new Rope(hall, materials.fabric)
-  const bell = new Bell(hall, materials.metal)
+  const { terrain, terrain: { ground, walk } } = city
+  const places = createPlaces({ city, materials })
+  const feet = Object.fromEntries(Object.entries(places).map(([id, { foot }]) => [id, foot]))
+  const firs = [city.magic.bend.moved(archFir(ground)), ropeFir(ground), lanternFir(ground), frameFir(ground), bridgeFir({ ring: city.landmarks.find(({ id }) => id === KAARSILD).ring, ground })].map((matrices) => firMesh(matrices, field))
   const shutters = new Shutters(ground, materials.wood)
-  const sparks = new Sparks({ ground, eaves: lightStringAnchors(city).flat(), points: materials.bulbs.uniforms })
-  const beam = createBeam({ at: rope.foot, ...BEAM })
-  const fir = firMesh(city.magic.bend.moved(archFir(ground)), field)
-  scene.add(fir)
-  scene.add(rope.mesh, rope.arm, bell.mesh, shutters.mesh, sparks.mesh, beam)
+  const points = materials.bulbs.uniforms
+  const eaves = lightStringAnchors(city).flat()
+  const sparks = Object.fromEntries(wake.stages.map(({ id, district: { from }, wave, tree }) => {
+    const arrives = (x, z) => wave.timeAt(Math.hypot(x - from[0], z - from[1]))
+    const eye = [from[0], walk(...from, 50), from[1]]
+    return [id, new Sparks((put) => FLIGHTS[id]?.(put, { ground, walk, arrives, eaves, tree }), { arrives, eye, points })]
+  }))
+  const posts = postsOn(terrain)
+  const beacon = new Beacon(feet)
+  // The ways share the lanterns of the square, so the first way is the beginning of the second one, back to front.
+  const trails = new TrailLights({ river: posts.slice(0, TRAILS.river.length).toReversed(), rest: posts }, feet)
+  const flying = [...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, beacon.mesh, ...Object.values(trails.meshes)]
+  scene.add(...firs, ...Object.values(places).flatMap(({ meshes }) => meshes), trails.group, ...flying.filter(({ parent }) => !parent))
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   interactions.add(() => {
-    if (!wake.canRing) return []
-    const { x, z } = Math.hypot(walker.x - rope.x, walker.z - rope.z) < BESIDE ? walker : rope
-    return [{ x, z, reach: REACH, text: 'Ring the bell', act: () => wake.ring() }]
+    const { turn } = wake
+    if (!turn) return []
+    const at = feet[turn.id]
+    const { x, z } = Math.hypot(walker.x - at.x, walker.z - at.z) < BESIDE ? walker : at
+    return [{ x, z, reach: REACH, text: turn.offer, act: () => wake.ring() }]
   })
   createWakeMenu(wake)
+  const lead = new Lead()
+  const showLead = createLeadLine(lead)
 
-  /** Seconds since the pull. It goes on after the wave, because the bell still swings. */
+  /** The stage of the last press and the seconds since then. They go on after the wave, because a bell still swings. */
+  let pressed = null
   let since = null
   let time = 0
   let left = WARM
+  const [first] = wake.stages
   const figures = () => {
     const { people, encounters } = life
     const pair = encounters?.pair ? [encounters.pair.at, encounters.pair.at] : []
     const snowman = encounters?.snowman ? [{ x: encounters.snowman.at[0], y: encounters.snowman.at[1] - 1.5, z: encounters.snowman.at[2] }] : []
-    return [...snowman, ...pair, ...(people ? [...people.visitors.people, ...people.pool.people].filter(({ x, z }) => wake.belongs(x, z)) : [])]
+    const others = people ? [...people.guests.people, ...people.visitors.people, ...people.pool.people] : []
+    return [...snowman, ...pair, ...others].filter(({ x, z }) => wake.wakes(x, z))
   }
-  wake.on('ring', () => {
-    since = 0
-    sparks.dust(figures())
+  wake.on('ring', (stage) => {
+    [pressed, since] = [stage, 0]
+    sparks[stage.id].dust(figures())
   })
-  wake.on('change', () => { since = null })
-
+  wake.on('change', () => {
+    [pressed, since] = [null, null]
+    lead.tell()
+  })
   return {
     wake,
-    rope,
+    places: feet,
+    lead,
     update(dt) {
       wake.update(dt)
       time += dt
-      if (since !== null) since += dt
+      if (since !== null && (since += dt) > MOVES) [pressed, since] = [null, null]
+      const { turn } = wake
       showWake(wake)
-      fir.follow(walker)
+      for (const fir of firs) fir.follow(walker)
       wakeUniforms.wkCalm.value = calm.matches ? 1 : 0
-      const isWaiting = wake.canRing
-      bell.update(since ?? 0)
-      rope.update(since ?? 0, time, calm.matches)
-      shutters.update(isWaiting ? 0 : wake.time ?? Infinity)
-      sparks.update(calm.matches ? null : since)
-      const gone = isWaiting ? 0 : since === null ? 1 : Math.min(1, since / FADES)
-      const flash = calm.matches ? 0 : 1.6 * Math.max(0, 1 - Math.abs((since ?? 9) - 0.7) / 0.5)
-      const away = Math.hypot(walker.x - rope.x, walker.z - rope.z)
-      beam.material.uniforms.strength.value = (1 - gone) * (0.22 + 0.78 * Math.min(1, Math.max(0, (away - GLARE[0]) / (GLARE[1] - GLARE[0])))) * (0.9 + 0.1 * Math.sin(time * 1.3)) + (gone < 1 ? flash : 0)
-      beam.visible = gone < 1
+      for (const { id } of wake.stages) {
+        const own = pressed?.id === id ? since : null
+        places[id].update(own ?? 0, time, calm.matches)
+        sparks[id].update(calm.matches ? null : own)
+      }
+      shutters.update(!wake.has(first) ? 0 : wake.stage === first && wake.time !== null ? wake.time : Infinity)
+      beacon.update(dt, turn, since, time, walker, calm.matches)
+      trails.update(dt, turn, !wake.has(first), time, calm.matches)
+      const at = turn && feet[turn.id]
+      lead.update(dt, { turn, away: at ? Math.hypot(walker.x - at.x, walker.z - at.z) : Infinity, isFlying: walker.free, isBusy: wake.time !== null })
+      showLead()
       shadow.light.intensity = SUN.strength * (1 + (MOONLIGHT - 1) * (1 - wake.shareAt(walker.x, walker.z)))
-      if (left > 0) for (const mesh of [shutters.mesh, sparks.mesh, beam]) mesh.visible = true
+      if (left > 0) for (const mesh of flying) mesh.visible = true
       left--
     },
   }

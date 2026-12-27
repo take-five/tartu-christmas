@@ -14,7 +14,7 @@ export function createWakeMenu(wake) {
   const again = button('freeze', 'Freeze again', () => wake.freeze())
   const show = () => {
     all.hidden = wake.isAllAwake
-    again.hidden = wake.canRing
+    again.hidden = !wake.stages.some((stage) => wake.has(stage))
   }
   for (const event of ['ring', 'done', 'change']) wake.on(event, show)
   show()

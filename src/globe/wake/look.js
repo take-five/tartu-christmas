@@ -18,7 +18,7 @@ export const FROST = /* glsl */ `
 /** The windows go on one by one, and frost covers the panes before that. */
 export const WINDOW_WAKE = /* glsl */ `
   {
-    vec3 wake = wakeOf( vWPos.xz, fract( vWin.z * 17.3 ) * 7.0 );
+    vec4 wake = wakeOf( vWPos.xz, fract( vWin.z * 17.3 ) * 7.0 );
     totalEmissiveRadiance *= wake.x * ( 1.0 + 1.6 * flareOf( wake ) );
     float cold = 1.0 - wake.x;
     if ( cold > 0.001 ) {
@@ -42,9 +42,9 @@ export function dressBulbsForWake(material) {
   Object.assign(material.uniforms, wakeUniforms)
   swapIn(material, 'vertexShader', 'void main() {', `${WAKE_PARS}\nvoid main() {`)
   swapIn(material, 'vertexShader', 'vColor = color *', `
-      vec3 wake = wakeOf( position.xz, vSoft > 0.5 ? 0.0 : phase * 5.0 );
+      vec4 wake = wakeOf( position.xz, vSoft > 0.5 ? 0.0 : phase * 5.0 );
       // Beside a lamp that burns in the frozen town some small bulbs still glow.
-      float weak = phase < 0.3 && wake.x < 0.999 ? 0.45 * wake.y * smoothstep( 0.2, 0.7, guideAt( position.xz, 1.0 ) ) : 0.0;
+      float weak = phase < 0.3 && wake.x < 0.999 ? 0.45 * smoothstep( 0.2, 0.7, guideAt( position.xz, 1.0 ) ) : 0.0;
       float lit = ( shape.y >= 3.0 ? litAt( position.xz ) : max( wake.x, weak ) ) * climbAt( position, 0.0 );
       vColor = lit * ( 1.0 + 1.5 * ( 1.0 - vSoft ) * flareOf( wake ) ) * color *`)
 }

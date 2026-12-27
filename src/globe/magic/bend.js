@@ -60,13 +60,13 @@ export class Bend {
     }
   }
 
-  /** Everything in the lists of a builder, see createContext() of tiles/buildTile.js. */
   /** Matrices of things that hang on what is bent. */
   moved(matrices) {
     for (const { elements: m } of matrices) this.at(m[12], m[13], m[14]).forEach((d, i) => { m[12 + i] += d })
     return matrices
   }
 
+  /** Everything in the lists of a builder, see createContext() of tiles/buildTile.js. */
   apply(ctx, { fine = true } = {}) {
     for (const [name, builder] of Object.entries(ctx.builders)) {
       if (fine) split(builder, (x, y, z) => y - this.ground(x, z) > STRAIGHT, { spans: ctx.figures.flatMap(({ spans }) => (spans[name] ? [spans[name]] : [])) })

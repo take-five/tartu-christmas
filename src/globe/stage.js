@@ -15,7 +15,7 @@ import { createChoice } from '../ui/choice.js'
 import { Wake } from './wake/Wake.js'
 import { WakeSound } from './wake/WakeSound.js'
 import { createStory } from './wake/story.js'
-import { showWake, wakeField, wakeUniforms } from './wake/shader.js'
+import { showAll, showWake, wakeField } from './wake/shader.js'
 import { place } from '../square/layout.js'
 
 /** Tiles within this distance have all details, in metres. */
@@ -55,12 +55,11 @@ export const GLOBE = {
     places: { park: [205, -170], asleep: place(-4, 3) },
     strength: { ...STRENGTH, asleep: STRENGTH.square },
     // The light of the lamps on the square comes when the wave has passed the player.
-    nameOf: (zone, x, z) => (zone === 'square' || wake.belongs(x, z) ? (wake.isAwake(x, z) ? 'square' : 'asleep') : zone),
-    // The pictures of the frozen and of the lit square are both there from the start.
+    nameOf: (zone, x, z) => (wake.isAwake(x, z) ? zone : 'asleep'),
+    // The pictures of the frozen and of the lit town are both there from the start.
     prepare(zone) {
-      showWake(wake)
-      if (zone === 'square') wakeUniforms.wkWave.value[0].set(1e4, 1, 1, 1)
-      if (zone === 'asleep') wakeUniforms.wkWave.value[0].set(0, 0, 0, 0)
+      if (zone) showAll(zone === 'asleep' ? 'asleep' : 'awake')
+      else showWake(wake)
     },
   },
   life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => heroes(world, wake), animals: sewAnimal },
