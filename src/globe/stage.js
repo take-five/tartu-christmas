@@ -7,13 +7,15 @@ import { FELT_SCENES } from './felt/scenes.js'
 import { feltShops } from './felt/shopPictures.js'
 import { DULL } from './dullLight.js'
 import { createGlass } from './glass.js'
+import { QUIET } from './magic/magic.js'
 import { HAZE, STRENGTH, SUN, layFog } from './light.js'
 import { createIceSheet, dressMaterials } from './look.js'
 import { preparePage } from './page.js'
 import { Gathering } from './path/Gathering.js'
 import { Otters } from './path/Otters.js'
 import { globeSounds } from './sound/globeSounds.js'
-import { GLOBE_VIEWS } from './views.js'
+import { wayScenes } from './path/scenes/index.js'
+import { GLOBE_VIEWS, startOf } from './views.js'
 import { createChoice } from '../ui/choice.js'
 import { Wake } from './wake/Wake.js'
 import { createStory } from './wake/story.js'
@@ -27,7 +29,8 @@ const wake = new Wake(createChoice('tartu-globe-awake'))
 
 /** The centre of Tartu in a snow globe. The fields are explained in src/stage.js. */
 export const GLOBE = {
-  views: GLOBE_VIEWS,
+  // A visitor who comes back stands at the last place that they woke.
+  views: [startOf(wake), ...GLOBE_VIEWS],
   fog: HAZE,
   // Thin enough to see the ruins from the river.
   density: () => 0.001,
@@ -50,7 +53,7 @@ export const GLOBE = {
   createSky: createGlass,
   // All trees of the hill are loaded at once here, so those far away have fewer triangles.
   trees: (limits) => ({ ...limits, flat: Math.min(limits.flat, 75), sparse: Math.min(limits.sparse, 190) }),
-  tiles: { tilesFrom: (x, z, detail = DETAIL) => tilesFrom(x, z, detail), builder: { isGlobe: true } },
+  tiles: { tilesFrom: (x, z, detail = DETAIL) => tilesFrom(x, z, detail), builder: { isGlobe: true }, quiet: QUIET },
   shadow: SUN,
   // The park of the city is outside the glass.
   ambient: {
@@ -64,7 +67,7 @@ export const GLOBE = {
       else showWake(wake)
     },
   },
-  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => ({ ...heroes(world, wake), otters: new Otters(world, wake), gathering: new Gathering(world, wake) }), animals: sewAnimal },
+  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => ({ ...heroes(world, wake), otters: new Otters(world, wake), gathering: new Gathering(world, wake), ...wayScenes(world, wake) }), animals: sewAnimal },
   sounds: globeSounds(wake),
   isStill: (x, z) => !wake.isAwake(x, z),
   createStory: (world) => createStory(wake, world),
