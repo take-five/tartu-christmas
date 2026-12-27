@@ -122,7 +122,7 @@ def frame_of(fig, body):
         name = 'LR'[side < 0]
         x = side * 0.19
         t, r = painted(TEAL, seed=6)
-        fig.add('Arm' + name, tube([[x, 0.43, 1.05], [x * 1.05, 0.47, 1.25], [x * 1.15, 0.6, 1.42 + side * 0.03], [x * 1.2, 0.665, 1.64 + side * 0.04]], 0.032, flat=0.8), (9, 9), body, t, r, flags=GLOSS, density=0.6, counts=[(9, 9), (6, 4), (4, 2)])
+        fig.add('Arm' + name, tube([[x, 0.42, 1.0], [x, 0.425, 1.15], [x * 1.05, 0.46, 1.32 + side * 0.03], [x * 1.1, 0.56, 1.455 + side * 0.04]], 0.04, flat=0.8), (9, 9), body, t, r, flags=GLOSS, density=0.6, counts=[(9, 9), (6, 4), (4, 2)])
 
 
 def seat(fig, body):
@@ -307,8 +307,8 @@ def screws(fig):
         copies.append((frame(p, out) @ placed((0, 0, 0), rotation(x=HALF) @ rotation(y=r.uniform(0, 3)), scale), bone))
     for x in (0.18, -0.18):
         put((x, 1.17, -0.013), (0, 0, -1))
-        put((x * 0.62, 0.98 + x * 0.55, -1.084), (0, 0, -1), scale=0.8)
-        put((x * 0.62, 0.98 - x * 0.55, -1.084), (0, 0, -1), scale=0.8)
+        put((x * 0.62, 1.12 + x * 0.55, -1.084), (0, 0, -1), scale=0.8)
+        put((x * 0.62, 1.12 - x * 0.55, -1.084), (0, 0, -1), scale=0.8)
         put((x * 1.33, 0.42, 0.45), (x, 0, 0))
         put((x * 1.33, 0.42, 0.95), (x, 0, 0))
         put((x * 1.12, 0.63, -0.6), (x, 0, 0))

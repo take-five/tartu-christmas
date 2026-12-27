@@ -7,6 +7,8 @@ const STEP = 1 / 60
 const WEIGHT = 8
 /** The air holds the scarf behind the back, with this many metres per second squared, so that it does not lie on the face after a turn. */
 const BEHIND = 6
+/** The farthest that a point moves in one step beside the way of the neck, in metres. A push by the body gave jumps of 0.4 m. */
+const FASTEST = 0.05
 const [way, start, ahead] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
 
 /** The free end of a scarf. It hangs from the neck, trails behind the skater and swings on after each turn. */
@@ -45,7 +47,7 @@ export class Scarf {
     const { points, part, body } = this
     points.forEach(({ now, before }, k) => {
       if (!k) return void before.copy(now.copy(start))
-      way.subVectors(now, before).multiplyScalar(0.965)
+      way.subVectors(now, before).multiplyScalar(0.965).clampLength(0, FASTEST)
       before.copy(now)
       now.add(way)
       now.y -= WEIGHT * STEP * STEP
@@ -59,13 +61,18 @@ export class Scarf {
       now.addScaledVector(way, (part - d) / d)
       const [dx, dz] = [now.x - body.x, now.z - body.z]
       const r = Math.hypot(dx, dz)
-      // The head is wider than the body.
-      const least = now.y > start.y + 0.05 ? body.radius * 1.5 : body.radius
+      // The head is wider than the body. The width grows over some height, because a sudden change throws the scarf.
+      const least = body.radius * (1 + 0.5 * Math.min(1, Math.max(0, (now.y - start.y) / 0.25)))
       if (r < least && r > 1e-5) {
         now.x = body.x + (dx / r) * least
         now.z = body.z + (dz / r) * least
       }
       now.y = Math.max(0.06, now.y)
+    }
+    // Pushes must not become speed.
+    for (const { now, before } of points.slice(1)) {
+      const moved = way.subVectors(now, before).length()
+      if (moved > FASTEST * 2) now.copy(before).addScaledVector(way, (FASTEST * 2) / moved)
     }
   }
 }

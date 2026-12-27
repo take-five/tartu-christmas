@@ -68,7 +68,7 @@ function twirl(t) {
     her: {
       ...STAND, x: 0.55, z: 0.9, yaw: spin * TURNS * 2 * PI, up: jump * 1.05, squash: 1 - 0.24 * crouch + 0.2 * jump, nod: -0.25 * high,
       right: [-0.5 + 0.34 * high, 0.85 + 0.95 * high, 0.1], left: [0.5 - 0.34 * high, 0.85 + 0.95 * high, 0.1],
-      leftFoot: [0.13, 0.1 * high, -0.1, 0.5 * high], rightFoot: [-0.1, 0.42 * high, 0.05, 0.6 * high], lid: 0.2 + 0.75 * high, smile: 1.3, brow: 0.5,
+      leftFoot: [0.13, 0.1 * high, -0.1, 0.5 * high], rightFoot: [-0.1, 0.34 * high, -0.32 * high, 1.1 * high], lid: 0.2 + 0.75 * high, smile: 1.3, brow: 0.5,
     },
     him: {
       ...STAND, x: -0.4, z: -0.55, yaw: 0.3, pitch: -0.12 * high, look: 0.35, nod: -0.22 * jump - 0.05, gaze: [0.4, 0.5 * jump],

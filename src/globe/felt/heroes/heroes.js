@@ -17,6 +17,8 @@ export function heroes(world, wake) {
   }
   const pair = new Pair({ scene, field, prepare, ice: square.iceLevel })
   const snowman = new Snowman({ scene, field, prepare, city, lists: (x, z) => [square.colliders, ...tiles.colliderLists(x, z)] })
+  // All of them are drawn once behind the cover of the page. Each one shows itself in its next step.
+  for (const hero of [pair, snowman]) Object.assign(hero, { prepare: () => hero.puppet.ready, hide() {} })
   const far = (player, { x, z }) => Math.hypot(player.x - x, player.z - z)
   const update = pair.update.bind(pair)
   pair.update = (dt, player) => {

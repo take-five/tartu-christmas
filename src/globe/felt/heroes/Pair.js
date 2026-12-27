@@ -21,6 +21,10 @@ const BLADE = 0.082
 const ACTIVE = 90
 /** How far a lid turns until it covers the eye, in radians. */
 const SHUT = 1.55
+/** The share of the way that an elbow or a turn around a bone goes to its usual place in a frame. */
+const SETTLE = 0.12
+/** A raised hand is this far from the middle of the head, in metres. */
+const ASIDE = 0.55
 /** Behind somebody at the first distance the pair stands, and from the second one it has its full speed, in metres. */
 const [CLOSE, OPEN] = [1.5, 3.2]
 const UP = new THREE.Vector3(0, 1, 0)
@@ -48,6 +52,9 @@ class Skater {
     Object.assign(this, { name, size, joints, puppet, root: new THREE.Matrix4(), body: new THREE.Matrix4(), head: new THREE.Matrix4() })
     this.nape = vec()
     this.ahead = vec()
+    this.flats = []
+    this.bends = {}
+    this.turns = {}
     this.around = { x: 0, z: 0, radius: 0.26 }
     const bones = []
     const stub = { bone: () => bones[bones.push(new THREE.Object3D()) - 1] }
@@ -60,14 +67,31 @@ class Skater {
     this.puppet.set(this.name + bone, matrix)
   }
 
-  /** Two bones from `a` to `goal`. Each one turns from its direction in the rest pose. */
+  /**
+   * Two bones from `a` to `goal`. Each one turns from its direction in the rest pose. An arm that points straight up can turn there
+   * on any side, so the elbow and the turn around the bone go on slowly from those of the last frame, as seen from the body.
+   */
   #limb([first, second, last], a, goal, pole, end) {
-    const { joints } = this
+    const { joints, body } = this
     const [p, q, r] = [first, second, last].map((bone) => joints[bone])
-    const elbow = elbowOf(a, goal, q.distanceTo(p), r.distanceTo(q), pole)
-    const turn = (from, to, at) => new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(from.normalize(), to.normalize())).setPosition(at)
-    this.#set(first, turn(q.clone().sub(p), elbow.clone().sub(a), a))
-    const lower = turn(r.clone().sub(q), goal.clone().sub(elbow), elbow)
+    const own = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(body))
+    const back = own.clone().invert()
+    const bend = (this.bends[first] ??= pole.clone().applyQuaternion(back)).lerp(pole.clone().applyQuaternion(back), SETTLE)
+    const elbow = elbowOf(a, goal, q.distanceTo(p), r.distanceTo(q), bend.clone().applyQuaternion(own))
+    const line = goal.clone().sub(a).normalize()
+    const aside = elbow.clone().sub(a)
+    aside.addScaledVector(line, -aside.dot(line))
+    if (aside.lengthSq() > 1e-6) bend.copy(aside.normalize().applyQuaternion(back))
+    const turn = (bone, from, to, at) => {
+      const goes = to.normalize().applyQuaternion(back)
+      const wanted = new THREE.Quaternion().setFromUnitVectors(from.normalize(), goes)
+      const now = this.turns[bone]
+      if (now) now.premultiply(new THREE.Quaternion().setFromUnitVectors(from.clone().applyQuaternion(now), goes)).slerp(wanted, SETTLE).normalize()
+      else this.turns[bone] = wanted
+      return new THREE.Matrix4().makeRotationFromQuaternion(own.clone().multiply(this.turns[bone])).setPosition(at)
+    }
+    this.#set(first, turn(first, q.clone().sub(p), elbow.clone().sub(a), a))
+    const lower = turn(second, r.clone().sub(q), goal.clone().sub(elbow), elbow)
     this.#set(second, lower)
     this.#set(last, end ?? lower.clone().setPosition(goal))
     return lower
@@ -89,6 +113,7 @@ class Skater {
       const at = onBody(`${side}UpperArm`)
       const goal = vec(...(s > 0 ? p.left : p.right)).multiplyScalar(SMALLER).applyMatrix4(root)
       if (side === inner) goal.lerp(hand, p.hold)
+      this.#besideHead(goal, s)
       const lower = this.#limb(['UpperArm', 'Forearm', 'Hand'].map((bone) => side + bone), vec().setFromMatrixPosition(at), goal, vec(s * 0.8, -0.7, -0.5).transformDirection(body))
       if (side === 'R') this.grip = vec(0, 0, 0).setFromMatrixPosition(this.puppet.bones[`${this.name}RHand`].matrixWorld).addScaledVector(joints.RHand.clone().sub(joints.RForearm).transformDirection(lower), 0.07)
 
@@ -103,13 +128,29 @@ class Skater {
     this.ahead.set(0, 0, 1).transformDirection(root)
     Object.assign(this.around, { x, z })
     this.scarf.update(dt)
-    this.scarf.bones.forEach((bone, k) => this.puppet.set(`${this.name}Tail${k}`, new THREE.Matrix4().compose(bone.position, bone.quaternion.clone().multiply(this.#facing(bone.quaternion)), vec(1, 1, 1))))
+    this.scarf.bones.forEach((bone, k) => this.puppet.set(`${this.name}Tail${k}`, new THREE.Matrix4().compose(bone.position, bone.quaternion.clone().multiply(this.#facing(bone.quaternion, k)), vec(1, 1, 1))))
   }
 
-  /** Keeps the flat side of the scarf to the back of the skater. */
-  #facing(quaternion) {
-    const flat = this.ahead.clone().applyQuaternion(quaternion.clone().invert())
-    return new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(flat.x, flat.z))
+  /**
+   * Keeps the width of the scarf across the back of the skater. A part that points to the side has no such direction,
+   * so each part turns slowly from the direction that it had before.
+   */
+  #facing(quaternion, k) {
+    const down = vec(0, -1, 0).applyQuaternion(quaternion)
+    const wanted = down.clone().cross(vec(this.ahead.z, 0, -this.ahead.x))
+    const flat = (this.flats[k] ??= wanted.clone()).lerp(wanted, 0.12)
+    flat.addScaledVector(down, -flat.dot(down)).normalize()
+    const own = flat.clone().applyQuaternion(quaternion.clone().invert())
+    return new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(own.x, own.z))
+  }
+
+  /** The heads are wide and the arms are short, so a hand that rises goes out to the side `s` of the head and not over it. */
+  #besideHead(goal, s) {
+    const own = this.joints.Head.clone().sub(this.joints.Pelvis)
+    const at = goal.applyMatrix4(this.body.clone().invert()).sub(own)
+    const high = THREE.MathUtils.smoothstep(at.y, -0.2, 0.05)
+    at.x += s * high * max(0, ASIDE - s * at.x)
+    return goal.copy(at.add(own).applyMatrix4(this.body))
   }
 
   #express(p, dt, time) {
