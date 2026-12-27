@@ -18,14 +18,24 @@ function glaze(material, { pars = '', surface = '', swap = [] }) {
   material.customProgramCacheKey = () => `${key()}|globe|${pars}|${surface}|${swap.join()}`
 }
 
-/** Stronger colours, because pale walls look grey in lilac light. */
-const RICH = 'diffuseColor.rgb = max( vec3( 0.0 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 1.45 ) ) * vec3( 1.1, 0.97, 0.98 );'
+/** Pale walls look grey in blue light, so they get more colour. Walls with a strong colour, like brick, get less of it. */
+const RICH = /* glsl */ `
+  float most = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), least = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) );
+  float strong = smoothstep( 0.45, 0.9, ( most - least ) / max( most, 0.001 ) );
+  diffuseColor.rgb = max( vec3( 0.0 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, mix( 1.5, 0.82, strong ) ) );`
+
+/** Old brick in cold light: less red, and frost in patches that climb from the ground. */
+const BRICK = /* glsl */ `
+  diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.62 ) * vec3( 0.95, 1.0, 1.16 );
+  float rime = smoothstep( 0.5, 0.78, fbm( vWPos.xz * 0.5 + vWPos.y * vec2( 0.31, 0.43 ) ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.5, 0.56, 0.74 ), rime * 0.5 );`
 
 /** Few single crystals that flash when the viewer moves. `share` is where there is snow. */
 const SPARKLE = /* glsl */ `
   float glint( vec3 at, float share ) {
     float away = length( cameraPosition - at );
-    vec2 cell = floor( ( at.xz + at.y * vec2( 0.7, 0.4 ) ) * 34.0 );
+    // The hash makes rows for large numbers.
+    vec2 cell = mod( floor( ( at.xz + at.y * vec2( 0.7, 0.4 ) ) * 34.0 ), 509.0 );
     float seed = hash21( cell );
     float turn = sin( seed * 400.0 + dot( normalize( cameraPosition - at ), vec3( 37.0, 11.0, 29.0 ) ) * 5.0 );
     return share * step( 0.965, seed ) * smoothstep( 0.86, 1.0, turn ) * exp( - away * 0.09 );
@@ -37,7 +47,7 @@ const SNOW = /* glsl */ `
     // Ice: clear, wet, and with light that comes through from behind.
     vec3 toEye = normalize( vViewPosition );
     float rim = 1.0 - abs( dot( normal, toEye ) );
-    diffuseColor.rgb = mix( vec3( 0.2, 0.36, 0.6 ), vec3( 0.75, 0.88, 1.0 ), rim );
+    diffuseColor.rgb = mix( vec3( 0.16, 0.34, 0.6 ), vec3( 0.72, 0.9, 1.0 ), rim );
     roughnessFactor = 0.12;
     totalEmissiveRadiance = vec3( 0.12, 0.2, 0.34 ) * ( 0.5 + rim ) + fieldAt( vWPos ).color * vec3( 0.2, 0.14, 0.1 );
   } else if ( white > 0.0 ) {
@@ -60,7 +70,8 @@ const GROUND = /* glsl */ `
 
 /** Changes the materials of the city for the snow globe. */
 export function dressMaterials(materials) {
-  for (const name of ['plaster', 'brick', 'paint', 'wood', 'fabric']) glaze(materials[name], { surface: RICH })
+  for (const name of ['plaster', 'paint', 'wood', 'fabric']) glaze(materials[name], { surface: RICH })
+  glaze(materials.brick, { surface: BRICK })
   glaze(materials.snow, { pars: SPARKLE, surface: SNOW })
   glaze(materials.window, { surface: 'totalEmissiveRadiance *= vec3( 2.3, 1.5, 0.9 );' })
   glaze(materials.bark, { surface: 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.07, 0.1 ), 0.55 * ( 1.0 - smoothstep( 0.2, 0.6, diffuseColor.b ) ) );' })
@@ -69,7 +80,7 @@ export function dressMaterials(materials) {
     pars: SPARKLE,
     surface: GROUND,
     // Less trodden than in the city: the stones show in patches only.
-    swap: [['float worn = clamp( map.r * 1.5 +', 'float worn = clamp( map.r * 1.02 - 0.06 +'], ['vec3( 0.62, 0.58, 0.54 )', 'vec3( 0.86, 0.8, 0.84 )']],
+    swap: [['float worn = clamp( map.r * 1.5 +', 'float worn = clamp( map.r * 0.74 - 0.06 +'], ['vec3( 0.62, 0.58, 0.54 )', 'vec3( 0.86, 0.86, 0.92 )'], ['- 0.24 * crumbs - 0.08 )', '- 0.24 * crumbs + 0.17 )']],
   })
 }
 

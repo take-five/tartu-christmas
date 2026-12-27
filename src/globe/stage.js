@@ -14,7 +14,7 @@ export const GLOBE = {
   views: GLOBE_VIEWS,
   fog: HAZE,
   // Thin enough to see the ruins from the river.
-  density: () => 0.0017,
+  density: () => 0.0013,
   preparePage() {
     preparePage()
     layFog()
