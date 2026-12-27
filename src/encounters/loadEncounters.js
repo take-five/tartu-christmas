@@ -19,17 +19,27 @@ export function loadEncounters(world) {
   const own = world.more?.(parts) ?? {}
   const encounters = { cat: new WindowCat(parts), mitten: new Mitten(parts), fishing: new IceFishing(parts), caretaker: new Caretaker(parts), tractor: new Tractor(parts), ...own }
   const all = Object.values(encounters)
+  /** Those that the player can meet since the start. What is only prepared is not an obstacle. */
+  let met = Object.values(own)
   const withPeople = all.filter(({ people }) => people)
   return {
     ...encounters,
     get colliders() {
-      return all.flatMap(({ colliders }) => colliders ?? [])
+      return met.flatMap(({ colliders }) => colliders ?? [])
     },
     get heard() {
       return all.flatMap(({ heard }) => heard ?? [])
     },
+    /** Makes everything before the player is near. `draw` shows it once behind the cover of the page. */
+    async prepare(draw) {
+      const ready = []
+      await Promise.all(all.filter(({ prepare }) => prepare).map((encounter) => encounter.prepare().then(() => ready.push(encounter), (error) => console.warn('An encounter is missing:', error))))
+      draw()
+      for (const encounter of ready) encounter.hide()
+    },
     update(dt, player) {
       const isStill = world.isStill(player.x, player.z)
+      if (!isStill) met = all
       for (const encounter of isStill ? Object.values(own) : all) encounter.update(dt, player)
       const people = world.people()
       if (people) people.residents = withPeople

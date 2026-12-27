@@ -28,12 +28,29 @@ export class IceFishing {
     const away = Math.hypot(x - X, z - Z)
     if (away < SIGHT) this.making ??= this.#makeIce()
     if (this.ice) this.ice.visible = away < SIGHT
+    if (this.ice && !this.isLit) this.#light()
     if (away < FAR) this.#callFishers()
     const { fishers } = this
     this.people = fishers && away < FAR + 10 ? fishers.people : []
     if (!this.people.length) return
     fishers.mesh.visible = away < HELD
     fishers.update(dt)
+  }
+
+  async prepare() {
+    await Promise.all([this.making ??= this.#makeIce(), this.#callFishers()])
+  }
+
+  hide() {
+    for (const mesh of [this.ice, this.fishers?.mesh]) if (mesh) mesh.visible = false
+  }
+
+  #light() {
+    this.isLit = true
+    const lamp = new LightList()
+    const { at: [x, z], height } = LIGHT
+    lamp.add(x, this.level + height, z, '#ffb265', 9, 11)
+    this.field.addLights('ice-fishing', lamp.lights)
   }
 
   /** Each part of the work has a frame of its own, because all of it makes a picture late. */
@@ -45,10 +62,6 @@ export class IceFishing {
     await pause()
     const ice = new THREE.Mesh(pieces.geometry(), iceMaterial(this.field, this.materials))
     ice.receiveShadow = true
-    const lamp = new LightList()
-    const { at: [x, z], height } = LIGHT
-    lamp.add(x, this.level + height, z, '#ffb265', 9, 11)
-    this.field.addLights('ice-fishing', lamp.lights)
     await compile(this.renderer, ice, this.camera, this.scene)
     this.scene.add(ice)
     this.ice = ice
@@ -57,10 +70,13 @@ export class IceFishing {
 
   /** The people come after their characters are loaded. */
   async #callFishers() {
-    if (this.calling) return
+    if (this.calling) return this.calling
     const characters = new Map((this.everybody()?.characters ?? []).map((c) => [c.id, c]))
     if (!WHO.every(({ id }) => characters.get(id)?.levels)) return
-    this.calling = true
+    await (this.calling = this.#make(characters))
+  }
+
+  async #make(characters) {
     const fishers = new Fishers(characters, this.cloth, this.level, this.random)
     await compile(this.renderer, fishers.mesh, this.camera, this.scene)
     this.scene.add(fishers.mesh)
