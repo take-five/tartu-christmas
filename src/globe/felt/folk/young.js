@@ -4,7 +4,7 @@ import { OTTER_TAIL, otterFace, tail } from './animals.js'
 import { SKINS, basics, bow, flaps, freckles, longHat, sweater } from './townsfolk.js'
 
 const vec = (...p) => new THREE.Vector3(...p)
-const hairOf = (sew, head, long, front = 0.62) => head.hair(sew, { cap: 0.28, edge: (az) => mix(front, long, smooth(0.6, 1.45, Math.abs(az))) })
+const hairOf = (sew, head, long, front = 0.62) => head.hair(sew, { cap: 0.28, edge: (az) => mix(mix(front, long, smooth(0.6, 1.45, Math.abs(az))), Math.min(long, -0.6), smooth(1.6, 2.4, Math.abs(az))) })
 
 /** A snowsuit as round as a ball. */
 function suit(sew, body, head, o) {

@@ -41,14 +41,26 @@ function formOf({ girth, head }, { hem: edge = 1, belly = 1 } = {}) {
   })
 }
 
+/** The directions up and ahead of a hand that drinks, in the frame of its bone. */
+function cupIn({ data, width, clips }, hand) {
+  const name = Object.keys(clips).find((clip) => clip.startsWith('drink'))
+  if (!name) return null
+  const { row, frames } = clips[name]
+  const k = ((row + Math.round(frames / 2)) * width + hand * 3) * 4
+  // The rows of a turned bone are the directions of the world for it.
+  const [up, ahead] = [1, 2].map((r) => new THREE.Vector3(...[0, 1, 2].map((c) => THREE.DataUtils.fromHalfFloat(data[k + r * 4 + c]))).normalize())
+  return { up, ahead }
+}
+
 /** The three levels of one figure. `joints` are the places of the bones by name. */
-export function sewFigure(id, names, joints, build) {
+export function sewFigure(id, names, joints, build, cup) {
   const make = FOLK[id]
   return LEVELS.map((level) => {
     const sew = new Sewing(names, level)
     const body = new Body(joints, formOf(BUILDS[build], SHAPES[id]))
     const head = new Head(new THREE.Vector3(0, BUILDS[build].skull, 0), SKULLS[build].map((r, i) => r * (SHAPES[id]?.head?.[i] ?? 1)))
     make({ sew, body, head })
+    if (cup) body.mug(sew, cup)
     sew.fuzz(FUZZ)
     return sew.build()
   })
@@ -104,15 +116,15 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
     const { bake, rest, joints, leg } = step.value
     const skeleton = { names: recording.names, rest }
     skeleton.pivot = pivotOf(skeleton)
-    const rig = { build, bake, leg, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), texture: boneTexture(bake) }
+    const rig = { build, bake, leg, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, recording.names.indexOf('RHand')), texture: boneTexture(bake) }
     rigs.set(key, rig)
     return rig
   }
 
   async function* arrivals() {
     for (const character of characters) {
-      const { build, bake, leg, skeleton, joints, texture } = await rigFor(character)
-      const levels = sewFigure(character.id, skeleton.names, joints, build)
+      const { build, bake, leg, skeleton, joints, cup, texture } = await rigFor(character)
+      const levels = sewFigure(character.id, skeleton.names, joints, build, cup)
       await pause()
       for (const [name, clip] of Object.entries(character.clips)) {
         Object.assign(clip, bake.clips[name])

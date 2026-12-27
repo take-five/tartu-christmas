@@ -63,7 +63,8 @@ const PATTERNS = {
 
 /** Grey wool under a hat, and what hangs from it. */
 function sideHair(sew, head, { long = -0.6, front = 0.62, cap = 0.3, ...style } = {}) {
-  head.hair(sew, { cap, edge: (az) => mix(front, long, smooth(0.62, 1.45, Math.abs(az))), ...style })
+  // The neck is covered below the hat.
+  head.hair(sew, { cap, edge: (az) => mix(mix(front, long, smooth(0.62, 1.45, Math.abs(az))), Math.min(long, -0.62), smooth(1.6, 2.4, Math.abs(az))), ...style })
 }
 
 /** The people of the town by their number in public/people/manifest.json. Each one is a way of sewing: { sew, body, head } => nothing. */

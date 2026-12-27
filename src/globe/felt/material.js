@@ -193,7 +193,8 @@ export const wool = () => (pictures ??= { yarns: yarnTexture(), charts: chartTex
  */
 export function feltMaterial(field, { bones, pivot } = {}) {
   const { yarns, charts } = wool()
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.95, alphaToCoverage: true })
+  // One can look into a coat from below when somebody sits.
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.95, alphaToCoverage: true, side: THREE.DoubleSide })
   lit(material, field, {
     vertexPars: COMMON_VERTEX + (bones ? CROWD_VERTEX : ''),
     vertex: 'vHeight = transformed.y;',

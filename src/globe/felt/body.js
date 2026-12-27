@@ -24,8 +24,10 @@ export class Body {
   torso(p) {
     const { hip, joints } = this
     if (p.y < hip) {
-      const k = 0.72 * smooth(hip + 0.02, hip - 0.22 * this.size, p.y)
-      const left = smooth(-0.13 * this.size, 0.13 * this.size, p.x)
+      // The back stays below somebody who sits, and only the front lies on the lap.
+      const front = smooth(-0.5, 0.8, p.z / Math.hypot(p.x, p.z, 1e-6))
+      const k = mix(0.1, 0.55, front) * smooth(hip + 0.02, hip - 0.22 * this.size, p.y)
+      const left = smooth(-0.24 * this.size, 0.24 * this.size, p.x)
       return [['Pelvis', 1 - k], ['LThigh', k * left], ['RThigh', k * (1 - left)]]
     }
     const chain = ['Pelvis', 'Spine', 'Spine1', 'Spine2']
@@ -132,6 +134,17 @@ export class Body {
       const last = sew.lathe([[-0.045, 0.045], [-0.03, 0.056, 0.05], [0.01, 0.063, 0.051], [0.06, 0.071, 0.053], [0.105, 0.064, 0.048], [0.14, 0.04, 0.034], [0.162, 0.008, 0.008], [0.165, 0]].map(([y, w, d = w]) => [y * k, w * k, d * k]), { around: 14, rows: 11, stitches: 32, ...mine })
       sew.tube([vec(0.035, -0.005, 0.004), vec(0.075, 0.03, 0.006), vec(0.088, 0.072, 0.006)].map((p) => p.multiplyScalar(k)), (t) => k * (0.031 - 0.006 * t), { around: 9, rows: 5, stitches: 16, ...mine, chart: 'plain', colour: tip ?? style.colour, from: last })
     }
+  }
+
+  /** A mug in the right mitten, for people who drink. `cup` has the directions up and ahead of the hand while it does that. */
+  mug(sew, { up, ahead }, { colour = '#b3262f', second = '#f3e9d6' } = {}) {
+    const k = this.size
+    const at = vec(0, 0.075 * k, 0).applyMatrix4(this.hand('R')).addScaledVector(ahead, 0.07 * k)
+    const matrix = matrixAt(at, up, ahead)
+    const mine = { matrix, bind: 'RHand', part: 'cup', colour }
+    sew.lathe([[-0.05, 0], [-0.05, 0.036], [-0.045, 0.043], [0.045, 0.047], [0.05, 0.044], [0.044, 0.038], [0.03, 0.036], [0.03, 0]].map((r) => r.map((v) => v * k)), { around: 16, rows: 12, yarn: 'knit', chart: 'zigzag', second, stitches: 32, ...mine })
+    sew.tube([vec(-0.042, 0.025, 0), vec(-0.075, 0.018, 0), vec(-0.075, -0.02, 0), vec(-0.042, -0.026, 0)].map((p) => p.multiplyScalar(k)), 0.009 * k, { around: 6, rows: 8, least: 1, ...mine })
+    sew.lathe([[0.032, 0.038], [0.036, 0.036], [0.044, 0.02], [0.045, 0]].map((r) => r.map((v) => v * k)), { around: 12, rows: 4, yarn: 'curls', ...mine, colour: '#fbf5ea' })
   }
 
   /** Two trousers, from the hips into the boots. */

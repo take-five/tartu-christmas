@@ -22,7 +22,7 @@ export function studentCap(sew, head, { crown, band, stripe }, { tilt = -0.1, ro
   sew.ball([0, 0.156 * k, 0], [0.02 * k, 0.01 * k, 0.02 * k], { around: 8, rows: 4, colour: band, ...mine, least: 1 })
 }
 
-const hairUnderCap = (sew, head, long) => head.hair(sew, { cap: 0.52, edge: (az) => mix(0.58, long, smooth(0.55, 1.4, Math.abs(az))) })
+const hairUnderCap = (sew, head, long) => head.hair(sew, { cap: 0.52, edge: (az) => mix(mix(0.58, long, smooth(0.55, 1.4, Math.abs(az))), Math.min(long, -0.6), smooth(1.6, 2.4, Math.abs(az))) })
 
 /** A ribbon in the colours of the cap across the chest. */
 function ribbon(sew, body, { crown, band, stripe }) {
