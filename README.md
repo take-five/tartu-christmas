@@ -7,6 +7,8 @@ This is a private hobby project. It is not connected with the places, companies 
 
 Page: https://take-five.github.io/tartu-christmas/
 
+With `?globe` at the end of the address, the page opens a small toy version of Raekoja plats inside a snow globe. Its code is in `src/globe/`.
+
 ## Run
 
 Node.js 24 or newer is needed.

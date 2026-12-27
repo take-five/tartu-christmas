@@ -258,7 +258,10 @@ async function start() {
   renderer.setAnimationLoop(loop)
 }
 
-start().catch((error) => {
+/** `?globe` opens the snow globe. The city then loads nothing. */
+const begin = new URLSearchParams(location.search).has('globe') ? async () => (await import('./globe/start.js')).startGlobe() : start
+
+begin().catch((error) => {
   console.error(error)
   status.textContent = `The scene could not start: ${error.message}`
 })
