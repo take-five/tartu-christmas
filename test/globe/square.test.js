@@ -55,3 +55,7 @@ test('paths of the city stay under the glass and do not lead through the gate pi
   assert.equal(holds({ line: [place(145, GATE.v), place(130, GATE.v)] }), true)
   assert.equal(holds({ line: [[0, 0], [900, 0]] }), false)
 })
+
+test('no view of the globe starts below the snow', () => {
+  for (const { name, from: [x, y, z] } of GLOBE_VIEWS) assert.ok(y > ground(x, z) + 0.6, `${name}: ${y}, ground ${ground(x, z)}`)
+})
