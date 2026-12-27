@@ -79,7 +79,7 @@ async function start(stage) {
   shadow.trim(renderer)
   Object.assign(materials, { bark: createTreeMaterial(field), spruce: createSpruceMaterial(field) })
   stage.dress(materials, field)
-  const trees = new Trees(scene, materials.bark, materials.spruce, quality.trees)
+  const trees = new Trees(scene, materials.bark, materials.spruce, stage.trees(quality.trees))
   const loader = stage.createLoader({
     town: city.town,
     fetchText: (name) => fetchFile(`./town/${name}`, 'text'),

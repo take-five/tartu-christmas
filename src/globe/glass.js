@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { createBeam } from './beam.js'
 import { GLASS } from './circle.js'
 import { HAZE, WINDOW } from './light.js'
 import { noise } from './magic/noise.js'
@@ -77,5 +78,6 @@ export function createGlass() {
   ball.frustumCulled = false
   // Everything else hides the glass, so it is drawn last of the solid things.
   ball.renderOrder = 1
+  ball.add(createBeam())
   return ball
 }
