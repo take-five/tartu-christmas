@@ -4,7 +4,8 @@ import { EAVE, LEDGE, RED_TOP } from '../../city/townHall/plan.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { rng } from '../../random.js'
 import { icicle } from '../magic/icicles.js'
-import { markOf, measure, windowsOn } from './read.js'
+import { split } from '../magic/bend.js'
+import { markOf, measure, startIn, windowsOn } from './read.js'
 import { lightWindows } from './house.js'
 import { HALO } from './roof.js'
 import { cut, reshape, swell, tallRoof } from './shape.js'
@@ -20,6 +21,10 @@ const RIDGE = EAVE + 9.6
 /** The tower is this much wider than the real one. The steep roof makes it higher in the same way. */
 const WIDER = 1.42
 const STEEP = 1.38
+/** The tower stands this much higher, so that the roof can rise to it below the clocks, in metres. */
+const LIFT = 1.3
+/** The share of the bend of the town that the tower does not take. With all of it the tower seems to slide off the roof. */
+const UPRIGHT = 0.92
 
 const matrix = (frame, s, y, d) => new THREE.Matrix4().makeRotationY(Math.atan2(frame.n[0], frame.n[1])).setPosition(...frame.at(s, y, d))
 
@@ -57,8 +62,14 @@ function wreath(ctx, wall, s, y, d, r, random, near) {
   if (near) bow(ctx, wall, s, y - r, d + 0.35, 0.62)
 }
 
+/** The share of the foot of the tower at a place beside it, from 1 at its walls to 0 on the roof. */
+function footAt(s, d) {
+  const [half, wide] = [1.9, 4.4]
+  return Math.max(0, 1 - Math.hypot(Math.max(0, Math.abs(s) - half), Math.max(0, Math.abs(d) - half)) / wide)
+}
+
 /** The town hall is the most magical house of the square: a tall crooked tower with a great clock and a star, garlands, and warm light. */
-export function addTownHall(ctx, { ring, ground, near }, build) {
+export function addTownHall(ctx, { ring, ground, near, bend }, build) {
   const mark = markOf(ctx)
   build()
   const walls = ring.map((_, i) => wallOf(ring, i))
@@ -72,38 +83,53 @@ export function addTownHall(ctx, { ring, ground, near }, build) {
   reshape(ctx, mark, tall)
 
   const middle = [0, 1].map((k) => ring.reduce((sum, p) => sum + p[k], 0) / ring.length)
-  const heightOf = (y) => tall(middle[0], base + RIDGE + y, middle[1], false)[1]
-  const ridge = heightOf(0)
+  const ridge = tall(middle[0], base + RIDGE, middle[1], false)[1]
+  const heightOf = (y) => tall(middle[0], base + RIDGE + y, middle[1], false)[1] + LIFT
   const { r, n } = front
-  const swing = (h) => 0.45 * Math.sin(Math.max(0, h) / 6.5)
   const frame = { r, n, at: (s, y, d) => [middle[0] + r[0] * s + n[0] * d, y, middle[1] + r[1] * s + n[1] * d] }
+  // The tower is only a little crooked. This takes away most of the bend that comes later, in all directions, because a tall narrow thing shows it most.
+  const still = bend.at(middle[0], ridge, middle[1])
+  const upright = (x, y, z) => {
+    const sway = 0.2 * Math.sin(Math.max(0, y - ridge) / 3.2)
+    const p = [x + r[0] * sway, y, z + r[1] * sway]
+    const move = bend.at(...p)
+    return p.map((v, k) => v - (move[k] - still[k]) * UPRIGHT)
+  }
   const inTower = measure(frame)
+  // The roof rises in a curve to the walls of the tower, so the tower grows out of it. In front the roof is far below its ridge and climbs more.
+  split(ctx.roof, () => true, { from: startIn(mark, ctx.roof).index, longest: (x, y, z) => { const [s, , d] = inTower(x, y, z); return footAt(s, d) ? (near ? 0.9 : 3) : Infinity } })
   reshape(ctx, mark, (x, y, z, isRoof) => {
     const [s, , d] = inTower(x, y, z)
+    const share = isRoof ? footAt(s, d) : 0
+    if (share > 0) return [x, y + (1.25 - (y - ridge) * 0.06) * share ** 1.6, z].map((v, k, p) => v + (upright(...p)[k] - v) * share)
     if (isRoof || y < ridge - 3 || Math.abs(s) > 3 || Math.abs(d) > 3) return [x, y, z]
+    // The lamps along the ridge stay on the roof.
+    if (Math.abs(d) < 0.5 && Math.abs(Math.abs(s) - 1.8) > 0.15 && y < ridge + 0.6 && y > ridge - 0.5) return [x, y, z]
     // The urns of the tower stand beside its round cornice, and here a visitor would see that.
-    const isUrn = y > heightOf(7.05) && Math.min(Math.abs(s), Math.abs(d)) > 1.5
+    const isUrn = y > heightOf(7.05) - LIFT && Math.min(Math.abs(s), Math.abs(d)) > 1.5
     const wide = isUrn ? WIDER * 0.76 : WIDER
     // The wider foot must still stand in the steep roof.
-    return frame.at(s * wide + swing(y - ridge), y < ridge - 0.5 ? y - 4 : y, d * wide)
+    return upright(...frame.at(s * wide, y < ridge - 0.5 ? y - 6 : y + LIFT, d * wide))
   })
   // The tower is almost black, and the night behind it is dark. Old copper shows its form.
   for (const { b, vertex } of mark.builders) if (b === ctx.paint || b === ctx.metal) for (let v = vertex; v < b.position.length / 3; v++) {
     if (b.position[v * 3 + 1] < ridge - 2 || Math.max(...b.color.slice(v * 3, v * 3 + 3)) > 0.05) continue
     COPPER.forEach((c, k) => { b.color[v * 3 + k] = c })
   }
+  const added = markOf(ctx)
   for (let k = 0; k < 4; k++) {
     const [c, s] = [[1, 0], [0, 1], [-1, 0], [0, -1]][k]
-    const y = ridge + 1.95
+    const y = ridge + 1.95 + LIFT
     const side = { r: r.map((v, i) => v * c - n[i] * s), n: n.map((v, i) => v * c + r[i] * s) }
-    side.at = (a, h, d) => { const [x, , z] = frame.at(swing(h - ridge), h, 0); return [x + side.r[0] * a + side.n[0] * d, h, z + side.r[1] * a + side.n[1] * d] }
+    side.at = (a, h, d) => { const [x, , z] = frame.at(0, h, 0); return [x + side.r[0] * a + side.n[0] * d, h, z + side.r[1] * a + side.n[1] * d] }
     clock(ctx, side, y, 2.62, near)
   }
   const top = heightOf(13.6)
-  const tip = frame.at(swing(top - ridge), top, 0)
+  const tip = frame.at(0, top, 0)
   star(ctx, tip, 1.7, Math.atan2(n[0], n[1]))
   ctx.bulbs.add(...tip, [0.75, 0.42, 0.16], 5.5, HALO)
-  ctx.bulbs.add(...frame.at(0, ridge + 2, 3.4), [0.2, 0.12, 0.055], 6, HALO)
+  ctx.bulbs.add(...frame.at(0, ridge + 2 + LIFT, 3.4), [0.2, 0.12, 0.055], 6, HALO)
+  reshape(ctx, added, upright)
   for (const [y, d, power] of [[ridge + 2, 5.5, 60], [ridge + 9, 4.5, 40]]) for (const side of [-1, 1]) ctx.field.add(...frame.at(side * 2.5, y, side * d), '#ffae5c', power, 13)
 
   for (const wall of walls) {

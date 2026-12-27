@@ -79,14 +79,15 @@ const LISTS = ['position', 'normal', 'uv', 'color', 'win', 'surf']
 
 /**
  * Halves the long edges of triangles with a high corner until none is longer than `longest`. Only the length counts, so two triangles
- * beside an edge agree.
+ * beside an edge agree. `longest` can also be a function of the middle (x, y, z) of an edge.
  * `spans` are ranges [start, count] of the index, and they keep their triangles. Triangles before `from` stay as they are.
  */
 export function split(builder, isHigh, { spans = [], from = 0, longest = LONGEST } = {}) {
   const { position: p, index } = builder
   const lists = LISTS.filter((l) => builder[l].length).map((l) => [builder[l], SIZE[l]])
   const middles = new Map()
-  const isLong = (a, b) => Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]) > longest
+  const limit = typeof longest === 'function' ? (a, b) => longest(...[0, 1, 2].map((k) => (p[a * 3 + k] + p[b * 3 + k]) / 2)) : () => longest
+  const isLong = (a, b) => Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]) > limit(a, b)
   const middle = (a, b) => {
     const id = a < b ? a * 4294967 + b : b * 4294967 + a
     let m = middles.get(id)

@@ -45,7 +45,7 @@ export function magic({ decks, terrain }) {
     house: (ctx, options, build) => addHouse(ctx, { ...options, ground }, build),
     landmark(ctx, site, build) {
       const add = OWN[site.id]
-      if (add) add(ctx, { ring: site.ring, ground: site.ground, near: !site.far }, build)
+      if (add) add(ctx, { ring: site.ring, ground: site.ground, near: !site.far, bend }, build)
       else build()
     },
     tile(ctx, { near, tx, tz, trees }) {
