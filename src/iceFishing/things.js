@@ -72,13 +72,13 @@ export const obstacles = () => [
   ...[SPARE, LANTERN, BUCKET].map(([x, z]) => ({ x, z, r: 0.12 })),
 ]
 
-/** Adds the things of the fishers to the pieces of the ice. */
-export function addThings(pieces) {
-  const put = (parts, [x, z], heading, tilt = 0) => {
-    const matrix = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, heading, tilt * 0.6, 'YXZ')).setPosition(x, RISE, z)
+/** Adds the things of the fishers to the pieces of the ice. The boxes sink into it by `lower`. */
+export function addThings(pieces, lower = 0) {
+  const put = (parts, [x, z], heading, tilt = 0, y = RISE) => {
+    const matrix = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, heading, tilt * 0.6, 'YXZ')).setPosition(x, y, z)
     for (const [geometry, colour, kind = KIND.thing] of parts) pieces.shape(geometry, matrix, { colour, kind })
   }
-  SEATS.forEach(({ x, z, heading }, i) => put(fishingBox(BOXES[i]), [x, z], heading))
+  SEATS.forEach(({ x, z, heading }, i) => put(fishingBox(BOXES[i]), [x, z], heading, 0, RISE - lower))
   put(drill(), SPARE, 0.7, 0.05)
   put(lantern(), LANTERN, 0.4)
   put(flask(), FLASK, 0)
