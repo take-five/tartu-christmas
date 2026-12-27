@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
 import { WAKE_PARS } from './wake/shader.js'
-import { FROST, WINDOW_WAKE, dressBulbsForWake, dressGlow } from './wake/look.js'
+import { FERNS, FROST, WINDOW_WAKE, dressBulbsForWake, dressGlow } from './wake/look.js'
 
 /** The light of the lamps is known here. A second look into the light field for each small thing would cost more than the thing. */
 const LAMPLIT = ['vec3 lfC = lfHere.color * occlusion;', 'vec3 lfC = lfHere.color * occlusion;\n    totalEmissiveRadiance += flash * lfHere.color;']
@@ -167,7 +167,7 @@ export function dressMaterials(materials, field) {
   glaze(materials.brick, { surface: BRICK })
   glaze(materials.metal, { surface: FROST })
   glaze(materials.snow, { pars: SPARKLE, surface: SNOW, vertex: LONG_ICICLES })
-  glaze(materials.window, { surface: WINDOW })
+  glaze(materials.window, { pars: FERNS, surface: WINDOW })
   glaze(materials.bark, { swap: [TWIGS], surface: 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.07, 0.1 ), 0.55 * ( 1.0 - smoothstep( 0.2, 0.6, diffuseColor.b ) ) );' })
   glaze(materials.spruce, { swap: [['smoothstep( 0.24, 0.32, patches', 'smoothstep( 0.1, 0.2, patches'], ['vec3( 0.62, 0.68, 0.78 )', 'vec3( 0.74, 0.77, 0.88 )']], surface: 'diffuseColor.rgb *= vec3( 1.0, 1.05, 1.15 );' })
   materials.dressGround = (material) => glaze(material, {
