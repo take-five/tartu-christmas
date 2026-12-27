@@ -33,25 +33,26 @@ export class PeopleRenderer {
     scene.add(this.contacts)
   }
 
-  /** People with this character stay invisible until this call. Returns the new meshes. */
+  /** People with this character stay invisible until this call. Characters with the same `levels` are drawn together. Returns the new meshes. */
   add(character) {
+    if (this.batches.has(character.levels)) return []
     const batches = character.levels.map((geometry, level) => new Batch(geometry, character.material, level ? this.capacity : this.detailed))
     this.scene.add(...batches.map((b) => b.mesh))
-    this.batches.set(character, batches)
-    this.waiting.push(character)
+    this.batches.set(character.levels, batches)
+    this.waiting.push(character.levels)
     return batches.map((b) => b.mesh)
   }
 
   /** Frees the memory of a character that nobody has any more. */
-  remove(character) {
-    for (const { mesh } of this.batches.get(character)) {
+  remove({ levels }) {
+    for (const { mesh } of this.batches.get(levels)) {
       this.scene.remove(mesh)
       mesh.geometry.dispose()
       mesh.dispose()
     }
-    this.batches.delete(character)
-    this.ready.delete(character)
-    this.waiting = this.waiting.filter((c) => c !== character)
+    this.batches.delete(levels)
+    this.ready.delete(levels)
+    this.waiting = this.waiting.filter((other) => other !== levels)
   }
 
   /** Whether a person at this place is inside the view. Set by the last update. */
@@ -65,12 +66,12 @@ export class PeopleRenderer {
     if (this.waiting.length) this.ready.add(this.waiting.shift())
     camera.updateMatrixWorld()
     this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-    const drawn = pickLevels(people, camera.position, (p) => this.ready.has(p.character) && this.sees(p.x, p.y, p.z), this.detailed, this.middle)
+    const drawn = pickLevels(people, camera.position, (p) => this.ready.has(p.character.levels) && this.sees(p.x, p.y, p.z), this.detailed, this.middle)
     const placed = new THREE.Matrix4()
     const flat = new THREE.Matrix4()
     let contacts = 0
     for (const p of drawn) {
-      this.batches.get(p.character)[p.level].add(p, placeOf(p, placed))
+      this.batches.get(p.character.levels)[p.level].add(p, placeOf(p, placed))
       if (p.reach < CONTACT_RANGE && (!p.inside || p.slope)) this.contacts.setMatrixAt(contacts++, flatOn(p, flat))
     }
     for (const spot of spots) if (camera.position.distanceTo(spot) < CONTACT_RANGE && this.sees(spot.x, spot.y, spot.z)) this.contacts.setMatrixAt(contacts++, flatOn(spot, flat))

@@ -3,9 +3,8 @@ Their bones are in src/globe/felt/heroes/students.js. The lids turn, and the mou
 import numpy as np
 import parts
 import wool
-from kit import threads
 from otter import boots
-from parts import HALF, Face, Wrap, along, angles, fur, only
+from parts import HALF, Face, Wrap, along, fur, only
 from shape import (TURN, Creases, ball, bar, cut, egg, frame, join, lathe, layers, mix, moved, noise, placed, rgb, rotation, scattered, smooth, tube, unit,
                    vec)
 
@@ -177,7 +176,7 @@ def him(fig):
     umbrella(fig)
 
 
-def boy_hair(fig, face, c, colour):
+def boy_hair(fig, face, c, colour, **dyed):
     base = rgb(colour)
     relief, tone = parts.yarn_hair(c, (0.75, -0.45, -0.5), 0.014, 3)
     line = lambda a: mix(0.62, -0.02, smooth(0.65, 1.15, a)) - 0.62 * smooth(1.72, 2.3, a)
@@ -187,7 +186,7 @@ def boy_hair(fig, face, c, colour):
         t = np.asarray(v, float)
         p = face.surface.on(a, mix(line(np.abs(a)), 1.5, t))
         return p + unit(p - c) * (0.03 * np.clip(t / 0.1, 0, 1) ** 0.5)[..., None]
-    fig.add('Hair', shell, (30, 9), only('Head'), tone(base), relief, density=1.0, fine=0.0022, fibres=fur(4000, 0.028, 0.0008, 0.95, None, 0.9, 0.2), counts=[(30, 9), (14, 4), (8, 3)])
+    fig.add('Hair', shell, (30, 9), only('Head'), tone(base), relief, density=1.0, fine=0.0022, fibres=fur(4000, 0.028, 0.0008, 0.95, None, 0.9, 0.2), counts=[(30, 9), (14, 4), (8, 3)], **dyed)
     # A fringe comes out below the peak of the cap and falls to one side.
     for i, (a0, a1, low, r) in enumerate(((0.3, 0.72, 0.43, 0.019), (0.12, 0.5, 0.44, 0.02), (-0.08, 0.27, 0.43, 0.021), (-0.28, 0.04, 0.46, 0.02), (-0.46, -0.6, 0.38, 0.019), (-0.68, -0.92, 0.08, 0.018), (0.62, 0.98, 0.12, 0.018), (-0.88, -1.12, -0.04, 0.017), (0.84, 1.16, -0.02, 0.017))):
         at = [face.on(mix(a0, a1, t ** 1.3), mix(0.62, low, t ** 0.8), 0.018 + 0.022 * np.sin(t * 2.7)) for t in np.linspace(0, 1, 6)]
@@ -196,19 +195,20 @@ def boy_hair(fig, face, c, colour):
         lock = tube(at, [[0, r], [0.4, r * 1.05], [0.75, r * 0.8], [1, r * 0.2]], flat=0.62)
         strands = lambda s: np.sqrt(np.clip(1 - (((s.u * n + s.along * 2) % 1 - 0.5) * 2) ** 2, 0, 1))
         twist = lambda s: 0.5 + 0.5 * np.sin((s.along / 0.011 + (s.u * n) % 1) * TURN)
-        fig.add(f'Fringe{i}', lock, (7, 6), only('Head'), lambda s: wool.hues(base, s.p, 0.14) * (mix(0.4, 1.0, strands(s)) + 0.16 * twist(s))[..., None], lambda s: 0.0055 * strands(s) + 0.0012 * twist(s), density=1.0, fine=0.0018, fibres=fur(260, 0.024, 0.0008, 0.93, None, 0.8, 0.2), counts=[(7, 6), (4, 3), (3, 2)])
+        fig.add(f'Fringe{i}', lock, (7, 6), only('Head'), lambda s: wool.hues(base, s.p, 0.14) * (mix(0.4, 1.0, strands(s)) + 0.16 * twist(s))[..., None], lambda s: 0.0055 * strands(s) + 0.0012 * twist(s), density=1.0, fine=0.0018, fibres=fur(260, 0.024, 0.0008, 0.93, None, 0.8, 0.2), counts=[(7, 6), (4, 3), (3, 2)], **dyed)
 
 
-def cap(fig, y0):
+def cap(fig, y0, colour=GOLD, ribbon=('#2f5f9a', '#1f1e26', CREAM), **dyed):
     """The flat cap of a student. Its crown is soft and has moved to one side."""
     m = placed((0.004, y0 + 0.128, -0.018), rotation(x=-0.2, z=0.13))
-    gold = lambda s: wool.hues(rgb(GOLD), s.p, 0.1)
+    gold = lambda s: wool.hues(rgb(colour), s.p, 0.1)
     band = lathe([[0.0, 0.188, 0.186], [-0.01, 0.206, 0.203], [0.0, 0.214, 0.211], [0.03, 0.217, 0.213], [0.058, 0.215, 0.211], [0.064, 0.203, 0.2]])
 
     def stripes(s):
         t = (s.p - m[:3, 3]) @ m[:3, 1]
-        return np.where((np.abs(t - 0.012) < 0.0065)[..., None], rgb('#2f5f9a'), np.where((np.abs(t - 0.029) < 0.0065)[..., None], rgb('#1f1e26'), np.where((np.abs(t - 0.046) < 0.0065)[..., None], rgb(CREAM), rgb(GOLD) * 0.8)))
-    fig.add('CapBand', moved(band, m), (26, 6), only('Head'), stripes, lambda s: 0.0016 * np.abs(np.sin(s.along * 520)), density=1.1, counts=[(26, 6), (13, 3), (8, 2)])
+        return np.where((np.abs(t - 0.012) < 0.0065)[..., None], rgb(ribbon[0]), np.where((np.abs(t - 0.029) < 0.0065)[..., None], rgb(ribbon[1]), np.where((np.abs(t - 0.046) < 0.0065)[..., None], rgb(ribbon[2]), rgb(colour) * 0.8)))
+    worn = {'worn': dyed.get('worn', 'all')}
+    fig.add('CapBand', moved(band, m), (26, 6), only('Head'), stripes, lambda s: 0.0016 * np.abs(np.sin(s.along * 520)), density=1.1, counts=[(26, 6), (13, 3), (8, 2)], **worn)
     fold = Creases([[0.15, 0.3, 0.4, 0.42, 0.06, 0.012], [0.6, 0.35, 0.85, 0.28, 0.06, 0.013], [0.9, 0.62, 1.2, 0.55, 0.07, 0.01], [0.4, 0.66, 0.62, 0.6, 0.07, 0.009]], wide=2.6)
 
     def slump(p, a, v):
@@ -218,18 +218,18 @@ def cap(fig, y0):
         q[..., 1] -= smooth(0.0, -0.3, q[..., 0]) * 0.035 * k
         return q
     crown = lathe([[0.052, 0.205, 0.202], [0.066, 0.225, 0.222], [0.088, 0.268, 0.262], [0.112, 0.29, 0.283], [0.13, 0.287, 0.28], [0.148, 0.24, 0.235], [0.156, 0.14, 0.137], [0.158, 0.0, 0.0]], slump)
-    fig.add('CapCrown', moved(crown, m), (30, 12), only('Head'), gold, lambda s: wool.felt(s.p, 0.0018), density=1.0, fibres=fur(11000, 0.018, 0.0008, 0.95, None, 1.0, 0.12), counts=[(30, 12), (15, 5), (9, 3)])
+    fig.add('CapCrown', moved(crown, m), (30, 12), only('Head'), gold, lambda s: wool.felt(s.p, 0.0018), density=1.0, fibres=fur(11000, 0.018, 0.0008, 0.95, None, 1.0, 0.12), counts=[(30, 12), (15, 5), (9, 3)], **dyed)
     # A cord on the edge of the crown, in which the two halves are sewn together.
     a = np.linspace(-np.pi, np.pi, 41)
     edge = slump(np.stack([np.sin(a) * 0.291, 0 * a + 0.122, np.cos(a) * 0.284], -1), a, 0 * a + 0.5) @ m[:3, :3].T + m[:3, 3]
-    parts.cord(fig, 'CapCord', edge, 0.0085, only('Head'), CREAM, low=(5, 40), counts=[(5, 40), (3, 18), (3, 9)], density=0.6)
-    fig.add('CapButton', moved(ball((-0.022, 0.158, -0.012), (0.02, 0.014, 0.02)), m), (8, 5), only('Head'), lambda s: wool.hues(rgb('#1f1e26'), s.p, 0.1), density=0.7, levels=(0, 1), counts=[(8, 5), (5, 3), (3, 2)])
+    parts.cord(fig, 'CapCord', edge, 0.0085, only('Head'), CREAM, low=(5, 40), counts=[(5, 40), (3, 18), (3, 9)], density=0.6, **worn)
+    fig.add('CapButton', moved(ball((-0.022, 0.158, -0.012), (0.02, 0.014, 0.02)), m), (8, 5), only('Head'), lambda s: wool.hues(rgb('#1f1e26'), s.p, 0.1), density=0.7, levels=(0, 1), counts=[(8, 5), (5, 3), (3, 2)], **worn)
 
     def visor(x, t, lift):
         a_ = x * 0.98
         r = mix(0.196, 0.292 - 0.055 * np.abs(x) ** 2.4, t)
         return np.stack([np.sin(a_) * r, 0.004 + lift - 0.052 * t - 0.03 * x * x * t, np.cos(a_) * r * 0.985], -1)
-    fig.add('Visor', moved(parts.slab(visor, 0.009, 0.06), m), (18, 5), only('Head'), '#1c1a20', lambda s: 0.0004 * noise(s.p, 0.02), flags=1, open_cage=0.8, density=0.7, counts=[(18, 5), (9, 2), (6, 1)])
+    fig.add('Visor', moved(parts.slab(visor, 0.009, 0.06), m), (18, 5), only('Head'), '#1c1a20', lambda s: 0.0004 * noise(s.p, 0.02), flags=1, open_cage=0.8, density=0.7, counts=[(18, 5), (9, 2), (6, 1)], **worn)
 
 
 RIBS, WIDE, HIGH, POLE = 8, 0.92, 0.42, 0.98

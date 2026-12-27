@@ -1,7 +1,7 @@
 import { BLADE } from '../../people/gear/skates.js'
 import { act, createFigure, face } from './figures.js'
 
-/** The grown otter and the young one, see felt/folk. */
+/** The grown otter and the young one, see felt/figures/casting.js. */
 const WHO = [{ ids: ['m8'], late: 0 }, { ids: ['c5'], late: 0.9 }, { ids: ['c5'], late: 1.7 }]
 /** The middle of their figure of eight beside Kaarsild, its half lengths along and across the river, and the direction of the river [x, z]. */
 export const ICE = { middle: [200.5, -58], along: 13, across: 6.5, way: [0.418, 0.908] }

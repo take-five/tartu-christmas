@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { lit } from '../../../light/LightField.js'
 import { FADE, FAR } from '../../../people/levels.js'
 import { REACH } from '../../../people/material.js'
-import { POSE_VERTEX, ROOM_LIGHT, SHINE, frost, posed } from '../material.js'
+import { POSE_VERTEX, ROOM_LIGHT, SHINE, frost, posed } from './crowd.js'
 
 /** The bits of the last byte of `ink`, as in tools/globe/figures/kit.py. */
 const [GLOSS, FIBRE, CUP, METAL, DYED, LOCK, GLOW, TURNING] = [1, 2, 4, 8, 16, 32, 64, 128]
@@ -143,7 +143,9 @@ export function figureMaterial(field, { colour, relief, bones, pivot, dyes, ward
       ? posed(shader.vertexShader).replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};
         sew( colourOf() );
         vStyle = dressB.w;
-        transformed = neckPivot + turnedHead * ( transformed - neckPivot );`)
+        // A child has a larger head for its size.
+        float young = smoothstep( 0.86, 0.74, length( instanceMatrix[ 1 ].xyz ) );
+        transformed = neckPivot + turnedHead * ( transformed - neckPivot ) * ( 1.0 + 0.2 * young * ofHead );`)
       // The inverse of each bone has the REACH in it.
       : shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         sew( 0 );

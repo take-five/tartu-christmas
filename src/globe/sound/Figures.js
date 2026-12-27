@@ -8,9 +8,8 @@ const [NEAR, REACH] = [1.2, 7]
 const LOUD = { small: 0.09, large: 0.11, bear: 0.13 }
 /** Seconds between two voices, and until the same figure speaks again. */
 const [PAUSE, AGAIN] = [[5, 13], 30]
-const BEAR = 'm7'
 
-export const voiceOf = ({ id, age }) => (id === BEAR ? 'bear' : age === 'child' ? 'small' : 'large')
+export const voiceOf = ({ figure, age }) => (figure === 'bear' && age !== 'child' ? 'bear' : age === 'child' ? 'small' : 'large')
 
 /** Now and then one of the figures beside the player says something without words. One voice at a time, and those who move their mouth come first. */
 export class Figures {

@@ -8,8 +8,9 @@ import { HER, HIM, jointsOf } from '../../../src/globe/felt/heroes/students.js'
 
 const { characters } = await felt()
 const out = {}
-for (const id of Object.keys(FIGURES)) {
-  const { skeleton: { names, rest }, cup } = characters.find((c) => c.id === id)
+for (const [id, { build, clips }] of Object.entries(FIGURES)) {
+  // A new figure has no file yet, so another one with the same build is read.
+  const { skeleton: { names, rest }, cup } = characters.find((c) => FIGURES[c.figure].build === build && c.animations === clips)
   const joints = Object.fromEntries(names.map((name, i) => [name, [12, 13, 14].map((k) => rest[i].elements[k])]))
   out[id] = { names, joints, cup: cup && { up: cup.up.toArray(), ahead: cup.ahead.toArray() } }
 }

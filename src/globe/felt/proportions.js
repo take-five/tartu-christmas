@@ -15,16 +15,6 @@ const MOST = 0.11
 /** A hand stays this far from the outside of the coat, in metres. */
 const CLEAR = 0.05
 
-/**
- * The sizes of a soft figure, in metres: `hip` and `shoulder` are [to the side, up], `head` is the height of the joint of the head, and `skull` its middle.
- * `arm` is the length of an arm as a share of the recorded one, and `girth` lists [up, half width, half depth] of the coat, for the hands.
- */
-export const BUILDS = {
-  adult: { hip: [0.115, 0.5], shoulder: [0.215, 0.9], head: 0.985, skull: 1.235, crown: 1.5, arm: 0.76, girth: [[0, 0.3, 0.3], [0.3, 0.34, 0.33], [0.55, 0.315, 0.31], [0.75, 0.27, 0.27], [0.9, 0.2, 0.2], [0.98, 0.2, 0.24], [1.15, 0.28, 0.27], [1.35, 0.27, 0.26], [1.52, 0.1, 0.1]] },
-  child: { hip: [0.1, 0.36], shoulder: [0.175, 0.66], head: 0.725, skull: 0.955, crown: 1.2, arm: 0.74, girth: [[0, 0.24, 0.24], [0.2, 0.275, 0.27], [0.4, 0.26, 0.255], [0.55, 0.22, 0.22], [0.67, 0.165, 0.17], [0.74, 0.2, 0.22], [0.88, 0.26, 0.25], [1.05, 0.25, 0.24], [1.22, 0.1, 0.1]] },
-  bear: { hip: [0.13, 0.46], shoulder: [0.27, 0.95], head: 1.03, skull: 1.27, crown: 1.52, arm: 0.86, girth: [[0, 0.36, 0.36], [0.3, 0.42, 0.42], [0.55, 0.405, 0.42], [0.8, 0.33, 0.33], [0.95, 0.24, 0.24], [1.04, 0.22, 0.26], [1.2, 0.29, 0.3], [1.4, 0.27, 0.26], [1.55, 0.1, 0.1]] },
-}
-
 const between = (rows, at, k = 1) => {
   if (at <= rows[0][0]) return rows[0][k]
   const i = rows.findIndex(([y]) => y >= at)
@@ -33,8 +23,8 @@ const between = (rows, at, k = 1) => {
   return a[k] + ((b[k] - a[k]) * (at - a[0])) / (b[0] - a[0])
 }
 
-/** The joints of a soft figure in the pose of the files. All bones keep their directions, so a recorded turn means the same for both. */
-export function softRest(names, parents, rest, build) {
+/** The joints of a soft figure in the pose of the files. All bones keep their directions, so a recorded turn means the same for both. `made` replaces the joints. */
+export function softRest(names, parents, rest, build, made) {
   const old = rest.map((m) => new THREE.Vector3().setFromMatrixPosition(m))
   const at = (name) => names.indexOf(name)
   const leg = build.hip[1] / old[at('LThigh')].y
@@ -53,7 +43,8 @@ export function softRest(names, parents, rest, build) {
       joints[i] = old[i].clone().sub(old[parents[i]]).multiplyScalar(share).add(joints[parents[i]])
     }
   })
-  return { leg, joints, rest: rest.map((m, i) => m.clone().setPosition(joints[i])) }
+  const places = made ?? joints
+  return { leg, joints: places, rest: rest.map((m, i) => m.clone().setPosition(places[i])) }
 }
 
 /** The bones above each bone in the order of the files. The thighs hang from the spine there, but the hips carry them. */
@@ -64,10 +55,10 @@ export function parentsOf(names, bones) {
 /**
  * Gives the recorded poses to a soft figure: { data, clips } like bakeClips(). The legs keep all angles, so the feet do not slide.
  * The hands go to the same places on the new body, for example to the mouth, and never into the coat.
- * `eye` is the height of the recorded eyes. It is a generator, because it takes some tenths of a second.
+ * `eye` is the height of the recorded eyes, and `joints` the places of the joints of a mesh that was made for another recording. It is a generator, because it takes some tenths of a second.
  */
-export function* softPoses({ data, width, height, clips }, { names, parents, rest }, build, eye) {
-  const soft = softRest(names, parents, rest, build)
+export function* softPoses({ data, width, height, clips }, { names, parents, rest }, build, eye, joints) {
+  const soft = softRest(names, parents, rest, build, joints)
   const old = rest.map((m) => new THREE.Vector3().setFromMatrixPosition(m))
   const count = names.length
   const at = (name) => names.indexOf(name)

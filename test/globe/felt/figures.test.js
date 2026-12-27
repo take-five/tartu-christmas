@@ -14,7 +14,8 @@ import { HER, HIM, jointsOf } from '../../../src/globe/felt/heroes/students.js'
 import { felt } from './folk.js'
 
 const { characters } = await felt()
-const made = characters.filter(({ id }) => FIGURES[id])
+/** One of each figure with the clips for which it was modelled. */
+const made = Object.entries(FIGURES).map(([name, { clips }]) => characters.find((c) => c.figure === name && c.animations === clips && !c.only))
 
 /** The most triangles of a figure from Blender on the three levels. */
 const MOST = [22500, 5300, 1700]
@@ -35,12 +36,22 @@ function posed(character, level, clip, t) {
   })
 }
 
-test('the four figures come from Blender and stay below the limit of triangles', () => {
-  assert.deepEqual(made.map(({ id }) => id).sort(), Object.keys(FIGURES).sort())
-  for (const { id, levels } of made) {
-    assert.ok(levels[0].attributes.ink.itemSize === 4 && levels[0].attributes.uv, `${id} was sewn by code`)
-    levels.forEach(({ index }, i) => assert.ok(index.count / 3 <= MOST[i], `${id}, level ${i}: ${index.count / 3}`))
+test('every figure stays below the limit of triangles', () => {
+  for (const { figure, levels } of made) levels.forEach(({ index }, i) => assert.ok(index.count / 3 <= MOST[i], `${figure}, level ${i}: ${index.count / 3}`))
+})
+
+test('those with the same figure and the same clips are drawn together, and the crowd needs few textures of poses', () => {
+  for (const a of characters) for (const b of characters) {
+    const isSame = a.figure === b.figure && a.animations === b.animations && a.only === b.only
+    assert.equal(a.levels === b.levels, isSame, `${a.id} and ${b.id}`)
   }
+  assert.ok(new Set(characters.map((c) => c.levels)).size <= 16)
+  assert.ok(new Set(characters.map((c) => c.bones)).size <= 8)
+})
+
+test('a child is a smaller figure', () => {
+  const children = characters.filter((c) => c.age === 'child' && c.figure !== 'helper')
+  assert.ok(children.length > 3 && children.every((c) => c.size > 0.6 && c.size < 0.75))
 })
 
 test('the best level is only for figures beside the player', () => {
@@ -57,7 +68,7 @@ test('a figure and its picture are below 1 MB', () => {
 })
 
 test('the boots stand on the ground', () => {
-  for (const { id, levels } of made) for (const { attributes: { position } } of levels) {
+  for (const { figure: id, levels } of made) for (const { attributes: { position } } of levels) {
     const low = Math.min(...Array.from({ length: position.count }, (_, i) => position.getY(i) * REACH))
     assert.ok(low > -0.03 && low < 0.03, `${id}: ${low}`)
   }
@@ -77,7 +88,7 @@ test('no triangle is torn when a figure walks or sits', () => {
         if (Math.floor(ink.getW(a) / CUP) % 2) continue
         for (const [p, q] of [[a, b], [b, c]]) most = Math.max(most, points[p].distanceTo(points[q]) - rest[p].distanceTo(rest[q]))
       }
-      assert.ok(most < 0.25, `${character.id} ${clip}: ${most.toFixed(2)} m longer`)
+      assert.ok(most < 0.25, `${character.figure} ${clip}: ${most.toFixed(2)} m longer`)
     }
   }
 })

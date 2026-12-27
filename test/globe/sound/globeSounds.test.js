@@ -20,7 +20,7 @@ const city = { terrain: { ground: () => 0, water: () => true, level: 0 }, buildi
 const [x, z] = place(26, -7)
 const walker = { x, y: 1.7, z, yaw: 0, floor: 0, stride: 0, speed: { x: 0, z: 0 }, free: false, seat: null }
 const person = (id, age, at, more) => ({ x: x + at, y: 0, z, kind: 'stand', character: { id, age }, ...more })
-const people = [person('m1', 'adult', 2), person('c1', 'child', 3), person('m7', 'adult', -2)]
+const people = [person('m1', 'adult', 2), person('c1', 'child', 3), { ...person('m7', 'adult', -2), character: { id: 'm3', age: 'adult', figure: 'bear' } }]
 const concert = (piece) => Object.assign(new Performance(piece, { near: 9, reach: 85, loudness: 0.4 }, { random: rng(1), first: [1, 1], pause: [30, 30] }), { x: x + 5, y: 1.6, z })
 
 /** Runs a world for some seconds as the page does. */

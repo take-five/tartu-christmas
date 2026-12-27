@@ -61,7 +61,7 @@ export class WindowGuests {
     }
     for (const model of this.shown.values()) {
       if (model.isOpen) this.#fade(model, dt, crowd)
-      else if (this.furniture && !model.leaves && model.people.every(({ character }) => crowd.drawing.ready.has(character))) this.#open(model)
+      else if (this.furniture && !model.leaves && model.people.every(({ character }) => crowd.drawing.ready.has(character.levels))) this.#open(model)
       if (!model.isOpen) continue
       movePeople(model.people, dt, model.room.frame, player)
       crowd.indoors = [...crowd.indoors, ...model.people]
