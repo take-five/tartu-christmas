@@ -5,6 +5,7 @@ import { describe, unpacked } from '../../people/characters.js'
 import { bakeClips, boneTexture } from '../../people/clips.js'
 import { pivotOf } from '../../people/gaze.js'
 import { short } from '../../people/moves/Rig.js'
+import { MIDDLE } from '../../people/levels.js'
 import { movesFrom } from '../../people/moves/index.js'
 import { Sewing, mix, smooth } from './Sewing.js'
 import { Body } from './body.js'
@@ -21,6 +22,9 @@ const LEVELS = [0, 1, 2]
 const FUZZ = 1000
 /** Half width, half height and half depth of a head, in metres. */
 const SKULLS = { adult: [0.285, 0.258, 0.265], child: [0.255, 0.235, 0.24], bear: [0.305, 0.265, 0.28] }
+
+/** A figure from Blender has more triangles and its fibres end here, so its best level is only for those beside the player. In metres. */
+const NEAR_STEPS = [8, MIDDLE]
 
 /** Short legs take quicker steps. */
 const HASTE = 1.3
@@ -141,6 +145,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
       const { levels, material } = figure
         ? { levels: figure.levels, material: figureMaterial(field, { ...figure, bones: texture, pivot: skeleton.pivot, dyes: dyesOf(sizes.wool, sizes.dyes) }) }
         : { levels: sewFigure(character.id, skeleton.names, joints, buildOf(character), cup), material: feltMaterial(field, { bones: texture, pivot: skeleton.pivot }) }
+      if (figure) character.steps = NEAR_STEPS
       yield Object.assign(character, { eye: sizes.skull, cup, skeleton, bake, bones: texture, material, levels })
     }
     recordings.clear()

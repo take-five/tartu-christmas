@@ -9,7 +9,7 @@ export const FADE = 128
 // this, two people at the same distance would swap levels in every frame.
 const KEEP = [0.85, 0.95, 1]
 
-/** Sets `level` on every person (-1 is not drawn) and returns those to draw. A person with `steps` gets a simpler level already from these two distances. At most `detailed` people get the best level, and those beyond `middle` metres the simplest one. */
+/** Sets `level` on every person (-1 is not drawn) and returns those to draw. A person or a character with `steps` gets a simpler level already from these two distances. At most `detailed` people get the best level, and those beyond `middle` metres the simplest one. */
 export function pickLevels(people, eye, sees, detailed = NEAREST, middle = MIDDLE) {
   const drawn = []
   for (const p of people) {
@@ -23,7 +23,7 @@ export function pickLevels(people, eye, sees, detailed = NEAREST, middle = MIDDL
   }
   drawn.sort((a, b) => a.reach - b.reach)
   drawn.forEach((p, i) => {
-    const [first, second] = p.steps ?? [Infinity, middle]
+    const [first, second] = p.steps ?? p.character?.steps ?? [Infinity, middle]
     p.level = p.reach >= Math.min(second, middle) ? 2 : i < detailed && p.reach < first ? 0 : 1
   })
   return drawn

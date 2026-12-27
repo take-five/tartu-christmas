@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
+import { FIGURES } from '../../../src/globe/felt/figures/builds.js'
 import { FELT_SCENES } from '../../../src/globe/felt/scenes.js'
 import { boneMatrix } from '../../../src/people/gear/bone.js'
 import { BLADE, fitSkates } from '../../../src/people/gear/skates.js'
@@ -30,13 +31,16 @@ test('every character of the town has a body of felt, and the bodies of real peo
 /** The mean of the real people on the three levels, from public/people. */
 const REAL = [13015, 3542, 1229]
 
-test('a figure has no more triangles than a real person, and each point hangs on bones with a full weight', () => {
-  const average = [0, 1, 2].map((level) => characters.reduce((sum, c) => sum + c.levels[level].index.count / 3, 0) / characters.length)
+test('a sewn figure has no more triangles than a real person, and each point hangs on bones with a full weight', () => {
+  // Those from Blender have their own limits in figures.test.js.
+  const sewn = characters.filter(({ id }) => !FIGURES[id])
+  const average = [0, 1, 2].map((level) => sewn.reduce((sum, c) => sum + c.levels[level].index.count / 3, 0) / sewn.length)
   assert.ok(average.every((v, i) => v < REAL[i]), average.join())
   for (const { id, levels } of characters) for (const { attributes: { position, skinWeight } } of levels) {
-    assert.ok(position.array.every(Number.isFinite), id)
+    const places = Array.from({ length: position.count * 3 }, (_, i) => position.getComponent(Math.floor(i / 3), i % 3))
+    assert.ok(places.every(Number.isFinite), id)
     for (let i = 0; i < skinWeight.count; i++) assert.equal(skinWeight.array.slice(i * 4, i * 4 + 4).reduce((a, b) => a + b), 255, `${id}, point ${i}`)
-    assert.ok(position.array.every((v) => Math.abs(v * REACH) < 2.2), `${id} is larger than a person`)
+    assert.ok(places.every((v) => Math.abs(v * REACH) < 2.2), `${id} is larger than a person`)
   }
 })
 
