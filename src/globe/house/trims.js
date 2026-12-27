@@ -90,7 +90,7 @@ export function candles(ctx, wall, o) {
 export function bracket(ctx, wall, s, y, reach, colour, near) {
   const line = [[0.04, 0], [1, 0], [1, 0.16], [0.86, 0.26], [0.66, 0.26], [0.56, 0.42], [0.4, 0.55], [0.32, 0.8], [0.2, 0.98], [0.22, 1.14], [0.04, 1.2]].map(([d, h]) => [d * reach, y - h * reach * 0.95])
   const points = near ? line : [line[0], line[1], line[2], line[6], line[10]]
-  const wide = 0.1
+  const wide = 0.15
   for (const side of [-1, 1]) for (let i = 1; i < points.length - 1; i++) {
     const p = ([d, h]) => wall.at(s + side * wide, h, d)
     ctx.paint.poly([p(points[0]), p(points[i]), p(points[i + 1])], [wall.r[0] * side, 0, wall.r[1] * side], colour)

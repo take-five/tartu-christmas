@@ -68,12 +68,13 @@ function dressWindows(ctx, wall, windows, parts, look, random, near) {
   })
 }
 
-/** Brackets and a rope of fir with lamps below the eaves. */
+/** A rope of fir with lamps below the eaves, and brackets where the house has no cornice. In front of a cornice they looked like loose sticks. */
 function dressEaves(ctx, wall, windows, parts, look, random, near) {
   const y = look.eave - 0.1
   const count = Math.max(2, Math.round(wall.length / 2.9))
   const spots = Array.from({ length: count + 1 }, (_, k) => 0.3 + ((wall.length - 0.6) * k) / count)
-  for (const s of spots) if (clear({ s0: s - 0.14, s1: s + 0.14, y0: y - 0.7, y1: y }, windows)) bracket(ctx, wall, s, y, 1, look.colour, near)
+  const hasCornice = parts.some((p) => p.d > 0.2 && p.s1 - p.s0 > 1.5 && p.y1 > y - 0.9 && p.y0 < y + 0.3)
+  if (!hasCornice) for (const s of spots) if (clear({ s0: s - 0.14, s1: s + 0.14, y0: y - 0.7, y1: y }, windows)) bracket(ctx, wall, s, y, 1, look.timber, near)
   if (look.chosen.garland) for (let k = 1; k < spots.length; k++) garland(ctx, wall.at(spots[k - 1], y - 0.18, 1.08), wall.at(spots[k], y - 0.18, 1.08), 0.42, random, near)
 }
 
