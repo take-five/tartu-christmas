@@ -2,7 +2,6 @@ import * as THREE from 'three'
 import { wallOf } from '../../city/facade.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { rng } from '../../random.js'
-import { rod } from '../../square/propFrame.js'
 import { noise } from '../magic/noise.js'
 import { strip } from '../magic/wind.js'
 import { markOf, measure, windowsOn } from './read.js'
@@ -13,12 +12,11 @@ import { candles, wallLantern } from './trims.js'
 
 /** Heights above the square, from LEVEL in landmarks/leaningHouse.js. */
 const [EAVE, NECK] = [13.6, [7.95, 9.35]]
-/** The house leans more with each metre, in metres for a height of 1 m squared. The real lean of 0.046 comes on top. */
-const LEAN = 0.0068
+/** The house leans more with each metre, in metres for a height of 1 m squared. The real lean comes on top. */
+const [LEAN, TILT] = [0.0068, 0.046]
 const [WINE, CREAM, TEAL, OCHRE] = ['#a02c3c', '#efe0c4', '#2f7478', '#d39a3c'].map(rgb)
 const WHITE = [0.8, 0.82, 0.92]
-const DARK = rgb('#3a2228')
-const [LID, BROW, NOSE, ROSE] = ['#dca594', '#6b4031', '#d47f6d', '#d9707a'].map(rgb)
+const [NOSE, ROSE] = ['#d47f6d', '#d9707a'].map(rgb)
 
 /** Each second stitch is darker, so wool looks knitted from the street. */
 const stitch = (colour, k) => (k % 2 ? colour : colour.map((c) => c * 0.62))
@@ -122,36 +120,47 @@ function scarf(ctx, front, base, near) {
   ctx.fabric.add(new THREE.SphereGeometry(0.56, near ? 14 : 6, near ? 10 : 4), new THREE.Matrix4().makeScale(1.05, 0.95, 0.6).setPosition(...front.at(L - 0.75, base + NECK[0] + 0.55, 0.52)), TEAL)
 }
 
-/** A sleeping face around the upper windows: eyelids over the two closed shutters, brows, a nose with breath, and cheeks. It is large, so that it can be read across the square. */
+/** The middle of the eyes above the base of the house, and their distance to each side of the middle of the front, in metres. */
+export const EYES = { high: 10.62, apart: 1.93 }
+
+/** The quiet part of the face around the upper windows: a nose with breath, and cheeks. The page draws the eyes, the brows and the mouth, see places/house.js. */
 function sleep(ctx, front, base, near) {
-  const parts = near ? 12 : 5
   const half = front.length / 2
   const turn = new THREE.Matrix4().makeRotationY(Math.atan2(front.n[0], front.n[1]))
-  const [round, lid, under] = [[], [0, Math.PI / 2], [Math.PI / 2, Math.PI / 2]].map((part) => new THREE.SphereGeometry(1, near ? 20 : 8, near ? 8 : 4, 0, Math.PI * 2, ...part))
+  const round = new THREE.SphereGeometry(1, near ? 20 : 8, near ? 8 : 4)
   const put = (builder, shape, [s, y, d], size, colour) => builder.add(shape, turn.clone().scale(new THREE.Vector3(...size)).setPosition(...front.at(s, base + y, d)), colour)
-  const line = (points, r, colour) => { for (let k = 1; k < points.length; k++) rod(ctx.paint, front.at(...points[k - 1]), front.at(...points[k]), r, colour) }
-  for (const side of [-1, 1]) {
-    const [s, y] = [half + side * 1.93, 10.62]
-    put(ctx.paint, lid, [s, y, 0.12], [0.98, 0.86, 0.3], LID)
-    put(ctx.paint, under, [s, y, 0.12], [0.98, 0.6, 0.3], LID)
-    const edge = (a, out) => [s + Math.cos(a) * out, base + y + 0.12 - Math.sin(a) * out * 0.66, 0.18 + 0.26 * Math.sin(a) ** 0.5]
-    line(Array.from({ length: parts + 1 }, (_, k) => edge((Math.PI * k) / parts, 0.95)), 0.085, DARK)
-    for (const a of [0.3, 0.85, 1.4, 1.95, 2.5]) line([edge(a + (Math.PI / 2 - 1.4), 0.95), edge(a + (Math.PI / 2 - 1.4), 1.5)], 0.06, DARK)
-    line(Array.from({ length: parts + 1 }, (_, k) => { const t = (k / parts) * 2 - 1; return [s + t * 0.85, base + 11.68 + 0.34 * (1 - t * t), 0.26] }), 0.12, BROW)
-    put(ctx.fabric, round, [half + side * 2.75, 9.62, 0.1], [0.46, 0.36, 0.16], ROSE)
-  }
+  for (const side of [-1, 1]) put(ctx.fabric, round, [half + side * 2.75, 9.62, 0.1], [0.46, 0.36, 0.16], ROSE)
   put(ctx.paint, round, [half, 9.95, 0.25], [0.52, 0.46, 0.6], NOSE)
   smoke(ctx, front.at(half + 0.3, base + 9.8, 1), 0.55)
+}
+
+function planOf(ring, ground) {
+  const walls = ring.map((_, i) => wallOf(ring, i))
+  const front = walls.reduce((best, w) => (!best || w.n[0] * 0.355 + w.n[1] * 0.935 > best.n[0] * 0.355 + best.n[1] * 0.935 ? w : best), null)
+  const heights = [0, 0.5, 1].map((t) => { const [x, , z] = front.at(front.length * t, 0, 0.6); return ground(x, z) })
+  return { walls, front, base: heights.reduce((a, b) => a + b) / 3 }
+}
+
+/** The front wall, the foot of the house, and at(s, y, d), a point `s` along the front, `y` above the foot and `d` before the wall, after both leans. */
+export function leaningFront({ ring }, ground) {
+  const { front, base } = planOf(ring, ground)
+  return {
+    front, base,
+    at(s, y, d) {
+      const [x, h, z] = front.at(s, base + y, d)
+      const k = y * TILT + LEAN * y * y
+      return [x + front.r[0] * k, h, z + front.r[1] * k]
+    },
+    /** How far the wall leans to the side at a height, as an angle. */
+    leanAt: (y) => Math.atan(TILT + 2 * LEAN * y),
+  }
 }
 
 /** The Leaning House sleeps while it leans: it has a nightcap and a scarf, and its plan, windows and colours stay. */
 export function addLeaningHouse(ctx, { ring, ground, near }, build) {
   const mark = markOf(ctx)
   build()
-  const walls = ring.map((_, i) => wallOf(ring, i))
-  const front = walls.reduce((best, w) => (!best || w.n[0] * 0.355 + w.n[1] * 0.935 > best.n[0] * 0.355 + best.n[1] * 0.935 ? w : best), null)
-  const heights = [0, 0.5, 1].map((t) => { const [x, , z] = front.at(front.length * t, 0, 0.6); return ground(x, z) })
-  const base = heights.reduce((a, b) => a + b) / 3
+  const { walls, front, base } = planOf(ring, ground)
   const random = rng(18)
   for (const wall of walls) {
     const windows = windowsOn(ctx, mark, wall)
