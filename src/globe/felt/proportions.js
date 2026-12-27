@@ -125,7 +125,11 @@ export function* softPoses({ data, width, height, clips }, { names, parents, res
     }
   }
 
+  const toe = names.indexOf('LToe0')
+  const strides = {}
   for (const [name, { row, frames }] of Object.entries(clips)) {
+    const steps = { old: [Infinity, -Infinity], now: [Infinity, -Infinity] }
+    const step = (key, { z }) => { steps[key] = [Math.min(steps[key][0], z), Math.max(steps[key][1], z)] }
     const isSeat = SITS.test(name)
     const isWalk = name.startsWith('walk')
     let [middle, high] = [0, 0]
@@ -145,6 +149,8 @@ export function* softPoses({ data, width, height, clips }, { names, parents, res
         if (i === pelvis || inArm.has(i)) continue
         now[i].copy(offset[i]).applyMatrix3(turns[parents[i]]).add(now[parents[i]])
       }
+      step('old', was[toe])
+      step('now', now[toe])
       // The legs are done now. The body above them bounces, and the coat goes with it.
       if (isWalk) for (const i of [pelvis, ...above]) {
         turns[i].premultiply(lean)
@@ -158,7 +164,9 @@ export function* softPoses({ data, width, height, clips }, { names, parents, res
         ;[e[0], e[3], e[6], q.x, e[1], e[4], e[7], q.y, e[2], e[5], e[8], q.z].forEach((v, j) => { out[k + j] = toHalfFloat(v) })
       }
     }
+    // The direction of a foot is the same, but its size is not, so the step is measured.
+    strides[name] = (steps.now[1] - steps.now[0]) / (steps.old[1] - steps.old[0])
     yield
   }
-  return { bake: { data: out, width, height, clips }, rest: soft.rest, joints: soft.joints, leg: soft.leg }
+  return { bake: { data: out, width, height, clips }, rest: soft.rest, joints: soft.joints, strides }
 }

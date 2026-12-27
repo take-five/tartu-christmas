@@ -10,7 +10,7 @@ const TURN = Math.PI * 2
 export const STITCH = 0.021
 const HIGH = 0.8
 /** The shares of the points of a close figure for each level. */
-const SHARES = [0.88, 0.46, 0.21]
+const SHARES = [0.84, 0.43, 0.175]
 /** Yarns with fibres that stand out, with the usual length of a fibre in metres. */
 const FIBRES = { felt: 0.011, knit: 0.009, rib: 0.008, curls: 0.014, strands: 0.012 }
 const GREY = '#808080'
@@ -101,7 +101,7 @@ export class Sewing {
    */
   lathe(profile, { around = 24, rows = profile.length * 2, stitches, warp, arc = TURN, turn = 0, ...style }) {
     const rings = profile.map(([y, w, d = w, z = 0]) => [y, w, d, z])
-    const [n, m] = [this.count(around, arc < TURN ? 3 : 7), this.count(rows, Math.min(rows, 3))]
+    const [n, m] = [this.count(around, arc < TURN ? 3 : this.level < 2 ? 7 : 6), this.count(rows, Math.min(rows, 3))]
     const widest = Math.max(...rings.map(([, w, d]) => (w + d) / 2))
     const columns = stitches ?? Math.max(4, Math.round((widest * TURN) / STITCH / 8) * 8)
     const high = ((widest * TURN) / columns) * HIGH
@@ -135,7 +135,7 @@ export class Sewing {
   /** A thick thread or a limb along points. `radius` is a number or a function of the way from 0 to 1. `flat` is the depth as a share of the width. */
   tube(points, radius, { around = 8, rows = points.length * 3, stitches, flat = 1, up = [0, 0, 1], ...style }) {
     const curve = new THREE.CatmullRomCurve3(points.map(v3), false, 'centripetal')
-    const [n, m] = [this.count(around, 4), this.count(rows, 2)]
+    const [n, m] = [this.count(around, this.level < 2 ? 4 : 3), this.count(rows, this.level < 2 ? 2 : 1)]
     const at = typeof radius === 'function' ? radius : () => radius
     const widest = Math.max(...[0, 0.25, 0.5, 0.75, 1].map(at))
     const columns = stitches ?? Math.max(2, Math.round((widest * TURN) / STITCH / 4) * 4)
@@ -144,7 +144,8 @@ export class Sewing {
     const side = v3(up).clone()
     const [way, out] = [new THREE.Vector3(), new THREE.Vector3()]
     // Rings close to the ends make them round.
-    const steps = [0, 0.001, ...Array.from({ length: m - 1 }, (_, i) => (i + 1) / m), 0.999, 1]
+    const inner = Array.from({ length: m - 1 }, (_, i) => (i + 1) / m)
+    const steps = this.level < 2 ? [0, 0.001, ...inner, 0.999, 1] : [0, 0.02, ...inner, 0.98, 1]
     const points3 = steps.map((t, i) => {
       const middle = curve.getPointAt(Math.max(0, Math.min(1, t)))
       curve.getTangentAt(Math.max(0, Math.min(1, t)), way)

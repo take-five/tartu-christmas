@@ -27,8 +27,11 @@ function withoutMaterials(glb) {
   return Buffer.concat([head, json, rest])
 }
 
+/** A file of a person without its materials. */
+export const readPerson = (name) => withoutMaterials(gunzipSync(readFileSync(new URL(name, folder))))
+
 async function parse(name) {
-  const glb = withoutMaterials(gunzipSync(readFileSync(new URL(name, folder))))
+  const glb = readPerson(name)
   return loader.parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.length), '')
 }
 

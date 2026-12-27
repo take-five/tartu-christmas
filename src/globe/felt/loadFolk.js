@@ -15,7 +15,7 @@ import { BUILDS, parentsOf, softPoses } from './proportions.js'
 
 const LEVELS = [0, 1, 2]
 /** Single fibres of a figure beside the player. */
-const FUZZ = 1500
+const FUZZ = 1000
 /** Half width, half height and half depth of a head, in metres. */
 const SKULLS = { adult: [0.285, 0.258, 0.265], child: [0.255, 0.235, 0.24], bear: [0.305, 0.265, 0.28] }
 
@@ -113,22 +113,22 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
     const work = softPoses(recording.bake, recording, BUILDS[build], recording.eye)
     let step = work.next()
     for (; !step.done; step = work.next()) await pause()
-    const { bake, rest, joints, leg } = step.value
+    const { bake, rest, joints, strides } = step.value
     const skeleton = { names: recording.names, rest }
     skeleton.pivot = pivotOf(skeleton)
-    const rig = { build, bake, leg, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, recording.names.indexOf('RHand')), texture: boneTexture(bake) }
+    const rig = { build, bake, strides, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, recording.names.indexOf('RHand')), texture: boneTexture(bake) }
     rigs.set(key, rig)
     return rig
   }
 
   async function* arrivals() {
     for (const character of characters) {
-      const { build, bake, leg, skeleton, joints, cup, texture } = await rigFor(character)
+      const { build, bake, strides, skeleton, joints, cup, texture } = await rigFor(character)
       const levels = sewFigure(character.id, skeleton.names, joints, build, cup)
       await pause()
       for (const [name, clip] of Object.entries(character.clips)) {
         Object.assign(clip, bake.clips[name])
-        if (clip.speed) clip.speed *= leg
+        if (clip.speed) clip.speed *= strides[name]
       }
       const material = feltMaterial(field, { bones: texture, pivot: skeleton.pivot })
       yield Object.assign(character, { eye: BUILDS[build].skull, skeleton, bake, bones: texture, material, levels })
