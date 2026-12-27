@@ -19,7 +19,7 @@ export class ChoirStory {
     Object.assign(this, { group, conductor, singers })
     const { random } = group
     this.mayStart = () => group.s < group.length && quiet() > QUIET
-    this.concert = Object.assign(new Performance('rose', SOUND, { random, first: [6, 12], pause: [40, 70], mayStart: this.mayStart }), { x: 0, y: 0, z: 0 })
+    this.concert = Object.assign(new Performance(group.piece, SOUND, { random, first: [6, 12], pause: [40, 70], mayStart: this.mayStart }), { x: 0, y: 0, z: 0 })
     for (const axis of ['x', 'y', 'z']) this.concert[axis] = singers.reduce((sum, p) => sum + p[axis], 0) / singers.length + (axis === 'y' ? 1.6 : 0)
     this.toChoir = conductor.facing
     for (const p of singers) Object.assign(p, { mouth: 0, voice: random.range(0.7, 1) })

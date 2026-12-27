@@ -9,12 +9,12 @@ export class Performance {
   at = null
 
   /**
-   * `place` is { near, reach, loudness }, see ear.js. The story adds x, y and z. `first` and `pause` are ranges of quiet seconds before the
+   * `piece` is a name in pieces.json, or a piece with the same fields that no recording belongs to. `place` is { near, reach, loudness }, see ear.js. The story adds x, y and z. `first` and `pause` are ranges of quiet seconds before the
    * first piece and between two of them, and `mayStart()` can hold the start back.
    */
-  constructor(name, place, { random, first, pause, mayStart = () => true }) {
-    const { seconds, step, loud, notes } = pieces[name]
-    Object.assign(this, place, { file: `music/${name}.mp4`, seconds, step, digits: loud, notes, random, pause, mayStart, left: random.range(...first) })
+  constructor(piece, place, { random, first, pause, mayStart = () => true }) {
+    const { seconds, step, loud, notes } = typeof piece === 'string' ? pieces[piece] : piece
+    Object.assign(this, place, { piece, file: typeof piece === 'string' ? `music/${piece}.mp4` : null, seconds, step, digits: loud, notes, random, pause, mayStart, left: random.range(...first) })
   }
 
   update(dt) {

@@ -23,6 +23,7 @@ const singer = (id, side, out, coat, hat, extra) => ({
  */
 export const choir = {
   name: 'choir',
+  piece: 'rose',
   members: [
     { id: 'm8', size: 1.01, at: [0, 0], faces: Math.PI, pose: 'idle_a', steps: STEPS, look: { coat: BLACK, hat: BLACK, scarf: SCARF, trousers: '#1f2126', shoes: '#141212', hair: '#85817b', bag: '#1f2126', noHat: true }, dress: [(outfit, wearer) => addShortHair(outfit, wearer, '#8f8a82')] },
     singer('m1', -0.72, FRONT, NAVY, '#2b2d33', { size: 0.97 }),
