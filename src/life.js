@@ -11,7 +11,7 @@ import { loadVehicles } from './vehicles/vehicles.js'
  * when the last one has come. The city also works when a part is missing. `lit` resolves when the lamps give light, because
  * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js,
  * and `world.photos` takes pictures. `without` { traffic, folk, groups } leaves out everything that drives.
- * `folk` loads other figures instead of the real people, and `groups` are their street scenes.
+ * `folk` loads other figures instead of the real people, `groups` are their street scenes, and `more` their encounters.
  */
 export function loadLife({ goTo, square, materials, without = {}, ...world }) {
   const life = { people: null, buses: null, vehicles: null, scenes: null, carriage: null, encounters: null }
@@ -21,7 +21,7 @@ export function loadLife({ goTo, square, materials, without = {}, ...world }) {
   })
   const crowd = () => life.people?.walking ?? []
   const load = async () => {
-    const encounters = world.lit.then(() => { life.encounters = loadEncounters({ ...world, materials, people: () => life.people }) })
+    const encounters = world.lit.then(() => { life.encounters = loadEncounters({ ...world, square, materials, people: () => life.people, more: without.more }) })
     const people = part('people', loadPeople({ ...world, square, folk: without.folk })).then((loaded) => { life.people = loaded })
     let roads
     if (!without.traffic) {

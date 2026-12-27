@@ -10,12 +10,12 @@ import { WindowCat } from '../windowCat/WindowCat.js'
  * Small things that the player comes across: { update(dt, player) }. Each one exists only near the player.
  * An encounter with people also has `people` and `bodies`, as people.js wants them, one with obstacles has `colliders`,
  * and one with an engine has `heard`, as src/sound/Vehicles.js wants it.
- * `world.people()` returns the loaded people or null.
+ * `world.people()` returns the loaded people or null, and `world.more(parts)` adds the encounters of another world.
  */
 export function loadEncounters(world) {
   const random = rng(Date.now())
   const parts = { ...world, random, cloth: clothMaterial(world.field) }
-  const encounters = { cat: new WindowCat(parts), mitten: new Mitten(parts), fishing: new IceFishing(parts), caretaker: new Caretaker(parts), tractor: new Tractor(parts) }
+  const encounters = { cat: new WindowCat(parts), mitten: new Mitten(parts), fishing: new IceFishing(parts), caretaker: new Caretaker(parts), tractor: new Tractor(parts), ...world.more?.(parts) }
   const all = Object.values(encounters)
   const withPeople = all.filter(({ people }) => people)
   return {

@@ -1,6 +1,7 @@
 import { pageCity } from './city.js'
 import { tilesFrom } from './circle.js'
 import { loadFolk } from './felt/loadFolk.js'
+import { heroes } from './felt/heroes/heroes.js'
 import { FELT_SCENES } from './felt/scenes.js'
 import { feltShops } from './felt/shopPictures.js'
 import { createGlass } from './glass.js'
@@ -34,5 +35,5 @@ export const GLOBE = {
   shadow: SUN,
   // The park of the city is outside the glass.
   ambient: { places: { park: [205, -170] }, strength: STRENGTH },
-  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES },
+  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: heroes },
 }

@@ -57,6 +57,9 @@ const AGAINST = 11
 
 /** The people on the ice. `spawn(extra, who)` makes a person. */
 export class Skaters {
+  /** Others on the ice who move by themselves: { u, v, vu, vv }, as for the people here. */
+  guests = []
+
   constructor({ spawn, random, ice, share = 1 }) {
     Object.assign(this, { random, ice })
     const pair = () => Math.floor(random() * 5)
@@ -133,7 +136,7 @@ export class Skaters {
       }
       if (front > 0.2 && abs(out) < room * 0.62) speed = min(speed, max(0, max(0, along) + (front - BEHIND * (room / BESIDE)) * 0.9))
     }
-    for (const q of this.people) if (q !== p) consider(q, BESIDE)
+    for (const q of [...this.people, ...this.guests]) if (q !== p) consider(q, BESIDE)
     const own = this.#fromMiddle(player)
     if (hypot(...own) < RINK.ru) consider({ u: own[0], v: own[1], vu: 0, vv: 0 }, PLAYER_ROOM)
     // People ahead and behind press like a spring, or the quick ones would gather behind the slow ones.

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { elbowOf, swing } from './limb.js'
 
 const { fromHalfFloat, toHalfFloat } = THREE.DataUtils
 const FLOATS = 12
@@ -13,8 +14,6 @@ const [BOUNCE, SWAY, WADDLE] = [1.5, 0.5, 3.2]
 const MOST = 0.11
 /** A hand stays this far from the outside of the coat, in metres. */
 const CLEAR = 0.05
-/** An arm keeps a small bend, because a straight one has no direction for its elbow. */
-const LONGEST = 0.985
 
 /**
  * The sizes of a soft figure, in metres: `hip` and `shoulder` are [to the side, up], `head` is the height of the joint of the head, and `skull` its middle.
@@ -90,11 +89,8 @@ export function* softPoses({ data, width, height, clips }, { names, parents, res
       was[b].copy(old[b]).applyMatrix3(turns[b]).add(new THREE.Vector3(n[3], n[7], n[11]))
     }
   }
-  const [q, a, goal, pole, elbow, way, d1, d2] = Array.from({ length: 8 }, () => new THREE.Vector3())
+  const [q, a, goal, pole, elbow, d1, d2] = Array.from({ length: 7 }, () => new THREE.Vector3())
   const [chest, lean] = [new THREE.Matrix3(), new THREE.Matrix3()]
-  const turned = new THREE.Matrix4()
-  const swing = (from, to) => new THREE.Matrix3().setFromMatrix4(turned.makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(from.normalize(), to.normalize())))
-
   const reach = ({ side, clavicle, upper, fore, hand, rest: fingers }) => {
     chest.copy(turns[spine2]).transpose()
     q.copy(was[hand]).sub(was[spine2]).applyMatrix3(chest).add(old[spine2])
@@ -112,16 +108,10 @@ export function* softPoses({ data, width, height, clips }, { names, parents, res
     now[upper].copy(offset[upper]).applyMatrix3(turns[clavicle]).add(now[clavicle])
     a.copy(now[upper])
     const [long, short] = [offset[fore].length(), offset[hand].length()]
-    way.subVectors(goal, a)
-    const far = Math.max(Math.abs(long - short) + 0.02, Math.min(way.length(), (long + short) * LONGEST))
-    way.normalize()
     // The recorded direction of the elbow, and out of the way of the coat.
     pole.copy(was[fore]).sub(was[upper]).addScaledVector(q.subVectors(was[hand], was[upper]), -0.5).normalize()
     pole.add(q.set(side * 0.9, -0.35, -0.3).applyMatrix3(turns[spine2]))
-    pole.addScaledVector(way, -pole.dot(way)).normalize()
-    const along = (long ** 2 - short ** 2 + far ** 2) / (2 * far)
-    elbow.copy(a).addScaledVector(way, along).addScaledVector(pole, Math.sqrt(Math.max(0, long ** 2 - along ** 2)))
-    goal.copy(a).addScaledVector(way, far)
+    elbowOf(a, goal, long, short, pole, elbow)
     d1.copy(offset[fore]).applyMatrix3(turns[upper])
     turns[upper].premultiply(swing(d1, d2.subVectors(elbow, a)))
     d1.copy(offset[hand]).applyMatrix3(turns[fore])
@@ -150,7 +140,7 @@ export function* softPoses({ data, width, height, clips }, { names, parents, res
       now[pelvis].set(hips.x * soft.leg, isSeat ? hips.y - SEAT + SOFT_SEAT : hips.y * soft.leg, hips.z * (isSeat ? 1 : soft.leg))
       const side = isWalk ? hips.x - middle : 0
       const [rise, aside] = [isWalk ? (hips.y - high) * BOUNCE : 0, side * SWAY]
-      lean.setFromMatrix4(turned.makeRotationZ(Math.max(-MOST, Math.min(MOST, -side * WADDLE))))
+      lean.setFromMatrix4(new THREE.Matrix4().makeRotationZ(Math.max(-MOST, Math.min(MOST, -side * WADDLE))))
       for (let i = 0; i < count; i++) {
         if (i === pelvis || inArm.has(i)) continue
         now[i].copy(offset[i]).applyMatrix3(turns[parents[i]]).add(now[parents[i]])

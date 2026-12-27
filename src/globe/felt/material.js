@@ -225,7 +225,7 @@ export function feltMaterial(field, { bones, pivot } = {}) {
         .replace('#include <skinnormal_vertex>', 'objectNormal = normalize( vec4( turnedHead * objectNormal, 0.0 ) * posedBy );')
         .replace('#include <skinning_vertex>', 'transformed = absent() ? vec3( 0.0 ) : stooped( vec4( transformed, 1.0 ) * posedBy );')
     } else {
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nsew();\n${thinned('boneMatrixX[ 3 ]')}`)
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nsew();\n${thinned('boneMatX[ 3 ]')}`)
     }
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <map_fragment>', COLOUR)
