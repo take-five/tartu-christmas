@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
 import { WAKE_PARS } from './wake/shader.js'
-import { FROST, WINDOW_WAKE, dressBulbsForWake, dressGlow } from './wake/look.js'
+import { FERNS, FROST, WINDOW_WAKE, dressBulbsForWake, dressGlow } from './wake/look.js'
 
 /** The light of the lamps is known here. A second look into the light field for each small thing would cost more than the thing. */
 const LAMPLIT = ['vec3 lfC = lfHere.color * occlusion;', 'vec3 lfC = lfHere.color * occlusion;\n    totalEmissiveRadiance += flash * lfHere.color;']
@@ -167,7 +167,7 @@ export function dressMaterials(materials, field) {
   glaze(materials.brick, { surface: BRICK })
   glaze(materials.metal, { surface: FROST })
   glaze(materials.snow, { pars: SPARKLE, surface: SNOW, vertex: LONG_ICICLES })
-  glaze(materials.window, { surface: WINDOW })
+  glaze(materials.window, { pars: FERNS, surface: WINDOW })
   glaze(materials.bark, { swap: [TWIGS], surface: 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.07, 0.1 ), 0.55 * ( 1.0 - smoothstep( 0.2, 0.6, diffuseColor.b ) ) );' })
   glaze(materials.spruce, { swap: [['smoothstep( 0.24, 0.32, patches', 'smoothstep( 0.1, 0.2, patches'], ['vec3( 0.62, 0.68, 0.78 )', 'vec3( 0.74, 0.77, 0.88 )']], surface: 'diffuseColor.rgb *= vec3( 1.0, 1.05, 1.15 );' })
   materials.dressGround = (material) => glaze(material, {
@@ -179,6 +179,8 @@ export function dressMaterials(materials, field) {
       ['mix( vnoise( p * 9.0 ), 0.5, smoothstep( 15.0, 50.0, away ) )', 'away < 50.0 ? mix( vnoise( p * 9.0 ), 0.5, smoothstep( 15.0, 50.0, away ) ) : 0.5'],
       ['mix( fbm( p * 5.0 ), 0.5, smoothstep( 12.0, 40.0, away ) )', 'away < 40.0 ? mix( fbm( p * 5.0 ), 0.5, smoothstep( 12.0, 40.0, away ) ) : 0.5'],
       ['totalEmissiveRadiance += spark * reach * cover * fieldAt( vWPos + vec3( 0.0, 1.0, 0.0 ) ).color * 0.5;', 'flash += spark * reach * cover * 0.5;'],
+      // WebGL allows 16 textures, and the map of the wake-up needs the place of this one. The noise has the same small differences.
+      ['texture2D( snow_c, p * 0.23 ).r', '( 0.62 + 0.4 * fine )'],
       ...(field.noise === 2 ? [] : [['float fine = fbm( p * 1.3 );', FINE]])],
   })
 }
@@ -223,6 +225,9 @@ export function createIceSheet(field, { tex, samplers }) {
       normal = bump( normal, reliefOf( texture2D( snow_n, p * 0.09 ).xy ), p, 0.06 + drift * 0.6 );
     `,
     // Light goes through the ice, so it is not as dark as water.
-    emissive: 'totalEmissiveRadiance += sheet * vec3( 0.1, 0.14, 0.2 ) * ( 1.0 - drift ) + glint( vWPos, 0.4 + 0.6 * drift ) * vec3( 0.6, 0.7, 1.0 );',
+    emissive: /* glsl */ `
+      totalEmissiveRadiance += sheet * vec3( 0.1, 0.14, 0.2 ) * ( 1.0 - drift ) + glint( vWPos, 0.4 + 0.6 * drift ) * vec3( 0.6, 0.7, 1.0 );
+      // The awake river glows from below, more where the ice is clear.
+      totalEmissiveRadiance += awakeAt( p ) * ( 1.0 - drift ) * sheet * vec3( 0.04, 0.3, 0.36 ) * smoothstep( 0.3, 0.8, cloud ) + awakeAt( p ) * flareOf( wakeHere( p ) ) * vec3( 0.16, 0.5, 0.5 ) * ( 1.0 - drift );`,
   })
 }

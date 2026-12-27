@@ -93,6 +93,14 @@ export class Mitten {
     if (state === 'hung' && this.moved < 1) this.#goTo(dt, this.rest)
   }
 
+  async prepare() {
+    await (this.loading ??= this.#make())
+  }
+
+  hide() {
+    this.mesh.visible = false
+  }
+
   /** Each part of the work has a frame of its own, because all of it stops a slow device. */
   async #make() {
     const flat = mittenShape('flat')

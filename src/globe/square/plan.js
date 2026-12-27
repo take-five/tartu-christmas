@@ -2,11 +2,11 @@ import { GLASS_HOUSES, LANTERNS, place } from '../../square/layout.js'
 
 /** Places on the square in the form of square/layout.js: `u` runs from the town hall to the river, and `v` across. */
 
-/**
- * A gate in the form of the lost Stone Bridge. Kivisild of 1784 crossed the river from this end of the square, and it had two stone
- * gates with arches. This one stands beside the way to Kaarsild. It opens to a width of `open`, and `high` is the top of the arch.
- */
-export const GATE = { u: 138, v: 8.6, open: 6.4, high: 6.6, pier: 3, depth: 4.6 }
+/** An arch of fir branches on a wooden frame, put up for the market at the river end. `open` and `high` are the width and the height of the opening. */
+export const ARCH = { u: 138, v: 8.6, open: 6.2, high: 4.7, thick: 0.95, depth: 1.1 }
+
+/** The bell rope of the town hall hangs from a post between the ice and the tree. From here the player sees the tower and both rows of houses. */
+export const ROPE = { u: 7.5, v: 4.5, post: { u: 7.5, v: 5.65 } }
 
 /** Wooden booths of the market. `front` is the direction (du, dv) of the counter. */
 export const BOOTHS = [
@@ -34,14 +34,14 @@ export const BARRELS = [[33.4, -11.3], [34, -10.6], [75.3, -12], [95.6, -12], [8
 /** Round lamps hang between the lanterns of each side of the square. */
 export const LAMP_LINES = [LANTERNS.filter(({ v }) => v < 0), LANTERNS.filter(({ v }) => v > 0 )]
 
-/** The snowman beside the way from the gate to the tree, and the place [u, v] that he looks at. */
+/** The snowman beside the way from the arch to the tree, and the place [u, v] that he looks at. */
 export const SNOWMAN = { u: 118, v: -5.2, to: [132, 3] }
 
 const circle = (r) => ({ u, v }) => ({ at: place(u, v), r })
 /** Circles that the paths of the city do not cross, because people do not know about these things. */
 export const TAKEN = [
-  ...BOOTHS.map(circle(2)), ...BAUBLES.map((b) => circle(b.r + 0.4)(b)), ...BRAZIERS.map(circle(0.8)), circle(1.2)(SNOWMAN),
-  ...[-1, 1].map((side) => circle(2.6)({ u: GATE.u, v: GATE.v + (side * (GATE.open + GATE.pier)) / 2 })),
+  ...BOOTHS.map(circle(2)), ...BAUBLES.map((b) => circle(b.r + 0.4)(b)), ...BRAZIERS.map(circle(0.8)), circle(1.2)(SNOWMAN), circle(1.2)(ROPE),
+  ...[-1, 1].map((side) => circle(1)({ u: ARCH.u, v: ARCH.v + (side * (ARCH.open + ARCH.thick)) / 2 })),
 ]
 /** The roofs of the glass houses, which get their full snow in the globe. */
 export { GLASS_HOUSES }

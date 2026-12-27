@@ -56,6 +56,16 @@ export class WindowCat {
     this.#move(this.mind.update(dt, place.toArray()))
   }
 
+  async prepare() {
+    if (!this.room) this.opening = this.#openRoom()
+    await (this.loading ??= this.#bringCat())
+  }
+
+  /** The window shows its usual picture until the player is near. */
+  hide() {
+    this.#closeRoom()
+  }
+
   /** Makes one thing in each frame. The window opens when the shaders are ready, because to wait for them took 54 ms. */
   async #openRoom() {
     const { group, window, materials, field, inner } = this

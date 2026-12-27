@@ -5,6 +5,7 @@ import { Glow } from './Glow.js'
 import { LastPass } from './LastPass.js'
 import { QualitySteps } from './QualitySteps.js'
 import { colourFormat } from './colourFormat.js'
+import { keepPrograms } from './keepPrograms.js'
 import { pixelRatio } from './quality.js'
 import { freeDepth } from './spareAttachment.js'
 
@@ -112,5 +113,6 @@ export class Picture {
     for (const { uniforms } of this.points) uniforms.time.value = t
     this.last.uniforms.time.value = t % 10
     this.composer.render(dt)
+    keepPrograms(this.renderer)
   }
 }

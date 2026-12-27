@@ -16,6 +16,8 @@ const FLOOR = {
 /** The speed with the full loudness of the wheels, in m/s. */
 const WALK = 1.8
 const BELLS = 0.1
+/** Three variants of the shaken bells. */
+export const HARNESS = [5, 6, 7]
 /** Steps are heard this long after they happen, so that they keep their rhythm between two updates, in seconds. */
 const LATE = 0.12
 
@@ -67,7 +69,8 @@ export class Carriage {
       made.copyToChannel(samples, 0)
       return made
     }
-    this.bells = [5, 6, 7].map((seed) => buffer(bellSamples(context.sampleRate, seed)))
+    // To make them here stops the page for about 10 ms, so a world that has a worker for its sounds brings them.
+    this.bells = HARNESS.map((seed) => sounds.get(`harness${seed}`)?.buffer ?? buffer(bellSamples(context.sampleRate, seed)))
     // Wheels are the noise of the wind, deeper and with a slow rattle from the stones.
     this.rumble = new BiquadFilterNode(context, { type: 'bandpass', frequency: 260, Q: 0.6 })
     this.wheels = new GainNode(context, { gain: 0 })

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
-import { compile } from '../render/loading.js'
+import { compile, warmUp } from '../render/loading.js'
 import { nearestFigures } from './nearest.js'
 
 const PAUSE = 10
@@ -30,6 +30,16 @@ function material({ colour, stone }, field) {
   })
 }
 
+function geometryOf(arrays) {
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(arrays.position, 3))
+  geometry.setAttribute('normal', new THREE.BufferAttribute(arrays.normal, 3))
+  geometry.setAttribute('cover', new THREE.BufferAttribute(arrays.cover, 2, true))
+  geometry.setIndex(new THREE.BufferAttribute(arrays.index, 1))
+  geometry.computeBoundingSphere()
+  return geometry
+}
+
 /** Draws the statues beside the player with all details. The tiles hold the simple version of each one. */
 export class StatueDetails {
   models = new Map()
@@ -43,14 +53,20 @@ export class StatueDetails {
     this.worker.onmessage = ({ data }) => this.receive(data)
   }
 
+  /** Draws two statues of no size behind the cover of the page. In the globe stone and bronze have different shaders. */
+  async prepare() {
+    const geometry = geometryOf({ position: new Float32Array(9), normal: new Float32Array(9), cover: new Uint8Array(6), index: new Uint32Array(3) })
+    const meshes = [true, false].map((stone) => Object.assign(new THREE.Mesh(geometry, this.materialOf({ colour: [1, 1, 1], stone })), { castShadow: true, receiveShadow: true, frustumCulled: false }))
+    const group = new THREE.Group().add(...meshes)
+    await compile(this.renderer, group, this.camera, this.scene)
+    this.scene.add(group)
+    await warmUp(meshes)
+    group.removeFromParent()
+    geometry.dispose()
+  }
+
   receive({ name, arrays }) {
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.BufferAttribute(arrays.position, 3))
-    geometry.setAttribute('normal', new THREE.BufferAttribute(arrays.normal, 3))
-    geometry.setAttribute('cover', new THREE.BufferAttribute(arrays.cover, 2, true))
-    geometry.setIndex(new THREE.BufferAttribute(arrays.index, 1))
-    geometry.computeBoundingSphere()
-    this.models.set(name, geometry)
+    this.models.set(name, geometryOf(arrays))
   }
 
   update(eye) {

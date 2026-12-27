@@ -7,7 +7,7 @@ This is a private hobby project. It is not connected with the places, companies 
 
 Page: https://take-five.github.io/tartu-christmas/
 
-With `?globe` at the end of the address, the page opens the centre of Tartu inside a snow globe, with Raekoja plats, the frozen river and Toome hill. Its code is in `src/globe/`. The town is frozen at first, and the bell rope at the town hall wakes the square, see `src/globe/wake/`.
+With `?globe` at the end of the address, the page opens the centre of Tartu inside a snow globe, with Raekoja plats, the frozen river and Toome hill. Its code is in `src/globe/`. The town is frozen at first. The player wakes it in three steps: the bell rope on the square, the lantern at Kaarsild and the great bell in the cathedral ruins. The list of steps is in `src/globe/wake/stages.js`, and what leads from one to the next is in `src/globe/path/`.
 
 ## Run
 

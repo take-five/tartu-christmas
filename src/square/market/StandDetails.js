@@ -43,12 +43,22 @@ function* joining(models, pieces) {
     first += places.count
     yield
   }
+  return geometryOf({ position, normal, color, surf, index })
+}
+
+function geometryOf({ position, normal, color, surf, index }) {
   const out = new THREE.BufferGeometry().setIndex(new THREE.BufferAttribute(index, 1))
   out.setAttribute('position', new THREE.BufferAttribute(position, 3))
   out.setAttribute('normal', new THREE.BufferAttribute(normal, 4, true))
   out.setAttribute('color', new THREE.BufferAttribute(color, 4, true))
   out.setAttribute('surf', new THREE.BufferAttribute(surf, 4))
   return out
+}
+
+/** A hidden triangle of no size. The colours of the models have four numbers, so they need another shader than the simple forms, and drawAll() prepares it. */
+function sample(material) {
+  const nothing = geometryOf({ position: new Float32Array(9), normal: new Int8Array(12), color: new Uint16Array(12), surf: new Uint8Array(12), index: new Uint32Array(3) })
+  return Object.assign(new THREE.Mesh(nothing, material), { visible: false, receiveShadow: true })
 }
 
 /** Draws the goods, the straw and the crib of the market. The stands beside the player have models with all details, and the others have simple forms. */
@@ -64,7 +74,7 @@ export class StandDetails {
   constructor(stands, material, { plain = false, load = read } = {}) {
     Object.assign(this, { material, load, most: plain ? 1 : 2, reach: plain ? PLAIN_REACH : REACH, keep: plain ? PLAIN_KEEP : KEEP })
     this.stands = stands.map(({ simple, ...stand }) => ({ ...stand, simple: simple.mesh(material, { cast: false }), details: null }))
-    this.group.add(...this.stands.map(({ simple }) => simple))
+    this.group.add(...this.stands.map(({ simple }) => simple), sample(material))
   }
 
   update({ x, y, z }) {

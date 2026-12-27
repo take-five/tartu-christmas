@@ -95,7 +95,7 @@ function meshesOf(geometry, material, matrices, trunk, count, tipAt = 0) {
 export const boughMeshes = (geometry, material, matrices, trunk) => meshesOf(geometry, material, matrices, trunk, BOUGH_SIDES, 1).map(({ mesh }) => Object.assign(mesh, { castShadow: true }))
 
 /** A stem with side stems, and short needles all around them. */
-function twigTexture() {
+export function twigTexture() {
   const [w, h] = [512, 256]
   const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h })
   const c = canvas.getContext('2d')

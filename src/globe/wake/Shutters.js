@@ -3,7 +3,7 @@ import { MeshBuilder, rgb } from '../../geo/MeshBuilder.js'
 import { floorUnder, propFrame } from '../../square/propFrame.js'
 import { BOOTHS } from '../square/plan.js'
 import { SQUARE } from './districts.js'
-import { timeAt } from './Wake.js'
+import { STAGES } from './stages.js'
 
 /** A shutter fills the opening above the counter, in metres. When the booth opens it slides down before the front into the snow. */
 const [LONG, LOW, HIGH] = [3.24, 0.9, 2.06]
@@ -26,7 +26,7 @@ export class Shutters {
     this.booths = BOOTHS.map(({ u, v, front, length, width }) => {
       const f = propFrame(u, v, ...front)
       const [x, , z] = f.at(0, 0, width / 2 + 0.24)
-      return { x, z, y: floorUnder(f, length / 2, width / 2, ground), turn: f.angle, opens: timeAt(Math.hypot(x - SQUARE.from[0], z - SQUARE.from[1])) + WAITS }
+      return { x, z, y: floorUnder(f, length / 2, width / 2, ground), turn: f.angle, opens: STAGES[0].wave.timeAt(Math.hypot(x - SQUARE.from[0], z - SQUARE.from[1])) + WAITS }
     })
   }
 

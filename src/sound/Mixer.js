@@ -1,14 +1,7 @@
-import { Air } from './Air.js'
 import { Bell } from './Bell.js'
-import { Carriage } from './Carriage.js'
-import { approach, startLoop } from './Channel.js'
-import { Concerts } from './Concerts.js'
-import { Crowd } from './Crowd.js'
-import { Music } from './Music.js'
-import { Sleds } from './Sleds.js'
-import { Snow } from './Snow.js'
+import { approach } from './Channel.js'
 import { Steps } from './Steps.js'
-import { Vehicles } from './Vehicles.js'
+import { cityParts } from './cityParts.js'
 import { underfoot } from './underfoot.js'
 import { Walls, throughWalls } from './walls.js'
 
@@ -16,18 +9,16 @@ import { Walls, throughWalls } from './walls.js'
 const EVERY = 0.1
 /** With this the loudest place that was measured, four buses at the market, peaks at 0.7. */
 const VOLUME = 1.4
-/** The guests of a room talk quietly. */
-const MURMUR = 0.12
 
 /**
- * All sounds of the city in one graph. `context` can also be an OfflineAudioContext, for measurements.
- * `sounds` comes from decode() in pack.js. `more` lists functions that make other parts, and nothing sounds where `isStill(x, z)` is true.
+ * All sounds of a world in one graph. `context` can also be an OfflineAudioContext, for measurements.
+ * `sounds` comes from decode() in pack.js. `createParts` makes everything but the steps, see cityParts.js, and nothing sounds where `isStill(x, z)` is true.
  */
 export class Mixer {
   t = 0
   waited = EVERY
 
-  constructor(context, sounds, city, { more = [], isStill = () => false } = {}) {
+  constructor(context, sounds, city, { createParts = cityParts, isStill = () => false } = {}) {
     this.context = context
     this.city = city
     this.isStill = isStill
@@ -41,14 +32,10 @@ export class Mixer {
     /** The way out for the sounds of a room, for example of a cafe. They are heard only while the player is inside. */
     this.room = new GainNode(context, { gain: 0 })
     this.room.connect(this.output)
-    const murmur = new GainNode(context, { gain: MURMUR })
-    startLoop(context, sounds.get('murmur'), murmur, 0.4)
-    murmur.connect(this.room)
-    const parts = { context, sounds, world, near: this.output }
+    const parts = { context, sounds, world, room: this.room, near: this.output }
     this.steps = new Steps(parts)
-    this.vehicles = new Vehicles(parts)
-    this.bell = new Bell(parts)
-    this.parts = [new Crowd(parts), new Air(parts), new Music(parts, city.terrain.ground), this.bell, new Sleds(parts), new Carriage(parts), new Snow(parts), this.vehicles, new Concerts(parts), ...more.map((make) => make(parts))]
+    this.parts = createParts(parts, city)
+    this.bell = this.parts.find((part) => part instanceof Bell)
   }
 
   /** Makes everything louder or silent within `seconds`. */

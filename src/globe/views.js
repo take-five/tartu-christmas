@@ -9,7 +9,7 @@ const at = (u, v, y) => {
 
 /** The places of the city that are under the glass, and the first view of the globe before them. */
 const OWN = [
-  { name: 'The gate', group: 'Raekoja plats', from: at(141.6, 9.3, -1.8), to: at(-10, 1, 8) },
+  { name: 'The Christmas arch', group: 'Raekoja plats', from: at(145.2, 9.6, -1.7), to: at(-10, -6, 12) },
   { name: 'On the ice', group: 'River and bridges', from: [215, -6, -34], to: [192, -1.5, -74] },
   { name: "Devil's Bridge", group: 'Old town and Toome hill', from: [-380, 25.9, 105], to: [-388, 28, 131] },
 ]

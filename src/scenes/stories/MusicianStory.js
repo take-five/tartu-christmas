@@ -30,7 +30,7 @@ export class MusicianStory {
     Object.assign(this, { group, walker, musician: group.members[0] })
     const { musician, case: open } = this
     const mayStart = () => group.s < group.length
-    this.concert = Object.assign(new Performance('bourree', SOUND, { random: group.random, first: [2, 5], pause: [12, 25], mayStart }), { x: musician.x, y: musician.y + 1.5, z: musician.z })
+    this.concert = Object.assign(new Performance(group.piece, SOUND, { random: group.random, first: [2, 5], pause: [12, 25], mayStart }), { x: musician.x, y: musician.y + 1.5, z: musician.z })
     Object.assign(musician, { coin: null, coins: 0, case: { ...open, heading: group.spot.heading } })
   }
 

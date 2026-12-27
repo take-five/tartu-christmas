@@ -2,14 +2,12 @@ import * as THREE from 'three'
 import { MeshBuilder, rgb } from '../../geo/MeshBuilder.js'
 import { pullAt } from './swing.js'
 
-/** The rope hangs beside the steps of the door: metres to the side of the middle of the front, before the wall, and up to its arm. */
-const [SIDE, OUT, HIGH] = [3.15, 1.15, 4.3]
-/** Its tassel ends this high above the snow. */
-const LOW = 0.62
+/** The tassel ends this high above the snow, and it is this long, in metres. */
+const [LOW, TASSEL] = [0.62, 0.45]
 const THICK = 0.055
 /** Metres that the hand pulls it down. */
 const PULL = 0.42
-const [RED, CREAM, GOLD, IRON] = ['#d02a38', '#fff2dc', '#f0b040', '#3a3236'].map(rgb)
+const [RED, CREAM, GOLD] = ['#d02a38', '#fff2dc', '#f0b040'].map(rgb)
 
 /** Two strands of wool, red and cream, that wind around each other, with a tassel in the form of a big bell flower. */
 function weave(builder, long) {
@@ -33,24 +31,14 @@ function weave(builder, long) {
   }
 }
 
-/** The bell rope at the door of the town hall. `front` is its wall frame and `base` the height of the snow before it. */
+/** A bell rope that hangs from the point [x, y, z]. `ground` is the height of the snow below it. */
 export class Rope {
-  constructor({ front, base }, fabric) {
-    const s = front.length / 2 + SIDE
-    const [x, y, z] = front.at(s, base + HIGH, OUT)
-    Object.assign(this, { x, z, long: HIGH - LOW - 0.45 })
-    /** Where the light of the beam meets the snow. */
-    this.foot = { x, y: base, z }
+  constructor([x, y, z], ground, fabric) {
+    this.long = y - ground - LOW - TASSEL
     const rope = new MeshBuilder()
     weave(rope, this.long)
     this.mesh = rope.mesh(fabric)
     this.mesh.position.set(x, y, z)
-    const arm = new MeshBuilder()
-    const wall = { ...front, at: (a, h, d) => front.at(s + a, h, d) }
-    arm.box(wall, -0.05, 0.05, base + HIGH, base + HIGH + 0.1, 0, OUT + 0.12, IRON, { back: true })
-    arm.box(wall, -0.04, 0.04, base + HIGH - 0.7, base + HIGH, 0, 0.09, IRON, { back: true })
-    arm.add(new THREE.TorusGeometry(0.13, 0.035, 6, 16), new THREE.Matrix4().makeRotationY(Math.atan2(front.r[0], front.r[1])).setPosition(...front.at(s, base + HIGH - 0.05, OUT)), GOLD)
-    this.arm = arm.mesh(fabric)
   }
 
   /** `t` is the seconds since the pull, and `time` lets the rope move a little in the wind. */
