@@ -175,7 +175,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       attention.update(shown.filter(({ x, z }) => !isStill(x, z)), player, dt)
       drawing.update(shown, camera, this.guests.spots)
       tableware.update(guests)
-      skates.update(square.sight.people ? visitors.skaters.people : [])
+      skates.update([...(square.sight.people ? visitors.skaters.people : []), ...guests.filter((p) => p.skates !== undefined)])
       hill.draw(player)
     },
   }

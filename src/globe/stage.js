@@ -10,6 +10,8 @@ import { createGlass } from './glass.js'
 import { HAZE, STRENGTH, SUN, layFog } from './light.js'
 import { createIceSheet, dressMaterials } from './look.js'
 import { preparePage } from './page.js'
+import { Gathering } from './path/Gathering.js'
+import { Otters } from './path/Otters.js'
 import { GLOBE_VIEWS } from './views.js'
 import { createChoice } from '../ui/choice.js'
 import { Wake } from './wake/Wake.js'
@@ -62,7 +64,7 @@ export const GLOBE = {
       else showWake(wake)
     },
   },
-  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => heroes(world, wake), animals: sewAnimal },
+  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => ({ ...heroes(world, wake), otters: new Otters(world, wake), gathering: new Gathering(world, wake) }), animals: sewAnimal },
   sounds: [(parts) => new WakeSound(parts, wake)],
   isStill: (x, z) => !wake.isAwake(x, z),
   createStory: (world) => createStory(wake, world),

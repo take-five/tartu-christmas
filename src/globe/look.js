@@ -226,6 +226,8 @@ export function createIceSheet(field, { tex, samplers }) {
     `,
     // Light goes through the ice, so it is not as dark as water.
     emissive: /* glsl */ `
-      totalEmissiveRadiance += sheet * vec3( 0.1, 0.14, 0.2 ) * ( 1.0 - drift ) + glint( vWPos, 0.4 + 0.6 * drift ) * vec3( 0.6, 0.7, 1.0 );`,
+      totalEmissiveRadiance += sheet * vec3( 0.1, 0.14, 0.2 ) * ( 1.0 - drift ) + glint( vWPos, 0.4 + 0.6 * drift ) * vec3( 0.6, 0.7, 1.0 );
+      // The awake river glows from below, more where the ice is clear.
+      totalEmissiveRadiance += awakeAt( p ) * ( 1.0 - drift ) * sheet * vec3( 0.04, 0.3, 0.36 ) * smoothstep( 0.3, 0.8, cloud ) + awakeAt( p ) * flareOf( wakeHere( p ) ) * vec3( 0.16, 0.5, 0.5 ) * ( 1.0 - drift );`,
   })
 }

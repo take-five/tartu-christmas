@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Beacon } from '../../../src/globe/path/Beacon.js'
 import { Lead } from '../../../src/globe/path/Lead.js'
+import { onEight } from '../../../src/globe/path/Otters.js'
 import { TRAILS, WAYS } from '../../../src/globe/path/trails.js'
 import { GREAT_BELL, LANTERN } from '../../../src/globe/wake/districts.js'
 import { AWAKE_LINE, STAGES } from '../../../src/globe/wake/stages.js'
@@ -98,5 +99,13 @@ test('the way to the ruins leaves room for the carriage at its stand', () => {
     const [ax, az] = WAYS.rest[i]
     const [x, z] = [ax + (bx - ax) * t, az + (bz - az) * t]
     assert.ok(Math.hypot(x - x0, z - z0) > 2, `${x.toFixed(1)}, ${z.toFixed(1)}`)
+  }
+})
+
+test('the otters skate on the river, in the district that the lantern wakes', () => {
+  const { terrain } = globe()
+  for (let a = 0; a < Math.PI * 2; a += 0.05) {
+    const [x, z] = onEight(a)
+    assert.ok(terrain.bed(x, z) < terrain.level && Math.abs(terrain.walk(x, z, terrain.level) - terrain.level) < 0.3, `there is no ice at ${x.toFixed(1)}, ${z.toFixed(1)}`)
   }
 })

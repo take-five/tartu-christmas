@@ -4,6 +4,9 @@ import { HAZE, WINDOW } from './light.js'
 import { noise } from './magic/noise.js'
 import { paintRoom } from './room.js'
 
+/** Lights in the sky for the end of the story, from 0 to 1, and their time in seconds. At 0 they cost nothing. */
+export const sky = { aurora: { value: 0 }, skyTime: { value: 0 } }
+
 /** Soft noise that repeats. One read of it costs less than noise from numbers. */
 function noiseTexture(size = 128) {
   const pixels = new Uint8Array(size * size)
@@ -21,7 +24,7 @@ function noiseTexture(size = 128) {
 /** The glass ball with the giant room behind it, as one surface. The ball stands still, and main.js moves only the group around it. */
 export function createGlass() {
   const material = new THREE.ShaderMaterial({
-    uniforms: { room: { value: paintRoom() }, noiseMap: { value: noiseTexture() }, middle: { value: new THREE.Vector3(GLASS.x, GLASS.y, GLASS.z) }, haze: { value: HAZE }, sun: { value: WINDOW } },
+    uniforms: { ...sky, room: { value: paintRoom() }, noiseMap: { value: noiseTexture() }, middle: { value: new THREE.Vector3(GLASS.x, GLASS.y, GLASS.z) }, haze: { value: HAZE }, sun: { value: WINDOW } },
     side: THREE.BackSide,
     fog: false,
     vertexShader: /* glsl */ `
@@ -33,6 +36,7 @@ export function createGlass() {
     fragmentShader: /* glsl */ `
       uniform sampler2D room, noiseMap;
       uniform vec3 middle, haze, sun;
+      uniform float aurora, skyTime;
       varying vec3 vWorld;
       const vec3 GLOW = vec3( 0.17, 0.2, 0.55 );
       /** The reflection of a window with two by three panes, soft because the glass is thick. */
@@ -40,6 +44,15 @@ export function createGlass() {
         vec2 d = smoothstep( size * 1.12, size * 0.72, abs( p ) );
         float bars = smoothstep( 0.0, 0.16, abs( p.x ) / size.x ) * smoothstep( 0.0, 0.1, abs( abs( p.y ) / size.y - 0.34 ) );
         return d.x * d.y * ( 0.35 + 0.65 * bars );
+      }
+      /** A curtain of light above a height in degrees. */
+      vec3 curtain( vec2 ball, float low, float shift ) {
+        float bend = texture2D( noiseMap, vec2( ball.x / 360.0 + shift + skyTime * 0.0016, shift + skyTime * 0.0024 ) ).r - 0.5;
+        float up = ( ball.y - low - 46.0 * bend ) / 34.0;
+        if ( up < -0.1 || up > 1.3 ) return vec3( 0.0 );
+        float rays = texture2D( noiseMap, vec2( ball.x / 90.0 + bend * 0.5 + skyTime * 0.004, shift + 0.4 + up * 0.03 ) ).r;
+        float light = smoothstep( -0.05, 0.1, up ) * exp( - 2.6 * max( 0.0, up ) ) * ( 0.25 + 2.2 * rays * rays );
+        return light * mix( vec3( 0.1, 0.85, 0.5 ), vec3( 0.5, 0.2, 0.95 ), smoothstep( 0.05, 0.75, up ) );
       }
       void main() {
         vec3 v = normalize( vWorld - cameraPosition );
@@ -65,6 +78,7 @@ export function createGlass() {
         // Outside these heights no window is reflected.
         float light = ball.y < 22.0 || ball.y > 54.0 ? 0.0 : 0.8 * pane( a, vec2( 8.0, 11.0 ) ) + 0.55 * pane( b, vec2( 6.0, 9.0 ) ) + 0.5 * pane( c, vec2( 7.0, 9.0 ) );
         colour += vec3( 0.3, 0.4, 0.75 ) * ( light * ( 0.24 + 0.2 * soft ) + band * 0.09 );
+        if ( aurora > 0.0 && v.y > 0.05 ) colour += 1.9 * aurora * ( curtain( ball, 24.0, 0.1 ) + 0.7 * curtain( ball + vec2( 70.0, 0.0 ), 44.0, 0.63 ) );
         // Frost climbs up from the snow, and the far drifts fade into it.
         float frost = smoothstep( 9.0, -2.0, degrees( asin( v.y ) ) - 11.0 * soft );
         colour = mix( colour, mix( haze, GLOW, pow( max( 0.0, dot( v, sun ) ), 4.0 ) * 0.75 ), frost * 0.85 );
