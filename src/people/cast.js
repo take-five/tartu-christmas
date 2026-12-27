@@ -21,17 +21,21 @@ const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 /** Some children share a face, but differ in size and clothes. */
 const FACE_ONLY = 0.4
 
+const roleOf = ({ act, skates }) => (act === 'serve' ? 'serve' : skates === undefined ? null : 'skate')
+
 /** Gives characters and clothes to people so that copies of one character stay apart. */
 export class Cast {
   /** Everybody in the town now, with x and z. */
   people = []
   #next = 0
 
-  /** At most `faces` adults and a third as many children are used, because each character is a draw call. Scenes choose theirs by name. */
+  /** At most `faces` adults and a third as many children are used, because each character is a draw call. Scenes choose theirs by name.
+   * Somebody who `isAlone`, like Santa, is only in scenes. A character with `roles` is the first choice for a place with one of them, see roleOf(). */
   constructor(all, random, faces = Infinity) {
     Object.assign(this, { all, random })
+    const common = all.filter((c) => !c.isAlone)
     const some = (list, most) => list.filter((_, i) => i % Math.max(1, Math.ceil(list.length / most)) === 0)
-    const characters = [...some(all.filter((c) => c.age !== 'child'), faces), ...some(all.filter((c) => c.age === 'child'), faces / 3)]
+    const characters = [...some(common.filter((c) => c.age !== 'child'), faces), ...some(common.filter((c) => c.age === 'child'), faces / 3)]
     const child = characters.filter((c) => c.age === 'child')
     this.groups = { child, rider: child.filter((c) => !LONG_COATS.includes(c.id)), adult: characters.filter((c) => c.age !== 'child') }
   }
@@ -40,9 +44,15 @@ export class Cast {
   choose(place, { adult = false, child = false, rides = false, carries = true, ids = null } = {}) {
     const isChild = this.groups.child.length > 0 && (child || (!adult && this.random() < CHILDREN))
     const group = !isChild ? 'adult' : rides ? 'rider' : 'child'
-    const person = { group, carries, ...this.#look(place, group, carries, null, ids && this.all.filter(({ id }) => ids.includes(id))) }
+    const from = ids ? this.all.filter(({ id }) => ids.includes(id)) : this.#fitting(place, group)
+    const person = { group, carries, ...this.#look(place, group, carries, null, from) }
     this.people.push({ ...person, x: place.x, z: place.z })
     return person
+  }
+
+  #fitting(place, group) {
+    const role = roleOf(place)
+    return role && this.groups[group].filter(({ roles }) => roles?.includes(role))
   }
 
   #look(place, group, carries, self, from) {
@@ -92,7 +102,7 @@ export class Cast {
       if (p.isGuest || between(p, player) < UNNOTICED || sees(p.x, p.y, p.z) || !this.#crowded(p)) continue
       const { scale } = p
       const known = p.character.acts
-      Object.assign(p, this.#look(p, p.group, p.carries, p), { lingers: null })
+      Object.assign(p, this.#look(p, p.group, p.carries, p, this.#fitting(p, p.group)), { lingers: null })
       // Not every character has all recordings, so the person starts the same act again.
       if (p.motion) p.motion = createMotion(p.acts[Object.keys(known).find((act) => known[act].includes(p.motion.clip))] ?? p.acts.idle)
       if (p.pace) p.pace *= p.scale / scale

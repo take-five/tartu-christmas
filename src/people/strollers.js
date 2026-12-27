@@ -82,7 +82,7 @@ export class Strollers {
   adopt(person, edge, s, dir) {
     const { random } = this
     return Object.assign(person, {
-      edge, s, dir, from: null, lane: random(), dodge: 0, pace: person.character.clips[person.acts.walk].speed * person.scale * random.range(0.88, 1.1),
+      edge, s, dir, from: null, lane: random(), dodge: 0, pace: person.character.clips[person.acts.walk].speed * (person.character.haste ?? 1) * person.scale * random.range(0.88, 1.1),
       speed: 0, going: 1, blocked: 0, street: null, crossingWay: null, around: 0, isAside: false, jam: 0, waits: false, waited: 0, asks: null, nextGlance: 0, pause: 0, nextLook: random.range(5, 70), nextTalk: random.range(0, 20), partner: null,
     })
   }

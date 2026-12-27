@@ -10,7 +10,8 @@ import { loadVehicles } from './vehicles/vehicles.js'
  * Loads everything that moves: { people, buses, vehicles, scenes, carriage, encounters }. Each part is null until it is there, and `arrival` tells
  * when the last one has come. The city also works when a part is missing. `lit` resolves when the lamps give light, because
  * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js,
- * and `world.photos` takes pictures. `without` { traffic } leaves out everything that drives.
+ * and `world.photos` takes pictures. `without` { traffic, folk, groups } leaves out everything that drives.
+ * `folk` loads other figures instead of the real people, and `groups` are their street scenes.
  */
 export function loadLife({ goTo, square, materials, without = {}, ...world }) {
   const life = { people: null, buses: null, vehicles: null, scenes: null, carriage: null, encounters: null }
@@ -21,7 +22,7 @@ export function loadLife({ goTo, square, materials, without = {}, ...world }) {
   const crowd = () => life.people?.walking ?? []
   const load = async () => {
     const encounters = world.lit.then(() => { life.encounters = loadEncounters({ ...world, materials, people: () => life.people }) })
-    const people = part('people', loadPeople({ ...world, square })).then((loaded) => { life.people = loaded })
+    const people = part('people', loadPeople({ ...world, square, folk: without.folk })).then((loaded) => { life.people = loaded })
     let roads
     if (!without.traffic) {
       roads = await part('traffic', loadTraffic(world.quality))
@@ -32,7 +33,7 @@ export function loadLife({ goTo, square, materials, without = {}, ...world }) {
     if (!life.people) return
     if (life.vehicles) life.people.watch(roads)
     // `tartu.scenes.start('students', [x, z])` starts a scene at once. The names are in src/scenes/groups/groups.js.
-    life.scenes = await part('street scenes', loadScenes({ ...world, people: life.people, traffic: life.vehicles?.traffic }))
+    life.scenes = await part('street scenes', loadScenes({ ...world, groups: without.groups, people: life.people, traffic: life.vehicles?.traffic }))
     life.carriage = await part('horse carriage', loadCarriage({ ...world, square, people: life.people, traffic: life.vehicles?.traffic, buses: () => life.buses?.fleet.buses ?? [] }))
   }
   life.arrival = load()

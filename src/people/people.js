@@ -40,7 +40,7 @@ function platformsIn(files, { town, terrain }) {
 async function uploadTextures(renderer, { bones, material }, uploaded) {
   const { clothes, clothesNormals } = material.userData.shared
   for (const texture of [bones, material.map, material.normalMap, clothes, clothesNormals]) {
-    if (uploaded.has(texture)) continue
+    if (!texture || uploaded.has(texture)) continue
     uploaded.add(texture)
     renderer.initTexture(texture)
     await pause()
@@ -48,13 +48,13 @@ async function uploadTextures(renderer, { bones, material }, uploaded) {
 }
 
 /** Loads people in small steps between the frames of the city. `lit` resolves when the lamps give light, because the shaders depend on it.
- * `quality.people` limits the people on the streets around the player, with those at the stops and in the buses. */
-export async function loadPeople({ renderer, scene, camera, field, city, square, lit, quality }) {
+ * `folk` replaces loadCharacters() in another world. `quality.people` limits the people on the streets around the player, with those at the stops and in the buses. */
+export async function loadPeople({ renderer, scene, camera, field, city, square, lit, quality, folk = loadCharacters }) {
   const network = new Network()
   const files = new PathFiles({ network, town: city.town, terrain: city.terrain, read: readPaths })
   // The paths arrive while the characters load.
   files.follow(camera.position.x, camera.position.z)
-  const { characters, first, arrivals, twins, complete } = await loadCharacters(field, { pause, tallest: renderer.capabilities.maxTextureSize })
+  const { characters, first, arrivals, twins, complete } = await folk(field, { pause, tallest: renderer.capabilities.maxTextureSize })
   const group = new THREE.Group()
   const drawing = new PeopleRenderer(group, { capacity: CAPACITY, detailed: quality.detailedPeople, middle: quality.plainPeople })
   const skates = new Skates(group, field)

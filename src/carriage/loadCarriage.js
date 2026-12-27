@@ -48,7 +48,8 @@ export async function loadCarriage({ renderer, scene, camera, field, city, tiles
   const reins = outfit && new Reins(drawing.rig, outfit.wearers[0])
   if (outfit) {
     riders.update(0)
-    addFeltHat(outfit, outfit.wearers[0])
+    // A figure of the snow globe has its own hat.
+    if (!riders.driver.character.isFelt) addFeltHat(outfit, outfit.wearers[0])
     addReinEnds(outfit, outfit.wearers[0])
     hat = outfit.mesh(clothMaterial(field))
     drawing.group.add(hat)
