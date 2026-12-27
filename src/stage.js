@@ -9,6 +9,7 @@ import { FOG, createSky } from './weather/sky.js'
  * snow globe. `trees` can change the distances from quality.js, `tiles`, `shadow` and `ambient` are more options for those classes, and `life` names what does not move in this world.
  * `light` can change the light field before the materials are made. `isStill(x, z)` tells where people and things do not move, and where nobody makes a sound.
  * `sounds` make more parts for src/sound/Mixer.js.
+ * With `preparesAll`, everything is drawn once behind the cover of the page. The city has too many different things for that.
  * `createStory` adds what happens only in this world, with update(dt).
  */
 export const CITY = {
@@ -29,4 +30,5 @@ export const CITY = {
   sounds: [],
   isStill: () => false,
   createStory: () => null,
+  preparesAll: false,
 }

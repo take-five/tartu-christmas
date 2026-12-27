@@ -14,7 +14,7 @@ import { watchInput } from './player/lastInput.js'
 import { createTouchControls } from './player/touch/controls.js'
 import { createDisplayRate, createPace, pictureRate } from './render/framePace.js'
 import { Picture, createRenderer } from './render/Picture.js'
-import { drawBehindCover, inSteps, liftCover, pause } from './render/loading.js'
+import { drawAll, drawBehindCover, inSteps, liftCover, pause } from './render/loading.js'
 import { qualityFor } from './render/quality.js'
 import { stepsOf } from './render/steps.js'
 import { Rooms } from './rooms/Rooms.js'
@@ -231,6 +231,7 @@ async function start(stage) {
   drawBehindCover(() => frame(0))
   lamps.resolve()
   await step('Calling the people and the buses')
+  const prepared = stage.preparesAll && Promise.all([rooms.prepare(), windowGuests.prepare(), statues.prepare()]).catch((error) => console.warn('The first look at some things will take longer:', error))
   // On a slow line the city opens without them, and they come later.
   await Promise.race([life.arrival, new Promise((done) => setTimeout(done, LONGEST_WAIT_MS))])
   // People need some frames to find their places.
@@ -238,7 +239,17 @@ async function start(stage) {
     frame(1 / 30)
     await pause()
   }
+  await prepared
   await step('Ready')
+  if (stage.preparesAll) {
+    // Only the picture, because a step would send away what is prepared far from the player.
+    await life.encounters.prepare(() => {
+      shadow.redraw()
+      drawAll(scene, () => picture.draw(t, 0))
+    })
+    // The map has the shadows of hidden things now.
+    shadow.redraw()
+  }
   frame(0.016)
   liftCover()
   document.body.classList.add('ready')

@@ -42,6 +42,14 @@ export class Tractor {
     this.#show(dt, isNear())
   }
 
+  async prepare() {
+    await (this.making ??= this.#build())
+  }
+
+  hide() {
+    this.group.visible = false
+  }
+
   /** Everybody whom the driver has to see. */
   #othersOf(people, player) {
     if (!people) return [player]

@@ -90,7 +90,19 @@ test('only the stands beside the player have details, and the simple goods are h
   look(details, eyeAt(details.stands[last], 300))
   assert.equal(details.stands.filter((stand) => stand.details).length, 0)
   assert.ok(details.stands.every(({ simple }) => simple.visible))
-  assert.equal(details.group.children.length, ctx.stands.length)
+  assert.equal(details.group.children.filter(({ visible }) => visible).length, ctx.stands.length)
+})
+
+test('a hidden sample has the kinds of numbers of the detailed models, so its shader is ready before the player comes', async () => {
+  const details = detailsWith({ load: async () => models })
+  const [stand] = details.stands
+  const kindsOf = ({ geometry }) => Object.fromEntries(Object.entries(geometry.attributes).map(([name, { array, itemSize, normalized }]) => [name, [array.constructor.name, itemSize, normalized]]))
+  const hidden = details.group.children.filter(({ visible }) => !visible)
+  assert.equal(hidden.length, 1)
+  look(details, eyeAt(stand, 2))
+  await details.ready
+  look(details, eyeAt(stand, 2))
+  assert.deepEqual(kindsOf(hidden[0]), kindsOf(stand.details))
 })
 
 test('a slow device joins the models of a stand in several pictures, and shows the simple goods until then', async (t) => {

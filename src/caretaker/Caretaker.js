@@ -37,6 +37,14 @@ export class Caretaker {
     if (this.shovel.visible) this.outfit.update(dt)
   }
 
+  prepare() {
+    return this.#arrive()
+  }
+
+  hide() {
+    for (const mesh of [this.shovel, this.path]) if (mesh) mesh.visible = false
+  }
+
   /** Clears some snow, and then has a rest. */
   work(dt) {
     const { motion, character: { clips } } = this.person
@@ -55,11 +63,13 @@ export class Caretaker {
     return Math.floor(this.random.range(FEWEST, MOST))
   }
 
-  /** Each part of the work has a frame of its own, because all of it stops a slow device. */
   async #arrive() {
-    if (this.person) return
     const character = this.everybody()?.characters.find(({ id }) => id === WHO.id)
-    if (!character?.levels) return
+    if (character?.levels) await (this.arriving ??= this.#make(character))
+  }
+
+  /** Each part of the work has a frame of its own, because all of it stops a slow device. */
+  async #make(character) {
     const { place: { at: [x, z], heading }, ground, random } = this
     this.person = {
       character, look: WHO.look, scale: WHO.scale, width: 1, speed: 0, isGuest: true, x, z, y: ground(x, z), heading,
