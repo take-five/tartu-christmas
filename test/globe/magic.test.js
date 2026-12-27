@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MeshBuilder } from '../../src/geo/MeshBuilder.js'
-import { Bend, split, withTallRoof } from '../../src/globe/magic/bend.js'
+import { Bend, split } from '../../src/globe/magic/bend.js'
 import { layBlanket } from '../../src/globe/magic/blanket.js'
 import { createContext, buildTile } from '../../src/tiles/buildTile.js'
 import { tileOf } from '../../src/tiles/grid.js'
@@ -20,7 +20,7 @@ test('the bend leaves the ground floor and the bridges straight, and is equal wh
     a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 0.005))
     most = Math.max(most, Math.hypot(a[0], a[2]))
   }
-  assert.ok(most > 0.5 && most < 1.6, `${most}`)
+  assert.ok(most > 0.8 && most < 2.5, `${most}`)
 })
 
 test('a split wall has no long edge above the ground floor, keeps its area, and keeps the triangles of a statue', () => {
@@ -28,7 +28,7 @@ test('a split wall has no long edge above the ground floor, keeps its area, and 
   b.poly([[0, 0, 0], [20, 0, 0], [20, 12, 0], [0, 12, 0]], [0, 0, 1], [1, 1, 1])
   const span = [b.index.length, 3]
   b.poly([[50, 0, 0], [51, 0, 0], [50, 1, 0]], [0, 0, 1], [1, 1, 1])
-  split(b, (x, y) => y > 4, [span])
+  split(b, (x, y) => y > 4, { spans: [span] })
   const corner = (i) => b.position.slice(b.index[i] * 3, b.index[i] * 3 + 3)
   let area = 0
   for (let i = 0; i < b.index.length; i += 3) {
@@ -38,17 +38,6 @@ test('a split wall has no long edge above the ground floor, keeps its area, and 
   }
   assert.ok(Math.abs(area - 240.5) < 1e-6)
   assert.deepEqual([span[1], corner(span[0])], [3, [50, 0, 0]])
-})
-
-test('a roof becomes higher above its eaves, and the walls stay', () => {
-  const ctx = createContext()
-  withTallRoof(ctx, () => {
-    ctx.plaster.poly([[0, 0, 0], [10, 0, 0], [10, 8, 0], [0, 8, 0]], [0, 0, 1], [1, 1, 1])
-    ctx.roof.poly([[0, 8, 0], [10, 8, 0], [10, 12, -4], [0, 12, -4]], [0, 0.7, 0.7], [1, 1, 1])
-  })
-  const tops = ({ position }) => Math.max(...position.filter((_, i) => i % 3 === 1))
-  assert.equal(tops(ctx.plaster), 8)
-  assert.ok(tops(ctx.roof) > 13)
 })
 
 test('the snow lies above a roof, hangs over its edge on all sides, and faces up', () => {

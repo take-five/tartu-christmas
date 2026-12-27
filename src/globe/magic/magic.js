@@ -1,12 +1,19 @@
-import { Bend, withTallRoof } from './bend.js'
+import { Bend } from './bend.js'
 import { layBlanket } from './blanket.js'
+import { RUINS } from '../beam.js'
 import { heap } from './drifts.js'
 import { growIcicles } from './icicles.js'
+import { addHouse } from '../house/house.js'
+import { addLeaningHouse } from '../house/leaningHouse.js'
+import { addTownHall } from '../house/townHall.js'
+import { tileOf } from '../../tiles/grid.js'
 import { addBooth } from '../square/booth.js'
 import { addGate } from '../square/gate.js'
 import { BOOTHS } from '../square/plan.js'
 import { addProps } from '../square/props.js'
 
+/** Landmarks with a form of their own in the globe, by their ids on the map. */
+const OWN = { 30236407: addTownHall, 30236108: addLeaningHouse }
 /** Things lower than this have their snow already, and people walk on many of them. In metres. */
 const LOW = 0.35
 /** Nothing wider than this gets more snow close to a bridge, because people walk on it. */
@@ -34,8 +41,16 @@ export function magic({ decks, terrain }) {
   return {
     bend,
     enchant,
-    house: (ctx, base, building, build) => withTallRoof(ctx, build),
+    /** `around` is what stands near the house, as from City.around(). */
+    house: (ctx, options, build) => addHouse(ctx, { ...options, ground }, build),
+    landmark(ctx, site, build) {
+      const add = OWN[site.id]
+      if (add) add(ctx, { ring: site.ring, ground: site.ground, near: !site.far }, build)
+      else build()
+    },
     tile(ctx, { near, tx, tz, trees }) {
+      // The foot of the beam lights the walls of the ruins from inside.
+      if (tileOf(RUINS.x, RUINS.z).join() === `${tx},${tz}`) for (const [dx, dy, dz] of [[0, 4, 0], [14, 8, 3], [-14, 8, -3], [26, 6, 6], [-26, 6, -6]]) ctx.field.add(RUINS.x + dx, RUINS.y + dy, RUINS.z + dz, '#ffb468', 60, 24)
       if (near) for (const { x, z, height } of trees) heap(ctx.builders.snow, [x, z], ground, 0.7 + height * 0.05, 0.22 + height * 0.012)
       enchant(ctx, { near, seed: tx * 1000 + tz })
     },

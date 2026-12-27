@@ -52,15 +52,17 @@ function placeBuilding(ctx, building, city, near) {
   const { ground } = city.terrain
   const base = baseOf(building, ground)
   const build = () => lifted(ctx, base, () => addBuilding(ctx, building, { ...city.around(building.ring), near, signs: near ? city.signsOf(building) : [], texts: city.labels.signs, ground: (x, z) => ground(x, z) - base }))
-  if (city.magic) city.magic.house(ctx, base, building, build)
+  if (city.magic) city.magic.house(ctx, { base, building, near, around: city.around(building.ring) }, build)
   else build()
 }
 
 /** Landmarks work with real heights. */
-function landmark(ctx, { module, ...item }, near) {
+function landmark(ctx, { module, ...item }, near, magic) {
   const site = { ...item, far: !near }
   const from = ctx.colliders.length
-  module.build(ctx, site)
+  const build = () => module.build(ctx, site)
+  if (magic) magic.landmark(ctx, site, build)
+  else build()
   const decks = [module.deck?.(site) ?? []].flat()
   if (!decks.length) return
   // A railing does not stop a person who walks under the bridge.
@@ -93,7 +95,7 @@ export function buildTile(tx, tz, near, city, plain = false) {
   const { ground } = city.terrain
   const of = (kind) => city.of(kind, tx, tz)
 
-  for (const site of of('landmarks')) landmark(ctx, { ...site, house: site.outside ? city.town?.houseOf(site) : undefined }, near)
+  for (const site of of('landmarks')) landmark(ctx, { ...site, house: site.outside ? city.town?.houseOf(site) : undefined }, near, city.magic)
   for (const b of of('buildings')) placeBuilding(ctx, b, city, near)
   for (const deck of of('decks')) if (!deck.landmark) addDeck(ctx, deck, city.terrain, near)
   for (const marks of city.markings?.onDecks(tx, tz) ?? []) addDeckMarks(ctx, marks, city.terrain)

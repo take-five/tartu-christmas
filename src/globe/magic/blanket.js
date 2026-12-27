@@ -10,8 +10,10 @@ const [THICK, SHARE] = [0.46, 0.55]
 const [NARROW, SMALL] = [0.035, 0.012]
 /** The soft edge: how far out and up each row lies, as shares of the overhang and of the thickness. */
 const EDGE = [[0, 1, 1], [0.48, 0.94, 1], [0.86, 0.7, 1], [1, 0.32, 0.96], [0.84, -0.06, 0.6], [0.36, -0.2, 0.15], [-0.25, -0.12, 0]]
-/** The edge gets a new point after this many metres, and from afar after the second number. */
-const STEPS = [0.7, 2.6]
+/** The edge gets a new point after this many metres, on small things after the second one, and from afar after the third. */
+const STEPS = [1, 1.8, 3]
+/** Snow that is wider than this has all rows of its edge, in metres. */
+const FINE = 0.4
 /** Two faces that meet at a larger angle have a soft roll of snow on their ridge. */
 const RIDGE = 0.94
 
@@ -145,11 +147,13 @@ export function layBlanket(from, to, { range = [0, from.index.length], near = tr
   for (const { a, b, out, patch, normal } of outer) {
     const [pa, pb] = [corners[a], corners[b]]
     const length = Math.hypot(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2])
-    const parts = Math.max(1, Math.round(length / STEPS[near ? 0 : 1]))
+    // Most of the triangles would be in the snow on window ledges and other small things.
+    const isFine = near && widthOf(patch) > FINE
+    const parts = Math.max(1, Math.round(length / STEPS[near ? (isFine ? 0 : 1) : 2]))
     const [ta, tb] = [thickAt(a, patch), thickAt(b, patch)]
     const steep = Math.min(1, (normal[1] - LEVEL) / 0.3 + 0.35)
     const [oa, ob] = [cornerOut(a, out), cornerOut(b, out)]
-    const rows = near ? EDGE : [EDGE[0], EDGE[2], EDGE[4], EDGE[6]]
+    const rows = isFine ? EDGE : [EDGE[0], EDGE[2], EDGE[4], EDGE[6]]
     let last = null
     for (let k = 0; k <= parts; k++) {
       const t = k / parts

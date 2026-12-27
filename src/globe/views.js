@@ -14,4 +14,8 @@ const OWN = [
   { name: "Devil's Bridge", group: 'Old town and Toome hill', from: [-380, 25.9, 105], to: [-388, 28, 131] },
 ]
 
-export const GLOBE_VIEWS = [OWN[0], ...VIEWS.filter(({ from: [x, , z] }) => isUnderGlass(x, z)).map((v) => (v.group === 'River and parks' ? { ...v, group: 'River and bridges' } : v)), ...OWN.slice(1)]
+/** From here the nightcap of the house is in the picture. */
+const NIGHTCAP = { from: at(119, 0.5, -1.7), to: [106, 5.6, -62] }
+const own = (view) => ({ ...view, ...(view.group === 'River and parks' && { group: 'River and bridges' }), ...(view.name === 'Leaning House' && NIGHTCAP) })
+
+export const GLOBE_VIEWS = [OWN[0], ...VIEWS.filter(({ from: [x, , z] }) => isUnderGlass(x, z)).map(own), ...OWN.slice(1)]

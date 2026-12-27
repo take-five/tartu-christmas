@@ -5,7 +5,7 @@ import { noise } from './noise.js'
 export const ICE = [0.5, 0.74, 1.06]
 /** The least height of a roof edge above the ground, in metres. A person must fit below. */
 const HIGH = 2.4
-const LONGEST = 1.5
+const LONGEST = 2.6
 
 /** One icicle that hangs from a point. */
 export function icicle(to, [x, y, z], length, radius, sides) {
@@ -36,12 +36,12 @@ export function growIcicles(lines, to, { near, ground, seed = 1 }) {
     for (let s = random() * 0.3; s < flat; s += (near ? 0.12 : 0.6) + random() * (near ? 0.3 : 0.8)) {
       const t = s / flat
       const [x, y, z] = [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t)
-      const group = Math.max(0, noise(x * 0.45 + 31, z * 0.45) * 1.9 - 0.62)
+      const group = Math.max(0, noise(x * 0.45 + 31, z * 0.45) * 2.3 - 0.86)
       if (group < 0.12) continue
       const length = Math.min(LONGEST, height * 0.3, 0.12 + group * group * (0.35 + random() * 1.15))
       if (!near && length < 0.4) continue
       const o = over * (0.15 + random() * 0.6)
-      icicle(to, [x + out[0] * o, y - thick * 0.1, z + out[1] * o], length, 0.022 + length * 0.055, near ? 5 : 3)
+      icicle(to, [x + out[0] * o, y - thick * 0.1, z + out[1] * o], length, 0.022 + length * 0.05, near ? 4 : 3)
     }
   }
 }
