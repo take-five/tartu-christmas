@@ -8,9 +8,9 @@ import { lifted } from '../../tiles/lifted.js'
 import { icicle } from '../magic/icicles.js'
 import { GATE } from './plan.js'
 
-const STONES = ['#8d7f8c', '#9c8a90', '#7c7284', '#a8959a', '#8a7078', '#74708a'].map(rgb)
-const MORTAR = rgb('#57506a')
-const PALE = rgb('#b9aab0')
+const STONES = ['#7e8498', '#8e93a4', '#70768e', '#9aa0b2', '#857f94', '#667090'].map(rgb)
+const MORTAR = rgb('#454b66')
+const PALE = rgb('#a9b0c4')
 const [OAK, IRON] = [rgb('#94705c'), rgb('#20222a')]
 const SNOW = rgb('#d4d8ea')
 const COURSE = 0.62
@@ -122,7 +122,7 @@ export function addGate(ctx, ground) {
           ctx.wood.poly([at(a, 0.08, d), at(b, 0.08, d), at(b, height(b), d), at(a, height(a), d)], [p[0] - q[0], 0, p[2] - q[2]].map((c) => c / 0.06), colour)
         }
       }
-      for (const y of [0.9, 2.6, spring + 0.2]) for (const d of [-0.1, 0.1]) beam(ctx.metal, at(0, y, d), at(wing * 0.92, y, d), 0.06, IRON)
+      for (const y of [0.9, 2.6, spring + 0.2]) for (const d of [-0.1, 0.1]) beam(ctx.metal, at(0.3, y, d), at(wing * 0.92, y, d), 0.05, IRON)
       beam(ctx.wood, at(0.2, 1, 0.12), at(wing - 0.2, 2.5, 0.12), 0.08, OAK)
       beam(ctx.wood, at(wing, 0.08), at(wing, height(wing)), 0.09, OAK)
     }
@@ -133,7 +133,7 @@ export function addGate(ctx, ground) {
       beam(ctx.metal, frame.at(k * (half + 1.1), 4, depth / 2), [x, y + 0.9, z], 0.035, IRON)
       beam(ctx.metal, frame.at(k * (half + 1.1), 3.3, depth / 2), [x, y + 0.86, z], 0.025, IRON)
       lanternHead(ctx, x, y, z, true, [6.5, 3.4, 1.2])
-      ctx.field.add(x, y + 0.2, z, '#ff9c48', 22, 11)
+      ctx.field.add(x, y + 0.2, z, '#ff9c48', 11, 9)
     }
     for (const frame of [f, flip]) for (let i = 0; i < 46; i++) {
       const s = (random() * 2 - 1) * (half + 0.6)
