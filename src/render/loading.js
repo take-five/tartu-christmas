@@ -49,6 +49,27 @@ export async function compile(renderer, group, camera, scene) {
 }
 
 /**
+ * Draws the whole scene once, also what is hidden or outside the picture. The graphics driver prepares a material at its first draw.
+ * That takes 60 to 90 ms for each one, and the page waits. Behind the cover nobody sees it.
+ */
+export function drawAll(scene, draw) {
+  const { onBeforeRender } = scene
+  const changed = []
+  // The frame chooses what is visible just before it draws, so the change comes after that.
+  scene.onBeforeRender = () => scene.traverse((o) => {
+    // Another light would change all shaders.
+    if (o.isLight) return
+    const { visible, frustumCulled, count } = o
+    changed.push([o, { visible, frustumCulled, ...(o.isInstancedMesh && { count }) }])
+    Object.assign(o, { visible: true, frustumCulled: false }, o.isInstancedMesh && !count && { count: 1 })
+  })
+  draw()
+  scene.onBeforeRender = onBeforeRender
+  // A frame can draw the scene more than once, so the first values come last.
+  for (const [o, before] of changed.reverse()) Object.assign(o, before)
+}
+
+/**
  * The driver finishes a shader at its first draw, which takes some tens of milliseconds. Meshes are drawn once with matrices
  * of zero size. Behind the cover one frame draws all of them. Later each one gets its own frame.
  */

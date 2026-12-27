@@ -67,4 +67,5 @@ export const GLOBE = {
   sounds: [(parts) => new WakeSound(parts, wake)],
   isStill: (x, z) => !wake.isAwake(x, z),
   createStory: (world) => createStory(wake, world),
+  preparesAll: true,
 }

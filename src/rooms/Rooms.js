@@ -266,6 +266,12 @@ export class Rooms {
     this.models.delete(room)
   }
 
+  /** Makes one room behind the cover of the page, because all rooms without a hall share their shaders. */
+  async prepare() {
+    const room = ROOMS.find((one) => !one.hall && this.#fronts(one).length)
+    if (room && !this.models.has(room)) await this.#prepare(room)
+  }
+
   async #prepare(room) {
     // The ground of the town is exact only when its file is there.
     if (!this.#fronts(room).length) return

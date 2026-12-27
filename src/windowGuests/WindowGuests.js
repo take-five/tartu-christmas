@@ -68,11 +68,16 @@ export class WindowGuests {
     }
   }
 
+  /** Loads the furniture and the shaders before the first cafe is near. */
+  prepare() {
+    return this.loading ??= this.#load()
+  }
+
   #choose(player, crowd) {
     // Nobody sees the guests from a bus, and it passes many places.
     const places = player.seat ? [] : (this.rooms.places ?? this.tiles.guestPlaces()).filter(({ origin: [x, z] }) => !this.isStill(x, z))
     const wanted = new Map(nearestPlaces(places, player, this.most, (place) => this.shown.has(keyOf(place))).map((place) => [keyOf(place), place]))
-    if (wanted.size) this.loading ??= this.#load()
+    if (wanted.size) this.prepare()
     for (const [key, model] of this.shown) {
       model.leaves = !wanted.has(key)
       if (model.leaves && !model.isOpen) this.#remove(key, model, crowd)
