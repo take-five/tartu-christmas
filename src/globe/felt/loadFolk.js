@@ -8,6 +8,9 @@ import { short } from '../../people/moves/Rig.js'
 import { movesFrom } from '../../people/moves/index.js'
 import { Sewing, mix, smooth } from './Sewing.js'
 import { Body } from './body.js'
+import { FIGURES } from './figures/builds.js'
+import { loadFigure } from './figures/load.js'
+import { dyesOf, figureMaterial } from './figures/material.js'
 import { FOLK, SHAPES } from './folk/index.js'
 import { Head } from './head.js'
 import { feltMaterial } from './material.js'
@@ -68,9 +71,9 @@ export function sewFigure(id, names, joints, build, cup) {
 
 /**
  * Has the same result as loadCharacters() of people/, but all characters are figures of felt and wool. They keep the numbers, the clips and the
- * acts of the real people, so all other code can use them. Of the files of the people only the clips and one skeleton for each set of clips are fetched.
+ * acts of the real people, so all other code can use them. Those in figures/builds.js come from Blender, but not with `plain`. Of the files of the people only the clips and one skeleton for each set of clips are fetched.
  */
-export async function loadFolk(field, { folder = './people/', pause = () => {}, tallest } = {}) {
+export async function loadFolk(field, { folder = './people/', pause = () => {}, tallest, plain = false } = {}) {
   const read = async (file, as = 'arrayBuffer') => {
     const response = await fetch(folder + file)
     if (!response.ok) throw new Error(`${folder}${file} is missing (${response.status})`)
@@ -104,34 +107,41 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
     return { bake, names, rest, parents: parentsOf(names, bones), eye: character.eye }
   }
 
+  // Without its file a figure is sewn here, like all others.
+  const figures = Object.fromEntries(Object.keys(plain ? {} : FIGURES).map((id) => [id, loadFigure(id).catch((error) => console.warn(error.message))]))
+
   const rigFor = async (character) => {
-    const build = buildOf(character)
+    const own = !plain && FIGURES[character.id]
+    const build = own ? character.id : buildOf(character)
+    const sizes = own || BUILDS[build]
     const key = `${character.animations}|${build}`
     if (rigs.has(key)) return rigs.get(key)
     if (!recordings.has(character.animations)) recordings.set(character.animations, await record(character))
     const recording = recordings.get(character.animations)
-    const work = softPoses(recording.bake, recording, BUILDS[build], recording.eye)
+    const work = softPoses(recording.bake, recording, sizes, recording.eye)
     let step = work.next()
     for (; !step.done; step = work.next()) await pause()
     const { bake, rest, joints, strides } = step.value
     const skeleton = { names: recording.names, rest }
     skeleton.pivot = pivotOf(skeleton)
-    const rig = { build, bake, strides, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, recording.names.indexOf('RHand')), texture: boneTexture(bake) }
+    const rig = { build, bake, strides, skeleton, joints: Object.fromEntries(recording.names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, recording.names.indexOf('RHand')), sizes, texture: boneTexture(bake) }
     rigs.set(key, rig)
     return rig
   }
 
   async function* arrivals() {
     for (const character of characters) {
-      const { build, bake, strides, skeleton, joints, cup, texture } = await rigFor(character)
-      const levels = sewFigure(character.id, skeleton.names, joints, build, cup)
+      const { build, sizes, bake, strides, skeleton, joints, cup, texture } = await rigFor(character)
       await pause()
       for (const [name, clip] of Object.entries(character.clips)) {
         Object.assign(clip, bake.clips[name])
         if (clip.speed) clip.speed *= strides[name]
       }
-      const material = feltMaterial(field, { bones: texture, pivot: skeleton.pivot })
-      yield Object.assign(character, { eye: BUILDS[build].skull, skeleton, bake, bones: texture, material, levels })
+      const figure = figures[character.id] && await figures[character.id]
+      const { levels, material } = figure
+        ? { levels: figure.levels, material: figureMaterial(field, { ...figure, bones: texture, pivot: skeleton.pivot, dyes: dyesOf(sizes.wool, sizes.dyes) }) }
+        : { levels: sewFigure(character.id, skeleton.names, joints, buildOf(character), cup), material: feltMaterial(field, { bones: texture, pivot: skeleton.pivot }) }
+      yield Object.assign(character, { eye: sizes.skull, cup, skeleton, bake, bones: texture, material, levels })
     }
     recordings.clear()
   }

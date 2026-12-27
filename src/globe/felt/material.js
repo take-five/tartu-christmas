@@ -34,7 +34,8 @@ const COMMON_VERTEX = /* glsl */ `
   }
 `
 
-const CROWD_VERTEX = /* glsl */ `
+/** Poses a figure of the crowd in the way of people/material.js. */
+export const POSE_VERTEX = /* glsl */ `
   attribute vec4 skinIndex;
   attribute vec4 skinWeight;
   attribute vec3 pose;
@@ -58,6 +59,24 @@ const CROWD_VERTEX = /* glsl */ `
     return m;
   }
   bool has( float bit ) { return mod( floor( dressB.w / bit ), 2.0 ) > 0.5; }
+  float shareOf( float first, float last ) {
+    vec4 isIn = step( vec4( first - 0.5 ), skinIndex ) * step( skinIndex, vec4( last + 0.5 ) );
+    return dot( isIn, skinWeight );
+  }
+  mat3 headTurn( float share ) {
+    if ( share == 0.0 ) return mat3( 1.0 );
+    vec3 s = sin( live.xyz * share ), c = cos( live.xyz * share );
+    return mat3( c.y, 0.0, - s.y,  0.0, 1.0, 0.0,  s.y, 0.0, c.y )
+      * mat3( 1.0, 0.0, 0.0,  0.0, c.x, s.x,  0.0, - s.x, c.x )
+      * mat3( c.z, s.z, 0.0,  - s.z, c.z, 0.0,  0.0, 0.0, 1.0 );
+  }
+  vec3 stooped( vec3 at ) {
+    float up = max( 0.0, at.y - neckPivot.y * 0.6 );
+    return at + vec3( 0.0, 0.0, ( live.w - floor( live.w + 0.5 ) ) * up * shareOf( ${BONES.spine}.0, 99.0 ) );
+  }
+`
+
+const DRESS_VERTEX = /* glsl */ `
   bool absent() {
     float hides = floor( dye.w / 32.0 );
     if ( hides == 0.0 ) return false;
@@ -77,21 +96,6 @@ const CROWD_VERTEX = /* glsl */ `
     float c = slot < 1.5 ? dressA.x : slot < 2.5 ? dressA.y : slot < 3.5 ? dressA.z : slot < 4.5 ? dressA.w : slot < 5.5 ? dressB.x : slot < 6.5 ? dressB.y : dressB.z;
     // The own colour is a shade here, and the middle of its range changes nothing.
     vInk = dyed( c ) * ink.rgb / 128.0;
-  }
-  float shareOf( float first, float last ) {
-    vec4 isIn = step( vec4( first - 0.5 ), skinIndex ) * step( skinIndex, vec4( last + 0.5 ) );
-    return dot( isIn, skinWeight );
-  }
-  mat3 headTurn( float share ) {
-    if ( share == 0.0 ) return mat3( 1.0 );
-    vec3 s = sin( live.xyz * share ), c = cos( live.xyz * share );
-    return mat3( c.y, 0.0, - s.y,  0.0, 1.0, 0.0,  s.y, 0.0, c.y )
-      * mat3( 1.0, 0.0, 0.0,  0.0, c.x, s.x,  0.0, - s.x, c.x )
-      * mat3( c.z, s.z, 0.0,  - s.z, c.z, 0.0,  0.0, 0.0, 1.0 );
-  }
-  vec3 stooped( vec3 at ) {
-    float up = max( 0.0, at.y - neckPivot.y * 0.6 );
-    return at + vec3( 0.0, 0.0, ( live.w - floor( live.w + 0.5 ) ) * up * shareOf( ${BONES.spine}.0, 99.0 ) );
   }
 `
 
@@ -167,7 +171,7 @@ const SNOW_AND_ROOMS = /* glsl */ `
   }
 `
 /** The lamps in a bus or a room are not in the light field, see people/material.js. */
-const ROOM_LIGHT = /* glsl */ `
+export const ROOM_LIGHT = /* glsl */ `
   if ( isIndoors ) {
     float above = 0.5 + 0.5 * up;
     float strong = vStyle > 65535.0 ? 0.5 : mod( floor( vStyle / 64.0 ), 2.0 ) > 0.5 ? 0.45 : 0.16;
@@ -175,13 +179,23 @@ const ROOM_LIGHT = /* glsl */ `
   }
 `
 /** A button shows the lamps above the viewer as a small spot. */
-const SHINE = /* glsl */ `
+export const SHINE = /* glsl */ `
   if ( isGloss ) {
     vec3 toEye = normalize( vViewPosition );
     vec3 above = normalize( viewMatrix[ 1 ].xyz + toEye * 0.9 + vec3( -0.35, 0.0, 0.0 ) );
     totalEmissiveRadiance += vec3( 1.0, 0.92, 0.82 ) * smoothstep( 0.955, 0.985, dot( reflect( - toEye, normal ), above ) ) * 0.85;
   }
 `
+
+/** Puts the pose of the crowd into a vertex shader with POSE_VERTEX. The shader also needs absent(). */
+export const posed = (shader) => shader
+  .replace('#include <skinbase_vertex>', `
+    float ofHead = shareOf( ${BONES.head}.0, ${BONES.lip}.0 );
+    mat3 turnedHead = headTurn( ofHead + 0.45 * shareOf( ${BONES.neck}.0, ${BONES.neck}.0 ) );
+    mat3x4 posedBy = poseAt( pose.y );
+    if ( pose.z < 1.0 ) posedBy = poseAt( pose.x ) * ( 1.0 - pose.z ) + posedBy * pose.z;`)
+  .replace('#include <skinnormal_vertex>', 'objectNormal = normalize( vec4( turnedHead * objectNormal, 0.0 ) * posedBy );')
+  .replace('#include <skinning_vertex>', 'transformed = absent() ? vec3( 0.0 ) : stooped( vec4( transformed, 1.0 ) * posedBy );')
 
 let pictures
 /** The pictures of all felt figures. They are made once, when the first figure needs them. */
@@ -196,7 +210,7 @@ export function feltMaterial(field, { bones, pivot } = {}) {
   // One can look into a coat from below when somebody sits.
   const material = new THREE.MeshStandardMaterial({ roughness: 0.95, alphaToCoverage: true, side: THREE.DoubleSide })
   lit(material, field, {
-    vertexPars: COMMON_VERTEX + (bones ? CROWD_VERTEX : ''),
+    vertexPars: COMMON_VERTEX + (bones ? POSE_VERTEX + DRESS_VERTEX : ''),
     vertex: 'vHeight = transformed.y;',
     pars: FRAGMENT + (bones ? 'flat varying float vStyle;' : ''),
     surface: SURFACE + (bones ? SNOW_AND_ROOMS : ''),
@@ -211,19 +225,12 @@ export function feltMaterial(field, { bones, pivot } = {}) {
     // A single fibre is thinner than a pixel from some metres on, so it becomes shorter there.
     const thinned = (at) => `transformed += normal * fibre * smoothstep( 7.0, 3.0, distance( cameraPosition, ( modelMatrix * ${at} ).xyz ) );`
     if (bones) {
-      shader.vertexShader = shader.vertexShader
+      shader.vertexShader = posed(shader.vertexShader)
         .replace('#include <begin_vertex>', `vec3 transformed = position * ${REACH.toFixed(3)};
           sew();
           colour();
           ${thinned('instanceMatrix[ 3 ]')}
           transformed = neckPivot + turnedHead * ( transformed - neckPivot );`)
-        .replace('#include <skinbase_vertex>', `
-          float ofHead = shareOf( ${BONES.head}.0, ${BONES.lip}.0 );
-          mat3 turnedHead = headTurn( ofHead + 0.45 * shareOf( ${BONES.neck}.0, ${BONES.neck}.0 ) );
-          mat3x4 posedBy = poseAt( pose.y );
-          if ( pose.z < 1.0 ) posedBy = poseAt( pose.x ) * ( 1.0 - pose.z ) + posedBy * pose.z;`)
-        .replace('#include <skinnormal_vertex>', 'objectNormal = normalize( vec4( turnedHead * objectNormal, 0.0 ) * posedBy );')
-        .replace('#include <skinning_vertex>', 'transformed = absent() ? vec3( 0.0 ) : stooped( vec4( transformed, 1.0 ) * posedBy );')
     } else {
       shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nsew();\n${thinned('boneMatX[ 3 ]')}`)
     }
