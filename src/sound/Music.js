@@ -47,9 +47,10 @@ export class Music {
     this.channels = this.speakers.map(() => new Channel(context, world))
   }
 
-  update({ ear }) {
+  update({ ear, isStill }) {
     const now = this.context.currentTime
-    const away = Math.min(...this.speakers.map(({ x, z }) => Math.hypot(x - ear.x, z - ear.z)))
+    const isSilent = this.speakers.some(({ x, z }) => isStill?.(x, z))
+    const away = isSilent ? Infinity : Math.min(...this.speakers.map(({ x, z }) => Math.hypot(x - ear.x, z - ear.z)))
     const { load, start, stop, drop } = musicStep({ away, isLoaded: Boolean(this.#buffer), isLoading: this.#isLoading, isPlaying: Boolean(this.#source), now, from: this.#from })
     if (load) this.#load()
     if (start) this.#start()

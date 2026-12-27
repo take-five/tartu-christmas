@@ -48,8 +48,9 @@ async function uploadTextures(renderer, { bones, material }, uploaded) {
 }
 
 /** Loads people in small steps between the frames of the city. `lit` resolves when the lamps give light, because the shaders depend on it.
- * `folk` replaces loadCharacters() in another world. `quality.people` limits the people on the streets around the player, with those at the stops and in the buses. */
-export async function loadPeople({ renderer, scene, camera, field, city, square, lit, quality, folk = loadCharacters }) {
+ * `folk` replaces loadCharacters() in another world. `quality.people` limits the people on the streets around the player, with those at the stops and in the buses.
+ * Nobody moves where `isStill(x, z)` is true. */
+export async function loadPeople({ renderer, scene, camera, field, city, square, lit, quality, folk = loadCharacters, isStill = () => false }) {
   const network = new Network()
   const files = new PathFiles({ network, town: city.town, terrain: city.terrain, read: readPaths })
   // The paths arrive while the characters load.
@@ -97,12 +98,12 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   const [treeX, treeZ] = place(TREE.u, TREE.v)
   const attention = new Attention([{ x: treeX, y: city.terrain.ground(treeX, treeZ) + 8, z: treeZ, reach: 40 }])
   const cast = new Cast(characters, rng(77), quality.faces)
-  const visitors = new Crowd({ vendors: square.vendors, colliders: [...square.colliders, ...city.obstacles], ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors, rare: quality.rare }, cast)
+  const visitors = new Crowd({ vendors: square.vendors, colliders: [...square.colliders, ...city.obstacles], ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors, rare: quality.rare, isStill }, cast)
   await pause()
   const hill = new Hill({ scene: group, field, terrain: city.terrain, cast })
   await compile(renderer, group, camera, scene)
   await warmUp([hill.sleds.gear.mesh, hill.tracks])
-  const pool = new PathPool({ network, walk, cast, limit: quality.people, isReady: files.isReady, rare: quality.rare })
+  const pool = new PathPool({ network, walk, cast, limit: quality.people, isReady: files.isReady, rare: quality.rare, isStill })
   await pause()
   const passengers = new Passengers({ cast, pool, walk, stops: () => platformsIn(files, city) })
   let vehicles = []
@@ -171,7 +172,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
       if (pool.filling === 1) cast.settle()
       else if (!pool.filling) cast.update(player, sees)
       const shown = [...(square.sight.people ? visitors.people : []), ...hill.people, ...pool.people, ...passengers.visible, ...guests]
-      attention.update(shown, player, dt)
+      attention.update(shown.filter(({ x, z }) => !isStill(x, z)), player, dt)
       drawing.update(shown, camera, this.guests.spots)
       tableware.update(guests)
       skates.update(square.sight.people ? visitors.skaters.people : [])

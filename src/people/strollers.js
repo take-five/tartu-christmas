@@ -116,6 +116,11 @@ export class Strollers {
     advance(p.motion, p.character.clips, dt, moved / p.scale + stepped)
   }
 
+  /** Sends a person back from a place that nobody enters. They were at `x`, `z` before the step. */
+  turnRound(p, x, z) {
+    Object.assign(p, { x, z, dir: -p.dir, s: clamp(p.s - p.dir * 2 * AHEAD, 0, p.edge.length), dodge: 0 })
+  }
+
   /** The point on the path that a person walks towards. */
   #aim({ edge, s, dir, lane, dodge }) {
     const p = pointOn(edge, s)
@@ -165,7 +170,10 @@ export class Strollers {
     p.waits = free < 0.2 && !p.street && near.some((q) => q !== p && q.waits && this.#isBefore(p, q))
     p.blocked = free < 0.2 && !p.street && !p.waits ? p.blocked + dt : 0
     // The aim moves to the other side of the person.
-    if (p.blocked > PATIENCE) Object.assign(p, { dir: -p.dir, s: clamp(p.s - p.dir * 2 * AHEAD, 0, p.edge.length), blocked: 0, dodge: 0 })
+    if (p.blocked > PATIENCE) {
+      this.turnRound(p, p.x, p.z)
+      p.blocked = 0
+    }
     this.#go(p, free * Math.max(0, Math.cos(error)), dt)
     // Two people who stand face to face would wait for each other without this step to the side.
     const sidestep = aside * SIDESTEP * (1 - free) * dt

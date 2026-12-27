@@ -21,15 +21,16 @@ const MURMUR = 0.12
 
 /**
  * All sounds of the city in one graph. `context` can also be an OfflineAudioContext, for measurements.
- * `sounds` comes from decode() in pack.js.
+ * `sounds` comes from decode() in pack.js. `more` lists functions that make other parts, and nothing sounds where `isStill(x, z)` is true.
  */
 export class Mixer {
   t = 0
   waited = EVERY
 
-  constructor(context, sounds, city) {
+  constructor(context, sounds, city, { more = [], isStill = () => false } = {}) {
     this.context = context
     this.city = city
+    this.isStill = isStill
     this.houses = new Walls(city)
     this.output = new GainNode(context, { gain: 0 })
     this.output.connect(context.destination)
@@ -47,7 +48,7 @@ export class Mixer {
     this.steps = new Steps(parts)
     this.vehicles = new Vehicles(parts)
     this.bell = new Bell(parts)
-    this.parts = [new Crowd(parts), new Air(parts), new Music(parts, city.terrain.ground), this.bell, new Sleds(parts), new Carriage(parts), new Snow(parts), this.vehicles, new Concerts(parts)]
+    this.parts = [new Crowd(parts), new Air(parts), new Music(parts, city.terrain.ground), this.bell, new Sleds(parts), new Carriage(parts), new Snow(parts), this.vehicles, new Concerts(parts), ...more.map((make) => make(parts))]
   }
 
   /** Makes everything louder or silent within `seconds`. */
@@ -67,7 +68,7 @@ export class Mixer {
     this.t += passed
     const { x, y, z, yaw } = walker
     const list = vehicles()
-    const scene = { t: this.t, time: time?.() ?? this.t, dt: passed, ear: this.houses.around({ x, y, z, yaw }, this.t), walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], concerts: concerts?.() ?? [], isWater: terrain.water, level: terrain.level }
+    const scene = { t: this.t, time: time?.() ?? this.t, dt: passed, ear: this.houses.around({ x, y, z, yaw }, this.t), walker, people: people(), vehicles: list, sleds: sleds?.() ?? [], carriage: carriage?.() ?? null, snow: snow?.() ?? [], concerts: concerts?.() ?? [], isWater: terrain.water, level: terrain.level, isStill: this.isStill }
     for (const part of this.parts) part.update(scene)
     const heard = throughWalls({ vehicle: list.find((v) => v.inside), room: room?.() })
     approach(this.context, this.world.gain, heard.world.gain, 0.15)

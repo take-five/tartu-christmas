@@ -22,7 +22,7 @@ const ROOM = 20
  * People who walk on the streets around the player.
  * `paths` is a list of walkable pieces with `crowd`, their busyness, or `network` is a graph of them that can change.
  * `cast` chooses a character for a place. `isReady(x, z)` tells whether the paths around a place are there.
- * People whom the player does not see move once in `rare` seconds, see render/rare.js.
+ * People whom the player does not see move once in `rare` seconds, see render/rare.js. Nobody moves where `isStill(x, z)` is true, or goes there.
  */
 export class PathPool {
   people = []
@@ -34,8 +34,8 @@ export class PathPool {
   /** Frames in which people can still appear in sight after a jump. */
   filling = 0
 
-  constructor({ paths, network, walk, cast, limit = 150, isReady = () => true, random = rng(1224), rare = 0 }) {
-    Object.assign(this, { cast, limit, isReady, random, rare, strollers: new Strollers({ paths, network, walk, random }) })
+  constructor({ paths, network, walk, cast, limit = 150, isReady = () => true, random = rng(1224), rare = 0, isStill = () => false }) {
+    Object.assign(this, { cast, limit, isReady, random, rare, isStill, strollers: new Strollers({ paths, network, walk, random }) })
   }
 
   /** True after a jump, until the paths of the new place are there. */
@@ -54,10 +54,15 @@ export class PathPool {
     if (this.jumped) Object.assign(this, { filling: FILLING + 1 }).#arriving = false
     this.filling = this.#arriving ? 0 : Math.max(0, this.filling - 1)
     if (!this.#arriving) this.#fill(player, this.filling ? () => false : sees, others, this.filling > 0)
+    const moving = this.people.filter((p) => !this.isStill(p.x, p.z))
+    if (!moving.length) return
     const near = neighbours([...this.people, ...others])
-    for (const p of this.people) {
+    for (const p of moving) {
       const time = due(p, dt, restOf(p, this.rare))
-      if (time !== null) this.strollers.step(p, time, player, near(p))
+      if (time === null) continue
+      const { x, z } = p
+      this.strollers.step(p, time, player, near(p))
+      if (this.isStill(p.x, p.z)) this.strollers.turnRound(p, x, z)
     }
   }
 

@@ -165,17 +165,19 @@ export class Rooms {
   shown = null
   /** The room around the player, as a model, or null. */
   inside = null
+  /** A room near the player that is closed, because nothing moves at its place. */
+  closed = null
   pause = 0
 
-  constructor({ scene, camera, renderer, field, tiles, city, materials, shadow }) {
-    Object.assign(this, { scene, camera, renderer, field, tiles, city, materials, shadow })
+  constructor({ scene, camera, renderer, field, tiles, city, materials, shadow, isStill = () => false }) {
+    Object.assign(this, { scene, camera, renderer, field, tiles, city, materials, shadow, isStill })
     this.frustum = new THREE.Frustum()
     this.view = new THREE.Matrix4()
   }
 
   /** Obstacles in the room beside the player. */
   get colliders() {
-    return this.shown?.colliders ?? []
+    return (this.shown ?? this.closed)?.colliders ?? []
   }
 
   /** The cafes that the player can see from inside a hall, or null for a player on the street. */
@@ -240,7 +242,11 @@ export class Rooms {
     const distance = far(room)
     if (distance < PREPARE && !this.models.has(room)) this.#prepare(room)
     const model = this.models.get(room)
-    const wanted = model?.isReady && distance < (this.shown === model ? KEEP : SHOW) ? model : null
+    const near = model?.isReady && distance < (this.shown === model ? KEEP : SHOW) ? model : null
+    // A player in the room stays in it.
+    const isClosed = !this.inside && this.isStill(...room.frame.origin)
+    const wanted = isClosed ? null : near
+    this.closed = isClosed ? near : null
     if (this.shown !== wanted) {
       if (this.shown) {
         this.shown.visits?.close()

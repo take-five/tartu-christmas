@@ -51,10 +51,10 @@ function loopPaths(colliders, walk) {
 export class Crowd {
   people = []
 
-  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. Those whom the player does not see move once in `rare` seconds, see render/rare.js. */
-  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07, share = 1, rare = 0 }, cast) {
+  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. Those whom the player does not see move once in `rare` seconds, see render/rare.js. Nobody moves where `isStill(x, z)` is true. */
+  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07, share = 1, rare = 0, isStill = () => false }, cast) {
     const random = rng(2026)
-    Object.assign(this, { ground, ice, rare })
+    Object.assign(this, { ground, ice, rare, isStill: () => false })
     const spawn = (extra, who) => {
       const p = cast.choose(extra, who)
       const person = { ...p, seed: random(), motion: createMotion(p.acts.idle, random() * (p.character.clips[p.acts.idle].duration ?? 1)), x: 0, y: 0, z: 0, heading: 0, ...extra }
@@ -78,12 +78,15 @@ export class Crowd {
       }
     }
     this.update(0, 0, { x: 1e6, z: 1e6 })
+    this.isStill = isStill
   }
 
   /** `others` are people whom this crowd does not move, but walks around. `isHidden` tells that houses hide the square. */
   update(t, dt, player, others = [], isHidden = false) {
+    const moving = this.people.filter((p) => !this.isStill(p.x, p.z))
+    if (!moving.length) return
     const near = neighbours([...this.people, ...others])
-    for (const p of this.people) {
+    for (const p of moving) {
       const time = due(p, dt, isHidden ? this.rare : restOf(p, this.rare))
       if (time !== null) this[p.kind](p, t, time, player, near)
     }

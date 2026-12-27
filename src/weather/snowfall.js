@@ -25,7 +25,7 @@ export function createSnowfall(field, count = 9000) {
       // The bus of the player or a room near them: its place, its direction or 0, and its size from there. No flake falls inside it.
       uniform vec4 shelter, shelterBox;
       uniform float shelterTop;
-      ${FIELD_PARS}
+      ${field.pars ?? FIELD_PARS}
       varying vec4 vColor;
       void main() {
         float fall = mix( 0.55, 1.05, extra.x );
@@ -92,7 +92,7 @@ export function createSteam(field, sources) {
       precision highp sampler3D;
       attribute float seed;
       uniform float time, viewHeight, pixelRatio;
-      ${FIELD_PARS}
+      ${field.pars ?? FIELD_PARS}
       varying vec4 vColor;
       void main() {
         float life = fract( time * 0.22 + seed );

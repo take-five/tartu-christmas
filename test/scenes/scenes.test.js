@@ -238,3 +238,20 @@ test('the clothes at a new place wait for its people and cars, and nobody misses
   for (let i = 0; i < 40; i++) scenes.update(0.016, player, around)
   assert.ok(scenes.active.some(({ group, walkers }) => group.isAlways && walkers))
 })
+
+test('no scene begins where the town is still, and those that are there do not move', () => {
+  let isStill = true
+  const { scenes } = create(3, { isStill: () => isStill })
+  const player = { x: 30, z: -10 }
+  const run = (seconds) => { for (let t = 0; t < seconds; t += 0.25) scenes.update(0.25, player, { sees: () => false, isNew: true }) }
+  run(120)
+  assert.deepEqual(scenes.active, [])
+  isStill = false
+  run(60)
+  assert.ok(scenes.people.length)
+  isStill = true
+  const places = () => scenes.people.map(({ x, z, motion }) => [x, z, motion.time])
+  const before = places()
+  run(30)
+  assert.deepEqual(places(), before)
+})

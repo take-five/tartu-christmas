@@ -70,9 +70,10 @@ export class Ambient {
   sinceLook = 0
 
   /** `glossy` materials have their own strength of reflections. `size` is the side of the pictures in texels.
-   * `places` and `strength` replace those of the city for some or all kinds of places. */
-  constructor(renderer, scene, city, field, glossy, size = 512, { places = {}, strength = STRENGTH } = {}) {
-    Object.assign(this, { renderer, scene, city, field, glossy, size, strength, places: { ...ZONES, ...places } })
+   * `places` and `strength` replace those of the city for some or all kinds of places, and there can be more kinds: `nameOf(zone, x, z)` chooses
+   * one of them, and `prepare(zone)` runs before its picture. */
+  constructor(renderer, scene, city, field, glossy, size = 512, { places = {}, strength = STRENGTH, nameOf = (zone) => zone, prepare = () => {} } = {}) {
+    Object.assign(this, { renderer, scene, city, field, glossy, size, strength, nameOf, prepare, places: { ...ZONES, ...places } })
     this.material = blendMaterial()
     this.box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), this.material)
     this.stage = new THREE.Scene().add(this.box)
@@ -94,11 +95,13 @@ export class Ambient {
     scene.environment = null
     for (const [zone, [x, z]] of Object.entries(this.places)) {
       camera.position.set(x, this.city.terrain.ground(x, z) + EYE, z)
+      this.prepare(zone)
       prepare(camera.position)
       camera.update(renderer, scene)
       this.maps[zone] = generator.fromCubemap(probe.texture, lightMap(this.size, format))
       if (zone === 'square') this.current = generator.fromCubemap(probe.texture, lightMap(this.size, format))
     }
+    this.prepare(null)
     generator.dispose()
     probe.dispose()
     scene.environment = this.current.texture
@@ -110,7 +113,7 @@ export class Ambient {
   }
 
   follow({ x, y, z }, dt) {
-    const zone = zoneAt(x, y, z, this.city)
+    const zone = this.nameOf(zoneAt(x, y, z, this.city), x, z)
     if (zone !== this.zone) {
       this.zone = zone
       this.time = 0
