@@ -7,7 +7,7 @@ This is a private hobby project. It is not connected with the places, companies 
 
 Page: https://take-five.github.io/tartu-christmas/
 
-With `?globe` at the end of the address, the page opens a small toy version of Raekoja plats inside a snow globe. Its code is in `src/globe/`.
+With `?globe` at the end of the address, the page opens the centre of Tartu inside a snow globe, with Raekoja plats, the frozen river and Toome hill. Its code is in `src/globe/`.
 
 ## Run
 

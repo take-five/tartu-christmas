@@ -17,7 +17,6 @@ export const CITY = {
   createLoader: (options) => new ChunkLoader(options),
   dress() {},
   createSky,
-  decorate() {},
   tiles: {},
   shadow: {},
   ambient: {},

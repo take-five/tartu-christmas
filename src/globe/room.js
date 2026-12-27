@@ -96,7 +96,7 @@ export function paintRoom() {
     }
     for (let k = 0; k <= 24; k++) {
       const s = k / 12 - 1
-      shine(T + s * half * 0.95, foot + 3 - (1 - s * s) * 3.4 + 2, 1.5, random.pick(LIGHTS), 'ff')
+      shine(T + s * half * 0.95, foot + 3 - (1 - s * s) * 3.4 + 2, 0.9, random.pick(LIGHTS), 'ff')
     }
   }
   for (let k = 0; k < 46; k++) {

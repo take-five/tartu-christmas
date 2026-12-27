@@ -1,6 +1,5 @@
 import { pageCity } from './city.js'
 import { tilesFrom } from './circle.js'
-import { decorate } from './decorate.js'
 import { createGlass } from './glass.js'
 import { HAZE, STRENGTH, SUN, layFog } from './light.js'
 import { createIceSheet, dressMaterials } from './look.js'
@@ -27,7 +26,6 @@ export const GLOBE = {
     materials.water = createIceSheet(field, materials)
   },
   createSky: createGlass,
-  decorate,
   tiles: { tilesFrom: (x, z, detail = DETAIL) => tilesFrom(x, z, detail), builder: { isGlobe: true } },
   shadow: SUN,
   // The park of the city is outside the glass.

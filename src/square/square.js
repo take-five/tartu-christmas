@@ -48,6 +48,7 @@ export function createSquare(field, materials, city, plain = false) {
   addMarket(ctx, ground)
   addLanterns(ctx, ground)
   addLightStrings(ctx, market, lightStringAnchors(city))
+  city.magic?.square(ctx, market)
   field.addLights('square', field.lights)
   for (const [name, builder] of Object.entries(ctx.builders)) {
     if (!builder.index.length) continue

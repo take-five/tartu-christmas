@@ -4,14 +4,17 @@ import { keyOf } from '../tiles/grid.js'
 import { AREA, CIRCLE, isUnderGlass } from './circle.js'
 import { cutMap } from './cutMap.js'
 import { globeTerrain } from './ground.js'
+import { distanceToSegment } from '../geo/polygon.js'
 import { magic } from './magic/magic.js'
+import { TAKEN } from './square/plan.js'
 
 /** The town stands behind the people's paths only: which files exist, and which paths stay under the glass. */
-function pathsUnderGlass() {
+export function pathsUnderGlass() {
   const [from, to] = [-1, 1].map((side) => chunkOf(CIRCLE.x + side * CIRCLE.radius, CIRCLE.z + side * CIRCLE.radius))
   const chunks = new Map()
   for (let cx = from[0]; cx <= to[0]; cx++) for (let cz = from[1]; cz <= to[1]; cz++) chunks.set(keyOf(cx, cz), { stops: [] })
-  return { exists: chunks, chunks, holds: ({ line }) => line.every(([x, z]) => isUnderGlass(x, z)) }
+  const isFree = (a, b) => TAKEN.every(({ at, r }) => distanceToSegment(...at, a, b) > r)
+  return { exists: chunks, chunks, holds: ({ line }) => line.every((p, i) => isUnderGlass(...p) && (!i || isFree(line[i - 1], p))) }
 }
 
 /** The higher roofs and the snow on them, for the flight of the player. */

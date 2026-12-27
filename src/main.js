@@ -106,7 +106,6 @@ async function start(stage) {
   const square = createSquare(field, materials, city, quality.plain)
   const sky = stage.createSky()
   scene.add(...square.objects, sky, shadow.light, shadow.light.target)
-  const decorated = stage.decorate({ scene, field, materials, city, square, tiles })
   let startSound
   const sound = new Sound({ city, fetchPack: () => fetchFile('./sound.bin', 'arrayBuffer'), ready: new Promise((done) => { startSound = done }) })
   const walker = new Walker(camera, renderer.domElement, {
@@ -114,7 +113,7 @@ async function start(stage) {
     isOpen: (x, z) => tiles.isOpen(x, z),
     isIndoors: () => rooms.inside !== null,
     // The walls of a landmark come after the furniture, because the last one has the last word.
-    collidersAround: (x, z) => [...rooms.colliders, ...square.colliders, ...(decorated?.colliders ?? []), ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? []), ...(life?.encounters?.colliders ?? [])],
+    collidersAround: (x, z) => [...rooms.colliders, ...square.colliders, ...tiles.collidersAround(x, z), ...(life?.buses?.collidersAround(x, z) ?? []), ...(life?.vehicles?.collidersAround(x, z) ?? []), ...(life?.scenes?.colliders ?? []), ...(life?.carriage?.collidersAround(x, z) ?? []), ...(life?.encounters?.colliders ?? [])],
   })
   const interactions = new Interactions({ walker, isTaken: () => Boolean(life?.buses?.ride.near) })
   const showOffer = createOfferLine(interactions)
@@ -204,7 +203,6 @@ async function start(stage) {
     tiles.update(...(ahead ?? [position.x, position.z]), files ?? undefined)
     trees.update(position, camera)
     square.follow(position)
-    decorated?.follow(position, dt)
     statues.update(position)
     shadow.follow(position)
     field.follow(position.x, position.z)
