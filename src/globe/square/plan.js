@@ -6,7 +6,7 @@ import { GLASS_HOUSES, LANTERNS, place } from '../../square/layout.js'
  * A gate in the form of the lost Stone Bridge. Kivisild of 1784 crossed the river from this end of the square, and it had two stone
  * gates with arches. This one stands beside the way to Kaarsild. It opens to a width of `open`, and `high` is the top of the arch.
  */
-export const GATE = { u: 138, v: 5.6, open: 6.4, high: 6.6, pier: 3, depth: 4.6 }
+export const GATE = { u: 138, v: 8.6, open: 6.4, high: 6.6, pier: 3, depth: 4.6 }
 
 /** Wooden booths of the market. `front` is the direction (du, dv) of the counter. */
 export const BOOTHS = [
@@ -15,7 +15,7 @@ export const BOOTHS = [
   { u: 40.5, v: -10.7, front: [-0.08, 1], colour: '#b0906a', cloth: '#7a3a68', goods: 'baubles' },
   { u: 73, v: -11.2, front: [0.06, 1], colour: '#8c6a84', cloth: '#d99a3a', goods: 'mittens' },
   { u: 80, v: 9.6, front: [-0.05, -1], colour: '#a8665c', cloth: '#2f6f78', goods: 'mugs' },
-  { u: 97, v: 8.6, front: [0.1, -1], colour: '#7284a4', cloth: '#c23a40', goods: 'gingerbread' },
+  { u: 90, v: 9.7, front: [0.1, -1], colour: '#7284a4', cloth: '#c23a40', goods: 'gingerbread' },
   { u: 98, v: -11, front: [0, 1], colour: '#b0906a', cloth: '#356a58', goods: 'baubles' },
 ].map((booth, i) => ({ ...booth, seed: i + 1, length: 3.3, width: 2.3 }))
 
@@ -26,7 +26,7 @@ export const BAUBLES = [
 ]
 export const BRAZIERS = [{ u: 24, v: -7.6 }, { u: 50.5, v: -6.6 }, { u: 92.5, v: -8.6 }, { u: 128, v: 12.4 }]
 /** Presents around the tree and beside some booths. */
-export const PRESENTS = [{ u: 66.2, v: -5.4 }, { u: 65, v: 1.4 }, { u: 73.5, v: 4.7 }, { u: 100.2, v: 9.9 }, { u: 28.4, v: -11.4 }]
+export const PRESENTS = [{ u: 66.2, v: -5.4 }, { u: 65, v: 1.4 }, { u: 73.5, v: 4.7 }, { u: 93.2, v: 10.6 }, { u: 28.4, v: -11.4 }]
 export const SPRUCES = [[36, -11.4], [44, -11.8], [69.5, -12], [76.4, -11.6], [94.6, -11.6], [83.2, 10], [18, -11.6], [134, -1.6], [134.4, 13]].map(([u, v], i) => ({ u, v, height: 1.7 + ((i * 7) % 5) * 0.3 }))
 export const SLEDS = [{ u: 48, v: -11.6, turn: 0.4 }, { u: 104, v: 6.8, turn: 2.2 }, { u: 9.5, v: -12.2, turn: 1.2 }]
 export const BARRELS = [[33.4, -11.3], [34, -10.6], [75.3, -12], [95.6, -12], [82.4, 10.8], [16.9, -12]]

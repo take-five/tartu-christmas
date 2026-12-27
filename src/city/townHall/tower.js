@@ -17,6 +17,9 @@ const HALF = 1.8
 const CLOCK = 1.15
 /** The open belfry, in metres above the ridge. */
 const [SILL, ARCH, TOP] = [2.8, 5.8, 6.7]
+/** The middle of the bell above the ridge, and its colour in the lamps of the belfry. */
+export const belfryHeight = 4.8
+export const BELL = [1.3, 0.75, 0.3]
 /** Radius and height above the ridge, from the cornice of the belfry to the foot of the spire. */
 const DOME = [[1.6, TOP], [2.1, 6.9], [2.1, 7.1], [1.7, 7.4], [1.1, 7.95], [0.85, 8.4], [1.1, 8.85], [1, 9.25], [0.5, 9.8], [0.55, 10], [0.5, 10.4], [0.22, 10.7], [0.1, 11.3], [0.04, 12.2]]
 const URN = new THREE.LatheGeometry([[0.12, 0], [0.06, 0.12], [0.2, 0.35], [0.16, 0.55], [0.04, 0.68], [0, 0.74]].map(([r, y]) => new THREE.Vector2(r, y)), 6)
@@ -44,7 +47,7 @@ export function tower(ctx, frame, ridge, detail) {
   for (const s of [-1.3, 1.3]) for (const d of [-1.3, 1.3]) box(ctx.paint, s - 0.4, s + 0.4, SILL, ARCH, d - 0.4, d + 0.4, SHEET)
   box(ctx.paint, -1.7, 1.7, ARCH, TOP, -1.7, 1.7, SHEET)
   // The bell in the light of the belfry.
-  ctx.glow.add(new THREE.CylinderGeometry(0.25, 0.55, 0.9, 8, 1, true), at(4.8), [1.3, 0.75, 0.3])
+  ctx.glow.add(new THREE.CylinderGeometry(0.25, 0.55, 0.9, 8, 1, true), at(belfryHeight), BELL)
   ctx.metal.add(new THREE.LatheGeometry(DOME.map(([r, y]) => new THREE.Vector2(r, y)), 8, Math.PI / 8), at(0), SHEET)
   ctx.metal.add(new THREE.SphereGeometry(0.27, 10, 6), at(12.6), GOLD)
   box(ctx.metal, -0.03, 0.03, 12, 15.4, -0.03, 0.03, SHEET)

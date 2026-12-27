@@ -29,6 +29,8 @@ export function globeCity(source, heights) {
   const city = new City(cutMap(source), heights)
   const terrain = globeTerrain(city.terrain)
   for (const site of city.landmarks) if (site.module.grades) site.ground = terrain.ground
+  // The students of the fountain are made of felt here and skate around it, see felt/heroes/Pair.js.
+  for (const [key, things] of city.byTile.things) city.byTile.things.set(key, things.filter(({ kind }) => kind !== 'kissingStudents'))
   const globe = Object.create(city)
   return Object.assign(globe, { terrain, area: AREA, magic: magic({ decks: city.decks, terrain }), roofTop: higher(city.roofTop, terrain) })
 }

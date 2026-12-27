@@ -6,7 +6,10 @@ import { FOG, createSky } from './weather/sky.js'
 
 /**
  * What main.js needs to know about the world that it opens. This is the city, and src/globe/stage.js has the same fields for the
- * snow globe. `tiles`, `shadow` and `ambient` are more options for those classes, and `life` names what does not move in this world.
+ * snow globe. `trees` can change the distances from quality.js, `tiles`, `shadow` and `ambient` are more options for those classes, and `life` names what does not move in this world.
+ * `light` can change the light field before the materials are made. `isStill(x, z)` tells where people and things do not move, and where nobody makes a sound.
+ * `sounds` make more parts for src/sound/Mixer.js.
+ * `createStory` adds what happens only in this world, with update(dt).
  */
 export const CITY = {
   views: VIEWS,
@@ -15,10 +18,15 @@ export const CITY = {
   preparePage() {},
   createCity: (map, heights, town) => joinTown(new City(map, heights), town),
   createLoader: (options) => new ChunkLoader(options),
+  light() {},
   dress() {},
   createSky,
+  trees: (limits) => limits,
   tiles: {},
   shadow: {},
   ambient: {},
   life: {},
+  sounds: [],
+  isStill: () => false,
+  createStory: () => null,
 }

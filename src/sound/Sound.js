@@ -10,6 +10,7 @@ const choice = createChoice('tartu-sound')
 /**
  * Starts the sounds after the first click or key, because a browser allows none before it, and not before `ready`.
  * Without sound nothing is downloaded. `fetchPack()` loads public/sound.bin. Create it while the page waits for the worker.
+ * `more` and `isStill` are for the Mixer.
  */
 export class Sound {
   isOn = choice.read() !== 'off'
@@ -17,8 +18,8 @@ export class Sound {
   context = new AudioContext({ latencyHint: 'interactive' })
   mixer = null
 
-  constructor({ city, fetchPack, ready }) {
-    Object.assign(this, { city, fetchPack, ready })
+  constructor({ city, fetchPack, ready, more, isStill }) {
+    Object.assign(this, { city, fetchPack, ready, more, isStill })
     for (const type of GESTURES) addEventListener(type, () => this.wake(), { capture: true, passive: true })
     document.addEventListener('visibilitychange', () => this.wake())
   }
@@ -47,7 +48,7 @@ export class Sound {
   async load() {
     await this.ready
     const sounds = await decode(this.context, unpack(await this.fetchPack()))
-    this.mixer = new Mixer(this.context, sounds, this.city)
+    this.mixer = new Mixer(this.context, sounds, this.city, { more: this.more, isStill: this.isStill })
     if (this.isOn) this.mixer.fade(1, 2)
   }
 

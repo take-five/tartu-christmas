@@ -14,6 +14,7 @@ import { RideLine } from './RideLine.js'
 import { Riders } from './Riders.js'
 import { CarriageDrawing } from './drawing/CarriageDrawing.js'
 import { createSign, signPlace } from './drawing/sign.js'
+import { CORNERS } from './route.js'
 
 /** Farther away than this nothing moves, and the carriage goes back to its stand, in metres. */
 const REACH = 340
@@ -26,8 +27,9 @@ async function fetchHorse() {
   return readAnimal(await unpacked(await response.arrayBuffer()))
 }
 
-/** The horse and its carriage. `people` is the result of loadPeople(), `buses()` lists the buses, and `traffic` has the cars, or is missing without them. `animals(kind, model)` changes the horse in another world and returns its picture. */
-export async function loadCarriage({ renderer, scene, camera, field, city, tiles, walker, interactions, square, people, traffic, buses, animals }) {
+/** The horse and its carriage. `people` is the result of loadPeople(), `buses()` lists the buses, and `traffic` has the cars, or is missing without them. `animals(kind, model)` changes the horse in another world and returns its picture.
+ * The carriage does not leave while a part of its way is still, and at a still stand the horse does not move. */
+export async function loadCarriage({ renderer, scene, camera, field, city, tiles, walker, interactions, square, people, traffic, buses, animals, isStill = () => false }) {
   const { terrain } = city
   const [model, picture] = await Promise.all([fetchHorse(), new THREE.TextureLoader().loadAsync('./tex/horse.webp')])
   const map = animals?.('horse', { ...model, map: picture }) ?? picture
@@ -66,8 +68,11 @@ export async function loadCarriage({ renderer, scene, camera, field, city, tiles
   const everybody = () => [...people.others, ...people.guests.people]
   const ride = new Ride(carriage, walker, () => ({ people: everybody(), vehicles: vehicles() }))
   const line = new RideLine(ride)
-  interactions.add(() => (riders.isBusy ? [] : ride.offers).map((offer) => ({ ...offer, act: () => ride.getOn() && line.board() })))
+  const isWayStill = () => CORNERS.some(([x, z]) => isStill(x, z))
+  interactions.add(() => (riders.isBusy || isWayStill() ? [] : ride.offers).map((offer) => ({ ...offer, act: () => ride.getOn() && line.board() })))
   let isAsleep = false
+  /** The driver has his place after the first step. */
+  let isPlaced = false
   /** Seconds since the last hooves met the ground, for the sound. */
   let steps = []
 
@@ -80,6 +85,8 @@ export async function loadCarriage({ renderer, scene, camera, field, city, tiles
     /** Call before the walker moves, because the player sits in the carriage. */
     update(dt) {
       const { x, z } = walker
+      if (isPlaced && isStill(carriage.place.x, carriage.place.z)) return
+      isPlaced = true
       // The cars keep away from the horse as from another car.
       if (traffic) traffic.guests = this.bodies
       isAsleep = !ride.isOn && Math.hypot(x - carriage.place.x, z - carriage.place.z) > REACH
@@ -94,7 +101,7 @@ export async function loadCarriage({ renderer, scene, camera, field, city, tiles
       }
       const isUnseen = riders.isUnseen(walker, (...at) => people.drawing.sees(...at))
       const isNear = !walker.free && Math.hypot(x - carriage.place.x, z - carriage.place.z) < WAITS_FOR
-      if (carriage.mode === 'waits' && carriage.wait <= 0 && !ride.isOn && !isNear) riders.board(isUnseen)
+      if (carriage.mode === 'waits' && carriage.wait <= 0 && !ride.isOn && !isNear && !isWayStill()) riders.board(isUnseen)
       const isPlayerThere = !walker.seat && walker.y - walker.floor < 5
       const mayLeave = ride.isOn || riders.passengers.length > 0
       const way = carriage.update(dt, { people: everybody(), player: isPlayerThere ? { x, z } : null, vehicles: vehicles(), claims: people.claims, mayLeave })

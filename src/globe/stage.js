@@ -5,36 +5,66 @@ import { heroes } from './felt/heroes/heroes.js'
 import { sewAnimal } from './felt/livestock.js'
 import { FELT_SCENES } from './felt/scenes.js'
 import { feltShops } from './felt/shopPictures.js'
+import { DULL } from './dullLight.js'
 import { createGlass } from './glass.js'
 import { HAZE, STRENGTH, SUN, layFog } from './light.js'
 import { createIceSheet, dressMaterials } from './look.js'
 import { preparePage } from './page.js'
 import { GLOBE_VIEWS } from './views.js'
+import { createChoice } from '../ui/choice.js'
+import { Wake } from './wake/Wake.js'
+import { WakeSound } from './wake/WakeSound.js'
+import { createStory } from './wake/story.js'
+import { showWake, wakeField, wakeUniforms } from './wake/shader.js'
+import { place } from '../square/layout.js'
 
 /** Tiles within this distance have all details, in metres. */
-const DETAIL = 70
+const DETAIL = 56
+
+const wake = new Wake(createChoice('tartu-globe-awake'))
 
 /** The centre of Tartu in a snow globe. The fields are explained in src/stage.js. */
 export const GLOBE = {
   views: GLOBE_VIEWS,
   fog: HAZE,
   // Thin enough to see the ruins from the river.
-  density: () => 0.0017,
+  density: () => 0.001,
   preparePage() {
     preparePage()
     layFog()
   },
   createCity: pageCity,
   createLoader: () => null,
+  light(field, { terrain }) {
+    wakeField(field, terrain.ground)
+    field.dull = DULL
+    showWake(wake)
+  },
   dress(materials, field) {
-    dressMaterials(materials)
+    dressMaterials(materials, field)
     feltShops(materials.tex)
     materials.water = createIceSheet(field, materials)
   },
   createSky: createGlass,
+  // All trees of the hill are loaded at once here, so those far away have fewer triangles.
+  trees: (limits) => ({ ...limits, flat: Math.min(limits.flat, 75), sparse: Math.min(limits.sparse, 190) }),
   tiles: { tilesFrom: (x, z, detail = DETAIL) => tilesFrom(x, z, detail), builder: { isGlobe: true } },
   shadow: SUN,
   // The park of the city is outside the glass.
-  ambient: { places: { park: [205, -170] }, strength: STRENGTH },
-  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: heroes, animals: sewAnimal },
+  ambient: {
+    places: { park: [205, -170], asleep: place(-4, 3) },
+    strength: { ...STRENGTH, asleep: STRENGTH.square },
+    // The light of the lamps on the square comes when the wave has passed the player.
+    nameOf: (zone, x, z) => (zone === 'square' || wake.belongs(x, z) ? (wake.isAwake(x, z) ? 'square' : 'asleep') : zone),
+    // The pictures of the frozen and of the lit square are both there from the start.
+    prepare(zone) {
+      showWake(wake)
+      if (zone === 'square') wakeUniforms.wkWave.value[0].set(1e4, 1, 1, 1)
+      if (zone === 'asleep') wakeUniforms.wkWave.value[0].set(0, 0, 0, 0)
+    },
+  },
+  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => heroes(world, wake), animals: sewAnimal },
+  sounds: [(parts) => new WakeSound(parts, wake)],
+  isStill: (x, z) => !wake.isAwake(x, z),
+  createStory: (world) => createStory(wake, world),
 }

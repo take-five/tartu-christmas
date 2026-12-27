@@ -10,10 +10,18 @@ const [THICK, SHARE] = [0.46, 0.55]
 const [NARROW, SMALL] = [0.035, 0.012]
 /** The soft edge: how far out and up each row lies, as shares of the overhang and of the thickness. */
 const EDGE = [[0, 1, 1], [0.48, 0.94, 1], [0.86, 0.7, 1], [1, 0.32, 0.96], [0.84, -0.06, 0.6], [0.36, -0.2, 0.15], [-0.25, -0.12, 0]]
-/** The edge gets a new point after this many metres, and from afar after the second number. */
-const STEPS = [0.7, 2.6]
+/** The rows that are left: for wide snow, for small things, from afar, and for ledges from afar, where the snow is thinner than two pixels. */
+const ROWS = [EDGE, [0, 2, 4, 6].map((i) => EDGE[i]), [0, 3, 6].map((i) => EDGE[i]), [0, 4].map((i) => EDGE[i])]
+/** Snow that is narrower than this is a ledge, in metres. */
+const LEDGE = 0.25
+/** The edge gets a new point after this many metres, on small things after the second one, and from afar after the third. */
+const STEPS = [1, 1.8, 3]
+/** Snow that is wider than this has all rows of its edge, in metres. */
+const FINE = 0.4
 /** Two faces that meet at a larger angle have a soft roll of snow on their ridge. */
 const RIDGE = 0.94
+/** Two faces that meet at a smaller angle look like one round surface. The number is the cosine. */
+const SOFT = 0.9
 
 const mix = (a, b, t) => a + (b - a) * t
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((c) => c / l) }
@@ -33,13 +41,18 @@ function faces({ position: p, normal: n, index }, [start, end]) {
   }
   const list = []
   for (let i = start; i < end; i += 3) {
-    const k = index[i] * 3
-    if (n[k + 1] < LEVEL) continue
-    const abc = [corner(k), corner(index[i + 1] * 3), corner(index[i + 2] * 3)]
+    const [k, l, m] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3]
+    if (Math.max(n[k + 1], n[l + 1], n[m + 1]) < LEVEL) continue
+    // The corners of a round thing have different normals. With those, two triangles of one plane would get steps in their snow.
+    const flat = unit([0, 1, 2].map((c) => { const [e, f] = [(c + 1) % 3, (c + 2) % 3]; return (p[l + e] - p[k + e]) * (p[m + f] - p[k + f]) - (p[l + f] - p[k + f]) * (p[m + e] - p[k + e]) }))
+    const side = Math.sign(flat[0] * n[k] + flat[1] * n[k + 1] + flat[2] * n[k + 2]) || 1
+    const normal = flat.map((c) => c * side)
+    if (normal[1] < LEVEL) continue
+    const abc = [corner(k), corner(l), corner(m)]
     if (abc[0] === abc[1] || abc[1] === abc[2] || abc[0] === abc[2]) continue
     const [a, b, c] = abc.map((id) => corners[id])
     const size = Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) / 2
-    list.push({ abc, size, normal: [n[k], n[k + 1], n[k + 2]] })
+    list.push({ abc, size, normal })
   }
   return { corners, list }
 }
@@ -101,14 +114,19 @@ export function layBlanket(from, to, { range = [0, from.index.length], near = tr
     return to.position.length / 3 - 1
   }
 
+  // Faces that meet at a corner have one height of snow there and, on a round form, one normal. Without that the snow has a step at each edge.
+  const around = corners.map(() => [])
+  list.forEach(({ abc, normal }) => abc.forEach((id) => around[id].push(normal)))
+  const steepAt = (id) => Math.min(1, (around[id].reduce((sum, n) => sum + n[1], 0) / around[id].length - LEVEL) / 0.3 + 0.35)
+  const softAt = (id, normal) => unit(around[id].filter((n) => n[0] * normal[0] + n[1] * normal[1] + n[2] * normal[2] > SOFT).reduce((sum, n) => sum.map((v, k) => v + n[k]), [0, 0, 0]))
+
   // The top of the snow. Corners are shared inside one face only, because a roof has edges.
   list.forEach(({ abc, normal }, f) => {
     const patch = of(f)
     if (!isCovered(patch)) return
-    const steep = Math.min(1, (normal[1] - LEVEL) / 0.3 + 0.35)
     const [a, b, c] = abc.map((id) => {
       const [x, y, z] = corners[id]
-      return push([x, y + thickAt(id, patch) * steep, z], normal, SNOW)
+      return push([x, y + thickAt(id, patch) * steepAt(id), z], softAt(id, normal), SNOW)
     })
     face(to, a, b, c)
   })
@@ -145,16 +163,17 @@ export function layBlanket(from, to, { range = [0, from.index.length], near = tr
   for (const { a, b, out, patch, normal } of outer) {
     const [pa, pb] = [corners[a], corners[b]]
     const length = Math.hypot(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2])
-    const parts = Math.max(1, Math.round(length / STEPS[near ? 0 : 1]))
-    const [ta, tb] = [thickAt(a, patch), thickAt(b, patch)]
-    const steep = Math.min(1, (normal[1] - LEVEL) / 0.3 + 0.35)
+    // Most of the triangles would be in the snow on window ledges and other small things.
+    const isFine = near && widthOf(patch) > FINE
+    const parts = Math.max(1, Math.round(length / STEPS[near ? (isFine ? 0 : 1) : 2]))
+    const [ta, tb] = [thickAt(a, patch) * steepAt(a), thickAt(b, patch) * steepAt(b)]
     const [oa, ob] = [cornerOut(a, out), cornerOut(b, out)]
-    const rows = near ? EDGE : [EDGE[0], EDGE[2], EDGE[4], EDGE[6]]
+    const rows = ROWS[isFine ? 0 : near ? 1 : widthOf(patch) > LEDGE ? 2 : 3]
     let last = null
     for (let k = 0; k <= parts; k++) {
       const t = k / parts
       const [x, y, z] = [0, 1, 2].map((i) => mix(pa[i], pb[i], t))
-      const thick = mix(ta, tb, t) * steep
+      const thick = mix(ta, tb, t)
       const inner = k === 0 ? oa : k === parts ? ob : out
       const wild = noise(x * 1.1 + 7, z * 1.1)
       const over = thick * (0.55 + 0.75 * wild)

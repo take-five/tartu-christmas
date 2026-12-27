@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { lit } from '../../../light/LightField.js'
 import { FADE, FAR } from '../../../people/levels.js'
 import { REACH } from '../../../people/material.js'
-import { POSE_VERTEX, ROOM_LIGHT, SHINE, posed } from '../material.js'
+import { POSE_VERTEX, ROOM_LIGHT, SHINE, frost, posed } from '../material.js'
 
 /** The bits of the last byte of `ink`, as in tools/globe/figures/kit.py. */
 const [GLOSS, FIBRE, CUP, METAL] = [1, 2, 4, 8]
@@ -84,7 +84,8 @@ export function figureMaterial(field, { colour, relief, bones, pivot, dyes }) {
     vertexPars: POSE_VERTEX + VERTEX,
     vertex: 'vHeight = transformed.y;',
     pars: FRAGMENT,
-    surface: SURFACE,
+    // The picture has about this many stitches along one side.
+    surface: SURFACE + (field.pars ? frost('vThread * 260.0') : ''),
     emissive: SHINE + ROOM_LIGHT,
     uniforms: { wool: { value: colour }, relief: { value: relief }, boneRows: { value: bones }, neckPivot: { value: pivot }, dyes: { value: dyes } },
   })

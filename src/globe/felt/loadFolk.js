@@ -5,7 +5,6 @@ import { describe, unpacked } from '../../people/characters.js'
 import { bakeClips, boneTexture } from '../../people/clips.js'
 import { pivotOf } from '../../people/gaze.js'
 import { short } from '../../people/moves/Rig.js'
-import { MIDDLE } from '../../people/levels.js'
 import { movesFrom } from '../../people/moves/index.js'
 import { Sewing, mix, smooth } from './Sewing.js'
 import { Body } from './body.js'
@@ -23,8 +22,10 @@ const FUZZ = 1000
 /** Half width, half height and half depth of a head, in metres. */
 const SKULLS = { adult: [0.285, 0.258, 0.265], child: [0.255, 0.235, 0.24], bear: [0.305, 0.265, 0.28] }
 
-/** A figure from Blender has more triangles and its fibres end here, so its best level is only for those beside the player. In metres. */
-const NEAR_STEPS = [8, MIDDLE]
+/** From these distances a figure has fewer stitches, in metres. The best model has 13,000 triangles, four times as many as the second one. */
+const STEPS = [10, 40]
+/** A figure from Blender has more triangles, and its single fibres end here. */
+const NEAR_STEPS = [8, STEPS[1]]
 
 /** Short legs take quicker steps. */
 const HASTE = 1.3
@@ -85,7 +86,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
   }
   const { characters: entries } = await read('manifest.json', 'json')
   const characters = entries.map((entry) => ({
-    ...describe(entry), isFelt: true, haste: HASTE, isAlone: entry.id === SANTA,
+    ...describe(entry), isFelt: true, steps: STEPS, haste: HASTE, isAlone: entry.id === SANTA,
     roles: Object.keys(ROLES).filter((role) => ROLES[role].includes(entry.id)),
   }))
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)

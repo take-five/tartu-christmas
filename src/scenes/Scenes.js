@@ -40,7 +40,7 @@ const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
  * Chooses the street scenes that take place now, and moves them. Far from the player a scene is only a place on its route.
  * `groups` lists the possible scenes. A group with `ways` walks, and one with `spots` stands. `Actors` of a group is a class of its own for people who do something else. `paths` has the network, the floor and the streets, and `characters` the loaded characters by id.
  * `wardrobe.start(group, members)` makes the clothes, `hour()` is the time of the day, and `world` is for the
- * stories of standing scenes.
+ * stories of standing scenes. No scene begins where `isStill(x, z)` is true, and those that are there stand still.
  */
 export class Scenes {
   /** { group, route, length, s, members, clothes, isDressed, walkers } */
@@ -57,8 +57,8 @@ export class Scenes {
   /** The time when the work at the clothes ends in this frame. */
   #tailorUntil = 0
 
-  constructor({ groups, paths, characters, wardrobe, random, hour = () => 16.83, world = {}, most = MOST }) {
-    Object.assign(this, { groups, paths, characters, wardrobe, random, hour, world, most })
+  constructor({ groups, paths, characters, wardrobe, random, hour = () => 16.83, world = {}, most = MOST, isStill = () => false }) {
+    Object.assign(this, { groups, paths, characters, wardrobe, random, hour, world, most, isStill })
     this.#wanted = this.#count()
   }
 
@@ -107,6 +107,7 @@ export class Scenes {
     const isHidden = (p) => this.#unseen > 0 || between(p, player) > IN_SIGHT || (between(p, player) > UNSEEN && !sees(p.x, p.y, p.z))
     const near = this.active.some(({ walkers }) => walkers) ? neighbours([...others, ...this.bodies]) : undefined
     for (const scene of [...this.active]) {
+      if (scene.walkers?.members.some(({ x, z }) => this.isStill(x, z))) continue
       if (scene.walkers) this.#move(scene, dt, player, { near, road, covered }, isHidden)
       else this.#approach(scene, dt, player, others, isHidden)
     }
@@ -172,7 +173,7 @@ export class Scenes {
 
   #choose(dt, player) {
     const isActive = (group) => this.active.some((scene) => scene.group === group)
-    for (const group of this.groups) if (group.isAlways && !isActive(group)) this.#add(group, stay(group.spots[0], this.random, Infinity), 0)
+    for (const group of this.groups) if (group.isAlways && !isActive(group) && !this.isStill(...group.spots[0].at)) this.#add(group, stay(group.spots[0], this.random, Infinity), 0)
     if ((this.#pause -= dt) > 0) return
     const isAlone = !this.#isFirst && this.#turns.every(({ line, s }) => between(line.at(s), player) > ALONE)
     const near = isAlone ? this.#spotsAround(player) : []
@@ -206,8 +207,8 @@ export class Scenes {
     const all = group.spots ? this.#freeSpots(group) : group.ways
     const way = this.random.pick(all.length > 1 ? all.filter((one) => one !== used) : all)
     const route = this.#plan(group, !group.spots && !group.isOneWay && this.random() < 0.5 ? reversed(way) : way)
-    // A part of the paths is not there yet.
-    if (!route) return
+    // A part of the paths is not there yet, or a part of the way is still.
+    if (!route || route.points.some(({ x, z }) => this.isStill(x, z))) return
     this.#note(group, way)
     // At the start of a visit the groups are on their way already.
     this.#add(group, route, this.#isFirst ? this.random.range(0, 0.7) * route.length : 0)
@@ -226,7 +227,7 @@ export class Scenes {
 
   #freeSpots({ spots }) {
     const taken = this.active.flatMap(({ route }) => route.spot ?? [])
-    return spots.filter(({ at: [x, z] }) => taken.every((spot) => between(spot, { x, z }) >= APART) && !this.world.snowmen?.isUsed({ x, z }))
+    return spots.filter(({ at: [x, z] }) => !this.isStill(x, z) && taken.every((spot) => between(spot, { x, z }) >= APART) && !this.world.snowmen?.isUsed({ x, z }))
   }
 
   #plan(group, way) {

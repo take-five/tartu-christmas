@@ -289,11 +289,12 @@ const isMatte = ({ roughness, metalness }, field) => Boolean(field.matte) && rou
 /**
  * Makes a standard material read the light field, with optional GLSL inserts.
  * `surface` runs before lighting and may change diffuseColor, roughnessFactor,
- * the view-space `normal` and `occlusion`. `field.pars` replaces FIELD_PARS, as in rooms/material.js. `neutral` makes the light of the lamps less orange, from 0 to 1.
+ * the view-space `normal` and `occlusion`. `field.pars` replaces FIELD_PARS, as in rooms/material.js, and `field.dull` the light model of what is no metal. `neutral` makes the light of the lamps less orange, from 0 to 1.
  * `baked` is an expression for light that was computed before, see rooms/baked.js.
  */
 export function lit(material, field, { vertexPars = '', vertex = '', pars = '', surface = '', emissive = '', uniforms = {}, neutral = 0, baked = '' } = {}) {
   const matte = isMatte(material, field)
+  const dull = (!material.metalness && field.dull) || ''
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, field.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
@@ -307,14 +308,14 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
         ${vertex}`)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n${field.pars ?? FIELD_PARS}\n${NOISE}\n${FBM[field.noise ?? 4]}\n${pars}`)
-      .replace('#include <lights_physical_pars_fragment>', (chunk) => (matte ? chunk + MATTE : chunk))
+      .replace('#include <lights_physical_pars_fragment>', (chunk) => chunk + (matte ? MATTE : dull))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float occlusion = 1.0;
         ${surface}
         ${emissive}`)
       .replace('#include <lights_fragment_end>', `${field.isDark ? '' : shadeWith(neutral, baked, matte)}\n#include <lights_fragment_end>`)
   }
-  const key = [field.pars, vertexPars, vertex, pars, surface, emissive, matte, neutral, baked].join('|')
+  const key = [field.pars, vertexPars, vertex, pars, surface, emissive, matte, dull, neutral, baked].join('|')
   // src/stats measures the picture without the lamps.
   material.customProgramCacheKey = () => (field.isDark ? `dark|${key}` : key)
   return material

@@ -11,11 +11,13 @@ import { WindowCat } from '../windowCat/WindowCat.js'
  * An encounter with people also has `people` and `bodies`, as people.js wants them, one with obstacles has `colliders`,
  * and one with an engine has `heard`, as src/sound/Vehicles.js wants it.
  * `world.people()` returns the loaded people or null, and `world.more(parts)` adds the encounters of another world.
+ * Where `world.isStill(x, z)` is true, none of those of the city comes near the player.
  */
 export function loadEncounters(world) {
   const random = rng(Date.now())
   const parts = { ...world, random, cloth: clothMaterial(world.field) }
-  const encounters = { cat: new WindowCat(parts), mitten: new Mitten(parts), fishing: new IceFishing(parts), caretaker: new Caretaker(parts), tractor: new Tractor(parts), ...world.more?.(parts) }
+  const own = world.more?.(parts) ?? {}
+  const encounters = { cat: new WindowCat(parts), mitten: new Mitten(parts), fishing: new IceFishing(parts), caretaker: new Caretaker(parts), tractor: new Tractor(parts), ...own }
   const all = Object.values(encounters)
   const withPeople = all.filter(({ people }) => people)
   return {
@@ -27,7 +29,8 @@ export function loadEncounters(world) {
       return all.flatMap(({ heard }) => heard ?? [])
     },
     update(dt, player) {
-      for (const encounter of all) encounter.update(dt, player)
+      const isStill = world.isStill(player.x, player.z)
+      for (const encounter of isStill ? Object.values(own) : all) encounter.update(dt, player)
       const people = world.people()
       if (people) people.residents = withPeople
     },

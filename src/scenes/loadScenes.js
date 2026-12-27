@@ -19,7 +19,7 @@ import { addFeltHat } from './wear/headwear.js'
 const NOW = 16 + 50 / 60
 
 /** Loads the street scenes after the people and the streets. Each visit has its own scenes. `groups` replaces those of groups/groups.js in another world. */
-export async function loadScenes({ renderer, scene, camera, field, city, people, traffic, walker, interactions, photos, quiet, quality, groups: known = SCENES, animals }) {
+export async function loadScenes({ renderer, scene, camera, field, city, people, traffic, walker, interactions, photos, quiet, quality, groups: known = SCENES, animals, isStill }) {
   const characters = new Map(people.characters.map((c) => [c.id, c]))
   // A missing file leaves some characters without a body, and their groups stay at home.
   const dogs = await loadDog({ renderer, scene, camera, field, quality, animals }).catch((error) => console.warn('The dog is missing:', error))
@@ -35,7 +35,7 @@ export async function loadScenes({ renderer, scene, camera, field, city, people,
   const snowmenDrawing = new SnowmenDrawing({ scene, field, snowmen, walk: city.terrain.walk, geometry: await snowmanGeometry({ isPlain: quality.plain, pause }) })
   await prepareSnowman(snowmenDrawing, { renderer, scene, camera })
   const paths = { network: strollers.network, walk: city.terrain.walk, crossingsOn: (edge) => strollers.road?.along(edge) ?? [] }
-  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow, quiet, snowmen }, most: quality.scenes })
+  const scenes = new Scenes({ groups, paths, characters, wardrobe: new Wardrobe(scene, material), random: rng(Date.now()), hour: () => NOW, world: { walker, photos, snow, quiet, snowmen }, most: quality.scenes, isStill })
   const service = new Service(scenes)
   interactions.add(() => scenes.offers)
   return {

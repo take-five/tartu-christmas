@@ -58,6 +58,7 @@ async function fetchFile(path, read) {
 
 /** `stage` tells which world opens, see stage.js. */
 async function start(stage) {
+  const { isStill } = stage
   createCreditsPanel()
   stage.preparePage()
   const quality = qualityFor(matchMedia('(pointer: coarse)').matches, location.search)
@@ -73,13 +74,14 @@ async function start(stage) {
   if (hasTestRoom) addTestRoom()
   const city = stage.createCity({ ...JSON.parse(map), fronts: JSON.parse(fronts), streets: JSON.parse(streets) }, heights, town)
   const field = new LightField(renderer, city.terrain, quality)
+  stage.light(field, city)
   const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy, city.labels, quality.wallTexture)
   const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer, quality.shadowMap, stage.shadow)
   shadow.trim(renderer)
   Object.assign(materials, { bark: createTreeMaterial(field), spruce: createSpruceMaterial(field) })
   stage.dress(materials, field)
-  const trees = new Trees(scene, materials.bark, materials.spruce, quality.trees)
+  const trees = new Trees(scene, materials.bark, materials.spruce, stage.trees(quality.trees))
   const loader = stage.createLoader({
     town: city.town,
     fetchText: (name) => fetchFile(`./town/${name}`, 'text'),
@@ -94,8 +96,8 @@ async function start(stage) {
   let ambient = null
   const tiles = new Tiles({ gl: renderer.getContext(), scene, field, materials, trees, shadow, anisotropy, loader, patches: new GroundPatches(scene, materials.snow, city.terrain.ground), reach: quality.tiles, plain: quality.plain, slice: quality.slice, wear: quality.wear, ...stage.tiles })
   tiles.open(map, fronts, streets, heights, town, markings, hasTestRoom)
-  const rooms = new Rooms({ scene, camera, renderer, field, tiles, city, materials, shadow })
-  const windowGuests = new WindowGuests({ scene, camera, renderer, field, tiles, rooms, materials, most: quality.windowGuests })
+  const rooms = new Rooms({ scene, camera, renderer, field, tiles, city, materials, shadow, isStill })
+  const windowGuests = new WindowGuests({ scene, camera, renderer, field, tiles, rooms, materials, most: quality.windowGuests, isStill })
   // Without this light in the picture three.js would use other shaders.
   shadow.light.layers.enable(1)
 
@@ -107,7 +109,7 @@ async function start(stage) {
   const sky = stage.createSky()
   scene.add(...square.objects, sky, shadow.light, shadow.light.target)
   let startSound
-  const sound = new Sound({ city, fetchPack: () => fetchFile('./sound.bin', 'arrayBuffer'), ready: new Promise((done) => { startSound = done }) })
+  const sound = new Sound({ city, fetchPack: () => fetchFile('./sound.bin', 'arrayBuffer'), ready: new Promise((done) => { startSound = done }), more: stage.sounds, isStill })
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),
@@ -141,7 +143,7 @@ async function start(stage) {
   // The loaders of people and cars start with the places around the camera.
   camera.position.set(...first.from)
   const lamps = Promise.withResolvers()
-  life = loadLife({ renderer, scene, camera, field, city, tiles, square, walker, goTo, interactions, photos, quiet: () => sound.quiet, materials, quality, without: stage.life, lit: lamps.promise })
+  life = loadLife({ renderer, scene, camera, field, city, tiles, square, walker, goTo, interactions, photos, quiet: () => sound.quiet, materials, quality, without: stage.life, isStill, lit: lamps.promise })
   await loading
 
   await step('Lighting the lamps')
@@ -154,6 +156,7 @@ async function start(stage) {
   })
 
   const statues = new StatueDetails({ scene, camera, renderer, field, tiles })
+  const story = stage.createStory({ scene, camera, city, field, materials, walker, interactions, shadow, life })
   const snowfall = createSnowfall(field)
   scene.add(snowfall)
 
@@ -166,7 +169,7 @@ async function start(stage) {
   const heard = {
     walker,
     // Passengers sit behind glass and do not talk.
-    people: () => life.people?.cast.people.filter((p) => !p.inside) ?? [],
+    people: () => life.people?.cast.people.filter((p) => !p.inside && !isStill(p.x, p.z)) ?? [],
     sleds: () => life.people?.hill.riding ?? [],
     time: () => t,
     carriage: () => life.carriage?.heard() ?? null,
@@ -188,6 +191,7 @@ async function start(stage) {
     life.vehicles?.update(dt)
     life.scenes?.update(dt, walker, t)
     life.encounters?.update(dt, walker)
+    story?.update(dt)
     life.people?.update(t, dt, walker, life.buses, [...(life.vehicles?.traffic.cars ?? []), ...(life.carriage?.bodies ?? [])])
   }
   const frame = (dt) => {
@@ -222,7 +226,7 @@ async function start(stage) {
     photos.develop(renderer.domElement)
   }
   // Used by tools/measure.mjs.
-  window.tartu = Object.assign(life, { show, frame, walker, interactions, rooms, windowGuests, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture, controls: () => walker.cursor.report() })
+  window.tartu = Object.assign(life, { show, frame, walker, interactions, rooms, windowGuests, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture, story, controls: () => walker.cursor.report() })
   await show(0)
   drawBehindCover(() => frame(0))
   lamps.resolve()

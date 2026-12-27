@@ -47,8 +47,8 @@ export class WindowGuests {
   shown = new Map()
   pause = 0
 
-  constructor({ scene, camera, renderer, field, tiles, rooms, materials, most }) {
-    Object.assign(this, { scene, camera, renderer, field, tiles, rooms, materials, most: Math.min(most, MOST_OPEN) })
+  constructor({ scene, camera, renderer, field, tiles, rooms, materials, most, isStill = () => false }) {
+    Object.assign(this, { scene, camera, renderer, field, tiles, rooms, materials, isStill, most: Math.min(most, MOST_OPEN) })
     this.slots = Array(MOST_OPEN).fill(null)
   }
 
@@ -70,7 +70,7 @@ export class WindowGuests {
 
   #choose(player, crowd) {
     // Nobody sees the guests from a bus, and it passes many places.
-    const places = player.seat ? [] : (this.rooms.places ?? this.tiles.guestPlaces())
+    const places = player.seat ? [] : (this.rooms.places ?? this.tiles.guestPlaces()).filter(({ origin: [x, z] }) => !this.isStill(x, z))
     const wanted = new Map(nearestPlaces(places, player, this.most, (place) => this.shown.has(keyOf(place))).map((place) => [keyOf(place), place]))
     if (wanted.size) this.loading ??= this.#load()
     for (const [key, model] of this.shown) {

@@ -17,11 +17,11 @@ export class Bell {
     this.channel = new Channel(context, world)
   }
 
-  update({ ear, time }) {
+  update({ ear, time, isStill }) {
     const { gain, pan, cutoff } = hear(ear, TOWER)
     this.channel.set({ gain: gain * LOUDNESS, pan, cutoff: Math.max(900, cutoff) }, 0.3)
     const strikes = strikesBetween(Math.max(this.time ?? time, time - OLD), time)
     this.time = time
-    if (gain) for (const _ of strikes) playOne(this.context, this.sound, 0, this.channel.input)
+    if (gain && !isStill?.(TOWER.x, TOWER.z)) for (const _ of strikes) playOne(this.context, this.sound, 0, this.channel.input)
   }
 }
