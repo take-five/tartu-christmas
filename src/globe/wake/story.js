@@ -64,7 +64,9 @@ export function createStory(wake, world) {
   const guideLight = new GuideLight(feet)
   const trail = new TrailLights(postsOn(terrain), feet)
   const route = new Route(WAY, feet)
-  const guide = new Guide(WAY, walk, (x, z) => city.buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z)), Object.fromEntries(Object.entries(places).map(([id, { foot, look }]) => [id, [[foot.x, foot.z], [look[0], look[2]]]])))
+  /** What the player looks at in each place, as points [x, z]. */
+  const things = Object.fromEntries(Object.entries(places).map(([id, { foot, look }]) => [id, [[foot.x, foot.z], [look[0], look[2]]]]))
+  const guide = new Guide(WAY, walk, (x, z) => city.buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z)), things)
   const bird = new Bird()
   const glance = new Glance(walker)
   const flames = new Flames(FIRES, ground)
@@ -142,6 +144,13 @@ export function createStory(wake, world) {
     sky.skyTime.value = calm.matches ? 0 : time
   }
 
+  /** What the bird of light must not cover: the place that woke last, and the angel, who flies ahead to the next bridge. */
+  const shown = () => {
+    const { angel } = places
+    const flies = wake.stages.some((stage) => stage.id === 'angel' && wake.has(stage))
+    return [...(things[wake.last?.id] ?? []), ...(flies ? [[angel.at.x, angel.at.z]] : [])]
+  }
+
   trail.reset(wake.stages.filter((stage) => wake.has(stage)).map(({ id }) => id))
   return {
     wake,
@@ -172,7 +181,7 @@ export function createStory(wake, world) {
       shutters.update(!wake.has(square) ? 0 : wake.stage === square && wake.time !== null ? wake.time : Infinity)
       guideLight.update(dt, next, since, time, walker, calm.matches)
       trail.update(dt, next && route.leg, wake.isAllAwake && wake.time === null, time, calm.matches)
-      guide.update(dt, next, walker, wake.last?.id)
+      guide.update(dt, next, walker, shown())
       bird.update(dt, guide, time, calm.matches, walker)
       flames.update(time)
       show(dt)

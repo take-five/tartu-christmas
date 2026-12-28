@@ -266,7 +266,7 @@ test('the bird stays beside a thing that has just woken and beside the thing to 
     const guide = new Guide(ways, () => 0, () => false, things)
     const player = { x: 0, z: -20 + far, y: 1.7, yaw: 0 }
     for (let t = 0; t < 14; t += 1 / 30) {
-      guide.update(1 / 30, { id: 'devil' }, player, 'angel')
+      guide.update(1 / 30, { id: 'devil' }, player, things.angel)
       if (t > 3) assert.ok(beside(guide, player, things.angel[0]) > 0.2, `the bird is before the angel after ${t.toFixed(1)} s for a player ${far} m away`)
     }
   }

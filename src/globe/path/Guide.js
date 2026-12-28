@@ -54,10 +54,10 @@ export class Guide {
     return floors[i] + (floors[i + 1] - floors[i]) * Math.min(1, Math.max(0, s - from - i))
   }
 
-  /** `stage` is the one that waits, or null. `player` is { x, y, z, yaw }, and `woken` is the id of the place that has just woken. The bird does not cover that place either. */
-  update(dt, stage, player, woken = null) {
+  /** `stage` is the one that waits, or null. `player` is { x, y, z, yaw }, and `shown` are more points [x, z] that the bird must not cover, for example what has just woken. */
+  update(dt, stage, player, shown = []) {
     this.#time += dt
-    this.#seen = [...(this.things[woken] ?? []), ...(this.things[stage?.id] ?? [])]
+    this.#seen = [...shown, ...(this.things[stage?.id] ?? [])]
     if (!stage) return void (this.isThere = false)
     if (this.#id !== stage.id || !this.isThere) {
       const isNew = !this.isThere
@@ -99,8 +99,8 @@ export class Guide {
 
   /** Where it waits [x, z]: beside all the things of a place as the player sees them, and not in a house. */
   #beside(id, { x, z }) {
-    const { line, parts, things } = this
-    const looks = [...(things[id] ?? []), line.at(parts[id].to)].filter(([tx, tz]) => Math.hypot(tx - x, tz - z) > 1).map(([tx, tz]) => Math.atan2(tx - x, tz - z))
+    const { line, parts } = this
+    const looks = [...this.#seen, line.at(parts[id].to)].filter(([tx, tz]) => Math.hypot(tx - x, tz - z) > 1).map(([tx, tz]) => Math.atan2(tx - x, tz - z))
     const at = (a, far = WAITS) => [x + Math.sin(a) * far, z + Math.cos(a) * far]
     const free = (a) => Math.min(BESIDE, ...looks.map((b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))))) - (this.#isClear([x, z], at(a)) ? 0 : 1)
     const best = looks.flatMap((b) => [b - BESIDE, b + BESIDE]).sort((a, b) => free(b) - free(a))[0] ?? 0
