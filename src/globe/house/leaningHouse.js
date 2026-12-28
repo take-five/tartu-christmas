@@ -16,7 +16,6 @@ const [EAVE, NECK] = [13.6, [7.95, 9.35]]
 const [LEAN, TILT] = [0.0068, 0.046]
 const [WINE, CREAM, TEAL, OCHRE] = ['#a02c3c', '#efe0c4', '#2f7478', '#d39a3c'].map(rgb)
 const WHITE = [0.8, 0.82, 0.92]
-const [NOSE, ROSE] = ['#d47f6d', '#d9707a'].map(rgb)
 
 /** Each second stitch is darker, so wool looks knitted from the street. */
 const stitch = (colour, k) => (k % 2 ? colour : colour.map((c) => c * 0.62))
@@ -120,19 +119,8 @@ function scarf(ctx, front, base, near) {
   ctx.fabric.add(new THREE.SphereGeometry(0.56, near ? 14 : 6, near ? 10 : 4), new THREE.Matrix4().makeScale(1.05, 0.95, 0.6).setPosition(...front.at(L - 0.75, base + NECK[0] + 0.55, 0.52)), TEAL)
 }
 
-/** The middle of the eyes above the base of the house, and their distance to each side of the middle of the front, in metres. */
-export const EYES = { high: 10.62, apart: 1.93 }
-
-/** The quiet part of the face around the upper windows: a nose with breath, and cheeks. The page draws the eyes, the brows and the mouth, see places/house.js. */
-function sleep(ctx, front, base, near) {
-  const half = front.length / 2
-  const turn = new THREE.Matrix4().makeRotationY(Math.atan2(front.n[0], front.n[1]))
-  const round = new THREE.SphereGeometry(1, near ? 20 : 8, near ? 8 : 4)
-  const put = (builder, shape, [s, y, d], size, colour) => builder.add(shape, turn.clone().scale(new THREE.Vector3(...size)).setPosition(...front.at(s, base + y, d)), colour)
-  for (const side of [-1, 1]) put(ctx.fabric, round, [half + side * 2.75, 9.62, 0.1], [0.46, 0.36, 0.16], ROSE)
-  put(ctx.paint, round, [half, 9.95, 0.25], [0.52, 0.46, 0.6], NOSE)
-  smoke(ctx, front.at(half + 0.3, base + 9.8, 1), 0.55)
-}
+/** The height of its eyes above the base of the house, in metres. They cover the two upper windows. */
+export const EYES = 10.62
 
 function planOf(ring, ground) {
   const walls = ring.map((_, i) => wallOf(ring, i))
@@ -174,7 +162,8 @@ export function addLeaningHouse(ctx, { ring, ground, near }, build) {
   }
   // The first tilt is that of the real house, which its own module has made for the rest.
   const added = markOf(ctx)
-  sleep(ctx, front, base, near)
+  // Its breath. The page has the face, see places/house.js.
+  smoke(ctx, front.at(front.length / 2 + 0.3, base + 9.7, 1.1), 0.55)
   nightcap(ctx, front, base + EAVE, near)
   scarf(ctx, front, base, near)
   wallLantern(ctx, front, 0.7, base + 3.2, { near, random })

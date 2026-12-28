@@ -27,6 +27,9 @@ export const DEVIL_REST = {
   }),
 }
 
+/** The face of the Leaning House in the model of tools/globe/figures/leaning.py, which has half its size. */
+export const HOUSE_REST = { Face: vec(0, 1, 0), Jaw: vec(0, 0.22, 0.28), ...sides({ Lid: [0.965, 1, 0], Pupil: [0.965, 1, 0], Brow: [0.965, 1.61, 0.15] }) }
+
 /** The places of the bones of both sides, from those of the left one. */
 export function sides(places) {
   return Object.fromEntries(SIDES.flatMap(([side, s]) => Object.entries(places).map(([name, [x, y, z]]) => [side + name, vec(s * x, y, z)])))

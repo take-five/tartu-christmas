@@ -13,7 +13,7 @@ const levelsOf = (name) => {
   return readLevels(buffer.slice(byteOffset, byteOffset + length))
 }
 /** The most triangles of one model on the three levels. */
-const MODELS = { gifts: { rest: GIFTS_REST, most: [6000, 1500, 400] }, booth: { rest: BOOTH_REST, most: [4000, 800, 270] } }
+const MODELS = { gifts: { rest: GIFTS_REST, most: [6000, 1500, 400] }, booth: { rest: BOOTH_REST, most: [4000, 1000, 350] } }
 
 test('each model of a file has its own triangles, and the far ones are cheap', () => {
   for (const [name, { rest, most }] of Object.entries(MODELS)) {

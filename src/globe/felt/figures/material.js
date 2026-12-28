@@ -147,16 +147,16 @@ const ROOM = /* glsl */ `
 /**
  * Felt and wool from a baked picture. `dyes` are factors for the colours of the dyed parts, see dyesOf(). With `bones`, a texture of poses without
  * fingers, it draws a crowd, and `wardrobe` is the range of hats and of scarves, see builds.js. Without them it draws a skinned mesh of three.js,
- * and `glow` is the uniform for its lamps. With `isStill` it draws copies of a thing without bones, see things/Copies.js.
+ * and `glow` is the uniform for its lamps. Without `fades` it can be seen from everywhere. With `isStill` it draws copies of a thing without bones, see things/Copies.js.
  */
-export function figureMaterial(field, { colour, relief, bones, pivot, dyes, wardrobe, glow, isStill = false }) {
+export function figureMaterial(field, { colour, relief, bones, pivot, dyes, wardrobe, glow, isStill = false, fades = !isStill }) {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.95, alphaToCoverage: true, side: THREE.DoubleSide })
   lit(material, field, {
     vertexPars: (bones ? POSE_VERTEX.replace('skinIndex[ i ]', boneRow) : '') + VERTEX + (bones ? DRESS : isStill ? STILL : ''),
     vertex: 'vHeight = transformed.y;',
     pars: FRAGMENT + (bones ? 'flat varying float vStyle;' : glow ? 'uniform vec3 glow;' : ''),
     // The picture has about this many stitches along one side.
-    surface: (isStill ? SURFACE.replace(FAR_FADE, '') : SURFACE) + (bones ? ROOM : '') + (field.pars ? frost('vThread * 260.0', glow && OWN) : ''),
+    surface: (fades ? SURFACE : SURFACE.replace(FAR_FADE, '')) + (bones ? ROOM : '') + (field.pars ? frost('vThread * 260.0', glow && OWN) : ''),
     emissive: SHINE + (bones ? ROOM_LIGHT : glow ? lamps(field.pars ? OWN : '1.0') : ''),
     uniforms: { wool: { value: colour }, relief: { value: relief }, dyes: { value: dyes }, ...(glow && { glow }), ...(bones && { boneRows: { value: bones }, neckPivot: { value: pivot }, wardrobe: { value: wardrobe } }) },
   })
@@ -180,7 +180,7 @@ export function figureMaterial(field, { colour, relief, bones, pivot, dyes, ward
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', COLOUR).replace('#include <normal_fragment_maps>', BUMP).replace(LAMPS, SOFT)
   }
   const key = material.customProgramCacheKey
-  material.customProgramCacheKey = () => `figure|${Boolean(bones)}|${isStill}|${Boolean(glow)}|${key()}`
+  material.customProgramCacheKey = () => `figure|${Boolean(bones)}|${isStill}|${fades}|${Boolean(glow)}|${key()}`
   return material
 }
 
