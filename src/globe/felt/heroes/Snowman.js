@@ -85,34 +85,38 @@ export class Snowman {
   }
 
   #pose() {
-    const { puppet, turn, nod, clock, manners } = this
-    const { hand, lift, bow } = manners.pose
-    const lean = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.12 * bow, 0.16 * turn, 0.02 * sin(clock * 1.1)))
-    const torso = lean.clone().setPosition(REST.Torso)
-    puppet.set('Torso', torso)
-    const onTorso = (name) => torso.clone().multiply(new THREE.Matrix4().makeTranslation(...REST[name].clone().sub(REST.Torso).toArray()))
-    const head = onTorso('Head').multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(nod + 0.2 * bow, turn * 0.86, 0.09 * sin(clock * 0.7) + 0.08 * lift, 'YXZ')))
-    puppet.set('Head', head)
-    const shut = Math.max(0, ...BLINKS.map(([from, to]) => sin(Math.PI * Math.max(0, Math.min(1, (this.awake - from) / (to - from))))))
-    puppet.set('Eyes', head.clone().multiply(new THREE.Matrix4().makeScale(1, 1 - 0.9 * shut, 1).setPosition(REST.Eyes.clone().sub(REST.Head))))
-    // The brim is where the fingers take the hat, on his right side.
-    const onHead = (p) => p.clone().sub(REST.Head).applyMatrix4(head)
-    const off = vec(-0.16, 0.24, 0.05).multiplyScalar(lift)
-    const hat = head.clone().multiply(new THREE.Matrix4().makeRotationZ(0.35 * lift).setPosition(REST.Hat.clone().sub(REST.Head).add(off)))
-    puppet.set('Hat', hat)
-    const brim = onHead(REST.Hat.clone().add(vec(-0.34, -0.06, 0.06)).add(off))
+    const { puppet, turn, nod, clock, awake, manners } = this
+    poseSnowman(puppet, { turn, nod, clock, awake, ...manners.pose })
+  }
+}
 
-    const swing = 0.05 * sin(clock * 1.3)
-    const rest = { L: vec(0.86, 1.36 + swing, 0.22), R: vec(-0.88, 1.02 - swing, 0.2) }
-    for (const [side, s] of [['L', 1], ['R', -1]]) {
-      const shoulder = vec().setFromMatrixPosition(onTorso(`${side}Upper`))
-      const goal = rest[side].clone().sub(REST.Torso).applyMatrix4(torso)
-      if (s < 0) goal.lerp(brim, hand)
-      const elbow = elbowOf(shoulder, goal, ARM, FORE, vec(s * 0.5, -0.6, 0.45))
-      const straight = vec(s, 0, 0)
-      const bone = (from, to) => new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(straight, to.clone().sub(from).normalize())).setPosition(from)
-      puppet.set(`${side}Upper`, bone(shoulder, elbow))
-      puppet.set(`${side}Fore`, bone(elbow, goal))
-    }
+/** `turn` and `nod` are those of his head, `lift` and `hand` are for his hat, and `awake` counts the seconds since he woke up. */
+export function poseSnowman(puppet, { turn = 0, nod = 0, clock = 0, hand = 0, lift = 0, bow = 0, awake = Infinity }) {
+  const lean = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.12 * bow, 0.16 * turn, 0.02 * sin(clock * 1.1)))
+  const torso = lean.clone().setPosition(REST.Torso)
+  puppet.set('Torso', torso)
+  const onTorso = (name) => torso.clone().multiply(new THREE.Matrix4().makeTranslation(...REST[name].clone().sub(REST.Torso).toArray()))
+  const head = onTorso('Head').multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(nod + 0.2 * bow, turn * 0.86, 0.09 * sin(clock * 0.7) + 0.08 * lift, 'YXZ')))
+  puppet.set('Head', head)
+  const shut = Math.max(0, ...BLINKS.map(([from, to]) => sin(Math.PI * Math.max(0, Math.min(1, (awake - from) / (to - from))))))
+  puppet.set('Eyes', head.clone().multiply(new THREE.Matrix4().makeScale(1, 1 - 0.9 * shut, 1).setPosition(REST.Eyes.clone().sub(REST.Head))))
+  // The brim is where the fingers take the hat, on his right side.
+  const onHead = (p) => p.clone().sub(REST.Head).applyMatrix4(head)
+  const off = vec(-0.16, 0.24, 0.05).multiplyScalar(lift)
+  const hat = head.clone().multiply(new THREE.Matrix4().makeRotationZ(0.35 * lift).setPosition(REST.Hat.clone().sub(REST.Head).add(off)))
+  puppet.set('Hat', hat)
+  const brim = onHead(REST.Hat.clone().add(vec(-0.34, -0.06, 0.06)).add(off))
+
+  const swing = 0.05 * sin(clock * 1.3)
+  const rest = { L: vec(0.86, 1.36 + swing, 0.22), R: vec(-0.88, 1.02 - swing, 0.2) }
+  for (const [side, s] of [['L', 1], ['R', -1]]) {
+    const shoulder = vec().setFromMatrixPosition(onTorso(`${side}Upper`))
+    const goal = rest[side].clone().sub(REST.Torso).applyMatrix4(torso)
+    if (s < 0) goal.lerp(brim, hand)
+    const elbow = elbowOf(shoulder, goal, ARM, FORE, vec(s * 0.5, -0.6, 0.45))
+    const straight = vec(s, 0, 0)
+    const bone = (from, to) => new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(straight, to.clone().sub(from).normalize())).setPosition(from)
+    puppet.set(`${side}Upper`, bone(shoulder, elbow))
+    puppet.set(`${side}Fore`, bone(elbow, goal))
   }
 }

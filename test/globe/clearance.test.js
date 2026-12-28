@@ -9,6 +9,7 @@ import { Gathering } from '../../src/globe/path/Gathering.js'
 import { Otters, onEight } from '../../src/globe/path/Otters.js'
 import { WayScene } from '../../src/globe/path/scenes/WayScene.js'
 import { band } from '../../src/globe/path/scenes/band.js'
+import { busQueue } from '../../src/globe/path/scenes/busQueue.js'
 import { candles } from '../../src/globe/path/scenes/candles.js'
 import { cocoa } from '../../src/globe/path/scenes/cocoa.js'
 import { fiddler } from '../../src/globe/path/scenes/fiddler.js'
@@ -17,10 +18,13 @@ import { slide } from '../../src/globe/path/scenes/slide.js'
 import { snowball } from '../../src/globe/path/scenes/snowball.js'
 import { helpers } from '../../src/globe/path/scenes/helpers.js'
 import { longTree } from '../../src/globe/path/scenes/longTree.js'
+import { neighbours } from '../../src/globe/path/scenes/neighbours.js'
+import { parcels } from '../../src/globe/path/scenes/parcels.js'
 import { race } from '../../src/globe/path/scenes/race.js'
 import { shovels } from '../../src/globe/path/scenes/shovels.js'
 import { sneak } from '../../src/globe/path/scenes/sneak.js'
 import { students } from '../../src/globe/path/scenes/students.js'
+import { uphill } from '../../src/globe/path/scenes/uphill.js'
 import { SNOWMAN } from '../../src/globe/square/plan.js'
 import { VISITORS } from '../../src/globe/square/visitors.js'
 import { GREAT_BELL } from '../../src/globe/wake/districts.js'
@@ -168,6 +172,15 @@ test('the racers, their sledges and the watchers of the race touch no tree, benc
   delete globalThis.matchMedia
 })
 
+/** The children on the long sledge sit close together, so only the walls and the bear count there. */
+test('the bear with the sledge and the children beside the way touch no wall', () => {
+  globalThis.matchMedia = () => ({ matches: false })
+  play((world, wake) => new WayScene(world, wake, uphill), uphill.at, 70, (people, t) => {
+    for (const p of people) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id} after ${t.toFixed(1)} s at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}: ${room(p, p.motion.clip).toFixed(2)} m`)
+  }, 1)
+  delete globalThis.matchMedia
+})
+
 const alone = (plan, seconds) => {
   globalThis.matchMedia = () => ({ matches: false })
   play((world, wake) => new WayScene(world, wake, { ...plan, dress: null }), plan.at, seconds, (people, t) => {
@@ -192,6 +205,12 @@ test('the owl with the ball, the fiddler, the row with candles, the children on 
   alone(candles, 20)
   alone(slide, 40)
   alone(fishThief, 60)
+})
+
+test('the neighbours, the hedgehog with its tower and the queue for the bus have room', () => {
+  alone(neighbours, 50)
+  alone(parcels, 80)
+  alone(busQueue, 82)
 })
 
 test('the helpers at the fir tree touch no wall and not each other', () => {
