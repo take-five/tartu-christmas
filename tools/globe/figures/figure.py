@@ -24,6 +24,7 @@ def views(name, wanted):
     out['above'] = (1.2, 2.4, away, middle, 46)
     # The single models of a file stand beside each other.
     out['left'], out['right'] = ((0.3, 0.7, 2.6, (x, 0.35, 0), 46) for x in (1.38, -1.38))
+    out['ginger'], out['mittens'], out['candles'], out['toys'] = ((0.25, 0.25, 1.0, (x, 0.12, z), 46) for x in (-1.6, 1.6) for z in (0.5, -0.5))
     out['face'] = (0.12, 0.06, 1.35, head, 46)
     out['cheek'] = (0.75, 0.1, 1.35, head, 46)
     out['near'] = (0.3, 0.0, 0.8, head, 46)

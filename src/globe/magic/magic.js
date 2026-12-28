@@ -6,7 +6,7 @@ import { growIcicles } from './icicles.js'
 import { addHouse } from '../house/house.js'
 import { addLeaningHouse } from '../house/leaningHouse.js'
 import { addTownHall } from '../house/townHall.js'
-import { addBooth } from '../square/booth.js'
+import { addBooth, lightBooth } from '../square/booth.js'
 import { addArch } from '../festive/arch.js'
 import { COCOA } from '../festive/streets.js'
 import { addEvent } from '../festive/event.js'
@@ -71,7 +71,7 @@ export function magic({ decks, terrain, landmarks }) {
       // This snow has its form already, and the blanket would make it twice as thick.
       const laid = new MeshBuilder()
       addArch({ ...ctx, laid, builders: { ...ctx.builders, laid } }, ground)
-      for (const booth of BOOTHS) addBooth(ctx, booth, ground)
+      for (const booth of BOOTHS) lightBooth(ctx, booth, ground)
       addProps(ctx, ground)
       enchant(ctx, { near: true, seed: 24 })
       bend.move(laid.position)

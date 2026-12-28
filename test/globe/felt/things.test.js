@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import * as THREE from 'three'
 import { readLevels } from '../../../src/globe/felt/figures/load.js'
 import { Copies, parted } from '../../../src/globe/felt/things/Copies.js'
-import { GIFTS_REST } from '../../../src/globe/felt/things/rest.js'
+import { BOOTH_REST, GIFTS_REST } from '../../../src/globe/felt/things/rest.js'
 
 const file = (name) => new URL(`../../../public/globe/figures/${name}`, import.meta.url)
 const levelsOf = (name) => {
@@ -13,7 +13,7 @@ const levelsOf = (name) => {
   return readLevels(buffer.slice(byteOffset, byteOffset + length))
 }
 /** The most triangles of one model on the three levels. */
-const MODELS = { gifts: { rest: GIFTS_REST, most: [6000, 1500, 400] } }
+const MODELS = { gifts: { rest: GIFTS_REST, most: [6000, 1500, 400] }, booth: { rest: BOOTH_REST, most: [4000, 800, 270] } }
 
 test('each model of a file has its own triangles, and the far ones are cheap', () => {
   for (const [name, { rest, most }] of Object.entries(MODELS)) {

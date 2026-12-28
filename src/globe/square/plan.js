@@ -8,16 +8,16 @@ export const ARCH = { u: 138, v: 8.6, open: 6.2, high: 4.7, thick: 0.95, depth: 
 /** The bell rope of the town hall hangs from a post between the ice and the tree. From here the player sees the tower and both rows of houses. */
 export const ROPE = { u: 7.5, v: 4.5, post: { u: 7.5, v: 5.65 } }
 
-/** Wooden booths of the market. `front` is the direction (du, dv) of the counter. */
+/** Wooden booths of the market. `front` is the direction (du, dv) of the counter. `look` are the colours of the wood, the border of the roof and the cloth, and `goods` are models of tools/globe/figures/booth.py. */
 export const BOOTHS = [
-  { u: 14.5, v: -10.9, front: [0.1, 1], colour: '#a8665c', cloth: '#d8c8b0', goods: 'gingerbread' },
-  { u: 31, v: -10.4, front: [0, 1], colour: '#6a8f90', cloth: '#c23a40', goods: 'mugs' },
-  { u: 40.5, v: -10.7, front: [-0.08, 1], colour: '#b0906a', cloth: '#7a3a68', goods: 'baubles' },
-  { u: 73, v: -11.2, front: [0.06, 1], colour: '#8c6a84', cloth: '#d99a3a', goods: 'mittens' },
-  { u: 80, v: 9.6, front: [-0.05, -1], colour: '#a8665c', cloth: '#2f6f78', goods: 'mugs' },
-  { u: 90, v: 9.7, front: [0.1, -1], colour: '#7284a4', cloth: '#c23a40', goods: 'gingerbread' },
-  { u: 98, v: -11, front: [0, 1], colour: '#b0906a', cloth: '#356a58', goods: 'baubles' },
-].map((booth, i) => ({ ...booth, seed: i + 1, length: 3.3, width: 2.3 }))
+  { u: 14.5, v: -10.9, front: [0.1, 1], look: [1, 2, 0, 1], goods: ['Ginger'] },
+  { u: 31, v: -10.4, front: [0, 1], look: [2, 1, 0, 3], goods: ['Candles'] },
+  { u: 40.5, v: -10.7, front: [-0.08, 1], look: [3, 3, 0, 2], goods: ['Toys'] },
+  { u: 73, v: -11.2, front: [0.06, 1], look: [0, 1, 0, 1], goods: ['Mittens'] },
+  { u: 80, v: 9.6, front: [-0.05, -1], look: [1, 3, 0, 3], goods: ['Candles', 'Toys'] },
+  { u: 90, v: 9.7, front: [0.1, -1], look: [3, 1, 0, 1], goods: ['Ginger'] },
+  { u: 98, v: -11, front: [0, 1], look: [2, 2, 0, 2], goods: ['Toys', 'Mittens'] },
+].map((booth) => ({ ...booth, length: 3.3, width: 2.3 }))
 
 /** Glass balls from the giant tree of the room, which fell into the snow: { u, v, r }. */
 export const BAUBLES = [

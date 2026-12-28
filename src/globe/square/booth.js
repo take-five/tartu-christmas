@@ -13,19 +13,29 @@ const scaled = ([x, y, z], sx, sy = sx, sz = sx) => new THREE.Matrix4().makeScal
 
 /** What lies on a counter. Each function puts piece `k` at a place. */
 const GOODS = {
-  gingerbread(ctx, at, k) {
-    ctx.fabric.add(jar, scaled(at(0, 0.03), 0.13, 0.03), rgb(['#a5622f', '#8f4f26', '#b87236'][k % 3]))
-    ctx.fabric.add(sphere, scaled(at(0, 0.075), 0.06, 0.02), PALE)
-  },
   mugs(ctx, at, k) {
     ctx.fabric.add(jar, scaled(at(0, 0.1), 0.075, 0.1), rgb(['#c8333c', '#e8b04a', '#3f7a9a', '#e9e2d6'][k % 4]))
   },
-  mittens(ctx, at, k) {
-    ctx.fabric.add(sphere, scaled(at(0, 0.12), 0.1, 0.14, 0.05), rgb(['#c8333c', '#2f7f86', '#e8b04a', '#8a4a90'][k % 4]))
-  },
-  baubles(ctx, at, k) {
-    ctx.metal.add(sphere, scaled(at(0, 0.11), 0.1), rgb(['#c0283c', '#d99a2c', '#3f62c0', '#8a3aa0', '#2f8f70'][k % 5]))
-  },
+}
+
+/** The lamps of a booth, its light and its room. The booths of the square are of felt, see felt/things/place.js, and need only this. */
+export function lightBooth(ctx, { u, v, front, length, width }, ground) {
+  const f = propFrame(u, v, ...front)
+  const [L, W, over] = [length / 2, width / 2, 0.5]
+  lifted(ctx, floorUnder(f, L, W, ground), () => {
+    // Round lamps below the eaves, and a warm room.
+    for (let i = 0; i <= 8; i++) {
+      const [x, y, z] = f.at(-L - 0.1 + ((2 * L + 0.2) * i) / 8, 2.08 - 0.07 * Math.sin((i / 8) * Math.PI), W + over + 0.02)
+      ctx.glow.add(sphere, scaled([x, y, z], 0.075), i % 3 === 1 ? [6, 2.2, 1.6] : [6.5, 3.6, 1.3])
+    }
+    for (const s of [-0.8, 0.8]) {
+      const [x, y, z] = f.at(s, 2, 0)
+      ctx.glow.add(sphere, scaled([x, y, z], 0.09), [8, 5, 2.2])
+      ctx.field.add(...f.at(s, 1.75, 0.2), '#ffa650', 9, 5)
+    }
+    ctx.field.add(...f.at(0, 1.7, W + 1), '#ff9a48', 17, 8)
+  })
+  ctx.colliders.push(outline(f, L + 0.1, W + 0.2))
 }
 
 /** A wooden booth with a deep, sagging roof. Its walls lean a little. */
@@ -92,17 +102,6 @@ export function addBooth(ctx, { u, v, front, colour, cloth, goods, seed, length,
       if (k % 4 !== 1) piece(ctx, (ds, y) => f.at(s + ds, 1.05 + y, W - 0.02), k + 2)
       piece(ctx, (ds, y) => f.at(s + ds, 1.59 + y, -W + 0.18), k + 1)
     }
-    // Round lamps below the eaves, and a warm room.
-    for (let i = 0; i <= 8; i++) {
-      const [x, y, z] = f.at(-L - 0.1 + ((2 * L + 0.2) * i) / 8, 2.08 - 0.07 * Math.sin((i / 8) * Math.PI), W + over + 0.02)
-      ctx.glow.add(sphere, scaled([x, y, z], 0.075), i % 3 === 1 ? [6, 2.2, 1.6] : [6.5, 3.6, 1.3])
-    }
-    for (const s of [-0.8, 0.8]) {
-      const [x, y, z] = f.at(s, 2, 0)
-      ctx.glow.add(sphere, scaled([x, y, z], 0.09), [8, 5, 2.2])
-      ctx.field.add(...f.at(s, 1.75, 0.2), '#ffa650', 9, 5)
-    }
-    ctx.field.add(...f.at(0, 1.7, W + 1), '#ff9a48', 17, 8)
   })
-  ctx.colliders.push(outline(straight, L + 0.1, W + 0.2))
+  lightBooth(ctx, { u, v, front, length, width }, ground)
 }
