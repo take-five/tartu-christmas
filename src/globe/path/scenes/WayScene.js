@@ -20,6 +20,15 @@ export class WayScene {
     Object.assign(this, { terrain, wake, plan, everybody: people, tools: plan.prepare?.({ terrain, ...world }) ?? {} })
   }
 
+  /** The cover of the page waits for the models of a scene. */
+  async prepare() {
+    await this.tools.ready
+  }
+
+  hide() {
+    this.tools.rest?.()
+  }
+
   get colliders() {
     return this.plan.colliders ?? []
   }

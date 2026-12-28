@@ -27,7 +27,8 @@ export const DEVIL_REST = {
   }),
 }
 
-function sides(places) {
+/** The places of the bones of both sides, from those of the left one. */
+export function sides(places) {
   return Object.fromEntries(SIDES.flatMap(([side, s]) => Object.entries(places).map(([name, [x, y, z]]) => [side + name, vec(s * x, y, z)])))
 }
 

@@ -1,6 +1,9 @@
 import * as THREE from 'three'
+import { FeltPuppet } from '../../felt/heroes/FeltPuppet.js'
+import { sender } from '../../felt/heroes/sender.js'
+import { Joints } from '../../places/bones.js'
 import { Shine } from '../../places/Shine.js'
-import { Toy } from '../../places/Toy.js'
+import { MONK_REST } from './bones.js'
 
 /** The pillars between the nave and its north side, [x, z] of their middle. The ghost lives behind them. */
 export const PILLARS = [[-452.45, -24], [-446.85, -23.75], [-441.2, -23.45], [-458.05, -24.25]]
@@ -55,57 +58,74 @@ export class Shy {
   }
 }
 
-const [SHEET, SHADE, HABIT, CORD, BLACK, WHITE, PINK, MUG, TEA] = ['#eef2f4', '#cfdbe6', '#7d5a48', '#e3cf9c', '#2c2830', '#ffffff', '#eda29a', '#c4323c', '#7a3a18']
+/** Its size at a pillar. The model is 1.5 m high. */
+const SIZE = 1.25
+/** How the cup goes to its mouth, in metres of the model. */
+const SIP = [0, 0.235, -0.075]
 
-/** A round ghost in the hood of a monk. Its hem has waves and is some way above the snow. */
-function body() {
-  const toy = new Toy()
-  toy.lathe([[0.4, 0], [0.36, 0.25], [0.31, 0.6], [0.27, 0.9], [0.2, 1.08], [0, 1.12]], SHEET, [0, 0, 0], [0, 0, 0], 30)
-  for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2; toy.ball([Math.sin(a) * 0.32, 0.02, Math.cos(a) * 0.32], [0.12, 0.13, 0.12], k % 2 ? SHEET : SHADE) }
-  // The short cape and the hood of a monk.
-  toy.lathe([[0.42, 0.72], [0.4, 0.8], [0.3, 1.0], [0.18, 1.12], [0, 1.14]], HABIT)
-  toy.ball([0, 1.36, -0.05], [0.35, 0.35, 0.33], HABIT).lathe([[0.18, 0], [0.09, 0.14], [0, 0.24]], HABIT, [0, 1.6, -0.18], [-0.9, 0, 0], 14)
-  toy.ball([0, 1.34, 0.09], [0.27, 0.27, 0.245], SHEET)
-  toy.add(new THREE.TorusGeometry(0.275, 0.05, 8, 26), HABIT, [0, 1.35, 0.13], [-0.06, 0, 0])
-  toy.add(new THREE.TorusGeometry(0.325, 0.026, 6, 26), CORD, [0, 0.58, 0], [Math.PI / 2, 0, 0])
-  toy.tube([[0.1, 0.57, 0.33], [0.12, 0.42, 0.37], [0.1, 0.28, 0.38]], 0.022, CORD, 8).ball([0.1, 0.25, 0.38], 0.04, CORD)
-  for (const k of [-1, 1]) {
-    toy.ball([k * 0.1, 1.37, 0.315], [0.036, 0.052, 0.02], BLACK).ball([k * 0.09, 1.39, 0.334], 0.012, WHITE)
-    toy.ball([k * 0.16, 1.275, 0.29], [0.045, 0.03, 0.016], PINK)
-  }
-  toy.tube([[-0.05, 1.262, 0.327], [0, 1.24, 0.335], [0.05, 1.262, 0.327]], 0.011, BLACK, 8)
-  // The left sleeve holds the mug from below.
-  return toy.tube([[0.26, 0.9, 0.05], [0.31, 0.76, 0.2], [0.1, 0.8, 0.4]], 0.075, HABIT).ball([0.07, 0.81, 0.42], 0.062, SHEET)
+/** `sips` goes from 0 to 1, and `sways` is how far the robe swings to its side while it floats there. */
+export function poseMonk(joints, { sips = 0, sways = 0, time = 0 }) {
+  joints.turn('Body')
+  joints.turn('Hem', 'Body', [0.07 * Math.sin(time * 1.4), 0, 0.05 * Math.sin(time * 1.1 + 1) - 0.4 * sways])
+  joints.turn('Neck', 'Body', [-0.05 * sips, 0, 0])
+  joints.turn('Head', 'Neck', [0.08 - 0.16 * sips, 0.06 * Math.sin(time * 0.7) * (1 - sips), 0.09 * Math.sin(time * 0.9) * (1 - sips)])
+  joints.turn('Cup', 'Body', [-0.5 * sips, 0, 0], { move: SIP.map((v) => v * sips) })
+  for (const [side, k] of [['L', 1], ['R', -1]]) joints.arm(side, 'Body', joints.point('Cup', joints.rest[`${side}Hand`]), new THREE.Vector3(k, -0.7, -0.2))
 }
 
-/** The mug with the right sleeve. Its joint is at the shoulder. */
-function mug() {
-  const toy = new Toy()
-  toy.tube([[-0.26, 0, 0.05], [-0.31, -0.12, 0.2], [-0.13, -0.06, 0.39]], 0.075, HABIT).ball([-0.1, -0.05, 0.42], 0.062, SHEET)
-  toy.lathe([[0, 0], [0.075, 0.005], [0.085, 0.08], [0.085, 0.17], [0.07, 0.17], [0.065, 0.14], [0, 0.14]], MUG, [0, -0.05, 0.45], [0, 0, 0], 18)
-  toy.add(new THREE.CylinderGeometry(0.066, 0.066, 0.004, 16), TEA, [0, 0.095, 0.45])
-  return toy.add(new THREE.TorusGeometry(0.045, 0.014, 6, 14), MUG, [-0.1, 0.035, 0.45])
+/** Thin clouds that rise from the cup, in one draw call. */
+function steam() {
+  const uniforms = { time: { value: 0 }, strong: { value: 1 } }
+  const { index, attributes } = new THREE.PlaneGeometry(1, 1)
+  const geometry = new THREE.InstancedBufferGeometry().setIndex(index)
+  geometry.setAttribute('position', attributes.position)
+  geometry.setAttribute('uv', attributes.uv)
+  geometry.setAttribute('start', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 6 }, (_, i) => i / 6), 1))
+  geometry.instanceCount = 6
+  const material = new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      attribute float start;
+      uniform float time;
+      varying vec3 vAt;
+      void main() {
+        float age = fract( time * 0.28 + start );
+        vAt = vec3( uv * 2.0 - 1.0, age );
+        float size = length( modelMatrix[ 1 ].xyz ) * ( 0.07 + 0.16 * age );
+        vec4 at = viewMatrix * modelMatrix * vec4( 0.035 * sin( age * 6.0 + start * 40.0 ) * age * 2.0, age * 0.42, 0.0, 1.0 );
+        at.xy += position.xy * size * vec2( 1.0, 1.35 );
+        gl_Position = projectionMatrix * at;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float strong;
+      varying vec3 vAt;
+      void main() {
+        float light = max( 0.0, exp( - 3.5 * dot( vAt.xy, vAt.xy ) ) - 0.03 );
+        gl_FragColor = vec4( vec3( 0.5, 0.56, 0.64 ) * strong * light * sin( vAt.z * 3.14 ) * 0.3, 1.0 );
+      }`,
+  })
+  return Object.assign(new THREE.Mesh(geometry, material), { frustumCulled: false, renderOrder: 5 })
 }
-
-/** Three small clouds of steam. */
-const steam = () => Array.from({ length: 3 }, () => new Toy().ball([0, 0, 0], [1, 1.25, 1], WHITE))
 
 /** A shy ghost of a monk lives in the ruins and drinks tea. It looks out from behind a pillar, hides from a player who comes near, and comes back at another one. It does not sleep like the town, because it is a ghost. */
 export const monk = {
   at: [-448, -22],
   sight: 70,
   cast: [],
-  prepare({ scene, materials }) {
-    const group = new THREE.Group()
-    const [robe, arm, ...clouds] = [body(), mug(), ...steam()].map((toy) => toy.mesh(materials.fabric))
-    arm.position.set(0, 0.9, 0)
-    group.add(robe, arm, ...clouds)
+  prepare(world) {
+    const { scene, field } = world
+    // It is awake in the frozen ruins too, and its cloth has a weak light.
+    const puppet = new FeltPuppet(field, MONK_REST, { monk: Object.keys(MONK_REST) }, { ball: [0.8, 1], spots: 0, prepare: sender(world), glow: { value: new THREE.Vector3(0.3, 0, 1) } })
+    const { group } = puppet
+    const joints = new Joints(puppet, MONK_REST)
+    const cloud = steam()
+    group.add(cloud)
     group.rotation.order = 'YXZ'
     const shine = new Shine([0.34, 0.5, 0.72], 1.7)
     scene.add(group, shine.mesh)
-    return { group, arm, clouds, shine, shy: new Shy(), clock: { time: 0 }, rest: () => { group.visible = shine.mesh.visible = false } }
+    return { ready: puppet.ready, puppet, group, joints, cloud, shine, shy: new Shy(), clock: { time: 0 }, rest: () => { group.visible = shine.mesh.visible = false } }
   },
-  play({ isAwake, dt, player, walk, group, arm, clouds, shine, shy, clock }) {
+  play({ isAwake, dt, player, walk, puppet, group, joints, cloud, shine, shy, clock }) {
     clock.time += dt
     const { time } = clock
     shy.update(dt, player)
@@ -113,19 +133,17 @@ export const monk = {
     const floor = walk(x, z, 40)
     const t = soft(shy.out)
     const to = Math.atan2(player.x - x, player.z - z)
-    group.visible = true
+    puppet.show(Math.hypot(player.x - x, player.z - z) / SIZE)
     group.position.set(x, floor + 0.42 + 0.07 * Math.sin(time * 1.7), z)
     // It leans out to the side first, and then it stands straight.
     group.rotation.set(0.04 * Math.sin(time * 1.1), to, shy.side * 0.32 * Math.sin(t * Math.PI))
     // It becomes small behind its pillar, so that nobody finds it there.
-    group.scale.setScalar(1.25 * (0.02 + 0.98 * soft(shy.out * 3)))
+    group.scale.setScalar(SIZE * (0.02 + 0.98 * soft(shy.out * 3)))
     const sip = shy.stage === 'out' ? soft(1 - Math.abs(((shy.clock % 5) - 3.3) / 0.9)) : 0
-    arm.rotation.set(-0.42 * sip, 0, 0)
-    clouds.forEach((cloud, i) => {
-      const age = (time * 0.45 + i / 3) % 1
-      cloud.position.set(0.05 * Math.sin(age * 5 + i * 2), 1.08 + age * 0.42, 0.47 + 0.03 * Math.sin(age * 4))
-      cloud.scale.setScalar(0.05 * Math.sin(age * Math.PI) * (1 - 0.7 * sip) + 0.001)
-    })
+    poseMonk(joints, { sips: sip, sways: shy.side * 0.4 * Math.sin(t * Math.PI), time })
+    cloud.position.copy(joints.point('Cup', joints.rest.Cup)).y += 0.09
+    cloud.material.uniforms.time.value = time
+    cloud.material.uniforms.strong.value = t * (1 - 0.6 * sip)
     shine.put({ x, y: floor + 1.05, z }, floor, t * (isAwake ? 0.75 : 1))
   },
 }
