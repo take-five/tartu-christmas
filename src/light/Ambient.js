@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { colourFormat } from '../render/colourFormat.js'
 import { inside } from '../geo/polygon.js'
+import { drawAll, inSteps, pause } from '../render/loading.js'
 import { locate, place, FOUNTAIN } from '../square/layout.js'
 
 const EYE = 3.2
@@ -25,6 +26,8 @@ const ZONES = {
 // Far from all lamps the eyes adapt more, from 15 m to 45 m. There the snow would be almost black.
 const DARK = { from: 15, to: 45, gain: 0.9 }
 const LOOK_SECONDS = 0.3
+/** The work between two pauses while the light of a place is prepared. */
+const STEP_MS = 20
 const STRENGTH = { square: 1.25, street: 1.25, river: 1.4, park: 1.5, hill: 1.5 }
 
 /** How much stronger the ambient light is at this distance from the nearest lamp. */
@@ -77,6 +80,7 @@ export class Ambient {
     this.material = blendMaterial()
     this.box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), this.material)
     this.stage = new THREE.Scene().add(this.box)
+    this.dark = this.#dark()
   }
 
   /** Changes to the light of a place at once, after a jump. */
@@ -85,25 +89,41 @@ export class Ambient {
     this.instant = true
   }
 
-  /** `prepare(eye)` moves everything that follows the viewer to the place of the picture. */
-  capture(prepare) {
-    const { renderer, scene } = this
+  /** Black light before the pictures are taken. Without any light three.js would use other shaders, and it would link all of them a second time after the pictures. */
+  #dark() {
+    const { renderer, scene, size } = this
+    const dark = lightMap(size, colourFormat(renderer.getContext(), 1))
+    renderer.initRenderTarget(dark)
+    scene.environment = dark.texture
+    return dark
+  }
+
+  /** Takes the pictures of the places in steps. `prepare(eye)` moves everything that follows the viewer to the place of the picture. With `preparesAll`, the graphics driver gets the materials in small parts before. */
+  async capture(prepare, preparesAll = false) {
+    const { renderer, scene, field } = this
     const format = colourFormat(renderer.getContext(), 1)
     const probe = new THREE.WebGLCubeRenderTarget(this.size, { ...format, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter })
     const camera = new THREE.CubeCamera(0.3, VIEW, probe)
     const generator = new THREE.PMREMGenerator(renderer)
-    scene.environment = null
     for (const [zone, [x, z]] of Object.entries(this.places)) {
+      await inSteps(field.prepare(x, z), STEP_MS)
       camera.position.set(x, this.city.terrain.ground(x, z) + EYE, z)
       this.prepare(zone)
       prepare(camera.position)
+      if (preparesAll && zone === Object.keys(this.places)[0]) await drawAll(renderer, scene, () => {
+        renderer.setRenderTarget(probe)
+        renderer.render(scene, camera.children[0])
+        renderer.setRenderTarget(null)
+      })
       camera.update(renderer, scene)
       this.maps[zone] = generator.fromCubemap(probe.texture, lightMap(this.size, format))
       if (zone === 'square') this.current = generator.fromCubemap(probe.texture, lightMap(this.size, format))
+      this.prepare(null)
+      await pause()
     }
-    this.prepare(null)
     generator.dispose()
     probe.dispose()
+    this.dark.dispose()
     scene.environment = this.current.texture
     scene.environmentIntensity = this.strength.square
     for (const m of this.glossy) {

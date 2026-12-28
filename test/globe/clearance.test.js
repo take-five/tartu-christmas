@@ -48,6 +48,7 @@ import { gapTo } from './clearance.js'
 import { felt } from './felt/folk.js'
 import { SECTORS, footprint } from './felt/footprint.js'
 import { globe } from './globe.js'
+import { driver } from '../support/driver.js'
 
 /**
  * Nobody of felt stands or walks inside a thing. These contacts are wanted, and the tests leave them out:
@@ -136,7 +137,7 @@ test('nobody of a standing scene is in a thing', () => {
 function play(make, [x, z], seconds, look, seed, start = -1) {
   let isAwake = false
   const cast = new Cast(characters, rng(seed))
-  const scene = make({ city, scene: new THREE.Scene(), field: { matte: (material) => material }, materials: { paint: new THREE.MeshBasicMaterial(), fabric: new THREE.MeshBasicMaterial(), snow: new THREE.MeshBasicMaterial() }, renderer: { initTexture() {}, setRenderTarget() {}, async compileAsync() {} }, people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
+  const scene = make({ city, scene: new THREE.Scene(), field: { matte: (material) => material }, materials: { paint: new THREE.MeshBasicMaterial(), fabric: new THREE.MeshBasicMaterial(), snow: new THREE.MeshBasicMaterial() }, renderer: driver(), people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
   for (let t = start; t < seconds; t += 0.1) {
     isAwake = t >= 0
     scene.update(0.1, { x, z, y: walk(x, z, 50) })

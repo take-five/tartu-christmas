@@ -1,5 +1,6 @@
 import { createIceMaterial } from '../city/ground.js'
 import { inside } from '../geo/polygon.js'
+import { breath } from '../render/loading.js'
 import { createContext } from '../tiles/buildTile.js'
 import { createSteam } from '../weather/snowfall.js'
 import { place } from './layout.js'
@@ -35,7 +36,7 @@ export function lightStringAnchors(city) {
 }
 
 /** The market, the tree, the rink and their visitors. This part is always loaded. A `plain` one has fewer triangles, and houses hide it. */
-export function createSquare(field, materials, city, plain = false) {
+export async function createSquare(field, materials, city, plain = false) {
   const market = new THREE.Group()
   const { ground } = city.terrain
   const sight = new Sight(city.buildingLookup)
@@ -46,8 +47,10 @@ export function createSquare(field, materials, city, plain = false) {
   addFountain(ctx, ground)
   addRink(ctx, market, ice, ground)
   addMarket(ctx, ground)
+  await breath()
   addLanterns(ctx, ground)
   addLightStrings(ctx, market, lightStringAnchors(city))
+  await breath()
   city.magic?.square(ctx, market)
   field.addLights('square', field.lights)
   for (const [name, builder] of Object.entries(ctx.builders)) {

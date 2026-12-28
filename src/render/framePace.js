@@ -26,7 +26,7 @@ export function createPace() {
 }
 
 /**
- * Pictures per second for this moment. `lastInput` is a time in ms, `travels` is true in the air and on a bus.
+ * Pictures per second for this moment. `lastInput` is a time in ms, `travels` is true in the air, on a bus and while the view turns by itself.
  * `most` is what the device can show.
  * A window without focus still moves slowly, because a frozen picture on a second screen looks broken.
  */

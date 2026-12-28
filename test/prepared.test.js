@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { drawAll } from '../src/render/loading.js'
+import { drawAll, missingAfter } from '../src/render/loading.js'
+import { driver } from './support/driver.js'
+
+const renderer = driver()
 
 /** Lists what a renderer would draw. It calls the scene first, as three.js does. */
 function drawn(scene) {
@@ -11,7 +14,7 @@ function drawn(scene) {
   return names.join('')
 }
 
-test('everything is drawn once, also what is hidden or outside the picture, and then all is as before', () => {
+test('everything is drawn once, also what is hidden or outside the picture, and then all is as before', async () => {
   const scene = new THREE.Scene()
   const mesh = (name) => Object.assign(new THREE.Mesh(), { name })
   const hidden = new THREE.Group().add(mesh('b'))
@@ -22,11 +25,44 @@ test('everything is drawn once, also what is hidden or outside the picture, and 
   const { onBeforeRender } = scene
   let seen = null
   // The page chooses what is visible in each frame, just before it draws.
-  drawAll(scene, () => {
+  await drawAll(renderer, scene, () => {
     nobody.visible = false
     seen = drawn(scene)
   })
   assert.equal(seen, 'abcd')
   assert.equal(scene.onBeforeRender, onBeforeRender)
   assert.deepEqual([hidden.visible, nobody.visible, nobody.count, scene.children[0].frustumCulled, sky.frustumCulled], [false, false, 0, true, false])
+})
+
+test('a large scene is drawn in several pictures, and each thing is in one of them', async () => {
+  const scene = new THREE.Scene()
+  const parent = Object.assign(new THREE.Mesh(), { name: '0 ' })
+  scene.add(parent)
+  for (let i = 1; i < 200; i++) parent.add(Object.assign(new THREE.Mesh(), { name: `${i} ` }))
+  const pictures = []
+  await drawAll(renderer, scene, () => {
+    scene.onBeforeRender()
+    const names = []
+    scene.traverseVisible((o) => { if (o.isMesh && o.layers.test(new THREE.Layers())) names.push(o.name) })
+    pictures.push(names)
+  })
+  assert.ok(pictures.length > 1)
+  assert.deepEqual(pictures.flat(), parent.children.reduce((all, { name }) => [...all, name], ['0 ']))
+  scene.traverse((o) => assert.equal(o.layers.mask, 1))
+})
+
+const never = new Promise(() => {})
+const after = (ms) => new Promise((done) => setTimeout(done, ms))
+
+test('the start waits for a part that comes late', async () => {
+  let hasCome = false
+  const late = after(40).then(() => { hasCome = true })
+  assert.deepEqual(await missingAfter(after(2000), { carriage: late }), [])
+  assert.equal(hasCome, true)
+})
+
+test('a part that does not come or fails does not hold the start after the deadline', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  const parts = { people: after(1), carriage: never, tractor: Promise.reject(new Error('404')) }
+  assert.deepEqual(await missingAfter(after(30), parts), ['carriage', 'tractor'])
 })

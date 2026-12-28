@@ -172,6 +172,10 @@ export function createStory(wake, world) {
     puppets: Object.fromEntries([['fish', { puppet: fish }], ...Object.entries(places)].filter(([, { puppet }]) => puppet).map(([id, { puppet }]) => [id, { prepare: () => puppet.ready, hide() {}, update() {} }])),
     lead,
     guide,
+    /** Whether the view turns by itself in the finale. */
+    get isTurning() {
+      return turn.isTurning
+    },
     update(dt) {
       wake.update(dt)
       time += dt
