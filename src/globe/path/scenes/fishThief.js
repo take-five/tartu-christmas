@@ -25,7 +25,7 @@ const AHEAD = Math.atan2(ax, az)
 /** Seconds: to fish, until a fish is in the bucket, to take it, to look for it, and to eat. */
 const [WAITS, JUMPS, GRABS, LOOKS, EATS] = [3.4, 1.1, 0.5, 3.6, 2.2]
 /** The fish is a large toy, because a small one cannot be seen from the bank. */
-const FISH = 0.85
+const FISH = 1.15
 const [WOOD, RED, STEEL, DARK, WATER, ROD, LINE] = ['#9a6a3c', '#c8323a', '#aeb8c2', '#2a2b2e', '#0c2a38', '#a8432f', '#dfe6ea'].map(rgb)
 
 function things(level) {
@@ -126,7 +126,7 @@ export const fishThief = {
     const pile = mound(1.25, 1.15).mesh(materials.snow)
     pile.position.set(HEAP[0], level + ICE - 0.02, HEAP[1])
     const [rod, line] = [stick(0.03, ROD), stick(0.008, LINE)].map((builder) => builder.mesh(materials.paint))
-    const lamp = new Shine([1, 0.62, 0.28], 1.5)
+    const lamp = new Shine([1, 0.62, 0.28], 2.3)
     lamp.put({ x: BUCKET[0], y: level + 0.55, z: BUCKET[1] }, level + ICE, 0)
     scene.add(lamp.mesh, puppet.group, still, pile, rod, line)
     const all = [lamp.mesh, puppet.group, still, pile, rod, line]
@@ -137,7 +137,7 @@ export const fishThief = {
   },
   play({ figures: [bear, otter], isAwake, dt, walk, wake, lamp, puppet, rod, line, all, state, level, start }) {
     for (const o of all) o.visible = true
-    lamp.uniforms.strength.value = isAwake ? 0.34 : 0
+    lamp.uniforms.strength.value = isAwake ? 0.5 : 0
     const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches
     const sits = () => {
       Object.assign(bear, { x: bx, z: bz, y: level + ICE - LOWER + 0.1, pitch: 0, speed: 0 })

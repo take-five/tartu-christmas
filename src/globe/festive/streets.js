@@ -38,11 +38,11 @@ export const FIDDLER = { at: [-9.6, -186.9], out: [0.17, 0.985], along: [0.985, 
 /** The row with the candles before the south wall of Jaani kirik: its first place, the direction of the row, and the one to the street. */
 export const CANDLES = { from: [-150.6, -269.5], way: [-0.967, 0.256], out: [0.256, 0.967] }
 
-/** The three ways down the bank to the promenade north of Kaarsild: `top` and `foot` are the lines across the bank, x of the map, and `z` the places of the ways. */
-export const SLIDES = { top: 148.6, foot: 156.4, z: [-96.6, -94.7, -92.8] }
+/** The three ways down the bank to the promenade north of Kaarsild: `top` and `foot` are the lines across the bank, x of the map, `z` the places of the ways, and `fires` are logs that burn beside them. */
+export const SLIDES = { top: 148.6, foot: 156.4, z: [-96.6, -94.7, -92.8], fires: [[150.6, -98.6], [150.6, -90.8]] }
 
 /** On the ice before the bank, so far from Kaarsild that its railing does not hide it: who fishes looks along `ahead`. The bucket is beside the box, and a heap of snow hides the thief. */
-export const ICE_HOLE = { at: [188, -42], ahead: [0.94, 0.34], heap: [185.1, -37.5] }
+export const ICE_HOLE = { at: [186.8, -48], ahead: [0.94, 0.34], heap: [183.9, -43.5] }
 
 /**
  * Lai street: number 28 and number 26 are neighbours, and each has a fir before the house. `at` is the place of the fir, and `out` is the direction from

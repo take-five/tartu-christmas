@@ -3,7 +3,7 @@ import { crownRadius, outline } from '../../city/spruce/size.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { rng } from '../../random.js'
 import { heap } from '../magic/drifts.js'
-import { NEIGHBOURS, PARCELS, UPHILL } from './streets.js'
+import { NEIGHBOURS, PARCELS, SLIDES, UPHILL } from './streets.js'
 import { COLOURS, bauble, berries, crate, goldStar } from './trimmings.js'
 
 const [PALE, BARK, CUT, CHAR] = ['#c99a62', '#4a3428', '#c49660', '#2a1a14'].map(rgb)
@@ -17,7 +17,7 @@ const at = (x, y, z, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().makeScale(
 export const FIRES = [
   [-139.8, 36.5], [-138.4, 49], [-139.6, 61.5], [-142.2, 71.5], [-142.6, 79.5], [-127.6, 36.5], [-127.4, 49], [-128.2, 67.5], [-129.8, 75.5], [-130.4, 80.5],
   [-372.4, 68.2], [-377.6, 73.2], [-388.6, 59.4], [-398.4, 55.2], [-406.8, 43.4], [-413.2, 24.4], [-420.6, 27], [-428.8, 10.8], [-438, 4.1],
-  ...UPHILL.fires,
+  ...UPHILL.fires, ...SLIDES.fires,
 ]
 
 /** Fir trees in wooden boxes with strings of light. The squirrel steals from the one of its scene. Those `isInStreet` give no light to the walls, because the lamps of the houses are bright. `toys` are the colours of the baubles. */
