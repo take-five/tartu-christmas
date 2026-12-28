@@ -10,8 +10,8 @@ import { loadVehicles } from './vehicles/vehicles.js'
  * Loads everything that moves: { people, buses, vehicles, scenes, carriage, encounters }. Each part is null until it is there, and `arrival` tells
  * when the last one has come. The city also works when a part is missing. `lit` resolves when the lamps give light, because
  * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js,
- * and `world.photos` takes pictures. `without` { traffic, folk, groups } leaves out everything that drives.
- * `folk` loads other figures instead of the real people, `groups` are their street scenes, `more` their encounters, and `animals` changes the horse and the dog.
+ * and `world.photos` takes pictures. `without` { traffic, folk, groups, crowd } leaves out everything that drives.
+ * `folk` loads other figures instead of the real people, `groups` are their street scenes, `crowd` has options for the crowd of the square, `more` their encounters, and `animals` changes the horse and the dog.
  * `world.isStill(x, z)` tells where nothing moves.
  */
 export function loadLife({ goTo, square, materials, without = {}, ...world }) {
@@ -23,7 +23,7 @@ export function loadLife({ goTo, square, materials, without = {}, ...world }) {
   const crowd = () => life.people?.walking ?? []
   const load = async () => {
     const encounters = world.lit.then(() => { life.encounters = loadEncounters({ ...world, square, materials, people: () => life.people, more: without.more }) })
-    const people = part('people', loadPeople({ ...world, square, folk: without.folk })).then((loaded) => { life.people = loaded })
+    const people = part('people', loadPeople({ ...world, square, folk: without.folk, crowd: without.crowd })).then((loaded) => { life.people = loaded })
     let roads
     if (!without.traffic) {
       roads = await part('traffic', loadTraffic(world.quality))

@@ -13,6 +13,7 @@ import { createIceSheet, dressMaterials } from './look.js'
 import { preparePage } from './page.js'
 import { Gathering } from './path/Gathering.js'
 import { Otters } from './path/Otters.js'
+import { VISITORS } from './square/visitors.js'
 import { globeSounds } from './sound/globeSounds.js'
 import { wayScenes } from './path/scenes/index.js'
 import { GLOBE_VIEWS, startOf } from './views.js'
@@ -67,7 +68,7 @@ export const GLOBE = {
       else showWake(wake)
     },
   },
-  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => ({ ...heroes(world, wake), otters: new Otters(world, wake), gathering: new Gathering(world, wake), ...wayScenes(world, wake) }), animals: sewAnimal },
+  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, crowd: VISITORS, more: (world) => ({ ...heroes(world, wake), otters: new Otters(world, wake), gathering: new Gathering(world, wake), ...wayScenes(world, wake) }), animals: sewAnimal },
   sounds: globeSounds(wake),
   isStill: (x, z) => !wake.isAwake(x, z),
   createStory: (world) => createStory(wake, world),
