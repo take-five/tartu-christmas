@@ -73,6 +73,12 @@ test('a line tells where to go, stays long enough to read, and comes again', () 
   assert.equal(lead.text, STAGES[4].elsewhere, 'a new place has its own line at once')
 })
 
+test('a player who starts near the first place reads what to do there', () => {
+  const lead = new Lead()
+  lead.update(0.1, { turn: STAGES[0], isNext: true, away: 10.5 })
+  assert.equal(lead.text, STAGES[0].lead)
+})
+
 test('no line covers a wave or the offer at the place', () => {
   const lead = new Lead()
   const turn = STAGES[1]
@@ -80,9 +86,9 @@ test('no line covers a wave or the offer at the place', () => {
   assert.equal(lead.text, '')
   lead.update(0.1, { turn: null, isBusy: true, news: 'The bell' })
   assert.equal(lead.text, 'The bell')
-  lead.update(0.1, { turn, away: 5 })
+  lead.update(0.1, { turn, away: 5, isHere: true })
   assert.equal(lead.text, '')
-  lead.update(0.1, { turn, away: 5, isFlying: true })
+  lead.update(0.1, { turn, away: 5, isHere: true, isFlying: true })
   assert.match(lead.text, /fly to the ground/)
   lead.update(0.1, { turn: null })
   assert.equal(lead.text, AWAKE_LINE)

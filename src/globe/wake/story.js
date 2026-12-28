@@ -186,7 +186,8 @@ export function createStory(wake, world) {
       flames.update(time)
       show(dt)
       const at = next && feet[next.id]
-      lead.update(dt, { turn: next, isNext: route.isNext, news: isAlone && wake.time < NEWS ? FINALE_LINE : '', away: at ? Math.hypot(walker.x - at.x, walker.z - at.z) : Infinity, isFlying: walker.free, isBusy: wake.time !== null && !next })
+      const away = at ? Math.hypot(walker.x - at.x, walker.z - at.z) : Infinity
+      lead.update(dt, { turn: next, isNext: route.isNext, news: isAlone && wake.time < NEWS ? FINALE_LINE : '', away, isHere: away <= REACH, isFlying: walker.free, isBusy: wake.time !== null && !next })
       showLead()
       shadow.light.intensity = SUN.strength * (1 + (MOONLIGHT - 1) * (1 - wake.shareAt(walker.x, walker.z)))
     },

@@ -2,7 +2,7 @@ import { AWAKE_LINE } from '../wake/stages.js'
 
 /** Seconds that a line stays, and until it comes again when the player has not found the place. */
 const [STAYS, AGAIN] = [11, 75]
-/** This close to the place, in metres, the player sees what to do. */
+/** This close to the place, in metres, the player sees it, and the line does not come again. */
 const CLOSE = 14
 const LAND = 'You are above the place. Look down and fly to the ground'
 
@@ -22,10 +22,10 @@ export class Lead {
   }
 
   /**
-   * `turn` is the stage to which the way leads, `isNext` tells that the player comes from the place before it, `away` is the metres to it, and
-   * `isFlying` tells that the player cannot use the key. `isBusy` is true in the first seconds of a wave, which may have `news` to tell.
+   * `turn` is the stage to which the way leads, `isNext` tells that the player comes from the place before it, `away` is the metres to it,
+   * `isHere` tells that the offer of the place is on the screen or would be, and `isFlying` tells that the player cannot use the key. `isBusy` is true in the first seconds of a wave, which may have `news` to tell.
    */
-  update(dt, { turn, isNext = false, away = Infinity, isFlying = false, isBusy = false, news = '' }) {
+  update(dt, { turn, isNext = false, away = Infinity, isHere = false, isFlying = false, isBusy = false, news = '' }) {
     if (isBusy) {
       this.text = news
       return this.tell()
@@ -37,7 +37,7 @@ export class Lead {
     if (turn && this.#quiet > AGAIN && away > CLOSE) this.tell()
     // The words stay the same while the player reads them.
     this.#line ??= !turn ? AWAKE_LINE : isNext ? turn.lead : turn.elsewhere
-    if (turn && away < CLOSE) this.text = isFlying ? LAND : ''
+    if (turn && isHere) this.text = isFlying ? LAND : ''
     else this.text = this.#left > 0 ? this.#line : ''
   }
 }
