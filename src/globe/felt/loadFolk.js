@@ -10,6 +10,7 @@ import { FIGURES } from './figures/builds.js'
 import { castOf } from './figures/casting.js'
 import { loadFigure } from './figures/load.js'
 import { dyesOf, figureMaterial, handless } from './figures/material.js'
+import { ROWS, withPlays } from './playing.js'
 import { parentsOf, softPoses, softRest } from './proportions.js'
 
 /** From these distances a figure has fewer stitches, in metres. Its single fibres end at the first one. */
@@ -84,7 +85,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
     })
     const moves = [...movesFrom(animations, character), ...held]
     const played = [...animations.filter(({ name }) => character.clips[name] && !moves.some((move) => move.name === name)), ...moves]
-    const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, { pause, tallest })
+    const bake = await bakeClips(scene, bones, rest.map((m) => m.clone().invert()), played, { pause, tallest: tallest && tallest - ROWS })
     const names = bones.map((b) => short(b.name))
     return { bake, names, rest, parents: parentsOf(names, bones), eye: character.eye }
   }
@@ -114,7 +115,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
     const work = softPoses(only ? { ...recording.bake, ...cropped(recording.bake, only) } : recording.bake, recording, build, recording.eye, made)
     let step = work.next()
     for (; !step.done; step = work.next()) await pause()
-    const { bake, rest, joints, strides } = step.value
+    const { bake, rest, joints, strides } = only ? step.value : withPlays(step.value, recording, build, animations)
     const skeleton = { names, rest }
     skeleton.pivot = pivotOf(skeleton)
     const rig = { bake, strides, skeleton, joints: Object.fromEntries(names.map((name, i) => [name, joints[i]])), cup: cupIn(bake, names.indexOf('RHand')), texture: boneTexture(handless(bake)) }
@@ -148,6 +149,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
         Object.assign(clip, rig.bake.clips[name])
         if (clip.speed) clip.speed *= rig.strides[name]
       }
+      for (const [name, clip] of Object.entries(rig.bake.clips)) if (name.startsWith('play-')) character.clips[name] = { ...clip }
       yield Object.assign(character, body)
     }
     recordings.clear()
