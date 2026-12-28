@@ -129,9 +129,12 @@ const SURFACE = /* glsl */ `
   occlusion = mix( 0.8, 1.0, smoothstep( 0.0, 0.6, vHeight ) ) * ( isWool ? 1.1 : 1.0 );
   roughnessFactor = isGloss ? 0.16 : isMetal ? 0.35 : 0.95;
 `
-/** Wool lets light through, so the lamps reach the side that is turned away, and most of all the fibres along the outline. Without it a face before a bright stall was dark and violet. Beside a fire this light grows less, or the wool would glow. */
+/** Wool lets light through, so the lamps reach the side that is turned away, and most of all the fibres along the outline. Without it a face before a bright stall was dark and violet. Beside a fire this light grows less, or the wool would glow.
+ * The lamps are orange. Eyes get used to that near them and still see white snow and white wool, so strong light has more white in it. */
 const LAMPS = 'vec3 lfC = lfHere.color * occlusion;'
 const SOFT = `${LAMPS}
+    float bright = dot( lfC, vec3( 0.2126, 0.7152, 0.0722 ) );
+    lfC = mix( lfC, vec3( bright ), 0.2 + 0.4 * smoothstep( 0.1, 1.2, bright ) );
     if ( isWool ) irradiance += lfC * ( 2.1 + 4.5 * rim ) / ( 1.0 + 2.0 * dot( lfC, vec3( 0.3, 0.6, 0.1 ) ) );`
 /** The lamps of a thing with its own bones. They are out in the frozen town. `glow` has the light of GLOW and of TURNING, and how awake the thing itself is, from 0 to 1. */
 const lamps = (isAwake) => /* glsl */ `

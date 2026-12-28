@@ -126,11 +126,8 @@ export function addProps(ctx, ground) {
   for (const line of LAMP_LINES) lampLine(ctx, line, ground, random)
   for (const house of GLASS_HOUSES) glassRoof(ctx, house, ground)
   frozenFountain(ctx, ground, rng(1998))
-  // The presents and the firs are of felt, see felt/things/place.js. Only the snow around them and their room belong to the square.
+  // The presents and the firs are of felt, see felt/things/place.js. Only their room belongs to the square.
   for (const [x, , z] of PRESENTS.map((item) => spot(item, ground))) ctx.colliders.push({ x, z, r: 0.75 })
-  for (const [x, , z] of SPRUCES.map((item) => spot(item, ground))) {
-    heap(ctx.snow, [x, z], ground, 0.7, 0.18)
-    ctx.colliders.push({ x, z, r: 0.45 })
-  }
+  for (const [x, , z] of SPRUCES.map((item) => spot(item, ground))) ctx.colliders.push({ x, z, r: 0.45 })
   for (const lamp of LANTERNS) heap(ctx.snow, place(lamp.u, lamp.v), ground, 0.75, 0.3)
 }
