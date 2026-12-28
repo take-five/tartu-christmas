@@ -1,94 +1,86 @@
 import * as THREE from 'three'
+import { FeltPuppet } from '../felt/heroes/FeltPuppet.js'
 import { WAY } from '../path/way.js'
 import { Line } from '../path/Line.js'
 import { ANGEL, DEVIL } from '../wake/districts.js'
+import { ANGEL_REST, Joints } from './bones.js'
 import { Shine } from './Shine.js'
-import { Toy } from './Toy.js'
 
-const [WOOL, CREAM, GOLD, SKIN, ROSE, HAIR, DARK, BLUE] = ['#f2ecdf', '#e6d6b8', '#e2ac3e', '#e8bd98', '#d9707a', '#c98a3a', '#33262a', '#8fa9c9']
 /** Seconds after the press when it wakes, when it takes off, and when it leaves for the next bridge. */
 const [WAKES, RISES, LEAVES] = [0.5, 1.3, 3.6]
 /** Metres in a second on the way, and how high it flies above the street. */
 const [FAST, HIGH] = [7.5, 4.4]
+/** The snow on the railing is this high above the bridge, in metres. */
+export const RAILING = 1.4
 /** It waits for the player here, [x, z], beside Devil's Bridge. */
 const WAITS = [-377.5, 119.5]
 const soft = (t) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k) }
 
-/** A peg doll in a dress of felt with scallops and stars. It is about 1.8 m high. */
-function body() {
-  const toy = new Toy()
-  toy.lathe([[0, 0.02], [0.6, 0], [0.64, 0.05], [0.6, 0.12], [0.45, 0.5], [0.3, 0.92], [0.2, 1.14], [0.12, 1.2]], WOOL)
-  // Two borders of small round leaves.
-  for (const [r, y, count, colour] of [[0.62, 0.1, 18, GOLD], [0.53, 0.33, 16, BLUE]]) for (let k = 0; k < count; k++) { const a = (k / count) * Math.PI * 2; toy.ball([Math.sin(a) * r, y, Math.cos(a) * r], [0.075, 0.09, 0.03], colour, [0, a, 0]) }
-  for (let k = 0; k < 9; k++) { const a = -1.1 + k * 0.275; toy.ball([Math.sin(a) * 0.4, 0.62 + 0.08 * (k % 2), Math.cos(a) * 0.4], 0.028, GOLD) }
-  toy.ball([0, 1.47, 0], [0.31, 0.32, 0.3], SKIN)
-  // Hair of thick wool: rows of rolls around the face, and two buns.
-  for (let ring = 0; ring < 4; ring++) for (let k = 0; k < 15; k++) {
-    const a = (k / 15) * Math.PI * 2
-    const up = 1.5 + ring * 0.085
-    const r = Math.sqrt(Math.max(0.01, 0.335 ** 2 - (ring * 0.09) ** 2))
-    if (Math.cos(a) > 0.5 && ring < 2) continue
-    toy.ball([Math.sin(a) * r, up, Math.cos(a) * r], 0.085, HAIR)
-  }
-  toy.ball([0, 1.8, 0], [0.2, 0.09, 0.2], HAIR)
-  for (const k of [-1, 1]) {
-    toy.ball([k * 0.35, 1.5, -0.03], 0.13, HAIR)
-    toy.ball([k * 0.115, 1.48, 0.275], [0.032, 0.042, 0.02], DARK)
-    toy.ball([k * 0.19, 1.39, 0.24], [0.05, 0.035, 0.02], ROSE)
-    // Arms in wide sleeves that hold a star.
-    toy.tube([[k * 0.2, 1.1, 0], [k * 0.33, 0.93, 0.17], [k * 0.1, 0.86, 0.38]], 0.085, WOOL)
-    toy.ball([k * 0.08, 0.86, 0.41], 0.06, SKIN)
-  }
-  toy.tube([[-0.07, 1.375, 0.285], [0, 1.35, 0.3], [0.07, 1.375, 0.285]], 0.012, ROSE, 6)
-  toy.lathe([[0.1, 0], [0.24, -0.05], [0.27, -0.11], [0.2, -0.09], [0.1, -0.03]], CREAM, [0, 1.19, 0])
-  return toy
-}
+/** Her size, because the player sees her from the street far below. The model is 1.45 m high with its ring. */
+const SIZE = 3.2
+/** The height of her chest above her feet, in metres. */
+export const CHEST = 0.62 * SIZE
+/** How far a lid turns until it covers the eye, in radians. */
+const SHUT = 1.55
 
-/** What shines on it: the ring over the head and the star in the hands. */
-function lights() {
-  const toy = new Toy()
-  toy.add(new THREE.TorusGeometry(0.24, 0.025, 8, 28), [2, 1.3, 0.45], [0, 1.98, -0.02], [Math.PI / 2 - 0.12, 0, 0])
-  const star = Array.from({ length: 10 }, (_, k) => { const [a, r] = [(k * Math.PI) / 5, k % 2 ? 0.075 : 0.17]; return [Math.sin(a) * r, Math.cos(a) * r] })
-  return toy.felt(star, 0.05, [1.35, 0.85, 0.28], [0, 0.92, 0.42])
-}
-
-/** One wing of three rows of feathers. Its joint is at the back. `k` is -1 or 1 for the side. */
-function wing(k) {
-  const toy = new Toy()
-  for (const [row, count, long, colour] of [[0, 8, 0.92, WOOL], [1, 7, 0.62, CREAM], [2, 5, 0.36, WOOL]]) for (let i = 0; i < count; i++) {
-    const t = i / (count - 1)
-    const a = 1.35 - t * 2.1
-    const from = [k * (0.08 + t * 0.34), 0.2 - 0.28 * t]
-    const l = long * (1 - 0.35 * t)
-    toy.ball([from[0] + (k * Math.cos(a) * l) / 2, from[1] + (Math.sin(a) * l) / 2, -0.03 + row * 0.035], [l / 2, 0.085, 0.028], colour, [0, 0, k > 0 ? a : Math.PI - a])
+/**
+ * `wakes`, `flies` and `rises` go from 0 to 1: how much she is awake, is on her way, and is in the air. `beat` goes from -1 to 1 with the wings.
+ * Asleep she lays her head on one side and folds her wings behind her back.
+ */
+export function poseAngel(joints, { wakes, flies, rises, beat, time }) {
+  const sleep = 1 - wakes
+  const yawn = Math.sin(Math.PI * wakes)
+  const sway = Math.sin(time * 1.7)
+  joints.turn('Body', null, [0.03 * sway * wakes, 0, 0])
+  joints.turn('Hem', 'Body', [0.42 * flies + 0.07 * rises * Math.sin(time * 2.3), 0, 0.05 * rises * Math.sin(time * 1.9)])
+  joints.turn('Neck', 'Body')
+  joints.turn('Head', 'Body', [0.34 * sleep - 0.22 * yawn - 0.3 * flies, 0.12 * wakes * Math.sin(time * 0.6), 0.24 * sleep + 0.05 * sway * wakes])
+  const lid = Math.max(sleep, time % 3.7 < 0.13 ? 1 : 0)
+  const oh = Math.max(0.01, 1.15 * yawn)
+  joints.turn('Oh', 'Head', undefined, { size: [oh, oh, oh] })
+  joints.turn('Smile', 'Head', undefined, { size: [Math.max(0.02, (0.8 + 0.2 * wakes) * (1 - 1.4 * yawn)), 0.6 + 0.4 * wakes, 1] })
+  // She holds the star ahead when she lights the way.
+  const lift = new THREE.Vector3(0, 0.14 * flies + 0.05 * yawn - 0.02 * sleep, 0.1 * flies)
+  joints.turn('Star', 'Body', [0, 0, 0.05 * sway * wakes], { move: lift.toArray() })
+  for (const [side, k] of [['L', 1], ['R', -1]]) {
+    joints.turn(`${side}Lid`, 'Head', [SHUT * lid, 0, 0])
+    joints.turn(`${side}Brow`, 'Head', undefined, { move: [0, 0.016 * yawn - 0.008 * sleep, 0] })
+    joints.arm(side, 'Body', joints.point('Body', joints.rest[`${side}Hand`].clone().add(lift)), new THREE.Vector3(k, -0.9, -0.3))
+    joints.turn(`${side}Calf`, 'Body', [0.7 * flies + 0.22 * rises * Math.sin(time * 2.6 + k), 0, 0])
+    joints.turn(`${side}Foot`, `${side}Calf`, [0.5 * rises, 0, 0])
+    const flap = wakes * (0.1 + (0.18 + 0.3 * rises) * beat)
+    joints.turn(`${side}Wing`, 'Body', [0, k * (1.05 * sleep + 0.12 * wakes - 0.25 * flap), k * (flap - 0.55 * sleep)])
+    joints.turn(`${side}Tip`, `${side}Wing`, [0, k * 0.35 * sleep, k * (0.75 * flap - 0.75 * sleep)])
   }
-  return toy
 }
 
 /** The angel sleeps on the railing of Angel's Bridge. It wakes, flies ahead to Devil's Bridge, and lights the way. */
-export function angelsBridge({ city, materials }) {
+export function angelsBridge({ city, field, prepare }) {
   const { terrain: { walk } } = city
   const high = walk(...ANGEL, 40)
-  const group = new THREE.Group()
-  const wings = [-1, 1].map((k) => { const mesh = wing(k).mesh(materials.fabric); mesh.position.set(k * 0.1, 1.02, -0.2); return mesh })
-  group.add(body().mesh(materials.fabric), lights().mesh(materials.glow), ...wings)
+  const puppet = new FeltPuppet(field, ANGEL_REST, { angel: Object.keys(ANGEL_REST) }, { ball: [0.75, 1.3], spots: 0, prepare, glow: { value: new THREE.Vector2(1.5, 0) } })
+  const { group } = puppet
+  const joints = new Joints(puppet, ANGEL_REST)
   group.rotation.order = 'YXZ'
-  group.scale.setScalar(1.9)
-  const shine = new Shine([0.6, 0.36, 0.14], 3.2)
+  group.scale.setScalar(SIZE)
+  const shine = new Shine([0.3, 0.18, 0.07], 4.5)
   const line = new Line([ANGEL, ...WAY.devil.slice(4, -2), WAITS])
   const [ex, ez] = WAY.devil[0]
-  const sleeps = new THREE.Vector3(ANGEL[0], high + 0.95, ANGEL[1])
+  const sleeps = new THREE.Vector3(ANGEL[0], high + RAILING, ANGEL[1])
   const at = sleeps.clone()
   /** Metres along the way to the next bridge. */
   let s = 0
   let heading = Math.atan2(ex - ANGEL[0], ez - ANGEL[1])
   let away = 0
+  /** How much she is on her way, from 0 to 1. */
+  let flying = 0
   const facing = heading
   const angel = {
     high,
     at,
     /** Metres that it moves aside, for a ball that comes. */
     dodge: 0,
+    puppet,
     meshes: [group, shine.mesh],
     update({ since, isAwake, time, dt, isCalm, player }) {
       const t = since ?? (isAwake ? 1e3 : 0)
@@ -119,12 +111,13 @@ export function angelsBridge({ city, materials }) {
       heading = isAwake ? heading + Math.atan2(Math.sin(to - heading), Math.cos(to - heading)) * Math.min(1, dt * 3) : facing
       group.position.copy(at)
       const wakes = soft((t - WAKES) / 0.7)
-      // It nods in its sleep, and leans ahead in the flight.
-      group.rotation.set((1 - wakes) * 0.3 + (moves ? 0.35 : 0), heading, (1 - wakes) * 0.16)
-      const beat = isCalm ? 0.1 : Math.sin(time * (moves ? 8 : 6))
-      const open = wakes * (0.25 + 0.5 * up * beat)
-      wings.forEach((mesh, k) => { mesh.rotation.set(0, (k ? 1 : -1) * ((1 - wakes) * 1.15 - open * 0.8), (k ? 1 : -1) * open * 0.7) })
-      shine.put({ x: at.x, y: at.y + 1.2, z: at.z }, walk(at.x, at.z, at.y - 1), wakes * (0.9 + 0.1 * Math.sin(time * 3)))
+      flying += (Number(moves) - flying) * (isAwake ? Math.min(1, dt * 3) : 1)
+      // She leans to one side in her sleep, and ahead in the flight.
+      group.rotation.set((1 - wakes) * 0.08 + flying * 0.35, heading, (1 - wakes) * 0.1)
+      puppet.show(Math.hypot(player.x - at.x, player.z - at.z) / SIZE)
+      puppet.glow.value.x = 0.12 + 0.24 * wakes
+      if (group.visible) poseAngel(joints, { wakes, flies: flying, rises: isAwake ? up : 0, beat: isCalm ? 0.1 : Math.sin(time * (moves ? 8 : 6)), time })
+      shine.put({ x: at.x, y: at.y + CHEST, z: at.z }, walk(at.x, at.z, at.y - 1), wakes * (0.9 + 0.1 * Math.sin(time * 3)))
     },
   }
   return angel

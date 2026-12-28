@@ -156,7 +156,7 @@ async function start(stage) {
   })
 
   const statues = new StatueDetails({ scene, camera, renderer, field, tiles })
-  const story = stage.createStory({ scene, camera, city, field, materials, walker, interactions, shadow, life })
+  const story = stage.createStory({ renderer, scene, camera, city, field, materials, walker, interactions, shadow, life })
   const snowfall = createSnowfall(field)
   scene.add(snowfall)
 

@@ -8,6 +8,7 @@ import { firMesh } from '../festive/fir.js'
 import { ropeFir } from '../festive/ropePost.js'
 import { standsFir } from '../festive/stands.js'
 import { sky } from '../glass.js'
+import { sender } from '../felt/heroes/sender.js'
 import { SUN } from '../light.js'
 import { roomSamples, tileSamples } from '../samples.js'
 import { Bird } from '../path/Bird.js'
@@ -39,9 +40,11 @@ const [SHOWS, LEADS] = [0.15, 4.2]
 const [DAWNS, SHINES, STAYS] = [1.6, 5.5, 0.7]
 
 /** Wakes the town stage by stage: the things of each place, what leads there, and what flies and opens while a wave runs. */
-export function createStory(wake, { scene, city, field, materials, walker, interactions, shadow, life }) {
+export function createStory(wake, world) {
+  const { scene, city, field, materials, walker, interactions, shadow, life } = world
   const { terrain, terrain: { ground, walk } } = city
-  const places = createPlaces({ city, materials, wake })
+  const prepare = sender(world)
+  const places = createPlaces({ city, field, materials, wake, prepare })
   const feet = Object.fromEntries(Object.entries(places).map(([id, { foot }]) => [id, foot]))
   const firs = [city.magic.bend.moved(archFir(ground)), ropeFir(ground), lanternFir(ground), standsFir(ground), frameFir(ground), bridgeFir({ ring: city.landmarks.find(({ id }) => id === KAARSILD).ring, ground })].map((matrices) => firMesh(matrices, field))
   const shutters = new Shutters(ground, materials.wood)
@@ -125,6 +128,8 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
   return {
     wake,
     places: feet,
+    /** The figures of the places as encounters, because the cover of the page waits for those. */
+    puppets: Object.fromEntries(Object.entries(places).filter(([, { puppet }]) => puppet).map(([id, { puppet }]) => [id, { prepare: () => puppet.ready, hide() {}, update() {} }])),
     lead,
     guide,
     update(dt) {

@@ -26,6 +26,7 @@ import { place } from '../square/layout.js'
 const DETAIL = 56
 
 const wake = new Wake(createChoice('tartu-globe-awake'))
+let story = null
 
 /** The centre of Tartu in a snow globe. The fields are explained in src/stage.js. */
 export const GLOBE = {
@@ -67,9 +68,9 @@ export const GLOBE = {
       else showWake(wake)
     },
   },
-  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => ({ ...heroes(world, wake), otters: new Otters(world, wake), gathering: new Gathering(world, wake), ...wayScenes(world, wake) }), animals: sewAnimal },
+  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, more: (world) => ({ ...heroes(world, wake), ...story.puppets, otters: new Otters(world, wake), gathering: new Gathering(world, wake), ...wayScenes(world, wake) }), animals: sewAnimal },
   sounds: globeSounds(wake),
   isStill: (x, z) => !wake.isAwake(x, z),
-  createStory: (world) => createStory(wake, world),
+  createStory: (world) => (story = createStory(wake, world)),
   preparesAll: true,
 }
