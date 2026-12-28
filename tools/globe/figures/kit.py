@@ -433,7 +433,7 @@ class Figure:
             for o in everything:
                 # All copies have one picture, so the shadow of the place of the first one must not be in it.
                 # A cup moves, and the round mouth of a surprise is not always there, and a shadow of them would stay as a spot.
-                away = any(o.name.startswith(part) and not own.name.startswith(part) for part in ('Cup', 'Mug', 'Saucer', 'Oh'))
+                away = any(o.name.startswith(part) and not own.name.startswith(part) for part in ('Cup', 'Mug', 'Saucer', 'Oh', 'Moving'))
                 o.hide_render = o is not own if piece.copies else self.worn_by(o) not in together or away
             target.image = images['ao']
             scene.cycles.samples = samples

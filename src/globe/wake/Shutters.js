@@ -19,7 +19,7 @@ export class Shutters {
   constructor(ground, wood) {
     const builder = new MeshBuilder()
     const flat = { r: [1, 0], n: [0, 1], at: (s, y, d) => [s, y, d] }
-    for (let i = 0, s = -LONG / 2; s < LONG / 2 - 0.05; i++, s += 0.224) builder.box(flat, s, s + 0.212, LOW, HIGH, 0, 0.03, WOOD[(i * 5) % 3], { back: true })
+    for (let i = 0, s = -LONG / 2; s < LONG / 2 - 0.05; i++, s += 0.216) builder.box(flat, s, s + 0.216, LOW, HIGH, 0, 0.03 + 0.012 * (i % 2), WOOD[(i * 5) % 3], { back: true })
     for (const y of [LOW + 0.2, HIGH - 0.25]) builder.box(flat, -LONG / 2, LONG / 2, y, y + 0.1, 0.03, 0.055, WOOD[2])
     this.mesh = builder.mesh(wood)
     const { geometry } = this.mesh

@@ -1,16 +1,13 @@
 import * as THREE from 'three'
 import { crownRadius, outline } from '../../city/spruce/size.js'
 import { rgb } from '../../geo/MeshBuilder.js'
-import { smallSpruce } from '../../geo/spruce.js'
 import { rng } from '../../random.js'
 import { heap } from '../magic/drifts.js'
 import { COLOURS, bauble, berries, crate, goldStar } from './trimmings.js'
 
 const [PALE, BARK, CUT, CHAR] = ['#c99a62', '#4a3428', '#c49660', '#2a1a14'].map(rgb)
 const PINE = PALE.map((c) => c * 1.4)
-const SNOW = [0.8, 0.82, 0.92]
 const [WARM, ROSE] = [[3, 1.7, 0.66], [3, 0.7, 0.5]]
-const ball = new THREE.SphereGeometry(1, 10, 7)
 /** The frame of a box whose front looks east. */
 const frameAt = (x, y, z) => ({ x, z, n: [1, 0], r: [0, -1], angle: Math.PI / 2, at: (s, up, d = 0) => [x + d, y + up, z - s] })
 const at = (x, y, z, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z)
@@ -64,11 +61,11 @@ function strings(ctx, [x, y, z], height, r, count, turns, size) {
   }
 }
 
+/** The box, the lights and the toys. The fir itself is of felt, see felt/things/place.js. */
 export function addHillTree(ctx, { at: [x, z], height, isInStreet }, ground, near) {
   const random = rng(Math.round(x * 13 + z * 7) + 5000)
   const y = ground(x, z)
   crate(ctx, frameAt(x, y, z), [-BOX, BOX], [-BOX, BOX], 0.42, random, PALE)
-  smallSpruce(ctx, x, y + 0.3, z, height, random)
   const r = (t) => height * 0.33 * (1 - t) + 0.05
   strings(ctx, [x, y + 0.3 + height * 0.08, z], height * 0.9, r, near ? Math.round(height * 34) : Math.round(height * 14), 5, 0.04)
   for (const n of [[1, 0, 0], [0, 0, 1]]) for (const k of [-1, 1]) goldStar(ctx, [x, y + height + 0.42, z], n.map((c) => c * k), 0.24)
@@ -81,7 +78,6 @@ export function addHillTree(ctx, { at: [x, z], height, isInStreet }, ground, nea
     const spot = [x + Math.cos(a) * r(t) * 0.98, y + 0.24 + height * (0.08 + 0.9 * t), z + Math.sin(a) * r(t) * 0.98]
     if (k % 5 === 4) berries(ctx, spot, 0.028, random)
     else bauble(ctx, spot, 0.055 + 0.02 * random(), k % 2 ? COLOURS.RED : COLOURS.GOLD)
-    if (k % 3 === 0) ctx.laid.add(ball, at(x + Math.cos(a + 1) * r(t) * 0.8, spot[1] + 0.05, z + Math.sin(a + 1) * r(t) * 0.8, 0.17, 0.05), SNOW)
   }
   heap(ctx.laid, [x, z], ground, 0.85, 0.14)
 }

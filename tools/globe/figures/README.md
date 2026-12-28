@@ -8,6 +8,9 @@ These scripts model figures of felt and wool in Blender for the page with `?glob
 - `squirrel.py` and `monk.py`: the thief of the glass balls and the ghost in the ruins. Their bones are in `src/globe/path/scenes/bones.js`.
 - `fish.py`: four knitted fish in one model. `src/globe/path/Fish.js` takes it apart, and its bones are only the middles of the fish.
 - `tractor.py`: the wind-up snow tractor. Its bones are in `src/globe/felt/heroes/toyTractor.js`. The city keeps the tractor of `src/tractor`.
+- `gifts.py`: two piles of presents and a small fir. They stand beside each other in one file, and `src/globe/felt/things/Copies.js` draws copies of each one. Their places in the file are in `src/globe/felt/things/rest.js`.
+- `booth.py`: a booth of the market in half its size, and four boards with goods. `src/globe/felt/things/place.js` puts the boards on the counter and on the shelf, and `src/globe/square/plan.js` chooses the goods and the colours of each booth.
+- `leaning.py`: the face of the Leaning House in half its size. Its bones are in `src/globe/places/bones.js`, and `src/globe/places/house.js` moves it.
 
 Needs Blender 5.2 and `cwebp`. `BLENDER` can name another program file.
 

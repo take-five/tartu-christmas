@@ -1,0 +1,93 @@
+import * as THREE from 'three'
+import { loadFigure } from '../figures/load.js'
+import { dyesOf, figureMaterial } from '../figures/material.js'
+
+/** The simpler models are enough from these distances to the eye, in metres. */
+const LEVELS = [7, 26]
+/** Everything of a thing is within this distance of its middle, in metres of the model. */
+const RADIUS = 1.9
+
+/** The triangles of each bone of a model. All of them use the same lists of points. */
+export function parted(geometry, count) {
+  const { skinIndex } = geometry.attributes
+  const lists = Array.from({ length: count }, () => [])
+  const all = geometry.index.array
+  // Each point of a thing has one bone, and it is the first in the list.
+  for (let i = 0; i < all.length; i += 3) lists[skinIndex.getX(all[i])].push(all[i], all[i + 1], all[i + 2])
+  return lists.map((index) => {
+    const part = new THREE.BufferGeometry()
+    for (const name of ['position', 'part', 'normal', 'uv', 'ink']) part.setAttribute(name, geometry.attributes[name])
+    return part.setIndex(new THREE.BufferAttribute(new Uint16Array(index), 1))
+  })
+}
+
+/**
+ * Things of felt from Blender that stand still, such as presents and small firs. One file holds several models, and each model has many copies.
+ * It is an encounter as in encounters/loadEncounters.js, so everything is on the GPU before the cover of the page goes away.
+ */
+export class Copies {
+  /**
+   * `rest` maps the name of a model to its place in the file, and `dyes` are as for dyesOf(). `places` maps the name of a model to its copies:
+   * { at: [x, y, z], turn, size, look: the number of the colour for each of the four slots, sight: nothing is drawn from this distance,
+   * close: the share of LEVELS for a small thing }.
+   * `glow` is the light of flames, see material.js. `prepare(group, textures)` sends both to the GPU.
+   */
+  constructor({ scene, field, camera }, file, { rest, dyes, places, glow, prepare }) {
+    Object.assign(this, { camera, group: new THREE.Group() })
+    this.kinds = Object.keys(rest).map((name) => {
+      const back = new THREE.Matrix4().makeTranslation(...rest[name].clone().negate().toArray())
+      return (places[name] ?? []).map(({ at, turn = 0, size = 1, look = [0, 0, 0, 0], sight = Infinity, close = 1 }) => ({
+        matrix: new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(size, size, size)).setPosition(...at).multiply(back),
+        ball: new THREE.Sphere(new THREE.Vector3(at[0], at[1] + size * 0.8, at[2]), RADIUS * size), look, sight, close,
+      }))
+    })
+    this.frustum = new THREE.Frustum()
+    this.view = new THREE.Matrix4()
+    scene.add(this.group)
+    this.ready = this.#load(field, file, { dyes, glow }, prepare)
+  }
+
+  async #load(field, file, { dyes, glow }, prepare) {
+    const { levels, colour, relief } = await loadFigure(file)
+    const material = figureMaterial(field, { colour, relief, dyes: dyesOf(dyes), glow, isStill: true })
+    const meshes = levels.map((level) => parted(level, this.kinds.length).map((geometry, kind) => {
+      const most = Math.max(1, this.kinds[kind].length)
+      geometry.setAttribute('look', new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4).setUsage(THREE.DynamicDrawUsage))
+      const mesh = new THREE.InstancedMesh(geometry, material, most)
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+      return Object.assign(mesh, { frustumCulled: false, receiveShadow: true })
+    }))
+    this.group.add(...meshes.flat())
+    await prepare(this.group, [colour, relief])
+    this.meshes = meshes
+  }
+
+  prepare() {
+    return this.ready
+  }
+
+  hide() {
+    this.update()
+  }
+
+  update() {
+    if (!this.meshes) return
+    const { camera, frustum, view } = this
+    camera.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    for (const mesh of this.meshes.flat()) mesh.count = 0
+    this.kinds.forEach((copies, kind) => {
+      for (const { matrix, ball, look, sight, close } of copies) {
+        const far = ball.center.distanceTo(camera.position)
+        if (far > sight || !frustum.intersectsSphere(ball)) continue
+        const mesh = this.meshes[LEVELS.filter((from) => far > from * close).length][kind]
+        mesh.setMatrixAt(mesh.count, matrix)
+        mesh.geometry.attributes.look.setXYZW(mesh.count++, ...look)
+      }
+    })
+    for (const mesh of this.meshes.flat()) {
+      mesh.visible = mesh.count > 0
+      if (mesh.visible) mesh.instanceMatrix.needsUpdate = mesh.geometry.attributes.look.needsUpdate = true
+    }
+  }
+}

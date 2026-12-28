@@ -16,10 +16,10 @@ export class FeltPuppet {
 
   /**
    * `files` maps the names of the files in public/globe/figures to the names of their bones. `ball` is [height of the middle, radius] around
-   * everything that can move, and `spots` is the number of soft shadows on the ground. `prepare(group, textures)` sends both to the GPU before they are drawn. `glow` is the light of lamps, see material.js.
+   * everything that can move, and `spots` is the number of soft shadows on the ground. `prepare(group, textures)` sends both to the GPU before they are drawn. `glow` is the light of lamps, see material.js, and `fades` is false for what the player sees from far away.
    */
-  constructor(field, rest, files, { ball: [up, radius], spots = 1, glow, prepare = async () => {} }) {
-    Object.assign(this, { rest, glow })
+  constructor(field, rest, files, { ball: [up, radius], spots = 1, glow, fades = true, prepare = async () => {} }) {
+    Object.assign(this, { rest, glow, fades })
     this.bones = Object.fromEntries(Object.keys(rest).map((name) => [name, Object.assign(new THREE.Bone(), { matrixAutoUpdate: false })]))
     this.sphere = new THREE.Sphere(new THREE.Vector3(0, up, 0), radius)
     this.group = new THREE.Group()
@@ -36,7 +36,7 @@ export class FeltPuppet {
     // The places in the file are shares of REACH.
     const inverses = names.map((name) => new THREE.Matrix4().makeTranslation(...this.rest[name].clone().negate().toArray()).scale(new THREE.Vector3(REACH, REACH, REACH)))
     const skeleton = new THREE.Skeleton(names.map((name) => this.bones[name]), inverses)
-    const material = figureMaterial(field, { colour, relief, dyes: dyesOf(), glow: this.glow })
+    const material = figureMaterial(field, { colour, relief, dyes: dyesOf(), glow: this.glow, fades: this.fades })
     const meshes = levels.map((geometry) => {
       const mesh = new THREE.SkinnedMesh(geometry, material)
       mesh.bind(skeleton, new THREE.Matrix4())

@@ -8,16 +8,16 @@ export const ARCH = { u: 138, v: 8.6, open: 6.2, high: 4.7, thick: 0.95, depth: 
 /** The bell rope of the town hall hangs from a post between the ice and the tree. From here the player sees the tower and both rows of houses. */
 export const ROPE = { u: 7.5, v: 4.5, post: { u: 7.5, v: 5.65 } }
 
-/** Wooden booths of the market. `front` is the direction (du, dv) of the counter. */
+/** Wooden booths of the market. `front` is the direction (du, dv) of the counter. `look` are the colours of the wood, the border of the roof and the cloth, and `goods` are models of tools/globe/figures/booth.py. */
 export const BOOTHS = [
-  { u: 14.5, v: -10.9, front: [0.1, 1], colour: '#a8665c', cloth: '#d8c8b0', goods: 'gingerbread' },
-  { u: 31, v: -10.4, front: [0, 1], colour: '#6a8f90', cloth: '#c23a40', goods: 'mugs' },
-  { u: 40.5, v: -10.7, front: [-0.08, 1], colour: '#b0906a', cloth: '#7a3a68', goods: 'baubles' },
-  { u: 73, v: -11.2, front: [0.06, 1], colour: '#8c6a84', cloth: '#d99a3a', goods: 'mittens' },
-  { u: 80, v: 9.6, front: [-0.05, -1], colour: '#a8665c', cloth: '#2f6f78', goods: 'mugs' },
-  { u: 90, v: 9.7, front: [0.1, -1], colour: '#7284a4', cloth: '#c23a40', goods: 'gingerbread' },
-  { u: 98, v: -11, front: [0, 1], colour: '#b0906a', cloth: '#356a58', goods: 'baubles' },
-].map((booth, i) => ({ ...booth, seed: i + 1, length: 3.3, width: 2.3 }))
+  { u: 14.5, v: -10.9, front: [0.1, 1], look: [1, 2, 0, 1], goods: ['Ginger'] },
+  { u: 31, v: -10.4, front: [0, 1], look: [2, 1, 0, 3], goods: ['Candles'] },
+  { u: 40.5, v: -10.7, front: [-0.08, 1], look: [3, 3, 0, 2], goods: ['Toys'] },
+  { u: 73, v: -11.2, front: [0.06, 1], look: [0, 1, 0, 1], goods: ['Mittens'] },
+  { u: 80, v: 9.6, front: [-0.05, -1], look: [1, 3, 0, 3], goods: ['Candles', 'Toys'] },
+  { u: 90, v: 9.7, front: [0.1, -1], look: [3, 1, 0, 1], goods: ['Ginger'] },
+  { u: 98, v: -11, front: [0, 1], look: [2, 2, 0, 2], goods: ['Toys', 'Mittens'] },
+].map((booth) => ({ ...booth, length: 3.3, width: 2.3 }))
 
 /** Glass balls from the giant tree of the room, which fell into the snow: { u, v, r }. */
 export const BAUBLES = [
@@ -26,7 +26,7 @@ export const BAUBLES = [
 ]
 export const BRAZIERS = [{ u: 24, v: -7.6 }, { u: 50.5, v: -6.6 }, { u: 92.5, v: -8.6 }, { u: 128, v: 12.4 }]
 /** Presents around the tree and beside some booths. */
-export const PRESENTS = [{ u: 66.2, v: -5.4 }, { u: 65, v: 1.4 }, { u: 73.5, v: 4.7 }, { u: 93.2, v: 10.6 }, { u: 28.4, v: -11.4 }]
+export const PRESENTS = [{ u: 66.2, v: -5.4 }, { u: 65, v: 1.4 }, { u: 73.75, v: 4.5 }, { u: 93.2, v: 10.6 }, { u: 28.4, v: -11.4 }]
 export const SPRUCES = [[36, -11.4], [44, -11.8], [69.5, -12], [76.4, -11.6], [94.6, -11.6], [83.2, 10], [18, -11.6], [134, -1.6], [134.4, 13]].map(([u, v], i) => ({ u, v, height: 1.7 + ((i * 7) % 5) * 0.3 }))
 export const SLEDS = [{ u: 48, v: -11.6, turn: 0.4 }, { u: 104, v: 6.8, turn: 2.2 }, { u: 9.5, v: -12.2, turn: 1.2 }]
 export const BARRELS = [[33.4, -11.3], [34, -10.6], [75.3, -12], [95.6, -12], [82.4, 10.8], [16.9, -12]]

@@ -3,8 +3,11 @@ import { test } from 'node:test'
 import { wallOf } from '../../src/city/facade.js'
 import { markOf, partsOn } from '../../src/globe/house/read.js'
 import { eaveOf, reshape, swell, tallRoof } from '../../src/globe/house/shape.js'
+import { lidAt } from '../../src/globe/places/house.js'
+import { HOUSE_REST } from '../../src/globe/places/bones.js'
 import { createContext, buildTile } from '../../src/tiles/buildTile.js'
 import { tileOf } from '../../src/tiles/grid.js'
+import * as THREE from 'three'
 import { globe } from './globe.js'
 
 const ring = [[0, 0], [20, 0], [20, 10], [0, 10]]
@@ -64,4 +67,14 @@ test('the town hall and the Leaning House have equal lights and obstacles near a
     assert.deepEqual(a.lights.length, b.lights.length)
     for (const { parts } of [a, b]) for (const [name, { arrays }] of Object.entries(parts)) assert.ok(arrays.position.every(Number.isFinite), name)
   }
+})
+
+test('an open lid of the Leaning House goes up around its eye and does not leave the eye', () => {
+  const rest = HOUSE_REST.LLid
+  const edge = [0, -0.3, 0.29]
+  const moved = (open) => new THREE.Vector3(...edge).applyMatrix4(lidAt(rest, open)).sub(rest)
+  near(moved(0).toArray(), edge)
+  const share = ({ x, y, z }) => Math.hypot(x / 0.945, y / 0.885, z / 0.42)
+  assert.ok(moved(1).y > 0.3)
+  assert.ok(Math.abs(share(moved(1)) - share(moved(0))) < 1e-9)
 })

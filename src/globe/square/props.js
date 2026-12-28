@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { rgb } from '../../geo/MeshBuilder.js'
-import { smallSpruce } from '../../geo/spruce.js'
 import { rng } from '../../random.js'
 import { FOUNTAIN, LANTERNS, place } from '../../square/layout.js'
 import { beam, propFrame } from '../../square/propFrame.js'
@@ -60,22 +59,6 @@ function frozenFountain(ctx, ground, random) {
   }
   ring(26, 0.64, 1.56, 0.95)
   ring(110, FOUNTAIN.radius + 0.15, 0.72, 0.5)
-}
-
-const RIBBONS = ['#f0dcb0', '#c8333c', '#f0dcb0', '#3f62a3'].map(rgb)
-const PAPERS = ['#b8323e', '#2f7f6d', '#5a4aa0', '#d98a2b', '#c65a80'].map(rgb)
-function presents(ctx, item, ground, random) {
-  const [x, y, z] = spot(item, ground)
-  for (const [k, [dx, dz, up]] of [[0, 0, 0], [0.8, 0.25, 0], [0.3, -0.75, 0], [0.35, -0.05, 1]].entries()) {
-    const [w, h, d] = [random.range(0.5, 0.8), random.range(0.4, 0.7), random.range(0.5, 0.75)]
-    const m = new THREE.Matrix4().makeRotationY(random() * 3).setPosition(x + dx, y + h / 2 - 0.05 + up * 0.6, z + dz)
-    ctx.fabric.add(new THREE.BoxGeometry(w, h, d), m, PAPERS[Math.floor(random() * 5)])
-    ctx.fabric.add(new THREE.BoxGeometry(w + 0.02, h + 0.02, 0.1), m, RIBBONS[k])
-    ctx.fabric.add(new THREE.BoxGeometry(0.1, h + 0.02, d + 0.02), m, RIBBONS[k])
-    for (const side of [-1, 1]) ctx.fabric.add(new THREE.TorusGeometry(0.1, 0.03, 5, 10).rotateX(0.5).translate(side * 0.1, h / 2 + 0.07, 0), m, RIBBONS[k])
-    ctx.snow.add(ball, m.clone().multiply(at(w * 0.2, h / 2 + 0.01, -d * 0.2, w * 0.28, 0.07, d * 0.28)), SNOW)
-  }
-  ctx.colliders.push({ x: x + 0.3, z: z - 0.1, r: 0.8 })
 }
 
 function sled(ctx, item, ground) {
@@ -138,16 +121,14 @@ export function addProps(ctx, ground) {
   const random = rng(2412)
   for (const item of BAUBLES) bauble(ctx, item, ground)
   for (const item of BRAZIERS) brazier(ctx, item, ground)
-  for (const item of PRESENTS) presents(ctx, item, ground, random)
   for (const item of SLEDS) sled(ctx, item, ground)
   for (const item of BARRELS) barrel(ctx, item, ground)
   for (const line of LAMP_LINES) lampLine(ctx, line, ground, random)
   for (const house of GLASS_HOUSES) glassRoof(ctx, house, ground)
   frozenFountain(ctx, ground, rng(1998))
-  for (const { u, v, height } of SPRUCES) {
-    const [x, y, z] = spot({ u, v }, ground)
-    smallSpruce(ctx, x, y - 0.1, z, height, random)
-    for (let k = 0; k < 6; k++) ctx.snow.add(ball, at(x + Math.cos(k * 1.7) * height * 0.13 * (1 - k / 7), y + height * (0.25 + k * 0.11), z + Math.sin(k * 1.7) * height * 0.13 * (1 - k / 7), height * 0.16 * (1 - k / 8), height * 0.05), SNOW)
+  // The presents and the firs are of felt, see felt/things/place.js. Only the snow around them and their room belong to the square.
+  for (const [x, , z] of PRESENTS.map((item) => spot(item, ground))) ctx.colliders.push({ x, z, r: 0.75 })
+  for (const [x, , z] of SPRUCES.map((item) => spot(item, ground))) {
     heap(ctx.snow, [x, z], ground, 0.7, 0.18)
     ctx.colliders.push({ x, z, r: 0.45 })
   }
