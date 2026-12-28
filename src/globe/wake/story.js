@@ -3,6 +3,7 @@ import { lightStringAnchors } from '../../square/square.js'
 import { archFir } from '../festive/arch.js'
 import { frameFir } from '../festive/bellFrame.js'
 import { KAARSILD, bridgeFir } from '../festive/bridge.js'
+import { FIRES } from '../festive/hill.js'
 import { lanternFir } from '../festive/bigLantern.js'
 import { firMesh } from '../festive/fir.js'
 import { ropeFir } from '../festive/ropePost.js'
@@ -15,6 +16,7 @@ import { Bird } from '../path/Bird.js'
 import { Glance } from '../path/Glance.js'
 import { Guide } from '../path/Guide.js'
 import { GuideLight } from '../path/GuideLight.js'
+import { Flames } from '../path/Flames.js'
 import { Fish } from '../path/Fish.js'
 import { Lead, createLeadLine } from '../path/Lead.js'
 import { Route } from '../path/Route.js'
@@ -65,9 +67,10 @@ export function createStory(wake, world) {
   const guide = new Guide(WAY, walk, (x, z) => city.buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z)))
   const bird = new Bird()
   const glance = new Glance(walker)
+  const flames = new Flames(FIRES, ground)
   const fish = new Fish(terrain, [202, -72])
   const lanterns = new SkyLanterns(terrain, GREAT_BELL, points)
-  scene.add(...tileSamples(materials), ...roomSamples(field), ...firs, ...Object.values(places).flatMap(({ meshes }) => meshes), ...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, guideLight.mesh, trail.mesh, bird.mesh, fish.mesh, lanterns.mesh)
+  scene.add(...tileSamples(materials), ...roomSamples(field), ...firs, ...Object.values(places).flatMap(({ meshes }) => meshes), ...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, guideLight.mesh, trail.mesh, bird.mesh, fish.mesh, flames.mesh, lanterns.mesh)
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   interactions.add(() => {
@@ -171,6 +174,7 @@ export function createStory(wake, world) {
       trail.update(dt, next && route.leg, wake.isAllAwake && wake.time === null, time, calm.matches)
       guide.update(dt, next, walker)
       bird.update(dt, guide, time, calm.matches)
+      flames.update(time)
       show(dt)
       const at = next && feet[next.id]
       lead.update(dt, { turn: next, isNext: route.isNext, news: isAlone && wake.time < NEWS ? FINALE_LINE : '', away: at ? Math.hypot(walker.x - at.x, walker.z - at.z) : Infinity, isFlying: walker.free, isBusy: wake.time !== null && !next })

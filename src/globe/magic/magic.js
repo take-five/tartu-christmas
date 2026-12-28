@@ -60,7 +60,7 @@ export function magic({ decks, terrain, landmarks }) {
     tile(ctx, { near, tx, tz, trees }) {
       if (near) for (const { x, z, height } of trees) heap(ctx.builders.snow, [x, z], ground, 0.7 + height * 0.05, 0.22 + height * 0.012)
       enchant(ctx, { near, seed: tx * 1000 + tz })
-      addEvent(ctx, { near, tx, tz, terrain })
+      addEvent(ctx, { near, tx, tz, terrain, trees })
     },
     /** The square with its market, which the page builds. `group` has lines that also hang between the houses. */
     square(ctx, group) {

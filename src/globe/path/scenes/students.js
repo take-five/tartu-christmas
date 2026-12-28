@@ -41,11 +41,12 @@ function fight(child, others, { seconds, dt, walk, balls }) {
 }
 
 const pupils = TEAMS.flatMap((spots, team) => spots.map((spot, k) => ({
-  ids: [['c1', 'c2', 'c7'], ['c6', 'c4', 'c3']][team].slice(k, k + 1), child: true, team, spot, slot: k, late: 0.5 + 0.35 * k + 0.2 * team,
-  at: [DOOR[0] - 0.2 + 0.75 * (k % 2), DOOR[1] - 2.4 + (team * 3 + k) * 0.85], to: OWL,
+  ids: [['c1', 'c2', 'c7'], ['c6', 'c4', 'c3']][team].slice(k, k + 1), child: true, team, spot, slot: k, late: 0.5 + 0.35 * (2 - k) + 0.2 * team,
+  // The team that runs to the far side stands in front, and the first of each row runs first, so that nobody has to pass another one.
+  at: [DOOR[0] - 0.2 + 0.75 * (k % 2), DOOR[1] - 2.4 + ((1 - team) * 3 + k) * 0.85], to: OWL,
 })))
-/** Grown students who watch and cheer from the wall. */
-const watchers = [['m10', [-122.6, -100.6]], ['w11', [-122.7, -101.8]], ['m4', [-116.1, -101.6]]].map(([id, at]) => ({ ids: [id], at, to: [-119.4, -102], does: 'talk' }))
+/** Grown students who watch and cheer at both ends of the pavement. */
+const watchers = [['m10', [-122.6, -100.6]], ['w11', [-115.7, -103.2]], ['m4', [-116.1, -101.6]]].map(([id, at]) => ({ ids: [id], at, to: [-119.4, -102], does: 'talk' }))
 
 /** The owl professor gives a lecture in front of the university, and the pupils run out and throw snowballs. */
 export const students = {

@@ -6,6 +6,7 @@ import { cutMap } from './cutMap.js'
 import { globeTerrain } from './ground.js'
 import { distanceToSegment } from '../geo/polygon.js'
 import { magic } from './magic/magic.js'
+import { RACE } from './festive/hill.js'
 import { narrower } from './pathRoom.js'
 import { TAKEN } from './square/plan.js'
 
@@ -14,7 +15,7 @@ export function pathsUnderGlass() {
   const [from, to] = [-1, 1].map((side) => chunkOf(CIRCLE.x + side * CIRCLE.radius, CIRCLE.z + side * CIRCLE.radius))
   const chunks = new Map()
   for (let cx = from[0]; cx <= to[0]; cx++) for (let cz = from[1]; cz <= to[1]; cz++) chunks.set(keyOf(cx, cz), { stops: [] })
-  const isFree = (a, b) => TAKEN.every(({ at, r }) => distanceToSegment(...at, a, b) > r)
+  const isFree = (a, b) => [...TAKEN, ...RACE].every(({ at, r }) => distanceToSegment(...at, a, b) > r)
   const holds = ({ line }) => line.every((p, i) => isUnderGlass(...p) && (!i || isFree(line[i - 1], p)))
   return { exists: chunks, chunks, holds, fit: (path) => (holds(path) ? [narrower(path)] : []) }
 }
