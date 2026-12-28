@@ -232,8 +232,8 @@ async function start(stage) {
   lamps.resolve()
   await step('Calling the people and the buses')
   const prepared = stage.preparesAll && Promise.all([rooms.prepare(), windowGuests.prepare(), statues.prepare()]).catch((error) => console.warn('The first look at some things will take longer:', error))
-  // On a slow line the city opens without them, and they come later.
-  await Promise.race([life.arrival, new Promise((done) => setTimeout(done, LONGEST_WAIT_MS))])
+  // On a slow line the city opens without them, and they come later. A world that prepares all waits for the last one, because its first draw stops the page.
+  await (stage.preparesAll ? life.arrival : Promise.race([life.arrival, new Promise((done) => setTimeout(done, LONGEST_WAIT_MS))]))
   // People need some frames to find their places.
   for (let i = 0; life.people && (i === 0 || !life.people.isSettled) && i < MOST_FRAMES; i++) {
     frame(1 / 30)
