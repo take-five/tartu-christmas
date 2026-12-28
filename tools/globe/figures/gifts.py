@@ -234,7 +234,8 @@ def fir(fig, high=2.0, count=74):
         t = 1 - np.sqrt(1 - (k + 0.5) / (count + 0.6))
         a = k * 2.39996
         long = (wide * (1 - t) + 0.1) * r.uniform(0.9, 1.1)
-        dive = 0.42 - 1.25 * t ** 1.5 + r.uniform(-0.08, 0.08)
+        # The tips of the lowest ones stay over the snow. On it they looked like grass.
+        dive = 0.42 - 0.3 * smooth(0.22, 0.0, t) - 1.25 * t ** 1.5 + r.uniform(-0.08, 0.08)
         out = vec(np.sin(a), 0, np.cos(a))
         go = unit(out * np.cos(dive) - vec(0, np.sin(dive), 0))
         up = unit(np.cross(np.cross(go, vec(0, 1, 0)), go))
@@ -244,15 +245,19 @@ def fir(fig, high=2.0, count=74):
         m[:3, 0] *= 1.15 + 0.5 * t
         m[:3, 2] *= 1.15 + 0.5 * t
         copies.append((m, 'Fir'))
-        leaves.append((m, k))
+        leaves.append((m, t))
     top = along(vec(0, high * 0.87, 0), vec(0.03, 1, 0), vec(0, 0, 1), high * 0.14)
     copies.insert(0, (top, 'Fir'))
     fig.add('Bough', base, (8, 5), None, tone, relief, copies=copies, fibres=needles, density=1.9, fine=0.004, open_cage=2.2, levels=(0, 1), thins=True, counts=[(8, 5), (6, 3), (4, 2)])
-    # Three fringes of needles stand out of the tip of each bough, or it would look like a leaf.
-    for m, k in leaves:
-        for side in (-1, 1, 0):
-            line = np.array([[0.04 * side, 0.42, 0.03], [0.2 * side, 0.82, 0.0], [0.42 * side, 1.12 - 0.06 * abs(side), -0.03]]) @ m[:3, :3].T + m[:3, 3]
-            fig.lock(line, np.repeat(m[:3, 2][None] / np.linalg.norm(m[:3, 2]), 3, 0), 0.3 * np.linalg.norm(m[:3, 1]), greens[1] * r.uniform(0.55, 0.95), b)
+    # Fringes of needles stand out of the tip of each bough, or it would look like a leaf. A long bough has more of them, because a few large ones look like blades of grass.
+    for m, t in leaves:
+        size = np.linalg.norm(m[:3, 1])
+        fringes = 5 if t < 0.2 else 3
+        short = mix(1.0, 0.72, smooth(0.45, 0.75, size))
+        for side in np.linspace(-1, 1, fringes):
+            reach = 0.82 + (0.3 - 0.06 * abs(side)) * short
+            line = np.array([[0.04 * side, 0.42, 0.03], [0.2 * side, 0.82 - 0.1 * abs(side), 0.0], [0.42 * side, reach, -0.03]]) @ m[:3, :3].T + m[:3, 3]
+            fig.lock(line, np.repeat(m[:3, 2][None] / np.linalg.norm(m[:3, 2]), 3, 0), 0.9 / fringes * short * size, greens[1] * r.uniform(0.55, 0.95), b)
     dark = lambda s: mix(rgb('#17402a'), greens[2], (0.5 + 0.5 * noise(s.p, 0.04, 2))[..., None])
     fig.add('Core', lathe([[0.1, 0.0], [0.12, wide * 0.5], [high * 0.5, wide * 0.32], [high * 0.88, 0.03], [high * 0.9, 0.0]]), (8, 4), b, dark, lambda s: 0.02 * noise(s.p, 0.05, 3), levels=(0, 1), density=0.3, counts=[(8, 3), (6, 2), (4, 2)])
     # From far away the whole tree is one form with seven tiers.

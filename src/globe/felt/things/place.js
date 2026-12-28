@@ -30,6 +30,19 @@ const GOODS_SIGHT = 45
 /** How high the foot of a fir in a wooden box is over the ground, in metres. */
 export const IN_BOX = 0.3
 
+/** The size of the shade below each model, across and deep, in metres of the model. Its edge is soft, so it is wider than the thing. */
+const SHADE = { Booth: [2.75, 2.2], Gifts: [1.75, 1.55], Parcels: [1.75, 1.55], Fir: [1.9, 1.9] }
+
+/** The shades of the copies in `places`. Each one lies on the slope of the ground. */
+export function shadesOf(places, ground) {
+  return Object.entries(places).flatMap(([name, copies]) => (SHADE[name] ? copies : []).map(({ at: [x, , z], turn = 0, size = 1 }) => {
+    const [wide, deep] = SHADE[name].map((metres) => metres * size)
+    const across = (dx, dz, long) => new THREE.Vector3(dx * long, ground(x + (dx * long) / 2, z + (dz * long) / 2) - ground(x - (dx * long) / 2, z - (dz * long) / 2), dz * long)
+    const [right, back] = [across(Math.cos(turn), -Math.sin(turn), wide), across(Math.sin(turn), Math.cos(turn), deep)]
+    return new THREE.Matrix4().makeBasis(right, new THREE.Vector3(0, 1, 0), back).setPosition(x, ground(x, z) + 0.03, z)
+  }))
+}
+
 function market(ground) {
   const places = Object.fromEntries(Object.keys(BOOTH_REST).map((name) => [name, []]))
   for (const { u, v, front, length, width, look, goods } of [...BOOTHS, COCOA]) {
@@ -55,8 +68,9 @@ export function things(world) {
   ]
   const [Gifts, Parcels] = [0, 1].map((k) => piles.filter((_, i) => i % 2 === k))
   const prepare = sender(world)
+  const [stalls, others] = [market(ground), { Gifts, Parcels, Fir: firs }]
   return {
-    market: new Copies(world, 'booth', { rest: BOOTH_REST, dyes: BOOTH_DYES, places: market(ground), glow: { value: new THREE.Vector3(3.2, 0, 0) }, prepare }),
-    gifts: new Copies(world, 'gifts', { rest: GIFTS_REST, dyes: GIFT_DYES, places: { Gifts, Parcels, Fir: firs }, prepare }),
+    market: new Copies(world, 'booth', { rest: BOOTH_REST, dyes: BOOTH_DYES, places: stalls, shades: shadesOf(stalls, ground), glow: { value: new THREE.Vector3(3.2, 0, 0) }, prepare }),
+    gifts: new Copies(world, 'gifts', { rest: GIFTS_REST, dyes: GIFT_DYES, places: others, shades: shadesOf(others, ground), prepare }),
   }
 }

@@ -21,6 +21,22 @@ export function parted(geometry, count) {
   })
 }
 
+/** Dark below the thing, and softer from SHADE_EDGE of the way to the end of the square. It is strong, because the snow beside the lamps is very bright. */
+const SHADE_EDGE = 0.6
+const shadeMaterial = () => new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( position, 1.0 ); }',
+  fragmentShader: `varying vec2 vUv; void main() { float d = min( 1.0, length( max( abs( vUv ) - ${SHADE_EDGE}, 0.0 ) ) / ${(1 - SHADE_EDGE).toFixed(1)} ); gl_FragColor = vec4( 0.012, 0.01, 0.035, 0.85 * ( 1.0 - d ) * ( 1.0 - d ) ); }`,
+})
+
+/** The lamps of the town are brighter than the sun of the globe, so a thing without this stands on the snow like a sticker. */
+function shadeOf(matrices) {
+  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry().rotateX(-Math.PI / 2), shadeMaterial(), matrices.length)
+  matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
+  return Object.assign(mesh, { renderOrder: 1 })
+}
+
 /**
  * Things of felt from Blender that stand still, such as presents and small firs. One file holds several models, and each model has many copies.
  * It is an encounter as in encounters/loadEncounters.js, so everything is on the GPU before the cover of the page goes away.
@@ -30,9 +46,10 @@ export class Copies {
    * `rest` maps the name of a model to its place in the file, and `dyes` are as for dyesOf(). `places` maps the name of a model to its copies:
    * { at: [x, y, z], turn, size, look: the number of the colour for each of the four slots, sight: nothing is drawn from this distance,
    * close: the share of LEVELS for a small thing }.
+   * `shades` are the places of soft dark ground below them, as matrices for a square of 1 m that lies flat.
    * `glow` is the light of flames, see material.js. `prepare(group, textures)` sends both to the GPU.
    */
-  constructor({ scene, field, camera }, file, { rest, dyes, places, glow, prepare }) {
+  constructor({ scene, field, camera }, file, { rest, dyes, places, shades = [], glow, prepare }) {
     Object.assign(this, { camera, group: new THREE.Group() })
     this.kinds = Object.keys(rest).map((name) => {
       const back = new THREE.Matrix4().makeTranslation(...rest[name].clone().negate().toArray())
@@ -43,6 +60,7 @@ export class Copies {
     })
     this.frustum = new THREE.Frustum()
     this.view = new THREE.Matrix4()
+    if (shades.length) this.group.add(shadeOf(shades))
     scene.add(this.group)
     this.ready = this.#load(field, file, { dyes, glow }, prepare)
   }

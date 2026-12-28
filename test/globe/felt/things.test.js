@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import * as THREE from 'three'
 import { readLevels } from '../../../src/globe/felt/figures/load.js'
 import { Copies, parted } from '../../../src/globe/felt/things/Copies.js'
+import { shadesOf } from '../../../src/globe/felt/things/place.js'
 import { BOOTH_REST, GIFTS_REST } from '../../../src/globe/felt/things/rest.js'
 
 const file = (name) => new URL(`../../../public/globe/figures/${name}`, import.meta.url)
@@ -40,4 +41,14 @@ test('only the copies in the picture are drawn, each one on the level for its di
   camera.rotation.y = Math.PI
   copies.update()
   assert.deepEqual(copies.meshes.map((level) => level[2].count), [0, 0, 1])
+})
+
+test('the shade of a thing lies on the slope below it, and small goods have none', () => {
+  const ground = (x, z) => 2 + 0.1 * x - 0.05 * z
+  const shades = shadesOf({ Booth: [{ at: [4, 2.6, -2], turn: 0.7, size: 2 }], Toys: [{ at: [0, 3, 0] }] }, ground)
+  assert.equal(shades.length, 1)
+  for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) {
+    const p = new THREE.Vector3(x, 0, z).applyMatrix4(shades[0])
+    assert.ok(Math.abs(p.y - ground(p.x, p.z) - 0.03) < 1e-9)
+  }
 })
