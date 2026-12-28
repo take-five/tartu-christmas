@@ -51,7 +51,7 @@ const watchers = [['m10', [-122.6, -100.6]], ['w11', [-122.7, -101.8]], ['m4', [
 export const students = {
   at: OWL,
   sight: 75,
-  cast: [{ ids: ['m12'], at: OWL, high: DESK_HIGH, to: [-117, -87], does: 'talk' }, ...watchers, ...pupils],
+  cast: [{ ids: ['m2'], at: OWL, high: DESK_HIGH, to: [-117, -87], does: 'talk' }, ...watchers, ...pupils],
   prepare: ({ scene, materials }) => {
     const balls = new Snowballs(materials.paint)
     scene.add(balls.mesh)

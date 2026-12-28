@@ -9,10 +9,10 @@ import { act } from '../figures.js'
 
 const TO = [0.5, -0.866]
 const spot = (s, d) => [BAND[0] + TO[1] * s + TO[0] * d, BAND[1] - TO[0] * s + TO[1] * d]
-/** Each player with the thing in the hands. The figures move with clips of other work: they pat a snowman or press snow. */
+/** Each player with the thing in the hands. The figures move with clips of other work: they pat a snowman, or hold the notes of a singer. */
 const PLAYERS = [
-  { ids: ['m7'], at: spot(-1.35, 0.1), does: 'pat', thing: 'drum' },
-  { ids: ['w6'], at: spot(0, 0.35), does: 'packSmall', thing: 'concertina' },
+  { ids: ['m3'], at: spot(-1.35, 0.1), does: 'pat', thing: 'drum' },
+  { ids: ['w6'], at: spot(0, 0.35), does: 'pose-sing', thing: 'concertina' },
   { ids: ['w8'], at: spot(1.35, 0.1), does: 'talk', thing: 'triangle' },
 ]
 const [RED, CREAM, GOLD, BLUE, SKIN] = ['#b8323c', '#efe0c4', '#e0a63c', '#355f8a', '#e6d3b0'].map(rgb)
@@ -22,7 +22,9 @@ function things(ground) {
   const builder = new MeshBuilder()
   const angle = Math.atan2(...TO)
   const put = (geometry, [x, z], out, y, colour, tilt = 0) => builder.add(geometry, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, angle, 0, 'YXZ')).setPosition(x + TO[0] * out, ground(...BAND) + STAGE_HIGH + y, z + TO[1] * out), colour)
-  const [drum, , triangle] = PLAYERS.map(({ at }) => at)
+  const [drum] = PLAYERS.map(({ at }) => at)
+  // Beside the face of its player.
+  const triangle = spot(1.72, 0.1)
   put(new THREE.CylinderGeometry(0.4, 0.4, 0.5, 20), drum, 0.62, 0.55, RED)
   for (const y of [0.32, 0.78]) put(new THREE.CylinderGeometry(0.43, 0.43, 0.06, 20), drum, 0.62, y, GOLD)
   put(new THREE.CylinderGeometry(0.385, 0.385, 0.03, 20), drum, 0.62, 0.81, SKIN)
@@ -54,7 +56,7 @@ export const band = {
     const music = new Performance(MARCH, { near: 8, reach: 90, loudness: 0.5 }, { random: rng(17), first: [0.1, 0.1], pause: [5, 9] })
     const [x, z] = PLAYERS[1].at
     Object.assign(music, { x, y: ground(x, z) + 1.6, z })
-    box.position.set(x + TO[0] * 0.36, ground(...BAND) + STAGE_HIGH + 0.86, z + TO[1] * 0.36)
+    box.position.set(x + TO[0] * 0.42, ground(...BAND) + STAGE_HIGH + 0.76, z + TO[1] * 0.42)
     box.rotation.y = Math.atan2(...TO)
     box.scale.x = 0.3
     const concerts = []
