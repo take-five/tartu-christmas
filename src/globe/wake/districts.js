@@ -19,18 +19,19 @@ export const GREAT_BELL = [-447.5, -17.9]
  * district and sleeps until that one wakes. The other one has to be fully awake there, or a dark line stays between the two. Each district goes on almost to the next place.
  */
 const street = (wide, ...points) => ({ street: points, wide })
-export const BRIDGE = { id: 'bridge', from: LANTERN, areas: [street(36, [244, -97], [150, -56]), street(30, [205, -58], [195, -80]), street(18, [160, -66], [152, -100]), street(20, [196, -56], [187, -40])] }
+export const BRIDGE = { id: 'bridge', from: LANTERN, areas: [street(36, [244, -97], [150, -56]), street(30, [205, -58], [195, -80]), street(18, [160, -66], [152, -100]), street(18, [150, -62], [134, -120]), street(20, [196, -56], [187, -40])] }
 export const HOUSE = { id: 'house', from: DOOR, areas: [street(30, [152, -56], [132, -42]), street(26, [132, -46], [108, -62])] }
 export const SQUARE = {
   id: 'square',
   from: place(-33, 0),
-  areas: [{ middle: [45, -3], half: [108, 48], corner: 12 }, street(20, [-12, -40], [-22, -68])],
+  // Ülikooli street behind the town hall leads south to the foot of Vallikraavi street.
+  areas: [{ middle: [45, -3], half: [108, 48], corner: 12 }, street(20, [-12, -40], [-22, -68]), street(18, [-62, 18], [-42, 45], [-10, 100], [17, 150], [31, 188], [24, 204], [4, 234])],
   // The Leaning House stands on the square and has a door of its own.
   leaves: street(17, [116, -57], [109, -61]),
   last: { at: place(TREE.u, TREE.v), reach: TREE.radius + 1.2, height: TREE.height },
 }
-export const RUUTLI = { id: 'ruutli', from: SWITCH, areas: [street(24, [-20, -62], [-34, -104], [-58, -180]), street(20, [-36, -102], [-100, -83]), street(26, [-34, -104], [30, -124]), street(20, [-58, -178], [-8, -186]), street(20, [-54, -190], [-48, -237], [-14, -247])] }
-export const UNIVERSITY = { id: 'university', from: OWL, areas: [street(30, [-131, -150], [-122, -84], [-94, -28], [-88, -12]), street(20, [-96, -20], [-124, -7]), street(32, [-138, -130], [-134, -90]), street(18, [-88, -12], [-60, -14]), street(20, [-134, -160], [-143, -204], [-158, -256], [-154, -268])] }
+export const RUUTLI = { id: 'ruutli', from: SWITCH, areas: [street(24, [-20, -62], [-34, -104], [-58, -180]), street(20, [-36, -102], [-100, -83]), street(26, [-34, -104], [30, -124]), street(20, [-58, -178], [-8, -186]), street(20, [-54, -190], [-48, -237], [-14, -247]), street(18, [-48, -237], [-49, -292])] }
+export const UNIVERSITY = { id: 'university', from: OWL, areas: [street(30, [-131, -150], [-122, -84], [-94, -28], [-88, -12]), street(20, [-96, -20], [-124, -7]), street(32, [-138, -130], [-134, -90]), street(18, [-88, -12], [-60, -14]), street(20, [-134, -160], [-143, -204], [-158, -256], [-154, -268]), street(20, [-166, -252], [-181, -280], [-200, -309], [-222, -340]), street(20, [-222, -346], [-186, -374])] }
 export const HILLFOOT = { id: 'music', from: BAND, areas: [street(32, [-94, -14], [-150, 6], [-205, 28], [-232, 38]), street(38, [-150, 20], [-136, 86])] }
 export const ANGELS = { id: 'angel', from: ANGEL, areas: [street(34, [-228, 36], [-284, 57], [-346, 84])] }
 export const DEVILS = { id: 'devil', from: DEVIL, areas: [street(32, [-340, 82], [-384, 126]), street(34, [-366, 98], [-384, 60], [-420, 24])] }

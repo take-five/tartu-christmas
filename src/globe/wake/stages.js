@@ -24,19 +24,19 @@ export const STAGES = [
     elsewhere: 'The Leaning House still sleeps, at the end of the square near the river. Walk to the light',
   }),
   {
-    ...stage(SQUARE, { start: 0.5, end: 5.4, reach: 185, grows: 1.12, done: 7.6 }, {
+    ...stage(SQUARE, { start: 0.5, end: 6.7, reach: 240, grows: 1.12, done: 7.8 }, {
       offer: 'Ring the bell',
       lead: 'Walk across the square to the bell rope before the town hall',
       elsewhere: 'The square still sleeps. The bell rope hangs before the town hall. Walk to the light',
     }),
     tree: createClimb({ start: 4.3, end: 6.2, star: 6.4 }),
   },
-  stage(RUUTLI, { start: 0.5, end: 5, reach: 160, grows: 1.2, done: 6.5 }, {
+  stage(RUUTLI, { start: 0.5, end: 6.1, reach: 206, grows: 1.2, done: 7.4 }, {
     offer: 'Light the garland',
     lead: 'Follow the bird to the right of the town hall, into Rüütli street',
     elsewhere: 'The garland in Rüütli street is still dark. Walk to the light',
   }),
-  stage(UNIVERSITY, { start: 0.9, end: 5.5, reach: 200, grows: 1.2, done: 7 }, {
+  stage(UNIVERSITY, { start: 0.9, end: 7.5, reach: 312, grows: 1.2, done: 8.8 }, {
     offer: 'Wake the owl professor',
     lead: 'Turn left at the corner. The owl of the university sleeps at the end of the street',
     elsewhere: 'The owl professor still sleeps before the university. Walk to the light',
@@ -66,7 +66,7 @@ export const STAGES = [
   },
 ]
 /** The wave over the whole town, which follows when the last place is awake. It starts at the great bell, which is at `place`. */
-export const FINALE = { id: 'town', place: 'ruins', district: TOWN, wave: createWave({ start: 1, end: 9.5, reach: 800, grows: 1.7, wide: 3, done: 14 }) }
+export const FINALE = { id: 'town', place: 'ruins', district: TOWN, wave: createWave({ start: 1, end: 10.5, reach: 960, grows: 1.7, wide: 3, done: 14 }) }
 /** What the player reads when it starts by itself. */
 export const FINALE_LINE = 'Every place is awake, and the great bell rings by itself'
 /** What the player reads when the whole town is awake. */
