@@ -9,6 +9,7 @@ import { pickLevels } from '../../../src/people/levels.js'
 import { REACH } from '../../../src/people/material.js'
 import { createMotion } from '../../../src/people/playback.js'
 import { readLevels } from '../../../src/globe/felt/figures/load.js'
+import { ANGEL_REST, DEVIL_REST } from '../../../src/globe/places/bones.js'
 import { REST } from '../../../src/globe/felt/heroes/Snowman.js'
 import { HER, HIM, jointsOf } from '../../../src/globe/felt/heroes/students.js'
 import { felt } from './folk.js'
@@ -20,7 +21,7 @@ const made = Object.entries(FIGURES).map(([name, { clips }]) => characters.find(
 /** The most triangles of a figure from Blender on the three levels. */
 const MOST = [22500, 5300, 1700]
 const CUP = 4
-const HEROES = { him: jointsOf(HIM), her: jointsOf(HER), snowman: REST }
+const HEROES = { him: jointsOf(HIM), her: jointsOf(HER), snowman: REST, angel: ANGEL_REST, devil: DEVIL_REST }
 const file = (name) => new URL(`../../../public/globe/figures/${name}`, import.meta.url)
 
 /** The places of the points of a level while the figure plays a clip. */
@@ -93,7 +94,7 @@ test('no triangle is torn when a figure walks or sits', () => {
   }
 })
 
-test('each bone of the pair and of the snowman moves something near it', () => {
+test('each bone of the figures outside the crowd moves something near it', () => {
   for (const [id, places] of Object.entries(HEROES)) {
     const names = Object.keys(places)
     const zipped = gunzipSync(readFileSync(file(`${id}.bin.gz`)))

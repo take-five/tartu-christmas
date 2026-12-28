@@ -9,6 +9,7 @@ import { garlands } from './ruutli.js'
  * What the player finds at the place of each stage, by its id:
  * - `foot` { x, y, z } is where the beam stands and the player presses the key.
  * - `look` is the point [x, y, z] of the reward. The view turns there after the press.
+ * - `puppet` is its figure of felt, see FeltPuppet.js.
  * - `meshes` are what moves there, and update({ since, isAwake, time, dt, isCalm, player }) moves them. `since` is the seconds after the press, or null without a press in the last minute.
  * The things that do not move are parts of the tiles, see festive/event.js, and figures are in path/scenes.
  */

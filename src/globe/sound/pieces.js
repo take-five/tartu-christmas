@@ -13,7 +13,7 @@ function piece(instrument, parts, beat, beats) {
     const now = lead.find(({ from, to }) => t >= from - STEP / 2 && t < to)
     return now ? Math.round(9 * (1 - 0.75 * ((t - now.from) / (now.to - now.from)) ** 2)) : 0
   }).join('')
-  return { instrument, events, seconds, step: STEP, loud, notes: lead.map(({ from }) => from) }
+  return { instrument, events, beat, seconds, step: STEP, loud, notes: lead.map(({ from }) => from) }
 }
 
 /** The choir sings like small pipes: the four voices of the old carol. */

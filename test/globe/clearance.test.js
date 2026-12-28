@@ -8,6 +8,7 @@ import { wayAt } from '../../src/globe/felt/heroes/Pair.js'
 import { Gathering } from '../../src/globe/path/Gathering.js'
 import { Otters, onEight } from '../../src/globe/path/Otters.js'
 import { WayScene } from '../../src/globe/path/scenes/WayScene.js'
+import { band } from '../../src/globe/path/scenes/band.js'
 import { helpers } from '../../src/globe/path/scenes/helpers.js'
 import { race } from '../../src/globe/path/scenes/race.js'
 import { students } from '../../src/globe/path/scenes/students.js'
@@ -162,6 +163,13 @@ test('the helpers at the fir tree touch no wall and not each other', () => {
   play((world, wake) => new WayScene(world, wake, helpers), helpers.at, 10, (people) => {
     for (const p of people) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id}: ${room(p, p.motion.clip).toFixed(2)} m`)
     apart(people, 'at the tree')
+  }, 1)
+})
+
+test('nobody of the band touches another player', () => {
+  play((world, wake) => new WayScene(world, wake, band), band.at, 14, (people) => {
+    // The stage is a thing too, and they stand in the middle of it.
+    for (const [i, p] of people.entries()) for (const q of people.slice(i + 1)) assert.ok(between(p, q) > 0, `${p.character.figure} and ${q.character.figure}: ${between(p, q).toFixed(2)} m`)
   }, 1)
 })
 

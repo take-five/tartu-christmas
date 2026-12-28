@@ -11,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from kit import WORN, Figure  # noqa: E402
 
-MAKERS = {**{name: name for name in ('hedgehog', 'townswoman', 'otter', 'helper', 'bear', 'owl', 'fox', 'student', 'townsman', 'snowman', 'tractor')}, 'him': 'students.him', 'her': 'students.her'}
+MAKERS = {**{name: name for name in ('hedgehog', 'townswoman', 'otter', 'helper', 'bear', 'owl', 'fox', 'student', 'townsman', 'snowman', 'tractor', 'angel', 'devil')}, 'him': 'students.him', 'her': 'students.her'}
 # The height of the middle and of the face, and for a wide thing the distance of the camera. A view is the turn of the camera, its height above the place it looks at, its distance, that place, the lens and the size of the picture.
-FRAMES = {'hedgehog': (0.85, 1.14), 'townswoman': (0.8, 1.21), 'otter': (0.78, 1.22), 'helper': (0.68, 0.82), 'bear': (0.85, 1.16), 'owl': (0.85, 1.14), 'fox': (0.85, 1.22), 'student': (0.8, 1.22), 'townsman': (0.85, 1.22), 'him': (1.0, 1.4), 'her': (0.8, 1.1), 'snowman': (1.0, 1.6), 'tractor': (0.75, 0.95, 5.6)}
+FRAMES = {'hedgehog': (0.85, 1.14), 'townswoman': (0.8, 1.21), 'otter': (0.78, 1.22), 'helper': (0.68, 0.82), 'bear': (0.85, 1.16), 'owl': (0.85, 1.14), 'fox': (0.85, 1.22), 'student': (0.8, 1.22), 'townsman': (0.85, 1.22), 'him': (1.0, 1.4), 'her': (0.8, 1.1), 'snowman': (1.0, 1.6), 'tractor': (0.75, 0.95, 5.6), 'angel': (0.75, 1.07, 4.3), 'devil': (0.75, 1.08, 4.3)}
 
 
 def views(name, wanted):

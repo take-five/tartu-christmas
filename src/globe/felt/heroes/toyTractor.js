@@ -30,7 +30,7 @@ export function keyAt(driven) {
 
 /** The tractor of the city as a wind-up toy, for Tractor.js. The fields are explained in src/tractor/realTractor.js. */
 export function toyTractor(prepare) {
-  const glow = { value: new THREE.Vector2(1, 1) }
+  const glow = { value: new THREE.Vector3(1, 1, 0) }
   let puppet
   const turned = (name, ...angles) => puppet.set(name, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...angles)).setPosition(REST[name]))
   return {
@@ -56,7 +56,7 @@ export function toyTractor(prepare) {
       const { elements: m } = puppet.group.matrixWorld
       const [dx, dz] = [camera.position.x - m[12], camera.position.z - m[14]]
       const seen = 0.5 + (0.5 * (dx * sin(beam.value) + dz * cos(beam.value))) / max(0.01, hypot(dx, dz))
-      glow.value.set(1.6, 0.5 + 2.6 * seen ** 3)
+      glow.value.set(1.6, 0.5 + 2.6 * seen ** 3, 0)
       puppet.show(away)
     },
   }

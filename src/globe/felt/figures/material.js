@@ -120,10 +120,12 @@ const SURFACE = /* glsl */ `
 const LAMPS = 'vec3 lfC = lfHere.color * occlusion;'
 const SOFT = `${LAMPS}
     if ( isWool ) irradiance += lfC * ( 2.1 + 4.5 * rim ) / ( 1.0 + 2.0 * dot( lfC, vec3( 0.3, 0.6, 0.1 ) ) );`
-/** The lamps of a thing with its own bones. They are out in the frozen town. `glow` has the light of GLOW and of TURNING. */
+/** The lamps of a thing with its own bones. They are out in the frozen town. `glow` has the light of GLOW and of TURNING, and how awake the thing itself is, from 0 to 1. */
 const lamps = (isAwake) => /* glsl */ `
   totalEmissiveRadiance += diffuseColor.rgb * ( isPart( ${GLOW}.0 ) ? glow.x : isPart( ${TURNING}.0 ) ? glow.y : 0.0 ) * ${isAwake};
 `
+/** A figure that left its own district is still awake. */
+const OWN = 'max( awakeAt( vWPos.xz ), glow.z )'
 const ROOM = /* glsl */ `
   float up = inverseTransformDirection( normal, viewMatrix ).y;
   bool isIndoors = mod( floor( vStyle / 64.0 ), 4.0 ) > 0.5 || vStyle > 65535.0;
@@ -139,10 +141,10 @@ export function figureMaterial(field, { colour, relief, bones, pivot, dyes, ward
   lit(material, field, {
     vertexPars: (bones ? POSE_VERTEX.replace('skinIndex[ i ]', boneRow) : '') + VERTEX + (bones ? DRESS : ''),
     vertex: 'vHeight = transformed.y;',
-    pars: FRAGMENT + (bones ? 'flat varying float vStyle;' : glow ? 'uniform vec2 glow;' : ''),
+    pars: FRAGMENT + (bones ? 'flat varying float vStyle;' : glow ? 'uniform vec3 glow;' : ''),
     // The picture has about this many stitches along one side.
-    surface: SURFACE + (bones ? ROOM : '') + (field.pars ? frost('vThread * 260.0') : ''),
-    emissive: SHINE + (bones ? ROOM_LIGHT : glow ? lamps(field.pars ? 'awakeAt( vWPos.xz )' : '1.0') : ''),
+    surface: SURFACE + (bones ? ROOM : '') + (field.pars ? frost('vThread * 260.0', glow && OWN) : ''),
+    emissive: SHINE + (bones ? ROOM_LIGHT : glow ? lamps(field.pars ? OWN : '1.0') : ''),
     uniforms: { wool: { value: colour }, relief: { value: relief }, dyes: { value: dyes }, ...(glow && { glow }), ...(bones && { boneRows: { value: bones }, neckPivot: { value: pivot }, wardrobe: { value: wardrobe } }) },
   })
   // people.js sends them to the GPU before the figure comes.
