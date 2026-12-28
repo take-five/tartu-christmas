@@ -3,7 +3,7 @@ import { concertHeard, nextStep } from '../../sound/Concerts.js'
 import { Reader, playNote } from './notes.js'
 import { soundFor } from './samples.js'
 
-const LOUD = { pipe: 0.24, rubbed: 0.3, reed: 0.2 }
+const LOUD = { pipe: 0.24, rubbed: 0.3, reed: 0.2, string: 0.5 }
 
 /** The choir and the fiddler play notes from pieces.js where the city plays recordings, see src/sound/Concerts.js. */
 export class Players {
@@ -26,7 +26,7 @@ export class Players {
 
   #play(voice, concert, heard) {
     const { context, world } = this
-    const { piece: { instrument, events } } = concert
+    const { piece: { events } } = concert
     const now = context.currentTime
     const { start, stop, sync } = nextStep({ isLoaded: true, began: voice.reader?.start ?? null, now, gain: heard.gain }, concert)
     if (stop) return this.#stop(voice)
@@ -34,7 +34,7 @@ export class Players {
     if (start !== undefined) Object.assign(voice, { channel: new Channel(context, world), reader: new Reader(events, now - start, start) })
     if (!voice.reader) return
     voice.channel.set(heard, 0.2)
-    for (const { note, gain, lasts, when } of voice.reader.take(now)) {
+    for (const { note, gain, lasts, when, instrument = concert.piece.instrument } of voice.reader.take(now)) {
       const { name, rate } = soundFor(instrument, note)
       playNote(context, this.sounds.get(name), instrument, voice.channel.input, { when, gain: gain * LOUD[instrument], rate, lasts })
     }

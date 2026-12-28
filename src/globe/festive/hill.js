@@ -3,7 +3,7 @@ import { crownRadius, outline } from '../../city/spruce/size.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { rng } from '../../random.js'
 import { heap } from '../magic/drifts.js'
-import { NEIGHBOURS, PARCELS, SLIDES, UPHILL } from './streets.js'
+import { GINGER, NEIGHBOURS, PARCELS, SLIDES, UPHILL } from './streets.js'
 import { COLOURS, bauble, berries, crate, goldStar } from './trimmings.js'
 
 const [PALE, BARK, CUT, CHAR] = ['#c99a62', '#4a3428', '#c49660', '#2a1a14'].map(rgb)
@@ -27,6 +27,7 @@ export const TREES = [
   { at: [-141.5, 30.5], height: 2.9 }, { at: [-125.6, 31.5], height: 2.5 }, SQUIRREL_TREE,
   { at: [-229.4, 31.3], height: 2.6, isInStreet }, { at: [-238.2, 34.3], height: 2.2, isInStreet }, { at: [-247.6, 37.7], height: 2.7, isInStreet }, { at: [-257.4, 41.2], height: 2.4, isInStreet },
   { at: [-373.6, 61.5], height: 2.7 }, { at: [-416.4, 36.6], height: 2.8 }, { at: [-431.4, 20], height: 2.4 },
+  ...GINGER.firs.map((at) => ({ at, height: 2.3 })),
   ...NEIGHBOURS.map(({ at, toys }) => ({ at, height: 2.3, toys: toys.map(rgb), isInStreet })), ...PARCELS.trees.map((at) => ({ at, height: 1.7, isInStreet })),
 ]
 /** The gate at the end of the race: both posts [x, z], and the height of its rope. */

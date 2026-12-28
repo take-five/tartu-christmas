@@ -74,6 +74,7 @@ export function puller(helper, k, stage, t, dt, phase, { x, z, heading, ground }
 
 /** The porch of tools/globe/figures/porch.py before the wall of a house. Wait for `ready` before the first picture. */
 export class Porch {
+  heap = 1
   #time = 0
   #falls = null
 
@@ -103,11 +104,17 @@ export class Porch {
     this.#falls = null
   }
 
+  /** New snow comes down on the empty roof. `share` is the part of the heap from 0 to 1. */
+  grow(share) {
+    this.#falls = null
+    this.heap = share
+  }
+
   /** `x, y, z` is the ground at the wall, and `heading` looks away from it. `push` is the force on the posts, from stuckBear(). */
   update(dt, { x, y, z, heading, push = 0, far = 0 }) {
     this.#time += dt
     if (this.#falls !== null) this.#falls += dt
-    posePorch(this.joints, { push, time: this.#time, falls: this.#falls })
+    posePorch(this.joints, { push, time: this.#time, falls: this.#falls, heap: this.heap })
     this.group.position.set(x, y, z)
     this.group.rotation.y = heading
     this.puppet.show(far / 1.5)
@@ -118,8 +125,8 @@ export class Porch {
   }
 }
 
-/** `falls` are the seconds since the heap of snow left the roof, or null. */
-export function posePorch(joints, { push, time, falls }) {
+/** `falls` are the seconds since the heap of snow left the roof, or null, and `heap` is the size of the heap from 0 to 1. */
+export function posePorch(joints, { push, time, falls, heap = 1 }) {
   joints.turn('Frame')
   const trembles = push * push * sin(time * 47)
   joints.turn('Roof', null, [-0.02 * push, 0, 0.012 * trembles], { move: [0, 0.018 * push, 0] })
@@ -130,7 +137,7 @@ export function posePorch(joints, { push, time, falls }) {
   const t = falls ?? 0
   // It slides over the edge first and is gone when it reaches the ground.
   const drop = max(0, t - 0.18)
-  const size = 1 - soft((t - 0.62) / 0.12)
+  const size = heap * (1 - soft((t - 0.62) / 0.12))
   joints.turn('Snow', 'Roof', [1.6 * drop, 0, 0], { move: [0, -4.9 / SIZE * drop * drop, min(0.2, t * 0.55)], size: Array(3).fill(max(1e-3, size)) })
 }
 

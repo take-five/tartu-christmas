@@ -16,10 +16,13 @@ import { fiddler } from '../../src/globe/path/scenes/fiddler.js'
 import { fishThief } from '../../src/globe/path/scenes/fishThief.js'
 import { slide } from '../../src/globe/path/scenes/slide.js'
 import { snowball } from '../../src/globe/path/scenes/snowball.js'
+import { gingerMan } from '../../src/globe/path/scenes/gingerMan.js'
 import { helpers } from '../../src/globe/path/scenes/helpers.js'
 import { longTree } from '../../src/globe/path/scenes/longTree.js'
+import { mice } from '../../src/globe/path/scenes/mice.js'
 import { neighbours } from '../../src/globe/path/scenes/neighbours.js'
 import { parcels } from '../../src/globe/path/scenes/parcels.js'
+import { porch } from '../../src/globe/path/scenes/porch.js'
 import { race } from '../../src/globe/path/scenes/race.js'
 import { shovels } from '../../src/globe/path/scenes/shovels.js'
 import { sneak } from '../../src/globe/path/scenes/sneak.js'
@@ -133,7 +136,7 @@ test('nobody of a standing scene is in a thing', () => {
 function play(make, [x, z], seconds, look, seed, start = -1) {
   let isAwake = false
   const cast = new Cast(characters, rng(seed))
-  const scene = make({ city, scene: new THREE.Scene(), field: { matte: (material) => material }, materials: { paint: new THREE.MeshBasicMaterial(), fabric: new THREE.MeshBasicMaterial(), snow: new THREE.MeshBasicMaterial() }, people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
+  const scene = make({ city, scene: new THREE.Scene(), field: { matte: (material) => material }, materials: { paint: new THREE.MeshBasicMaterial(), fabric: new THREE.MeshBasicMaterial(), snow: new THREE.MeshBasicMaterial() }, renderer: { initTexture() {}, setRenderTarget() {}, async compileAsync() {} }, people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
   for (let t = start; t < seconds; t += 0.1) {
     isAwake = t >= 0
     scene.update(0.1, { x, z, y: walk(x, z, 50) })
@@ -211,6 +214,20 @@ test('the neighbours, the hedgehog with its tower and the queue for the bus have
   alone(neighbours, 50)
   alone(parcels, 80)
   alone(busQueue, 82)
+})
+
+test('the baker who runs and the listeners of the mice have room', () => {
+  alone(gingerMan, 30)
+  alone(mice, 25)
+})
+
+/** The helpers lie close to each other after they fell, and the bear is in the porch, so only the walls count here. */
+test('the helpers at the rope of the bear touch no wall', () => {
+  globalThis.matchMedia = () => ({ matches: false })
+  play((world, wake) => new WayScene(world, wake, porch), porch.at, 25, ([, ...others], t) => {
+    for (const p of others) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id} after ${t.toFixed(1)} s at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}: ${room(p, p.motion.clip).toFixed(2)} m`)
+  }, 1)
+  delete globalThis.matchMedia
 })
 
 test('the helpers at the fir tree touch no wall and not each other', () => {

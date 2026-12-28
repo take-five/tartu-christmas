@@ -55,3 +55,10 @@ export const MARCH = [
   'r/1 a4/1 | r/1 a4/1 | r/1 a4/1 | r/1 e4/1 | r/1 e4/1 | r/1 e4/1 | r/1 e4/1 | r/1 f4/1 | r/1 a4/1 | r/1 a4/1 | r/1 f4/1 | r/1 f4/1 | r/1 d4/1 | r/1 e4/1 | r/1 f4/1 | a3/1 r/1',
   'f3/1 c3/1 | f3/1 c3/1 | f3/1 c3/1 | c3/1 g3/1 | c3/1 g3/1 | c3/1 g3/1 | c3/1 e3/1 | f3/1 c3/1 | f3/1 c3/1 | f3/1 a3/1 | bb2/1 f3/1 | f3/1 c3/1 | g3/1 d3/1 | c3/1 g3/1 | f3/1 c3/1 | f3/1 r/1',
 ]
+
+/** Our own tune for the mice, a quick polka: the violin, the trumpet on the weak half beats, and the bass. */
+export const POLKA = [
+  'c6/0.5 a5/0.5 f5/0.5 a5/0.5 | c6/1 c6/1 | d6/0.5 bb5/0.5 g5/0.5 bb5/0.5 | d6/1 d6/1 | c6/0.5 bb5/0.5 a5/0.5 g5/0.5 | a5/0.5 bb5/0.5 c6/1 | bb5/0.5 a5/0.5 g5/0.5 e5/0.5 | f5/1 r/1 | a5/0.5 a5/0.5 c6/0.5 a5/0.5 | g5/1 e5/1 | g5/0.5 g5/0.5 bb5/0.5 g5/0.5 | f5/1 a5/1 | d6/0.5 c6/0.5 bb5/0.5 a5/0.5 | g5/0.5 a5/0.5 bb5/1 | a5/0.5 c6/0.5 g5/0.5 e5/0.5 | f5/1 f6/1',
+  ['a4', 'a4', 'bb4', 'bb4', 'g4', 'a4', 'bb4', 'a4', 'a4', 'g4', 'bb4', 'a4', 'bb4', 'g4', 'bb4', 'a4'].map((note) => `r/0.5 ${note}/0.5 r/0.5 ${note}/0.5`).join(' | '),
+  'f3/1 c3/1 | f3/1 c3/1 | bb2/1 f3/1 | g3/1 d3/1 | c3/1 e3/1 | f3/1 c3/1 | c3/1 g3/1 | f3/1 c3/1 | f3/1 c3/1 | c3/1 g3/1 | c3/1 e3/1 | f3/1 c3/1 | bb2/1 f3/1 | c3/1 g3/1 | c3/1 e3/1 | f3/1 f3/1',
+]

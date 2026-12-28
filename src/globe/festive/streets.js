@@ -74,6 +74,18 @@ export const STOP_LAMPS = (() => {
   return { high: 2.9, posts: [on(2.4, -3.1), on(-7.2, -3.1)] }
 })()
 
+/** The gingerbread man hides behind two firs, one on each side of the way from Angel's Bridge to the Devil's Bridge. */
+export const GINGER = { firs: [[-316.9, 65.2], [-311.1, 81.2]] }
+
+/**
+ * The museum in the choir of the ruins: `wall` is below the pair of windows in the east of its south front, `out` is the direction from the wall, and `shelf` is the
+ * height of the upper side of the shelf above sea level, just below the windowsill.
+ */
+export const MICE = { wall: [-425.75, -0.47], out: [-0.042, 0.999], shelf: 29.42 }
+
+/** The porch at the door of Rüütli 2, and the direction from the door to the street. */
+export const PORCH = { door: [-25.34, -67.23], out: [0.953, -0.303] }
+
 /** The paths of people do not lead through the scenes: circles as in square/plan.js. */
 export const ROOMS = [
   ...along(SNEAK, [0, -1], 0, 4, 8, 12, 15).map((at) => ({ at, r: 2.6 })),
@@ -87,5 +99,8 @@ export const ROOMS = [
   ...along(NEIGHBOURS[0].at, [0.921, -0.39], -1, 1.5, 4.5, 7.5, 10).map(([x, z]) => ({ at: [x + 0.6, z + 1.6], r: 2.3 })),
   ...along(UPHILL.low, UPHILL.up, -1, 3, 7, 11, 15, 19, 22).map((at) => ({ at, r: 2.6 })),
   ...along(PARCELS.from, PARCELS.way, -1, 3, 7, 11, 15, 19, 23, 26).map((at) => ({ at, r: 2.4 })),
+  ...along(GINGER.firs[0], [0.341, 0.94], -0.5, 3, 7, 10, 14, 17.5).map((at) => ({ at, r: 2.4 })),
+  ...along(MICE.wall, MICE.out, 1.5, 4).map((at) => ({ at, r: 2.8 })),
+  ...along(PORCH.door, PORCH.out, 1, 3.5, 6).map((at) => ({ at, r: 1.7 })),
   ...along(BUS_STOP.at, BUS_STOP.ahead, 1.5, -1.5, -4.5, -7).map(([x, z]) => ({ at: [x + 0.5, z - 0.2], r: 2.4 })),
 ]

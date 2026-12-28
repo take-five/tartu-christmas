@@ -10,7 +10,7 @@ const PER_FRAME = 2
  * - Each one in `cast` is { ids or child, at: [x, z], high, to: [x, z], does }. `ids` are characters of felt/folk, `high` is a floor above the snow, `to` is where it looks, and `does` is its act.
  * - play({ figures, seconds, dt, player, walk, ... }) moves them. Without it each one does its act. `seconds` count since the place woke in this visit.
  * - dress(outfit) puts things into their hands, see scenes/wear. The scene makes them before the start, and all of them are one mesh.
- * - `colliders` are obstacles, as in player/Walker.js.
+ * - `colliders` are obstacles, as in player/Walker.js. prepare() can return them too.
  */
 export class WayScene {
   people = []
@@ -24,7 +24,7 @@ export class WayScene {
   }
 
   get colliders() {
-    return this.plan.colliders ?? []
+    return this.tools.colliders ?? this.plan.colliders ?? []
   }
 
   get concerts() {
