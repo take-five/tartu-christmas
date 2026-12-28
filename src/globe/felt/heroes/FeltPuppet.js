@@ -17,9 +17,10 @@ export class FeltPuppet {
   /**
    * `files` maps the names of the files in public/globe/figures to the names of their bones. `ball` is [height of the middle, radius] around
    * everything that can move, and `spots` is the number of soft shadows on the ground. `prepare(group, textures)` sends both to the GPU before they are drawn. `glow` is the light of lamps, see material.js, and `fades` is false for what the player sees from far away.
+   * `dyes` are other colours than those of the picture, see dyesOf(), and `load` is for several puppets that share one file.
    */
-  constructor(field, rest, files, { ball: [up, radius], spots = 1, glow, fades = true, prepare = async () => {} }) {
-    Object.assign(this, { rest, glow, fades })
+  constructor(field, rest, files, { ball: [up, radius], spots = 1, glow, fades = true, dyes = dyesOf(), load = loadFigure, prepare = async () => {} }) {
+    Object.assign(this, { rest, glow, fades, dyes, load })
     this.bones = Object.fromEntries(Object.keys(rest).map((name) => [name, Object.assign(new THREE.Bone(), { matrixAutoUpdate: false })]))
     this.sphere = new THREE.Sphere(new THREE.Vector3(0, up, 0), radius)
     this.group = new THREE.Group()
@@ -32,11 +33,11 @@ export class FeltPuppet {
   }
 
   async #load(field, file, names, prepare) {
-    const { levels, colour, relief } = await loadFigure(file)
+    const { levels, colour, relief } = await this.load(file)
     // The places in the file are shares of REACH.
     const inverses = names.map((name) => new THREE.Matrix4().makeTranslation(...this.rest[name].clone().negate().toArray()).scale(new THREE.Vector3(REACH, REACH, REACH)))
     const skeleton = new THREE.Skeleton(names.map((name) => this.bones[name]), inverses)
-    const material = figureMaterial(field, { colour, relief, dyes: dyesOf(), glow: this.glow, fades: this.fades })
+    const material = figureMaterial(field, { colour, relief, dyes: this.dyes, glow: this.glow, fades: this.fades })
     const meshes = levels.map((geometry) => {
       const mesh = new THREE.SkinnedMesh(geometry, material)
       mesh.bind(skeleton, new THREE.Matrix4())

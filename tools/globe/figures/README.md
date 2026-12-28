@@ -6,6 +6,7 @@ These scripts model figures of felt and wool in Blender for the page with `?glob
 - The heroes: `students.py` (him and her, the Kissing Students) and `snowman.py`. They have bones of their own, see `src/globe/felt/heroes`.
 - `angel.py` and `devil.py`: the two on the bridges of Toome hill. Their bones are in `src/globe/places/bones.js`.
 - `squirrel.py` and `monk.py`: the thief of the glass balls and the ghost in the ruins. Their bones are in `src/globe/path/scenes/bones.js`.
+- `ginger.py`, `mouse.py` and `porch.py`: a gingerbread man, a mouse with four hats and four instruments, and the porch in which the bear is stuck. The hats, the instruments and a shelf stand beside the mouse in the file, and each has its own bone, so four mice share one picture. Their bones are in `src/globe/path/scenes/bones.js`, and `src/globe/path/toys` moves them.
 - `fish.py`: four knitted fish in one model. `src/globe/path/Fish.js` takes it apart, and its bones are only the middles of the fish.
 - `tractor.py`: the wind-up snow tractor. Its bones are in `src/globe/felt/heroes/toyTractor.js`. The city keeps the tractor of `src/tractor`.
 - `pony.py` and `coach.py`: the horse carriage as a toy. Both move on the bones of `src/carriage/model/Rig.js`, and `src/globe/felt/heroes/carriage/bones.js` has their places in the models. The reins and the shafts are in `pony.py`. The city keeps the horse and the carriage of `src/carriage`.

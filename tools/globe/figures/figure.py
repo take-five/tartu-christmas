@@ -11,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from kit import WORN, Figure  # noqa: E402
 
-MAKERS = {**{name: name for name in ('hedgehog', 'townswoman', 'otter', 'helper', 'bear', 'owl', 'fox', 'student', 'townsman', 'snowman', 'tractor', 'angel', 'devil', 'fish', 'squirrel', 'monk', 'gifts', 'booth', 'leaning', 'pony', 'coach')}, 'him': 'students.him', 'her': 'students.her'}
+MAKERS = {**{name: name for name in ('hedgehog', 'townswoman', 'otter', 'helper', 'bear', 'owl', 'fox', 'student', 'townsman', 'snowman', 'tractor', 'angel', 'devil', 'fish', 'squirrel', 'monk', 'gifts', 'booth', 'leaning', 'pony', 'coach', 'ginger', 'mouse', 'porch')}, 'him': 'students.him', 'her': 'students.her'}
 # The height of the middle and of the face, and for a wide thing the distance of the camera. A view is the turn of the camera, its height above the place it looks at, its distance, that place, the lens and the size of the picture.
-FRAMES = {'hedgehog': (0.85, 1.14), 'townswoman': (0.8, 1.21), 'otter': (0.78, 1.22), 'helper': (0.68, 0.82), 'bear': (0.85, 1.16), 'owl': (0.85, 1.14), 'fox': (0.85, 1.22), 'student': (0.8, 1.22), 'townsman': (0.85, 1.22), 'him': (1.0, 1.4), 'her': (0.8, 1.1), 'snowman': (1.0, 1.6), 'tractor': (0.75, 0.95, 5.6), 'angel': (0.75, 1.07, 4.3), 'devil': (0.75, 1.08, 4.3), 'fish': (1.12, 1.17, 4.4), 'squirrel': (0.52, 0.68, 3.1), 'monk': (0.78, 1.25, 4.4), 'gifts': (0.9, 0.5, 7.2), 'booth': (0.9, 0.9, 6.5), 'leaning': (1.0, 1.0, 4.0), 'pony': (1.05, 1.75, 7.6), 'coach': (0.95, 1.3, 7.6)}
+FRAMES = {'hedgehog': (0.85, 1.14), 'townswoman': (0.8, 1.21), 'otter': (0.78, 1.22), 'helper': (0.68, 0.82), 'bear': (0.85, 1.16), 'owl': (0.85, 1.14), 'fox': (0.85, 1.22), 'student': (0.8, 1.22), 'townsman': (0.85, 1.22), 'him': (1.0, 1.4), 'her': (0.8, 1.1), 'snowman': (1.0, 1.6), 'tractor': (0.75, 0.95, 5.6), 'angel': (0.75, 1.07, 4.3), 'devil': (0.75, 1.08, 4.3), 'fish': (1.12, 1.17, 4.4), 'squirrel': (0.52, 0.68, 3.1), 'monk': (0.78, 1.25, 4.4), 'gifts': (0.9, 0.5, 7.2), 'booth': (0.9, 0.9, 6.5), 'leaning': (1.0, 1.0, 4.0), 'pony': (1.05, 1.75, 7.6), 'coach': (0.95, 1.3, 7.6), 'ginger': (0.39, 0.58, 2.5), 'mouse': (0.5, 0.7, 3.2), 'porch': (0.72, 1.12, 4.0)}
 
 
 def views(name, wanted):

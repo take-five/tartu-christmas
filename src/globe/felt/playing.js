@@ -11,13 +11,13 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
 const PALM = 0.08
 /** The frames of one of these clips. */
 const FRAMES = 24
-/** The rows that these clips add to the largest texture of poses. */
-export const ROWS = 2 * (FRAMES + 1)
 
 /** A hand leaves the skin of a drum quickly after a stroke and comes back quickly. 0 is the stroke, at the start and the end of `phase`. */
 const lifted = (phase) => sin(PI * (((phase % 1) + 1) % 1)) ** 0.75
 /** The bellows are closed at the start of a clip and open in its middle. */
 const opened = (phase) => (1 - cos(2 * PI * phase)) / 2
+/** The force of somebody who pushes or pulls once: slowly more, and then quickly less. */
+export const strained = (phase) => sin(PI * (((phase % 1) + 1) % 1) ** 1.3) ** 2
 
 /** The places of the instruments in the frame of their player: [left, up, ahead], in metres for a figure of size 1. */
 export const DRUM = { at: [0, 0.56, 0.74], radius: 0.28, hits: { R: [-0.09, 0.56, 0.68], L: [0.09, 0.56, 0.7] } }
@@ -25,10 +25,17 @@ export const TRIANGLE = { hang: 0.215, side: 0.2, hit: [0.118, 0.785, 0.35] }
 
 /**
  * The movements of musicians, by the figure that plays: hands(phase) gives the places of the mittens, `nod` and `sway` are the turns of the head and of the body
- * in radians. A scene chooses the phase of a clip from the beat of its music, so the strokes come with the notes.
+ * in radians, and `lean` ahead and `twist` are optional. A scene chooses the phase of a clip from the beat of its music, so the strokes come with the notes.
  * - drum: two strokes. The right hand strikes at 0 and the left one at a half.
  * - concertina: the bellows open and close once.
  * - triangle: one stroke with the right hand at 0. The triangle hangs from the left one.
+ *
+ * The others are for the bear in the porch, see path/toys/Porch.js. The posts are beside his belly, and his hands are before them.
+ * - held: he holds the rope and breathes.
+ * - wriggle: he turns to both sides once, and his arms go up and down.
+ * - push: his hands are at the posts, and he pushes once. The strongest moment is at a half.
+ * - pop: his arms are in the air.
+ * - heave: a helper pulls the rope once, with the strongest moment at a half.
  */
 export const PLAYS = {
   drum: {
@@ -49,7 +56,44 @@ export const PLAYS = {
     nod: (t) => 0.06 + 0.05 * cos(2 * PI * t),
     sway: (t) => 0.06 * cos(2 * PI * t),
   },
+  held: {
+    figure: 'bear',
+    hands: (t) => ({ L: [0.08, 0.79 + 0.01 * sin(2 * PI * t), 0.45], R: [-0.08, 0.74 + 0.01 * sin(2 * PI * t), 0.44] }),
+    nod: (t) => 0.12 + 0.03 * sin(2 * PI * t),
+    sway: () => 0,
+  },
+  wriggle: {
+    figure: 'bear',
+    hands: (t) => ({ L: [0.38, 0.86 + 0.24 * sin(2 * PI * t), 0.34], R: [-0.38, 0.86 - 0.24 * sin(2 * PI * t), 0.34] }),
+    nod: (t) => -0.05 + 0.08 * cos(4 * PI * t),
+    sway: (t) => 0.13 * sin(2 * PI * t),
+    twist: (t) => 0.2 * cos(2 * PI * t),
+  },
+  push: {
+    figure: 'bear',
+    hands: () => ({ L: [0.46, 0.74, 0.2], R: [-0.46, 0.74, 0.2] }),
+    nod: (t) => -0.16 + 0.3 * strained(t),
+    sway: () => 0,
+    lean: (t) => -0.05 + 0.27 * strained(t),
+  },
+  pop: {
+    figure: 'bear',
+    hands: (t) => ({ L: [0.4, 1.12 + 0.05 * sin(4 * PI * t), 0.24], R: [-0.4, 1.12 - 0.05 * sin(4 * PI * t), 0.24] }),
+    nod: () => -0.18,
+    sway: (t) => 0.05 * sin(2 * PI * t),
+    lean: () => 0.08,
+  },
+  heave: {
+    figure: 'helper',
+    hands: (t) => ({ L: [0.05, 0.5, 0.4 - 0.05 * strained(t)], R: [-0.05, 0.46, 0.36 - 0.05 * strained(t)] }),
+    nod: (t) => -0.2 * strained(t),
+    sway: () => 0,
+    lean: (t) => 0.1 - 0.2 * strained(t),
+  },
 }
+const played = Object.values(PLAYS).map(({ figure }) => FIGURES[figure])
+/** The rows that these clips add to the largest texture of poses. */
+export const ROWS = (FRAMES + 1) * Math.max(...played.map((one) => played.filter(({ build, clips }) => build === one.build && clips === one.clips).length))
 
 /** The place of the middle of a mitten in the rest pose. */
 export const palmOf = ({ names, rest }, side) => {
@@ -104,15 +148,15 @@ export function withPlays(soft, { names, parents }, build, clips) {
     turnAll(now, `${side}UpperArm`, swing(fore.place.clone().sub(upper.place), elbow.clone().sub(upper.place)))
     turnAll(now, `${side}Forearm`, swing(hand.place.clone().sub(fore.place), goal.sub(fore.place)))
   }
-  const turned = (x, z) => new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, 0, z)))
+  const turned = (x, y, z) => new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, y, z)))
   let row = height
-  for (const [instrument, { hands, nod, sway }] of plays) {
+  for (const [instrument, { hands, nod, sway, lean = () => 0, twist = () => 0 }] of plays) {
     index[`play-${instrument}`] = { row, frames: FRAMES, duration: 1 }
     for (let f = 0; f <= FRAMES; f++, row++) {
       const t = f / FRAMES
       const now = pose.map(({ turn, place }) => ({ turn: turn.clone(), place: place.clone() }))
-      turnAll(now, 'Spine', turned(0, sway(t)))
-      turnAll(now, 'Neck', turned(nod(t), -0.5 * sway(t)))
+      turnAll(now, 'Spine', turned(lean(t), twist(t), sway(t)))
+      turnAll(now, 'Neck', turned(nod(t) - 0.6 * lean(t), -0.7 * twist(t), -0.5 * sway(t)))
       for (const [side, palm] of Object.entries(hands(t))) reach(now, side, palm)
       now.forEach(({ turn, place }, b) => {
         const e = turn.elements
