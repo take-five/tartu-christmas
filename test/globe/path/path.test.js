@@ -152,6 +152,17 @@ test('the view and the bird stay on this side of a corner after the garland, and
   }
 })
 
+test('the bird flies far ahead through the door of the ruins, although the outline of the building goes across it', () => {
+  const { buildingLookup } = globe()
+  const guide = new Guide(WAY, () => 0, (x, z) => buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z)))
+  const line = new Line(WAY.ruins)
+  for (let left = 22; left > 9; left -= 1) {
+    const [x, z] = line.at(line.length - left)
+    const [ax, az] = guide.ahead('ruins', { x, z }, 9)
+    assert.ok(away([ax, az], [x, z]) > 5, `at ${x.toFixed(1)}, ${z.toFixed(1)} it is ${away([ax, az], [x, z]).toFixed(1)} m away`)
+  }
+})
+
 test('the bird stays before the player, waits for one who stands, and comes back to one who looks away', () => {
   const guide = new Guide(WAY, () => 0)
   const [stage] = STAGES.slice(1)

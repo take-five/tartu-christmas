@@ -13,6 +13,8 @@ const [WAITS, BESIDE, CIRCLE] = [6, 0.52, 0.4]
 const [CLEAR, NEARBY] = [0.32, 45]
 /** It changes to the other side only for this many radians more. */
 const BETTER = 0.25
+/** The way goes through a door in the ruins, and there the outline of a house is no wall so near to the way. */
+const DOOR = 1.2
 /** After this many seconds out of sight the bird comes back into the view for a while, and shows the way again. */
 const [LOST, SHOWS] = [2.5, 2.2]
 /** Outside this angle to the side the player does not see the bird. */
@@ -110,7 +112,10 @@ export class Guide {
 
   #isClear([x, z], [tx, tz]) {
     const steps = Math.ceil(Math.hypot(tx - x, tz - z) / 0.2)
-    for (let k = 1; k <= steps; k++) if (this.isWall(x + ((tx - x) * k) / steps, z + ((tz - z) * k) / steps)) return false
+    for (let k = 1; k <= steps; k++) {
+      const at = [x + ((tx - x) * k) / steps, z + ((tz - z) * k) / steps]
+      if (this.isWall(...at) && this.line.nearest(...at).away > DOOR) return false
+    }
     return true
   }
 
