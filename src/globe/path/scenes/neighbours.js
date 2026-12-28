@@ -123,7 +123,7 @@ export const neighbours = {
   },
   onTree(k, walk) {
     const { at: [x, z], out: [ox, oz] } = NEIGHBOURS[k]
-    return new THREE.Vector3(x + ox * 0.62, walk(x + ox * 1.1, z + oz * 1.1, 50) + HANGS, z + oz * 0.62)
+    return new THREE.Vector3(x + ox * 0.54, walk(x + ox * 1.1, z + oz * 1.1, 50) + HANGS, z + oz * 0.54)
   },
   inHands(p) {
     const at = p.wearer.grip('L').add(p.wearer.grip('R')).multiplyScalar(0.5)

@@ -58,10 +58,10 @@ export const UPHILL = { low: [30.4, 195.9], up: [-0.556, 0.831], aside: [0.831, 
 
 /** Magasini street: the way along the fence in the east, the direction from the fence to the street, and the firs that stand in the way, in metres from its start. */
 export const PARCELS = (() => {
-  const [from, to] = [[-43.7, -244], [-46.8, -284]]
+  const [from, to] = [[-43.8, -245], [-45.7, -270]]
   const long = Math.hypot(to[0] - from[0], to[1] - from[1])
   const way = [(to[0] - from[0]) / long, (to[1] - from[1]) / long]
-  const firs = [13, 27]
+  const firs = [long * 0.33, long * 0.67]
   return { from, way, out: [way[1], -way[0]], long, firs, trees: firs.map((s) => [from[0] + way[0] * s, from[1] + way[1] * s]) }
 })()
 
@@ -86,6 +86,6 @@ export const ROOMS = [
   ...SLIDES.z.flatMap((z) => [148, 150.5, 153, 155.5].map((x) => ({ at: [x, z], r: 1.5 }))),
   ...along(NEIGHBOURS[0].at, [0.921, -0.39], -1, 1.5, 4.5, 7.5, 10).map(([x, z]) => ({ at: [x + 0.6, z + 1.6], r: 2.3 })),
   ...along(UPHILL.low, UPHILL.up, -1, 3, 7, 11, 15, 19, 22).map((at) => ({ at, r: 2.6 })),
-  ...along(PARCELS.from, PARCELS.way, -2, 2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42).map((at) => ({ at, r: 2.4 })),
+  ...along(PARCELS.from, PARCELS.way, -1, 3, 7, 11, 15, 19, 23, 26).map((at) => ({ at, r: 2.4 })),
   ...along(BUS_STOP.at, BUS_STOP.ahead, 1.5, -1.5, -4.5, -7).map(([x, z]) => ({ at: [x + 0.5, z - 0.2], r: 2.4 })),
 ]
