@@ -33,7 +33,8 @@ No free recording of a single horse in snow was found. The page plays the low th
 
 | File in the folder | Source | Licence |
 | --- | --- | --- |
-| `Silent_Night_(choral).ogg` | "Silent Night", Franz Xaver Gruber and Joseph Mohr, arranged by Col. Samuel R. Loboda and Maj. Dwayne S. Milburn of the U.S. Army. The U.S. Army Chorus, album "Christmas with the Chorus". https://commons.wikimedia.org/wiki/File:Silent_Night_(choral).ogg | Public domain, work of the US federal government |
-| `U.S._Army_Band_-_Hark!_The_Herald_Angels_Sing.ogg` | "Hark! The Herald Angels Sing", Felix Mendelssohn 1840, arranged by William H. Cummings 1855. The same choir and album. https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Hark!_The_Herald_Angels_Sing.ogg | Public domain, work of the US federal government |
+| `Cicha_noc_-_instrumental.wav` | "Cicha noc" (Silent Night), Franz Xaver Gruber, arranged by Marcin Kuczewski. Violin: Magdalena Laskowska. Percussion: Alicja Mazurek. Recorded by Bartłomiej Kozielski, Studio Accantus, 2014, for Stowarzyszenie Wikimedia Polska. https://commons.wikimedia.org/wiki/File:Cicha_noc_-_instrumental.wav | CC BY 3.0 |
+| `20101212214500.SilentNight.mp3` | "Silent Night", Franz Xaver Gruber, played on guitars and arranged by wsams, "Christmas 2010". https://archive.org/details/Christmas2010_264 | CC BY-SA 3.0 |
 
-Other carols of the album are not used, because their pages do not name the person who made the arrangement.
+Only the first two verses of each are used, because both recordings become loud after them.
+The changed guitar recording keeps the licence CC BY-SA 3.0.

@@ -3,13 +3,13 @@ import { Channel } from './Channel.js'
 import { hear } from './ear.js'
 import { fetchSound } from './pack.js'
 
-/** Songs from tools/sound/carols.py. */
-export const SONGS = ['music/silentNight.mp4', 'music/hark.mp4']
+/** Songs from tools/sound/carols.py. Both are the same carol, so the pause between them is long. */
+export const SONGS = ['music/silentNightViolin.mp4', 'music/silentNightGuitars.mp4']
 /** A small speaker: its size for the sound, how far it is heard, and from where the song is loaded, in metres. */
 const [NEAR, REACH, LOAD] = [2.5, 65, 40]
 const LOUDNESS = 0.3
 /** Quiet seconds between two songs, and before the first one when the player comes near. */
-const [PAUSE, FIRST] = [9, 1.5]
+const [PAUSE, FIRST] = [20, 1.5]
 /** Seconds of the fade when the player leaves. */
 const FADE = 0.15
 

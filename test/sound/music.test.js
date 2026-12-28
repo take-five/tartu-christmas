@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { strikesBetween } from '../../src/sound/bellTimes.js'
+import pieces from '../../src/scenes/music/pieces.json' with { type: 'json' }
 import { SONGS, musicStep, speakersHeard } from '../../src/sound/Music.js'
 import { createContext } from '../../src/tiles/buildTile.js'
 import { SPEAKERS, SPEAKER_HEIGHT, place } from '../../src/square/layout.js'
@@ -46,8 +47,9 @@ test('a song is loaded near the market, plays there, and its memory is given bac
   assert.deepEqual(step({ isLoaded: true, away: 200 }), { drop: true })
 })
 
-test('every song has its file', () => {
-  for (const file of SONGS) assert.ok(existsSync(new URL(`../../public/${file}`, import.meta.url)), file)
+test('every song and every piece has its file, and there is no other one', () => {
+  const files = readdirSync(new URL('../../public/music', import.meta.url)).map((name) => `music/${name}`)
+  assert.deepEqual(files.sort(), [...SONGS, ...Object.keys(pieces).map((name) => `music/${name}.mp4`)].sort())
 })
 
 test('the bell rings seven times, then pauses, and no strike is lost between two updates', () => {

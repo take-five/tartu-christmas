@@ -14,7 +14,11 @@ from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 from recording import RATE, encode, trimmed
 
 BITS = 32000
-CAROLS = {'silentNight': 'Silent_Night_(choral).ogg', 'hark': 'U.S._Army_Band_-_Hark!_The_Herald_Angels_Sing.ogg'}
+# `end` is the second after the last chord of a verse, because both recordings become loud later, and `fade` the seconds of a soft end.
+CAROLS = {
+    'silentNightViolin': {'file': 'Cicha_noc_-_instrumental.wav', 'end': 139.05, 'fade': 1.5},
+    'silentNightGuitars': {'file': '20101212214500.SilentNight.mp3', 'end': 91.85, 'fade': 1.2},
+}
 # A small speaker has no deep tones and few very high ones.
 SPEAKER = [butter(2, 190, 'highpass', fs=RATE, output='sos'), butter(2, 6500, 'lowpass', fs=RATE, output='sos')]
 
@@ -29,12 +33,15 @@ def steady(x, share=0.45, seconds=0.5):
 
 
 source, root = Path(sys.argv[1]), Path(sys.argv[2])
-for name, file in CAROLS.items():
-    x, rate = soundfile.read(source / file, always_2d=True)
-    x = trimmed(resample_poly(x.mean(1), RATE, rate))
+for name, carol in CAROLS.items():
+    x, rate = soundfile.read(source / carol['file'], always_2d=True)
+    x = trimmed(resample_poly(x.mean(1), RATE, rate)[: int(carol['end'] * RATE)])
     for part in SPEAKER:
         x = sosfilt(part, x)
     x = steady(x)
+    # The fade comes after the even loudness, which would make it loud again.
+    last = int(carol['fade'] * RATE)
+    x[-last:] *= np.cos(np.linspace(0, np.pi / 2, last)) ** 2
     x *= min(10 ** (-18 / 20) / np.sqrt(np.mean(x**2)), 0.89 / np.abs(x).max())
     output = root / 'public/music' / f'{name}.mp4'
     encode(x, BITS, output)
