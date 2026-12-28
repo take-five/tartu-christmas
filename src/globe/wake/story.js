@@ -61,7 +61,7 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
   const guideLight = new GuideLight(feet)
   const trail = new TrailLights(postsOn(terrain), feet)
   const route = new Route(WAY, feet)
-  const guide = new Guide(WAY, walk, (x, z) => city.buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z)))
+  const guide = new Guide(WAY, walk, (x, z) => city.buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z)), Object.fromEntries(Object.entries(places).map(([id, { foot, look }]) => [id, [[foot.x, foot.z], [look[0], look[2]]]])))
   const bird = new Bird()
   const glance = new Glance(walker)
   const flames = new Flames(FIRES, ground)

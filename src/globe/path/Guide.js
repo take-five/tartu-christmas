@@ -7,8 +7,10 @@ const [AHEAD, HIGH, FAST] = [9, 2.15, 13]
 const NEAREST = 3
 /** Farther than this from the way the bird shows the straight direction to it. */
 const OFF = 15
-/** It circles over a place in this radius. */
-const CIRCLE = 1.3
+/** At a place it waits this far from the player and this many radians beside what the player looks for, and flies in small circles. */
+const [WAITS, BESIDE, CIRCLE] = [6, 0.52, 0.4]
+/** It changes to the other side only for this many radians more. */
+const BETTER = 0.25
 /** After this many seconds out of sight the bird comes back into the view for a while, and shows the way again. */
 const [LOST, SHOWS] = [2.5, 2.2]
 /** Outside this angle to the side the player does not see the bird. */
@@ -19,14 +21,17 @@ export class Guide {
   at = new THREE.Vector3()
   speed = new THREE.Vector3()
   isThere = false
+  /** From 0 on the way to 1 where it waits at a place. It is small and weak there, so that it does not hide the place. */
+  rest = 0
   #id = null
   #hidden = 0
   #shows = 0
   #time = 0
+  #turn = null
 
-  /** `ways` are lists of points [x, z] by the id of the stage, walk(x, z, from) is the floor below a height, and isWall(x, z) tells whether a house stands there. */
-  constructor(ways, walk, isWall = () => false) {
-    Object.assign(this, { walk, isWall }, joinWays(ways))
+  /** `ways` are lists of points [x, z] by the id of the stage, walk(x, z, from) is the floor below a height, isWall(x, z) tells whether a house stands there, and `things` has the points [x, z] that the player looks at, by the same ids. */
+  constructor(ways, walk, isWall = () => false, things = {}) {
+    Object.assign(this, { walk, isWall, things }, joinWays(ways))
     this.floors = Object.entries(ways).map(([id, points]) => {
       const { from, to } = this.parts[id]
       const floors = []
@@ -59,8 +64,11 @@ export class Guide {
     const a = this.#time * 1.7
     const isAtPlace = s !== null && Math.abs(this.parts[stage.id].to - s) < 1.5
     const floor = s === null ? this.walk(x, z, player.y) : this.floorAt(s)
+    this.rest += ((isAtPlace ? 1 : 0) - this.rest) * (1 - Math.exp(-dt * 3))
+    const [gx, gz] = isAtPlace ? this.#beside(stage.id, player) : [x, z]
+    if (!isAtPlace) this.#turn = null
     const r = isAtPlace ? CIRCLE : 0.35
-    const goal = new THREE.Vector3(x + Math.cos(a) * r, floor + HIGH + (isAtPlace ? 0.5 : 0) + 0.22 * Math.sin(this.#time * 2.3), z + Math.sin(a) * r)
+    const goal = new THREE.Vector3(gx + Math.cos(a) * r, floor + HIGH + 0.22 * Math.sin(this.#time * 2.3), gz + Math.sin(a) * r)
     this.#hidden = this.#isSeen(player) ? 0 : this.#hidden + dt
     if (this.#hidden > LOST) [this.#hidden, this.#shows] = [0, SHOWS]
     this.#shows -= dt
@@ -82,6 +90,17 @@ export class Guide {
       const at = s === null ? [x + ((nx - x) / away) * far, z + ((nz - z) / away) * far] : line.at(s)
       if (far <= NEAREST || this.#isClear([x, z], at)) return [...at, s]
     }
+  }
+
+  /** Where it waits [x, z]: beside all the things of a place as the player sees them, and not in a house. */
+  #beside(id, { x, z }) {
+    const { line, parts, things } = this
+    const looks = [...(things[id] ?? []), line.at(parts[id].to)].filter(([tx, tz]) => Math.hypot(tx - x, tz - z) > 1).map(([tx, tz]) => Math.atan2(tx - x, tz - z))
+    const at = (a, far = WAITS) => [x + Math.sin(a) * far, z + Math.cos(a) * far]
+    const free = (a) => Math.min(BESIDE, ...looks.map((b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))))) - (this.#isClear([x, z], at(a)) ? 0 : 1)
+    const best = looks.flatMap((b) => [b - BESIDE, b + BESIDE]).sort((a, b) => free(b) - free(a))[0] ?? 0
+    if (this.#turn === null || free(best) > free(this.#turn) + BETTER) this.#turn = best
+    return at(this.#turn, this.#isClear([x, z], at(this.#turn)) ? WAITS : NEAREST)
   }
 
   #isClear([x, z], [tx, tz]) {

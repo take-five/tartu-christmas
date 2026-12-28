@@ -238,6 +238,22 @@ test('the target does not change back and forth when a player passes a sleeping 
   assert.deepEqual(turns, ['square'])
 })
 
+test('at a place the bird waits small and beside the things, wherever the player stands', () => {
+  const things = { house: [[111, -51.5], [110, -56.1]] }
+  for (const [dx, dz] of [[0, 0], [2, 3], [-3, 2], [4, 1], [1, 5]]) {
+    const guide = new Guide(WAY, () => 0, () => false, things)
+    const [x, z] = [113.5 + dx, -47.5 + dz]
+    const player = { x, z, y: 1.7, yaw: Math.atan2(x - 110, z + 56.1) }
+    for (let t = 0; t < 12; t += 1 / 30) guide.update(1 / 30, { id: 'house' }, player)
+    assert.ok(guide.rest > 0.95)
+    assert.ok(Math.hypot(guide.at.x - x, guide.at.z - z) > 4.5, 'the bird is close to the eyes')
+    for (const [tx, tz] of things.house) {
+      const turn = Math.atan2(guide.at.x - x, guide.at.z - z) - Math.atan2(tx - x, tz - z)
+      assert.ok(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > 0.4, `the bird is before the thing for a player at ${dx}, ${dz}`)
+    }
+  }
+})
+
 test('a player far from the way keeps the target, and the bird shows the direction to the way', () => {
   const route = new Route(WAY, FEET)
   const jaani = { x: -162, y: 5, z: -270, yaw: 0 }
