@@ -3,6 +3,7 @@ import { addFolder } from '../../scenes/wear/folder.js'
 import { addSack } from '../../scenes/wear/santa.js'
 import { SANTA, sizeOf } from './figures/casting.js'
 import { CHOIR, FIDDLE } from '../sound/pieces.js'
+import { overMarket } from '../square/ways.js'
 
 /** Left out: the wedding is about its clothes, and the balls of the family with the snowman are placed for the arms of real people. */
 const LEFT_OUT = ['wedding', 'snowmanFamily']
@@ -26,4 +27,4 @@ const CHANGES = {
 }
 
 /** The street scenes for figures of felt, in the form of src/scenes/groups/groups.js. */
-export const FELT_SCENES = SCENES.filter(({ id }) => !LEFT_OUT.includes(id)).map((group) => CHANGES[group.id]?.(group) ?? group).map(({ members, ...group }) => ({ ...group, members: members.map(sized) }))
+export const FELT_SCENES = SCENES.filter(({ id }) => !LEFT_OUT.includes(id)).map((group) => CHANGES[group.id]?.(group) ?? group).map(({ members, ways, ...group }) => ({ ...group, ...(ways && { ways: ways.map(overMarket) }), members: members.map(sized) }))
