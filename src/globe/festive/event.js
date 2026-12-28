@@ -3,6 +3,7 @@ import { postsOn } from '../path/way.js'
 import { BAND, GREAT_BELL, LANTERN, OWL, SWITCH } from '../wake/districts.js'
 import { addBellFrame } from './bellFrame.js'
 import { addBigLantern } from './bigLantern.js'
+import { FINISH, FIRES, SPRUCE, TEA, TREES, addFinish, addFire, addHillTree, addSides, addTeaTable, lightSpruce } from './hill.js'
 import { SNOW_LANTERNS, addSnowLantern } from './snowLanterns.js'
 import { addBandStage, addOwlStand, addSwitchPost } from './stands.js'
 import { GARLANDS, addStreetGarland } from './streetLights.js'
@@ -18,10 +19,17 @@ function placesIn(terrain) {
   for (const one of GARLANDS) put(one.middle, (ctx, near) => addStreetGarland(ctx, one, terrain.ground, near))
   for (const at of SNOW_LANTERNS) put(at, (ctx, near) => addSnowLantern(ctx, at, terrain.ground, near))
   for (const foot of Object.values(postsOn(terrain)).flat()) put([foot[0], foot[2]], (ctx, near) => addTrailPost(ctx, foot, near))
+  for (const at of FIRES) put(at, (ctx, near) => addFire(ctx, at, terrain.ground, near))
+  for (const tree of TREES) put(tree.at, (ctx, near) => addHillTree(ctx, tree, terrain.ground, near))
+  put(FINISH.posts[0], (ctx, near) => addFinish(ctx, terrain.ground, near))
+  put(FINISH.posts[0], (ctx) => addSides(ctx, terrain.ground))
+  put(TEA, (ctx, near) => addTeaTable(ctx, terrain.ground, near))
   return placed
 }
 
 /** These things have their snow already, so they come after the snow of the tile. */
-export function addEvent(ctx, { near, tx, tz, terrain }) {
+export function addEvent(ctx, { near, tx, tz, terrain, trees }) {
   for (const add of placesIn(terrain).get(keyOf(tx, tz)) ?? []) add({ ...ctx, laid: ctx.snow }, near)
+  const spruce = trees.find(({ x, z }) => Math.hypot(x - SPRUCE[0], z - SPRUCE[1]) < 0.5)
+  if (spruce) lightSpruce(ctx, spruce, near)
 }
