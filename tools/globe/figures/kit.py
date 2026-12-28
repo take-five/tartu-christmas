@@ -432,7 +432,9 @@ class Figure:
             together = outfit(piece.worn)
             for o in everything:
                 # All copies have one picture, so the shadow of the place of the first one must not be in it.
-                o.hide_render = o is not own if piece.copies else self.worn_by(o) not in together or o.name.startswith('Cup') and not own.name.startswith('Cup')
+                # A cup moves, and the round mouth of a surprise is not always there, and a shadow of them would stay as a spot.
+                away = any(o.name.startswith(part) and not own.name.startswith(part) for part in ('Cup', 'Mug', 'Saucer', 'Oh'))
+                o.hide_render = o is not own if piece.copies else self.worn_by(o) not in together or away
             target.image = images['ao']
             scene.cycles.samples = samples
             bpy.ops.object.bake(type='AO', cage_extrusion=reach * (piece.open_cage or 1), max_ray_distance=reach * 3)
