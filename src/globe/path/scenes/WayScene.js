@@ -23,15 +23,6 @@ export class WayScene {
     Object.assign(this, { terrain, world, wake, plan, everybody: people, tools: plan.prepare?.({ terrain, ...world }) ?? {} })
   }
 
-  /** The cover of the page waits for the models of a scene. */
-  async prepare() {
-    await this.tools.ready
-  }
-
-  hide() {
-    this.tools.rest?.()
-  }
-
   get colliders() {
     return this.plan.colliders ?? []
   }
@@ -40,8 +31,9 @@ export class WayScene {
     return this.tools.concerts ?? []
   }
 
-  /** loadEncounters.js calls it behind the cover of the page. */
+  /** loadEncounters.js calls it behind the cover of the page, which waits for the models and the clothes of a scene. */
   async prepare() {
+    await this.tools.ready
     const cast = this.everybody()?.cast
     if (!this.plan.dress || !cast) return
     this.#invite(cast, Infinity)
@@ -55,6 +47,7 @@ export class WayScene {
 
   hide() {
     if (this.#outfit) this.#outfit.mesh.visible = false
+    this.tools.rest?.()
   }
 
   /** Some more of the figures come. */
@@ -73,8 +66,7 @@ export class WayScene {
     const isNear = Math.hypot(player.x - plan.at[0], player.z - plan.at[1]) < plan.sight
     if (!cast || !isNear) {
       this.people = []
-      this.hide()
-      return void tools.rest?.()
+      return this.hide()
     }
     const figures = this.#figures
     this.#invite(cast, PER_FRAME)
