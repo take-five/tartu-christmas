@@ -9,6 +9,8 @@ const NEAREST = 3
 const OFF = 15
 /** At a place it waits this far from the player and this many radians beside what the player looks for, and flies in small circles. */
 const [WAITS, BESIDE, CIRCLE] = [6, 0.52, 0.4]
+/** On the way it stays this many radians beside a thing that is nearer than this many metres. */
+const [CLEAR, NEARBY] = [0.32, 45]
 /** It changes to the other side only for this many radians more. */
 const BETTER = 0.25
 /** After this many seconds out of sight the bird comes back into the view for a while, and shows the way again. */
@@ -28,6 +30,8 @@ export class Guide {
   #shows = 0
   #time = 0
   #turn = null
+  /** What the bird must not cover now, points [x, z]. */
+  #seen = []
 
   /** `ways` are lists of points [x, z] by the id of the stage, walk(x, z, from) is the floor below a height, isWall(x, z) tells whether a house stands there, and `things` has the points [x, z] that the player looks at, by the same ids. */
   constructor(ways, walk, isWall = () => false, things = {}) {
@@ -50,9 +54,10 @@ export class Guide {
     return floors[i] + (floors[i + 1] - floors[i]) * Math.min(1, Math.max(0, s - from - i))
   }
 
-  /** `stage` is the one that waits, or null. `player` is { x, y, z, yaw }. */
-  update(dt, stage, player) {
+  /** `stage` is the one that waits, or null. `player` is { x, y, z, yaw }, and `woken` is the id of the place that has just woken. The bird does not cover that place either. */
+  update(dt, stage, player, woken = null) {
     this.#time += dt
+    this.#seen = [...(this.things[woken] ?? []), ...(this.things[stage?.id] ?? [])]
     if (!stage) return void (this.isThere = false)
     if (this.#id !== stage.id || !this.isThere) {
       const isNew = !this.isThere
@@ -65,7 +70,7 @@ export class Guide {
     const isAtPlace = s !== null && Math.abs(this.parts[stage.id].to - s) < 1.5
     const floor = s === null ? this.walk(x, z, player.y) : this.floorAt(s)
     this.rest += ((isAtPlace ? 1 : 0) - this.rest) * (1 - Math.exp(-dt * 3))
-    const [gx, gz] = isAtPlace ? this.#beside(stage.id, player) : [x, z]
+    const [gx, gz] = isAtPlace ? this.#beside(stage.id, player) : this.#aside([x, z], player)
     if (!isAtPlace) this.#turn = null
     const r = isAtPlace ? CIRCLE : 0.35
     const goal = new THREE.Vector3(gx + Math.cos(a) * r, floor + HIGH + 0.22 * Math.sin(this.#time * 2.3), gz + Math.sin(a) * r)
@@ -110,7 +115,20 @@ export class Guide {
   }
 
   #before({ x, y, z, yaw }) {
-    return new THREE.Vector3(x - Math.sin(yaw) * 5, y + 0.55, z - Math.cos(yaw) * 5)
+    const [bx, bz] = this.#aside([x - Math.sin(yaw) * 5, z - Math.cos(yaw) * 5], { x, z })
+    return new THREE.Vector3(bx, y + 0.55, bz)
+  }
+
+  /** The same distance from the player, but turned so far that no thing is behind the bird. */
+  #aside([gx, gz], { x, z }) {
+    const [away, a] = [Math.hypot(gx - x, gz - z), Math.atan2(gx - x, gz - z)]
+    const looks = this.#seen.filter(([tx, tz]) => { const d = Math.hypot(tx - x, tz - z); return d > 1 && d < NEARBY }).map(([tx, tz]) => Math.atan2(tx - x, tz - z))
+    const isFree = (b) => looks.every((c) => Math.abs(Math.atan2(Math.sin(b - c), Math.cos(b - c))) >= CLEAR - 1e-6)
+    if (isFree(a)) return [gx, gz]
+    const at = (b) => [x + Math.sin(b) * away, z + Math.cos(b) * away]
+    const turns = looks.flatMap((c) => [c - CLEAR, c + CLEAR]).filter(isFree).sort((b, c) => Math.cos(c - a) - Math.cos(b - a))
+    const best = turns.find((b) => this.#isClear([x, z], at(b))) ?? turns[0]
+    return best === undefined ? [gx, gz] : at(best)
   }
 
   #isSeen({ x, z, yaw }) {

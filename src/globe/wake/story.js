@@ -167,8 +167,8 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
       shutters.update(!wake.has(square) ? 0 : wake.stage === square && wake.time !== null ? wake.time : Infinity)
       guideLight.update(dt, next, since, time, walker, calm.matches)
       trail.update(dt, next && route.leg, wake.isAllAwake && wake.time === null, time, calm.matches)
-      guide.update(dt, next, walker)
-      bird.update(dt, guide, time, calm.matches)
+      guide.update(dt, next, walker, wake.last?.id)
+      bird.update(dt, guide, time, calm.matches, walker)
       flames.update(time)
       show(dt)
       const at = next && feet[next.id]

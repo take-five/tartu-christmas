@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { onRing, waitingAt } from '../../../src/globe/path/Gathering.js'
+import { Bird } from '../../../src/globe/path/Bird.js'
 import { GuideLight } from '../../../src/globe/path/GuideLight.js'
 import * as THREE from 'three'
 import { Line } from '../../../src/globe/path/Line.js'
@@ -251,6 +252,40 @@ test('at a place the bird waits small and beside the things, wherever the player
       const turn = Math.atan2(guide.at.x - x, guide.at.z - z) - Math.atan2(tx - x, tz - z)
       assert.ok(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > 0.4, `the bird is before the thing for a player at ${dx}, ${dz}`)
     }
+  }
+})
+
+test('the bird stays beside a thing that has just woken and beside the thing to use, also when it comes back into the view', () => {
+  const things = { angel: [[0, -20]], devil: [[30, -60]] }
+  const ways = { angel: [[0, 40], [0, -16]], devil: [[0, -16], [0, -60], [28, -60]] }
+  const beside = (guide, { x, z }, [tx, tz]) => {
+    const turn = Math.atan2(guide.at.x - x, guide.at.z - z) - Math.atan2(tx - x, tz - z)
+    return Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)))
+  }
+  for (const far of [6, 10, 18, 25]) {
+    const guide = new Guide(ways, () => 0, () => false, things)
+    const player = { x: 0, z: -20 + far, y: 1.7, yaw: 0 }
+    for (let t = 0; t < 14; t += 1 / 30) {
+      guide.update(1 / 30, { id: 'devil' }, player, 'angel')
+      if (t > 3) assert.ok(beside(guide, player, things.angel[0]) > 0.2, `the bird is before the angel after ${t.toFixed(1)} s for a player ${far} m away`)
+    }
+  }
+})
+
+test('the bird is small and weak close to the eyes', () => {
+  const guide = new Guide(WAY, () => 0)
+  const [bird, player] = [new Bird(), { x: 0, y: 1.7, z: 0 }]
+  const lookAt = (away) => {
+    Object.assign(guide, { isThere: true, rest: 0 })
+    guide.at.set(0, 1.7, away)
+    for (let t = 0; t < 2; t += 0.1) bird.update(0.1, guide, t, true, player)
+    return [bird.uniforms.size.value, bird.uniforms.strength.value]
+  }
+  assert.deepEqual(lookAt(12), [1, 1])
+  // The bird is 1.5 m wide. It does not become wider in the view than it is at 8 m.
+  for (const away of [1, 2, 4]) {
+    const [size, strength] = lookAt(away)
+    assert.ok(size / away <= 1 / 8 + 1e-6 && strength <= 0.5, `${size} and ${strength} at ${away} m`)
   }
 })
 

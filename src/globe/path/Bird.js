@@ -4,6 +4,8 @@ import * as THREE from 'three'
 const TAIL = 26
 /** Its size and its light where it waits at a place, as a share of those on the way. */
 const [SMALL, WEAK] = [0.5, 0.4]
+/** Nearer to the eyes than this, in metres, it gets smaller and weaker with the distance, so that it does not fill the view. */
+const FULL = 8
 const [WING, BODY, GLOW, SPARK] = [0, 1, 2, 3]
 
 /** The bird of light that shows the way, with the sparks behind it, in one draw call. Guide.js moves it. */
@@ -30,15 +32,17 @@ export class Bird {
     this.mesh.renderOrder = 6
   }
 
-  update(dt, { at, speed, isThere, rest }, time, isCalm) {
+  /** `eyes` is { x, y, z }. */
+  update(dt, { at, speed, isThere, rest }, time, isCalm, eyes) {
     this.#strength = Math.max(0, Math.min(1, this.#strength + (isThere ? dt : -dt) / 0.8))
     this.mesh.visible = this.#strength > 0
     if (!this.mesh.visible) return
     const { uniforms: u } = this
+    const near = Math.min(1, at.distanceTo(eyes) / FULL)
     u.at.value.copy(at)
     u.time.value = time
-    u.strength.value = this.#strength * (1 + (WEAK - 1) * rest)
-    u.size.value = 1 + (SMALL - 1) * rest
+    u.strength.value = this.#strength * Math.min(near, 1 + (WEAK - 1) * rest)
+    u.size.value = Math.min(near, 1 + (SMALL - 1) * rest)
     if (speed.lengthSq() > 0.05) u.way.value.lerp(speed.clone().normalize(), 1 - Math.exp(-dt * 5)).normalize()
     if (isCalm || time < this.#next) return
     this.#next = time + 0.07
