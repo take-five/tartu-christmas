@@ -11,8 +11,8 @@ function flame(size) {
   return new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r * size, y * size)), 7)
 }
 
-/** Moves a light with the hand, and lets its flame flicker. `hang` is the place of the middle of the hand above the middle of the light. */
-function follow(outfit, wearer, thing, flameBone, at) {
+/** Moves a light with the hand, and lets its flame flicker. `size` is the size of the flame at each moment, and 0 is a flame that is out. */
+function follow(outfit, wearer, thing, flameBone, at, size = () => 1) {
   let time = wearer.person.motion.time * 7
   const m = new THREE.Matrix4()
   outfit.each((dt) => {
@@ -21,14 +21,15 @@ function follow(outfit, wearer, thing, flameBone, at) {
     const place = wearer.grip('R')
     const matrix = outfit.matrixOf(thing).makeRotationY(heading).setPosition(place)
     const flicker = 1 + 0.1 * Math.sin(time * 9.7) + 0.08 * Math.sin(time * 23.1 + 1)
-    outfit.matrixOf(flameBone).copy(matrix).multiply(m.makeScale(2 - flicker, flicker, 2 - flicker).setPosition(0, at, 0))
+    const [wide, high] = [(2 - flicker) * size(), flicker * size()]
+    outfit.matrixOf(flameBone).copy(matrix).multiply(m.makeScale(wide, high, wide).setPosition(0, at, 0))
   })
 }
 
 const sizeOf = ({ person: { character, scale } }) => (character.eye / ADULT_EYE) * scale
 
 /** A candle in a small glass, in the right hand. The other hand is beside it, see src/people/candles.js. */
-export function addCandle(outfit, wearer) {
+export function addCandle(outfit, wearer, size) {
   const [bone, tip] = [outfit.bone(), outfit.bone()]
   const up = (CANDLE.flame[1] - CANDLE.fist[1]) * sizeOf(wearer)
   const bones = [[bone, 1]]
@@ -36,7 +37,7 @@ export function addCandle(outfit, wearer) {
   // The upper half of the glass is open, and the light of the flame shines through it.
   outfit.shape(new THREE.CylinderGeometry(0.036, 0.033, 0.05, 12, 1, true).translate(0, 0.075, 0), { bones, colour: GLASS, shine: WARM })
   outfit.shape(flame(0.05), { bones: [[tip, 1]], colour: ([, y]) => (y < 0 ? HOT : FLAME), shine: BRIGHT })
-  follow(outfit, wearer, bone, tip, up)
+  follow(outfit, wearer, bone, tip, up, size)
 }
 
 /** A square lantern with an iron frame, which hangs from the right hand. */
