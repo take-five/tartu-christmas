@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { rng } from '../../random.js'
 import { coverageMips } from '../../render/coverageMips.js'
+import { breath } from '../../render/loading.js'
 import { LIP, ROW, ROWS } from './shape.js'
 
 const [W, H] = [1024, 512]
@@ -132,8 +133,10 @@ function paint() {
   return c.getImageData(0, 0, W, H * ROWS)
 }
 
-export function createSpruceTexture() {
-  const mipmaps = coverageMips(paint(), ROWS)
+export async function createSpruceTexture() {
+  const painted = paint()
+  await breath()
+  const mipmaps = coverageMips(painted, ROWS)
   const texture = new THREE.DataTexture(mipmaps[0].data, W, H * ROWS)
   Object.assign(texture, { mipmaps, colorSpace: THREE.SRGBColorSpace, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4 })
   texture.needsUpdate = true

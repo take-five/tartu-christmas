@@ -81,4 +81,6 @@ export const GLOBE = {
     return (story = createStory(wake, world))
   },
   preparesAll: true,
+  // A thing that comes after the start stops the page at its first draw, so the globe waits longer than the city.
+  longestWait: 60_000,
 }

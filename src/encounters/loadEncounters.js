@@ -2,6 +2,7 @@ import { Caretaker } from '../caretaker/Caretaker.js'
 import { IceFishing } from '../iceFishing/IceFishing.js'
 import { Mitten } from '../mitten/Mitten.js'
 import { rng } from '../random.js'
+import { missingAfter } from '../render/loading.js'
 import { clothMaterial } from '../scenes/wear/cloth.js'
 import { Tractor } from '../tractor/Tractor.js'
 import { WindowCat } from '../windowCat/WindowCat.js'
@@ -33,11 +34,15 @@ export function loadEncounters(world) {
     get concerts() {
       return all.flatMap(({ concerts }) => concerts ?? [])
     },
-    /** Makes everything before the player is near. `draw` shows it once behind the cover of the page. */
-    async prepare(draw) {
+    /** Makes everything before the player is near. `draw` shows it once behind the cover of the page. What is not there at the `deadline` comes later. */
+    async prepare(draw, deadline) {
       const ready = []
-      await Promise.all(all.filter(({ prepare }) => prepare).map((encounter) => encounter.prepare().then(() => ready.push(encounter), (error) => console.warn('An encounter is missing:', error))))
-      draw()
+      let isOver = false
+      const coming = Object.entries(encounters).filter(([, { prepare }]) => prepare).map(([name, encounter]) => [name, encounter.prepare().then(() => (isOver ? encounter.hide() : ready.push(encounter)), (error) => console.warn('An encounter is missing:', error))])
+      const missing = await missingAfter(deadline, Object.fromEntries(coming))
+      isOver = true
+      if (missing.length) console.warn('These encounters come later:', ...missing)
+      await draw()
       for (const encounter of ready) encounter.hide()
     },
     update(dt, player) {

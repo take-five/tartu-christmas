@@ -14,7 +14,7 @@ import { watchInput } from './player/lastInput.js'
 import { createTouchControls } from './player/touch/controls.js'
 import { createDisplayRate, createPace, pictureRate } from './render/framePace.js'
 import { Picture, createRenderer } from './render/Picture.js'
-import { drawAll, drawBehindCover, inSteps, liftCover, pause } from './render/loading.js'
+import { breath, compile, drawAll, drawBehindCover, inSteps, liftCover, missingAfter, pause, upload } from './render/loading.js'
 import { qualityFor } from './render/quality.js'
 import { stepsOf } from './render/steps.js'
 import { Rooms } from './rooms/Rooms.js'
@@ -35,9 +35,9 @@ import { createSoundButton } from './ui/soundButton.js'
 import { WindowGuests } from './windowGuests/WindowGuests.js'
 import { createSnowfall } from './weather/snowfall.js'
 
-/** The page waits this long for people and vehicles after the city is there. */
-const LONGEST_WAIT_MS = 10_000
 const MOST_FRAMES = 60
+/** The finished share of a start when each part begins, measured with shaders that the computer did not know. */
+const SHARES = { map: 0, town: 0.13, lamps: 0.29, pictures: 0.37, story: 0.47, first: 0.55, people: 0.62, last: 0.9 }
 /** The share of each picture for the light of the place that the player goes to. */
 const PREPARE_MS = 5
 /** The end of the drawn space, just behind the sky, in metres. */
@@ -45,9 +45,14 @@ const FAR = 1000
 const BARE_FLAKES = 2500
 
 const status = document.querySelector('#status')
-const step = (text) => {
+let finished = 0
+/** The finished share of the start, 0 to 1. The globe shows it as a line, which does not go back. */
+const progress = (share) => status.style.setProperty('--share', (finished = Math.max(finished, share)))
+const between = (from, to) => (share) => progress(THREE.MathUtils.lerp(from, to, share))
+const step = (text, share) => {
   status.textContent = text
-  return new Promise((done) => setTimeout(done, 16))
+  progress(share)
+  return breath()
 }
 
 async function fetchFile(path, read) {
@@ -68,18 +73,21 @@ async function start(stage) {
   scene.fog = new THREE.FogExp2(stage.fog, stage.density(quality))
   const camera = new THREE.PerspectiveCamera(62, 1, 0.12, FAR)
 
-  await step('Loading the map')
+  await step('Loading the map', SHARES.map)
   const [map, fronts, streets, heights, town, markings] = await Promise.all([fetchFile('./city.json', 'text'), fetchFile('./fronts.json', 'text'), fetchFile('./streets.json', 'text'), fetchFile('./heights.bin', 'arrayBuffer'), fetchFile('./town/index.json', 'json'), fetchFile('./town/markings.json', 'text')])
   const hasTestRoom = import.meta.env.DEV && new URLSearchParams(location.search).has('room')
   if (hasTestRoom) addTestRoom()
   const city = stage.createCity({ ...JSON.parse(map), fronts: JSON.parse(fronts), streets: JSON.parse(streets) }, heights, town)
+  await breath()
   const field = new LightField(renderer, city.terrain, quality)
   stage.light(field, city)
   const anisotropy = Math.min(quality.anisotropy, renderer.capabilities.getMaxAnisotropy())
   const materials = await createMaterials(field, anisotropy, city.labels, quality.wallTexture)
+  await breath()
   const shadow = new PlayerShadow(renderer.capabilities.reversedDepthBuffer, quality.shadowMap, stage.shadow)
   shadow.trim(renderer)
-  Object.assign(materials, { bark: createTreeMaterial(field), spruce: createSpruceMaterial(field) })
+  Object.assign(materials, { bark: createTreeMaterial(field), spruce: await createSpruceMaterial(field) })
+  await breath()
   stage.dress(materials, field)
   const trees = new Trees(scene, materials.bark, materials.spruce, stage.trees(quality.trees))
   const loader = stage.createLoader({
@@ -103,13 +111,20 @@ async function start(stage) {
 
   // The worker builds the tiles while the page builds the square.
   const [first] = stage.views
-  const loading = tiles.load(first.from[0], first.from[2], (share) => (status.textContent = `Building the town, ${Math.round(share * 100)}%`))
-  await step('Decorating the square')
-  const square = createSquare(field, materials, city, quality.plain)
+  const showTown = between(SHARES.town, SHARES.lamps)
+  const loading = tiles.load(first.from[0], first.from[2], (share) => {
+    status.textContent = `Building the town, ${Math.round(share * 100)}%`
+    showTown(share)
+  })
+  await step('Decorating the square', SHARES.town)
+  const square = await createSquare(field, materials, city, quality.plain)
+  await breath()
   const sky = stage.createSky()
   scene.add(...square.objects, sky, shadow.light, shadow.light.target)
+  await breath()
   let startSound
   const sound = new Sound({ city, fetchPack: () => fetchFile('./sound.bin', 'arrayBuffer'), ready: new Promise((done) => { startSound = done }), world: stage.sounds, isStill })
+  await breath()
   const walker = new Walker(camera, renderer.domElement, {
     city,
     isOpen: (x, z) => tiles.isOpen(x, z),
@@ -140,20 +155,28 @@ async function start(stage) {
     if (walker.x === x && walker.z === z) walker.show(view)
     return jump === jumps
   }
+  await breath()
   // The loaders of people and cars start with the places around the camera.
   camera.position.set(...first.from)
   const lamps = Promise.withResolvers()
   life = loadLife({ renderer, scene, camera, field, city, tiles, square, walker, goTo, interactions, photos, quiet: () => sound.quiet, materials, quality, without: stage.life, isStill, lit: lamps.promise })
-  await loading
-
-  await step('Lighting the lamps')
   ambient = new Ambient(renderer, scene, city, field, [square.ice, materials.window, materials.pane, materials.water], quality.reflections, stage.ambient)
-  ambient.capture((eye) => {
+  // The graphics driver has nothing else to do while the worker builds the tiles.
+  const early = compile(renderer, scene, camera, scene)
+  await loading
+  await early
+
+  await step('Lighting the lamps', SHARES.lamps)
+  await upload(renderer, Object.values(materials.tex).map(({ value }) => value))
+  await compile(renderer, scene, camera, scene, between(SHARES.lamps, SHARES.pictures))
+  const showPictures = between(SHARES.pictures, SHARES.story)
+  await ambient.capture((eye) => {
+    showPictures(Object.keys(ambient.maps).length / Object.keys(ambient.places).length)
     trees.update(eye)
     shadow.follow(eye)
     field.follow(eye.x, eye.z)
     sky.position.copy(eye)
-  })
+  }, stage.preparesAll)
 
   const statues = new StatueDetails({ scene, camera, renderer, field, tiles })
   const story = stage.createStory({ renderer, scene, camera, city, field, materials, walker, interactions, shadow, life })
@@ -179,6 +202,7 @@ async function start(stage) {
     vehicles: () => [...(life.buses ? busesHeard(life.buses) : []), ...(life.vehicles?.heard() ?? []), ...(life.encounters?.heard ?? [])],
   }
 
+  const drawn = new WeakSet()
   const clock = new THREE.Timer()
   let t = 0
   const move = (dt) => {
@@ -227,26 +251,39 @@ async function start(stage) {
   }
   // Used by tools/measure.mjs.
   window.tartu = Object.assign(life, { show, frame, walker, interactions, rooms, windowGuests, renderer, scene, field, shadow, tiles, statues, ambient, city, sound, picture, story, controls: () => walker.cursor.report() })
+  await compile(renderer, scene, camera, scene, between(SHARES.story, SHARES.first))
   await show(0)
+  /** Only the picture, because a step would send away what is prepared far from the player. */
+  const showAll = (onShare) => drawAll(renderer, scene, () => {
+    shadow.redraw()
+    picture.draw(t, 0)
+  }, { drawn, onShare })
+  if (stage.preparesAll) await showAll(between(SHARES.first, SHARES.people))
   drawBehindCover(() => frame(0))
   lamps.resolve()
-  await step('Calling the people and the buses')
-  const prepared = stage.preparesAll && Promise.all([rooms.prepare(), windowGuests.prepare(), statues.prepare()]).catch((error) => console.warn('The first look at some things will take longer:', error))
-  // On a slow line the city opens without them, and they come later. A world that prepares all waits for the last one, because its first draw stops the page.
-  await (stage.preparesAll ? life.arrival : Promise.race([life.arrival, new Promise((done) => setTimeout(done, LONGEST_WAIT_MS))]))
+  await step('Calling the people and the buses', SHARES.people)
+  // On a slow line, or when the server does not answer, the page opens without them, and they come later.
+  const deadline = new Promise((done) => setTimeout(done, stage.longestWait))
+  const prepared = stage.preparesAll ? { rooms: rooms.prepare(), guests: windowGuests.prepare(), statues: statues.prepare() } : {}
+  const showPeople = between(SHARES.people, SHARES.last)
+  let looks = 0
+  for (const look of Object.values(prepared)) look.then(() => looks++, () => {})
+  const counter = setInterval(() => showPeople((looks + [life.people, life.buses, life.vehicles, life.scenes, life.carriage].filter(Boolean).length) / 8), 100)
+  await missingAfter(deadline, { life: life.arrival })
+  clearInterval(counter)
   // People need some frames to find their places.
   for (let i = 0; life.people && (i === 0 || !life.people.isSettled) && i < MOST_FRAMES; i++) {
     frame(1 / 30)
     await pause()
   }
-  await prepared
-  await step('Ready')
+  const missing = await missingAfter(deadline, prepared)
+  if (missing.length) console.warn('The first look at some things will take longer:', ...missing)
+  await step('Ready', SHARES.last)
   if (stage.preparesAll) {
-    // Only the picture, because a step would send away what is prepared far from the player.
-    await life.encounters.prepare(() => {
-      shadow.redraw()
-      drawAll(scene, () => picture.draw(t, 0))
-    })
+    await life.encounters.prepare(async () => {
+      await compile(renderer, scene, camera, scene)
+      await showAll(between(SHARES.last, 1))
+    }, deadline)
     // The map has the shadows of hidden things now.
     shadow.redraw()
   }

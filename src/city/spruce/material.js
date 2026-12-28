@@ -39,9 +39,9 @@ const SAMPLE = /* glsl */ `
   diffuseColor *= leaf;
 `
 
-export function createSpruceMaterial(field) {
+export async function createSpruceMaterial(field) {
   const material = lit(new THREE.MeshStandardMaterial({
-    map: createSpruceTexture(), vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, alphaToCoverage: true,
+    map: await createSpruceTexture(), vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, alphaToCoverage: true,
   }), field, {
     vertexPars: 'attribute vec3 toFar;',
     vertex: /* glsl */ `
