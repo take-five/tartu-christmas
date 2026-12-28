@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { lit } from '../light/LightField.js'
+import { ICE_LAYERS } from './ice.js'
 import { WAKE_PARS } from './wake/shader.js'
 import { FERNS, FROST, WINDOW_WAKE, dressBulbsForWake, dressGlow } from './wake/look.js'
 
@@ -188,13 +189,7 @@ export function dressMaterials(materials, field) {
 /** The frozen Emajõgi: thick clear ice with cracks below the surface, scratches of skates, and snow that the wind has swept together. */
 export function createIceSheet(field, { tex, samplers }) {
   return lit(new THREE.MeshStandardMaterial({ roughness: 0.1, metalness: 0, envMapIntensity: 1.5 }), field, {
-    pars: `${samplers('snow_n')}\n${SPARKLE}
-      /** Thin lines between cells of ice. */
-      float crackAt( vec2 p, float wide ) {
-        p += 0.8 * vec2( vnoise( p * 0.9 ), vnoise( p * 0.9 + 9.0 ) );
-        float a = abs( vnoise( p * 0.33 ) - 0.5 ), b = abs( vnoise( p * 0.21 + 17.0 ) - 0.5 );
-        return max( 1.0 - smoothstep( 0.0, wide, a ), 1.0 - smoothstep( 0.0, wide * 0.7, b ) );
-      }`,
+    pars: `${samplers('snow_n')}\n${SPARKLE}\n${ICE_LAYERS}`,
     uniforms: { snow_n: tex.snow_n },
     surface: /* glsl */ `
       vec2 p = vWPos.xz;
@@ -202,24 +197,11 @@ export function createIceSheet(field, { tex, samplers }) {
       // What lies deeper moves against the surface when the viewer walks.
       vec2 below = look.xz / max( 0.18, - look.y );
       float away = length( vWPos - cameraPosition );
-      float cloud = fbm( ( p + below * 0.5 ) * 0.16 );
+      Ice ice = iceAt( p, below, away, smoothstep( -0.5, 0.0, lfBed( p ) - lfWater ) );
+      float cloud = ice.cloud, marks = ice.marks, drift = ice.drift;
       vec3 sheet = mix( vec3( 0.05, 0.17, 0.3 ), vec3( 0.22, 0.44, 0.6 ), smoothstep( 0.25, 0.75, cloud ) );
-      float near = 1.0 - smoothstep( 60.0, 160.0, away );
-      sheet += vec3( 0.3, 0.42, 0.5 ) * 0.7 * near * crackAt( p + below * 0.45, 0.02 );
-      sheet += vec3( 0.12, 0.2, 0.3 ) * near * crackAt( ( p + below * 1.1 ) * 1.4 + 40.0, 0.035 );
-      float cut = near * crackAt( p * 0.6 + 80.0, 0.009 );
-      float marks = 0.0;
-      for ( int i = 0; i < 3; i ++ ) {
-        float a = float( i ) * 1.13 + 0.4;
-        vec2 q = mat2( cos( a ), - sin( a ), sin( a ), cos( a ) ) * p;
-        float l = ( q.y + sin( q.x * 0.21 + a * 3.0 ) * 2.2 ) * 1.7;
-        marks += ( 1.0 - smoothstep( 0.0, 0.03 + fwidth( l ), abs( fract( l ) - 0.5 ) ) ) * step( 0.62, hash21( vec2( floor( l ), float( i ) ) ) ) * smoothstep( 0.4, 0.7, vnoise( vec2( q.x * 0.22, floor( l ) ) ) );
-      }
-      marks = min( 1.0, marks ) * ( 1.0 - smoothstep( 14.0, 45.0, away ) );
-      float shore = smoothstep( -0.5, 0.0, lfBed( p ) - lfWater );
-      float fine = fbm( p * 1.3 );
-      float drift = smoothstep( 0.58, 0.7, fbm( vec2( p.x * 0.05 + p.y * 0.03, p.y * 0.13 - p.x * 0.05 ) + 5.0 ) + 0.16 * ( fine - 0.5 ) + 0.5 * shore );
-      diffuseColor.rgb = mix( sheet, vec3( 0.75, 0.84, 0.96 ), max( marks * 0.5, cut * 0.8 ) );
+      sheet += vec3( 0.3, 0.42, 0.5 ) * 0.7 * ice.wide + vec3( 0.12, 0.2, 0.3 ) * ice.deep;
+      diffuseColor.rgb = mix( sheet, vec3( 0.75, 0.84, 0.96 ), max( marks * 0.5, ice.cut * 0.8 ) );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.82, 0.92 ), drift );
       roughnessFactor = clamp( 0.1 + 0.14 * cloud + marks * 0.3 + drift * 0.75, 0.05, 1.0 );
       normal = bump( normal, reliefOf( texture2D( snow_n, p * 0.09 ).xy ), p, 0.06 + drift * 0.6 );

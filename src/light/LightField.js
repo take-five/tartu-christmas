@@ -321,7 +321,7 @@ export function lit(material, field, { vertexPars = '', vertex = '', pars = '', 
   return material
 }
 
-const NOISE = /* glsl */ `
+export const NOISE = /* glsl */ `
   float hash21( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
   float vnoise( vec2 p ) {
     vec2 i = floor( p ), f = fract( p );
@@ -330,7 +330,7 @@ const NOISE = /* glsl */ `
   }
 `
 // Both have the same mean and the same spread, because the surfaces compare the noise with fixed limits.
-const FBM = {
+export const FBM = {
   4: 'float fbm( vec2 p ) { return vnoise( p ) * 0.5 + vnoise( p * 2.03 + 7.1 ) * 0.27 + vnoise( p * 4.1 + 3.7 ) * 0.15 + vnoise( p * 8.3 ) * 0.08; }',
   2: 'float fbm( vec2 p ) { return vnoise( p ) * 0.5 + vnoise( p * 2.03 + 7.1 ) * 0.32 + 0.09; }',
 }

@@ -70,7 +70,7 @@ export function createStory(wake, world) {
   const bird = new Bird()
   const glance = new Glance(walker)
   const flames = new Flames(FIRES, ground)
-  const fish = new Fish(terrain, [202, -72], prepare)
+  const fish = new Fish(terrain, [202, -72], prepare, field.noise)
   const lanterns = new SkyLanterns(terrain, GREAT_BELL, points)
   scene.add(...tileSamples(materials), ...roomSamples(field), ...firs, ...Object.values(places).flatMap(({ meshes }) => meshes), ...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, guideLight.mesh, trail.mesh, bird.mesh, fish.mesh, flames.mesh, lanterns.mesh)
 

@@ -1,8 +1,10 @@
 import * as THREE from 'three'
+import { FBM, NOISE } from '../../light/LightField.js'
 import { REACH } from '../../people/material.js'
 import { rng } from '../../random.js'
 import { loadFigure } from '../felt/figures/load.js'
-import { FISH_REST, KINDS } from './fishKinds.js'
+import { ICE_LAYERS } from '../ice.js'
+import { FISH_REST, KINDS, SWIM } from './fishKinds.js'
 
 /** The fish are in this square around the bridge, in metres to each side of the middle. */
 const AROUND = 40
@@ -66,13 +68,14 @@ export function waysOf({ bed, level }, [x, z], random = rng(64)) {
 }
 
 /**
- * Knitted fish that swim below the ice around Kaarsild, in one draw call for each kind. The ice is a solid surface, so each point of a fish is moved
- * along the line to the eye until it lies just above the ice. There it covers the same place in the picture. What was further from the eye stays a little lower.
+ * Knitted fish that swim below the ice around Kaarsild, in one draw call for each kind. The ice is a solid surface, so each point of a fish is drawn
+ * at the place on the ice where its light comes out. The cracks, the tracks and the snow of the ice are left out of the fish there, because they lie over it.
  */
 export class Fish {
-  constructor(terrain, middle, prepare = async () => {}) {
+  constructor(terrain, middle, prepare = async () => {}, noise = 4) {
     this.middle = { x: middle[0], z: middle[1] }
     this.uniforms = { time: { value: 0 }, shown: { value: 0 }, ice: { value: terrain.level } }
+    this.noise = noise
     this.mesh = new THREE.Group()
     this.ready = this.#load(waysOf(terrain, middle), prepare).catch((error) => console.warn('The fish are missing:', error))
   }
@@ -88,7 +91,7 @@ export class Fish {
       put('swim', 4, all.flatMap(({ swim }) => swim))
       put('look', 2, all.flatMap(({ size }) => [size, number++]))
       geometry.instanceCount = all.length
-      const mesh = new THREE.Mesh(geometry, fishMaterial({ ...this.uniforms, colours: { value: colour }, relief: { value: relief }, glow: { value: new THREE.Color(KINDS[kind].glow) } }))
+      const mesh = new THREE.Mesh(geometry, fishMaterial({ ...this.uniforms, colours: { value: colour }, relief: { value: relief }, glow: { value: new THREE.Color(KINDS[kind].glow) } }, this.noise))
       // A glow writes depth too. Each later one is a little higher, or its square would cut a straight edge into the light of the others.
       Object.assign(mesh, { frustumCulled: false, renderOrder: 3 + number / 1000 })
       group.add(mesh)
@@ -105,7 +108,7 @@ export class Fish {
   }
 }
 
-const fishMaterial = (uniforms) => new THREE.ShaderMaterial({
+const fishMaterial = (uniforms, noise) => new THREE.ShaderMaterial({
   uniforms,
   // The glow only adds light, and the body covers most of the ice. One blending does both.
   transparent: true, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
@@ -115,36 +118,42 @@ const fishMaterial = (uniforms) => new THREE.ShaderMaterial({
     attribute vec2 look;
     uniform float time, ice;
     varying vec2 vThread;
-    varying vec4 vInk;
+    varying vec3 vGlow;
     varying vec3 vNormalW, vDeep;
     varying vec2 vIce;
+    /** Where the light of a point leaves the ice on its way to the eye. It bends there, so a fish far away is seen from above and does not stand on the ice. */
+    vec3 surfaceOf( vec3 deep ) {
+      vec2 to = deep.xz - cameraPosition.xz;
+      float high = max( 0.05, cameraPosition.y - ice ), down = ice - deep.y, whole = max( 0.001, length( to ) ), at = whole * high / ( high + down );
+      for ( int i = 0; i < 5; i ++ ) at = mix( at, whole - down * at / sqrt( ${(SWIM.bends ** 2).toFixed(4)} * ( high * high + at * at ) - at * at ), 0.7 );
+      return vec3( cameraPosition.x + to.x * at / whole, ice, cameraPosition.z + to.y * at / whole );
+    }
     void main() {
       float a = time * swim.w / max( swim.x, swim.y ) + home.x;
       vec2 on = vec2( cos( a ) * swim.x, sin( a ) * swim.y ), way = normalize( vec2( - sin( a ) * swim.x, cos( a ) * swim.y ) * sign( swim.w ) );
       mat2 turn = mat2( cos( swim.z ), sin( swim.z ), - sin( swim.z ), cos( swim.z ) );
       on = turn * on;
       way = turn * way;
-      vec3 middle = vec3( home.x + on.x, ice - home.y + 0.12 * sin( time * 0.5 + home.z ), home.z + on.y );
+      vec3 middle = vec3( home.x + on.x, ice - home.y + ${SWIM.sway} * sin( time * 0.5 + home.z ), home.z + on.y );
       vec3 ahead = vec3( way.x, 0.0, way.y ), side = vec3( way.y, 0.0, - way.x ), up = vec3( 0.0, 1.0, 0.0 );
       // A viewer above sees only a back. The fish leans to its side a little, so its shape can be read from there.
-      vec3 eye = normalize( cameraPosition - middle );
-      float lean = - 0.75 * asin( clamp( eye.y, 0.0, 1.0 ) ) * smoothstep( 0.0, 0.5, abs( dot( side, eye ) ) ) * sign( dot( side, eye ) );
+      vec3 eye = normalize( surfaceOf( middle ) - middle );
+      float lean = - ${SWIM.lean} * asin( clamp( eye.y, 0.0, 1.0 ) ) * smoothstep( 0.0, 0.5, abs( dot( side, eye ) ) ) * sign( dot( side, eye ) );
       vec3 s = side * cos( lean ) - up * sin( lean ), u = up * cos( lean ) + side * sin( lean );
       // The body bends to both sides, more at the tail.
       float wag = time * ( 1.5 + 3.5 * abs( swim.w ) ) + home.z, soft = 0.55 - position.z;
-      float bend = ink.w > 0.5 ? 0.0 : 0.13 * soft * soft * sin( wag + position.z * 3.2 );
-      float slope = ink.w > 0.5 ? 0.0 : 0.13 * ( 3.2 * soft * soft * cos( wag + position.z * 3.2 ) - 2.0 * soft * sin( wag + position.z * 3.2 ) );
+      float bend = ink.w > 0.5 ? 0.0 : ${SWIM.bend} * soft * soft * sin( wag + position.z * 3.2 );
+      float slope = ink.w > 0.5 ? 0.0 : ${SWIM.bend} * ( 3.2 * soft * soft * cos( wag + position.z * 3.2 ) - 2.0 * soft * sin( wag + position.z * 3.2 ) );
       vec3 q = position + vec3( bend, 0.0, 0.0 );
       vec3 n = normalize( vec3( normal.x, normal.y, normal.z - slope * normal.x ) );
       vNormalW = s * n.x + u * n.y + ahead * n.z;
       vDeep = middle + look.x * ( ink.w > 0.5 ? side * q.x + ahead * q.z : s * q.x + u * q.y + ahead * q.z );
-      vDeep.y = min( vDeep.y, ice - 0.02 );
-      float far = distance( cameraPosition, vDeep ) * ( 1.0 - ( cameraPosition.y - ice ) / max( 0.01, cameraPosition.y - vDeep.y ) );
-      // The glow lies below all bodies.
-      float above = ink.w > 0.5 ? 0.03 + 0.0002 * look.y : 0.04 + 0.12 / ( 1.0 + far );
-      vec3 p = cameraPosition + ( vDeep - cameraPosition ) * ( ( cameraPosition.y - ice - above ) / max( 0.01, cameraPosition.y - vDeep.y ) );
+      vec3 p = surfaceOf( vDeep );
+      // A few millimetres above the ice for the depth test, less than the holes and the feet on it. What is further from the eye lies lower, and the glow lowest.
+      float above = ink.w > 0.5 ? 0.002 + 0.00006 * look.y : 0.006 + 0.018 / ( 1.0 + distance( p, vDeep ) );
+      p = mix( p, cameraPosition, above / max( 0.05, cameraPosition.y - ice ) );
       vThread = uv;
-      vInk = ink;
+      vGlow = vec3( ink.w > 0.5 ? uv : position.xz / vec2( 0.8, 1.15 ), ink.w );
       vIce = p.xz;
       gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
     }`,
@@ -153,18 +162,25 @@ const fishMaterial = (uniforms) => new THREE.ShaderMaterial({
     uniform sampler2D colours, relief;
     uniform vec3 glow;
     varying vec2 vThread;
-    varying vec4 vInk;
+    varying vec3 vGlow;
     varying vec3 vNormalW, vDeep;
     varying vec2 vIce;
-    float wave( vec2 p ) { return sin( p.x * 1.7 + 1.3 * sin( p.y * 1.1 ) ) * sin( p.y * 1.9 + 1.7 * sin( p.x * 0.7 ) ); }
+    ${NOISE}
+    ${FBM[noise]}
+    ${ICE_LAYERS}
     void main() {
-      vec4 thread = texture2D( colours, vThread );
+      float down = ice - vDeep.y;
+      vec3 sight = vec3( vIce.x, ice, vIce.y ) - cameraPosition;
+      float away = length( sight );
+      // Ice and water make the picture softer. Far away it is small already, and a softer one there mixes the colours of all the kinds.
+      vec4 thread = texture2D( colours, vThread, ( 0.8 + 0.8 * down ) * ( 1.0 - smoothstep( 4.0, 12.0, away ) ) );
       vec2 slope = texture2D( relief, vThread ).rg * 2.0 - 1.0;
       vec3 px = dFdx( vDeep ), py = dFdy( vDeep );
       vec2 tx = dFdx( vThread ), ty = dFdy( vThread );
-      if ( vInk.w > 0.5 ) {
-        float r = dot( vThread, vThread );
-        gl_FragColor = vec4( glow * shown * 0.4 * exp( - 3.0 * r ) * smoothstep( 1.0, 0.5, r ), 0.0 );
+      float r = dot( vGlow.xy, vGlow.xy );
+      vec3 shine = glow * shown * 0.4 * exp( - 3.0 * r ) * smoothstep( 1.0, 0.5, r );
+      if ( vGlow.z > 0.5 ) {
+        gl_FragColor = vec4( shine, 0.0 );
         return;
       }
       // The haze of the night and the ice make all colours paler, so these start stronger.
@@ -174,13 +190,19 @@ const fishMaterial = (uniforms) => new THREE.ShaderMaterial({
       vec3 t = a * tx.x + b * ty.x, s = a * tx.y + b * ty.y;
       float most = max( dot( t, t ), dot( s, s ) );
       if ( most > 0.0 ) normal = normalize( normal + ( t * slope.x + s * slope.y ) * inversesqrt( most ) );
-      vec3 eye = normalize( cameraPosition - vDeep );
+      vec3 eye = normalize( vec3( vIce.x, ice, vIce.y ) - vDeep );
       float edge = 1.0 - max( 0.0, dot( normal, eye ) );
       vec3 light = vec3( 0.4 ) + vec3( 0.5 ) * max( 0.0, 0.6 * normal.y + 0.5 * dot( normal, eye ) ) + glow * edge * edge * 0.5;
-      // Deeper water takes the colour away, and the ice is not clear everywhere.
-      float water = 1.0 - exp( - 0.1 * ( ice - vDeep.y ) );
-      vec3 colour = mix( wool * light, vec3( 0.12, 0.3, 0.42 ), water );
-      float clear = 0.92 + 0.07 * wave( vIce * 1.3 ) * wave( vIce.yx * 0.45 + 3.0 );
-      gl_FragColor = vec4( colour * shown * clear, shown * clear );
+      // Deeper water takes the colour away.
+      vec3 colour = mix( vec3( 0.05, 0.2, 0.34 ), wool * light, exp( - 0.3 * down ) );
+      Ice over = iceAt( vIce, sight.xz / max( 0.18 * away, - sight.y ), away, 0.0 );
+      float lines = max( max( over.wide, 0.5 * over.deep ), max( over.cut, 0.6 * over.marks ) );
+      float clear = ( 0.9 - 0.25 * smoothstep( 0.35, 0.75, over.cloud ) ) * ( 1.0 - 0.55 * lines );
+      // The outline is soft too.
+      clear *= 1.0 - 0.7 * smoothstep( 0.55, 1.0, edge );
+      // The wool shines through the cracks, so they are paler over a fish than next to it.
+      gl_FragColor = vec4( colour * clear + vec3( 0.1, 0.16, 0.2 ) * lines, clear ) * shown * ( 1.0 - over.drift );
+      // The body stands in front of its own glow. Without this, snow over a fish would show a grey outline of it.
+      gl_FragColor.rgb += shine * ( 1.0 - gl_FragColor.a );
     }`,
 })

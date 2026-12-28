@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { readLevels } from '../../../src/globe/felt/figures/load.js'
 import { shapeOf, waysOf } from '../../../src/globe/path/Fish.js'
-import { KINDS } from '../../../src/globe/path/fishKinds.js'
+import { KINDS, SWIM } from '../../../src/globe/path/fishKinds.js'
 
 const file = gunzipSync(await readFile(new URL('../../../public/globe/figures/fish.bin.gz', import.meta.url)))
 const [model] = readLevels(file.buffer.slice(file.byteOffset, file.byteOffset + file.length))
@@ -28,14 +28,28 @@ test('each kind is one fish around its middle, about 1 m long, with the highest 
   }
 })
 
-test('the fish swim where the water is deep and stay below the ice', () => {
+test('the fish swim where the water is deep', () => {
   const ways = waysOf(river, [0, 0])
   for (const [kind, { count }] of Object.entries(KINDS)) {
     assert.equal(ways[kind].length, count, kind)
-    const high = Math.max(...Array.from(shapeOf(model, kind).attributes.position.array).filter((_, i) => i % 3 === 1))
-    for (const { home: [x, deep, z], swim: [a, b, turn], size } of ways[kind]) {
-      assert.ok(deep - 0.12 > high * size * 0.8, `${kind}: ${deep} m deep, ${high * size} m high`)
+    for (const { home: [x, , z], swim: [a, b, turn] } of ways[kind]) {
       for (let k = 0; k < 6.28; k += 0.1) assert.ok(river.bed(x + Math.cos(k) * a * Math.cos(turn) - Math.sin(k) * b * Math.sin(turn), z) < -1, kind)
     }
+  }
+})
+
+test('no part of a swimming fish comes above the ice, at each point of the sway, the lean and the beat of the tail', () => {
+  const most = SWIM.lean * Math.PI / 2
+  const leans = Array.from({ length: 25 }, (_, i) => (i / 12 - 1) * most)
+  for (const [kind, { size: [, size], deep: [deep] }] of Object.entries(KINDS)) {
+    const { position, ink } = shapeOf(model, kind).attributes
+    let high = -Infinity
+    for (let i = 0; i < position.count; i++) {
+      if (ink.getW(i) === 1) continue
+      const bend = SWIM.bend * (0.55 - position.getZ(i)) ** 2
+      for (const lean of leans) for (const x of [position.getX(i) - bend, position.getX(i) + bend]) high = Math.max(high, position.getY(i) * Math.cos(lean) - x * Math.sin(lean))
+    }
+    const top = SWIM.sway + high * size - deep
+    assert.ok(top < -0.1, `${kind}: the highest point is at ${top.toFixed(2)} m`)
   }
 })
