@@ -29,7 +29,7 @@ const BRIDGE = [196, -75]
 const PLACES = [BRIDGE, [108, -60], HALL, [-45, -145], [-134, -110], [-150, 12], [-284, 57], [-384, 126], [-446, -12]]
 const awakeAt = (wake) => IDS.filter((_, k) => wake.isAwake(...PLACES[k]))
 /** They belong to no stage and sleep until the finale. */
-const LATE = { 'Jaani kirik': [-162, -270], 'the bank to the north': [105, -150], 'the bank to the south': [235, 60] }
+const LATE = { 'the end of Lai street': [-250, -250], 'the bank to the north': [105, -150], 'the bank to the south': [235, 60] }
 
 test('the square has its houses and the way to Rüütli street, and not the streets behind them', () => {
   for (const [x, z] of [HALL, ARCH, place(TREE.u, TREE.v), place(40, -38), [-12, -44], [-20, -62]]) assert.equal(shareOf(SQUARE, x, z), 1)
@@ -201,7 +201,7 @@ test('the finale follows by itself when the last place is not the great bell', (
   press(wake, 'bridge')
   assert.equal(wake.stage.id, 'bridge')
   run(wake, STAGES[0].wave.done - 0.5)
-  assert.equal(wake.isAwake(...LATE['Jaani kirik']), false)
+  assert.equal(wake.isAwake(...LATE['the end of Lai street']), false)
   run(wake, 1)
   assert.equal(wake.stage, FINALE)
   assert.notEqual(wake.time, null)

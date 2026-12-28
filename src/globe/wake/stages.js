@@ -31,12 +31,12 @@ export const STAGES = [
     }),
     tree: createClimb({ start: 4.3, end: 6.2, star: 6.4 }),
   },
-  stage(RUUTLI, { start: 0.5, end: 4.6, reach: 110, grows: 1.2, done: 6 }, {
+  stage(RUUTLI, { start: 0.5, end: 5, reach: 160, grows: 1.2, done: 6.5 }, {
     offer: 'Light the garland',
     lead: 'Follow the bird to the right of the town hall, into Rüütli street',
     elsewhere: 'The garland in Rüütli street is still dark. Walk to the light',
   }),
-  stage(UNIVERSITY, { start: 0.9, end: 5.2, reach: 125, grows: 1.2, done: 6.5 }, {
+  stage(UNIVERSITY, { start: 0.9, end: 5.5, reach: 200, grows: 1.2, done: 7 }, {
     offer: 'Wake the owl professor',
     lead: 'Turn left at the corner. The owl of the university sleeps at the end of the street',
     elsewhere: 'The owl professor still sleeps before the university. Walk to the light',

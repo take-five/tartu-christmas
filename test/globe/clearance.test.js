@@ -9,7 +9,12 @@ import { Gathering } from '../../src/globe/path/Gathering.js'
 import { Otters, onEight } from '../../src/globe/path/Otters.js'
 import { WayScene } from '../../src/globe/path/scenes/WayScene.js'
 import { band } from '../../src/globe/path/scenes/band.js'
+import { candles } from '../../src/globe/path/scenes/candles.js'
 import { cocoa } from '../../src/globe/path/scenes/cocoa.js'
+import { fiddler } from '../../src/globe/path/scenes/fiddler.js'
+import { fishThief } from '../../src/globe/path/scenes/fishThief.js'
+import { slide } from '../../src/globe/path/scenes/slide.js'
+import { snowball } from '../../src/globe/path/scenes/snowball.js'
 import { helpers } from '../../src/globe/path/scenes/helpers.js'
 import { longTree } from '../../src/globe/path/scenes/longTree.js'
 import { race } from '../../src/globe/path/scenes/race.js'
@@ -121,11 +126,11 @@ test('nobody of a standing scene is in a thing', () => {
 })
 
 /** A scene of the way that sleeps first and wakes then. `look` sees its people several times in a second. */
-function play(make, [x, z], seconds, look, seed) {
+function play(make, [x, z], seconds, look, seed, start = -1) {
   let isAwake = false
   const cast = new Cast(characters, rng(seed))
   const scene = make({ city, scene: new THREE.Scene(), field: { matte: (material) => material }, materials: { paint: new THREE.MeshBasicMaterial(), fabric: new THREE.MeshBasicMaterial(), snow: new THREE.MeshBasicMaterial() }, people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
-  for (let t = -1; t < seconds; t += 0.1) {
+  for (let t = start; t < seconds; t += 0.1) {
     isAwake = t >= 0
     scene.update(0.1, { x, z, y: walk(x, z, 50) })
     if (t < 0 || Math.round(t * 10) % 4 === 0) look(scene.people, t)
@@ -169,6 +174,8 @@ const alone = (plan, seconds) => {
     for (const p of people) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id} after ${t.toFixed(1)} s at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}: ${room(p, p.motion.clip).toFixed(2)} m`)
     apart(people, `after ${t.toFixed(1)} s`)
   }, 1)
+  // The place can be awake already when the page opens.
+  play((world, wake) => new WayScene(world, wake, { ...plan, dress: null }), plan.at, 1, () => {}, 1, 0)
   delete globalThis.matchMedia
 }
 
@@ -177,6 +184,14 @@ test('the pupils behind the owl, the neighbours with shovels, the queue of the f
   alone(shovels, 40)
   alone(cocoa, 90)
   alone(longTree, 90)
+})
+
+test('the owl with the ball, the fiddler, the row with candles, the children on the bank and the thief of the fish have room', () => {
+  alone(snowball, 50)
+  alone(fiddler, 30)
+  alone(candles, 20)
+  alone(slide, 40)
+  alone(fishThief, 60)
 })
 
 test('the helpers at the fir tree touch no wall and not each other', () => {
