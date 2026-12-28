@@ -78,7 +78,7 @@ export const candles = {
       face(p, gives || looks ? ON : takes || (k === LAST && stage !== 'dark' && stage !== 'passes') ? BACK : OUT, dt)
       // The giver bows to the candle of the next one.
       const blown = after - (LAST - k) * BLOWS
-      p.pitch = gives ? 0.12 : stage === 'stares' && k !== LAST && blown > 0 ? -BENDS * Math.min(1, blown / 0.15) * Math.exp(-blown * 0.9) : 0
+      p.pitch = gives ? 0.12 : stage === 'stares' && k !== LAST && blown > 0 ? -BENDS * (isCalm ? 0.3 : 1) * Math.min(1, blown / 0.15) * Math.exp(-blown * 0.9) : 0
       p.lift = stage === 'stares' && k !== LAST && !isCalm && after < 0.6 ? 0.22 * Math.sin((after / 0.6) * Math.PI) : 0
       act(p, stage === 'stares' && after > 1.1 && k !== LAST ? 'talk' : 'idle-candle', dt)
     })
