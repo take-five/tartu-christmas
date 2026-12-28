@@ -3,6 +3,7 @@ import { crownRadius, outline } from '../../city/spruce/size.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { rng } from '../../random.js'
 import { heap } from '../magic/drifts.js'
+import { NEIGHBOURS, PARCELS, SLIDES, UPHILL } from './streets.js'
 import { COLOURS, bauble, berries, crate, goldStar } from './trimmings.js'
 
 const [PALE, BARK, CUT, CHAR] = ['#c99a62', '#4a3428', '#c49660', '#2a1a14'].map(rgb)
@@ -16,15 +17,17 @@ const at = (x, y, z, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().makeScale(
 export const FIRES = [
   [-139.8, 36.5], [-138.4, 49], [-139.6, 61.5], [-142.2, 71.5], [-142.6, 79.5], [-127.6, 36.5], [-127.4, 49], [-128.2, 67.5], [-129.8, 75.5], [-130.4, 80.5],
   [-372.4, 68.2], [-377.6, 73.2], [-388.6, 59.4], [-398.4, 55.2], [-406.8, 43.4], [-413.2, 24.4], [-420.6, 27], [-428.8, 10.8], [-438, 4.1],
+  ...UPHILL.fires, ...SLIDES.fires,
 ]
 
-/** Fir trees in wooden boxes with strings of light. The squirrel steals from the one of its scene. Those `isInStreet` give no light to the walls, because the lamps of the houses are bright. */
+/** Fir trees in wooden boxes with strings of light. The squirrel steals from the one of its scene. Those `isInStreet` give no light to the walls, because the lamps of the houses are bright. `toys` are the colours of the baubles. */
 const isInStreet = true
 export const SQUIRREL_TREE = { at: [-397.5, 37.5], height: 3.3 }
 export const TREES = [
   { at: [-141.5, 30.5], height: 2.9 }, { at: [-125.6, 31.5], height: 2.5 }, SQUIRREL_TREE,
   { at: [-229.4, 31.3], height: 2.6, isInStreet }, { at: [-238.2, 34.3], height: 2.2, isInStreet }, { at: [-247.6, 37.7], height: 2.7, isInStreet }, { at: [-257.4, 41.2], height: 2.4, isInStreet },
   { at: [-373.6, 61.5], height: 2.7 }, { at: [-416.4, 36.6], height: 2.8 }, { at: [-431.4, 20], height: 2.4 },
+  ...NEIGHBOURS.map(({ at, toys }) => ({ at, height: 2.3, toys: toys.map(rgb), isInStreet })), ...PARCELS.trees.map((at) => ({ at, height: 1.7, isInStreet })),
 ]
 /** The gate at the end of the race: both posts [x, z], and the height of its rope. */
 export const FINISH = { posts: [[-137.9, 29.4], [-128, 29.4]], high: 3.3 }
@@ -62,7 +65,7 @@ function strings(ctx, [x, y, z], height, r, count, turns, size) {
 }
 
 /** The box, the lights and the toys. The fir itself is of felt, see felt/things/place.js. */
-export function addHillTree(ctx, { at: [x, z], height, isInStreet }, ground, near) {
+export function addHillTree(ctx, { at: [x, z], height, isInStreet, toys = [COLOURS.RED, COLOURS.GOLD] }, ground, near) {
   const random = rng(Math.round(x * 13 + z * 7) + 5000)
   const y = ground(x, z)
   crate(ctx, frameAt(x, y, z), [-BOX, BOX], [-BOX, BOX], 0.42, random, PALE)
@@ -77,7 +80,7 @@ export function addHillTree(ctx, { at: [x, z], height, isInStreet }, ground, nea
     const a = k * 2.4
     const spot = [x + Math.cos(a) * r(t) * 0.98, y + 0.24 + height * (0.08 + 0.9 * t), z + Math.sin(a) * r(t) * 0.98]
     if (k % 5 === 4) berries(ctx, spot, 0.028, random)
-    else bauble(ctx, spot, 0.055 + 0.02 * random(), k % 2 ? COLOURS.RED : COLOURS.GOLD)
+    else bauble(ctx, spot, 0.055 + 0.02 * random(), toys[(k + 1) % 2])
   }
   heap(ctx.laid, [x, z], ground, 0.85, 0.14)
 }

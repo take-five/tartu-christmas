@@ -28,6 +28,13 @@ const BRIDGE = [196, -75]
 /** One place of each district in the order of the stages, which no district before it wakes. */
 const PLACES = [BRIDGE, [108, -60], HALL, [-45, -145], [-134, -110], [-150, 12], [-284, 57], [-384, 126], [-446, -12]]
 const awakeAt = (wake) => IDS.filter((_, k) => wake.isAwake(...PLACES[k]))
+/** The scenes in the side streets wake with the place before them. */
+const STREETS = { bridge: [134, -112], square: [15, 217], ruutli: [-46, -268], university: [-197, -372] }
+
+test('each side street with a scene wakes with one place of the way', () => {
+  for (const [id, at] of Object.entries(STREETS)) assert.deepEqual(STAGES.filter(({ district }) => shareOf(district, ...at) > 0.9).map((one) => one.id), [id])
+})
+
 /** They belong to no stage and sleep until the finale. */
 const LATE = { 'the end of Lai street': [-250, -250], 'the bank to the north': [105, -150], 'the bank to the south': [235, 60] }
 

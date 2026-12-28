@@ -1,10 +1,10 @@
 import * as THREE from 'three'
-import { MeshBuilder, rgb } from '../../../geo/MeshBuilder.js'
 import { KINDS, Sleds } from '../../../kassitoome/sleds.js'
 import { slopeAt } from '../../../kassitoome/slope.js'
 import { Shine } from '../../places/Shine.js'
 import { Line } from '../Line.js'
 import { act, face, goTo } from '../figures.js'
+import { SEAT, largeSledge, rope, stretch } from './sledge.js'
 
 /** The ways down Toome hill to the gate of the race, [x, z]. The last one is for the bear. They pull their sledges up on the same ways. */
 export const LANES = [
@@ -26,32 +26,10 @@ const [READY, PARTY, SITS] = [2.2, 6, 0.8]
 const [ROPE, LONG_ROPE] = [1.35, 1.9]
 /** Where they take the rope again: this far up from the sledge, a child and the bear. */
 export const [UP, BEAR_UP] = [0.9, 1.5]
-/** The seat of the bear above the snow, for a figure that sits on a box of a carriage. */
-const [SEAT, RECORDED] = [0.6, 0.523]
+/** The height of the seat in the recorded pose, which is for a box of a carriage. */
+const RECORDED = 0.523
 
 const racer = (id, lane, s, kind, colour) => ({ ids: [id], child: true, lane, from: s, kind, colour, at: lines[lane].at(s) })
-
-/** A long sledge with a bale of straw, because the bear is too heavy for the others. */
-function largeSledge() {
-  const builder = new MeshBuilder()
-  const [WOOD, PALE, STRAW, RED, STEEL] = ['#8a5a30', '#c79457', '#d8a94e', '#b8323c', '#8f98a2'].map(rgb)
-  const box = (w, h, d, x, y, z, colour) => builder.add(new THREE.BoxGeometry(w, h, d), new THREE.Matrix4().makeTranslation(x, y, z), colour)
-  for (const k of [-0.32, 0.32]) {
-    const runner = new THREE.CatmullRomCurve3([[k, 0.03, -0.75], [k, 0.03, 0.5], [k, 0.12, 0.78], [k, 0.36, 0.86], [k, 0.44, 0.74]].map((p) => new THREE.Vector3(...p)))
-    builder.add(new THREE.TubeGeometry(runner, 14, 0.03, 5), new THREE.Matrix4(), STEEL)
-    for (const z of [-0.5, 0, 0.42]) box(0.05, 0.16, 0.06, k, 0.12, z, WOOD)
-  }
-  for (let k = 0; k < 9; k++) box(0.78, 0.035, 0.14, 0, 0.21, -0.68 + k * 0.16, k % 2 ? PALE : WOOD)
-  box(0.74, 0.36, 0.56, 0, SEAT - 0.19, -0.22, STRAW)
-  for (const z of [-0.38, -0.06]) box(0.76, 0.38, 0.05, 0, SEAT - 0.19, z, RED)
-  return builder
-}
-
-function rope() {
-  const builder = new MeshBuilder()
-  builder.add(new THREE.CylinderGeometry(0.014, 0.014, 1, 5).rotateX(Math.PI / 2).translate(0, 0, 0.5), new THREE.Matrix4(), rgb('#d8c9a4'))
-  return builder
-}
 
 /** Sits on the sledge at its place on the slope. */
 function sit(figure, ground, dt) {
@@ -232,7 +210,5 @@ function drawSledge(bear, isPulled, { ground, sledge, cord }) {
   const from = new THREE.Vector3(0, 0.4, 0.8).applyMatrix4(sledge.matrixWorld)
   const [sin, cos] = [Math.sin(bear.heading), Math.cos(bear.heading)]
   const hand = new THREE.Vector3(bear.x - cos * 0.42, bear.y + 0.85, bear.z + sin * 0.42)
-  cord.position.copy(from)
-  cord.lookAt(hand)
-  cord.scale.set(1, 1, from.distanceTo(hand))
+  stretch(cord, from, hand)
 }

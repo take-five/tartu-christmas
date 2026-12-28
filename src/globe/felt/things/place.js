@@ -10,7 +10,7 @@ import { Copies } from './Copies.js'
 
 /** The first colour of a slot is the one of the paper in the picture. */
 const PAPER = '#ece4da'
-const GIFT_DYES = {
+export const GIFT_DYES = {
   coat: [PAPER, '#b3262f', '#2c6e9a', '#2f7a4c'],
   hat: [PAPER, '#2f7f78', '#d88a2a', '#7a4a9c'],
   fur: [PAPER, '#c8586e', '#d9a53a', '#3d63a8'],
