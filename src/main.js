@@ -259,7 +259,7 @@ async function start(stage) {
   const lastInput = watchInput(() => walker.held.size > 0 || Boolean(walker.push))
   let draw = frame
   const loop = (now) => {
-    const travels = walker.free || walker.seat !== null
+    const travels = walker.free || walker.seat !== null || Boolean(story?.isTurning)
     const rate = pictureRate({ now, lastInput: lastInput(), hasFocus: document.hasFocus(), travels, saver, hertz: displayRate(now), most: picture.rate })
     if (!isDue(now, rate)) return
     picture.watch(now, rate, tiles.isLoading)
