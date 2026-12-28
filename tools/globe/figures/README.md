@@ -30,11 +30,15 @@ To see a figure without the bake, use `look`. It takes about 20 seconds. The vie
 
 It has four squares of 1024 pixels, from the top: the colour, the share of the dye, and the two slopes of the relief. A worker of the page turns them into compressed textures (BC3 and BC5), because they need a third of the memory of plain ones. Without these formats the page uses plain textures.
 
+The shadow in the colour is only that between threads. `bounced()` in `export.py` adds the light that white wool sends on, because white felt was grey without it.
+
+`cards()` puts small triangles with fibres on fur and on long felt, on the nearest level only. The shader shows those along the outline.
+
 ## Copies that look different
 
 A copy costs no material and no draw call of its own. The colours of the clothes that a person has in `people/look.js` choose from two things:
 
-- `slot` of a piece (coat, hat, fur, cloth) has four colours in `dyes` of `builds.js`. The first one must be the colour of the piece in the script. A light first colour gives the other three more choice, because the page multiplies.
+- `slot` of a piece (coat, hat, fur, cloth) has four colours in `dyes` of `builds.js`. The first one must be the colour of the piece in the script. A light first colour gives the other three more choice, because the page multiplies. White becomes brown in this way. A piece with `dye='dark'` therefore keeps its light parts, for example the cheeks of the fox. For fur the first colour is only a measure: a neutral grey, and a lighter one makes the fur lighter.
 - `worn` of a piece is `hat1`, `hat2`, `neck1` and so on. A copy has one hat and one scarf. The mesh has all of them, and the page hides the rest. `work` is only for somebody in an apron, see `hasApron` in `builds.js`, and `free` only for somebody without one. A tail is `free`, because it goes through the back of a seat.
 
 ## Another figure

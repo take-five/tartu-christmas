@@ -40,7 +40,7 @@ def tail(fig):
         at = line(0 * t, t)
         d = unit(np.gradient(at, axis=0))
         return d[np.argmin(np.linalg.norm(p[:, None] - at[None], axis=-1), 1)]
-    fig.add('Tail', tube(path, [[0, 0.05], [0.12, 0.075], [0.35, 0.135], [0.6, 0.168], [0.8, 0.135], [0.94, 0.06], [1, 0.01]], warp=brushed), (17, 17), only('Pelvis'), tone, lambda s: 0.007 * layers(np.stack([s.u * s.around, s.along * 0.3], -1), 0.03, 4, 3), fibres=fur(26000, 0.055, 0.0014, 0.8, way, 0.3, 0.22), density=0.85, counts=[(17, 17), (9, 9), (6, 6)], dye=1.0, slot='fur', worn='free')
+    fig.add('Tail', tube(path, [[0, 0.05], [0.12, 0.075], [0.35, 0.135], [0.6, 0.168], [0.8, 0.135], [0.94, 0.06], [1, 0.01]], warp=brushed), (17, 17), only('Pelvis'), tone, lambda s: 0.007 * layers(np.stack([s.u * s.around, s.along * 0.3], -1), 0.03, 4, 3), fibres=fur(26000, 0.055, 0.0014, 0.8, way, 0.3, 0.22), density=0.85, counts=[(17, 17), (9, 9), (6, 6)], dye='dark', slot='fur', worn='free')
 
 
 def jacket(fig, trunk):
@@ -94,7 +94,7 @@ def head(fig):
     solid = join(solid, bar((0, y0 - 0.095, 0.1), (0, y0 - 0.066, 0.25), 0.06, 0.024), 0.02)
     for s in (1, -1):
         # Three points of long fur on each cheek.
-        for k, (x, y, z) in enumerate(((0.3, -0.005, -0.03), (0.285, -0.08, -0.02), (0.225, -0.14, 0.0))):
+        for k, (x, y, z) in enumerate(((0.3, 0.03, -0.12), (0.3, -0.055, -0.11), (0.24, -0.135, -0.06))):
             solid = join(solid, bar((0.12 * s, y0 - 0.045, 0.04), (x * s, y0 + y + (0.01 if s > 0 else 0), z), 0.085, 0.007), 0.02)
         solid = join(solid, bar((0.05 * s, y0 + 0.098, 0.145), (0.13 * s, y0 + 0.105, 0.1), 0.026, 0.026), 0.04)
     orange, white, dark = rgb(FUR), rgb(WHITE), rgb(DARK)
@@ -102,13 +102,15 @@ def head(fig):
     def tone(s, a, e):
         n = layers(s.p, 0.035, 4)
         x, y, z = np.abs(s.p[..., 0]), s.p[..., 1] - y0, s.p[..., 2]
-        light = smooth(0.012, -0.012, y + 0.03 - 0.3 * np.maximum(0, x - 0.05) + 0.012 * n) * smooth(-0.09, -0.04, z)
+        # The white goes up on the cheeks, or it is only a thin line from the side.
+        high = -0.022 + 0.3 * np.clip(x - 0.05, 0, 0.12) + 0.06 * smooth(0.11, 0.17, x) * smooth(0.13, 0.07, z)
+        light = smooth(0.012, -0.012, y - high + 0.012 * n) * smooth(-0.15, -0.1, z)
         around = np.exp(-((np.abs(a) - 0.5) / 0.17) ** 2 - ((e - 0.2) / 0.17) ** 2)
         col = mix(orange, rgb('#8a3a18'), (0.55 * around + 0.3 * smooth(0.7, 1.2, e))[..., None])
         return mix(col, white, light[..., None])
     mouth = [(0, y0 - 0.05, 0.34), (0.02, y0 - 0.068, 0.3), (0.05, y0 - 0.075, 0.23), (0.095, y0 - 0.055, 0.17), (0.13, y0 - 0.025, 0.14)]
     neck = lambda p: {'Head': smooth(1.0, 1.08, p[:, 1]), 'Neck': 1 - smooth(1.0, 1.08, p[:, 1])}
-    face = parts.animal_head(fig, solid, c, mouth, dict(az=0.5, el=0.2, r=0.042, open_=0.84, tilt=0.06, low=-0.58, sink=0.0, lazy=-0.1), tone, '#a84a1e', neck=neck, iris='#8a5a1c', groove=(0.007, 0.0165), dye=1.0, slot='fur', counts=((44, 26), (20, 12), (11, 6)))
+    face = parts.animal_head(fig, solid, c, mouth, dict(az=0.5, el=0.2, r=0.042, open_=0.94, tilt=0.06, low=-0.66, sink=0.0, lazy=-0.1), tone, '#a84a1e', neck=neck, iris='#8a5a1c', groove=(0.007, 0.0165), dye='dark', slot='fur', counts=((44, 26), (20, 12), (11, 6)))
     hairs = lambda s: wool.hues(rgb('#6a2c14'), s.p, 0.2)
     parts.brow(fig, face, 'BrowL', [(0.28, 0.6), (0.48, 0.68), (0.68, 0.6)], 0.006, hairs, 1, count=1000, long=0.024)
     parts.brow(fig, face, 'BrowR', [(-0.28, 0.56), (-0.48, 0.62), (-0.68, 0.53)], 0.006, hairs, 2, count=1000, long=0.024)
@@ -118,11 +120,11 @@ def head(fig):
 
 
 def ear(fig, face, side):
-    """A tall ear like a rolled leaf, white inside and black at its tip. The right one hangs a little."""
+    """A tall ear like a rolled leaf, white inside and black at its tip. One is turned to the front and the other to the back, because from the side one was behind the other."""
     root = face.on(0.72 * side, 0.92, -0.02)
     high, wide = 0.27, 0.098
-    out = unit(vec(0.42 * side, 0, 1))
-    lean = unit(vec(0.3 * side, 1, -0.05))
+    out = unit(vec(0.42, 0, 1)) if side > 0 else unit(vec(-1, 0, 0.75))
+    lean = unit(vec(0.3, 1, 0.2)) if side > 0 else unit(vec(-0.42, 1, -0.42))
     across = unit(np.cross(lean, out))
 
     def at(x, t, lift):
@@ -133,7 +135,7 @@ def ear(fig, face, side):
         return p + vec(0.6 * side, -0.35 if side < 0 else 0, -0.3) * bend[..., None]
     tone = lambda s: np.where((s.u < 0.74)[..., None], mix(rgb(WHITE), rgb('#d99a78'), smooth(0.3, 0.05, np.abs(s.u / 0.74 - 0.5))[..., None]), rgb(FUR))
     black = lambda s: mix(wool.hues(tone(s), s.p, 0.1), rgb(DARK), smooth(0.62, 0.74, s.v + 0.04 * layers(s.p, 0.03, 2))[..., None])
-    fig.add('Ear' + 'LR'[side < 0], parts.slab(at, 0.026, 0.14), (14, 8), only('Head'), black, lambda s: wool.felt(s.p, 0.0016), dye=1.0, slot='fur', density=1.0, open_cage=0.8, fibres=fur(5000, 0.026, 0.001, 0.86, lambda p: np.broadcast_to(lean, p.shape), 0.4, 0.15), counts=[(14, 8), (8, 4), (5, 2)])
+    fig.add('Ear' + 'LR'[side < 0], parts.slab(at, 0.026, 0.14), (14, 8), only('Head'), black, lambda s: wool.felt(s.p, 0.0016), dye='dark', slot='fur', density=1.0, open_cage=0.8, fibres=fur(5000, 0.026, 0.001, 0.86, lambda p: np.broadcast_to(lean, p.shape), 0.4, 0.15), counts=[(14, 8), (8, 4), (5, 2)])
 
 
 def cowl(fig):

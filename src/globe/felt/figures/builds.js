@@ -18,19 +18,19 @@ const [MEN, WOMEN, BOYS] = ['men', 'women', 'boys'].map((name) => `animations-${
  */
 export const FIGURES = {
   /** A barrel on short legs. */
-  hedgehog: { build: STOUT, clips: MEN, hasApron: true, hats: [1, 2], necks: [0, 2], dyes: { coat: ['#3d6f78', '#8a4a3c', '#6d7a45', '#5a4f7c'], hat: ['#c9803a', '#8a3440', '#3f6f8a', '#5f7a48'], fur: ['#ffffff', '#c8a890', '#a8a8b0', '#ffd0a0'] } },
+  hedgehog: { build: STOUT, clips: MEN, hasApron: true, hats: [1, 2], necks: [0, 2], dyes: { coat: ['#3d6f78', '#8a4a3c', '#6d7a45', '#5a4f7c'], hat: ['#c9803a', '#8a3440', '#3f6f8a', '#5f7a48'], fur: ['#ffffff', '#e0ccc0', '#c8c8d0', '#ffd8b0'] } },
   /** A small head on a wide skirt. */
   townswoman: { build: SKIRT, clips: WOMEN, hats: [0, 2], necks: [0, 2], dyes: { coat: ['#8f3540', '#3f6a7c', '#a8772f', '#4f6b4a'], hat: ['#c25a4a', '#3f7a86', '#d09a3a', '#7a5a94'], fur: ['#cfc4b8', '#a8683a', '#6a4a36', '#d8b070'], cloth: ['#e6dccb', '#8fa8b8', '#c88a84', '#a8a86a'] } },
   /** Long and slim, with a neck as wide as the head. */
-  otter: { build: SLIM, clips: MEN, dyes: { coat: ['#dccdb0', '#4f7a8a', '#a8504a', '#77874f'], hat: ['#c98a2c', '#a8353a', '#3f7a86', '#6a7f3c'], fur: ['#ffffff', '#b8a098', '#b0b4bc', '#ffd8b8'] } },
+  otter: { build: SLIM, clips: MEN, dyes: { coat: ['#dccdb0', '#4f7a8a', '#a8504a', '#77874f'], hat: ['#c98a2c', '#a8353a', '#3f7a86', '#6a7f3c'], fur: ['#ffffff', '#dccac0', '#ccd0d8', '#ffd8b8'] } },
   /** A päkapikk: low and wide, and the hat is as high as the rest. */
   helper: { build: LOW, clips: BOYS, dyes: { coat: ['#55703c', '#9a5a2a', '#46608a', '#7a4468'], hat: ['#a82c30', '#2f6a5a', '#3f5a94', '#b8772a'], fur: ['#e8dfd0', '#b8683a', '#8a6a4e', '#b8b4b0'] } },
   /** The largest one, in a quilted waistcoat that does not close. */
-  bear: { build: STOUT, clips: MEN, size: 1.2, hats: [0, 2], dyes: { coat: ['#d8a23c', '#5a7a4a', '#a8503a', '#4a6a94'], hat: ['#3f7a86', '#a8353a', '#c98a2c', '#6a4f7c'], fur: ['#ffffff', '#d8c0b0', '#ffe4c0', '#c8b8b0'], cloth: ['#a8353a', '#2f6a5a', '#2f5080', '#8a4a7a'] } },
+  bear: { build: STOUT, clips: MEN, size: 1.2, hats: [0, 2], dyes: { coat: ['#d8a23c', '#5a7a4a', '#a8503a', '#4a6a94'], hat: ['#3f7a86', '#a8353a', '#c98a2c', '#6a4f7c'], fur: ['#ffffff', '#e0cfc4', '#ffe4c0', '#d8ccc8'], cloth: ['#a8353a', '#2f6a5a', '#2f5080', '#8a4a7a'] } },
   /** An egg with wings and tall ears. Most of them have the hat of a doctor. */
-  owl: { build: STOUT, clips: MEN, hats: [0, 1], dyes: { coat: ['#7a5a48', '#4f6a5a', '#5a5a80', '#8a4a4a'], hat: ['#a8353a', '#2f5f8a', '#3f7a4a', '#c98a2c'], fur: ['#ffffff', '#c8b8b0', '#ffe0c0', '#c8c4c8'], cloth: ['#d8a23a', '#c8c0b0', '#a8353a', '#3f6f9a'] } },
+  owl: { build: STOUT, clips: MEN, hats: [0, 1], dyes: { coat: ['#7a5a48', '#4f6a5a', '#5a5a80', '#8a4a4a'], hat: ['#a8353a', '#2f5f8a', '#3f7a4a', '#c98a2c'], fur: ['#ffffff', '#d8ccc4', '#ffe0c0', '#d0d0dc'], cloth: ['#d8a23a', '#c8c0b0', '#a8353a', '#3f6f9a'] } },
   /** Sharp ears, a sharp nose and a tail that is as large as the rest. */
-  fox: { build: SLIM, clips: MEN, dyes: { coat: ['#3f6f5a', '#8a3a4a', '#3f5f8f', '#7a5a8a'], hat: ['#e2ab3c', '#d8d0c0', '#a8453a', '#4f8a8a'], fur: ['#ffffff', '#c89c88', '#ffe0b0', '#c8b4b0'] } },
+  fox: { build: SLIM, clips: MEN, dyes: { coat: ['#3f6f5a', '#8a3a4a', '#3f5f8f', '#7a5a8a'], hat: ['#e2ab3c', '#d8d0c0', '#a8453a', '#4f8a8a'], fur: ['#a0a0a0', '#8a6a64', '#a8c4d8', '#948478'] } },
   /** The hood, the bag and the flat cap of a corporation. */
   student: { build: SLIM, clips: MEN, hats: [0, 2], dyes: { coat: ['#b58a52', '#5a6a80', '#7a4a42', '#566a4a'], hat: ['#a82c3c', '#2f6a4a', '#3a4f9a', '#c9962c'], fur: ['#7a4a2c', '#3a2a24', '#c89a58', '#a8542c'], cloth: ['#27507c', '#8a2f40', '#2f6a5a', '#b8702c'] } },
   /** A bell with a large moustache. */

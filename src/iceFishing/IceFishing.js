@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { LightList } from '../light/LightList.js'
 import { FAR } from '../people/levels.js'
 import { compile, pause } from '../render/loading.js'
-import { Fishers, WHO } from './Fishers.js'
+import { Fishers, LOWER, WHO } from './Fishers.js'
 import { Pieces, addIce } from './iceMesh.js'
 import { iceMaterial } from './material.js'
 import { SEATS } from './sheet.js'
@@ -58,7 +58,7 @@ export class IceFishing {
     const pieces = new Pieces(this.level)
     addIce(pieces)
     await pause()
-    addThings(pieces)
+    addThings(pieces, this.everybody()?.characters?.some((c) => c.isFelt) ? LOWER : 0)
     await pause()
     const ice = new THREE.Mesh(pieces.geometry(), iceMaterial(this.field, this.materials))
     ice.receiveShadow = true

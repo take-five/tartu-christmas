@@ -278,7 +278,7 @@ def spines(fig, face, edge, c):
         return p + n * lift[..., None] + vec(0, -0.10, -0.10) * back[..., None]
     needles = dict(count=9000, long=0.07, thick=0.0024, lie=0.45, flow=lambda p: unit((p - c) * [1, 0.2, 1] + [0, -0.12, -0.12]), curl=0.2, tint=0.5, seed=5)
     neck = lambda p: {'Head': 1 - 0.55 * smooth(1.02, 0.9, p[:, 1]), 'Neck': 0.3 * smooth(1.02, 0.9, p[:, 1]), 'Spine2': 0.25 * smooth(1.02, 0.9, p[:, 1])}
-    fig.add('Mantle', mantle, (22, 14), neck, lambda s: wool.hues(rgb('#4f3526'), s.p, 0.2), closed=False, fibres=needles, density=0.5, inside=None, dye=1.0, slot='fur', counts=[(18, 11), (10, 7), (6, 4)])
+    fig.add('Mantle', mantle, (22, 14), neck, lambda s: wool.hues(rgb('#4f3526'), s.p, 0.2), closed=False, fibres=needles, density=0.5, inside=None, dye='dark', slot='fur', counts=[(18, 11), (10, 7), (6, 4)])
     piece = fig.pieces[-1]
     g = np.linspace(0, 1, 9)
     p = piece.surface(*np.meshgrid(g, g))
@@ -313,7 +313,7 @@ def spines(fig, face, edge, c):
         root, band, tip = (rgb(t) for t in tones[k])
         bend = (0.012, -0.008, 0.016)[k]
         quill = tube([[0, 0, 0], [0, 0.045, bend * 0.2], [0, 0.085, bend * 0.8], [0, 0.125, bend * 1.9]], [[0, 0.0105], [0.3, 0.0112], [0.7, 0.0072], [1, 0.0012]], round_ends=False)
-        fig.add(f'Quill{k}', quill, (5, 3), None, lambda s, root=root, band=band, tip=tip: wool.hues(mix(mix(root, band, smooth(0.2, 0.62, s.v)[..., None]), tip, smooth(0.72, 0.86, s.v)[..., None]), s.p, 0.12, 4, 0.01), lambda s: wool.felt(s.p, 0.0008, 0.005), copies=copies, density=0.9, fine=0.002, dye=1.0, slot='fur', counts=[(4, 2), (3, 1), (3, 1)], thins=True)
+        fig.add(f'Quill{k}', quill, (5, 3), None, lambda s, root=root, band=band, tip=tip: wool.hues(mix(mix(root, band, smooth(0.2, 0.62, s.v)[..., None]), tip, smooth(0.72, 0.86, s.v)[..., None]), s.p, 0.12, 4, 0.01), lambda s: wool.felt(s.p, 0.0008, 0.005), copies=copies, density=0.9, fine=0.002, dye='dark', slot='fur', counts=[(4, 2), (3, 1), (3, 1)], thins=True)
 
 
 def turned(at, way, roll, size=1.0):

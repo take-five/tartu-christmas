@@ -14,6 +14,6 @@ for id in "$@"; do
   nice -n 10 "$blender" -b --factory-startup --python-exit-code 1 -P "$here/figure.py" -- "$work/joints.json" "$id" build "$work" < /dev/null > "$work/$id.log" 2>&1 || { tail -20 "$work/$id.log"; exit 1; }
   grep "^$id:" "$work/$id.log"
   gzip -9nc "$work/$id.bin" > "$public/$id.bin.gz"
-  cwebp -quiet -sharp_yuv -m 6 -q 76 "$work/$id.png" -o "$public/$id.webp"
+  cwebp -quiet -sharp_yuv -m 6 -q 70 "$work/$id.png" -o "$public/$id.webp"
 done
 ls -l "$public"

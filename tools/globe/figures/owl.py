@@ -44,7 +44,7 @@ def make(fig):
     fig.body = Wrap(body[1:])
     down = lambda p: np.broadcast_to(vec(0, -1, 0.05), p.shape)
     tone, relief = feathers(26, PALE, BROWN, None, 0.012)
-    fig.add('Body', lathe(body), (30, 14), trunk, tone, relief, fibres=fur(9000, 0.03, 0.001, 0.93, down, 0.3, 0.2), density=0.85, counts=[(30, 14), (15, 7), (9, 4)], dye=1.0, slot='fur')
+    fig.add('Body', lathe(body), (30, 14), trunk, tone, relief, fibres=fur(9000, 0.03, 0.001, 0.93, down, 0.3, 0.2), density=0.85, counts=[(30, 14), (15, 7), (9, 4)], dye='dark', slot='fur')
     # A short tail of three long feathers.
     for i, (a, long) in enumerate(((0.0, 0.3), (0.42, 0.26), (-0.42, 0.26))):
         def blade(x, t, lift, a=a, long=long):
@@ -53,9 +53,9 @@ def make(fig):
             z = -0.33 - 0.17 * (1 - t) - lift + 0.03 * x * x
             q = np.stack([x * w, y, z], -1)
             return q @ rotation(y=a).T
-        fig.add(f'Tail{i}', parts.slab(blade, 0.018, 0.12), (10, 5), only('Pelvis'), lambda s: wool.hues(mix(rgb(DARK), rgb(BROWN), smooth(0.1, 0.8, s.v)[..., None]), s.p, 0.1), lambda s: 0.0016 * np.sin((s.v * 26 + np.abs(s.u - 0.37) * 14) * TURN) + 0.004 * np.exp(-((s.u - 0.37) / 0.02) ** 2), density=0.7, open_cage=0.8, counts=[(10, 5), (6, 2), (5, 1)], dye=1.0, slot='fur')
+        fig.add(f'Tail{i}', parts.slab(blade, 0.018, 0.12), (10, 5), only('Pelvis'), lambda s: wool.hues(mix(rgb(DARK), rgb(BROWN), smooth(0.1, 0.8, s.v)[..., None]), s.p, 0.1), lambda s: 0.0016 * np.sin((s.v * 26 + np.abs(s.u - 0.37) * 14) * TURN) + 0.004 * np.exp(-((s.u - 0.37) / 0.02) ** 2), density=0.7, open_cage=0.8, counts=[(10, 5), (6, 2), (5, 1)], dye='dark', slot='fur')
     hip, knee, ankle = j['LThigh'], j['LCalf'], j['LFoot']
-    fig.add('Leg', tube([hip + [0, 0.0, 0], knee, ankle + [0, 0.05, 0]], [[0, 0.13], [0.5, 0.11], [1, 0.085]], round_ends=False), (11, 5), parts.leg(fig), lambda s: wool.hues(rgb(PALE), s.p, 0.13), lambda s: wool.felt(s.p, 0.003), both=True, fibres=fur(7000, 0.034, 0.0012, 0.85, down, 0.3, 0.2), density=0.5, counts=[(11, 5), (6, 3), (5, 1)], dye=1.0, slot='fur')
+    fig.add('Leg', tube([hip + [0, 0.0, 0], knee, ankle + [0, 0.05, 0]], [[0, 0.13], [0.5, 0.11], [1, 0.085]], round_ends=False), (11, 5), parts.leg(fig), lambda s: wool.hues(rgb(PALE), s.p, 0.13), lambda s: wool.felt(s.p, 0.003), both=True, fibres=fur(7000, 0.034, 0.0012, 0.85, down, 0.3, 0.2), density=0.5, counts=[(11, 5), (6, 3), (5, 1)], dye='dark', slot='fur')
     # Galoshes over felt spats.
     parts.add_boots(fig, 0.18, 0.3, 0.17, lambda s: wool.hues(np.where((s.v < 0.5)[..., None], rgb('#2c2a30'), rgb('#c9b48f')), s.p, 0.1), lambda s: wool.felt(s.p, 0.0012), sole='#1c1a1e', trim='#e8d9b8', slouch=0.006, leg_wide=0.092, fibres=fur(5000, 0.016, 0.0008, 0.95))
     waistcoat(fig, trunk)
@@ -122,7 +122,7 @@ def wings(fig):
     tone, relief = feathers(9, BROWN, DARK, PALE, 0.011)
     line = [vec(a[0] - 0.12, a[1] - 0.0, 0), a + [0, 0.01, 0], mix(a, b, 0.5), b, mix(b, c, 0.6), c + way * 0.03]
     # The feathers point to the hand, so the way along the arm is turned around.
-    fig.add('Wing', tube(line[::-1], [[0, 0.06], [0.2, 0.082], [0.5, 0.105], [0.8, 0.122], [1, 0.1]], round_ends=False), (14, 11), arm, tone, relief, both=True, fibres=fur(3000, 0.026, 0.001, 0.93, lambda p: np.broadcast_to(way, p.shape), 0.3, 0.2), density=0.95, counts=[(14, 11), (8, 6), (6, 3)], dye=1.0, slot='fur')
+    fig.add('Wing', tube(line[::-1], [[0, 0.06], [0.2, 0.082], [0.5, 0.105], [0.8, 0.122], [1, 0.1]], round_ends=False), (14, 11), arm, tone, relief, both=True, fibres=fur(3000, 0.026, 0.001, 0.93, lambda p: np.broadcast_to(way, p.shape), 0.3, 0.2), density=0.95, counts=[(14, 11), (8, 6), (6, 3)], dye='dark', slot='fur')
     for row, (n, long, back, dark) in enumerate(((7, 0.27, 0.05, DARK), (6, 0.18, 0.0, BROWN))):
         copies = []
         for i in range(n):
@@ -133,25 +133,26 @@ def wings(fig):
             copies.append((along(at, -fall, vec(0.55, 0.1, 1), long * (1 - 0.25 * (1 - t))), arm))
         blade = parts.slab(lambda x, t, lift: np.stack([x * 0.2 * np.sqrt(np.clip(1 - (1 - t) ** 2.6, 0, 1)), t - 1, lift + 0.12 * x * x * (1 - t) - 0.1 * (1 - t) ** 2], -1), 0.05, 0.14)
         both = copies + [(np.diag([-1, 1, 1, 1]) @ m @ np.diag([-1, 1, 1, 1]), parts.swap(arm)) for m, _ in copies]
-        fig.add(f'Feather{row}', blade, (8, 4), None, lambda s, dark=dark: wool.hues(mix(rgb(PALE), rgb(dark), smooth(0.12, 0.2, np.abs((s.v * 3.2) % 1 - 0.5))[..., None]), s.p * 0.2, 0.1), lambda s: 0.012 * np.exp(-((s.u - 0.37) / 0.03) ** 2) + 0.005 * np.sin((s.v * 18 + np.abs(s.u - 0.37) * 9) * TURN), copies=both, density=1.4, fine=0.012, dye=1.0, slot='fur', counts=[(8, 4), (5, 2), (4, 1)], open_cage=0.8)
+        fig.add(f'Feather{row}', blade, (8, 4), None, lambda s, dark=dark: wool.hues(mix(rgb(PALE), rgb(dark), smooth(0.12, 0.2, np.abs((s.v * 3.2) % 1 - 0.5))[..., None]), s.p * 0.2, 0.1), lambda s: 0.012 * np.exp(-((s.u - 0.37) / 0.03) ** 2) + 0.005 * np.sin((s.v * 18 + np.abs(s.u - 0.37) * 9) * TURN), copies=both, density=1.4, fine=0.012, dye='dark', slot='fur', counts=[(8, 4), (5, 2), (4, 1)], open_cage=0.8)
     m = parts.hand_frame(fig)
     for i, (x, long, tilt) in enumerate(((0.032, 0.125, 0.2), (0.0, 0.16, 0.0), (-0.032, 0.14, -0.18))):
         finger = tube([[x * 0.5, -0.03, 0.004 * i], [x, 0.04, 0.008], [x + tilt * 0.05, long * 0.7, 0.0], [x + tilt * 0.09, long, -0.02]], [[0, 0.03], [0.4, 0.034], [0.8, 0.028], [1, 0.012]], flat=0.5)
-        fig.add(f'Finger{i}', moved(finger, m), (9, 6), only('LHand'), lambda s: wool.hues(mix(rgb(BROWN), rgb(DARK), smooth(0.3, 0.9, s.v)[..., None]), s.p, 0.1), lambda s: 0.0014 * np.sin((s.v * 16 + np.abs(s.u - 0.5) * 8) * TURN), both=True, fibres=fur(1500, 0.02, 0.0009, 0.93, lambda p: np.broadcast_to(way, p.shape), 0.3, 0.2), density=0.9, counts=[(9, 6), (6, 3), (4, 2)], dye=1.0, slot='fur')
+        fig.add(f'Finger{i}', moved(finger, m), (9, 6), only('LHand'), lambda s: wool.hues(mix(rgb(BROWN), rgb(DARK), smooth(0.3, 0.9, s.v)[..., None]), s.p, 0.1), lambda s: 0.0014 * np.sin((s.v * 16 + np.abs(s.u - 0.5) * 8) * TURN), both=True, fibres=fur(1500, 0.02, 0.0009, 0.93, lambda p: np.broadcast_to(way, p.shape), 0.3, 0.2), density=0.9, counts=[(9, 6), (6, 3), (4, 2)], dye='dark', slot='fur')
     thumb = tube([[0.03, 0.0, 0.0], [0.064, 0.024, -0.004], [0.086, 0.066, -0.014]], [[0, 0.03], [0.6, 0.026], [1, 0.016]], flat=0.7)
-    fig.add('Thumb', moved(thumb, m), (8, 5), only('LHand'), lambda s: wool.hues(rgb(BROWN), s.p, 0.1), lambda s: wool.felt(s.p, 0.001), both=True, density=0.8, counts=[(8, 5), (5, 3), (4, 2)], dye=1.0, slot='fur')
+    fig.add('Thumb', moved(thumb, m), (8, 5), only('LHand'), lambda s: wool.hues(rgb(BROWN), s.p, 0.1), lambda s: wool.felt(s.p, 0.001), both=True, density=0.8, counts=[(8, 5), (5, 3), (4, 2)], dye='dark', slot='fur')
 
 
 def head(fig):
     y0 = 1.13
     c = vec(0, y0, 0)
     solid = join(egg((0, y0 + 0.01, -0.02), (0.29, 0.225, 0.235)), egg((0, y0 - 0.09, 0.0), (0.275, 0.14, 0.23)), 0.07)
-    az, el, r = 0.42, 0.06, 0.066
+    az, el, r = 0.42, 0.12, 0.08
     for s in (1, -1):
         # A shallow bowl around each eye, with a raised edge.
         solid = join(solid, egg((0.115 * s, y0 + 0.005, 0.155), (0.135, 0.145, 0.07), rotation(y=0.35 * s)), 0.03)
         solid = cut(solid, egg((0.112 * s, y0 + 0.012, 0.275), (0.108, 0.112, 0.062), rotation(y=0.3 * s)), 0.02)
-        solid = join(solid, bar((0.02 * s, y0 + 0.085, 0.205), (0.17 * s, y0 + 0.19, 0.1), 0.03, 0.036), 0.03)
+        # The edge above is highest near the middle. The other way round the owl was angry.
+        solid = join(solid, bar((0.045 * s, y0 + 0.165, 0.165), (0.2 * s, y0 + 0.125, 0.085), 0.034, 0.03), 0.03)
     brown, pale, dark, cream = rgb(BROWN), rgb(PALE), rgb(DARK), rgb(CREAM)
     spot_of = lambda p: np.hypot(np.abs(p[..., 0]) - 0.112, (p[..., 1] - y0 - 0.012) * 0.96)
 
@@ -173,9 +174,12 @@ def head(fig):
         ray = d - side * [0.112, 0, 0]
         return unit(np.where(near & (p[:, 2:] > 0.05), ray * [1, 1, 0], [[0, -1, -0.1]] + 0 * d))
     mouth = [(0.0, y0 - 0.2, 0.2), (0.004, y0 - 0.202, 0.2), (0.008, y0 - 0.204, 0.2)]
-    face = parts.animal_head(fig, solid, c, mouth, dict(az=az, el=el, r=r, open_=0.76, tilt=-0.12, low=-0.8, sink=0.12, lazy=-0.12, hole=0.42), tone, '#7a5a3e', iris='#e0962a', fuzz=(60000, 0.026), flow=flow, dye=1.0, slot='fur', counts=((42, 24), (19, 11), (11, 6)))
+    face = parts.animal_head(fig, solid, c, mouth, dict(az=az, el=el, r=r, open_=1.0, tilt=-0.1, low=-0.98, sink=0.14, lazy=-0.14, hole=0.46, look=(0.0, 0.2)), tone, '#b09068', iris='#e0962a', fuzz=(60000, 0.026), flow=flow, dye='dark', slot='fur', counts=((42, 24), (19, 11), (11, 6)))
     beak = join(bar((0, y0 + 0.02, 0.215), (0, y0 - 0.055, 0.285), 0.034, 0.024), bar((0, y0 - 0.055, 0.285), (0, y0 - 0.1, 0.272), 0.022, 0.006), 0.01)
     fig.add('Beak', radial(beak, (0, y0 - 0.03, 0.25), 0.3), (12, 9), only('Head'), lambda s: wool.hues(rgb(BEAK) * mix(1, 0.6, smooth(-0.05, -0.1, s.p[..., 1] - y0))[..., None], s.p, 0.08), lambda s: 0.0006 * noise(s.p, 0.01), flags=1, density=1.0, counts=[(12, 9), (8, 5), (5, 3)])
+    white = lambda s: wool.hues(rgb('#f6ecd8'), s.p, 0.12)
+    parts.brow(fig, face, 'BrowL', [(0.16, 0.68), (0.4, 0.74), (0.7, 0.55)], 0.015, white, 1, count=2200, long=0.042)
+    parts.brow(fig, face, 'BrowR', [(-0.16, 0.62), (-0.4, 0.66), (-0.7, 0.47)], 0.015, white, 2, count=2200, long=0.042)
     tufts(fig, face)
     glasses(fig, y0)
     hat(fig, y0)
@@ -187,21 +191,21 @@ def tufts(fig, face):
         for i, (x, up, out, r) in enumerate(((0.17, 0.2, -0.02, 0.05), (0.12, 0.15, 0.02, 0.042), (0.2, 0.13, -0.05, 0.042))):
             tip = root + vec(x * side, up * (1 if side > 0 else 0.9), out)
             line = [root - vec(0.04 * side, 0.02, 0), root + vec(0.01 * side, 0.03, 0), mix(root, tip, 0.55) + vec(-0.012 * side, 0.03, 0), tip]
-            fig.add(f'Tuft{side}{i}', tube(line, [[0, r * 0.8], [0.35, r], [0.75, r * 0.6], [1, 0.004]], flat=0.62), (9, 6), only('Head'), lambda s: wool.hues(mix(rgb(BROWN), rgb(DARK), smooth(0.35, 0.8, s.v)[..., None]), s.p, 0.14), lambda s: 0.004 * layers(np.stack([s.u * s.around, s.along * 0.3], -1), 0.02, 4, 3), fibres=fur(1800, 0.045, 0.0011, 0.88, lambda p, w=unit(tip - root): np.broadcast_to(w, p.shape), 0.25, 0.2), density=0.9, dye=1.0, slot='fur', counts=[(9, 6), (5, 3), (4, 2)])
+            fig.add(f'Tuft{side}{i}', tube(line, [[0, r * 0.8], [0.35, r], [0.75, r * 0.6], [1, 0.004]], flat=0.62), (9, 6), only('Head'), lambda s: wool.hues(mix(rgb(BROWN), rgb(DARK), smooth(0.35, 0.8, s.v)[..., None]), s.p, 0.14), lambda s: 0.004 * layers(np.stack([s.u * s.around, s.along * 0.3], -1), 0.02, 4, 3), fibres=fur(1800, 0.034, 0.0011, 0.88, lambda p, w=unit(tip - root): np.broadcast_to(w, p.shape), 0.25, 0.2), density=0.9, dye='dark', slot='fur', counts=[(9, 6), (5, 3), (4, 2)])
 
 
 def glasses(fig, y0):
-    """Two rings of brass wire. They are pushed down a little."""
+    """Two rings of brass wire. They sit low on the beak, and the owl looks over them."""
     brass = dict(flags=8, density=0.7, fine=0.0014)
     ends = []
     for side in (1, -1):
-        m = frame(vec(0.108 * side, y0 - 0.004, 0.292), unit(vec(0.24 * side, 0.06, 1)))
+        m = frame(vec(0.094 * side, y0 - 0.082, 0.3), unit(vec(0.24 * side, 0.06, 1)))
         t = np.linspace(0, TURN, 33)
-        fig.add('Rim' + 'LR'[side < 0], moved(tube(np.stack([np.cos(t) * 0.089, np.sin(t) * 0.085, 0 * t], -1), 0.0068, round_ends=False), m), (6, 28), only('Head'), GOLD, counts=[(6, 28), (4, 14), (3, 9)], **brass)
-        ends.append(((m @ vec(-0.087 * side, 0.02, 0, 1))[:3], (m @ vec(0.088 * side, 0.02, 0, 1))[:3]))
+        fig.add('Rim' + 'LR'[side < 0], moved(tube(np.stack([np.cos(t) * 0.071, np.sin(t) * 0.062, 0 * t], -1), 0.0068, round_ends=False), m), (6, 28), only('Head'), GOLD, counts=[(6, 28), (4, 14), (3, 9)], **brass)
+        ends.append(((m @ vec(-0.069 * side, 0.015, 0, 1))[:3], (m @ vec(0.07 * side, 0.015, 0, 1))[:3]))
     fig.add('Bridge', tube([ends[0][0], (ends[0][0] + ends[1][0]) / 2 + vec(0, 0.018, 0.008), ends[1][0]], 0.0062), (5, 6), only('Head'), GOLD, counts=[(5, 6), (3, 3), (3, 2)], **brass)
     for side, (_, end) in zip((1, -1), ends):
-        fig.add('Arm' + 'LR'[side < 0], tube([end, end + vec(0.05 * side, 0.004, -0.08), vec(0.292 * side, y0 + 0.02, 0.04)], 0.0055), (4, 5), only('Head'), GOLD, levels=(0, 1), counts=[(4, 5), (3, 2), (3, 2)], **brass)
+        fig.add('Arm' + 'LR'[side < 0], tube([end, end + vec(0.075 * side, 0.02, -0.075), vec(0.292 * side, y0 + 0.02, 0.04)], 0.0055), (4, 5), only('Head'), GOLD, levels=(0, 1), counts=[(4, 5), (3, 2), (3, 2)], **brass)
 
 
 def hat(fig, y0):

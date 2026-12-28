@@ -362,7 +362,7 @@ def add_eye(fig, face, side, az, el, r, colour, skin, sink=0.35, open_=0.42, til
 
 def animal_head(fig, solid, c, mouth, eyes, tone, lid, neck=None, arc=TURN * 0.999, low=-1.3, high=1.05, fuzz=(60000, 0.022), iris='#3a1d10', groove=(0.0105, 0.022), counts=((38, 23), (17, 11), (10, 6)), flow=None, line='#2c120c', **dyed):
     """A head of felt with fur, a carved mouth and two eyes of glass between lids. `solid` is the mass around `c`, and `mouth` lists the points of the left half of the mouth.
-    `eyes` are { az, el, r, open_, tilt, sink } and `tone(spot, turn, height)` is the colour of the fur."""
+    `eyes` are { az, el, r, open_, tilt, sink, look } and `tone(spot, turn, height)` is the colour of the fur."""
     face = Face(fig, solid, c)
     lines = []
     for s in (1, -1):
@@ -382,7 +382,7 @@ def animal_head(fig, solid, c, mouth, eyes, tone, lid, neck=None, arc=TURN * 0.9
     fig.add('Head', warped_face(face.surface, 0.38, arc, low, high), counts[0], neck or only('Head'), skin, lambda s: wool.felt(s.p, 0.0022),
             fibres=fur(fuzz[0], fuzz[1], 0.0009, 0.94, flow, 0.4, 0.14, where=lambda s: 1 - 0.97 * smooth(groove[1] + 0.004, groove[1] - 0.002, apart(s.p))), density=1.5, fine=0.0022, closed=False, inside=False, counts=list(counts), **dyed)
     for side, more in ((1, 0.0), (-1, eyes.get('lazy', -0.08))):
-        add_eye(fig, face, side, az, el, r, None, lambda s: wool.hues(rgb(lid), s.p, 0.12), sink=eyes.get('sink', 0.04), open_=eyes['open_'] + more, tilt=eyes.get('tilt', -0.15), low_open=eyes.get('low', -0.6), hood=0.16, felt=fur(1600, 0.013, 0.0009, 0.92), iris=iris, size=0.8, hole=eyes.get('hole', 0.5))
+        add_eye(fig, face, side, az, el, r, None, lambda s: wool.hues(rgb(lid), s.p, 0.12), sink=eyes.get('sink', 0.04), open_=eyes['open_'] + more, tilt=eyes.get('tilt', -0.15), low_open=eyes.get('low', -0.6), hood=0.16, felt=fur(1600, 0.013, 0.0009, 0.92), iris=iris, look=eyes.get('look', (0.0, 0.0)), size=0.8, hole=eyes.get('hole', 0.5))
     return face
 
 

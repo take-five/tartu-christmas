@@ -4,7 +4,7 @@ import struct
 import zlib
 
 import numpy as np
-from kit import DYED, FIBRE, paint
+from kit import DYED, FIBRE, dye_of, paint
 from parts import only, swap
 from shape import mix, smooth, unit
 
@@ -12,7 +12,9 @@ from shape import mix, smooth, unit
 REACH = 2.2
 # Of the pieces that `thins`, every n-th copy stays on a level, and each one is so much thicker.
 THIN = [(1, 1.0), (2, 1.4), (7, 2.4)]
-CARDS = 420
+# Tufts for a square metre of long fur and of short felt, and the most for one figure. Felt with shorter fibres has none, because they looked like dirt on a face.
+TUFTS = [(0.018, 2600), (0.015, 500)]
+MOST_TUFTS = 2200
 GAIN = 1.7
 
 
@@ -95,6 +97,18 @@ def write(fig, folder, size=1024):
     pictures(fig, folder, size)
 
 
+def bright(colour):
+    return GAIN * colour / (1 + (GAIN - 1) * colour)
+
+
+def bounced(open_, albedo):
+    """The light in a hollow with the light that its walls send on, after Jimenez and others (2016). Hollows in white wool stay white, and those in red wool become more red."""
+    a, b, c = 2.0404 * albedo - 0.3324, -4.7951 * albedo + 0.6417, 2.7552 * albedo + 0.6903
+    # The page adds the shadow of the evening, so the deepest hollows are not black here.
+    open_ = 0.18 + 0.82 * open_
+    return np.clip(np.maximum(open_, ((open_ * a + b) * open_ + c) * open_), 0, 1)
+
+
 def half(image, size):
     k = image.shape[0] // size
     return image.reshape(size, k, size, k, -1).mean((1, 3))
@@ -111,13 +125,9 @@ def save_png(path, pixels):
 
 def pictures(fig, folder, size):
     m = fig.maps
-    shade = m['ao'][..., :1]
-    # Wool that is in shadow keeps its colour, so the shadow is darker and also more saturated.
-    lit = 0.38 + 0.62 * smooth(0.05, 0.9, shade)
-    # Light goes from one side of a hollow to the other when both are white, and snow became grey without this.
-    lit = mix(lit, 1.0, 0.6 * smooth(0.55, 0.8, m['colour'][..., :3].min(-1, keepdims=True)))
     # The evening in the globe is darker than the light of a studio.
-    colour = half(GAIN * m['colour'] / (1 + (GAIN - 1) * m['colour']) * lit ** np.array([0.8, 1.0, 1.0]), size)
+    base = bright(m['colour'])
+    colour = half(base * bounced(m['ao'][..., :1], base), size)
     dye = half(m['dye'][..., :1], size)
     normal = unit(half(m['normal'], size) * 2 - 1) * 0.5 + 0.5
     colour, dye = tuft(fig, colour, dye, size)
@@ -128,31 +138,52 @@ def pictures(fig, folder, size):
     save_png(folder / f'{fig.name}.png', np.concatenate([srgb(colour), grey(dye), grey(normal[..., :1]), grey(normal[..., 1:2])]))
 
 
+def outward(piece, u, v):
+    """The normals at single places of a piece."""
+    e = 1e-3
+    a, b = np.clip(v - e, 0, 1), np.clip(v + e, 0, 1)
+    n = np.cross(piece.surface(u + e, v) - piece.surface(u - e, v), piece.surface(u, b) - piece.surface(u, a))
+    return unit(n) * (-1 if piece.flip else 1)
+
+
 def cards(fig, out):
-    """Tufts of single fibres along the outline: small cards that stand on the wool, see tuft()."""
+    """Tufts of single fibres: small triangles that stand on the wool, see tuft(). The shader shows those along the outline."""
     r = np.random.default_rng(3)
-    pieces = [p for p in fig.pieces if p.fibres and not p.copies]
-    area = np.array([p.around * p.long * (2 if p.both else 1) for p in pieces])
+    wanted = []
+    for piece in fig.pieces:
+        many = next((n for long, n in TUFTS if piece.fibres and piece.fibres['long'] >= long), 0) * (3 if piece.name.startswith(('Head', 'Ear')) else 1)
+        if many and not piece.copies:
+            wanted.append((piece, many * piece.around * piece.long * (2 if piece.both else 1)))
+    room = min(MOST_TUFTS, fig.most - sum(len(f) for f in out.index))
+    if room <= 0:
+        return
+    less = min(1, room / max(1, sum(n for _, n in wanted)))
     x, y, w, h = fig.card
-    for piece, share in zip(pieces, area / area.sum()):
-        n = max(2, int(round(CARDS * share)))
-        s = piece.spot(r.uniform(0, 1, (n, 4)), r.uniform(0.06, 0.94, (n, 4)))
+    for piece, many in wanted:
+        n = max(2, int(round(many * less)))
+        u, v = r.uniform(0.002, 0.998, (n, 1)), r.uniform(0.04, 0.96, (n, 1))
+        s = piece.spot(np.repeat(u, 4, 1), np.repeat(v, 4, 1))
         s.high = piece.relief(s) if piece.relief else 0 * s.u
-        at, up = s.p[:, 0], unit(s.p[:, 0] - fig_centre(piece))
-        tone = srgb(np.clip(paint(piece.colour, s)[:, 0] * 1.15, 0, 1)) * 255
+        at, up, high = s.p[:, 0], outward(piece, u, v)[:, 0], np.asarray(s.high)[:, 0]
+        colour = paint(piece.colour, s)
+        tone = srgb(bright(colour[:, 0]) * r.uniform(0.8, 1.05, (n, 1))) * 255
+        dyed = dye_of(piece, s, colour)[:, 0] > 0.5
+        flow, long = piece.fibres.get('flow'), piece.fibres['long']
+        comb = flow(at) if flow else r.normal(size=(n, 3)) * 0.5
         for i in range(n):
             if piece.both and r.random() < 0.5:
                 side, flip = swap(piece.bones), np.array([-1, 1, 1])
             else:
                 side, flip = piece.bones, np.ones(3)
-            p, z = at[i] * flip, up[i] * flip
+            z = unit(up[i] * 0.7 + comb[i] * 0.6 + r.normal(size=3) * 0.18)
             a = unit(np.cross(z, r.normal(size=3)))
-            wide, tall = 0.024, r.uniform(0.014, 0.024)
-            z = unit(z + r.normal(size=3) * 0.35)
-            q = np.array([p - a * wide / 2 - z * 0.003, p + a * wide / 2 - z * 0.003, p + a * wide / 2 + z * tall, p - a * wide / 2 + z * tall])
+            wide, tall = long * 0.95, long * r.uniform(0.75, 1.3)
+            foot = at[i] + up[i] * (high[i] - 0.004)
+            q = np.array([foot - a * wide / 2, foot + a * wide / 2, foot + z * tall]) * flip
             k = r.integers(3) / 3
-            uv = np.array([[k, 0], [k + 1 / 3, 0], [k + 1 / 3, 1], [k, 1]]) * [w, h] + [x, y]
-            out.add(q, np.broadcast_to(z, (4, 3)), uv, np.array([[0, 1, 2], [0, 2, 3]]), weights(fig, side, q), [*tone[i], FIBRE | (DYED if piece.is_dyed else 0)], piece.tag & ~7)
+            uv = np.array([[k, 0], [k + 1 / 3, 0], [k + 1 / 6, 1]]) * [w, h] + [x, y]
+            bones = weights(fig, side, q[:1])
+            out.add(q, np.broadcast_to(up[i] * flip, (3, 3)), uv, np.array([[0, 1, 2]]), [np.repeat(b, 3, 0) for b in bones], [*tone[i], FIBRE | (DYED if dyed[i] else 0)], piece.tag & ~7)
 
 
 def strips(fig, out, level):
@@ -173,26 +204,21 @@ def strips(fig, out, level):
         out.add(p, np.repeat(normals, 2, 0), uv, faces, weights(fig, bones, p), [*np.round(srgb(colour) * 255), flags], tag)
 
 
-def fig_centre(piece):
-    v, u = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 1, 9))
-    return piece.surface(u, v).reshape(-1, 3).mean(0)
-
-
 def tuft(fig, colour, dye, size):
     """Draws three tufts in a free corner. Their alpha is the shape of the fibres."""
     x, y, w, h = (np.array(fig.card) * size).astype(int)
     r = np.random.default_rng(8)
     alpha = np.zeros((h * 4, w * 4))
+    wide = w * 4 / 3
+    t = np.linspace(0, 1, h * 8)
     for k in range(3):
-        for _ in range(15):
-            foot = (k + r.uniform(0.2, 0.8)) * w * 4 / 3
-            lean, bend, tall = r.normal() * 0.35, r.normal() * 0.5, r.uniform(0.5, 0.97)
-            t = np.linspace(0, 1, h * 8)
-            px = foot + (lean * t + bend * t * t) * w * 4 / 3 * 0.45
-            low, high = k * w * 4 / 3 + 2, (k + 1) * w * 4 / 3 - 3
+        for _ in range(13):
+            # The fibres meet at the tip, because the card is a triangle.
+            foot, tall = r.uniform(0.12, 0.88), r.uniform(0.55, 0.97)
+            px = (k + mix(foot, 0.5 + r.normal() * 0.05, (t * tall) ** 1.3) + 0.12 * r.normal() * t * (1 - t)) * wide
             py = t * tall * (h * 4 - 1)
-            for d in (-1, 0, 1):
-                ok = (px + d > low) & (px + d < high) & (abs(d) < 1.4 - t * 0.6)
+            for d in (-1, 0, 1, 2):
+                ok = (px + d > k * wide + 2) & (px + d < (k + 1) * wide - 3) & (d < 2.4 - t * 1.6) & (d > t * 1.4 - 1.5)
                 alpha[py[ok].astype(int), (px[ok] + d).astype(int)] = 1
     dye[y:y + h, x:x + w, 0] = alpha.reshape(h, 4, w, 4).mean((1, 3))
     colour[y:y + h, x:x + w] = 1

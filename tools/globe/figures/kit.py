@@ -3,7 +3,7 @@ import time
 
 import bpy
 import numpy as np
-from shape import TURN, rgb, unit
+from shape import TURN, rgb, smooth, unit
 
 # Metres between the points of a fine mesh.
 FINE = 0.0028
@@ -11,6 +11,8 @@ SHARES = [1, 0.5, 0.25]
 # The bits of the last byte of `ink`: what the shader does with a part. The numbers are also in src/globe/felt/figures/material.js.
 GLOSS, FIBRE, CUP, METAL, DYED, LOCK, GLOW, TURNING = 1, 2, 4, 8, 16, 32, 64, 128
 # The colours that a copy can change, and the pieces that not every copy wears. They are in builds.js and in the shader too.
+# The dye of a piece whose light parts stay as they are.
+DARK = 'dark'
 SLOTS = ['coat', 'hat', 'fur', 'cloth']
 WORN = ['all', 'hat1', 'hat2', 'hat3', 'neck1', 'neck2', 'neck3', 'work', 'free']
 
@@ -42,7 +44,7 @@ class Piece:
         self.extra = []
         # One number for the shader: the part of the body, the dye and who wears it.
         self.tag = part + tag_of(slot, worn)
-        self.is_dyed = callable(dye) or dye > 0
+        self.is_dyed = dye == DARK or callable(dye) or dye > 0
         self.measure()
 
     def measure(self):
@@ -99,7 +101,7 @@ class Piece:
         p = s.p + s.n * high[..., None]
         s.high = high
         colour = paint(self.colour, s)
-        dye = np.broadcast_to(self.dye(s) if callable(self.dye) else self.dye, u.shape)
+        dye = dye_of(self, s, colour)
         i = np.arange((nu + 1) * nv).reshape(nv, nu + 1)[:, :-1].ravel()
         faces = np.stack([i, i + 1, i + nu + 2, i + nu + 1], -1)
         if self.flip:
@@ -127,6 +129,13 @@ class Piece:
             faces = faces[:, ::-1]
         area = np.linalg.norm(np.cross(flat[faces[:, 1]] - flat[faces[:, 0]], flat[faces[:, 2]] - flat[faces[:, 0]]), axis=-1)
         return flat, n.reshape(-1, 3), t, faces[area > 1e-9]
+
+
+def dye_of(piece, s, colour):
+    """White felt keeps its colour with DARK. Dyes multiply, and the white cheeks of a red fox became brown."""
+    if piece.dye == DARK:
+        return 1 - smooth(0.26, 0.46, colour[..., 1])
+    return np.broadcast_to(piece.dye(s) if callable(piece.dye) else piece.dye, s.u.shape)
 
 
 def paint(colour, s):
@@ -276,6 +285,9 @@ def use_gpu(scene, samples):
 
 
 class Figure:
+    # A figure with more triangles than this on the near level has fewer tufts.
+    most = 22000
+
     def __init__(self, name, joints):
         self.name, self.pieces, self.locks = name, [], []
         self.names, self.cup = joints['names'], joints['cup']
@@ -343,7 +355,9 @@ class Figure:
         low, high, best = 50, 4000, None
         for _ in range(22):
             scale = (low + high) / 2
-            places = arranged([('tufts', 192 + gap, 64 + gap), *([('locks', 288 + gap, 256 + gap)] if self.locks else []), *((n, max(8, int(w * scale)) + gap, max(8, int(h * scale)) + gap) for n, w, h in sizes)], size)
+            # A coat that is wider than the picture is squeezed, or all other pieces would be small too.
+            fit = lambda length: min(size, max(8, int(length * scale)) + gap)
+            places = arranged([('tufts', 192 + gap, 64 + gap), *([('locks', 288 + gap, 256 + gap)] if self.locks else []), *((n, fit(w), fit(h)) for n, w, h in sizes)], size)
             if places:
                 low, best = scale, places
             else:
@@ -405,7 +419,7 @@ class Figure:
             bpy.context.view_layer.objects.active = low
             own.data.materials[0] = plain
             for key, layer in (('colour', 'Col'), ('dye', 'Dye')):
-                if key == 'dye' and not callable(piece.dye) and piece.dye == 0:
+                if key == 'dye' and not piece.is_dyed:
                     continue
                 attribute.layer_name = layer
                 target.image = images[key]

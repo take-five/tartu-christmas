@@ -20,17 +20,17 @@ def make(fig):
     # The haunches are bare fur.
     hips = lathe([[0.16, 0.0, 0.0, -0.01], [0.165, 0.12, 0.13, -0.01], [0.2, 0.21, 0.205, -0.01], [0.28, 0.255, 0.25, -0.005], [0.38, 0.262, 0.26, 0.0], [0.48, 0.25, 0.25, 0.0], [0.58, 0.23, 0.23, 0.0]])
     belly = lambda s: mix(wool.hues(rgb(BROWN), s.p, 0.13), wool.hues(rgb(CREAM), s.p, 0.08), smooth(0.35, 0.6, s.p[..., 2] / np.maximum(np.hypot(s.p[..., 0], s.p[..., 2]), 1e-3) + 0.12 * layers(s.p, 0.04, 2))[..., None])
-    fig.add('Hips', hips, (26, 9), trunk, belly, lambda s: wool.felt(s.p, 0.003), fibres=fur(16000, 0.03, 0.0011, 0.9, down, 0.25, 0.2), density=0.75, counts=[(26, 9), (13, 5), (8, 3)], dye=1.0, slot='fur')
+    fig.add('Hips', hips, (26, 9), trunk, belly, lambda s: wool.felt(s.p, 0.003), fibres=fur(16000, 0.03, 0.0011, 0.9, down, 0.25, 0.2), density=0.75, counts=[(26, 9), (13, 5), (8, 3)], dye='dark', slot='fur')
     hip, knee, ankle = j['LThigh'], j['LCalf'], j['LFoot']
     limb = tube([hip + [0.02, 0.03, 0], hip + [0.015, -0.05, 0.01], knee, ankle + [0, 0.05, 0]], [[0, 0.12], [0.4, 0.122], [0.8, 0.09], [1, 0.08]], round_ends=False)
-    fig.add('Leg', limb, (12, 6), parts.leg(fig), lambda s: wool.hues(rgb(BROWN), s.p, 0.13), lambda s: wool.felt(s.p, 0.002), both=True, fibres=fur(7000, 0.026, 0.0011, 0.9, down, 0.25, 0.2), density=0.6, counts=[(12, 6), (7, 3), (5, 2)], dye=1.0, slot='fur')
+    fig.add('Leg', limb, (12, 6), parts.leg(fig), lambda s: wool.hues(rgb(BROWN), s.p, 0.13), lambda s: wool.felt(s.p, 0.002), both=True, fibres=fur(7000, 0.026, 0.0011, 0.9, down, 0.25, 0.2), density=0.6, counts=[(12, 6), (7, 3), (5, 2)], dye='dark', slot='fur')
     boots(fig, dye=1.0, slot='hat')
 
     # The tail lies on the ground behind and curls up at its end. It is not there on a seat with a back.
     path = [[0, 0.40, -0.12], [0.0, 0.31, -0.26], [0.02, 0.17, -0.42], [0.07, 0.085, -0.60], [0.15, 0.075, -0.76], [0.235, 0.12, -0.87]]
     way = lambda p: np.broadcast_to(vec(0.2, -0.3, -1), p.shape)
     fig.add('Tail', tube(path, [[0, 0.125], [0.3, 0.118], [0.6, 0.088], [0.85, 0.055], [1, 0.03]], flat=0.82, up=(0, 1, 0)), (14, 12), only('Pelvis'), lambda s: wool.hues(mix(rgb(BROWN), rgb(DARK), smooth(0.4, 1.0, s.v)[..., None]), s.p, 0.14), lambda s: wool.felt(s.p, 0.003),
-            fibres=fur(15000, 0.032, 0.0012, 0.88, way, 0.25, 0.22), density=0.8, counts=[(14, 12), (8, 6), (5, 4)], dye=1.0, slot='fur', worn='free')
+            fibres=fur(15000, 0.032, 0.0012, 0.88, way, 0.25, 0.22), density=0.8, counts=[(14, 12), (8, 6), (5, 4)], dye='dark', slot='fur', worn='free')
 
     sweater(fig, trunk)
     head(fig)
@@ -107,7 +107,7 @@ def sweater(fig, trunk):
     way = unit(c - b)
     cuff = moved(lathe([[-0.05, 0.055], [-0.05, 0.066], [-0.035, 0.074], [-0.005, 0.072], [0.012, 0.068], [0.016, 0.058], [0.0, 0.05]], lambda p, a_, v: p + np.stack([0 * a_, 0.005 * np.sin(a_ + 0.8), 0 * a_], -1)), along(c, way))
     fig.add('Cuff', cuff, (12, 6), only('LForearm'), wool.yarn(rgb(WOOL), 0.06), lambda s: wool.rib(*s.stitches(26), 1, 1), dye=1.0, both=True, density=0.9, counts=[(12, 6), (7, 3), (5, 2)])
-    paw(fig, fur(8000, 0.02, 0.0009, 0.93, lambda p: np.broadcast_to(way, p.shape), 0.25, 0.2), '#7a4d32', 1.0, dye=1.0, slot='fur')
+    paw(fig, fur(8000, 0.02, 0.0009, 0.93, lambda p: np.broadcast_to(way, p.shape), 0.25, 0.2), '#7a4d32', 1.0, dye='dark', slot='fur')
 
 
 def head(fig):
@@ -157,7 +157,7 @@ def head(fig):
         return mix(col, rgb('#38180f'), (0.95 * smooth(0.0155, 0.0095, groove(s.p)))[..., None])
     flow = lambda p: unit((p - c) * [1.2, 0.4, 0] + [0, -0.03, 0] - [0, 0, 0.12])
     fig.add('Head', parts.warped_face(face.surface, 0.35, TURN * 0.999, -1.3, 1.05), (40, 24), lambda p: {'Head': smooth(1.0, 1.09, p[:, 1]), 'Neck': 1 - smooth(1.0, 1.09, p[:, 1])}, skin, lambda s: wool.felt(s.p, 0.0022),
-            fibres=fur(62000, 0.021, 0.0009, 0.94, flow, 0.35, 0.14, where=lambda s: 1 - 0.97 * smooth(0.024, 0.018, groove(s.p))), density=1.6, fine=0.0022, closed=False, inside=False, counts=[(40, 24), (18, 11), (11, 6)], dye=1.0, slot='fur')
+            fibres=fur(62000, 0.021, 0.0009, 0.94, flow, 0.35, 0.14, where=lambda s: 1 - 0.97 * smooth(0.024, 0.018, groove(s.p))), density=1.6, fine=0.0022, closed=False, inside=False, counts=[(40, 24), (18, 11), (11, 6)], dye='dark', slot='fur')
     lid = lambda s: wool.hues(rgb('#744930'), s.p, 0.12)
     for side, open_, tilt in ((1, 1.08, -0.2), (-1, 0.98, -0.24)):
         parts.add_eye(fig, face, side, az, el, r, None, lid, sink=0.02, open_=open_, tilt=tilt, low_open=-0.6, hood=0.16, felt=fur(1800, 0.013, 0.0009, 0.92), iris='#3a1d10', size=0.8, hole=0.5)
@@ -167,7 +167,7 @@ def head(fig):
     fig.add('Nose', radial(nose, (0, y + 0.0, 0.27), 0.2), (12, 8), only('Head'), '#241414', lambda s: 0.0004 * noise(s.p, 0.008), flags=1, fine=0.0014, counts=[(12, 8), (8, 5), (5, 3)])
     for side in (1, -1):
         m = face.frame(1.36 * side, 0.2, -0.004)
-        parts.add_ear(fig, 'Ear' + 'LR'[side < 0], frame(m[:3, 3], unit(vec(0.5 * side, 0.1, 1)), unit(vec(1.5 * side, 1, 0))), 0.054, '#7a4d32', '#cf9a78', dye=1.0, slot='fur')
+        parts.add_ear(fig, 'Ear' + 'LR'[side < 0], frame(m[:3, 3], unit(vec(0.5 * side, 0.1, 1)), unit(vec(1.5 * side, 1, 0))), 0.054, '#7a4d32', '#cf9a78', dye='dark', slot='fur')
     for side in (1, -1):
         for i, (dx, dy, up) in enumerate(((0.082, 0.014, 0.04), (0.094, -0.002, 0.0), (0.085, -0.02, -0.045))):
             root = face.surface.along(vec(dx * side, y - 0.045 + dy, 0.24) - c)

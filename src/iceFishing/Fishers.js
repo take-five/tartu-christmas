@@ -10,9 +10,13 @@ export const WHO = [
   { id: 'm6', scale: 1, look: { coat: '#3c5a86', hat: '#a3262a', scarf: '#2b2d33', trousers: '#3a3a3f', shoes: '#2c221c', hair: '#2a1c12', bag: '#1f2126' } },
   { id: 'm8', scale: 0.97, look: { coat: '#96503b', hat: '#2f5a44', scarf: '#7f8b96', trousers: '#2b2b30', shoes: '#1b1715', hair: '#c9c6c0', bag: '#1f2126' } },
 ]
-const [CORK, BLANK, REEL, LINE, CUP] = ['#b98d5a', '#c9d2d6', '#22242a', '#dfe6ea', '#8d959c']
+const [CORK, BLANK, WOOD, REEL, LINE, CUP] = ['#b98d5a', '#c9d2d6', '#a8432f', '#22242a', '#dfe6ea', '#8d959c']
 /** The rod in front of the hand, in metres. */
 const AHEAD = 0.4
+/** The short legs of felt figures did not reach the ice from a box, so they and their boxes are this much lower. */
+export const LOWER = 0.31
+/** Felt figures have a rod like a toy: this much thicker, and its tip is this far above the hand. A real rod for the ice is too thin to see beside them. */
+const TOY = { thick: 3.2, up: 0.5 }
 const { sin, cos } = Math
 
 const aimed = (matrix, from, to) => {
@@ -29,7 +33,7 @@ export class Fishers {
       const { x, z, heading } = SEATS[i]
       const character = characters.get(id)
       return {
-        character, look, scale, x, z, heading, width: 1, speed: 0, y: level + RISE, isGuest: true,
+        character, look, scale, x, z, heading, width: 1, speed: 0, y: level + RISE - (character.isFelt ? LOWER : 0), isGuest: true,
         acts: { walk: 'fish', idle: 'fish', talk: 'fish' },
         motion: createMotion('fish', ((i + random() * 0.6) / WHO.length) * character.clips.fish.duration),
       }
@@ -44,20 +48,24 @@ export class Fishers {
 
   #addRod(wearer, [x, z]) {
     const { outfit, level } = this
+    const { isFelt } = wearer.person.character
+    const thick = isFelt ? TOY.thick : 1
     const [rod, line] = [outfit.bone(), outfit.bone()]
     const part = (geometry, colour, shine = 0) => outfit.shape(geometry, { bones: [[rod, 1]], colour, shine })
     // The rod bone has the length of one metre along +z.
-    part(new THREE.CylinderGeometry(0.011, 0.013, 0.17, 8).rotateX(Math.PI / 2).translate(0, 0, -0.005), CORK)
-    part(new THREE.CylinderGeometry(0.0018, 0.005, AHEAD - 0.08, 6).rotateX(Math.PI / 2).translate(0, 0, 0.08 + (AHEAD - 0.08) / 2), BLANK, 0.5)
+    part(new THREE.CylinderGeometry(0.011 * thick, 0.013 * thick, 0.17, 8).rotateX(Math.PI / 2).translate(0, 0, -0.005), CORK)
+    part(new THREE.CylinderGeometry(0.0018 * thick, 0.005 * thick, AHEAD - 0.08, 6).rotateX(Math.PI / 2).translate(0, 0, 0.08 + (AHEAD - 0.08) / 2), isFelt ? WOOD : BLANK, 0.5)
     part(new THREE.CylinderGeometry(0.03, 0.03, 0.018, 14).rotateZ(Math.PI / 2).translate(0, -0.034, 0.1), REEL, 0.3)
-    outfit.shape(new THREE.CylinderGeometry(0.0009, 0.0009, 1, 4, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), { bones: [[line, 1]], colour: LINE })
+    outfit.shape(new THREE.CylinderGeometry(0.0009 * thick, 0.0009 * thick, 1, 4, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), { bones: [[line, 1]], colour: LINE })
     const [tip, water] = [new THREE.Vector3(), new THREE.Vector3(x, level + 0.02, z)]
     outfit.each(() => {
       const grip = wearer.grip('R')
       // The tip bends down a little over the hole.
-      tip.set(x, grip.y - 0.03, z).sub(grip).normalize()
-      outfit.matrixOf(rod).compose(grip, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), tip), new THREE.Vector3(1, 1, 1))
-      aimed(outfit.matrixOf(line), tip.multiplyScalar(AHEAD).add(grip), water)
+      tip.set(x, grip.y + (isFelt ? TOY.up : -0.03), z).sub(grip)
+      const long = isFelt ? tip.length() : AHEAD
+      tip.normalize()
+      outfit.matrixOf(rod).compose(grip, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), tip), new THREE.Vector3(1, 1, long / AHEAD))
+      aimed(outfit.matrixOf(line), tip.multiplyScalar(long).add(grip), water)
     })
   }
 

@@ -8,7 +8,8 @@ import { BLADE, fitSkates } from '../../../src/people/gear/skates.js'
 import { REACH } from '../../../src/people/material.js'
 import { createMotion } from '../../../src/people/playback.js'
 import { rng } from '../../../src/random.js'
-import { WHO } from '../../../src/iceFishing/Fishers.js'
+import { Fishers, WHO } from '../../../src/iceFishing/Fishers.js'
+import { RISE } from '../../../src/iceFishing/sheet.js'
 import { Cast } from '../../../src/people/cast.js'
 import { SCENES } from '../../../src/scenes/groups/groups.js'
 import { felt } from './folk.js'
@@ -91,4 +92,12 @@ test('each member of a scene has the clips for it', () => {
     for (const clip of hold ? [`walk-${hold}`, `idle-${hold}`] : pose ? poses : [walk, ...poses]) assert.ok(by(id).clips[clip], `${scene.id}: ${id} (${by(id).figure}) has no ${clip}`)
   }
   for (const { id } of WHO) assert.ok(by(id).clips.fish, id)
+})
+
+test('the feet of the fishers stand on the ice, although their legs are short', () => {
+  const { outfit } = new Fishers(new Map(characters.map((c) => [c.id, c])), new THREE.MeshBasicMaterial(), 0, rng(3))
+  for (const wearer of outfit.wearers) for (const foot of ['LFoot', 'RFoot']) {
+    const high = wearer.joint(foot).applyMatrix4(wearer.place).y - RISE
+    assert.ok(high > 0.02 && high < 0.09, `a foot is ${high.toFixed(3)} m above the ice`)
+  }
 })
