@@ -19,7 +19,7 @@ export const GREAT_BELL = [-447.5, -17.9]
  * district and sleeps until that one wakes. The other one has to be fully awake there, or a dark line stays between the two. Each district goes on almost to the next place.
  */
 const street = (wide, ...points) => ({ street: points, wide })
-export const BRIDGE = { id: 'bridge', from: LANTERN, areas: [street(36, [244, -97], [150, -56]), street(30, [205, -58], [195, -80]), street(18, [160, -66], [152, -100])] }
+export const BRIDGE = { id: 'bridge', from: LANTERN, areas: [street(36, [244, -97], [150, -56]), street(30, [205, -58], [195, -80]), street(18, [160, -66], [152, -100]), street(20, [196, -56], [187, -40])] }
 export const HOUSE = { id: 'house', from: DOOR, areas: [street(30, [152, -56], [132, -42]), street(26, [132, -46], [108, -62])] }
 export const SQUARE = {
   id: 'square',

@@ -41,8 +41,8 @@ export const CANDLES = { from: [-150.6, -269.5], way: [-0.967, 0.256], out: [0.2
 /** The three ways down the bank to the promenade north of Kaarsild: `top` and `foot` are the lines across the bank, x of the map, and `z` the places of the ways. */
 export const SLIDES = { top: 148.6, foot: 156.4, z: [-96.6, -94.7, -92.8] }
 
-/** On the ice before the bank: who fishes looks along `ahead`. The bucket is beside the box, and a heap of snow hides the thief. */
-export const ICE_HOLE = { at: [181, -55], ahead: [0.94, 0.34], heap: [178.1, -50.5] }
+/** On the ice before the bank, so far from Kaarsild that its railing does not hide it: who fishes looks along `ahead`. The bucket is beside the box, and a heap of snow hides the thief. */
+export const ICE_HOLE = { at: [188, -42], ahead: [0.94, 0.34], heap: [185.1, -37.5] }
 
 /** The paths of people do not lead through the scenes: circles as in square/plan.js. */
 export const ROOMS = [
