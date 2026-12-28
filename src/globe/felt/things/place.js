@@ -33,13 +33,16 @@ export const IN_BOX = 0.3
 /** The size of the shade below each model, across and deep, in metres of the model. Its edge is soft, so it is wider than the thing. */
 const SHADE = { Booth: [2.75, 2.2], Gifts: [1.75, 1.55], Parcels: [1.75, 1.55], Fir: [1.9, 1.9] }
 
-/** The shades of the copies in `places`. Each one lies on the slope of the ground. */
+/** The shade of a fir away from the lamps of the square is smaller and weaker, or it is a black square on the blue snow of the frozen town. */
+const IN_STREET = { dark: 0.4, spread: 0.72 }
+
+/** The shades of the copies in `places`. Each one lies on the slope of the ground. `dark` is its strength from 0 to 1, which is the height of the matrix, and `spread` a factor for its size. */
 export function shadesOf(places, ground) {
-  return Object.entries(places).flatMap(([name, copies]) => (SHADE[name] ? copies : []).map(({ at: [x, , z], turn = 0, size = 1 }) => {
-    const [wide, deep] = SHADE[name].map((metres) => metres * size)
+  return Object.entries(places).flatMap(([name, copies]) => (SHADE[name] ? copies : []).map(({ at: [x, , z], turn = 0, size = 1, dark = 1, spread = 1 }) => {
+    const [wide, deep] = SHADE[name].map((metres) => metres * size * spread)
     const across = (dx, dz, long) => new THREE.Vector3(dx * long, ground(x + (dx * long) / 2, z + (dz * long) / 2) - ground(x - (dx * long) / 2, z - (dz * long) / 2), dz * long)
     const [right, back] = [across(Math.cos(turn), -Math.sin(turn), wide), across(Math.sin(turn), Math.cos(turn), deep)]
-    return new THREE.Matrix4().makeBasis(right, new THREE.Vector3(0, 1, 0), back).setPosition(x, ground(x, z) + 0.03, z)
+    return new THREE.Matrix4().makeBasis(right, new THREE.Vector3(0, dark, 0), back).setPosition(x, ground(x, z) + 0.03, z)
   }))
 }
 
@@ -64,7 +67,7 @@ export function things(world) {
   const piles = PRESENTS.map(({ u, v }, i) => ({ at: on(...place(u, v)), turn: i * 2.4 + 0.5, size: 1.1, look: [1 + (i % 3), 1 + ((i + 1) % 3), 1 + ((i * 2) % 3), 1 + ((i + 2) % 3)] }))
   const firs = [
     ...SPRUCES.map(({ u, v, height }, i) => ({ at: on(...place(u, v), -0.1), turn: i * 1.9, size: height / FIR })),
-    ...TREES.map(({ at, height }, i) => ({ at: on(...at, IN_BOX), turn: i * 1.9, size: height / FIR })),
+    ...TREES.map(({ at, height }, i) => ({ at: on(...at, IN_BOX), turn: i * 1.9, size: height / FIR, ...IN_STREET })),
   ]
   const [Gifts, Parcels] = [0, 1].map((k) => piles.filter((_, i) => i % 2 === k))
   const prepare = sender(world)
