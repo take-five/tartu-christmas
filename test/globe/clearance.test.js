@@ -8,6 +8,8 @@ import { wayAt } from '../../src/globe/felt/heroes/Pair.js'
 import { Gathering } from '../../src/globe/path/Gathering.js'
 import { Otters, onEight } from '../../src/globe/path/Otters.js'
 import { WayScene } from '../../src/globe/path/scenes/WayScene.js'
+import { helpers } from '../../src/globe/path/scenes/helpers.js'
+import { race } from '../../src/globe/path/scenes/race.js'
 import { students } from '../../src/globe/path/scenes/students.js'
 import { SNOWMAN } from '../../src/globe/square/plan.js'
 import { VISITORS } from '../../src/globe/square/visitors.js'
@@ -117,7 +119,7 @@ test('nobody of a standing scene is in a thing', () => {
 function play(make, [x, z], seconds, look, seed) {
   let isAwake = false
   const cast = new Cast(characters, rng(seed))
-  const scene = make({ city, scene: new THREE.Scene(), materials: { paint: new THREE.MeshBasicMaterial() }, people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
+  const scene = make({ city, scene: new THREE.Scene(), field: { matte: (material) => material }, materials: { paint: new THREE.MeshBasicMaterial(), fabric: new THREE.MeshBasicMaterial() }, people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
   for (let t = -1; t < seconds; t += 0.1) {
     isAwake = t >= 0
     scene.update(0.1, { x, z, y: walk(x, z, 50) })
@@ -136,8 +138,30 @@ test('the figures of the great bell walk to their ring and dance without touchin
 })
 
 test('the pupils before the university run and stand clear of the walls and the desk of the owl', () => {
-  play((world, wake) => new WayScene(world, wake, students), students.at, 12, ([owl, ...others]) => {
+  play((world, wake) => new WayScene(world, wake, students), students.at, 12, ([owl, ...others], t) => {
     for (const p of others) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.figure} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`)
+    apart(others, `${t.toFixed(1)} s after the wave`)
+  }, 1)
+})
+
+/** Nobody of these figures is in a thing or in another one. */
+function apart(people, where) {
+  for (const [i, p] of people.entries()) for (const q of people.slice(i + 1)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > 2.2 || between(p, q) > -TOUCH, `${p.character.id} and ${q.character.id} ${where}: ${between(p, q).toFixed(2)} m, at ${[p.x, p.z, q.x, q.z].map((v) => v.toFixed(1))}`)
+}
+
+test('the racers, their sledges and the watchers of the race touch no tree, bench, log or gate, and not each other', () => {
+  globalThis.matchMedia = () => ({ matches: false })
+  play((world, wake) => new WayScene(world, wake, race), race.at, 100, (people, t) => {
+    for (const p of people) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id} after ${t.toFixed(1)} s at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}: ${room(p, p.motion.clip).toFixed(2)} m`)
+    apart(people, `after ${t.toFixed(1)} s`)
+  }, 1)
+  delete globalThis.matchMedia
+})
+
+test('the helpers at the fir tree touch no wall and not each other', () => {
+  play((world, wake) => new WayScene(world, wake, helpers), helpers.at, 10, (people) => {
+    for (const p of people) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id}: ${room(p, p.motion.clip).toFixed(2)} m`)
+    apart(people, 'at the tree')
   }, 1)
 })
 

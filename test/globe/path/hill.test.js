@@ -11,7 +11,7 @@ import { Line } from '../../../src/globe/path/Line.js'
 import { HELPERS } from '../../../src/globe/path/scenes/helpers.js'
 import { BEHIND, BESIDE, PILLARS, SHY, Shy, WIDE } from '../../../src/globe/path/scenes/monk.js'
 import { CHEERS, LANES, WATCHERS, race } from '../../../src/globe/path/scenes/race.js'
-import { AROUND, HEAPS, Thief, wayBack, wayOut } from '../../../src/globe/path/scenes/squirrel.js'
+import { AROUND, HALF, HEAPS, TAIL, Thief, wayBack, wayOut } from '../../../src/globe/path/scenes/squirrel.js'
 import { LANTERNS, WAY } from '../../../src/globe/path/way.js'
 import { walkerIn } from '../../support/walk.js'
 import { globe } from '../globe.js'
@@ -108,7 +108,7 @@ test('the squirrel runs around the tree and the heaps, and through nothing', () 
   const [{ at: tree }] = TREES.filter(({ height }) => height === 3.3)
   const ways = HEAPS.flatMap((_, k) => [wayOut(k), wayBack(k, (k + 1) % HEAPS.length)])
   for (const at of ways.flatMap((points) => each(points))) {
-    isFree(at, 0.3, 'the squirrel')
+    isFree(at, HALF, 'the squirrel')
     assert.ok(away(at, tree) > AROUND - 0.06, `it runs through the tree at ${at}`)
   }
   for (const at of HEAPS) { isFree(at, 0.5, 'a heap'); assert.ok(toLine(at, WAY.ruins) > 1.8) }
@@ -116,17 +116,21 @@ test('the squirrel runs around the tree and the heaps, and through nothing', () 
 
 test('the squirrel hides every glass ball, the tree gets new ones, and a player only stops it for a moment', () => {
   const thief = new Thief()
+  const [{ at: tree }] = TREES.filter(({ height }) => height === 3.3)
   let most = 0
   const seen = new Set()
   for (let t = 0; t < 70; t += 0.05) {
     thief.update(0.05)
     seen.add(thief.stage)
+    const tail = [thief.at[0] - Math.sin(thief.heading) * TAIL, thief.at[1] - Math.cos(thief.heading) * TAIL]
+    assert.ok(away(tail, tree) > 1.05, `its tail is in the tree while it ${thief.stage}, ${away(tail, tree).toFixed(2)} m from the trunk`)
+    isFree(tail, 0.05, 'its tail')
     most = Math.max(most, thief.balls.filter((k) => k === 2).length)
   }
   assert.equal(most, HEAPS.length)
   assert.deepEqual([...seen].sort(), ['guards', 'hides', 'looks', 'returns', 'runs', 'takes'])
   thief.reset()
-  while (thief.stage !== 'runs') thief.update(0.05)
+  while (thief.stage !== 'runs' || away(thief.at, tree) < 2.2) thief.update(0.05)
   const { at } = thief
   thief.update(0.05, 3, 0)
   assert.deepEqual([thief.isStaring, thief.at], [true, at])

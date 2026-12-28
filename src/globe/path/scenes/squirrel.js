@@ -7,8 +7,10 @@ import { Toy } from '../../places/Toy.js'
 const [TX, TZ] = SQUIRREL_TREE.at
 /** The heaps of snow in which it hides the glass balls, [x, z]. They are between the tree and the way. */
 export const HEAPS = [[-401, 39.6], [-399.3, 42], [-395.2, 42.6], [-401.6, 36.4]]
-/** How far from the trunk it walks around the tree, and how far from a heap it stops, in metres. */
-export const [AROUND, BEFORE] = [SQUIRREL_TREE.height * 0.33 + 0.36, 0.62]
+/** How far from the trunk it stands to take a ball, how far away it walks around the tree with its long tail, and how far from a heap it stops, in metres. */
+export const [AROUND, WIDE, BEFORE] = [SQUIRREL_TREE.height * 0.33 + 0.4, 2.15, 0.7]
+/** From its middle to the end of its tail, and half of its body, in metres. */
+export const [TAIL, HALF] = [0.95, 0.35]
 /** Metres in a second and the length of a hop, and the distance at which it notices the player. */
 const [RUNS, HOP, SHY] = [2.7, 0.62, 5]
 /** Seconds: it takes a ball, hides it, looks around, guards the last one, and the longest wait before a player. */
@@ -26,7 +28,7 @@ export function wayBack(k, next) {
   const [from, to] = [angleTo(HEAPS[k]), angleTo(HEAPS[next])]
   const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from))
   const steps = Math.max(1, Math.ceil(Math.abs(turn) / 0.3))
-  return [before(k), ...Array.from({ length: steps + 1 }, (_, i) => beside(from + (turn * i) / steps))]
+  return [before(k), ...Array.from({ length: steps + 1 }, (_, i) => beside(from + (turn * i) / steps, WIDE)), beside(to)]
 }
 export const wayOut = (k) => [beside(angleTo(HEAPS[k])), before(k)]
 
@@ -114,7 +116,7 @@ export class Thief {
 
   /** `near` is the distance of the player, and `to` the direction to them. */
   update(dt, near = Infinity, to = 0) {
-    const isBusy = this.stage === 'runs' || this.stage === 'returns'
+    const isBusy = Math.hypot(this.at[0] - TX, this.at[1] - TZ) > WIDE - 0.1 && (this.stage === 'runs' || this.stage === 'returns')
     // It stops before a player for a moment, and then it thinks that nobody saw anything.
     this.isStaring = isBusy && near < SHY && this.stare < STARES
     if (near > SHY + 2) this.stare = 0
@@ -133,7 +135,8 @@ export class Thief {
     const old = this.at
     this.at = along(points, this.s)
     const [dx, dz] = [this.at[0] - old[0], this.at[1] - old[1]]
-    if (Math.hypot(dx, dz) > 1e-4) this.#turn(Math.atan2(dx, dz), dt)
+    // It goes backwards from the tree at first, and forwards to it, because its tail would go through the boughs.
+    if (Math.hypot(this.at[0] - TX, this.at[1] - TZ) > WIDE - 0.1 && Math.hypot(dx, dz) > 1e-4) this.#turn(Math.atan2(dx, dz), dt)
     return this.s >= lengthOf(points)
   }
 

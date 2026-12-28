@@ -1,5 +1,6 @@
 import { ROOM, connect, pointOn } from '../people/network.js'
 import { LANTERNS } from './path/way.js'
+import { BOX, FIRES, LOG, TREES } from './festive/hill.js'
 import { SNOW_LANTERNS } from './festive/snowLanterns.js'
 import { TAKEN } from './square/plan.js'
 import { OWL, SWITCH } from './wake/districts.js'
@@ -12,6 +13,7 @@ const CORNER = 1.05
 export const THINGS = [
   ...TAKEN,
   ...SNOW_LANTERNS.map((at) => ({ at, r: 0.42 + HALF })), ...Object.values(LANTERNS).flat().map((at) => ({ at, r: 0.12 + HALF })), { at: OWL, r: 1.1 + HALF }, { at: SWITCH, r: 0.42 + HALF },
+  ...FIRES.map((at) => ({ at, r: LOG + HALF })), ...TREES.map(({ at }) => ({ at, r: BOX * 1.45 + HALF })),
 ]
 
 /** The same path with less free room: figures of felt are wider than people, and the globe has things that the city does not have. */

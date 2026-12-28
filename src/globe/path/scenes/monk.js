@@ -5,9 +5,9 @@ import { Toy } from '../../places/Toy.js'
 /** The pillars between the nave and its north side, [x, z] of their middle. The ghost lives behind them. */
 export const PILLARS = [[-452.45, -24], [-446.85, -23.75], [-441.2, -23.45], [-458.05, -24.25]]
 /** Where it is from the middle of its pillar, [x, z]: behind it, and beside it, where it looks out. The ring of the dancers stays free. */
-export const [BEHIND, BESIDE] = [[0, -1.6], [1.42, -0.85]]
-/** Half of its robe, in metres. */
-export const WIDE = 0.42
+export const [BEHIND, BESIDE] = [[0, -1.65], [1.5, -0.9]]
+/** Half of its robe with the sleeves, in metres. */
+export const WIDE = 0.56
 /** A player nearer than this makes it hide, and it comes out only at a pillar that is farther away. */
 export const [SHY, SAFE] = [6.2, 7.5]
 /** Seconds: behind the pillar, the way out, the time beside it, and the way back, which is quick when somebody comes. */
