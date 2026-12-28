@@ -17,7 +17,7 @@ export function waitingAt(k) {
 /** A place of the ring at an angle. */
 export const onRing = (a) => [GREAT_BELL[0] + Math.sin(a) * RADIUS, GREAT_BELL[1] + Math.cos(a) * RADIUS]
 
-/** The figures that came for the bell. They are frozen first, and then they dance in a ring around it. */
+/** The figures that came for the bell. They are frozen first, then they wait for the finale, and then they dance in a ring around the bell. */
 export class Gathering {
   people = []
   bodies = []
@@ -32,12 +32,17 @@ export class Gathering {
     const [x, z] = GREAT_BELL
     if (!cast || Math.hypot(player.x - x, player.z - z) > SIGHT) return void (this.people = [])
     const isAwake = this.wake.isAwake(x, z)
+    const isFinale = isAwake && this.wake.hasFinale
     this.crowd ??= Array.from({ length: COUNT }, (_, k) => {
-      const [px, pz] = isAwake ? this.#slot(k, COUNT) : waitingAt(k)
-      return createFigure(cast, { x: px, z: pz, y: this.walk(px, pz, 50) }, { child: k % 4 === 3, slot: k, isThere: isAwake, heading: Math.atan2(x - px, z - pz) })
+      const [px, pz] = isFinale ? this.#slot(k, COUNT) : waitingAt(k)
+      return createFigure(cast, { x: px, z: pz, y: this.walk(px, pz, 50) }, { child: k % 4 === 3, slot: k, isThere: isFinale, heading: Math.atan2(x - px, z - pz) })
     })
     this.people = this.crowd
-    if (!isAwake) return void this.#wait()
+    if (!isFinale) {
+      this.#wait()
+      if (isAwake) this.crowd.forEach((p, k) => act(p, k % 3 ? 'idle' : 'talk', dt))
+      return
+    }
     if (!this.places) this.#choosePlaces()
     this.crowd.every(({ isThere }) => isThere) ? this.#dance(dt) : this.#gather(dt)
   }

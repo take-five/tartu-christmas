@@ -1,3 +1,6 @@
+/** Two points of a line at this difference of distance count as equally near, in metres. */
+const SAME = 0.5
+
 /** A line of points [x, z] on the ground, with its length in metres. */
 export class Line {
   length = 0
@@ -19,13 +22,17 @@ export class Line {
     return [ax + dx * t, az + dz * t]
   }
 
-  /** The metres from the start of the line to its point that is nearest to a place, and the metres to that point. */
-  nearest(x, z) {
+  /**
+   * The metres from the start of the line to its point that is nearest to a place, and the metres to that point. Where the line goes back on
+   * itself, it is the point that is closer to `goal`, in metres along the line.
+   */
+  nearest(x, z, goal = 0) {
     let [along, away] = [0, Infinity]
     for (const { ax, az, dx, dz, from, long } of this.#parts) {
       const t = Math.min(long, Math.max(0, (x - ax) * dx + (z - az) * dz))
       const d = Math.hypot(x - ax - dx * t, z - az - dz * t)
-      if (d < away) [along, away] = [from + t, d]
+      const isCloser = Math.abs(from + t - goal) < Math.abs(along - goal)
+      if (d < away - SAME || (d < away + SAME && isCloser)) [along, away] = [from + t, d]
     }
     return { along, away }
   }
