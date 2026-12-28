@@ -47,7 +47,7 @@ try {
   const shot = async (name, of = page) => shots && of.screenshot({ path: join(shots, `${name}.png`) })
   if (shots) await mkdir(shots, { recursive: true })
 
-  await page.goto(origin + BASE)
+  await page.goto(`${origin}${BASE}?city`)
   await page.waitForSelector('body.ready', { timeout: 60_000 })
   await page.evaluate(() => window.tartu.arrival)
   check(await page.evaluate(() => ['people', 'buses', 'vehicles', 'scenes'].every((name) => window.tartu[name])), 'people, buses, cars and scenes load')
@@ -104,7 +104,7 @@ try {
   await page.close()
 
   const light = await open({ width: 1180, height: 820 })
-  await light.goto(`${origin}${BASE}?light`)
+  await light.goto(`${origin}${BASE}?city&light`)
   await light.waitForSelector('body.ready', { timeout: 60_000 })
   for (const name of DRAWN) {
     const { frame, doors: [door] } = ROOMS.find((room) => room.name === name)

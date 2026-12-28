@@ -76,4 +76,4 @@ A room with a `hall` has shops around it and can have several floors. `kaubamaja
 - The light of the lamps is computed once for a grid of points, so a hall can have hundreds of them. `ceilingLamps` puts them at the panels that `mall/surfaces.js` draws.
 - `storey` puts a piece, a guest or a walker on an upper floor. A piece that is `tall` is an obstacle on all floors.
 
-`npm run dev` with `?room` in the address has a test room in a house at -391, 1874.
+`npm run dev` with `?city&room` in the address has a test room in a house at -391, 1874.

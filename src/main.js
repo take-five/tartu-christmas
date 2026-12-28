@@ -273,7 +273,7 @@ async function start(stage) {
   renderer.setAnimationLoop(loop)
 }
 
-/** `?globe` opens the centre of Tartu in a snow globe. */
+/** `?globe` opens the centre of Tartu in a snow globe, and `?city` the whole city. Without them open.js asks. */
 const begin = async () => start(new URLSearchParams(location.search).has('globe') ? (await import('./globe/stage.js')).GLOBE : CITY)
 
 begin().catch((error) => {

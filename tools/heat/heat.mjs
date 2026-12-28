@@ -24,7 +24,7 @@ try {
   const browser = await chromium.connect(chrome.wsEndpoint())
   // A window of a 14 inch MacBook Pro. The other measurement uses one pixel for each point, which hides the cost of pixels.
   const page = await browser.newPage({ viewport: { width: 1512, height: 860 }, deviceScaleFactor: 2 })
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(`${server.resolvedUrls.local[0]}?city`)
   await page.waitForSelector('body.ready', { timeout: 60_000 })
   await page.evaluate(() => window.tartu.arrival)
   // The page resets these counts once in each frame, also when it draws fewer frames than the screen shows.

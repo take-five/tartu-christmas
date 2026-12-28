@@ -6,5 +6,5 @@ export function preparePage() {
   document.querySelector('h1').textContent = 'Tartu in a snow globe'
   document.querySelector('#hint .keys').textContent = HINT
   document.querySelector('#edge').textContent = 'The glass is here.'
-  Object.assign(document.querySelector('#world'), { href: location.pathname, textContent: 'Back to the city' })
+  Object.assign(document.querySelector('#world'), { href: '?city', textContent: 'Back to the city' })
 }

@@ -144,7 +144,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true, args:
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } })
   page.on('pageerror', (error) => console.log('page error:', error.message))
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(`${server.resolvedUrls.local[0]}?city`)
   await page.waitForSelector('body.ready', { timeout: 60_000 })
   await page.evaluate(() => window.tartu.arrival)
   await page.evaluate(() => window.tartu.renderer.setAnimationLoop(null))

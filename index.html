@@ -25,6 +25,15 @@
   .at-edge #edge { opacity: 1; visibility: visible; }
   #status { position: fixed; inset: 0; display: grid; place-items: center; font-size: 20px; pointer-events: none; transition: opacity .6s; }
   .ready #status { opacity: 0; }
+  .choosing #status, .choosing #hint, .choosing footer { display: none; }
+  #choice { position: fixed; inset: 0; display: flex; flex-wrap: wrap; align-content: safe center; justify-content: center; gap: 24px; padding: 72px 24px 24px; overflow-y: auto; }
+  #choice[hidden] { display: none; }
+  #choice a { width: min(440px, 100%); overflow: hidden; border-radius: 8px; background: #1b2542; color: inherit; text-decoration: none; }
+  #choice a:hover { background: #26345a; }
+  #choice a:focus-visible { outline: 3px solid #ffc27a; outline-offset: 3px; }
+  #choice img { display: block; width: 100%; height: auto; }
+  #choice strong { display: block; padding: 12px 16px 0; font: 500 24px/1.2 Alegreya, Georgia, serif; color: #ffc27a; }
+  #choice span { display: block; padding: 4px 16px 16px; }
   footer { position: fixed; left: 24px; right: 24px; bottom: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; opacity: 0; transition: opacity 1s; pointer-events: none; }
   .ready footer { opacity: 1; }
   #menu { pointer-events: auto; }
@@ -108,7 +117,7 @@
   .touch.ready:not(.seated) #flight { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: 24%; display: flex; flex-direction: column; gap: 12px; }
   #flight button { width: 76px; height: 76px; border-radius: 50%; touch-action: none; font-size: 17px; }
   body:not(.flying) #down { visibility: hidden; }
-  @media (max-width: 600px) { header { left: 16px; right: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } #places button { min-height: 44px; } #lines button { min-height: 44px; } .ready #places, .ready #lines { max-height: calc(100vh - 230px); } #bus { left: 12px; right: 12px; top: 140px; width: auto; } }
+  @media (max-width: 600px) { header { left: 16px; right: 16px; top: 12px; } h1 { font-size: 24px; } footer { left: 12px; right: 12px; } button { padding: 0 10px; font-size: 15px; } #places button { min-height: 44px; } #lines button { min-height: 44px; } .ready #places, .ready #lines { max-height: calc(100vh - 230px); } #choice { gap: 12px; padding: 52px 16px 16px; } #choice img { aspect-ratio: 2; object-fit: cover; } #bus { left: 12px; right: 12px; top: 140px; width: auto; } }
 </style>
 </head>
 <body>
@@ -121,6 +130,10 @@
 <section id="bus" aria-label="Bus" aria-live="polite" hidden></section>
 <div id="phone" hidden></div>
 <div role="status"><button type="button" id="offer" hidden></button><button type="button" id="carriage" hidden></button></div>
+<nav id="choice" aria-label="Choose a world" hidden>
+  <a href="?city"><img src="./choice/city.webp" alt="" width="640" height="400" loading="lazy"><strong>The city</strong><span>All of Tartu on a winter evening, with people, buses and cafés</span></a>
+  <a href="?globe"><img src="./choice/globe.webp" alt="" width="640" height="400" loading="lazy"><strong>The snow globe</strong><span>A frozen toy town under glass, with felt figures. You wake it up</span></a>
+</nav>
 <div id="status" role="status">Loading</div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div id="flight">
@@ -195,6 +208,6 @@
   </ul>
   <p><a target="_blank" rel="noopener" href="./THIRD_PARTY.txt">All sources and full licence texts</a></p>
 </dialog>
-<script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/open.js"></script>
 </body>
 </html>

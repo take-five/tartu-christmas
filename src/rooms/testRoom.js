@@ -1,4 +1,4 @@
-/** A plain wooden house 1.9 km south of the square. The page has this room only with `npm run dev` and `?room`. */
+/** A plain wooden house 1.9 km south of the square. The page has this room only with `npm run dev` and `?city&room`. */
 export const TEST_ROOM = {
   name: 'test',
   house: 723830,

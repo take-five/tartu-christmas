@@ -92,7 +92,7 @@ const server = await preview({ root, logLevel: 'warn', preview: { host: '127.0.0
 let browser
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu'] })
-  const report = await measure(browser, server.resolvedUrls.local[0])
+  const report = await measure(browser, `${server.resolvedUrls.local[0]}?city`)
   report.violations = violations(report)
   const json = JSON.stringify(report, null, 2)
   await writeFile(join(output, 'report.json'), json)

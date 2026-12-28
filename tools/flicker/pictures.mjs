@@ -75,7 +75,7 @@ await mkdir(output, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu'] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 810 } })
 page.on('pageerror', (error) => console.error(error.message))
-await page.goto(options.url ?? server.resolvedUrls.local[0])
+await page.goto(options.url ?? `${server.resolvedUrls.local[0]}?city`)
 await page.waitForSelector('body.ready', { timeout: 90_000 })
 await page.evaluate(() => window.tartu.arrival)
 const results = []

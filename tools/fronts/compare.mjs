@@ -115,7 +115,7 @@ try {
   await server.listen()
   const url = server.resolvedUrls.local[0]
   browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu'] })
-  const [day, page, sheet] = await Promise.all([openPage(browser, `${url}tools/fronts/daylight.html`), openPage(browser, url), browser.newPage()])
+  const [day, page, sheet] = await Promise.all([openPage(browser, `${url}tools/fronts/daylight.html`), openPage(browser, `${url}?city`), browser.newPage()])
   for (const job of jobs) {
     const [id, cameras = ''] = job.split('=')
     if (id === 'street') {
