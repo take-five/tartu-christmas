@@ -3,8 +3,8 @@ import { act, face, goTo } from '../figures.js'
 
 const { at: [bx, bz], out: [ox, oz], width } = COCOA
 const from = (out, along) => [bx + ox * out + KUUTRI[0] * along, bz + oz * out + KUUTRI[1] * along]
-/** The place of the fox behind the counter, and the places of the queue before it, [x, z]. */
-export const SELLER = from(-0.15, 0)
+/** The places of the fox and of the queue, [x, z]. The fox serves before the counter, because the cups and the cloth would hide it behind that. */
+export const SELLER = from(2.05, -1.5)
 const [BEFORE, STEP] = [width / 2 + 1.05, 1.85]
 export const QUEUE = [0, 1, 2, 3].map((k) => from(BEFORE, k * STEP))
 /** Who has a cup goes back to the end on this way, outside the queue. */

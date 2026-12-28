@@ -163,10 +163,10 @@ test('the racers, their sledges and the watchers of the race touch no tree, benc
   delete globalThis.matchMedia
 })
 
-const alone = (plan, seconds, isBeside = () => false) => {
+const alone = (plan, seconds) => {
   globalThis.matchMedia = () => ({ matches: false })
   play((world, wake) => new WayScene(world, wake, { ...plan, dress: null }), plan.at, seconds, (people, t) => {
-    for (const p of people) if (!isBeside(p)) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id} after ${t.toFixed(1)} s at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}: ${room(p, p.motion.clip).toFixed(2)} m`)
+    for (const p of people) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id} after ${t.toFixed(1)} s at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}: ${room(p, p.motion.clip).toFixed(2)} m`)
     apart(people, `after ${t.toFixed(1)} s`)
   }, 1)
   delete globalThis.matchMedia
@@ -175,8 +175,7 @@ const alone = (plan, seconds, isBeside = () => false) => {
 test('the pupils behind the owl, the neighbours with shovels, the queue of the fox and the carriers of the tree have room', () => {
   alone(sneak, 70)
   alone(shovels, 40)
-  // The fox stands inside its booth.
-  alone(cocoa, 90, ({ character: { id } }) => id === 'w3')
+  alone(cocoa, 90)
   alone(longTree, 90)
 })
 
