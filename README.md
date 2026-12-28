@@ -9,7 +9,7 @@ Page: https://take-five.github.io/tartu-christmas/
 
 The page first asks which world to open, and loads only that one. `?city` or `?globe` at the end of the address opens one directly, and a link in the menu changes to the other.
 
-The snow globe has only the centre of Tartu, with Raekoja plats, the frozen river and Toome hill. Its code is in `src/globe/`. The town is frozen at first. The player wakes it at nine places along one way, with one press of E at each: a lantern at Kaarsild, the Leaning House, the bell of the town hall, Rüütli street, the university, the foot of Toome hill, Angel's Bridge, Devil's Bridge and the great bell in the cathedral ruins.
+The snow globe has only the centre of Tartu, with Raekoja plats, the frozen river and Toome hill. Its code is in `src/globe/`. The town is frozen at first. The player wakes it at nine places along one way, in any order, with one press of E at each: a lantern at Kaarsild, the Leaning House, the bell of the town hall, Rüütli street, the university, the foot of Toome hill, Angel's Bridge, Devil's Bridge and the great bell in the cathedral ruins.
 
 - `src/globe/wake/stages.js` has the list of places with their texts, and `districts.js` the part of the town that wakes at each.
 - `src/globe/path/way.js` has the streets between them, and `src/globe/places/` what the player presses.

@@ -14,23 +14,23 @@ const OWN = [
   { name: "Devil's Bridge", group: 'Old town and Toome hill', from: [-380, 25.9, 105], to: [-388, 28, 131] },
 ]
 
-/** Where the player stands when the page opens, by the number of awake stages: [x, z, height of the ground], and the point to which the view goes. */
-const STARTS = [
-  [[239.4, -94.6, -3.1], [170, -62, 5]],
-  [[227.6, -88.6, -2.6], [170, -62, 5]],
-  [[113.5, -46.6, -3.4], [72, -26, 0]],
-  [[9.5, -5, 0], [-11, -37, 2]],
-  [[-32, -99, -1.3], [-52, -99, 1]],
-  [[-117, -86, 0.8], [-110, -66, 2]],
-  [[-151, 10.2, 5.7], [-172, 12, 8]],
-  [[-265, 48.6, 16.1], [-281, 54, 19]],
-  [[-370, 98.5, 24.5], [-368.6, 80, 26]],
-]
+/** Where the player stands when the page opens, by the id of the stage that woke last: [x, z, height of the ground], and the point to which the view goes. */
+const FIRST = [[239.4, -94.6, -3.1], [170, -62, 5]]
+const STARTS = {
+  bridge: [[227.6, -88.6, -2.6], [170, -62, 5]],
+  house: [[113.5, -46.6, -3.4], [72, -26, 0]],
+  square: [[9.5, -5, 0], [-11, -37, 2]],
+  ruutli: [[-32, -99, -1.3], [-52, -99, 1]],
+  university: [[-117, -86, 0.8], [-110, -66, 2]],
+  music: [[-151, 10.2, 5.7], [-172, 12, 8]],
+  angel: [[-265, 48.6, 16.1], [-281, 54, 19]],
+  devil: [[-370, 98.5, 24.5], [-368.6, 80, 26]],
+  ruins: [[-443.8, -12, 27.3], [-442.5, 0.8, 28.5]],
+}
 /** The first view of the page. It is not one of the places of the town, so its name tells what it is for. */
 export function startOf(wake) {
-  const awake = wake.stages.filter((stage) => wake.has(stage)).length
-  if (awake === STARTS.length) return { ...OWN[0], name: 'The start', group: 'The way' }
-  const [[x, z, floor], [tx, tz, ty]] = STARTS[awake]
+  if (wake.isAllAwake) return { ...OWN[0], name: 'The start', group: 'The way' }
+  const [[x, z, floor], [tx, tz, ty]] = STARTS[wake.last?.id] ?? FIRST
   return { name: 'The start', group: 'The way', from: [x, floor + 1.7, z], to: [tx, ty, tz] }
 }
 
