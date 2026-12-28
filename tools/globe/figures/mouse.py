@@ -4,7 +4,7 @@ Its bones are in src/globe/path/scenes/bones.js."""
 import numpy as np
 import parts
 import wool
-from kit import GLOSS, METAL
+from kit import GLOSS, GLOW, METAL
 from parts import HALF, Wrap, fur, only
 from shape import TURN, ball, bar, egg, join, lathe, layers, mix, moved, noise, placed, rgb, rotation, smooth, spline, tube, unit, vec
 
@@ -14,7 +14,7 @@ Y0 = 0.68
 
 
 def make(fig):
-    fig.most = 15000
+    fig.most = 15500
     j = fig.joints
     way = unit(j['LHand'] - j['LForearm'])
     j['LFinger2'], j['LFinger01'], j['LToe0'] = j['LHand'] + way * 0.08, j['LHand'] + vec(-0.01, 0.05, 0), j['LFoot'] + vec(0.03, 0, 0.12)
@@ -325,3 +325,32 @@ def shelf(fig):
     for s in (1, -1):
         heap = lambda p: 0.004 * layers(p.p, 0.05, 7)
         fig.add('Snow' + 'LR'[s < 0], ball(at + vec(0.885 * s, 0.0, 0.01), (0.1, 0.05, deep * 1.04)), (12, 6), bone, rgb('#b9c3d8'), heap, density=0.35, counts=[(12, 6), (8, 4), (6, 3)])
+    backdrop(fig, at, bone, wide, deep)
+
+
+def backdrop(fig, at, bone, wide, deep):
+    """A painted night sky behind the mice with bulbs along its edge. A dark wall behind them hid the mice from 20 m."""
+    top = lambda x: 0.45 + 0.27 * np.sqrt(np.clip(1 - np.abs(x) ** 2.4, 0, 1))
+    back = -deep + 0.012
+
+    def sky(x, t, lift):
+        return at + np.stack([x * wide * 0.97, t * top(x) - 0.004, back + lift + 0 * x], -1)
+
+    def night(s):
+        q = s.p - at
+        x = q[..., 0] / (wide * 0.97)
+        rim = np.minimum(top(np.clip(x, -1, 1)) - q[..., 1], (1 - np.abs(x)) * wide)
+        blue = mix(rgb('#3f8a9c'), rgb('#1c3f66'), smooth(0.05, 0.62, q[..., 1])[..., None])
+        # Small stars of gold paint.
+        cell = q[..., :2] / 0.115
+        k = np.floor(cell)
+        place = lambda n: 0.25 + 0.5 * ((np.sin(k @ [12.9898, 78.233] + n) * 43758.5) % 1)
+        far = np.abs(cell - k - np.stack([place(0), place(5)], -1))
+        star = np.sqrt(far[..., 0]) + np.sqrt(far[..., 1]) < 0.34 + 0.12 * place(2)
+        blue = np.where(star[..., None], rgb('#f2c860'), blue)
+        return mix(wool.hues(blue, s.p, 0.07), rgb('#d9a040'), smooth(0.032, 0.026, rim)[..., None])
+    fig.add('Sky', parts.slab(sky, 0.022, 0.015), (24, 4), bone, night, density=0.62, counts=[(24, 4), (16, 3), (12, 2)], open_cage=0.8)
+    xs = np.linspace(-1, 1, 15) * 0.955
+    for i, x in enumerate(xs):
+        p = at + vec(x * wide * 0.97, float(top(np.array(x))) - 0.012, back + 0.026)
+        fig.add(f'Bulb{i}', ball(p, (0.017, 0.019, 0.015)), (7, 5), bone, '#ffcb70', flags=GLOW | GLOSS, density=0.4, counts=[(7, 5), (5, 3), (4, 2)])
