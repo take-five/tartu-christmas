@@ -68,7 +68,7 @@ export function createStory(wake, world) {
   const bird = new Bird()
   const glance = new Glance(walker)
   const flames = new Flames(FIRES, ground)
-  const fish = new Fish(terrain, [202, -72])
+  const fish = new Fish(terrain, [202, -72], prepare)
   const lanterns = new SkyLanterns(terrain, GREAT_BELL, points)
   scene.add(...tileSamples(materials), ...roomSamples(field), ...firs, ...Object.values(places).flatMap(({ meshes }) => meshes), ...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, guideLight.mesh, trail.mesh, bird.mesh, fish.mesh, flames.mesh, lanterns.mesh)
 
@@ -147,8 +147,8 @@ export function createStory(wake, world) {
     wake,
     route,
     places: feet,
-    /** The figures of the places as encounters, because the cover of the page waits for those. */
-    puppets: Object.fromEntries(Object.entries(places).filter(([, { puppet }]) => puppet).map(([id, { puppet }]) => [id, { prepare: () => puppet.ready, hide() {}, update() {} }])),
+    /** The figures of the places and the fish as encounters, because the cover of the page waits for those. */
+    puppets: Object.fromEntries([['fish', { puppet: fish }], ...Object.entries(places)].filter(([, { puppet }]) => puppet).map(([id, { puppet }]) => [id, { prepare: () => puppet.ready, hide() {}, update() {} }])),
     lead,
     guide,
     update(dt) {

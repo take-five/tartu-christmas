@@ -11,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from kit import WORN, Figure  # noqa: E402
 
-MAKERS = {**{name: name for name in ('hedgehog', 'townswoman', 'otter', 'helper', 'bear', 'owl', 'fox', 'student', 'townsman', 'snowman', 'tractor', 'angel', 'devil')}, 'him': 'students.him', 'her': 'students.her'}
+MAKERS = {**{name: name for name in ('hedgehog', 'townswoman', 'otter', 'helper', 'bear', 'owl', 'fox', 'student', 'townsman', 'snowman', 'tractor', 'angel', 'devil', 'fish')}, 'him': 'students.him', 'her': 'students.her'}
 # The height of the middle and of the face, and for a wide thing the distance of the camera. A view is the turn of the camera, its height above the place it looks at, its distance, that place, the lens and the size of the picture.
-FRAMES = {'hedgehog': (0.85, 1.14), 'townswoman': (0.8, 1.21), 'otter': (0.78, 1.22), 'helper': (0.68, 0.82), 'bear': (0.85, 1.16), 'owl': (0.85, 1.14), 'fox': (0.85, 1.22), 'student': (0.8, 1.22), 'townsman': (0.85, 1.22), 'him': (1.0, 1.4), 'her': (0.8, 1.1), 'snowman': (1.0, 1.6), 'tractor': (0.75, 0.95, 5.6), 'angel': (0.75, 1.07, 4.3), 'devil': (0.75, 1.08, 4.3)}
+FRAMES = {'hedgehog': (0.85, 1.14), 'townswoman': (0.8, 1.21), 'otter': (0.78, 1.22), 'helper': (0.68, 0.82), 'bear': (0.85, 1.16), 'owl': (0.85, 1.14), 'fox': (0.85, 1.22), 'student': (0.8, 1.22), 'townsman': (0.85, 1.22), 'him': (1.0, 1.4), 'her': (0.8, 1.1), 'snowman': (1.0, 1.6), 'tractor': (0.75, 0.95, 5.6), 'angel': (0.75, 1.07, 4.3), 'devil': (0.75, 1.08, 4.3), 'fish': (1.12, 1.17, 4.4)}
 
 
 def views(name, wanted):
@@ -21,6 +21,7 @@ def views(name, wanted):
     away = far[0] if far else middle * 4.2
     sides = {'front': 0.0, 'quarter': 0.62, 'side': 1.57, 'back': 3.5, 'other': -0.7}
     out = {k: (turn, 0.25, away, middle, 46) for k, turn in sides.items()}
+    out['above'] = (1.2, 2.4, away, middle, 46)
     out['face'] = (0.12, 0.06, 1.35, head, 46)
     out['cheek'] = (0.75, 0.1, 1.35, head, 46)
     out['near'] = (0.3, 0.0, 0.8, head, 46)
@@ -37,7 +38,7 @@ print(f'modelled in {time.time() - start:.0f} s')
 if mode == 'look':
     wear = [w for w in rest if w in WORN or w == 'Oh']
     wanted = [w for w in rest if w not in WORN and w != 'Oh'] or ['front', 'quarter', 'side', 'back']
-    fig.pictures(target, views(name, wanted), wear=wear, size=(760, 760) if set(wanted) & {'face', 'cheek', 'near'} else (520, 760))
+    fig.pictures(target, views(name, wanted), wear=wear, size=(760, 760) if set(wanted) & {'face', 'cheek', 'near'} else (760, 760) if name == 'fish' else (520, 760))
 else:
     from export import write
     fig.bake()

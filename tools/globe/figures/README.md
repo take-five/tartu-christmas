@@ -5,6 +5,7 @@ These scripts model figures of felt and wool in Blender for the page with `?glob
 - The crowd: `hedgehog.py`, `townswoman.py`, `otter.py`, `helper.py` (a päkapikk), `bear.py`, `owl.py`, `fox.py`, `student.py` and `townsman.py`. They play all 32 people of `public/people/manifest.json`. `src/globe/felt/figures/casting.js` says who plays whom. A child is a smaller copy, and the shader gives it a larger head.
 - The heroes: `students.py` (him and her, the Kissing Students) and `snowman.py`. They have bones of their own, see `src/globe/felt/heroes`.
 - `angel.py` and `devil.py`: the two on the bridges of Toome hill. Their bones are in `src/globe/places/bones.js`.
+- `fish.py`: four knitted fish in one model. `src/globe/path/Fish.js` takes it apart, and its bones are only the middles of the fish.
 - `tractor.py`: the wind-up snow tractor. Its bones are in `src/globe/felt/heroes/toyTractor.js`. The city keeps the tractor of `src/tractor`.
 
 Needs Blender 5.2 and `cwebp`. `BLENDER` can name another program file.
