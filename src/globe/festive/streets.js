@@ -8,7 +8,7 @@ const TO_STREET = [-0.309, -0.951]
 const turned = ([x, z]) => [x * DIR[0] + z * DIR[1], -x * DIR[1] + z * DIR[0]]
 /** The booth of the fox with hot chocolate looks at Küütri street, in the form of square/plan.js. */
 const COCOA_AT = [16.9, -112.5]
-export const COCOA = { at: COCOA_AT, out: TO_STREET, u: locate(...COCOA_AT)[0], v: locate(...COCOA_AT)[1], front: turned(TO_STREET), colour: '#a8665c', cloth: '#c23a40', goods: 'mugs', seed: 12, length: 3.3, width: 2.3 }
+export const COCOA = { at: COCOA_AT, out: TO_STREET, u: locate(...COCOA_AT)[0], v: locate(...COCOA_AT)[1], front: turned(TO_STREET), look: [1, 1, 0, 1], goods: ['Ginger'], length: 3.3, width: 2.3 }
 
 /** The gate on Kompanii street, the direction to the square through it, and the direction to its side. */
 export const TREE_GATE = (() => {

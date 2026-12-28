@@ -6,7 +6,7 @@ import { growIcicles } from './icicles.js'
 import { addHouse } from '../house/house.js'
 import { addLeaningHouse } from '../house/leaningHouse.js'
 import { addTownHall } from '../house/townHall.js'
-import { addBooth, lightBooth } from '../square/booth.js'
+import { addMugs, lightBooth } from '../square/booth.js'
 import { addArch } from '../festive/arch.js'
 import { COCOA } from '../festive/streets.js'
 import { sortBlocks } from '../blocks.js'
@@ -67,7 +67,10 @@ export function magic({ decks, terrain, landmarks }) {
     tile(ctx, { near, tx, tz, trees }) {
       if (near) for (const { x, z, height } of trees) heap(ctx.builders.snow, [x, z], ground, 0.7 + height * 0.05, 0.22 + height * 0.012)
       // The booth in Küütri street gets its snow with the houses.
-      if (tileOf(...COCOA.at).join() === [tx, tz].join()) addBooth(ctx, COCOA, ground)
+      if (tileOf(...COCOA.at).join() === [tx, tz].join()) {
+        lightBooth(ctx, COCOA, ground)
+        addMugs(ctx, COCOA, ground)
+      }
       enchant(ctx, { near, seed: tx * 1000 + tz })
       addEvent(ctx, { near, tx, tz, terrain, trees })
     },

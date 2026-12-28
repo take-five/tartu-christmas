@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { place } from '../../../square/layout.js'
 import { TREES } from '../../festive/hill.js'
+import { COCOA } from '../../festive/streets.js'
 import { floorUnder, propFrame } from '../../../square/propFrame.js'
 import { BOOTHS, PRESENTS, SPRUCES } from '../../square/plan.js'
 import { sender } from '../heroes/sender.js'
@@ -31,7 +32,7 @@ export const IN_BOX = 0.3
 
 function market(ground) {
   const places = Object.fromEntries(Object.keys(BOOTH_REST).map((name) => [name, []]))
-  for (const { u, v, front, length, width, look, goods } of BOOTHS) {
+  for (const { u, v, front, length, width, look, goods } of [...BOOTHS, COCOA]) {
     const f = propFrame(u, v, ...front)
     const y = floorUnder(f, length / 2, width / 2, ground)
     places.Booth.push({ at: [f.x, y, f.z], turn: f.angle, size: 1 / BOOTH, look })
