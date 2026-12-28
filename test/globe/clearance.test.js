@@ -9,8 +9,12 @@ import { Gathering } from '../../src/globe/path/Gathering.js'
 import { Otters, onEight } from '../../src/globe/path/Otters.js'
 import { WayScene } from '../../src/globe/path/scenes/WayScene.js'
 import { band } from '../../src/globe/path/scenes/band.js'
+import { cocoa } from '../../src/globe/path/scenes/cocoa.js'
 import { helpers } from '../../src/globe/path/scenes/helpers.js'
+import { longTree } from '../../src/globe/path/scenes/longTree.js'
 import { race } from '../../src/globe/path/scenes/race.js'
+import { shovels } from '../../src/globe/path/scenes/shovels.js'
+import { sneak } from '../../src/globe/path/scenes/sneak.js'
 import { students } from '../../src/globe/path/scenes/students.js'
 import { SNOWMAN } from '../../src/globe/square/plan.js'
 import { VISITORS } from '../../src/globe/square/visitors.js'
@@ -120,7 +124,7 @@ test('nobody of a standing scene is in a thing', () => {
 function play(make, [x, z], seconds, look, seed) {
   let isAwake = false
   const cast = new Cast(characters, rng(seed))
-  const scene = make({ city, scene: new THREE.Scene(), field: { matte: (material) => material }, materials: { paint: new THREE.MeshBasicMaterial(), fabric: new THREE.MeshBasicMaterial() }, people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
+  const scene = make({ city, scene: new THREE.Scene(), field: { matte: (material) => material }, materials: { paint: new THREE.MeshBasicMaterial(), fabric: new THREE.MeshBasicMaterial(), snow: new THREE.MeshBasicMaterial() }, people: () => ({ cast }) }, { isAwake: () => isAwake, tell() {} })
   for (let t = -1; t < seconds; t += 0.1) {
     isAwake = t >= 0
     scene.update(0.1, { x, z, y: walk(x, z, 50) })
@@ -157,6 +161,23 @@ test('the racers, their sledges and the watchers of the race touch no tree, benc
     apart(people, `after ${t.toFixed(1)} s`)
   }, 1)
   delete globalThis.matchMedia
+})
+
+const alone = (plan, seconds, isBeside = () => false) => {
+  globalThis.matchMedia = () => ({ matches: false })
+  play((world, wake) => new WayScene(world, wake, { ...plan, dress: null }), plan.at, seconds, (people, t) => {
+    for (const p of people) if (!isBeside(p)) assert.ok(room(p, p.motion.clip) > -TOUCH, `${p.character.id} after ${t.toFixed(1)} s at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}: ${room(p, p.motion.clip).toFixed(2)} m`)
+    apart(people, `after ${t.toFixed(1)} s`)
+  }, 1)
+  delete globalThis.matchMedia
+}
+
+test('the pupils behind the owl, the neighbours with shovels, the queue of the fox and the carriers of the tree have room', () => {
+  alone(sneak, 70)
+  alone(shovels, 40)
+  // The fox stands inside its booth.
+  alone(cocoa, 90, ({ character: { id } }) => id === 'w3')
+  alone(longTree, 90)
 })
 
 test('the helpers at the fir tree touch no wall and not each other', () => {

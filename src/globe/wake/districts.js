@@ -29,7 +29,7 @@ export const SQUARE = {
   leaves: street(17, [116, -57], [109, -61]),
   last: { at: place(TREE.u, TREE.v), reach: TREE.radius + 1.2, height: TREE.height },
 }
-export const RUUTLI = { id: 'ruutli', from: SWITCH, areas: [street(24, [-20, -62], [-34, -104], [-58, -180]), street(20, [-36, -102], [-100, -83])] }
+export const RUUTLI = { id: 'ruutli', from: SWITCH, areas: [street(24, [-20, -62], [-34, -104], [-58, -180]), street(20, [-36, -102], [-100, -83]), street(26, [-34, -104], [30, -124])] }
 export const UNIVERSITY = { id: 'university', from: OWL, areas: [street(30, [-131, -150], [-122, -84], [-94, -28], [-88, -12]), street(20, [-96, -20], [-124, -7]), street(32, [-138, -130], [-134, -90]), street(18, [-88, -12], [-60, -14])] }
 export const HILLFOOT = { id: 'music', from: BAND, areas: [street(32, [-94, -14], [-150, 6], [-205, 28], [-232, 38]), street(38, [-150, 20], [-136, 86])] }
 export const ANGELS = { id: 'angel', from: ANGEL, areas: [street(34, [-228, 36], [-284, 57], [-346, 84])] }

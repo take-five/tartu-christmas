@@ -3,9 +3,8 @@ import { crownRadius, outline } from '../../city/spruce/size.js'
 import { rgb } from '../../geo/MeshBuilder.js'
 import { smallSpruce } from '../../geo/spruce.js'
 import { rng } from '../../random.js'
-import { beam } from '../../square/propFrame.js'
 import { heap } from '../magic/drifts.js'
-import { COLOURS, bauble, berries, crate, goldStar, ribbonBow } from './trimmings.js'
+import { COLOURS, bauble, berries, crate, goldStar } from './trimmings.js'
 
 const [PALE, BARK, CUT, CHAR] = ['#c99a62', '#4a3428', '#c49660', '#2a1a14'].map(rgb)
 const PINE = PALE.map((c) => c * 1.4)
@@ -96,34 +95,6 @@ export function lightSpruce(ctx, tree, near) {
   strings(ctx, [x, y + 0.3, z], (height - base) * 0.96, (t) => radius * outline(t) * 0.97 + 0.06, near ? 260 : 110, 8, 0.055)
   for (const n of [[1, 0, 0], [0, 0, 1]]) for (const k of [-1, 1]) goldStar(ctx, [x, tree.y + height + 0.25, z], n.map((c) => c * k), 0.42)
   for (const a of [0, 2.1, 4.2]) ctx.field.add(x + Math.cos(a) * (radius + 0.5), tree.y + 1.8, z + Math.sin(a) * (radius + 0.5), '#ffad5c', 26, 11)
-}
-
-/** The gate of the race: two posts with stripes, a rope with small flags and lamps, and a star in the middle. */
-export function addFinish(ctx, ground, near) {
-  const { posts, high } = FINISH
-  const feet = posts.map(([x, z]) => [x, ground(x, z), z])
-  const top = Math.max(...feet.map(([, y]) => y)) + high
-  for (const [x, y, z] of feet) {
-    beam(ctx.wood, [x, y - 0.3, z], [x, top + 0.1, z], 0.075, PINE)
-    ctx.laid.add(ball, at(x, top + 0.14, z, 0.17, 0.1), SNOW)
-    ctx.colliders.push({ x, z, r: 0.12 })
-    ctx.field.add(x, top - 0.6, z - 0.5, '#ffa552', 26, 10)
-    if (!near) continue
-    for (let k = 0; k < 12; k++) beam(ctx.fabric, [x - 0.08, y + 0.2 + k * 0.24, z - 0.08], [x + 0.08, y + 0.32 + k * 0.24, z + 0.08], 0.05, COLOURS.RED)
-    ribbonBow(ctx, [x, top - 0.35, z - 0.12], [0, 0, -1], 0.3, { ends: 1.8 })
-  }
-  const [[ax, , az], [bx, , bz]] = feet
-  const rope = (t) => [ax + (bx - ax) * t, top - 1.1 * 4 * t * (1 - t) * 0.5, az + (bz - az) * t]
-  const parts = 26
-  for (let k = 0; k < parts; k++) {
-    const [a, b] = [rope(k / parts), rope((k + 1) / parts)]
-    beam(ctx.fabric, a, b, 0.018, PINE)
-    ctx.bulbs.add(a[0], a[1] + 0.06, a[2], WARM, 0.05, 0.5)
-    const flag = [a, b, [(a[0] + b[0]) / 2, a[1] - 0.42, a[2]]]
-    for (const n of [-1, 1]) ctx.fabric.poly((n > 0 ? [flag[0], flag[2], flag[1]] : flag).map(([x, y, z]) => [x, y, z + n * 0.004]), [0, 0, n], k % 2 ? COLOURS.RED : [0.8, 0.72, 0.56])
-  }
-  const [x, y, z] = rope(0.5)
-  for (const n of [-1, 1]) goldStar(ctx, [x, y + 0.5, z], [0, 0, n], 0.45)
 }
 
 /** Strings of light lie on the snow on both sides of the race, so that the whole slope is in sight from the street. */

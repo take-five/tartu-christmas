@@ -1,6 +1,7 @@
 import { ROOM, connect, pointOn } from '../people/network.js'
 import { LANTERNS } from './path/way.js'
 import { BOX, FIRES, LOG, TREES } from './festive/hill.js'
+import { ROOMS } from './festive/streets.js'
 import { SNOW_LANTERNS } from './festive/snowLanterns.js'
 import { TAKEN } from './square/plan.js'
 import { OWL, SWITCH } from './wake/districts.js'
@@ -11,7 +12,7 @@ export const HALF = 0.6
 const CORNER = 1.05
 /** Circles { at, r } around things of the globe beside the paths, which the middle of a figure stays out of. */
 export const THINGS = [
-  ...TAKEN,
+  ...TAKEN, ...ROOMS,
   ...SNOW_LANTERNS.map((at) => ({ at, r: 0.42 + HALF })), ...Object.values(LANTERNS).flat().map((at) => ({ at, r: 0.12 + HALF })), { at: OWL, r: 1.1 + HALF }, { at: SWITCH, r: 0.42 + HALF },
   ...FIRES.map((at) => ({ at, r: LOG + HALF })), ...TREES.map(({ at }) => ({ at, r: BOX * 1.45 + HALF })),
 ]

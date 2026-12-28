@@ -8,9 +8,11 @@ import { addLeaningHouse } from '../house/leaningHouse.js'
 import { addTownHall } from '../house/townHall.js'
 import { addBooth } from '../square/booth.js'
 import { addArch } from '../festive/arch.js'
+import { COCOA } from '../festive/streets.js'
 import { addEvent } from '../festive/event.js'
 import { KAARSILD, dressBridge } from '../festive/bridge.js'
 import { addRopePost } from '../festive/ropePost.js'
+import { tileOf } from '../../tiles/grid.js'
 import { BOOTHS } from '../square/plan.js'
 import { addProps } from '../square/props.js'
 
@@ -59,6 +61,8 @@ export function magic({ decks, terrain, landmarks }) {
     },
     tile(ctx, { near, tx, tz, trees }) {
       if (near) for (const { x, z, height } of trees) heap(ctx.builders.snow, [x, z], ground, 0.7 + height * 0.05, 0.22 + height * 0.012)
+      // The booth in Küütri street gets its snow with the houses.
+      if (tileOf(...COCOA.at).join() === [tx, tz].join()) addBooth(ctx, COCOA, ground)
       enchant(ctx, { near, seed: tx * 1000 + tz })
       addEvent(ctx, { near, tx, tz, terrain, trees })
     },

@@ -3,7 +3,9 @@ import { postsOn } from '../path/way.js'
 import { BAND, GREAT_BELL, LANTERN, OWL, SWITCH } from '../wake/districts.js'
 import { addBellFrame } from './bellFrame.js'
 import { addBigLantern } from './bigLantern.js'
-import { FINISH, FIRES, SPRUCE, TEA, TREES, addFinish, addFire, addHillTree, addSides, addTeaTable, lightSpruce } from './hill.js'
+import { addGate } from './gate.js'
+import { FINISH, FIRES, SPRUCE, TEA, TREES, addFire, addHillTree, addSides, addTeaTable, lightSpruce } from './hill.js'
+import { TREE_GATE } from './streets.js'
 import { SNOW_LANTERNS, addSnowLantern } from './snowLanterns.js'
 import { addBandStage, addOwlStand, addSwitchPost } from './stands.js'
 import { GARLANDS, addStreetGarland } from './streetLights.js'
@@ -21,9 +23,10 @@ function placesIn(terrain) {
   for (const foot of Object.values(postsOn(terrain)).flat()) put([foot[0], foot[2]], (ctx, near) => addTrailPost(ctx, foot, near))
   for (const at of FIRES) put(at, (ctx, near) => addFire(ctx, at, terrain.ground, near))
   for (const tree of TREES) put(tree.at, (ctx, near) => addHillTree(ctx, tree, terrain.ground, near))
-  put(FINISH.posts[0], (ctx, near) => addFinish(ctx, terrain.ground, near))
+  put(FINISH.posts[0], (ctx, near) => addGate(ctx, FINISH, terrain.ground, near))
   put(FINISH.posts[0], (ctx) => addSides(ctx, terrain.ground))
   put(TEA, (ctx, near) => addTeaTable(ctx, terrain.ground, near))
+  put(TREE_GATE.posts[0], (ctx, near) => addGate(ctx, TREE_GATE, terrain.ground, near))
   return placed
 }
 
