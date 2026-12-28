@@ -337,7 +337,9 @@ class Figure:
     def pictures(self, path, views, size=(520, 760), samples=48, wear=()):
         scene = bpy.context.scene
         use_gpu(scene, samples)
-        light_scene(scene)
+        # Some files have models that hang below 0.
+        lowest = min(o.bound_box[k][2] + o.location[2] for name in self.fine for o in self.fine[name] for k in (0, 6))
+        light_scene(scene, min(0.0, lowest))
         own = {w.rstrip('123') for w in wear}
         worn = {'all', *wear} | {w for w in ('hat1', 'neck1', 'work') if w.rstrip('1') not in own and not (w == 'work' and 'free' in own)}
         for name, objects in self.fine.items():
@@ -496,10 +498,10 @@ def blender_matrix(m):
     return Matrix((turn @ np.asarray(m, float) @ turn.T).tolist())
 
 
-def light_scene(scene):
+def light_scene(scene, low=0.0):
     if scene.objects.get('ground'):
         return
-    bpy.ops.mesh.primitive_plane_add(size=30)
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, low))
     ground = bpy.context.object
     ground.name = 'ground'
     m = bpy.data.materials.new('snow')

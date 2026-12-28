@@ -53,7 +53,7 @@ def make(fig):
             z = -0.33 - 0.17 * (1 - t) - lift + 0.03 * x * x
             q = np.stack([x * w, y, z], -1)
             return q @ rotation(y=a).T
-        fig.add(f'Tail{i}', parts.slab(blade, 0.018, 0.12), (10, 5), only('Pelvis'), lambda s: wool.hues(mix(rgb(DARK), rgb(BROWN), smooth(0.1, 0.8, s.v)[..., None]), s.p, 0.1), lambda s: 0.0016 * np.sin((s.v * 26 + np.abs(s.u - 0.37) * 14) * TURN) + 0.004 * np.exp(-((s.u - 0.37) / 0.02) ** 2), density=0.7, open_cage=0.8, counts=[(10, 5), (6, 2), (5, 1)], dye='dark', slot='fur')
+        fig.add(f'Tail{i}', parts.slab(blade, 0.018, 0.12), (10, 5), only('Pelvis'), lambda s: wool.hues(mix(rgb(DARK), rgb(BROWN), smooth(0.1, 0.8, s.v)[..., None]), s.p, 0.1), lambda s: 0.0016 * np.sin((s.v * 26 + np.abs(s.u - 0.37) * 14) * TURN) + 0.004 * np.exp(-((s.u - 0.37) / 0.02) ** 2), density=0.7, open_cage=0.8, counts=[(10, 5), (6, 2), (5, 1)], dye='dark', slot='fur', worn='free')
     hip, knee, ankle = j['LThigh'], j['LCalf'], j['LFoot']
     fig.add('Leg', tube([hip + [0, 0.0, 0], knee, ankle + [0, 0.05, 0]], [[0, 0.13], [0.5, 0.11], [1, 0.085]], round_ends=False), (11, 5), parts.leg(fig), lambda s: wool.hues(rgb(PALE), s.p, 0.13), lambda s: wool.felt(s.p, 0.003), both=True, fibres=fur(7000, 0.034, 0.0012, 0.85, down, 0.3, 0.2), density=0.5, counts=[(11, 5), (6, 3), (5, 1)], dye='dark', slot='fur')
     # Galoshes over felt spats.

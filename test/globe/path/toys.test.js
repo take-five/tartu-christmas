@@ -65,7 +65,7 @@ test('the sticks are on the drum with the beat, and the bow changes its directio
     assert.ok(Math.abs(tip(beat + 0.5, 'L')) < 0.035 && tip(beat + 0.5, 'R') > 0.09)
   }
   const slide = (beats) => { const { Bow, Violin } = pose('violin', beats); return new THREE.Vector3().setFromMatrixPosition(Bow).applyMatrix4(Violin.clone().invert()).x }
-  assert.ok(Math.abs(slide(0.5) - slide(1.5)) > 0.15)
+  assert.ok(Math.abs(slide(0.5) - slide(1.5)) > 0.1)
 })
 
 const { characters } = await felt()

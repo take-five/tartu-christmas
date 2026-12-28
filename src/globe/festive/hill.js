@@ -112,6 +112,9 @@ export function addSides(ctx, ground) {
 
 /** A box with a pot of tea and mugs, for the monk in the ruins, [x, z]. */
 export const TEA = [-449.7, -25.6]
+/** The height of its cloth over the ground, and the places of the mugs around the pot, in metres. The pot and the mugs are of felt, see felt/things/place.js. */
+export const CLOTH = 0.69
+export const CUPS = [[0.26, 0.16], [-0.24, 0.2], [0.05, 0.27]]
 export function addTeaTable(ctx, ground, near) {
   const [x, z] = TEA
   const y = ground(x, z)
@@ -120,16 +123,6 @@ export function addTeaTable(ctx, ground, near) {
   ctx.field.add(x, y + 1.4, z + 0.5, '#ffb066', 22, 8)
   if (!near) return
   ctx.fabric.add(new THREE.CylinderGeometry(0.42, 0.46, 0.05, 20), at(x, y + 0.66, z), COLOURS.RED)
-  const pot = (geometry, dx, dy, dz, colour) => ctx.paint.add(geometry, at(x + dx, y + 0.69 + dy, z + dz), colour)
-  const blue = rgb('#3f6f8e')
-  pot(new THREE.SphereGeometry(0.17, 16, 12), 0, 0.15, 0, blue)
-  pot(new THREE.SphereGeometry(0.035, 8, 6), 0, 0.35, 0, COLOURS.GOLD)
-  pot(new THREE.CylinderGeometry(0.02, 0.035, 0.2, 8).rotateZ(-0.9), 0.21, 0.19, 0, blue)
-  pot(new THREE.TorusGeometry(0.09, 0.018, 6, 14), -0.19, 0.16, 0, blue)
-  for (const [dx, dz] of [[0.26, 0.16], [-0.24, 0.2], [0.05, 0.27]]) {
-    pot(new THREE.CylinderGeometry(0.055, 0.045, 0.1, 12), dx, 0.05, dz, [0.85, 0.8, 0.7])
-    pot(new THREE.CylinderGeometry(0.045, 0.045, 0.004, 12), dx, 0.1, dz, [0.3, 0.12, 0.04])
-  }
   ctx.glow.add(new THREE.ConeGeometry(0.03, 0.1, 6), at(x - 0.1, y + 0.9, z - 0.24), [5, 2.4, 0.7])
   ctx.paint.add(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 8), at(x - 0.1, y + 0.77, z - 0.24), [0.85, 0.8, 0.7])
 }

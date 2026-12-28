@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dress, packLook } from '../src/people/look.js'
+import { dress, isSeated, packLook } from '../src/people/look.js'
 import { rng } from '../src/random.js'
 
 const woman = { age: 'adult', sex: 'female', hair: ['#5f4028', '#c9a468'], extras: ['pack', 'bag'], check: true }
@@ -44,4 +44,12 @@ test('a look becomes eight numbers that a 32-bit float holds exactly', () => {
   const staff = packLook({ ...look, carried: null, check: false, scarfBand: false, noHat: true, noScarf: true, apron: true }, false, 'bright')
   assert.equal(staff[7], 64 + 256 + 512 + 32768)
   assert.equal(new Float32Array(staff)[7], staff[7])
+})
+
+test('only somebody on a seat with a back has the bit that hides a tail', () => {
+  const look = { coat: '#ffffff', hat: '#000001', scarf: '#010000', trousers: '#123456', shoes: '#654321', hair: '#abcdef', bag: '#fffffe' }
+  for (const clip of ['sit', 'sit_b', 'dine_a', 'reins', 'drive']) assert.ok(isSeated({ clip }), clip)
+  for (const clip of ['walk_a', 'skate', 'rideHigh', 'rideLow', 'serve', 'drink']) assert.ok(!isSeated({ clip }), clip)
+  assert.equal(packLook(look, false, 'room', true)[7], 65536 + 131072)
+  assert.equal(packLook(look, false, null, false)[7], 0)
 })

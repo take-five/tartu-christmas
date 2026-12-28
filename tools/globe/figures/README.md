@@ -11,6 +11,7 @@ These scripts model figures of felt and wool in Blender for the page with `?glob
 - `tractor.py`: the wind-up snow tractor. Its bones are in `src/globe/felt/heroes/toyTractor.js`. The city keeps the tractor of `src/tractor`.
 - `pony.py` and `coach.py`: the horse carriage as a toy. Both move on the bones of `src/carriage/model/Rig.js`, and `src/globe/felt/heroes/carriage/bones.js` has their places in the models. The reins and the shafts are in `pony.py`. The city keeps the horse and the carriage of `src/carriage`.
 - `gifts.py`: two piles of presents and a small fir. They stand beside each other in one file, and `src/globe/felt/things/Copies.js` draws copies of each one. Their places in the file are in `src/globe/felt/things/rest.js`.
+- `bell.py`, `sledges.py` and `square.py`: the bells with their rope and one half of the frame, all sledges with a metre of cord, and a glass ball, a bench, a mug and a teapot. `Copies.js` draws them too, and its `put()` moves a copy. `src/globe/felt/things/Bell.js` and `Sledges.js` do this for each frame. A model that is too large for the box of a figure has a smaller size in the file, and `rest.js` has the factor.
 - `booth.py`: a booth of the market in half its size, and four boards with goods. `src/globe/felt/things/place.js` puts the boards on the counter and on the shelf, and `src/globe/square/plan.js` chooses the goods and the colours of each booth.
 - `leaning.py`: the face of the Leaning House in half its size. Its bones are in `src/globe/places/bones.js`, and `src/globe/places/house.js` moves it.
 
@@ -47,7 +48,7 @@ The shadow in the colour is only that between threads. `bounced()` in `export.py
 A copy costs no material and no draw call of its own. The colours of the clothes that a person has in `people/look.js` choose from two things:
 
 - `slot` of a piece (coat, hat, fur, cloth) has four colours in `dyes` of `builds.js`. The first one must be the colour of the piece in the script. A light first colour gives the other three more choice, because the page multiplies. White becomes brown in this way. A piece with `dye='dark'` therefore keeps its light parts, for example the cheeks of the fox. For fur the first colour is only a measure: a neutral grey, and a lighter one makes the fur lighter.
-- `worn` of a piece is `hat1`, `hat2`, `neck1` and so on. A copy has one hat and one scarf. The mesh has all of them, and the page hides the rest. `work` is only for somebody in an apron, see `hasApron` in `builds.js`, and `free` only for somebody without one. A tail is `free`, because it goes through the back of a seat.
+- `worn` of a piece is `hat1`, `hat2`, `neck1` and so on. A copy has one hat and one scarf. The mesh has all of them, and the page hides the rest. `work` is only for somebody in an apron, see `hasApron` in `builds.js`, and `free` only for somebody without one who does not sit on a seat with a back. A tail is `free`, because it goes through the back.
 
 ## Another figure
 

@@ -17,7 +17,7 @@ const STICK = vec(Math.cos(BRUSH.yaw), 0, -Math.sin(BRUSH.yaw))
 const [CLICK, TEETH] = [1.25 / 6, 24]
 /** The key moves in this share of the time between two clicks and then waits. */
 const MOVES = 0.45
-/** The tail of the otter would go through the seat and hide the key. The bit of an apron hides it, see `free` in tools/globe/figures. */
+/** The tail of the otter would go through the seat and hide the key. Everybody on a seat has none, see people/look.js. The bit of an apron chooses its hat. */
 const DRIVER = { id: 'm8', scale: 1, look: { coat: '#2f6f8a', hat: '#a3262a', scarf: '#a3262a', trousers: '#33363f', shoes: '#5a3c24', hair: '#4a3a2a', bag: '#1f2126', apron: true } }
 const { floor, min, max, sin, cos, PI, hypot } = Math
 

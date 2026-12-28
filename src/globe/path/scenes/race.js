@@ -1,10 +1,12 @@
 import * as THREE from 'three'
-import { KINDS, Sleds } from '../../../kassitoome/sleds.js'
+import { KINDS } from '../../../kassitoome/sleds.js'
 import { slopeAt } from '../../../kassitoome/slope.js'
+import { sender } from '../../felt/heroes/sender.js'
+import { Sledges } from '../../felt/things/Sledges.js'
+import { BALE } from '../../felt/things/rest.js'
 import { Shine } from '../../places/Shine.js'
 import { Line } from '../Line.js'
 import { act, face, goTo } from '../figures.js'
-import { SEAT, largeSledge, rope, stretch } from './sledge.js'
 
 /** The ways down Toome hill to the gate of the race, [x, z]. The last one is for the bear. They pull their sledges up on the same ways. */
 export const LANES = [
@@ -37,7 +39,7 @@ function sit(figure, ground, dt) {
   const [[x, z], [ax, az]] = [line.at(s), line.at(Math.min(line.length, s + 1.2))]
   if (Math.hypot(ax - x, az - z) > 0.2) figure.heading = Math.atan2(ax - x, az - z)
   const slope = slopeAt(ground, x, z, figure.heading)
-  const lift = figure.isBear ? SEAT - RECORDED * figure.scale : KINDS[kind].lift
+  const lift = figure.isBear ? BALE - RECORDED * figure.scale : KINDS[kind].lift
   Object.assign(figure, { x, z, y: slope.y, pitch: slope.pitch, roll: slope.roll, lift, speed: figure.v, sled: { x, z, heading: figure.heading } })
   act(figure, figure.isBear ? 'reins' : KINDS[kind].act, dt)
 }
@@ -152,17 +154,15 @@ export const race = {
     racer('c1', 0, 30, 0, 0), racer('c6', 1, 22, 1, 1), racer('c4', 2, 26, 3, 3),
     ...WATCHERS.map((at, k) => ({ ids: [['w1'], ['m11']][k], at, to: [-133, 40] })),
   ],
-  prepare({ scene, field, materials, terrain: { ground } }) {
-    const [sledge, cord] = [largeSledge().mesh(materials.paint), rope().mesh(materials.fabric)]
-    for (const mesh of [sledge, cord]) Object.assign(mesh, { visible: false })
+  prepare({ terrain: { ground }, ...world }) {
     // A lamp on each sledge shows from the way who is where.
     const lamps = Array.from({ length: LANES.length }, () => new Shine([1, 0.55, 0.2], 0.7))
-    scene.add(sledge, cord, ...lamps.map(({ mesh }) => mesh))
+    world.scene.add(...lamps.map(({ mesh }) => mesh))
     const state = { stage: null, clock: 0 }
-    const sleds = new Sleds(scene, field, 12)
-    return { ground, sleds, sledge, cord, lamps, state, rest: () => { for (const mesh of [sledge, cord, ...lamps.map((lamp) => lamp.mesh)]) mesh.visible = false; state.stage = null; sleds.update([]) } }
+    const sledges = new Sledges(world, sender(world), { small: LANES.length - 1, large: true })
+    return { ready: sledges.ready, ground, sledges, lamps, state, rest: () => { for (const { mesh } of lamps) mesh.visible = false; state.stage = null; sledges.rest() } }
   },
-  play({ figures, isAwake, dt, player, walk, wake, ground, sleds, sledge, cord, lamps, state }) {
+  play({ figures, isAwake, dt, player, walk, wake, ground, sledges, lamps, state }) {
     const [bear, ...rest] = figures
     const others = rest.slice(0, 3)
     const racers = [bear, ...others]
@@ -189,26 +189,21 @@ export const race = {
         act(figure, state.stage === 'party' || state.clock % 7 < 3 ? 'pose-wave' : 'talk', dt)
       }
     }
-    sleds.update(others, ground, player)
+    sledges.update({ children: others, ground, eye: player, ...largeOf(bear, state.stage === 'climbs', ground) })
     racers.forEach(({ sled: { x, z, heading } }, k) => {
       const [ax, az] = [x + Math.sin(heading) * 0.6, z + Math.cos(heading) * 0.6]
       lamps[k].put({ x: ax, y: ground(ax, az) + 0.45, z: az }, ground(ax, az), isAwake ? 0.22 : 0)
     })
-    drawSledge(bear, state.stage === 'climbs', { ground, sledge, cord })
   },
 }
 
-function drawSledge(bear, isPulled, { ground, sledge, cord }) {
-  const { sled: { x, z, heading } } = bear
+/** The place of the sledge of the bear, and its cord while it is pulled. */
+function largeOf(bear, isPulled, ground) {
+  const { x, z, heading } = bear.sled
   const lean = slopeAt(ground, x, z, heading, 0.6, 0.32)
-  sledge.position.set(x, lean.y, z)
-  sledge.rotation.set(lean.pitch, heading, lean.roll, 'YXZ')
-  sledge.visible = true
-  cord.visible = isPulled
-  if (!isPulled) return
-  sledge.updateMatrixWorld()
-  const from = new THREE.Vector3(0, 0.4, 0.8).applyMatrix4(sledge.matrixWorld)
+  const large = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(lean.pitch, heading, lean.roll, 'YXZ')).setPosition(x, lean.y, z)
+  if (!isPulled) return { large }
   const [sin, cos] = [Math.sin(bear.heading), Math.cos(bear.heading)]
-  const hand = new THREE.Vector3(bear.x - cos * 0.42, bear.y + 0.85, bear.z + sin * 0.42)
-  stretch(cord, from, hand)
+  const to = new THREE.Vector3(bear.x - cos * 0.42, bear.y + 0.85, bear.z + sin * 0.42)
+  return { large, pull: { from: new THREE.Vector3(0, 0.4, 0.8).applyMatrix4(large), to, thick: 1.4 } }
 }

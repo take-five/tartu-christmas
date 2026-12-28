@@ -3,7 +3,7 @@ import { placeOf } from './gear/bone.js'
 import { packFace } from './expression.js'
 import { packGaze } from './gaze.js'
 import { MIDDLE, NEAREST, pickLevels } from './levels.js'
-import { packLook } from './look.js'
+import { isSeated, packLook } from './look.js'
 import { contactMaterial } from './material.js'
 import { rows } from './playback.js'
 
@@ -107,7 +107,7 @@ class Batch {
     this.poses.array.set(rows(person.motion, person.character.clips), i * 3)
     this.lives.array.set(packGaze(person.gaze), i * 4)
     this.faces.array.set(packFace(person.gaze?.face), i * 4)
-    const numbers = packLook(person.look, person.act === 'drink', person.light)
+    const numbers = packLook(person.look, person.act === 'drink', person.light, isSeated(person.motion))
     this.dressA.array.set(numbers.slice(0, 4), i * 4)
     this.dressB.array.set(numbers.slice(4), i * 4)
   }

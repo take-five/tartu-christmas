@@ -22,7 +22,9 @@ export const PLAYERS = [
 /** The hats are larger than in the model and stand higher, or the ears would hide them. */
 const [HAT_SIZE, HIGHER] = [1.3, 0.025]
 /** The violin is larger than in the model, because it is the smallest instrument. */
-const VIOLIN = 1.2
+const VIOLIN = 1.4
+/** The bulbs along the board behind them, see material.js. */
+const BULBS = 2.4
 const HATS = ['Beret', 'Bowler', 'Bobble', 'Ribbon']
 const TOOLS = ['Violin', 'Bow', 'Bass', 'Trumpet', 'Drum', 'LStick', 'RStick']
 /** A bone of size 0 has no normals. */
@@ -49,10 +51,11 @@ const on = (matrix, ...p) => vec(...p).applyMatrix4(matrix)
 export const PLAYS = {
   /** One stroke of the bow on each beat. */
   violin({ beats, k, body }) {
-    const way = vec(0.5, 0.02, 0.86)
-    const violin = framed(vec(0.085, 0.505, 0.115), way, vec(-0.3, 1, 0)).premultiply(body).scale(vec(VIOLIN, VIOLIN, VIOLIN))
-    const stroke = 0.16 + 0.095 * k * sin(PI * beats) + 0.05 * (1 - k)
-    const over = on(violin, 0, 0.13, 0.063 + 0.07 * (1 - k))
+    // The strings look at the audience, or only the thin edge of the violin would be seen.
+    const way = vec(0.84, -0.12, 0.42)
+    const violin = framed(vec(-0.015, 0.49, 0.155), way, vec(-0.05, 0.6, 0.8)).premultiply(body).scale(vec(VIOLIN, VIOLIN, VIOLIN))
+    const stroke = 0.125 + 0.08 * k * sin(PI * beats)
+    const over = on(violin, 0, 0.13, 0.063 + 0.025 * (1 - k))
     const [side, out] = [0, 2].map((axis) => vec().setFromMatrixColumn(violin, axis).normalize())
     // The strings look a little to its right side, where the bow is.
     const bow = framed(over.clone().addScaledVector(side, stroke), side.clone().negate().addScaledVector(out, 0.35 * (1 - k)), out)
@@ -115,7 +118,8 @@ export function poseMouse(joints, { plays, hat }, { beats = 0, k = 0, bow = 0, b
   // One foot beats the time.
   joints.turn('RFoot', null, [-0.35 * k * (1 - down), 0, 0])
   joints.turn('LFoot')
-  joints.turn('Tail0', 'Body', [-bends, 0.12 * sin(phase * 0.5 + time * 0.4), 0])
+  // It goes to the side, because the board is close behind it.
+  joints.turn('Tail0', 'Body', [-bends, 1.25 + 0.12 * sin(phase * 0.5 + time * 0.4), 0])
   joints.turn('Tail1', 'Tail0', [0, 0.2 * sin(time * 0.9), 0])
   joints.turn('Tail2', 'Tail1', [0.1 * sin(time * 1.7), 0, 0.3 * k * sin(phase) + 0.12 * sin(time * 1.1)])
   for (const name of HATS) {
@@ -140,7 +144,7 @@ export function poseMouse(joints, { plays, hat }, { beats = 0, k = 0, bow = 0, b
 }
 
 /**
- * Four mice with instruments on a shelf below a window. They are 0.55 m high with their ears at size 1, and the shelf is 2.1 m long and 0.44 m deep.
+ * Four mice with instruments on a shelf below a window. They are 0.55 m high with their ears at size 1, and the shelf is 2.1 m long and 0.44 m deep, with a board behind them that is 0.8 m high.
  * Wait for `ready` before the first picture. All of them share one file and its picture.
  */
 export class Mice {
@@ -158,7 +162,7 @@ export class Mice {
       const dyes = dyesOf({ coat: [VEST, player.coat], hat: [FELT, player.cap], fur: [FUR, player.fur] })
       // A puppet has the first of the four colours of each slot.
       const worn = dyes.map((_, i) => dyes[i % 4 ? i : i + 1])
-      const puppet = new FeltPuppet(world.field, MOUSE_REST, { mouse: Object.keys(MOUSE_REST) }, { ball: [0.5, 1.6], spots: 0, dyes: worn, load, prepare: sender(world) })
+      const puppet = new FeltPuppet(world.field, MOUSE_REST, { mouse: Object.keys(MOUSE_REST) }, { ball: [0.5, 1.6], spots: 0, dyes: worn, glow: { value: new THREE.Vector3(BULBS, 0, 0) }, load, prepare: sender(world) })
       puppet.group.position.x = player.at
       puppet.group.scale.setScalar(player.size)
       this.group.add(puppet.group)

@@ -17,7 +17,10 @@ const COATS = {
   adult: [[5, DARK], [4.5, MUTED], [1.2, LIGHT], [1.6, BRIGHT]],
 }
 
-const STYLE = { check: 1, hatBand: 2, scarfBand: 4, pack: 8, bag: 16, cup: 32, bright: 64, calm: 128, noHat: 256, noScarf: 512, vest: 1024, noHair: 2048, wrapped: 4096, candle: 8192, lantern: 16384, apron: 32768, room: 65536 }
+const STYLE = { check: 1, hatBand: 2, scarfBand: 4, pack: 8, bag: 16, cup: 32, bright: 64, calm: 128, noHat: 256, noScarf: 512, vest: 1024, noHair: 2048, wrapped: 4096, candle: 8192, lantern: 16384, apron: 32768, room: 65536, seated: 131072 }
+/** The clips of somebody on a seat with a back. A sledge has none. */
+const SEATED = /^(sit|dine|sip|bite|reins|drive)/
+export const isSeated = ({ clip }) => SEATED.test(clip)
 
 function weighted(groups, random) {
   let left = random() * groups.reduce((sum, [weight]) => sum + weight, 0)
@@ -55,10 +58,10 @@ export function dress(character, random, { worn = new Map(), carries = true } = 
 const packed = (hex) => parseInt(hex.slice(1), 16)
 
 /**
- * Eight numbers for the shader: seven colours of 24 bits, and the bits of STYLE. An `apron` has the colour of the scarf.
+ * Eight numbers for the shader: seven colours of 24 bits, and the bits of STYLE. An `apron` has the colour of the scarf, and somebody `seated` has no tail, because it would go through the back of the seat.
  */
-export function packLook({ coat, hat, scarf, trousers, shoes, hair, bag, carried: item, ...style }, cup, light) {
-  let bits = (cup ? STYLE.cup : 0) + (STYLE[light] ?? 0)
+export function packLook({ coat, hat, scarf, trousers, shoes, hair, bag, carried: item, ...style }, cup, light, seated) {
+  let bits = (cup ? STYLE.cup : 0) + (seated ? STYLE.seated : 0) + (STYLE[light] ?? 0)
   for (const name of ['check', 'hatBand', 'scarfBand', 'noHat', 'noScarf', 'vest', 'noHair', 'wrapped', 'candle', 'lantern', 'apron']) if (style[name]) bits += STYLE[name]
   if (item) bits += STYLE[item]
   return [...[coat, hat, scarf, trousers, shoes, hair, bag].map(packed), bits]
