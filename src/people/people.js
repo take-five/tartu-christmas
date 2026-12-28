@@ -48,9 +48,9 @@ async function uploadTextures(renderer, { bones, material }, uploaded) {
 }
 
 /** Loads people in small steps between the frames of the city. `lit` resolves when the lamps give light, because the shaders depend on it.
- * `folk` replaces loadCharacters() in another world. `quality.people` limits the people on the streets around the player, with those at the stops and in the buses.
+ * `folk` replaces loadCharacters() in another world, and `crowd` has options for its Crowd. `quality.people` limits the people on the streets around the player, with those at the stops and in the buses.
  * Nobody moves where `isStill(x, z)` is true. */
-export async function loadPeople({ renderer, scene, camera, field, city, square, lit, quality, folk = loadCharacters, isStill = () => false }) {
+export async function loadPeople({ renderer, scene, camera, field, city, square, lit, quality, folk = loadCharacters, crowd, isStill = () => false }) {
   const network = new Network()
   const files = new PathFiles({ network, town: city.town, terrain: city.terrain, read: readPaths })
   // The paths arrive while the characters load.
@@ -98,7 +98,7 @@ export async function loadPeople({ renderer, scene, camera, field, city, square,
   const [treeX, treeZ] = place(TREE.u, TREE.v)
   const attention = new Attention([{ x: treeX, y: city.terrain.ground(treeX, treeZ) + 8, z: treeZ, reach: 40 }])
   const cast = new Cast(characters, rng(77), quality.faces)
-  const visitors = new Crowd({ vendors: square.vendors, colliders: [...square.colliders, ...city.obstacles], ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors, rare: quality.rare, isStill }, cast)
+  const visitors = new Crowd({ vendors: square.vendors, colliders: [...square.colliders, ...city.obstacles], ground: city.terrain.ground, walk, ice: square.iceLevel, share: quality.visitors, rare: quality.rare, isStill, ...crowd }, cast)
   await pause()
   const hill = new Hill({ scene: group, field, terrain: city.terrain, cast })
   await compile(renderer, group, camera, scene)

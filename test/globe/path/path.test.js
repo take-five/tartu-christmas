@@ -3,10 +3,13 @@ import assert from 'node:assert/strict'
 import { onRing, waitingAt } from '../../../src/globe/path/Gathering.js'
 import { GuideLight } from '../../../src/globe/path/GuideLight.js'
 import * as THREE from 'three'
+import { Line } from '../../../src/globe/path/Line.js'
 import { Lead } from '../../../src/globe/path/Lead.js'
 import { onEight } from '../../../src/globe/path/Otters.js'
 import { Glance } from '../../../src/globe/path/Glance.js'
 import { Guide } from '../../../src/globe/path/Guide.js'
+import { Route } from '../../../src/globe/path/Route.js'
+import { TrailLights } from '../../../src/globe/path/TrailLights.js'
 import { LANTERNS, WAY } from '../../../src/globe/path/way.js'
 import { AWAKE_LINE, STAGES } from '../../../src/globe/wake/stages.js'
 import { STAND } from '../../../src/carriage/route.js'
@@ -16,9 +19,10 @@ import { addMarket } from '../../../src/square/market/market.js'
 import { addRink } from '../../../src/square/rink.js'
 import { addFountain, addLanterns } from '../../../src/square/props.js'
 import { createContext } from '../../../src/tiles/buildTile.js'
-import { distanceToSegment, inside } from '../../../src/geo/polygon.js'
+import { inside } from '../../../src/geo/polygon.js'
 import { bellFramePlaces } from '../../../src/globe/festive/bellFrame.js'
 import { go, walkerIn } from '../../support/walk.js'
+import { gapTo } from '../clearance.js'
 import { globe } from '../globe.js'
 
 const PLACES = Object.fromEntries(STAGES.map(({ id }, i) => [id, { x: i * 100, y: 0, z: 0 }]))
@@ -27,7 +31,7 @@ const FAR = { x: 50, z: 80 }
 const away = ([a, b], [x, z]) => Math.hypot(a - x, b - z)
 const run = (seconds, step) => { for (let t = 0; t < seconds; t += 0.1) step(0.1) }
 
-test('one beam stands in the town, at the place whose turn it is', () => {
+test('one beam stands in the town, at the place to which the way leads', () => {
   const guideLight = new GuideLight(PLACES)
   const footOf = () => guideLight.mesh.material.uniforms.foot.value.x
   const [first, second] = STAGES
@@ -53,7 +57,7 @@ test('the beam does not jump while it is still seen at the old place', () => {
 test('a line tells where to go, stays long enough to read, and comes again', () => {
   const lead = new Lead()
   const turn = STAGES[1]
-  lead.update(0.1, { turn, away: 160 })
+  lead.update(0.1, { turn, isNext: true, away: 160 })
   assert.equal(lead.text, turn.lead)
   run(8, (dt) => lead.update(dt, { turn, away: 160 }))
   assert.equal(lead.text, turn.lead)
@@ -61,9 +65,11 @@ test('a line tells where to go, stays long enough to read, and comes again', () 
   assert.equal(lead.text, '')
   lead.tell()
   lead.update(0.1, { turn, away: 160 })
-  assert.equal(lead.text, turn.lead, 'the button shows it again')
-  run(77, (dt) => lead.update(dt, { turn, away: 160 }))
+  assert.equal(lead.text, turn.elsewhere, 'the button shows it again, for a player who does not come from the place before')
+  run(77, (dt) => lead.update(dt, { turn, isNext: true, away: 160 }))
   assert.equal(lead.text, turn.lead, 'it comes by itself for a player who has not found the place')
+  lead.update(0.1, { turn: STAGES[4], away: 160 })
+  assert.equal(lead.text, STAGES[4].elsewhere, 'a new place has its own line at once')
 })
 
 test('no line covers a wave or the offer at the place', () => {
@@ -71,6 +77,8 @@ test('no line covers a wave or the offer at the place', () => {
   const turn = STAGES[1]
   lead.update(0.1, { turn, away: 160, isBusy: true })
   assert.equal(lead.text, '')
+  lead.update(0.1, { turn: null, isBusy: true, news: 'The bell' })
+  assert.equal(lead.text, 'The bell')
   lead.update(0.1, { turn, away: 5 })
   assert.equal(lead.text, '')
   lead.update(0.1, { turn, away: 5, isFlying: true })
@@ -119,12 +127,7 @@ test('a player can walk along the whole way to each place', () => {
 
 test('nobody at the great bell waits or dances in a pillar or in the frame', () => {
   const around = walkerIn(globe(), { near: true })(...onRing(0)).world.collidersAround
-  const gap = ([x, z], { ring, from, to, x: cx, z: cz, r }) => {
-    if (from) return distanceToSegment(x, z, from, to) - r
-    if (!ring) return away([x, z], [cx, cz]) - r
-    return (inside(ring, x, z) ? -1 : 1) * Math.min(...ring.map((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length])))
-  }
-  const clear = (at) => Math.min(...around(...at).map((one) => gap(at, one)))
+  const clear = (at) => Math.min(...around(...at).map((one) => gapTo(one, ...at)))
   // Half of a figure is 0.45 m wide.
   for (let a = 0; a < Math.PI * 2; a += 0.05) assert.ok(clear(onRing(a)) > 0.6, `at ${a.toFixed(2)} are ${clear(onRing(a)).toFixed(2)} m`)
   for (let k = 0; k < 12; k++) assert.ok(clear(waitingAt(k)) > 0.6, `${k} has ${clear(waitingAt(k)).toFixed(2)} m`)
@@ -145,7 +148,7 @@ test('the view and the bird stay on this side of a corner after the garland, and
 test('the bird stays before the player, waits for one who stands, and comes back to one who looks away', () => {
   const guide = new Guide(WAY, () => 0)
   const [stage] = STAGES.slice(1)
-  const line = guide.lines[stage.id].line
+  const line = new Line(WAY[stage.id])
   const player = { x: 0, y: 1.7, z: 0, yaw: 0 }
   let lost = 0
   for (let s = 0; s < line.length; s += 0.19) {
@@ -192,4 +195,98 @@ test('the otters skate on the river, in the district that the lantern wakes', ()
     const [x, z] = onEight(a)
     assert.ok(terrain.bed(x, z) < terrain.level && Math.abs(terrain.walk(x, z, terrain.level) - terrain.level) < 0.3, `there is no ice at ${x.toFixed(1)}, ${z.toFixed(1)}`)
   }
+})
+
+/** Each place is at the end of its part of the way. */
+const FEET = Object.fromEntries(Object.entries(WAY).map(([id, points]) => [id, { x: points.at(-1)[0], y: 0, z: points.at(-1)[1] }]))
+const asleepWithout = (...ids) => STAGES.filter(({ id }) => !ids.includes(id))
+const stageOf = (id) => STAGES[IDS.indexOf(id)]
+const at = ([x, z]) => ({ x, z })
+
+test('the way leads to the next sleeping place, over a place that is awake, and back when nothing sleeps ahead', () => {
+  const lead = (woken, asleep) => {
+    const route = new Route(WAY, FEET)
+    route.update(at(WAY[woken].at(-1)), asleep, stageOf(woken))
+    return [route.target?.id ?? null, route.leg?.parts.map((k) => IDS[k]), route.leg?.way, route.isNext]
+  }
+  assert.deepEqual(lead('bridge', asleepWithout('bridge')), ['house', ['house', 'house'], 1, true])
+  assert.deepEqual(lead('bridge', asleepWithout('bridge', 'house', 'square')), ['ruutli', ['house', 'ruutli'], 1, false])
+  assert.deepEqual(lead('ruins', asleepWithout('ruins')), ['devil', ['ruins', 'ruins'], -1, false])
+  assert.deepEqual(lead('angel', [stageOf('bridge')]), ['bridge', ['house', 'angel'], -1, false])
+  assert.deepEqual(lead('house', []), [null, undefined, undefined, false])
+})
+
+test('the target does not change back and forth when a player passes a sleeping place, turns round and comes back', () => {
+  const { line, parts } = new Route(WAY, FEET)
+  const walk = (route, from, to, seen) => {
+    for (let s = from; Math.abs(s - to) > 0.5; s += Math.sign(to - from) * 0.4) {
+      // The player does not walk on the line itself.
+      const [x, z] = line.at(s)
+      route.update({ x: x + 3 * Math.sin(s), z: z + 3 * Math.cos(s * 1.3) }, STAGES, null)
+      if (seen.at(-1) !== route.target.id) seen.push(route.target.id)
+    }
+    return seen
+  }
+  const route = new Route(WAY, FEET)
+  const seen = walk(route, 0, parts.ruins.to, [])
+  assert.deepEqual(seen, IDS)
+  // One who walks up and down at the edge of a place that they have passed.
+  const other = new Route(WAY, FEET)
+  walk(other, 0, parts.house.to + 40, [])
+  const turns = [other.target.id]
+  for (let k = 0; k < 5; k++) for (const [a, b] of [[40, 16], [16, 40]]) walk(other, parts.house.to + a, parts.house.to + b, turns)
+  assert.deepEqual(turns, ['square'])
+})
+
+test('a player far from the way keeps the target, and the bird shows the direction to the way', () => {
+  const route = new Route(WAY, FEET)
+  const jaani = { x: -162, y: 5, z: -270, yaw: 0 }
+  route.update(at(WAY.square.at(-1)), asleepWithout('square'), stageOf('square'))
+  const { target } = route
+  route.update(jaani, asleepWithout('square'), stageOf('square'))
+  assert.equal(route.target, target)
+  assert.equal(route.isNext, false)
+  const guide = new Guide(WAY, () => 0)
+  const [x, z] = guide.ahead(target.id, jaani, 9)
+  assert.ok(Math.abs(away([x, z], [jaani.x, jaani.z]) - 9) < 0.01)
+  assert.ok(guide.line.nearest(x, z).away < guide.line.nearest(jaani.x, jaani.z).away - 8)
+  run(20, (dt) => guide.update(dt, target, jaani))
+  assert.ok(away([guide.at.x, guide.at.z], [jaani.x, jaani.z]) < 13)
+})
+
+test('the bird leads over the whole way in both directions, also where the way goes back on itself, and at the height of the street', () => {
+  const { terrain } = globe()
+  const guide = new Guide(WAY, terrain.walk)
+  for (const [from, to] of [['bridge', 'ruins'], ['ruins', 'bridge']]) {
+    let [x, z] = WAY[from].at(-1)
+    const goal = FEET[to]
+    let steps = 0
+    // The player always goes to the point that the bird shows.
+    for (; away([x, z], [goal.x, goal.z]) > 1 && steps < 5000; steps++) {
+      const [ax, az] = guide.ahead(to, { x, z }, 9)
+      const d = away([ax, az], [x, z])
+      ;[x, z] = [x + ((ax - x) / d) * Math.min(d, 0.5), z + ((az - z) / d) * Math.min(d, 0.5)]
+    }
+    assert.ok(steps < 2600, `from ${from} the player is at ${x.toFixed()}, ${z.toFixed()} after ${steps} steps`)
+  }
+  for (let s = 1; s < guide.line.length; s++) assert.ok(Math.abs(guide.floorAt(s) - guide.floorAt(s - 1)) < 1.3, `the floor jumps after ${s} m`)
+  // Below Angel's Bridge the bird is on the street and not on the deck.
+  const below = guide.line.nearest(-283.6, 55.6).along
+  assert.ok(terrain.walk(-283.6, 55.6, 50) - guide.floorAt(below) > 2.5)
+})
+
+test('the lanterns light up to the target from the side of the player, and those of an earlier way stay on', () => {
+  const posts = Object.fromEntries(IDS.map((id, k) => [id, [[k * 60, 0, 0], [k * 60 + 20, 0, 0]]]))
+  const trail = new TrailLights(posts, PLACES)
+  const { burns, span, front } = trail.uniforms
+  const [HOUSE, RUUTLI] = [1, 3]
+  trail.reset(['bridge'])
+  trail.update(0.1, { parts: [RUUTLI, RUUTLI], way: -1 }, false, 0, false)
+  assert.ok(front.value > trail.parts[RUUTLI][1] - 5, 'on the way back the far end lights first')
+  run(20, (dt) => trail.update(dt, null, false, 0, false))
+  assert.equal(front.value, span.value.x)
+  trail.update(0.1, { parts: [HOUSE, HOUSE], way: 1 }, false, 0, false)
+  assert.deepEqual(burns.value, [1, 0, 0, 1, 0, 0, 0, 0, 0])
+  run(3, (dt) => trail.update(dt, null, true, 0, false))
+  assert.ok(burns.value.every((share) => share === 1))
 })

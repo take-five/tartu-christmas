@@ -39,11 +39,11 @@ export const STANDERS = [
 const LOOP_WIDTH = 3
 
 /** Closed lines through the points of the loops, as walkable paths between the obstacles of the square. */
-function loopPaths(colliders, walk) {
+function loopPaths(free, walk) {
   return LOOPS.flatMap((loop) => {
     const curve = new THREE.CatmullRomCurve3(loop.map(([u, v]) => new THREE.Vector3(...place(u, v))), true, 'centripetal')
     const line = curve.getSpacedPoints(Math.round(curve.getLength())).map((p) => [p.x, p.y])
-    return walkable({ kind: 'pedestrian', width: LOOP_WIDTH, line }, { free: clearOf(colliders), walk })
+    return walkable({ kind: 'pedestrian', width: LOOP_WIDTH, line }, { free, walk })
   })
 }
 
@@ -51,8 +51,8 @@ function loopPaths(colliders, walk) {
 export class Crowd {
   people = []
 
-  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. Those whom the player does not see move once in `rare` seconds, see render/rare.js. Nobody moves where `isStill(x, z)` is true. */
-  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07, share = 1, rare = 0, isStill = () => false }, cast) {
+  /** `walk(x, z, fromY)` also knows the steps of the rink, and `ice` is the height of its ice. `share` is the part of the visitors that comes. Those whom the player does not see move once in `rare` seconds, see render/rare.js. Nobody moves where `isStill(x, z)` is true. `standers` and `body`, half of the width of a walker, are for a world with other figures. */
+  constructor({ vendors, colliders, ground = () => 0, walk = ground, ice = 0.07, share = 1, rare = 0, isStill = () => false, standers = STANDERS, body }, cast) {
     const random = rng(2026)
     Object.assign(this, { ground, ice, rare, isStill: () => false })
     const spawn = (extra, who) => {
@@ -62,7 +62,7 @@ export class Crowd {
       return person
     }
 
-    for (const { u, v, facing, mood, group } of STANDERS.filter(({ group }, i) => isIn(group ?? i, share))) {
+    for (const { u, v, facing, mood, group } of standers.filter(({ group }, i) => isIn(group ?? i, share))) {
       const [x, z] = place(u, v)
       spawn({ kind: 'stand', x, z, facing: heading(facing[0] - u, facing[1] - v), act: ['idle', 'drink', 'talk', 'idle', 'idle'][mood], circle: group ?? null })
     }
@@ -72,7 +72,7 @@ export class Crowd {
     }
     this.skaters = new Skaters({ spawn, random, ice, share })
 
-    this.strollers = new Strollers({ paths: loopPaths(colliders, walk), walk, random })
+    this.strollers = new Strollers({ paths: loopPaths(clearOf(colliders, body), walk), walk, random })
     for (const edge of this.strollers.network.edges) {
       const count = Math.round((edge.length / 13) * share)
       for (let k = 0; k < count; k++) {

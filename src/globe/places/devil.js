@@ -67,6 +67,7 @@ export function devilsBridge({ city, field, materials, wake, prepare }, angel) {
   const joints = new Joints(puppet, DEVIL_REST)
   // A throw needs the place of the paw, also when the player is too far away to see him.
   poseDevil(joints, { wakes: 0, swing: 1, hasBall: false, time: 0 })
+  const patch = { x: -375, y: walk(-375, 121, 27), z: 121 }
   const balls = new Snowballs(materials.paint, { large: 1.7 })
   /** Seconds until the next throw, since the start of the last one, and since it woke. */
   let [next, swings, clock] = [FIRST, 9, 0]
@@ -87,23 +88,24 @@ export function devilsBridge({ city, field, materials, wake, prepare }, angel) {
         swings += dt
         clock += dt
       }
+      // The places wake in any order. Without the angel he throws at the snow beside the way.
       const isNear = angel.at.distanceTo(group.position) < 32
-      if (next < 0 && isNear) [next, swings, hasBall] = [AGAIN + 0.6 * Math.sin(clock * 3), 0, true]
+      const goal = isNear ? { x: angel.at.x, y: angel.at.y + CHEST, z: angel.at.z } : patch
+      if (next < 0) [next, swings, hasBall] = [AGAIN + 0.6 * Math.sin(clock * 3), 0, true]
       const t = Math.min(1, swings / THROW)
       if (hasBall && t > 0.62) {
         hasBall = false
         group.localToWorld(hand.setFromMatrixPosition(joints.at.Ball))
-        const to = { x: angel.at.x, y: angel.at.y + CHEST, z: angel.at.z }
-        balls.throw(hand, to, (x, z) => walk(x, z, 30), (p) => Math.hypot(p.x - angel.at.x, p.y - angel.at.y - CHEST, p.z - angel.at.z) < 0.9)
-        angel.dodge = Math.sin(clock * 5) > 0 ? 1 : -1
+        balls.throw(hand, goal, (x, z) => walk(x, z, 30), (p) => isNear && Math.hypot(p.x - goal.x, p.y - goal.y, p.z - goal.z) < 0.9)
+        if (isNear) angel.dodge = Math.sin(clock * 5) > 0 ? 1 : -1
         wake.tell('sound', { name: Math.sin(clock) > 0.2 ? 'giggle' : 'swish', x: DEVIL[0], y: high + 1, z: DEVIL[1], gain: 0.7 })
       }
       angel.dodge *= Math.exp(-dt * 0.9)
       for (const at of balls.update(dt)) wake.tell('sound', { name: 'puff', ...at, gain: 0.8 })
       const breath = 0.02 * Math.sin(time * 1.6)
       const hop = isCalm ? 0 : wakes * 0.12 * Math.abs(Math.sin(time * 3.1)) * (t < 1 ? 0.3 : 1)
-      const to = Math.atan2(angel.at.x - DEVIL[0], angel.at.z - DEVIL[1])
-      const turn = isNear ? Math.atan2(Math.sin(to - facing), Math.cos(to - facing)) * wakes : 0
+      const to = Math.atan2(goal.x - DEVIL[0], goal.z - DEVIL[1])
+      const turn = Math.atan2(Math.sin(to - facing), Math.cos(to - facing)) * wakes
       group.position.set(DEVIL[0], high + RAILING + hop, DEVIL[1])
       group.rotation.set((1 - wakes) * 0.12, facing + turn, (1 - wakes) * 0.12 + 0.05 * wakes * Math.sin(time * 3.1), 'YXZ')
       group.scale.set(SIZE * (1 - breath), SIZE * (1 + breath), SIZE)

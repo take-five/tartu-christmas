@@ -4,6 +4,9 @@ import * as THREE from 'three'
 import { poseAngel } from '../../../src/globe/places/angel.js'
 import { ANGEL_REST, DEVIL_REST, Joints } from '../../../src/globe/places/bones.js'
 import { poseDevil } from '../../../src/globe/places/devil.js'
+import { createPlaces } from '../../../src/globe/places/index.js'
+import { ANGEL } from '../../../src/globe/wake/districts.js'
+import { globe } from '../globe.js'
 
 /** The bones of a puppet as the poses set them. */
 function posed(rest, pose, state) {
@@ -44,4 +47,21 @@ test('the paw of the devil goes behind his head and then to the front, and the b
   assert.ok(paw(0.62).z > paw(0.45).z + 0.25)
   assert.ok(devil({ swing: 0.5 }).Ball.getMaxScaleOnAxis() < 0.01)
   assert.equal(Math.round(devil({ swing: 0.5, hasBall: true }).Ball.getMaxScaleOnAxis()), 1)
+})
+
+test('the angel and the devil wake in any order, and the devil throws with and without the angel', (t) => {
+  // Node cannot fetch the files of the figures.
+  t.mock.method(console, 'warn', () => {})
+  const city = globe()
+  for (const awake of [['devil'], ['angel'], ['angel', 'devil']]) {
+    const told = []
+    const places = createPlaces({ city, field: {}, materials: new Proxy({}, { get: () => new THREE.MeshBasicMaterial() }), wake: { tell: (_, { name }) => told.push(name) }, prepare: async () => {} })
+    const player = { x: -378, y: 24, z: 112.5 }
+    for (let time = 0; time < 30; time += 0.05) for (const id of ['angel', 'devil']) {
+      places[id].update({ since: awake.includes(id) ? time : null, isAwake: awake.includes(id), time, dt: 0.05, isCalm: false, player })
+    }
+    const flew = Math.hypot(places.angel.at.x - ANGEL[0], places.angel.at.z - ANGEL[1])
+    assert.equal(flew > 60, awake.includes('angel'), awake.join())
+    assert.equal(told.includes('puff'), awake.includes('devil'), awake.join())
+  }
 })

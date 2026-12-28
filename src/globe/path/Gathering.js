@@ -17,10 +17,14 @@ export function waitingAt(k) {
 /** A place of the ring at an angle. */
 export const onRing = (a) => [GREAT_BELL[0] + Math.sin(a) * RADIUS, GREAT_BELL[1] + Math.cos(a) * RADIUS]
 
-/** The figures that came for the bell. They are frozen first, and then they dance in a ring around it. */
+/** The place of each figure in the ring, as an angle. The one who waits nearest goes farthest around, so nobody walks through another one or through the frame. */
+export const placeOf = (k) => { const row = Math.floor(k / 2); return (k % 2 ? 1 : -1) * (Math.PI / 12) * (row < 3 ? 11 - 2 * row : 2 * row - 5) }
+
+/** The figures that came for the bell. They are frozen first, then they wait for the finale, and then they dance in a ring around the bell. */
 export class Gathering {
   people = []
   bodies = []
+  turn = 0
   #clock = 0
 
   constructor({ city, people }, wake) {
@@ -32,43 +36,35 @@ export class Gathering {
     const [x, z] = GREAT_BELL
     if (!cast || Math.hypot(player.x - x, player.z - z) > SIGHT) return void (this.people = [])
     const isAwake = this.wake.isAwake(x, z)
+    const isFinale = isAwake && this.wake.hasFinale
     this.crowd ??= Array.from({ length: COUNT }, (_, k) => {
-      const [px, pz] = isAwake ? this.#slot(k, COUNT) : waitingAt(k)
-      return createFigure(cast, { x: px, z: pz, y: this.walk(px, pz, 50) }, { child: k % 4 === 3, slot: k, isThere: isAwake, heading: Math.atan2(x - px, z - pz) })
+      const [px, pz] = isFinale ? onRing(placeOf(k)) : waitingAt(k)
+      return createFigure(cast, { x: px, z: pz, y: this.walk(px, pz, 50) }, { child: k % 4 === 3, place: placeOf(k), isThere: isFinale, heading: Math.atan2(x - px, z - pz) })
     })
     this.people = this.crowd
-    if (!isAwake) return void this.#wait()
-    if (!this.places) this.#choosePlaces()
+    if (!isFinale) {
+      this.#wait()
+      if (isAwake) this.crowd.forEach((p, k) => act(p, k % 3 ? 'idle' : 'talk', dt))
+      return
+    }
+    this.isCalled = true
     this.crowd.every(({ isThere }) => isThere) ? this.#dance(dt) : this.#gather(dt)
   }
 
   /** The town was frozen again, so they go back. */
   #wait() {
-    if (!this.places) return
-    this.places = null
-    this.#clock = 0
+    if (!this.isCalled) return
+    this.isCalled = false
+    this.#clock = this.turn = 0
     this.crowd.forEach((p, k) => {
       const [x, z] = waitingAt(k)
       Object.assign(p, { x, z, y: this.walk(x, z, 50), isThere: false, heading: Math.atan2(GREAT_BELL[0] - x, GREAT_BELL[1] - z) })
     })
   }
 
-  #slot = (k, turn = 0) => onRing((k / COUNT) * Math.PI * 2 + turn)
-
-  /** Each one takes the free place in the ring that is nearest, so that nobody crosses the frame. */
-  #choosePlaces() {
-    this.places = new Set()
-    for (const p of this.crowd) {
-      if (p.isThere) { this.places.add(p.slot); continue }
-      const away = (k) => { const [x, z] = this.#slot(k); return Math.hypot(x - p.x, z - p.z) }
-      p.slot = Array.from({ length: COUNT }, (_, k) => k).filter((k) => !this.places.has(k)).reduce((best, k) => (away(k) < away(best) ? k : best))
-      this.places.add(p.slot)
-    }
-  }
-
   #gather(dt) {
     for (const p of this.crowd) {
-      const [x, z] = this.#slot(p.slot)
+      const [x, z] = onRing(p.place)
       const [dx, dz] = [x - p.x, z - p.z]
       const far = Math.hypot(dx, dz)
       if (far < 0.05 || p.isThere) {
@@ -96,9 +92,9 @@ export class Gathering {
     const way = round % 2 ? -1 : 1
     const isResting = time > ROUND
     const pace = isResting ? 0 : DANCES * Math.min(1, time / 1.2, (ROUND - time) / 1.2)
-    this.turn = (this.turn ?? 0) + (way * pace * dt) / RADIUS
+    this.turn += (way * pace * dt) / RADIUS
     for (const p of this.crowd) {
-      const [x, z] = this.#slot(p.slot, this.turn)
+      const [x, z] = onRing(p.place + this.turn)
       Object.assign(p, { x, z, y: this.walk(x, z, p.y + 0.5), speed: pace })
       if (isResting) {
         this.#look(p, dt)
