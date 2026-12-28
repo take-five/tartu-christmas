@@ -11,7 +11,7 @@ import { loadVehicles } from './vehicles/vehicles.js'
  * when the last one has come. The city also works when a part is missing. `lit` resolves when the lamps give light, because
  * the shaders depend on it. `world.interactions` collects what the player can do, see src/interactions/Interactions.js,
  * and `world.photos` takes pictures. `without` { traffic, folk, groups, crowd } leaves out everything that drives.
- * `folk` loads other figures instead of the real people, `groups` are their street scenes, `crowd` has options for the crowd of the square, `more` their encounters, and `animals` changes the horse and the dog.
+ * `folk` loads other figures instead of the real people, `groups` are their street scenes, `crowd` has options for the crowd of the square, `more` their encounters, `animals` changes the dog, and `carriage` is another look for the horse carriage.
  * `world.isStill(x, z)` tells where nothing moves.
  */
 export function loadLife({ goTo, square, materials, without = {}, ...world }) {
@@ -35,7 +35,7 @@ export function loadLife({ goTo, square, materials, without = {}, ...world }) {
     if (life.vehicles) life.people.watch(roads)
     // `tartu.scenes.start('students', [x, z])` starts a scene at once. The names are in src/scenes/groups/groups.js.
     life.scenes = await part('street scenes', loadScenes({ ...world, groups: without.groups, animals: without.animals, people: life.people, traffic: life.vehicles?.traffic }))
-    life.carriage = await part('horse carriage', loadCarriage({ ...world, square, animals: without.animals, people: life.people, traffic: life.vehicles?.traffic, buses: () => life.buses?.fleet.buses ?? [] }))
+    life.carriage = await part('horse carriage', loadCarriage({ ...world, square, look: without.carriage, people: life.people, traffic: life.vehicles?.traffic, buses: () => life.buses?.fleet.buses ?? [] }))
   }
   life.arrival = load()
   return life

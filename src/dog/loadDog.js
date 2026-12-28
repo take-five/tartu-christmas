@@ -4,7 +4,7 @@ import { unpacked } from '../people/characters.js'
 import { compile, pause, warmUp } from '../render/loading.js'
 import { DogDrawing } from './DogDrawing.js'
 
-/** Loads the dog in small steps, and draws both of its models once with bones of zero size. `animals` is the same as in carriage/loadCarriage.js. */
+/** Loads the dog in small steps, and draws both of its models once with bones of zero size. `animals(kind, model)` changes the dog in another world and returns its picture. */
 export async function loadDog({ renderer, scene, camera, field, quality, animals }) {
   const [data, picture] = await Promise.all([read(), new THREE.TextureLoader().loadAsync('./tex/dog.webp')])
   await pause()

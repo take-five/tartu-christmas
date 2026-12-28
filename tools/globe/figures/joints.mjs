@@ -4,6 +4,7 @@ import { felt } from '../../../test/globe/felt/folk.js'
 import { FIGURES } from '../../../src/globe/felt/figures/builds.js'
 import { REST } from '../../../src/globe/felt/heroes/Snowman.js'
 import { REST as TRACTOR } from '../../../src/globe/felt/heroes/toyTractor.js'
+import { COACH_REST, PONY_REST } from '../../../src/globe/felt/heroes/carriage/bones.js'
 import { ANGEL_REST, DEVIL_REST, HOUSE_REST } from '../../../src/globe/places/bones.js'
 import { FISH_REST } from '../../../src/globe/path/fishKinds.js'
 import { MONK_REST, SQUIRREL_REST } from '../../../src/globe/path/scenes/bones.js'
@@ -26,7 +27,7 @@ function ends(places) {
   return { LFinger2: LHand.clone().addScaledVector(way, 0.1), LFinger01: LHand.clone().addScaledVector(way, 0.04).setZ(0.05), LToe0: LFoot.clone().setZ(0.12) }
 }
 // The figures that are not a part of the crowd have bones of their own.
-for (const [id, places] of Object.entries({ him: jointsOf(HIM), her: jointsOf(HER), snowman: REST, tractor: TRACTOR, angel: ANGEL_REST, devil: DEVIL_REST, fish: FISH_REST, squirrel: SQUIRREL_REST, monk: MONK_REST, gifts: GIFTS_REST, booth: BOOTH_REST, leaning: HOUSE_REST })) {
+for (const [id, places] of Object.entries({ him: jointsOf(HIM), her: jointsOf(HER), snowman: REST, tractor: TRACTOR, angel: ANGEL_REST, devil: DEVIL_REST, fish: FISH_REST, squirrel: SQUIRREL_REST, monk: MONK_REST, gifts: GIFTS_REST, booth: BOOTH_REST, leaning: HOUSE_REST, pony: PONY_REST, coach: COACH_REST })) {
   out[id] = { names: Object.keys(places), joints: Object.fromEntries(Object.entries({ ...places, ...ends(places) }).map(([name, at]) => [name, at.toArray()])), cup: null }
 }
 console.log(JSON.stringify(out))

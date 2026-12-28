@@ -156,7 +156,8 @@ export function figureMaterial(field, { colour, relief, bones, pivot, dyes, ward
   const material = new THREE.MeshStandardMaterial({ roughness: 0.95, alphaToCoverage: true, side: THREE.DoubleSide })
   lit(material, field, {
     vertexPars: (bones ? POSE_VERTEX.replace('skinIndex[ i ]', boneRow) : '') + VERTEX + (bones ? DRESS : isStill ? STILL : ''),
-    vertex: 'vHeight = transformed.y;',
+    // The height in the pose of the model, because the bones of the carriage stand in the world.
+    vertex: `vHeight = position.y * ${REACH.toFixed(3)};`,
     pars: FRAGMENT + (bones ? 'flat varying float vStyle;' : glow ? 'uniform vec3 glow;' : ''),
     // The picture has about this many stitches along one side.
     surface: (fades ? SURFACE : SURFACE.replace(FAR_FADE, '')) + (bones ? ROOM : '') + (field.pars ? frost('vThread * 260.0', glow && OWN) : ''),

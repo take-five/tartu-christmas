@@ -4,7 +4,6 @@ import { BONES as DOG } from '../../dog/skeleton.js'
 
 /** How much thicker the parts of an animal become around their bones. A sewn animal has a large head and soft, thick legs. */
 const PLUMP = {
-  horse: { head: 1.24, neck2: 1.1, ear: 1.5, forearm: 1.3, cannon: 1.75, hoof: 1.35, shank: 1.2, shin: 1.75, heel: 1.35, tail: 1.45 },
   dog: { head: 1.42, neck2: 1.15, ear: 1.35, pelvis: 1.12, chest: 1.14, forearm: 1.4, cannon: 1.5, hoof: 1.35, shank: 1.25, shin: 1.5, heel: 1.35, tail: 1.6 },
 }
 /** These parts also grow along their bone. */
@@ -36,8 +35,8 @@ export function plump(geometry, bones, sizes) {
 }
 
 const SIZE = 1024
-/** This corner of the picture is plain white, because the carriage has its colours at the points: [x, y, width, height] in shares. */
-const PLAIN = { horse: [0.96, 0.46, 0.04, 0.06], dog: [0.97, 0, 0.03, 0.03] }
+/** This corner of the picture stays plain white, because things with their own colours at the points use it: [x, y, width, height] in shares. */
+const PLAIN = { dog: [0.97, 0, 0.03, 0.03] }
 
 /** The coat as felt: soft patches of colour, single fibres, and lines of quilting. */
 function feltCoat(map, plain) {

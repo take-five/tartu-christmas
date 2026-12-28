@@ -1,9 +1,6 @@
-import * as THREE from 'three'
 import { clearInTiles } from '../people/obstacles.js'
 import { underfoot } from '../sound/underfoot.js'
-import { unpacked } from '../people/characters.js'
 import { compile, pause, warmUp } from '../render/loading.js'
-import { readAnimal } from '../fourLegs/model.js'
 import { clothMaterial } from '../scenes/wear/cloth.js'
 import { addFeltHat } from '../scenes/wear/headwear.js'
 import { Outfit } from '../scenes/wear/Outfit.js'
@@ -14,6 +11,7 @@ import { RideLine } from './RideLine.js'
 import { Riders } from './Riders.js'
 import { CarriageDrawing } from './drawing/CarriageDrawing.js'
 import { createSign, signPlace } from './drawing/sign.js'
+import { realCarriage } from './realCarriage.js'
 import { CORNERS } from './route.js'
 
 /** Farther away than this nothing moves, and the carriage goes back to its stand, in metres. */
@@ -21,21 +19,11 @@ const REACH = 340
 /** The hat of the driver and the reins in the hands are drawn up to this distance, and the player keeps the carriage at the stand, in metres. */
 const [HAT, WAITS_FOR] = [45, 14]
 
-async function fetchHorse() {
-  const response = await fetch('./horse.bin.gz')
-  if (!response.ok) throw new Error(`horse.bin.gz is missing (${response.status})`)
-  return readAnimal(await unpacked(await response.arrayBuffer()))
-}
-
-/** The horse and its carriage. `people` is the result of loadPeople(), `buses()` lists the buses, and `traffic` has the cars, or is missing without them. `animals(kind, model)` changes the horse in another world and returns its picture.
+/** The horse and its carriage. `people` is the result of loadPeople(), `buses()` lists the buses, and `traffic` has the cars, or is missing without them. `look` is realCarriage() or that of another world.
  * The carriage does not leave while a part of its way is still, and at a still stand the horse does not move. */
-export async function loadCarriage({ renderer, scene, camera, field, city, tiles, walker, interactions, square, people, traffic, buses, animals, isStill = () => false }) {
+export async function loadCarriage({ renderer, scene, camera, field, city, tiles, walker, interactions, square, people, traffic, buses, look = realCarriage, isStill = () => false }) {
   const { terrain } = city
-  const [model, picture] = await Promise.all([fetchHorse(), new THREE.TextureLoader().loadAsync('./tex/horse.webp')])
-  const map = animals?.('horse', { ...model, map: picture }) ?? picture
-  Object.assign(map, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 4 })
-  await pause()
-  const drawing = new CarriageDrawing(model, { field, terrain, map })
+  const drawing = new CarriageDrawing(await look({ field, renderer }), terrain)
   await pause()
   // People can step aside as far as the walls and the posts.
   const isOpen = clearInTiles(city, (x, z) => [square.colliders, ...tiles.colliderLists(x, z)], 0.05)
@@ -57,8 +45,6 @@ export async function loadCarriage({ renderer, scene, camera, field, city, tiles
     hat = outfit.mesh(clothMaterial(field))
     drawing.group.add(hat)
   }
-  renderer.initTexture(map)
-  await pause()
   await compile(renderer, drawing.group, camera, scene)
   scene.add(drawing.group)
   await warmUp([drawing.mesh, drawing.shade.mesh, sign.mesh, ...(hat ? [hat] : [])])
