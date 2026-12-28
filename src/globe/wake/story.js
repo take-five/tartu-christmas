@@ -1,3 +1,4 @@
+import { inside } from '../../geo/polygon.js'
 import { lightStringAnchors } from '../../square/square.js'
 import { archFir } from '../festive/arch.js'
 import { frameFir } from '../festive/bellFrame.js'
@@ -53,7 +54,7 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
   }))
   const guideLight = new GuideLight(feet)
   const trail = new TrailLights(postsOn(terrain), feet)
-  const guide = new Guide(WAY, walk)
+  const guide = new Guide(WAY, walk, (x, z) => city.buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z)))
   const bird = new Bird()
   const glance = new Glance(walker)
   const fish = new Fish(terrain, [202, -72])
@@ -105,7 +106,7 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
     if (passes(SHOWS)) glance.to(places[pressed.id].look)
     // A move since the press has stopped the first turn, and then there is no second one.
     if (passes(LEADS) && wake.next && Math.hypot(walker.speed.x, walker.speed.z) < 0.3) {
-      const [x, z] = guide.lines[wake.next.id].line.at(12)
+      const [x, z] = guide.ahead(wake.next.id, walker, 12)
       glance.to([x, walker.y + 0.6, z])
     }
   }

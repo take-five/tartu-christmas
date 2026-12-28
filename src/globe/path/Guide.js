@@ -3,6 +3,8 @@ import { Line } from './Line.js'
 
 /** Metres that the bird flies ahead of the player, its height, and its highest speed in metres per second. */
 const [AHEAD, HIGH, FAST] = [9, 2.15, 13]
+/** It goes on at least this far, also around a corner. */
+const NEAREST = 3
 /** It circles over a place in this radius. */
 const CIRCLE = 1.3
 /** After this many seconds out of sight the bird comes back into the view for a while, and shows the way again. */
@@ -20,8 +22,9 @@ export class Guide {
   #shows = 0
   #time = 0
 
-  /** `ways` are lists of points [x, z] by the id of the stage, and walk(x, z, from) is the floor below a height. */
-  constructor(ways, walk) {
+  /** `ways` are lists of points [x, z] by the id of the stage, walk(x, z, from) is the floor below a height, and isWall(x, z) tells whether a house stands there. */
+  constructor(ways, walk, isWall = () => false) {
+    this.isWall = isWall
     this.lines = Object.fromEntries(Object.entries(ways).map(([id, points]) => {
       const line = new Line(points)
       const floors = []
@@ -45,8 +48,7 @@ export class Guide {
       this.isThere = true
     }
     const { along } = line.nearest(player.x, player.z)
-    const s = Math.min(line.length, along + AHEAD)
-    const [x, z] = line.at(s)
+    const [x, z, s] = this.ahead(stage.id, player, AHEAD, along)
     const a = this.#time * 1.7
     const isAtPlace = s > line.length - 1.5
     const r = isAtPlace ? CIRCLE : 0.35
@@ -59,6 +61,22 @@ export class Guide {
     step.clampLength(0, FAST * dt)
     this.at.add(step)
     this.speed.lerp(step.divideScalar(Math.max(dt, 1e-3)), 1 - Math.exp(-dt * 6))
+  }
+
+  /** The farthest point [x, z, metres along the way] up to `most` metres ahead that no house hides from the player. */
+  ahead(id, { x, z }, most, along = this.lines[id].line.nearest(x, z).along) {
+    const { line } = this.lines[id]
+    for (let far = most; ; far -= 1.5) {
+      const s = Math.min(line.length, along + far)
+      const at = line.at(s)
+      if (far <= NEAREST || this.#isClear([x, z], at)) return [...at, s]
+    }
+  }
+
+  #isClear([x, z], [tx, tz]) {
+    const steps = Math.ceil(Math.hypot(tx - x, tz - z) / 0.7)
+    for (let k = 1; k <= steps; k++) if (this.isWall(x + ((tx - x) * k) / steps, z + ((tz - z) * k) / steps)) return false
+    return true
   }
 
   #before({ x, y, z, yaw }) {

@@ -15,6 +15,7 @@ import { addMarket } from '../../../src/square/market/market.js'
 import { addRink } from '../../../src/square/rink.js'
 import { addFountain, addLanterns } from '../../../src/square/props.js'
 import { createContext } from '../../../src/tiles/buildTile.js'
+import { inside } from '../../../src/geo/polygon.js'
 import { bellFramePlaces } from '../../../src/globe/festive/bellFrame.js'
 import { go, walkerIn } from '../../support/walk.js'
 import { globe } from '../globe.js'
@@ -113,6 +114,18 @@ function visitor() {
 test('a player can walk along the whole way to each place', () => {
   const w = visitor()
   for (const [id, points] of Object.entries(WAY)) for (const [x, z] of points) assert.ok(go(w, x, z, 60), `the way to ${id} stops at ${w.x.toFixed(1)}, ${w.z.toFixed(1)} before ${x}, ${z}`)
+})
+
+test('the view and the bird stay on this side of a corner after the garland, and no house hides them', () => {
+  const { buildingLookup } = globe()
+  const isWall = (x, z) => buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z))
+  const guide = new Guide(WAY, () => 0, isWall)
+  // A player can press the key some metres before the end of the way.
+  for (const [x, z] of [WAY.ruutli.at(-1), [-31, -97], [-29.5, -92.5]]) {
+    const [ax, az] = guide.ahead('university', { x, z }, 12)
+    assert.ok(away([ax, az], [x, z]) > 3, `${ax}, ${az}`)
+    for (let t = 0; t <= 1; t += 0.02) assert.equal(isWall(x + (ax - x) * t, z + (az - z) * t), false, `from ${x}, ${z} to ${ax.toFixed(1)}, ${az.toFixed(1)}`)
+  }
 })
 
 test('the bird stays before the player, waits for one who stands, and comes back to one who looks away', () => {
