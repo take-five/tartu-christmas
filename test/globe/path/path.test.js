@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { onRing, waitingAt } from '../../../src/globe/path/Gathering.js'
+import { ASIDE, besidePlayer, onRing, waitingAt } from '../../../src/globe/path/Gathering.js'
 import { Bird } from '../../../src/globe/path/Bird.js'
 import { GuideLight } from '../../../src/globe/path/GuideLight.js'
 import * as THREE from 'three'
@@ -137,7 +137,13 @@ test('nobody at the great bell waits or dances in a pillar or in the frame', () 
   const clear = (at) => Math.min(...around(...at).map((one) => gapTo(one, ...at)))
   // Half of a figure is 0.45 m wide.
   for (let a = 0; a < Math.PI * 2; a += 0.05) assert.ok(clear(onRing(a)) > 0.6, `at ${a.toFixed(2)} are ${clear(onRing(a)).toFixed(2)} m`)
+  for (let a = 0; a < Math.PI * 2; a += 0.05) assert.ok(clear(onRing(a, ASIDE)) > 0.45, `closer to the bell at ${a.toFixed(2)} are ${clear(onRing(a, ASIDE)).toFixed(2)} m`)
   for (let k = 0; k < 12; k++) assert.ok(clear(waitingAt(k)) > 0.6, `${k} has ${clear(waitingAt(k)).toFixed(2)} m`)
+})
+
+test('no dancer goes through a player who stands at the rope', () => {
+  const [x, z] = WAY.ruins.at(-1)
+  for (let a = 0; a < Math.PI * 2; a += 0.05) assert.ok(away(besidePlayer(a, { x, z }), [x, z]) > 0.5)
 })
 
 test('the view and the bird stay on this side of a corner after the garland, and no house hides them', () => {

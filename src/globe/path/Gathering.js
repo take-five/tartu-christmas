@@ -6,6 +6,8 @@ const [COUNT, RADIUS, WALKS, DANCES] = [12, 3.85, 1.25, 1.05]
 /** The ring goes round one way, stands and claps, and goes round the other way. In seconds. */
 const [ROUND, REST] = [16, 3.5]
 const SIGHT = 110
+/** A dancer who is this near to the player dances closer to the bell by so much, or it would go through the eyes of the player. In metres. */
+export const [ASIDE, BESIDE] = [0.35, 1.8]
 
 /** Where the figures wait in the frozen nave: beside the frame, and off the way of the player to the rope. `k` counts them. */
 export function waitingAt(k) {
@@ -14,8 +16,15 @@ export function waitingAt(k) {
   return [GREAT_BELL[0] + side * (5.4 + (row % 3) * 1.7), GREAT_BELL[1] + (row < 3 ? -1.9 : 1.3) + 0.35 * Math.sin(k * 5)]
 }
 
-/** A place of the ring at an angle. */
-export const onRing = (a) => [GREAT_BELL[0] + Math.sin(a) * RADIUS, GREAT_BELL[1] + Math.cos(a) * RADIUS]
+/** A place of the ring at an angle, or so many metres closer to the bell. */
+export const onRing = (a, closer = 0) => [GREAT_BELL[0] + Math.sin(a) * (RADIUS - closer), GREAT_BELL[1] + Math.cos(a) * (RADIUS - closer)]
+
+/** The place of a dancer who makes room for the player { x, z }. */
+export function besidePlayer(a, player) {
+  const [x, z] = onRing(a)
+  const near = Math.max(0, 1 - Math.hypot(player.x - x, player.z - z) / BESIDE)
+  return onRing(a, ASIDE * Math.min(1, 2 * near))
+}
 
 /** The place of each figure in the ring, as an angle. The one who waits nearest goes farthest around, so nobody walks through another one or through the frame. */
 export const placeOf = (k) => { const row = Math.floor(k / 2); return (k % 2 ? 1 : -1) * (Math.PI / 12) * (row < 3 ? 11 - 2 * row : 2 * row - 5) }
@@ -48,7 +57,7 @@ export class Gathering {
       return
     }
     this.isCalled = true
-    this.crowd.every(({ isThere }) => isThere) ? this.#dance(dt) : this.#gather(dt)
+    this.crowd.every(({ isThere }) => isThere) ? this.#dance(dt, player) : this.#gather(dt)
   }
 
   /** The town was frozen again, so they go back. */
@@ -85,7 +94,7 @@ export class Gathering {
     face(p, Math.atan2(GREAT_BELL[0] - p.x, GREAT_BELL[1] - p.z), dt)
   }
 
-  #dance(dt) {
+  #dance(dt, player) {
     this.#clock += dt
     const round = Math.floor(this.#clock / (ROUND + REST))
     const time = this.#clock % (ROUND + REST)
@@ -94,7 +103,7 @@ export class Gathering {
     const pace = isResting ? 0 : DANCES * Math.min(1, time / 1.2, (ROUND - time) / 1.2)
     this.turn += (way * pace * dt) / RADIUS
     for (const p of this.crowd) {
-      const [x, z] = onRing(p.place + this.turn)
+      const [x, z] = besidePlayer(p.place + this.turn, player)
       Object.assign(p, { x, z, y: this.walk(x, z, p.y + 0.5), speed: pace })
       if (isResting) {
         this.#look(p, dt)

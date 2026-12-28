@@ -17,10 +17,13 @@ import { Glance } from '../path/Glance.js'
 import { Guide } from '../path/Guide.js'
 import { GuideLight } from '../path/GuideLight.js'
 import { Flames } from '../path/Flames.js'
+import { FinaleTurn } from '../path/FinaleTurn.js'
+import { finaleViews } from '../path/finaleView.js'
 import { Fish } from '../path/Fish.js'
 import { Lead, createLeadLine } from '../path/Lead.js'
 import { Route } from '../path/Route.js'
 import { SkyLanterns } from '../path/SkyLanterns.js'
+import { Touches } from '../path/Touches.js'
 import { TrailLights } from '../path/TrailLights.js'
 import { WAY, postsOn } from '../path/way.js'
 import { createPlaces } from '../places/index.js'
@@ -40,6 +43,8 @@ const MOONLIGHT = 1.45
 const MOVES = 60
 /** Seconds after the press when the view turns to what happens, and when the bird, the beam and the view go to the next place. The wave still runs then. */
 const [SHOWS, LEADS] = [0.15, 4.2]
+/** Seconds after the start of the finale when the view turns to the dancers, who need 4 seconds to come, and when it turns to the sky for a player who is not at the great bell. */
+const [DANCERS, SKY] = [4.2, 2]
 /** The line about the finale stays this long, in seconds, so that it does not cover the lights. */
 const NEWS = 7
 /** Seconds after the great bell until the lights in the sky begin and are at their strongest, and the share that stays. */
@@ -69,6 +74,12 @@ export function createStory(wake, world) {
   const guide = new Guide(WAY, walk, (x, z) => city.buildingLookup.at(x, z).some(({ ring }) => inside(ring, x, z)), things)
   const bird = new Bird()
   const glance = new Glance(walker)
+  const turn = new FinaleTurn(walker, {
+    touches: new Touches(),
+    viewsFrom: (player) => finaleViews(city, player),
+    isFree: () => !walker.world.isIndoors?.() && !document.querySelector('dialog[open]'),
+    isCalm: () => calm.matches,
+  })
   const flames = new Flames(FIRES, ground)
   const fish = new Fish(terrain, [202, -72], prepare, field.noise)
   const lanterns = new SkyLanterns(terrain, GREAT_BELL, points)
@@ -108,24 +119,25 @@ export function createStory(wake, world) {
     moves.set(stage.place ?? stage.id, 0)
     isAlone = stage === FINALE && wake.last.id !== FINALE.place
     sparks[stage.id].dust(figures())
+    if (stage === FINALE) turn.begin(isAlone ? SKY : DANCERS)
   })
   wake.on('change', () => {
     [pressed, since] = [null, null]
     moves.clear()
     if (!wake.isAllAwake) trail.reset([])
     glance.stop()
+    turn.stop()
+    // The lights in the sky also come after the choice in the menu.
+    if (wake.hasFinale) turn.begin(SKY)
     lead.tell()
   })
   const isPassed = ([x, z]) => wake.isAwake(x, z)
-
-  /** A player far from the ruins looks at the sky over them, where the lights are. */
-  const skyOver = ([x, y, z]) => [x, Math.max(y, walker.y + 0.3 * Math.hypot(walker.x - x, walker.z - z)), z]
 
   /** The view turns to what the press did, and then to the lights of the way, so that nobody has to look around. A player who moves turns alone. */
   const turnView = (before) => {
     const passes = (t) => before < t && since >= t
     if (calm.matches || since === null) return
-    if (passes(SHOWS)) glance.to(pressed === FINALE ? skyOver(places.ruins.look) : places[pressed.id].look)
+    if (passes(SHOWS) && !isAlone) glance.to(places[pressed.place ?? pressed.id].look)
     // A move since the press has stopped the first turn, and then there is no second one.
     if (passes(LEADS) && route.target && Math.hypot(walker.speed.x, walker.speed.z) < 0.3) {
       const [x, z] = guide.ahead(route.target.id, walker, 12)
@@ -169,6 +181,7 @@ export function createStory(wake, world) {
       route.update(walker, wake.asleep, wake.last)
       turnView(before)
       glance.update(dt)
+      turn.update(dt)
       /** The place to which everything leads now. In the first seconds of a wave the player looks at what happens. */
       const next = wake.time !== null && wake.time < LEADS ? null : route.target
       showWake(wake)
