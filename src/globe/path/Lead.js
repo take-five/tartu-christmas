@@ -10,26 +10,35 @@ const LAND = 'You are above the place. Look down and fly to the ground'
 export class Lead {
   #left = STAYS
   #quiet = 0
+  #turn = null
+  #line = null
   text = ''
 
   /** Shows where to go now, also when the player asks for it. */
   tell() {
     this.#left = STAYS
     this.#quiet = 0
+    this.#line = null
   }
 
-  /** `turn` is the stage that waits, `away` the metres to its place, and `isFlying` tells that the player cannot use the key. `isBusy` is true in the first seconds of a wave. */
-  update(dt, { turn, away = Infinity, isFlying = false, isBusy = false }) {
+  /**
+   * `turn` is the stage to which the way leads, `isNext` tells that the player comes from the place before it, `away` is the metres to it, and
+   * `isFlying` tells that the player cannot use the key. `isBusy` is true in the first seconds of a wave, which may have `news` to tell.
+   */
+  update(dt, { turn, isNext = false, away = Infinity, isFlying = false, isBusy = false, news = '' }) {
     if (isBusy) {
-      this.text = ''
+      this.text = news
       return this.tell()
     }
+    if (turn !== this.#turn) this.tell()
+    this.#turn = turn
     this.#left -= dt
     this.#quiet += dt
     if (turn && this.#quiet > AGAIN && away > CLOSE) this.tell()
-    const line = turn ? turn.lead : AWAKE_LINE
+    // The words stay the same while the player reads them.
+    this.#line ??= !turn ? AWAKE_LINE : isNext ? turn.lead : turn.elsewhere
     if (turn && away < CLOSE) this.text = isFlying ? LAND : ''
-    else this.text = this.#left > 0 ? line : ''
+    else this.text = this.#left > 0 ? this.#line : ''
   }
 }
 

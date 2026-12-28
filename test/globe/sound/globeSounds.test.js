@@ -77,26 +77,29 @@ test('the frozen town has single notes, cold air and ice, but no tune, no voice 
 })
 
 test('each wave plays its own sounds, and a press while the audio stands still plays nothing', () => {
-  const heard = (kept, context = fakeContext()) => {
+  const heard = (id, kept = before(id), context = fakeContext()) => {
     const wake = new Wake(store(kept))
     const mixer = new Mixer(context, fakeSounds(), city, { createParts: globeSounds(wake).createParts })
     // The air and the clockwork start with the page.
     const quiet = context.started.length
-    wake.ring()
+    wake.ring(STAGES.find((stage) => stage.id === id))
     assert.ok(mixer.parts.length > 0)
     return context.started.slice(quiet).map(({ buffer, when }) => `${buffer.name}@${when.toFixed(2)}`).sort().join(' ')
   }
-  const all = IDS.map((id) => heard(before(id)))
+  const all = IDS.map((id) => heard(id))
   assert.equal(new Set(all).size, IDS.length)
   assert.match(all[IDS.indexOf('square')], /townBell/)
   assert.match(all.at(-1), /greatBell/)
   all.slice(0, -1).forEach((names) => assert.doesNotMatch(names, /greatBell/))
-  for (const id of IDS) assert.equal(heard(before(id), Object.assign(fakeContext(), { state: 'suspended' })), '')
+  const alone = heard('ruins', null)
+  assert.match(alone, /greatBell/)
+  assert.doesNotMatch(alone, /townBell/, 'the bells of the town answer only in the finale')
+  for (const id of IDS) assert.equal(heard(id, before(id), Object.assign(fakeContext(), { state: 'suspended' })), '')
 })
 
 test('the tune starts only after the wave of the lantern', () => {
   const wake = new Wake(store())
-  wake.ring()
+  wake.ring(STAGES[0])
   const { context } = listen(globeSounds(wake), { wake, seconds: 40, isStill: () => false })
   const starts = context.started.filter(({ buffer }) => /^(winding|tine)/.test(buffer.name)).map(({ when }) => when)
   assert.ok(Math.min(...starts) > 7 && Math.min(...starts) < 11, `${Math.min(...starts)}`)

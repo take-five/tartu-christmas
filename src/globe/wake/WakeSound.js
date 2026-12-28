@@ -16,6 +16,7 @@ const PLACES = {
   angel: at(ANGEL, 26),
   devil: at(DEVIL, 32, 26),
   ruins: at(GREAT_BELL, 31, 40, 900),
+  town: at(GREAT_BELL, 31, 40, 900),
 }
 /** Its samples are made in a worker, see ../sound/samples.js. */
 const MADE = { bell: 'townBell', great: 'greatBell', glass: 'glass', small: 'smallBell92', timber: 'timber1', ...Object.fromEntries(['knock', 'yawn', 'hoot', 'giggle', 'puff', 'swish', 'lever'].map((name) => [name, name])) }
@@ -31,7 +32,7 @@ const noteAt = (step) => 0.415 * 2 ** ((SCALE[step % 5] + 12 * Math.floor(step /
 export class WakeSound {
   #made
   #channels = {}
-  scores = { bridge: this.#bridge, house: this.#house, square: this.#square, ruutli: this.#ruutli, university: this.#university, music: this.#music, angel: this.#angel, devil: this.#devil, ruins: this.#ruins }
+  scores = { bridge: this.#bridge, house: this.#house, square: this.#square, ruutli: this.#ruutli, university: this.#university, music: this.#music, angel: this.#angel, devil: this.#devil, ruins: this.#ruins, town: this.#town }
   #ear = null
 
   constructor({ context, sounds, world }, wake) {
@@ -150,8 +151,16 @@ export class WakeSound {
     if (heard.gain > 0.01) this.#note(name, this.context.currentTime + 0.01, heard.gain * gain * SMALL.loud, this.small, { rate, pan: heard.pan })
   }
 
-  /** The great bell, the bells of the town that answer it one after another, and two long waves of glass. */
+  /** The great bell alone. The bells of the town answer it only in the finale. */
   #ruins(now, random, place) {
+    for (const { at, strength } of GREAT_BELL_SWING.strokes) this.#note('great', now + at, LOUD.great * strength, place)
+    this.#rise(now, [1, 4.6], [0, 10], 22, random)
+    this.#chord(now + 5.2, [0, 3, 5, 7, 10], 0.1)
+    this.#air(now, { from: 0.6, top: 2.6, to: 6, tones: [180, 1900], loud: 0.22 })
+  }
+
+  /** The great bell, the bells of the town that answer it one after another, and two long waves of glass. */
+  #town(now, random, place) {
     for (const { at, strength } of GREAT_BELL_SWING.strokes) this.#note('great', now + at, LOUD.great * strength, place)
     for (const [at, rate, pan, loud] of [[3.1, 1, 0.5, 0.3], [4.4, 0.75, -0.5, 0.26], [5.3, 1.122, 0.1, 0.22], [6.1, 1, 0.5, 0.24], [7.2, 0.75, -0.5, 0.22], [8.0, 1.122, 0.1, 0.2], [8.8, 1.5, 0.6, 0.18], [9.7, 1, 0.5, 0.18], [10.9, 0.75, -0.5, 0.15]]) this.#note('bell', now + at, loud * 1.3, this.output, { rate, pan })
     this.#rise(now, [1.2, 6], [0, 12], 40, random)

@@ -102,7 +102,7 @@ async function render({ name, rate }) {
   const step = (dt) => {
     t += dt
     const from = performance.now()
-    if (ring && t >= ring && t - dt < ring) wake.ring()
+    if (ring && t >= ring && t - dt < ring) wake.ring(wake.asleep[0])
     wake.update(dt)
     music?.update(dt)
     for (const p of skaters) {

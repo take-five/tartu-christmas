@@ -111,7 +111,22 @@ export const FLIGHTS = {
     for (let i = 0; i < 700; i++) { const [x, z] = around(random, DEVIL, 2.4); put(x, high + 0.6 + 2.4 * random(), z, 0.3 + random() * 0.8, SNOW) }
   },
 
+  /** Two gusts around the bell. */
   ruins(put, { walk, arrives }) {
+    const random = rng(1889)
+    const floor = walk(...GREAT_BELL, 50)
+    for (const [count, r, from, lasts] of [[1200, 7, 0.8, 3], [1800, 16, 2, 3.5]]) for (let i = 0; i < count; i++) {
+      const [x, z] = around(random, GREAT_BELL, r)
+      put(x, Math.max(floor - 3, walk(x, z, 50)) + 8 * random() ** 1.8, z, from + random() * lasts, STORM)
+    }
+    for (let i = 0; i < 1100; i++) {
+      const [x, z] = around(random, GREAT_BELL, 65)
+      put(x, walk(x, z, 50) + 0.1 + 9 * random() ** 2, z, arrives(x, z) + random.range(-0.1, 0.8), GOLD)
+    }
+  },
+
+  /** The finale. */
+  town(put, { walk, arrives }) {
     const random = rng(1889)
     const floor = walk(...GREAT_BELL, 50)
     // Three gusts turn around the bell, each wider than the one before.
