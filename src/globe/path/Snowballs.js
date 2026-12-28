@@ -1,8 +1,11 @@
 import * as THREE from 'three'
+import { HAND } from '../../people/moves/snowballs.js'
 import { CRUMBS, Flight } from '../../scenes/stories/Flight.js'
 
 const MOST = 14
 const SIZE = 0.085
+/** The child of the clip `throw` has this height, in metres. */
+const TALL = 1.45
 
 /** The snowballs of one place with their crumbs, in one draw call. */
 export class Snowballs {
@@ -50,4 +53,13 @@ export class Snowballs {
     for (let i = count; i < MOST * CRUMBS; i++) this.mesh.setMatrixAt(i, this.#matrix)
     this.mesh.instanceMatrix.needsUpdate = true
   }
+}
+
+/** A child throws a ball from its hand at somebody. `aside` is how far beside the middle it flies, in metres. */
+export function throwAt(child, target, balls, walk, aside = 0) {
+  const [right, up, ahead] = HAND.map((v) => (v * child.scale * child.character.height) / TALL)
+  const [sin, cos] = [Math.sin(child.heading), Math.cos(child.heading)]
+  const from = { x: child.x + ahead * sin - right * cos, y: child.y + up, z: child.z + ahead * cos + right * sin }
+  const to = { x: target.x + cos * aside, y: target.y + 0.75, z: target.z - sin * aside }
+  balls.throw(from, to, (x, z) => walk(x, z, child.y + 0.5), (p) => Math.hypot(p.x - target.x, p.z - target.z) < 0.26 && p.y < target.y + 1.2)
 }

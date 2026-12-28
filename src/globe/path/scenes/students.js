@@ -1,13 +1,13 @@
-import { HAND, RELEASE } from '../../../people/moves/snowballs.js'
+import { RELEASE } from '../../../people/moves/snowballs.js'
 import { OWL } from '../../wake/districts.js'
 import { DESK_HIGH } from '../../festive/stands.js'
-import { Snowballs } from '../Snowballs.js'
+import { Snowballs, throwAt } from '../Snowballs.js'
 import { act, face, goTo } from '../figures.js'
 
 /** The way out of the main building begins here, [x, z]. The two teams stand on the pavement and on the street. */
 const DOOR = [-122.4, -104]
 const TEAMS = [[[-121.6, -98.2], [-119.4, -97.3], [-117.6, -98.4]], [[-121.4, -105.6], [-119.2, -106.4], [-117, -105.2]]]
-const [RUN, TALL] = [3.1, 1.45]
+const RUN = 3.1
 const headingTo = (p, q) => Math.atan2(q.x - p.x, q.z - p.z)
 
 /** One pupil: runs to the place, and then takes snow, throws, ducks and laughs in turns. */
@@ -27,12 +27,7 @@ function fight(child, others, { seconds, dt, walk, balls }) {
   act(child, state.act, dt)
   if (state.act === 'throw' && state.holds && child.motion.clip === 'throw' && child.motion.time / clips.throw.duration > RELEASE) {
     state.holds = false
-    const [right, up, ahead] = HAND.map((v) => (v * child.scale * child.character.height) / TALL)
-    const [sin, cos] = [Math.sin(child.heading), Math.cos(child.heading)]
-    const from = { x: child.x + ahead * sin - right * cos, y: child.y + up, z: child.z + ahead * cos + right * sin }
-    const aside = 0.5 * Math.sin(state.turn * 2.1)
-    const to = { x: target.x + cos * aside, y: target.y + 0.75, z: target.z - sin * aside }
-    balls.throw(from, to, (x, z) => walk(x, z, child.y + 0.5), (p) => Math.hypot(p.x - target.x, p.z - target.z) < 0.26 && p.y < target.y + 1.2)
+    throwAt(child, target, balls, walk, 0.5 * Math.sin(state.turn * 2.1))
   }
   if (state.left > 0) return
   state.turn++
