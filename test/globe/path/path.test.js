@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { onRing, waitingAt } from '../../../src/globe/path/Gathering.js'
 import { GuideLight } from '../../../src/globe/path/GuideLight.js'
 import * as THREE from 'three'
 import { Lead } from '../../../src/globe/path/Lead.js'
@@ -15,7 +16,7 @@ import { addMarket } from '../../../src/square/market/market.js'
 import { addRink } from '../../../src/square/rink.js'
 import { addFountain, addLanterns } from '../../../src/square/props.js'
 import { createContext } from '../../../src/tiles/buildTile.js'
-import { inside } from '../../../src/geo/polygon.js'
+import { distanceToSegment, inside } from '../../../src/geo/polygon.js'
 import { bellFramePlaces } from '../../../src/globe/festive/bellFrame.js'
 import { go, walkerIn } from '../../support/walk.js'
 import { globe } from '../globe.js'
@@ -114,6 +115,19 @@ function visitor() {
 test('a player can walk along the whole way to each place', () => {
   const w = visitor()
   for (const [id, points] of Object.entries(WAY)) for (const [x, z] of points) assert.ok(go(w, x, z, 60), `the way to ${id} stops at ${w.x.toFixed(1)}, ${w.z.toFixed(1)} before ${x}, ${z}`)
+})
+
+test('nobody at the great bell waits or dances in a pillar or in the frame', () => {
+  const around = walkerIn(globe(), { near: true })(...onRing(0)).world.collidersAround
+  const gap = ([x, z], { ring, from, to, x: cx, z: cz, r }) => {
+    if (from) return distanceToSegment(x, z, from, to) - r
+    if (!ring) return away([x, z], [cx, cz]) - r
+    return (inside(ring, x, z) ? -1 : 1) * Math.min(...ring.map((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length])))
+  }
+  const clear = (at) => Math.min(...around(...at).map((one) => gap(at, one)))
+  // Half of a figure is 0.45 m wide.
+  for (let a = 0; a < Math.PI * 2; a += 0.05) assert.ok(clear(onRing(a)) > 0.6, `at ${a.toFixed(2)} are ${clear(onRing(a)).toFixed(2)} m`)
+  for (let k = 0; k < 12; k++) assert.ok(clear(waitingAt(k)) > 0.6, `${k} has ${clear(waitingAt(k)).toFixed(2)} m`)
 })
 
 test('the view and the bird stay on this side of a corner after the garland, and no house hides them', () => {

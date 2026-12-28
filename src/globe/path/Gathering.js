@@ -2,7 +2,7 @@ import { GREAT_BELL } from '../wake/districts.js'
 import { act, createFigure, face } from './figures.js'
 
 /** How many come, the radius of their ring around the frame of the bell, and how fast they walk to it and dance, in metres and seconds. */
-const [COUNT, RADIUS, WALKS, DANCES] = [12, 4, 1.25, 1.05]
+const [COUNT, RADIUS, WALKS, DANCES] = [12, 3.85, 1.25, 1.05]
 /** The ring goes round one way, stands and claps, and goes round the other way. In seconds. */
 const [ROUND, REST] = [16, 3.5]
 const SIGHT = 110
@@ -13,6 +13,9 @@ export function waitingAt(k) {
   const row = Math.floor(k / 2)
   return [GREAT_BELL[0] + side * (5.4 + (row % 3) * 1.7), GREAT_BELL[1] + (row < 3 ? -1.9 : 1.3) + 0.35 * Math.sin(k * 5)]
 }
+
+/** A place of the ring at an angle. */
+export const onRing = (a) => [GREAT_BELL[0] + Math.sin(a) * RADIUS, GREAT_BELL[1] + Math.cos(a) * RADIUS]
 
 /** The figures that came for the bell. They are frozen first, and then they dance in a ring around it. */
 export class Gathering {
@@ -50,10 +53,7 @@ export class Gathering {
     })
   }
 
-  #slot(k, turn = 0) {
-    const a = (k / COUNT) * Math.PI * 2 + turn
-    return [GREAT_BELL[0] + Math.sin(a) * RADIUS, GREAT_BELL[1] + Math.cos(a) * RADIUS]
-  }
+  #slot = (k, turn = 0) => onRing((k / COUNT) * Math.PI * 2 + turn)
 
   /** Each one takes the free place in the ring that is nearest, so that nobody crosses the frame. */
   #choosePlaces() {

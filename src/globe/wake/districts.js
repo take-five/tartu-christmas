@@ -9,7 +9,8 @@ export const OWL = [-121.2, -91.6]
 export const BAND = [-155.5, 17.5]
 export const ANGEL = [-281.6, 55.6]
 export const DEVIL = [-384.4, 127.7]
-export const GREAT_BELL = [-447.5, -16.4]
+/** In the middle between the two rows of pillars, because the figures dance around it. */
+export const GREAT_BELL = [-447.5, -17.9]
 
 /**
  * A district is a part of the town that wakes up as one. Its `areas` are rectangles with round corners, `middle` and `half` in metres of the
