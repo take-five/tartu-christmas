@@ -19,6 +19,8 @@ const [PASSES, GLOWS, TICKLES, STARES, DARK] = [1.5, 2.2, 2.6, 3.2, 1.2]
 const FLAME = 3.4
 /** Seconds from the sneeze until the flame of one more place is out. */
 const BLOWS = 0.09
+/** The breath bends the others back by this angle at first. */
+const BENDS = 0.8
 
 /** The times of one round: the light of each candle from 0 to 1, and what the row does. It has no state, so a test can ask for each moment. */
 export function roundAt(seconds) {
@@ -40,7 +42,7 @@ export const candles = {
   },
   prepare({ scene, materials }) {
     const shines = WHO.map(() => new Shine([1, 0.6, 0.22], 0.62))
-    const balls = new Snowballs(materials.paint, { large: 0.7 })
+    const balls = new Snowballs(materials.paint, { large: 1.1 })
     scene.add(...shines.map(({ mesh }) => mesh), balls.mesh)
     const rest = () => {
       for (const { mesh } of shines) mesh.visible = false
@@ -75,20 +77,21 @@ export const candles = {
       const looks = (stage === 'tickles' || stage === 'stares') && k !== LAST
       face(p, gives || looks ? ON : takes || (k === LAST && stage !== 'dark' && stage !== 'passes') ? BACK : OUT, dt)
       // The giver bows to the candle of the next one.
-      p.pitch = gives ? 0.12 : 0
+      const blown = after - (LAST - k) * BLOWS
+      p.pitch = gives ? 0.12 : stage === 'stares' && k !== LAST && blown > 0 ? -BENDS * Math.min(1, blown / 0.15) * Math.exp(-blown * 0.9) : 0
       p.lift = stage === 'stares' && k !== LAST && !isCalm && after < 0.6 ? 0.22 * Math.sin((after / 0.6) * Math.PI) : 0
       act(p, stage === 'stares' && after > 1.1 && k !== LAST ? 'talk' : 'idle-candle', dt)
     })
     if (!isAwake) return
-    if (stage === 'tickles') bear.pitch = -0.24 * Math.max(0, tickle) - (isCalm ? 0 : 0.05 * Math.max(0, Math.sin(tickle * 19)))
+    if (stage === 'tickles') bear.pitch = -0.42 * Math.max(0, tickle) - (isCalm ? 0 : 0.05 * Math.max(0, Math.sin(tickle * 19)))
     else if (stage === 'stares') bear.pitch = 0.5 * Math.exp(-after * 2.2)
     balls.update(dt)
   },
   /** Some snow flies along the row, so the breath can be seen. */
   blows({ x, y, z }, balls) {
-    for (let k = 0; k < 12; k++) {
-      const [far, aside] = [2 + k * 0.55, 0.5 + ((k * 5) % 4) * 0.16]
-      balls.throw({ x: x - wx * 0.6 + ox * 0.3, y: y + 1.35, z: z - wz * 0.6 + oz * 0.3 }, { x: x - wx * far + ox * aside, y: y + 0.1, z: z - wz * far + oz * aside }, () => y, () => false)
+    for (let k = 0; k < 14; k++) {
+      const [far, aside, start] = [2 + k * 0.55, 0.5 + ((k * 5) % 4) * 0.22, 0.5 + ((k * 5) % 7) * 0.24]
+      balls.throw({ x: x - wx * start + ox * 0.3, y: y + 1.35, z: z - wz * start + oz * 0.3 }, { x: x - wx * far + ox * aside, y: y + 0.1, z: z - wz * far + oz * aside }, () => y, () => false)
     }
   },
 }

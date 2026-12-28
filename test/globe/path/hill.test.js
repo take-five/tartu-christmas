@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import assert from 'node:assert/strict'
 import { distanceToSegment, inside } from '../../../src/geo/polygon.js'
 import { BOX, FINISH, FIRES, LOG, RACE, TEA, TREES } from '../../../src/globe/festive/hill.js'
-import { SNOW_LANTERNS } from '../../../src/globe/festive/snowLanterns.js'
+import { SNOW_LANTERNS, STREET_LANTERNS } from '../../../src/globe/festive/snowLanterns.js'
 import { pathsUnderGlass } from '../../../src/globe/city.js'
 import { createMotion } from '../../../src/people/playback.js'
 import { onRing, waitingAt } from '../../../src/globe/path/Gathering.js'
@@ -40,6 +40,14 @@ test('the lights on the hill stand free, and the way stays open', () => {
     isFree(at, room, 'a light')
     assert.ok(Math.min(...ways.map((line) => toLine(at, line))) > room + 1.5, `a light at ${at} is on the way`)
     assert.ok(Math.min(...lamps.map((one) => away(one, at))) > room + 0.5, `a light at ${at} is in a lantern`)
+  }
+})
+
+test('the snow lanterns that lead into the side streets leave the middle of the street open', () => {
+  const streets = city.roads.filter(({ line, area }) => line && !area).map(({ line }) => line)
+  for (const at of STREET_LANTERNS) {
+    isFree(at, 0.5, 'a snow lantern', 0.1)
+    assert.ok(Math.min(...streets.map((line) => toLine(at, line))) > 2.8, `a snow lantern at ${at} is on the street`)
   }
 })
 

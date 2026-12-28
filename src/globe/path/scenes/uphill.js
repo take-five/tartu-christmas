@@ -9,7 +9,7 @@ import { SEAT, largeSledge, rope, stretch } from './sledge.js'
 const { low: [lx, lz], up: [ux, uz], aside: [ax, az] } = UPHILL
 const UP = Math.atan2(ux, uz)
 /** Metres of the way where the bear starts and where it stops to look back. */
-const STOPS = [5.6, 8.9, 12, 14.8, 17.2]
+const STOPS = [2.6, 5.9, 9, 11.8, 14.2]
 /** Metres in a second from one stop to the next one. More children are heavier. */
 const PACES = [0.95, 0.85, 0.7, 0.5]
 /** Seconds: to look back, to pull without a step, to go to the sledge and sit down, to slide, and to leave the sledge. */
@@ -51,7 +51,7 @@ const FIRST = roundAt(FROZEN)
 
 /** A bear pulls a sledge up the street. Behind its back one more child after the other jumps on it, until the bear cannot go on and all slide down together. */
 export const uphill = {
-  at: on(12),
+  at: on(9),
   sight: 110,
   cast: [
     { ids: ['m12'], at: on(FIRST.s), to: on(FIRST.s + 5) },

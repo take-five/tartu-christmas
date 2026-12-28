@@ -17,6 +17,12 @@ export const SNOW_LANTERNS = [
   [-196, 110], [-201, 138], [-208, 159], [-202, 173], [-175, 104], [-184, 116], [-183, 133], [-178, 161], [-182, 170], [-170, 102], [-154, 113], [-162, 135], [-159, 152], [-158, 179],
 ]
 
+/** The same lanterns in two streets that leave the way: from Küütri along Rüütli, and from the square along Küüni. The player sees from the corner that somebody was there. */
+export const STREET_LANTERNS = [
+  [-37.8, -109.8], [-42, -124.2], [-46.3, -138.6], [-49.7, -150.1], [-55.3, -167.2],
+  [23.5, 16.8], [29.6, 27.2], [35.7, 37.5], [41.8, 47.8], [48, 58.2],
+]
+
 const SNOW = [0.8, 0.82, 0.92]
 /** The radius of a ball, and how many balls are in each ring from the ground up. */
 const [BALL, RINGS] = [0.13, [9, 7, 5, 3, 1]]

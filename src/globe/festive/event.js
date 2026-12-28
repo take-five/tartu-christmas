@@ -8,7 +8,7 @@ import { addGate } from './gate.js'
 import { FINISH, FIRES, SPRUCE, TEA, TREES, addFire, addHillTree, addSides, addTeaTable, lightSpruce } from './hill.js'
 import { addMiceStage } from './miceStage.js'
 import { BUS_STOP, FENCE, MICE, STOP_LAMPS, TREE_GATE } from './streets.js'
-import { SNOW_LANTERNS, addSnowLantern } from './snowLanterns.js'
+import { SNOW_LANTERNS, STREET_LANTERNS, addSnowLantern } from './snowLanterns.js'
 import { addBandStage, addOwlStand, addSwitchPost } from './stands.js'
 import { GARLANDS, addStreetGarland } from './streetLights.js'
 import { addTrailPost } from './trailPost.js'
@@ -21,7 +21,7 @@ function placesIn(terrain) {
   const put = ([x, z], add) => { const key = keyOf(...tileOf(x, z)); placed.set(key, [...(placed.get(key) ?? []), add]) }
   for (const [at, add] of [[LANTERN, addBigLantern], [SWITCH, addSwitchPost], [OWL, addOwlStand], [BAND, addBandStage], [GREAT_BELL, addBellFrame]]) put(at, (ctx, near) => add(ctx, terrain.ground, near))
   for (const one of GARLANDS) put(one.middle, (ctx, near) => addStreetGarland(ctx, one, terrain.ground, near))
-  for (const at of SNOW_LANTERNS) put(at, (ctx, near) => addSnowLantern(ctx, at, terrain.ground, near))
+  for (const at of [...SNOW_LANTERNS, ...STREET_LANTERNS]) put(at, (ctx, near) => addSnowLantern(ctx, at, terrain.ground, near))
   for (const foot of Object.values(postsOn(terrain)).flat()) put([foot[0], foot[2]], (ctx, near) => addTrailPost(ctx, foot, near))
   for (const at of FIRES) put(at, (ctx, near) => addFire(ctx, at, terrain.ground, near))
   for (const tree of TREES) put(tree.at, (ctx, near) => addHillTree(ctx, tree, terrain.ground, near))

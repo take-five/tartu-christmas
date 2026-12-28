@@ -84,7 +84,7 @@ export const busQueue = {
     state.hops = Math.floor(hops)
     const way = snow.isMoving && !snow.from ? Math.atan2(mx - group.position.x, mz - group.position.z) : AHEAD
     if (isAwake && Number.isFinite(way)) state.turn += Math.atan2(Math.sin(way - AHEAD - state.turn), Math.cos(way - AHEAD - state.turn)) * Math.min(1, dt * 7)
-    group.position.set(mx, walk(mx, mz, 50) - 0.03 + (isCalm ? 0 : 0.26 * Math.abs(Math.sin(hops * Math.PI))), mz)
+    group.position.set(mx, walk(mx, mz, 50) - 0.03 + (isCalm ? 0 : 0.45 * Math.abs(Math.sin(hops * Math.PI))), mz)
     group.rotation.y = AHEAD + state.turn
     puppet.show(Math.hypot(player.x - mx, player.z - mz))
     // It looks straight on while somebody watches it, and to the street after the hop.
@@ -103,7 +103,7 @@ export const busQueue = {
             : !snow.from && snow.isMoving ? Math.atan2(mx - x, mz - z)
               : one.looks === 'street' ? (t < 2.4 ? STREET - 0.5 : STREET + 0.4) : AHEAD
       // The one behind the snowman jumps when it sees the empty place.
-      const jumps = one.isBehind && t > HOPS[1] && t < HOPS[1] + 0.45 && !isCalm ? 0.24 * Math.sin(((t - HOPS[1]) / 0.45) * Math.PI) : 0
+      const jumps = one.isBehind && t > HOPS[1] && t < HOPS[1] + 0.45 && !isCalm ? 0.42 * Math.sin(((t - HOPS[1]) / 0.45) * Math.PI) : 0
       Object.assign(p, { x, z, y: walk(x, z, 50), lift: jumps, speed: 0 })
       face(p, goal, isAwake ? dt : 1)
       act(p, goes ? 'walk' : one.looks === 'street' && t > 2.4 && one.from === 0 ? 'talk' : one.looks === 'snowman' ? 'talk' : (k + one.from) % 2 ? 'fidget' : 'idle', step, moved)
