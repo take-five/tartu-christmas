@@ -186,7 +186,7 @@ export class Tiles {
     if (part) {
       const mesh = this.mesh(name, swap.upload, tile, wear, marks)
       tile.meshes.set(name, mesh)
-      mesh.userData.spans = spans
+      Object.assign(mesh.userData, { spans, blocks: part.blocks })
       leaveOut(mesh)
       this.scene.add(mesh)
     }

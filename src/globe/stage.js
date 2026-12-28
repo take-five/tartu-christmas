@@ -1,3 +1,4 @@
+import { BoxCulling, standing } from './BoxCulling.js'
 import { pageCity } from './city.js'
 import { tilesFrom } from './circle.js'
 import { loadFolk } from './felt/loadFolk.js'
@@ -72,6 +73,9 @@ export const GLOBE = {
   life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, crowd: VISITORS, more: (world) => ({ ...heroes(world, wake), ...story.puppets, otters: new Otters(world, wake), gathering: new Gathering(world, wake), ...wayScenes(world, wake) }), animals: sewAnimal },
   sounds: globeSounds(wake),
   isStill: (x, z) => !wake.isAwake(x, z),
-  createStory: (world) => (story = createStory(wake, world)),
+  createStory(world) {
+    new BoxCulling(world.scene, standing(world.scene, world.materials))
+    return (story = createStory(wake, world))
+  },
   preparesAll: true,
 }

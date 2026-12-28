@@ -9,6 +9,7 @@ import { addTownHall } from '../house/townHall.js'
 import { addBooth } from '../square/booth.js'
 import { addArch } from '../festive/arch.js'
 import { COCOA } from '../festive/streets.js'
+import { sortBlocks } from '../blocks.js'
 import { addEvent } from '../festive/event.js'
 import { KAARSILD, dressBridge } from '../festive/bridge.js'
 import { addRopePost } from '../festive/ropePost.js'
@@ -58,6 +59,10 @@ export function magic({ decks, terrain, landmarks }) {
       if (add) add(ctx, { ring: site.ring, ground: site.ground, near: !site.far, bend }, build)
       else build()
       if (site.id === KAARSILD) dressBridge(ctx, site, !site.far)
+    },
+    /** The page draws only the blocks in view, see BoxCulling.js. A statue at the end of a mesh stays there. */
+    sort(parts, figures) {
+      for (const [name, part] of Object.entries(parts)) if (name !== 'pane') part.blocks = sortBlocks(part.arrays, Math.min(part.arrays.index.length, ...figures.flatMap(({ spans }) => (spans[name] ? [spans[name][0]] : []))))
     },
     tile(ctx, { near, tx, tz, trees }) {
       if (near) for (const { x, z, height } of trees) heap(ctx.builders.snow, [x, z], ground, 0.7 + height * 0.05, 0.22 + height * 0.012)

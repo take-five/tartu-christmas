@@ -132,6 +132,7 @@ export function buildTile(tx, tz, near, city, plain = false) {
 
   const parts = {}
   for (const [name, builder] of Object.entries(ctx.builders)) if (builder.index.length) parts[name] = withSphere(builder.arrays())
+  city.magic?.sort(parts, ctx.figures)
   parts.ground = withSphere(groundMesh(city.terrain, tx, tz, near ? 2 : 8))
   if (ctx.bulbs.position.length) parts.bulbs = withSphere(ctx.bulbs.arrays())
   // The box lets the walker skip distant walls quickly.
