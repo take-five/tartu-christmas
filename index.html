@@ -37,6 +37,9 @@
   button:hover, #places button:hover { background: #26345a; }
   #places button[aria-current] { background: #f3ece0; color: #18203a; }
   button:focus-visible { outline: 2px solid #ffc27a; outline-offset: 2px; }
+  #world { display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px; border-radius: 6px; background: #ffc27a; color: #18203a; font-size: 15px; text-decoration: none; }
+  #world:hover { background: #ffd6a3; }
+  #world:focus-visible { outline: 2px solid #f3ece0; outline-offset: 2px; }
   #ride { pointer-events: auto; background: #a5232bd9; }
   #ride:hover { background: #c4303ad9; }
   .ready #lines { width: fit-content; max-height: calc(100vh - 190px); margin-bottom: 8px; padding: 10px 14px; overflow-y: auto; border-radius: 8px; background: #10172ae6; }
@@ -132,6 +135,7 @@
     <button type="button" id="ride" aria-expanded="false" aria-controls="lines" hidden>Ride a bus<span class="key"> (B)</span></button>
     <button type="button" id="sound">Sound on<span class="key"> (M)</span></button>
     <button type="button" id="saver">Battery saver off<span class="key"> (P)</span></button>
+    <a id="world" href="?globe">Enter the snow globe</a>
   </nav>
   <small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Buildings and heights: Maa- ja Ruumiamet 2026 <button type="button" id="open-credits">Credits<span class="key"> (C)</span></button></small>
 </footer>

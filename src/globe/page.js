@@ -6,7 +6,5 @@ export function preparePage() {
   document.querySelector('h1').textContent = 'Tartu in a snow globe'
   document.querySelector('#hint .keys').textContent = HINT
   document.querySelector('#edge').textContent = 'The glass is here.'
-  const back = Object.assign(document.createElement('button'), { type: 'button', id: 'city', textContent: 'Back to the city' })
-  back.addEventListener('click', () => location.assign(location.pathname))
-  document.querySelector('#menu').append(' ', back)
+  Object.assign(document.querySelector('#world'), { href: location.pathname, textContent: 'Back to the city' })
 }
