@@ -180,5 +180,5 @@ export function addTownHall(ctx, { ring, ground, near, bend }, build) {
     icicle(ctx.snow, front.at(s, eave + 0.1, 1.15), long, 0.1 + long * 0.045, near ? 7 : 4)
   }
   cut(ctx, mark, base + 3, near)
-  reshape(ctx, mark, swell(base, eave, walls, { belly: 0.55, sag: -1.1 }))
+  reshape(ctx, mark, swell(base, eave, walls, { belly: 0.22, sag: -0.4 }))
 }

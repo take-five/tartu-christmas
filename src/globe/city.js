@@ -32,7 +32,7 @@ export function globeCity(source, heights) {
   // The students of the fountain are made of felt here and skate around it, see felt/heroes/Pair.js.
   for (const [key, things] of city.byTile.things) city.byTile.things.set(key, things.filter(({ kind }) => kind !== 'kissingStudents'))
   const globe = Object.create(city)
-  return Object.assign(globe, { terrain, area: AREA, magic: magic({ decks: city.decks, terrain }), roofTop: higher(city.roofTop, terrain) })
+  return Object.assign(globe, { terrain, area: AREA, magic: magic({ decks: city.decks, terrain, landmarks: city.landmarks }), roofTop: higher(city.roofTop, terrain) })
 }
 
 /** The same with the parts that only the page needs. */

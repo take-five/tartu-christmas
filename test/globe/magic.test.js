@@ -20,7 +20,17 @@ test('the bend leaves the ground floor and the bridges straight, and is equal wh
     a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 0.005))
     most = Math.max(most, Math.hypot(a[0], a[2]))
   }
-  assert.ok(most > 0.8 && most < 2.5, `${most}`)
+  assert.ok(most > 0.5 && most < 1.3, `${most}`)
+})
+
+test('a calm building takes only its share of the bend, and the two ends of a long wall lean almost the same way', () => {
+  const [free, calm] = [new Bend([], flat), new Bend([], flat, [{ ring: deck.ring, share: 0.3 }])]
+  const [a, b] = [free.at(5, 14, 2), calm.at(5, 14, 2)]
+  a.forEach((v, i) => assert.ok(Math.abs(b[i] - v * 0.3) < 1e-9))
+  for (let x = 100; x < 400; x += 5) for (let z = 0; z < 300; z += 5) {
+    const [p, q] = [free.at(x, 14, z), free.at(x + 20, 14, z)]
+    assert.ok(Math.hypot(p[0] - q[0], p[2] - q[2]) < 0.8, `the two ends of a wall at ${x}, ${z} lean apart`)
+  }
 })
 
 test('a split wall has no long edge above the ground floor, keeps its area, and keeps the triangles of a statue', () => {

@@ -5,8 +5,10 @@ import { SIZE } from '../../geo/MeshBuilder.js'
 
 /** Doors, shop windows, rooms and people are below this height, and they stay straight. */
 const STRAIGHT = 3.5
-/** How far a wall moves for each metre of `reach`, and how much higher or lower it becomes. */
-const [LEAN, WAVE] = [0.16, 0.05]
+/** How far a wall moves for each metre of `reach`, and how much higher or lower it becomes. With twice as much the town was hard to recognise. */
+const [LEAN, WAVE] = [0.08, 0.025]
+/** The waves are this much longer than a house, so that a house leans one way and does not curve like a ribbon. */
+const LONG = 3
 /** Around a bridge and the big tree nothing moves, because their other parts are not in the mesh of the tile. From, to in metres. */
 const [STILL, MOVING] = [3, 18]
 /** A longer edge gets a point in its middle, or it would cut through a bent wall. */
@@ -22,18 +24,19 @@ const reachOf = (h) => (h <= STRAIGHT ? 0 : (h - STRAIGHT) ** 2 / (h - STRAIGHT 
  * and a garland must end at its wall. `ground(x, z)` is the terrain.
  */
 export class Bend {
-  constructor(decks, ground) {
+  /** `calm` has buildings [{ ring, share }] that take only this share of the bend. */
+  constructor(decks, ground, calm = []) {
     this.ground = ground
-    this.still = [...decks.map(({ ring }) => ring), [place(TREE.u, TREE.v)]].map((ring) => ({ ring, box: boxOf(ring, MOVING) }))
+    this.still = [...decks, { ring: [place(TREE.u, TREE.v)] }, ...calm].map(({ ring, share = 0 }) => ({ ring, least: share, box: boxOf(ring, MOVING) }))
   }
 
-  /** 0 for a place that stays as it is, and 1 for the rest. */
+  /** 0 for a place that stays as it is, less than 1 for a calm building, and 1 for the rest. */
   share(x, z) {
     let share = 1
-    for (const { ring, box } of this.still) {
+    for (const { ring, least, box } of this.still) {
       if (x < box[0] || x > box[1] || z < box[2] || z > box[3]) continue
       const d = ring.length > 2 && inside(ring, x, z) ? 0 : Math.min(...ring.map((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length])))
-      share = Math.min(share, smooth((d - STILL) / (MOVING - STILL)))
+      share = Math.min(share, least + (1 - least) * smooth((d - STILL) / (MOVING - STILL)))
     }
     return share
   }
@@ -43,10 +46,11 @@ export class Bend {
     const reach = reachOf(y - this.ground(x, z))
     if (!reach) return [0, 0, 0]
     const k = reach * this.share(x, z)
+    const [a, b] = [x / LONG, z / LONG]
     return [
-      k * LEAN * (Math.sin(x / 8.7 + z / 15.1 + 0.8) + 0.5 * Math.sin(z / 6.3 - x / 21)),
-      k * WAVE * (Math.sin(x / 6.1 - z / 9.7 + 2.1) + 0.6 * Math.sin(z / 5.2 + x / 13)),
-      k * LEAN * (Math.sin(z / 9.1 - x / 13.3 + 2.4) + 0.5 * Math.sin(x / 7.1 + z / 17)),
+      k * LEAN * (Math.sin(a / 8.7 + b / 15.1 + 0.8) + 0.5 * Math.sin(b / 6.3 - a / 21)),
+      k * WAVE * (Math.sin(a / 6.1 - b / 9.7 + 2.1) + 0.6 * Math.sin(b / 5.2 + a / 13)),
+      k * LEAN * (Math.sin(b / 9.1 - a / 13.3 + 2.4) + 0.5 * Math.sin(a / 7.1 + b / 17)),
     ]
   }
 

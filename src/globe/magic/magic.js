@@ -16,6 +16,8 @@ import { addProps } from '../square/props.js'
 
 /** Landmarks with a form of their own in the globe, by their ids on the map. */
 const OWN = { 30236407: addTownHall, 30236108: addLeaningHouse }
+/** The shapes that people know best stay almost straight. The Leaning House has a lean of its own. Ids on the map: the town hall, Jaani kirik and the Leaning House. */
+const CALM = { 30236407: 0.3, 30232915: 0.3, 30236108: 0 }
 /** Things lower than this have their snow already, and people walk on many of them. In metres. */
 const LOW = 0.35
 /** Nothing wider than this gets more snow close to a bridge, because people walk on it. */
@@ -25,9 +27,9 @@ const PATH = 0.7
 export const QUIET = ['snow', 'fabric', 'metal', 'wood']
 
 /** What the snow globe adds to each tile and to the square. It runs once, in the worker for the tiles, so it costs nothing in a picture. */
-export function magic({ decks, terrain }) {
+export function magic({ decks, terrain, landmarks }) {
   const { ground } = terrain
-  const bend = new Bend(decks, ground)
+  const bend = new Bend(decks, ground, landmarks.filter(({ id }) => id in CALM).map(({ id, ring }) => ({ ring, share: CALM[id] })))
   const most = (x, y, z, width) => {
     const h = y - ground(x, z)
     if (width > PATH && (h < 1.7 || bend.share(x, z) < 0.05)) return 0

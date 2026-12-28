@@ -86,7 +86,7 @@ function lookOf(building, base, eave) {
   return {
     base, eave, colour, pale, pattern: random.pick(PATTERNS), timber: random.pick(TIMBERS),
     wallColour: rgb(style.wall), roofColour: rgb(style.roof), roofSurface: surfaceValue(style.roofKind, style.seed),
-    chosen: { shutters: random() < 0.85, garland: random() < 0.75, balcony: random() < 0.55, at: random.range(0.3, 0.7), sag: random() < 0.72 ? random.range(1.2, 2) : -random.range(0.9, 1.4), belly: random.range(0.45, 0.85), steep: random.range(1.45, 1.8), lanternAt: random.range(1.6, 3) },
+    chosen: { shutters: random() < 0.85, garland: random() < 0.75, balcony: random() < 0.55, at: random.range(0.3, 0.7), sag: random() < 0.72 ? random.range(0.5, 0.85) : -random.range(0.4, 0.6), belly: random.range(0.18, 0.34), steep: random.range(1.45, 1.8), lanternAt: random.range(1.6, 3) },
   }
 }
 
