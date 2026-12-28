@@ -16,9 +16,10 @@ import { addMarket } from '../../../src/square/market/market.js'
 import { addRink } from '../../../src/square/rink.js'
 import { addFountain, addLanterns } from '../../../src/square/props.js'
 import { createContext } from '../../../src/tiles/buildTile.js'
-import { distanceToSegment, inside } from '../../../src/geo/polygon.js'
+import { inside } from '../../../src/geo/polygon.js'
 import { bellFramePlaces } from '../../../src/globe/festive/bellFrame.js'
 import { go, walkerIn } from '../../support/walk.js'
+import { gapTo } from '../clearance.js'
 import { globe } from '../globe.js'
 
 const PLACES = Object.fromEntries(STAGES.map(({ id }, i) => [id, { x: i * 100, y: 0, z: 0 }]))
@@ -119,12 +120,7 @@ test('a player can walk along the whole way to each place', () => {
 
 test('nobody at the great bell waits or dances in a pillar or in the frame', () => {
   const around = walkerIn(globe(), { near: true })(...onRing(0)).world.collidersAround
-  const gap = ([x, z], { ring, from, to, x: cx, z: cz, r }) => {
-    if (from) return distanceToSegment(x, z, from, to) - r
-    if (!ring) return away([x, z], [cx, cz]) - r
-    return (inside(ring, x, z) ? -1 : 1) * Math.min(...ring.map((p, i) => distanceToSegment(x, z, p, ring[(i + 1) % ring.length])))
-  }
-  const clear = (at) => Math.min(...around(...at).map((one) => gap(at, one)))
+  const clear = (at) => Math.min(...around(...at).map((one) => gapTo(one, ...at)))
   // Half of a figure is 0.45 m wide.
   for (let a = 0; a < Math.PI * 2; a += 0.05) assert.ok(clear(onRing(a)) > 0.6, `at ${a.toFixed(2)} are ${clear(onRing(a)).toFixed(2)} m`)
   for (let k = 0; k < 12; k++) assert.ok(clear(waitingAt(k)) > 0.6, `${k} has ${clear(waitingAt(k)).toFixed(2)} m`)
