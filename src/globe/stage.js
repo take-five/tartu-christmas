@@ -1,6 +1,7 @@
 import { BoxCulling, standing } from './BoxCulling.js'
 import { pageCity } from './city.js'
 import { tilesFrom } from './circle.js'
+import { FarParts } from './FarParts.js'
 import { loadFolk } from './felt/loadFolk.js'
 import { heroes } from './felt/heroes/heroes.js'
 import { toyCarriage } from './felt/heroes/carriage/toyCarriage.js'
@@ -58,7 +59,7 @@ export const GLOBE = {
   createSky: createGlass,
   // All trees of the hill are loaded at once here, so those far away have fewer triangles.
   trees: (limits) => ({ ...limits, flat: Math.min(limits.flat, 75), sparse: Math.min(limits.sparse, 190) }),
-  tiles: { tilesFrom: (x, z, detail = DETAIL) => tilesFrom(x, z, detail), builder: { isGlobe: true }, quiet: QUIET },
+  tiles: { tilesFrom: (x, z, detail = DETAIL) => tilesFrom(x, z, detail), builder: { isGlobe: true }, quiet: QUIET, farParts: new FarParts() },
   shadow: SUN,
   // The park of the city is outside the glass.
   ambient: {

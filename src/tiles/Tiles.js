@@ -43,9 +43,10 @@ export class Tiles {
   swaps = []
   job = 0
 
-  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. `tilesFrom(x, z, detail)` gives a fixed list instead. `builder` is more for the worker, see worker.js. `plain` tiles have fewer triangles. `slice` is the most bytes of meshes in one frame. */
-  constructor({ gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, tilesFrom = null, builder = {}, quiet = [], plain = false, slice = Infinity, wear }) {
-    Object.assign(this, { gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, tilesFrom, builder, quiet, plain, slice, wear })
+  /** `loader` fetches the parts of the city that the tiles need. `patches` covers places without a tile. `reach` { view, detail } chooses tiles by distance, and without it they are a square around the player. `tilesFrom(x, z, detail)` gives a fixed list instead. `builder` is more for the worker, see worker.js. `plain` tiles have fewer triangles. `slice` is the most bytes of meshes in one frame. `farParts` draws some meshes of all distant tiles together, see globe/FarParts.js. */
+  constructor({ gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach = null, tilesFrom = null, builder = {}, quiet = [], plain = false, slice = Infinity, wear, farParts = null }) {
+    Object.assign(this, { gl, scene, field, materials, trees, shadow, anisotropy, loader, patches, reach, tilesFrom, builder, quiet, plain, slice, wear, farParts })
+    farParts?.start(scene, materials)
     this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
     this.worker.onmessage = ({ data }) => this.receive(data)
     this.worker.onerror = (event) => this.failed?.(new Error(event.message || 'The map worker stopped'))
@@ -146,6 +147,7 @@ export class Tiles {
       // An older swap would bring back the detail of before.
       this.cancel(tile, (swap) => !swap.lights)
       const names = new Set(['ground', ...Object.keys(parts), ...tile.meshes.keys()])
+      for (const name of this.farParts?.names ?? []) names.add(name)
       const own = figures.map((f) => ({ figure: sameFigure(tile.figures, f), spans: f.spans }))
       const spansOf = (name) => own.flatMap(({ figure, spans }) => (spans[name] ? [{ figure, span: spans[name] }] : []))
       for (const name of names) this.swaps.push({ tile, name, part: parts[name], spans: spansOf(name), ...(name === 'ground' && { wear, marks }) })
@@ -167,13 +169,21 @@ export class Tiles {
   /** Places the lights and trees of a tile, or changes one mesh to its new detail. More work in one frame would delay it. */
   swapOne(bytes = this.slice) {
     const [swap] = this.swaps
-    if (!swap) return
+    if (!swap) return this.farParts?.update()
     const { tile, name, part, spans, wear, marks, last } = swap
     if (swap.lights) {
       this.swaps.shift()
       this.field.addLights(swap.key, swap.lights)
       this.trees.add(swap.key, swap.trees)
       return
+    }
+    if (this.farParts?.names.includes(name)) {
+      const isFar = !tile.near
+      this.farParts.set(tile, name, isFar && part)
+      if (isFar) {
+        this.swaps.shift()
+        return this.drop(tile, name)
+      }
     }
     if (part) {
       swap.upload ??= new Upload(this.gl, part)
@@ -237,6 +247,7 @@ export class Tiles {
     this.tiles.delete(key)
     this.cancel(tile)
     for (const name of [...tile.meshes.keys()]) this.drop(tile, name)
+    for (const name of this.farParts?.names ?? []) this.farParts.set(tile, name, null)
     this.field.removeLights(key)
     this.trees.remove(key)
   }

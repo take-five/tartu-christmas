@@ -5,7 +5,7 @@ const SMALL = 4000
 /** A mesh is drawn in at most this many pieces, because each one costs a draw call. */
 const PIECES = 3
 /** So few triangles between two pieces do not pay for a draw call. */
-const FEW = 1200
+const FEW = 2400
 
 /** The place on a curve through a square of 16 × 16 cells on which neighbours stay close together (Hilbert). */
 function onCurve(x, y) {

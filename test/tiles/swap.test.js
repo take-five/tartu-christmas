@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
+import { FarParts } from '../../src/globe/FarParts.js'
+import { packed } from '../../src/tiles/pack.js'
 import { Tiles } from '../../src/tiles/Tiles.js'
 import { createCard } from './card.js'
 
@@ -81,4 +83,31 @@ test('the near form of a closed door has more parts than the far one, and all of
   front.detailed = false
   tiles.figuresChanged(front)
   assert.deepEqual(groups(), [])
+})
+
+test('the lights and the windows of distant tiles are two things in the scene, and those of a near tile are not in them', () => {
+  const card = createCard()
+  const scene = new THREE.Scene()
+  const tiles = new Tiles({ gl: card, scene, farParts: new FarParts(), materials: { bulbs: new THREE.PointsMaterial(), window: new THREE.MeshBasicMaterial() }, shadow: { redraw: nothing }, field: { addLights: nothing, removeLights: nothing }, trees: { add: nothing, remove: nothing } })
+  const [bulbs, windows] = scene.children
+  const corners = (count) => ({ position: new Float32Array(count * 3), color: new Float32Array(count * 3).fill(3) })
+  const give = (tx, near, count) => {
+    const key = `${tx},0`
+    tiles.wanted = [{ key, tx, tz: 0, near }]
+    tiles.waiting = { key, tx, tz: 0, near, job: tiles.job }
+    const parts = count ? { bulbs: packed('bulbs', { ...corners(count), shape: new Float32Array(count * 2) }), window: packed('window', { ...corners(count), normal: new Float32Array(count * 3).fill(-1), index: Uint32Array.from({ length: count }, (_, i) => i) }) } : {}
+    tiles.receive({ job: tiles.job, parts: Object.fromEntries(Object.entries(parts).map(([name, arrays]) => [name, { arrays, sphere: [0, 0, 0, 1] }])), lights: [], trees: [], colliders })
+    while (tiles.swaps.length) tiles.swapOne()
+    for (let k = 0; k < 2; k++) tiles.swapOne()
+    return [scene.children.length, bulbs.geometry.attributes.position?.count, windows.geometry.index?.count]
+  }
+  assert.deepEqual([give(0, false, 10), give(1, false, 5)], [[2, 10, 10], [2, 15, 15]])
+  const { index, attributes: { color, normal } } = windows.geometry
+  assert.deepEqual([index.getX(14), color.itemSize, color.getY(14), normal.getZ(14)], [14, 3, 3, -1])
+  assert.deepEqual(give(1, true, 8), [4, 10, 10], 'a near tile has its own')
+  assert.deepEqual(give(1, false, 5), [2, 15, 15])
+  assert.deepEqual(give(1, false, 0), [2, 10, 10], 'the new build has none')
+  tiles.unload('0,0')
+  for (let k = 0; k < 2; k++) tiles.swapOne()
+  assert.deepEqual([bulbs.visible, windows.visible], [false, false])
 })
