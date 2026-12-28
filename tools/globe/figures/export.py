@@ -24,7 +24,8 @@ def srgb(c):
 
 
 def weights(fig, bones, p):
-    table = np.zeros((len(p), len(fig.names)))
+    # The file has four bones for each point, also for a model with fewer.
+    table = np.zeros((len(p), max(4, len(fig.names))))
     for name, w in bones(p).items():
         table[:, fig.names.index(name)] += w
     best = np.argsort(-table, axis=1)[:, :4]

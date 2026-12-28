@@ -68,6 +68,17 @@ const DRESS = /* glsl */ `
   }
 `
 
+/** A thing that does not move has its own number of a colour for each slot. Its place is in the matrix of the copy. */
+const STILL = /* glsl */ `
+  attribute vec4 look;
+  vec3 still() {
+    int slot = slotOf();
+    sew( int( slot == 0 ? look.x : slot == 1 ? look.y : slot == 2 ? look.z : look.w ) );
+    bool isHidden = isPart( ${FIBRE}.0 ) && ! isPart( ${LOCK}.0 ) && distance( cameraPosition, ( modelMatrix * instanceMatrix * vec4( position * ${REACH.toFixed(3)}, 1.0 ) ).xyz ) > ${GONE}.0;
+    return isHidden ? vec3( 0.0 ) : position * ${REACH.toFixed(3)};
+  }
+`
+
 const FRAGMENT = /* glsl */ `
   uniform sampler2D wool;
   uniform mediump sampler2D relief;
@@ -103,6 +114,8 @@ const BUMP = /* glsl */ `
   }
 `
 
+/** People go out of the picture here. */
+const FAR_FADE = `diffuseColor.a *= 1.0 - smoothstep( ${FADE}.0, ${FAR - 4}.0, distance( vWPos, cameraPosition ) );`
 const SURFACE = /* glsl */ `
   float edge = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) );
   bool isWool = ! isGloss && ! isMetal;
@@ -112,7 +125,7 @@ const SURFACE = /* glsl */ `
   // Tufts that point to the viewer look like dirt.
   if ( isFibre && ! isPart( ${LOCK}.0 ) ) diffuseColor.a *= smoothstep( 0.15, 0.5, edge );
   if ( isFibre && ! isPart( ${LOCK}.0 ) ) diffuseColor.a *= 1.0 - smoothstep( ${NEAR}.0, ${GONE}.0, length( vViewPosition ) );
-  diffuseColor.a *= 1.0 - smoothstep( ${FADE}.0, ${FAR - 4}.0, distance( vWPos, cameraPosition ) );
+  ${FAR_FADE}
   occlusion = mix( 0.8, 1.0, smoothstep( 0.0, 0.6, vHeight ) ) * ( isWool ? 1.1 : 1.0 );
   roughnessFactor = isGloss ? 0.16 : isMetal ? 0.35 : 0.95;
 `
@@ -134,16 +147,16 @@ const ROOM = /* glsl */ `
 /**
  * Felt and wool from a baked picture. `dyes` are factors for the colours of the dyed parts, see dyesOf(). With `bones`, a texture of poses without
  * fingers, it draws a crowd, and `wardrobe` is the range of hats and of scarves, see builds.js. Without them it draws a skinned mesh of three.js,
- * and `glow` is the uniform for its lamps.
+ * and `glow` is the uniform for its lamps. With `isStill` it draws copies of a thing without bones, see things/Copies.js.
  */
-export function figureMaterial(field, { colour, relief, bones, pivot, dyes, wardrobe, glow }) {
+export function figureMaterial(field, { colour, relief, bones, pivot, dyes, wardrobe, glow, isStill = false }) {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.95, alphaToCoverage: true, side: THREE.DoubleSide })
   lit(material, field, {
-    vertexPars: (bones ? POSE_VERTEX.replace('skinIndex[ i ]', boneRow) : '') + VERTEX + (bones ? DRESS : ''),
+    vertexPars: (bones ? POSE_VERTEX.replace('skinIndex[ i ]', boneRow) : '') + VERTEX + (bones ? DRESS : isStill ? STILL : ''),
     vertex: 'vHeight = transformed.y;',
     pars: FRAGMENT + (bones ? 'flat varying float vStyle;' : glow ? 'uniform vec3 glow;' : ''),
     // The picture has about this many stitches along one side.
-    surface: SURFACE + (bones ? ROOM : '') + (field.pars ? frost('vThread * 260.0', glow && OWN) : ''),
+    surface: (isStill ? SURFACE.replace(FAR_FADE, '') : SURFACE) + (bones ? ROOM : '') + (field.pars ? frost('vThread * 260.0', glow && OWN) : ''),
     emissive: SHINE + (bones ? ROOM_LIGHT : glow ? lamps(field.pars ? OWN : '1.0') : ''),
     uniforms: { wool: { value: colour }, relief: { value: relief }, dyes: { value: dyes }, ...(glow && { glow }), ...(bones && { boneRows: { value: bones }, neckPivot: { value: pivot }, wardrobe: { value: wardrobe } }) },
   })
@@ -159,6 +172,7 @@ export function figureMaterial(field, { colour, relief, bones, pivot, dyes, ward
         // A child has a larger head for its size.
         float young = smoothstep( 0.86, 0.74, length( instanceMatrix[ 1 ].xyz ) );
         transformed = neckPivot + turnedHead * ( transformed - neckPivot ) * ( 1.0 + 0.2 * young * ofHead );`)
+      : isStill ? shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = still();')
       // The inverse of each bone has the REACH in it.
       : shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         sew( 0 );
@@ -166,7 +180,7 @@ export function figureMaterial(field, { colour, relief, bones, pivot, dyes, ward
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', COLOUR).replace('#include <normal_fragment_maps>', BUMP).replace(LAMPS, SOFT)
   }
   const key = material.customProgramCacheKey
-  material.customProgramCacheKey = () => `figure|${Boolean(bones)}|${Boolean(glow)}|${key()}`
+  material.customProgramCacheKey = () => `figure|${Boolean(bones)}|${isStill}|${Boolean(glow)}|${key()}`
   return material
 }
 

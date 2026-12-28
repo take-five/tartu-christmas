@@ -26,7 +26,7 @@ export const BAUBLES = [
 ]
 export const BRAZIERS = [{ u: 24, v: -7.6 }, { u: 50.5, v: -6.6 }, { u: 92.5, v: -8.6 }, { u: 128, v: 12.4 }]
 /** Presents around the tree and beside some booths. */
-export const PRESENTS = [{ u: 66.2, v: -5.4 }, { u: 65, v: 1.4 }, { u: 73.5, v: 4.7 }, { u: 93.2, v: 10.6 }, { u: 28.4, v: -11.4 }]
+export const PRESENTS = [{ u: 66.2, v: -5.4 }, { u: 65, v: 1.4 }, { u: 73.75, v: 4.5 }, { u: 93.2, v: 10.6 }, { u: 28.4, v: -11.4 }]
 export const SPRUCES = [[36, -11.4], [44, -11.8], [69.5, -12], [76.4, -11.6], [94.6, -11.6], [83.2, 10], [18, -11.6], [134, -1.6], [134.4, 13]].map(([u, v], i) => ({ u, v, height: 1.7 + ((i * 7) % 5) * 0.3 }))
 export const SLEDS = [{ u: 48, v: -11.6, turn: 0.4 }, { u: 104, v: 6.8, turn: 2.2 }, { u: 9.5, v: -12.2, turn: 1.2 }]
 export const BARRELS = [[33.4, -11.3], [34, -10.6], [75.3, -12], [95.6, -12], [82.4, 10.8], [16.9, -12]]

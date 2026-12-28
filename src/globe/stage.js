@@ -3,6 +3,7 @@ import { tilesFrom } from './circle.js'
 import { loadFolk } from './felt/loadFolk.js'
 import { heroes } from './felt/heroes/heroes.js'
 import { sewAnimal } from './felt/livestock.js'
+import { things } from './felt/things/place.js'
 import { FELT_SCENES } from './felt/scenes.js'
 import { feltShops } from './felt/shopPictures.js'
 import { DULL } from './dullLight.js'
@@ -69,7 +70,7 @@ export const GLOBE = {
       else showWake(wake)
     },
   },
-  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, crowd: VISITORS, more: (world) => ({ ...heroes(world, wake), ...story.puppets, otters: new Otters(world, wake), gathering: new Gathering(world, wake), ...wayScenes(world, wake) }), animals: sewAnimal },
+  life: { traffic: true, folk: loadFolk, groups: FELT_SCENES, crowd: VISITORS, more: (world) => ({ ...heroes(world, wake), ...story.puppets, otters: new Otters(world, wake), gathering: new Gathering(world, wake), ...wayScenes(world, wake), ...things(world) }), animals: sewAnimal },
   sounds: globeSounds(wake),
   isStill: (x, z) => !wake.isAwake(x, z),
   createStory: (world) => (story = createStory(wake, world)),
