@@ -65,7 +65,7 @@ function tail() {
   for (let i = 0; i <= 15; i++) {
     const t = i / 15
     const r = 0.06 + 0.14 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.9)) ** 0.8
-    toy.ball(line.getPoint(t).toArray(), [r * 0.85, r, r], i > 12 ? CREAM : i % 2 ? FUR : DARK)
+    toy.ball(line.getPoint(t).toArray(), [r * 0.85, r, r], i > 12 ? CREAM : FUR)
   }
   return toy
 }
@@ -243,7 +243,7 @@ function ballAt(i, k, ground, group) {
     held.set(0, 0.42, 0.33).applyMatrix4(group.matrixWorld)
     const [hx, hz] = HEAPS[i]
     if (k <= 1) place.set(...onTree).lerp(held, k)
-    else place.copy(held).lerp(new THREE.Vector3(hx, ground(hx, hz) + 0.33, hz), k - 1)
+    else place.copy(held).lerp(new THREE.Vector3(hx, ground(hx, hz) + 0.25, hz), k - 1)
   }
   size = Math.max(size, 1e-4)
   return matrix.makeScale(size, size, size).setPosition(place)
