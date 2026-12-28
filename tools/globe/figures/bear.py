@@ -17,9 +17,9 @@ def make(fig):
     body = [[0.17, 0.0, 0.0, 0.0], [0.175, 0.2, 0.2, 0.0], [0.21, 0.33, 0.32, 0.015], [0.3, 0.392, 0.39, 0.035], [0.42, 0.402, 0.42, 0.05], [0.54, 0.38, 0.4, 0.045], [0.66, 0.34, 0.34, 0.02], [0.78, 0.295, 0.275, 0.0], [0.88, 0.24, 0.22, 0.0], [0.97, 0.18, 0.18, 0.0]]
     fig.body = Wrap(body[1:])
     tummy = lambda s: mix(wool.hues(rgb(FUR), s.p, 0.13), wool.hues(rgb(LIGHT), s.p, 0.1), smooth(0.7, 0.86, s.p[..., 2] / np.maximum(np.hypot(s.p[..., 0], s.p[..., 2]), 1e-3) + 0.1 * layers(s.p, 0.05, 2))[..., None])
-    fig.add('Body', lathe(body), (30, 14), trunk, tummy, lambda s: wool.felt(s.p, 0.004), fibres=fur(30000, 0.04, 0.0013, 0.86, down, 0.3, 0.2), density=0.7, counts=[(30, 14), (15, 7), (9, 4)], dye=1.0, slot='fur')
+    fig.add('Body', lathe(body), (30, 14), trunk, tummy, lambda s: wool.felt(s.p, 0.004), fibres=fur(30000, 0.04, 0.0013, 0.86, down, 0.3, 0.2), density=0.7, counts=[(30, 14), (15, 7), (9, 4)], dye='dark', slot='fur')
     hip, knee, ankle = j['LThigh'], j['LCalf'], j['LFoot']
-    fig.add('Leg', tube([hip + [0.02, 0.0, 0], knee, ankle + [0, 0.05, 0]], [[0, 0.15], [0.5, 0.135], [1, 0.115]], round_ends=False), (12, 5), parts.leg(fig), lambda s: wool.hues(rgb(FUR), s.p, 0.13), lambda s: wool.felt(s.p, 0.003), both=True, fibres=fur(8000, 0.034, 0.0012, 0.88, down, 0.3, 0.2), density=0.55, counts=[(12, 5), (7, 3), (5, 2)], dye=1.0, slot='fur')
+    fig.add('Leg', tube([hip + [0.02, 0.0, 0], knee, ankle + [0, 0.05, 0]], [[0, 0.15], [0.5, 0.135], [1, 0.115]], round_ends=False), (12, 5), parts.leg(fig), lambda s: wool.hues(rgb(FUR), s.p, 0.13), lambda s: wool.felt(s.p, 0.003), both=True, fibres=fur(8000, 0.034, 0.0012, 0.88, down, 0.3, 0.2), density=0.55, counts=[(12, 5), (7, 3), (5, 2)], dye='dark', slot='fur')
     # Boots of grey felt, as in the country.
     parts.add_boots(fig, 0.215, 0.33, 0.2, lambda s: wool.hues(rgb('#77706c'), s.p, 0.14, size=0.04), lambda s: wool.felt(s.p, 0.002), sole='#2f2a2a', slouch=0.013, leg_wide=0.112, trim=None, fibres=fur(9000, 0.022, 0.0009, 0.93))
     arms(fig)
@@ -35,8 +35,8 @@ def arms(fig):
     way = unit(c - b)
     comb = lambda p: np.broadcast_to(way, p.shape)
     line = [vec(a[0] - 0.1, a[1] - 0.02, 0), a, mix(a, b, 0.5), b, mix(b, c, 0.55), c + way * 0.02]
-    fig.add('Arm', tube(line, [[0, 0.11], [0.2, 0.128], [0.5, 0.122], [0.78, 0.106], [1, 0.082]], round_ends=False), (15, 12), parts.arm(fig), lambda s: wool.hues(mix(rgb(FUR), rgb(DARK), smooth(0.75, 1.05, s.v)[..., None]), s.p, 0.14), lambda s: wool.felt(s.p, 0.003), both=True, fibres=fur(16000, 0.036, 0.0012, 0.87, comb, 0.3, 0.2), density=0.8, counts=[(15, 12), (8, 6), (6, 3)], dye=1.0, slot='fur')
-    paw(fig, fur(8000, 0.022, 0.001, 0.92, comb, 0.3, 0.2), '#5b3824', 1.32, dye=1.0, slot='fur')
+    fig.add('Arm', tube(line, [[0, 0.11], [0.2, 0.128], [0.5, 0.122], [0.78, 0.106], [1, 0.082]], round_ends=False), (15, 12), parts.arm(fig), lambda s: wool.hues(mix(rgb(FUR), rgb(DARK), smooth(0.75, 1.05, s.v)[..., None]), s.p, 0.14), lambda s: wool.felt(s.p, 0.003), both=True, fibres=fur(16000, 0.036, 0.0012, 0.87, comb, 0.3, 0.2), density=0.8, counts=[(15, 12), (8, 6), (6, 3)], dye='dark', slot='fur')
+    paw(fig, fur(8000, 0.022, 0.001, 0.92, comb, 0.3, 0.2), '#5b3824', 1.32, dye='dark', slot='fur')
 
 
 def vest(fig, trunk):
@@ -101,7 +101,7 @@ def head(fig):
         col = mix(mix(brown, dark, (0.3 * around + 0.25 * smooth(0.6, 1.2, e))[..., None]), rgb('#d0683f'), (0.35 * blush)[..., None])
         return mix(col, light, muzzle[..., None])
     mouth = [(0, y0 - 0.07, 0.36), (0.01, y0 - 0.108, 0.33), (0.05, y0 - 0.122, 0.3), (0.1, y0 - 0.112, 0.26), (0.14, y0 - 0.075, 0.21)]
-    face = parts.animal_head(fig, solid, c, mouth, dict(az=0.4, el=0.2, r=0.04, open_=0.86, tilt=-0.22, low=-0.62, sink=0.0, lazy=-0.07), tone, '#7a4a2a', dye=1.0, slot='fur', fuzz=(60000, 0.028))
+    face = parts.animal_head(fig, solid, c, mouth, dict(az=0.4, el=0.2, r=0.04, open_=0.86, tilt=-0.22, low=-0.62, sink=0.0, lazy=-0.07), tone, '#7a4a2a', dye='dark', slot='fur', fuzz=(60000, 0.028))
     hairs = lambda s: wool.hues(rgb(DARK), s.p, 0.2)
     parts.brow(fig, face, 'BrowL', [(0.2, 0.47), (0.4, 0.55), (0.6, 0.45)], 0.014, hairs, 1, count=1500, long=0.034)
     parts.brow(fig, face, 'BrowR', [(-0.2, 0.53), (-0.4, 0.62), (-0.6, 0.54)], 0.014, hairs, 2, count=1500, long=0.034)
@@ -109,7 +109,7 @@ def head(fig):
     fig.add('Nose', radial(nose, (0, y0 - 0.028, 0.335), 0.2), (12, 8), only('Head'), '#1d1212', lambda s: 0.0005 * noise(s.p, 0.009), flags=1, fine=0.0014, counts=[(12, 8), (8, 5), (5, 3)])
     for side in (1, -1):
         m = face.frame(1.12 * side, 0.72, -0.012)
-        parts.add_ear(fig, 'Ear' + 'LR'[side < 0], frame(m[:3, 3], unit(vec(0.3 * side, 0.05, 1)), unit(vec(0.95 * side, 1, 0))), 0.09, FUR, '#c98f6a', dye=1.0, slot='fur', fibres=fur(4000, 0.026, 0.001, 0.8))
+        parts.add_ear(fig, 'Ear' + 'LR'[side < 0], frame(m[:3, 3], unit(vec(0.3 * side, 0.05, 1)), unit(vec(0.95 * side, 1, 0))), 0.09, FUR, '#c98f6a', dye='dark', slot='fur', fibres=fur(4000, 0.026, 0.001, 0.8))
     hat(fig, y0)
 
 

@@ -89,8 +89,11 @@ const COLOUR = /* glsl */ `
 
 /** Turns the relief to the direction of the picture, without tangents in the mesh. */
 const BUMP = /* glsl */ `
+  // A tuft has the light of the wool below it on both sides.
+  if ( isFibre ) normal *= faceDirection;
   if ( ! isFibre ) {
-    vec2 slope = texture2D( relief, vThread ).rg * 2.0 - 1.0;
+    // The pictures of small sizes are smoother than the wool, so the relief is stronger here.
+    vec2 slope = ( texture2D( relief, vThread ).rg * 2.0 - 1.0 ) * 1.35;
     vec3 px = dFdx( - vViewPosition ), py = dFdy( - vViewPosition );
     vec2 tx = dFdx( vThread ), ty = dFdy( vThread );
     vec3 a = cross( py, normal ), b = cross( normal, px );
@@ -102,13 +105,21 @@ const BUMP = /* glsl */ `
 
 const SURFACE = /* glsl */ `
   float edge = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) );
+  bool isWool = ! isGloss && ! isMetal;
+  float rim = isWool ? edge * edge * edge : 0.0;
   // Fine fibres catch the light along the outline.
-  if ( ! isGloss && ! isMetal ) diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.45 + 0.03, edge * edge * edge * 0.6 );
+  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.45 + 0.03, rim * 0.6 );
+  // Tufts that point to the viewer look like dirt.
+  if ( isFibre && ! isPart( ${LOCK}.0 ) ) diffuseColor.a *= smoothstep( 0.15, 0.5, edge );
   if ( isFibre && ! isPart( ${LOCK}.0 ) ) diffuseColor.a *= 1.0 - smoothstep( ${NEAR}.0, ${GONE}.0, length( vViewPosition ) );
   diffuseColor.a *= 1.0 - smoothstep( ${FADE}.0, ${FAR - 4}.0, distance( vWPos, cameraPosition ) );
-  occlusion = mix( 0.62, 1.0, smoothstep( 0.0, 0.6, vHeight ) );
+  occlusion = mix( 0.8, 1.0, smoothstep( 0.0, 0.6, vHeight ) ) * ( isWool ? 1.1 : 1.0 );
   roughnessFactor = isGloss ? 0.16 : isMetal ? 0.35 : 0.95;
 `
+/** Wool lets light through, so the lamps reach the side that is turned away, and most of all the fibres along the outline. Without it a face before a bright stall was dark and violet. Beside a fire this light grows less, or the wool would glow. */
+const LAMPS = 'vec3 lfC = lfHere.color * occlusion;'
+const SOFT = `${LAMPS}
+    if ( isWool ) irradiance += lfC * ( 2.1 + 4.5 * rim ) / ( 1.0 + 2.0 * dot( lfC, vec3( 0.3, 0.6, 0.1 ) ) );`
 /** The lamps of a thing with its own bones. They are out in the frozen town. `glow` has the light of GLOW and of TURNING. */
 const lamps = (isAwake) => /* glsl */ `
   totalEmissiveRadiance += diffuseColor.rgb * ( isPart( ${GLOW}.0 ) ? glow.x : isPart( ${TURNING}.0 ) ? glow.y : 0.0 ) * ${isAwake};
@@ -150,7 +161,7 @@ export function figureMaterial(field, { colour, relief, bones, pivot, dyes, ward
       : shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         sew( 0 );
         if ( isPart( ${FIBRE}.0 ) && ! isPart( ${LOCK}.0 ) && distance( cameraPosition, ( modelMatrix * boneMatX[ 3 ] ).xyz ) > ${GONE}.0 ) transformed *= 0.0;`)
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', COLOUR).replace('#include <normal_fragment_maps>', BUMP)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', COLOUR).replace('#include <normal_fragment_maps>', BUMP).replace(LAMPS, SOFT)
   }
   const key = material.customProgramCacheKey
   material.customProgramCacheKey = () => `figure|${Boolean(bones)}|${Boolean(glow)}|${key()}`

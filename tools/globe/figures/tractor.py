@@ -52,6 +52,8 @@ def at(x, y, z, turn=None):
 
 
 def make(fig):
+    # Tufts on the front would stand out of the room that people leave for the tractor.
+    fig.most = 0
     body = only('Body')
     hood(fig, body)
     frame_of(fig, body)
