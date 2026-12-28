@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-/** A soft ball of light around a thing that flies, and a pool of the same light on the snow below it. One draw call. */
+/** A soft ball of light behind a thing that flies, and a pool of the same light on the snow below it. One draw call. */
 export class Shine {
   constructor(colour, size) {
     this.uniforms = { at: { value: new THREE.Vector3() }, floor: { value: 0 }, colour: { value: new THREE.Color(...colour) }, size: { value: size }, strength: { value: 0 } }
@@ -20,7 +20,11 @@ export class Shine {
           if ( position.z > 0.5 ) {
             mv = viewMatrix * vec4( at.x + position.x * size * 1.6, floor + 0.12, at.z + position.y * size * 1.6, 1.0 );
             mv.xyz *= 0.985;
-          } else mv.xy += position.xy * size;
+          } else {
+            // The ball stands behind the thing, so that its form stays clear before the light.
+            mv.xyz *= 1.0 + size * 0.45 / max( length( mv.xyz ), 1.0 );
+            mv.xy += position.xy * size;
+          }
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `

@@ -8,7 +8,7 @@ const [RED, DEEP, BLACK, HORN, YELLOW, WHITE, PINK] = ['#c22e2c', '#8e1f28', '#2
 const [WAKES, FIRST, AGAIN] = [0.4, 1.7, 2.3]
 /** The share of a throw in which the arm goes back, and its length in seconds. */
 const [BACK, THROW] = [0.45, 0.8]
-const SIZE = 1.75
+const SIZE = 2.3
 const soft = (t) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k) }
 
 /** A round devil of red felt with a yellow scarf. It is about 1.5 m high without its horns. */
@@ -71,7 +71,7 @@ export function devilsBridge({ city, materials, wake }, angel) {
   const hand = new THREE.Vector3()
   return {
     foot,
-    look: [DEVIL[0] + 2, high + 0.6, DEVIL[1] - 2],
+    look: [DEVIL[0] + 2, high + 0.9, DEVIL[1] - 2],
     meshes: [group, balls.mesh],
     update({ since, isAwake, time, dt, isCalm }) {
       const wakes = isAwake ? (since === null ? 1 : soft((since - WAKES) / 0.4)) : 0

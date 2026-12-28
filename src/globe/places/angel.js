@@ -47,9 +47,9 @@ function body() {
 /** What shines on it: the ring over the head and the star in the hands. */
 function lights() {
   const toy = new Toy()
-  toy.add(new THREE.TorusGeometry(0.24, 0.025, 8, 28), [4.2, 2.7, 0.9], [0, 1.98, -0.02], [Math.PI / 2 - 0.12, 0, 0])
+  toy.add(new THREE.TorusGeometry(0.24, 0.025, 8, 28), [2, 1.3, 0.45], [0, 1.98, -0.02], [Math.PI / 2 - 0.12, 0, 0])
   const star = Array.from({ length: 10 }, (_, k) => { const [a, r] = [(k * Math.PI) / 5, k % 2 ? 0.075 : 0.17]; return [Math.sin(a) * r, Math.cos(a) * r] })
-  return toy.felt(star, 0.05, [5, 3, 0.9], [0, 0.92, 0.42])
+  return toy.felt(star, 0.05, [1.35, 0.85, 0.28], [0, 0.92, 0.42])
 }
 
 /** One wing of three rows of feathers. Its joint is at the back. `k` is -1 or 1 for the side. */
@@ -73,8 +73,8 @@ export function angelsBridge({ city, materials }) {
   const wings = [-1, 1].map((k) => { const mesh = wing(k).mesh(materials.fabric); mesh.position.set(k * 0.1, 1.02, -0.2); return mesh })
   group.add(body().mesh(materials.fabric), lights().mesh(materials.glow), ...wings)
   group.rotation.order = 'YXZ'
-  group.scale.setScalar(1.6)
-  const shine = new Shine([1.5, 0.95, 0.4], 3.4)
+  group.scale.setScalar(1.9)
+  const shine = new Shine([0.6, 0.36, 0.14], 3.2)
   const line = new Line([ANGEL, ...WAY.devil.slice(4, -2), WAITS])
   const [ex, ez] = WAY.devil[0]
   const sleeps = new THREE.Vector3(ANGEL[0], high + 0.95, ANGEL[1])
