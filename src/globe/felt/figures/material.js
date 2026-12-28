@@ -57,7 +57,8 @@ const DRESS = /* glsl */ `
     int worn = int( floor( part / 32.0 ) );
     if ( worn == 0 ) return false;
     bool works = has( 32768.0 );
-    if ( worn > 6 ) return works == ( worn == 8 );
+    if ( worn == 8 ) return works || has( 131072.0 );
+    if ( worn == 7 ) return ! works;
     if ( worn > 3 ) return worn - 4 != ( works ? 0 : int( wardrobe.z ) + pick( 11.0, wardrobe.w - wardrobe.z ) );
     return worn - 1 != ( works ? 0 : int( wardrobe.x ) + pick( 3.0, wardrobe.y - wardrobe.x ) );
   }
@@ -144,7 +145,7 @@ const lamps = (isAwake) => /* glsl */ `
 const OWN = 'max( awakeAt( vWPos.xz ), glow.z )'
 const ROOM = /* glsl */ `
   float up = inverseTransformDirection( normal, viewMatrix ).y;
-  bool isIndoors = mod( floor( vStyle / 64.0 ), 4.0 ) > 0.5 || vStyle > 65535.0;
+  bool isIndoors = mod( floor( vStyle / 64.0 ), 4.0 ) > 0.5 || mod( floor( vStyle / 65536.0 ), 2.0 ) > 0.5;
 `
 
 /**

@@ -58,7 +58,7 @@ export const frost = (at, awake = 'awakeAt( vWPos.xz )') => /* glsl */ `
 export const ROOM_LIGHT = /* glsl */ `
   if ( isIndoors ) {
     float above = 0.5 + 0.5 * up;
-    float strong = vStyle > 65535.0 ? 0.5 : mod( floor( vStyle / 64.0 ), 2.0 ) > 0.5 ? 0.45 : 0.16;
+    float strong = mod( floor( vStyle / 65536.0 ), 2.0 ) > 0.5 ? 0.5 : mod( floor( vStyle / 64.0 ), 2.0 ) > 0.5 ? 0.45 : 0.16;
     totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.8, 0.58 ) * strong * ( 0.35 + above * above );
   }
 `
