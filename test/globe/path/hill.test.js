@@ -9,9 +9,11 @@ import { createMotion } from '../../../src/people/playback.js'
 import { onRing, waitingAt } from '../../../src/globe/path/Gathering.js'
 import { Line } from '../../../src/globe/path/Line.js'
 import { HELPERS } from '../../../src/globe/path/scenes/helpers.js'
-import { BEHIND, BESIDE, PILLARS, SHY, Shy, WIDE } from '../../../src/globe/path/scenes/monk.js'
+import { Joints } from '../../../src/globe/places/bones.js'
+import { MONK_REST, SQUIRREL_REST } from '../../../src/globe/path/scenes/bones.js'
+import { BEHIND, BESIDE, PILLARS, SHY, Shy, WIDE, poseMonk } from '../../../src/globe/path/scenes/monk.js'
 import { CHEERS, LANES, WATCHERS, race } from '../../../src/globe/path/scenes/race.js'
-import { AROUND, HALF, HEAPS, TAIL, Thief, wayBack, wayOut } from '../../../src/globe/path/scenes/squirrel.js'
+import { AROUND, HALF, HEAPS, TAIL, Thief, poseSquirrel, wayBack, wayOut } from '../../../src/globe/path/scenes/squirrel.js'
 import { LANTERNS, WAY } from '../../../src/globe/path/way.js'
 import { walkerIn } from '../../support/walk.js'
 import { globe } from '../globe.js'
@@ -162,4 +164,25 @@ test('the ghost hides from a player who comes near, and comes back at another pi
   assert.equal(shy.out, 1)
   assert.notEqual(shy.k, k)
   assert.ok(shy.distance(shy.k, player) > SHY)
+})
+
+/** The bones of a puppet as its pose sets them. */
+function posed(rest, pose, state) {
+  const bones = {}
+  pose(new Joints({ set: (name, matrix) => { bones[name] = matrix } }, rest), state)
+  assert.deepEqual(new Set(Object.keys(bones)), new Set(Object.keys(rest)))
+  for (const [name, { elements }] of Object.entries(bones)) assert.ok(elements.every(Number.isFinite), name)
+  return Object.fromEntries(Object.entries(bones).map(([name, matrix]) => [name, new THREE.Vector3().setFromMatrixPosition(matrix)]))
+}
+
+test('the paws of the squirrel are at both sides of a ball that it holds, and together without one', () => {
+  const wide = (state) => { const { LHand, RHand } = posed(SQUIRREL_REST, poseSquirrel, state); return LHand.x - RHand.x }
+  assert.ok(wide({ holds: 1 }) > 0.22 && wide({ holds: 1 }) < 0.32)
+  assert.ok(wide({}) < 0.2)
+})
+
+test('the ghost lifts the cup to its mouth with both hands', () => {
+  const [low, high] = [0, 1].map((sips) => posed(MONK_REST, poseMonk, { sips }))
+  assert.ok(high.Cup.y > low.Cup.y + 0.2)
+  for (const side of ['LHand', 'RHand']) for (const bones of [low, high]) assert.ok(Math.abs(bones[side].distanceTo(bones.Cup) - MONK_REST[side].distanceTo(MONK_REST.Cup)) < 0.02, side)
 })

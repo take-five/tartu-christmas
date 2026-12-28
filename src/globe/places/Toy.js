@@ -18,11 +18,6 @@ export class Toy {
     return this.add(new THREE.SphereGeometry(1, 20, 14), colour, at, turn, typeof size === 'number' ? [size, size, size] : size)
   }
 
-  /** A turned form from points [radius, height]. */
-  lathe(points, colour, at, turn, sides = 28) {
-    return this.add(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), sides), colour, at, turn)
-  }
-
   /** A round line through points, as a seam or a wire. */
   tube(points, r, colour, parts = 14) {
     return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), parts, r, 8), colour)

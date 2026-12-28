@@ -2,7 +2,10 @@ import * as THREE from 'three'
 import { MeshBuilder, rgb } from '../../../geo/MeshBuilder.js'
 import { SQUIRREL_TREE } from '../../festive/hill.js'
 import { heap } from '../../magic/drifts.js'
-import { Toy } from '../../places/Toy.js'
+import { FeltPuppet } from '../../felt/heroes/FeltPuppet.js'
+import { sender } from '../../felt/heroes/sender.js'
+import { Joints } from '../../places/bones.js'
+import { SQUIRREL_REST } from './bones.js'
 
 const [TX, TZ] = SQUIRREL_TREE.at
 /** The heaps of snow in which it hides the glass balls, [x, z]. They are between the tree and the way. */
@@ -32,48 +35,32 @@ export function wayBack(k, next) {
 }
 export const wayOut = (k) => [beside(angleTo(HEAPS[k])), before(k)]
 
-const [FUR, DARK, CREAM, BLACK, WHITE, PINK, GREEN, RED, GOLD] = ['#cf5216', '#9a3a10', '#f0dcc0', '#1e1614', '#fbf7ee', '#d98a78', '#3f8a5c', '#c4202e', '#dca03c']
+const [RED, GOLD] = ['#c4202e', '#dca03c']
+/** Its size, because the model is 1.1 m high with its ears. */
+const SIZE = 1.35
+/** How far a lid turns until it covers the eye, in radians. */
+const SHUT = 1.5
+/** Its paws move around this point of its chest, and hold a ball there, both in metres of the model. */
+const [CHEST, HELD] = [new THREE.Vector3(0, 0.4, 0.03), new THREE.Vector3(0, 0.42, 0.33)]
+const ACROSS = new THREE.Vector3(1, 0, 0)
 
-function body() {
-  const toy = new Toy()
-  toy.lathe([[0, 0.04], [0.16, 0.06], [0.23, 0.2], [0.21, 0.36], [0.14, 0.5], [0, 0.54]], FUR)
-  toy.ball([0, 0.26, 0.09], [0.15, 0.2, 0.15], CREAM)
-  for (const k of [-1, 1]) toy.ball([k * 0.13, 0.05, 0.1], [0.075, 0.05, 0.14], DARK).ball([k * 0.17, 0.15, 0.02], [0.09, 0.12, 0.13], FUR)
-  toy.add(new THREE.TorusGeometry(0.135, 0.045, 8, 18), GREEN, [0, 0.5, 0], [Math.PI / 2, 0, 0])
-  return toy.tube([[0.08, 0.5, 0.12], [0.13, 0.4, 0.2], [0.12, 0.28, 0.24]], 0.035, GREEN, 8)
-}
-
-function head() {
-  const toy = new Toy()
-  toy.ball([0, 0.16, 0.02], [0.19, 0.17, 0.18], FUR)
-  toy.ball([0, 0.11, 0.15], [0.1, 0.08, 0.09], CREAM).ball([0, 0.14, 0.235], [0.028, 0.022, 0.02], BLACK)
-  for (const k of [-1, 1]) {
-    toy.ball([k * 0.1, 0.1, 0.13], [0.07, 0.06, 0.06], CREAM)
-    toy.ball([k * 0.085, 0.2, 0.155], [0.036, 0.045, 0.024], BLACK).ball([k * 0.076, 0.217, 0.176], 0.011, WHITE)
-    toy.ball([k * 0.14, 0.13, 0.13], [0.03, 0.022, 0.02], PINK)
-    toy.lathe([[0.06, 0], [0.045, 0.1], [0.018, 0.19], [0, 0.24]], FUR, [k * 0.11, 0.27, -0.02], [-0.1, 0, -k * 0.22], 10)
-    toy.lathe([[0.022, 0], [0.012, 0.07], [0, 0.12]], DARK, [k * 0.158, 0.47, -0.045], [-0.1, 0, -k * 0.22], 6)
+/** `paws`, `nods` and `looks` are turns in radians, `air` and `holds` go from 0 to 1, and `stares` tells whether somebody sees it. */
+export function poseSquirrel(joints, { paws = 0, nods = 0, looks = 0, air = 0, holds = 0, stares = false, time = 0 }) {
+  joints.turn('Body')
+  joints.turn('Head', 'Body', [nods, looks, 0])
+  // Each part of the tail comes a little later than the one before it.
+  for (const [k, parent] of ['Body', 'Tail0', 'Tail1'].entries()) {
+    const shakes = stares ? 0.09 * Math.sin(time * 16 - k) : 0
+    joints.turn(`Tail${k}`, parent, [-0.05 - (k ? -0.12 : 0.3) * air + 0.04 * Math.sin(time * 2.3 - k * 0.8), shakes, 0.05 * Math.sin(time * 1.7 - k * 0.9)])
   }
-  for (const k of [-1, 1]) toy.ball([k * 0.013, 0.072, 0.205], [0.012, 0.024, 0.008], WHITE)
-  return toy
-}
-
-/** Its tail is as large as the rest of it. The joint is at its root. */
-function tail() {
-  const toy = new Toy()
-  const line = new THREE.CatmullRomCurve3([[0, 0.02, 0], [0, 0.1, -0.2], [0, 0.34, -0.33], [0, 0.6, -0.27], [0, 0.78, -0.3], [0, 0.86, -0.42]].map((p) => new THREE.Vector3(...p)))
-  for (let i = 0; i <= 15; i++) {
-    const t = i / 15
-    const r = 0.06 + 0.14 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.9)) ** 0.8
-    toy.ball(line.getPoint(t).toArray(), [r * 0.85, r, r], i > 12 ? CREAM : FUR)
+  const blinks = !stares && time % 3.1 < 0.12
+  for (const [side, k] of [['L', 1], ['R', -1]]) {
+    const goal = joints.rest[`${side}Hand`].clone().lerp(new THREE.Vector3(k * 0.135, HELD.y - 0.02, HELD.z - 0.02), holds).sub(CHEST).applyAxisAngle(ACROSS, paws).add(CHEST)
+    joints.arm(side, 'Body', joints.point('Body', goal), new THREE.Vector3(k * 0.8, -0.8, -0.2))
+    joints.turn(`${side}Foot`, 'Body', [0.9 * air, 0, 0])
+    joints.turn(`${side}Lid`, 'Head', [blinks ? SHUT : 0, 0, 0])
+    joints.turn(`${side}Ear`, 'Head', [stares ? 0.12 : -0.35 * air, 0, k * 0.04 * Math.sin(time * 1.3)])
   }
-  return toy
-}
-
-const arms = () => {
-  const toy = new Toy()
-  for (const k of [-1, 1]) toy.tube([[k * 0.17, 0, 0], [k * 0.21, -0.05, 0.12], [k * 0.12, -0.02, 0.24]], 0.045, FUR, 8).ball([k * 0.11, -0.015, 0.25], 0.052, DARK)
-  return toy
 }
 
 /** Low heaps of snow. Their tops are open, so that the balls in them are visible. */
@@ -186,28 +173,27 @@ export class Thief {
   }
 }
 
-/** A squirrel takes the glass balls from a decorated tree and hides them in heaps of snow, where everybody can see them. It is a model of felt parts, made here. */
+/** A squirrel takes the glass balls from a decorated tree and hides them in heaps of snow, where everybody can see them. Its model is from tools/globe/figures. */
 export const squirrel = {
   at: SQUIRREL_TREE.at,
   sight: 75,
   cast: [],
-  prepare({ scene, materials, terrain: { ground } }) {
-    const group = new THREE.Group()
-    const [trunk, face, brush, paws] = [body(), head(), tail(), arms()].map((toy) => toy.mesh(materials.fabric))
-    face.position.set(0, 0.5, 0.03)
-    brush.position.set(0, 0.1, -0.17)
-    paws.position.set(0, 0.4, 0.03)
-    group.add(trunk, face, brush, paws)
-    group.scale.setScalar(1.35)
+  prepare(world) {
+    const { scene, materials, field, terrain: { ground } } = world
+    const puppet = new FeltPuppet(field, SQUIRREL_REST, { squirrel: Object.keys(SQUIRREL_REST) }, { ball: [0.55, 0.9], prepare: sender(world) })
+    const { group } = puppet
+    const joints = new Joints(puppet, SQUIRREL_REST)
+    group.scale.setScalar(SIZE)
     group.rotation.order = 'YXZ'
     const [mounds, balls] = [heaps(ground).mesh(materials.snow), glassBalls(materials.metal)]
     scene.add(group, mounds, balls)
     const thief = new Thief()
     const all = [group, balls]
-    return { ground, group, face, brush, paws, balls, thief, all, clock: { time: 0 }, rest: () => { for (const o of all) o.visible = false } }
+    return { ready: puppet.ready, ground, puppet, group, joints, balls, thief, all, clock: { time: 0 }, rest: () => { for (const o of all) o.visible = false } }
   },
-  play({ isAwake, seconds, dt, player, wake, ground, group, face, brush, paws, balls, thief, all, clock }) {
+  play({ isAwake, seconds, dt, player, wake, ground, puppet, group, joints, balls, thief, all, clock }) {
     for (const o of all) o.visible = true
+    puppet.show(Math.hypot(player.x - thief.at[0], player.z - thief.at[1]) / SIZE)
     if (!isAwake && clock.time) thief.reset()
     clock.time = seconds
     const [x, z] = thief.at
@@ -222,10 +208,14 @@ export const squirrel = {
     const proud = thief.stage === 'guards' && !thief.s ? 1 : 0
     group.position.set(thief.at[0], ground(...thief.at) + air * 0.2 + proud * 0.12 * Math.abs(Math.sin(t * 5)), thief.at[1])
     group.rotation.set(digs * 0.5 + (hop ? 0.25 * Math.cos(hop * Math.PI) + 0.1 : 0) - takes * 0.16, thief.heading, 0)
-    // It looks to both sides before it runs on.
-    face.rotation.set(-0.25 * takes - 0.1 * proud, thief.stage === 'looks' ? 0.9 * Math.sin((t / LOOKS) * Math.PI * 2) : proud ? 0.4 * Math.sin(t * 2) : 0, 0)
-    brush.rotation.set(-0.15 - 0.35 * air + 0.06 * Math.sin(seconds * 2.3), thief.isStaring ? 0.25 * Math.sin(seconds * 16) : 0, 0.1 * Math.sin(seconds * 1.7))
-    paws.rotation.set(-1.1 * takes - 0.6 * proud + digs * (0.4 + 0.35 * Math.sin(seconds * 22)), 0, 0)
+    const ball = thief.balls[thief.k]
+    poseSquirrel(joints, {
+      paws: -0.6 * takes - 0.5 * proud + digs * (0.5 + 0.35 * Math.sin(seconds * 22)),
+      nods: -0.25 * takes - 0.1 * proud,
+      // It looks to both sides before it runs on.
+      looks: thief.stage === 'looks' ? 0.9 * Math.sin((t / LOOKS) * Math.PI * 2) : proud ? 0.4 * Math.sin(t * 2) : 0,
+      air, holds: soft((ball - 0.4) / 0.4) * soft((1.5 - ball) / 0.3), stares: thief.isStaring, time: seconds,
+    })
     group.updateMatrixWorld(true)
     HEAPS.forEach((_, i) => balls.setMatrixAt(i, ballAt(i, thief.balls[i], ground, group)))
     balls.instanceMatrix.needsUpdate = true
@@ -240,7 +230,7 @@ function ballAt(i, k, ground, group) {
   const onTree = [x, ground(TX, TZ) + 0.98, z]
   let size = BALL
   if (k > 3) { place.set(...onTree); size *= k - 3 } else if (k > 2) { size = 0; place.set(...onTree) } else {
-    held.set(0, 0.42, 0.33).applyMatrix4(group.matrixWorld)
+    held.copy(HELD).applyMatrix4(group.matrixWorld)
     const [hx, hz] = HEAPS[i]
     if (k <= 1) place.set(...onTree).lerp(held, k)
     else place.copy(held).lerp(new THREE.Vector3(hx, ground(hx, hz) + 0.25, hz), k - 1)

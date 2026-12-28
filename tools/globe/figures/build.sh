@@ -15,5 +15,7 @@ for id in "$@"; do
   grep "^$id:" "$work/$id.log"
   gzip -9nc "$work/$id.bin" > "$public/$id.bin.gz"
   cwebp -quiet -sharp_yuv -m 6 -q 70 "$work/$id.png" -o "$public/$id.webp"
+  # Thick fur makes a large picture, and the limit for a figure is 1 MB.
+  if [ "$(wc -c < "$public/$id.webp")" -gt 750000 ]; then cwebp -quiet -sharp_yuv -m 6 -q 50 "$work/$id.png" -o "$public/$id.webp"; fi
 done
 ls -l "$public"
