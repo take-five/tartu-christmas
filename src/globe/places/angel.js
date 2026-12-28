@@ -58,7 +58,7 @@ export function poseAngel(joints, { wakes, flies, rises, beat, time }) {
 export function angelsBridge({ city, field, prepare }) {
   const { terrain: { walk } } = city
   const high = walk(...ANGEL, 40)
-  const puppet = new FeltPuppet(field, ANGEL_REST, { angel: Object.keys(ANGEL_REST) }, { ball: [0.75, 1.3], spots: 0, prepare, glow: { value: new THREE.Vector2(1.5, 0) } })
+  const puppet = new FeltPuppet(field, ANGEL_REST, { angel: Object.keys(ANGEL_REST) }, { ball: [0.75, 1.3], spots: 0, prepare, glow: { value: new THREE.Vector3(1.5, 0, 0) } })
   const { group } = puppet
   const joints = new Joints(puppet, ANGEL_REST)
   group.rotation.order = 'YXZ'
@@ -115,7 +115,8 @@ export function angelsBridge({ city, field, prepare }) {
       // She leans to one side in her sleep, and ahead in the flight.
       group.rotation.set((1 - wakes) * 0.08 + flying * 0.35, heading, (1 - wakes) * 0.1)
       puppet.show(Math.hypot(player.x - at.x, player.z - at.z) / SIZE)
-      puppet.glow.value.x = 0.12 + 0.24 * wakes
+      // She can wait in a place that sleeps.
+      puppet.glow.value.set(0.12 + 0.24 * wakes, 0, wakes)
       if (group.visible) poseAngel(joints, { wakes, flies: flying, rises: isAwake ? up : 0, beat: isCalm ? 0.1 : Math.sin(time * (moves ? 8 : 6)), time })
       shine.put({ x: at.x, y: at.y + CHEST, z: at.z }, walk(at.x, at.z, at.y - 1), wakes * (0.9 + 0.1 * Math.sin(time * 3)))
     },

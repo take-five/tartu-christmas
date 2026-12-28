@@ -43,8 +43,8 @@ export const POSE_VERTEX = /* glsl */ `
 `
 
 /** Frost on the figures of the frozen town: more on what looks up, with a cold light at the outline. `at` is a place on the wool in stitches. */
-export const frost = (at) => /* glsl */ `
-  float cold = 1.0 - awakeAt( vWPos.xz );
+export const frost = (at, awake = 'awakeAt( vWPos.xz )') => /* glsl */ `
+  float cold = 1.0 - ${awake};
   if ( cold > 0.001 ) {
     float lies = inverseTransformDirection( normal, viewMatrix ).y;
     float hoar = smoothstep( 0.3, 0.75, vnoise( (${at}) * 1.3 ) * 0.4 + vnoise( (${at}) * 0.3 ) * 0.4 + 0.45 * lies );
