@@ -17,7 +17,7 @@ const LEDGE = 0.25
 /** Narrower snow than this looks the same with fewer rows, also from close up. In metres. */
 const SLIM = 0.24
 /** The edge gets a new point after this many metres, on small things after the second one, and from afar after the third. */
-const STEPS = [1.8, 4, 6]
+const STEPS = [2.1, 4, 6]
 /** Snow that is wider than this has all rows of its edge, in metres. */
 const FINE = 0.8
 /** Two faces that meet at a larger angle have a soft roll of snow on their ridge. */
