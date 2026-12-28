@@ -9,8 +9,8 @@ const WARM = [3, 1.7, 0.66]
 const ball = new THREE.SphereGeometry(1, 10, 7)
 const at = (x, y, z, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z)
 
-/** A gate `{ posts, high }` that the town puts up for a game: two posts with stripes, a rope with small flags and lamps, and a star in the middle. */
-export function addGate(ctx, { posts, high }, ground, near) {
+/** A gate `{ posts, high }` that the town puts up for a game: two posts with stripes, a rope with small flags and lamps, and a star in the middle. A low one without the star is a fence. */
+export function addGate(ctx, { posts, high, hasStar = true }, ground, near) {
   const [[px, pz], [qx, qz]] = posts
   const wide = Math.hypot(qx - px, qz - pz)
   // The direction through the gate.
@@ -23,7 +23,7 @@ export function addGate(ctx, { posts, high }, ground, near) {
     ctx.colliders.push({ x, z, r: 0.12 })
     ctx.field.add(x, top - 0.6, z, '#ffa552', 26, 10)
     if (!near) continue
-    for (let k = 0; k < 12; k++) beam(ctx.fabric, [x - 0.08, y + 0.2 + k * 0.24, z - 0.08], [x + 0.08, y + 0.32 + k * 0.24, z + 0.08], 0.05, COLOURS.RED)
+    for (let k = 0; k < Math.round(high * 3.75); k++) beam(ctx.fabric, [x - 0.08, y + 0.2 + k * 0.24, z - 0.08], [x + 0.08, y + 0.32 + k * 0.24, z + 0.08], 0.05, COLOURS.RED)
     ribbonBow(ctx, [x - nx * 0.12, top - 0.35, z - nz * 0.12], [-nx, 0, -nz], 0.3, { ends: 1.8 })
   }
   const [[ax, , az], [bx, , bz]] = feet
@@ -36,6 +36,7 @@ export function addGate(ctx, { posts, high }, ground, near) {
     const flag = [a, b, [(a[0] + b[0]) / 2, a[1] - 0.42, a[2]]]
     for (const n of [-1, 1]) ctx.fabric.poly((n > 0 ? [flag[0], flag[2], flag[1]] : flag).map(([x, y, z]) => [x + nx * n * 0.004, y, z + nz * n * 0.004]), [nx * n, 0, nz * n], k % 2 ? COLOURS.RED : [0.8, 0.72, 0.56])
   }
+  if (!hasStar) return
   const [x, y, z] = rope(0.5)
   for (const n of [-1, 1]) goldStar(ctx, [x, y + 0.5, z], [nx * n, 0, nz * n], 0.45)
 }

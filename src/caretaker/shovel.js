@@ -23,11 +23,11 @@ function blade() {
   return g.rotateX(FLATTER)
 }
 
-/** Puts a shovel into the hands of a person. */
-export function addShovel(outfit, wearer) {
+/** Puts a shovel into the hands of a person. `colour` is for the blade. */
+export function addShovel(outfit, wearer, colour = BLADE) {
   const [tool, load] = [outfit.bone(), outfit.bone()]
   const part = (geometry, colour, shine = 0) => outfit.shape(geometry, { bones: [[tool, 1]], colour, shine })
-  part(blade(), BLADE, 0.25)
+  part(blade(), colour, 0.25)
   // The shaft is bent below the lower hand.
   const way = new THREE.CatmullRomCurve3([[0, y + 0.075, z - 0.1], [0, y + 0.085, z + 0.05], [0, -0.012, 0.66], [0, 0, 0.82], [0, 0, 1.34]].map((p) => new THREE.Vector3(...p)))
   part(new THREE.TubeGeometry(way, 14, 0.0155, 8), WOOD)

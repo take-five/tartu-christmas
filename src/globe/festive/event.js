@@ -5,7 +5,7 @@ import { addBellFrame } from './bellFrame.js'
 import { addBigLantern } from './bigLantern.js'
 import { addGate } from './gate.js'
 import { FINISH, FIRES, SPRUCE, TEA, TREES, addFire, addHillTree, addSides, addTeaTable, lightSpruce } from './hill.js'
-import { TREE_GATE } from './streets.js'
+import { FENCE, TREE_GATE } from './streets.js'
 import { SNOW_LANTERNS, addSnowLantern } from './snowLanterns.js'
 import { addBandStage, addOwlStand, addSwitchPost } from './stands.js'
 import { GARLANDS, addStreetGarland } from './streetLights.js'
@@ -26,6 +26,7 @@ function placesIn(terrain) {
   put(FINISH.posts[0], (ctx, near) => addGate(ctx, FINISH, terrain.ground, near))
   put(FINISH.posts[0], (ctx) => addSides(ctx, terrain.ground))
   put(TEA, (ctx, near) => addTeaTable(ctx, terrain.ground, near))
+  put(FENCE.posts[0], (ctx, near) => addGate(ctx, FENCE, terrain.ground, near))
   put(TREE_GATE.posts[0], (ctx, near) => addGate(ctx, TREE_GATE, terrain.ground, near))
   return placed
 }

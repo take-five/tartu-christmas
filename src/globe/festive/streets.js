@@ -21,6 +21,13 @@ export const TREE_GATE = (() => {
 export const SNEAK = [-134.8, -121]
 export const HEAPS = [[-89.6, -18.4], [-87.6, -20.4]]
 
+/** The low fence between the two heaps, across the line from one to the other. */
+export const FENCE = (() => {
+  const [[ax, az], [bx, bz]] = HEAPS
+  const [dx, dz] = [(bx - ax) / 2, (bz - az) / 2]
+  return { high: 0.95, hasStar: false, posts: [-1.5, 1.5].map((k) => [ax + dx - dz * k, az + dz + dx * k]) }
+})()
+
 const along = ([x, z], [dx, dz], ...steps) => steps.map((s) => [x + dx * s, z + dz * s])
 /** The paths of people do not lead through the scenes: circles as in square/plan.js. */
 export const ROOMS = [
