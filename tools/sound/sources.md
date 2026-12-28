@@ -26,7 +26,7 @@ No free recording of a single horse in snow was found. The page plays the low th
 
 | File in the folder | Source | Licence |
 | --- | --- | --- |
-| `rose.s16` | "Lo, How a Rose E'er Blooming", Michael Praetorius 1609, English words by Theodore Baker 1894. The U.S. Army Chorus, album "Christmas with the Chorus". https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Lo_How_a_Rose.ogg | Public domain, work of the US federal government |
+| `rose-brass.s16` | "Es ist ein Ros entsprungen" (Üks roosike on tõusnud), Michael Praetorius 1609, arranged for two trumpets and two trombones by Michel Rondeau. Played by Michel Rondeau and Marthe Jobidon (trumpets), Eric Vaillancourt and Steve Guerin (trombones). https://commons.wikimedia.org/wiki/File:Es_ist_ein_Ros_entsprungen_brass_ensemble.ogg, from Musopen. The players are named in https://imslp.org/wiki/Es_ist_ein_Ros_entsprungen_(Praetorius,_Michael), recording 271191 | CC BY-SA 3.0. IMSLP gives CC BY 3.0. We use the stricter one, so the changed recording has it too |
 | `garner7.s16` | J. S. Bach, Partita No. 1, BWV 1002, "Tempo di Borea", played by John Garner. `bach-violin/audio/john-garner/` in https://github.com/salu133445/bach-violin-dataset, which has it from https://musopen.org/music/13574-violin-partita-no-1-bwv-1002/ | CC BY 3.0 |
 
 # Recordings for carols.py

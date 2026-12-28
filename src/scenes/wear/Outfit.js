@@ -74,13 +74,13 @@ export class Outfit {
     }
   }
 
-  /** Adds a shape of three.js. */
-  shape(geometry, { bones, colour: c, shine = 0 }) {
+  /** Adds a shape of three.js. With `isSmooth` it has no threads, for example polished metal. */
+  shape(geometry, { bones, colour: c, shine = 0, isSmooth = false }) {
     const base = this.#position.length / 3
     const { position } = geometry.attributes
     for (let i = 0; i < position.count; i++) {
       const p = [position.getX(i), position.getY(i), position.getZ(i)]
-      this.#add({ p, bones: typeof bones === 'function' ? bones(p) : bones, colour: typeof c === 'function' ? c(p) : c, shine, motif: [(p[0] + p[2]) / WOOL_REPEAT, p[1] / WOOL_REPEAT, layer('wool')] })
+      this.#add({ p, bones: typeof bones === 'function' ? bones(p) : bones, colour: typeof c === 'function' ? c(p) : c, shine, motif: isSmooth ? PLAIN : [(p[0] + p[2]) / WOOL_REPEAT, p[1] / WOOL_REPEAT, layer('wool')] })
     }
     for (const i of geometry.index?.array ?? Array.from({ length: position.count }, (_, n) => n)) this.#index.push(base + i)
   }

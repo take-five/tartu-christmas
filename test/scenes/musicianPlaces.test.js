@@ -21,11 +21,11 @@ const start = (id, at) => {
 const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 const spotsOf = (id) => SCENES.find((group) => group.id === id).spots
 
-test('the choir stands on different steps and leaves both sides free for the way to the door', () => {
-  const [{ at }] = spotsOf('choir')
-  const { scenes, group } = start('choir', at)
-  const heights = group.members.slice(1).map(({ y }) => y - group.members[0].y)
-  assert.ok(Math.max(...heights) > 0.75 && Math.min(...heights) > 0.2 && new Set(heights.map((y) => y.toFixed(1))).size === 3, heights.map((y) => y.toFixed(2)).join())
+test('the quartet stands on different steps and leaves both sides free for the way to the door', () => {
+  const [{ at }] = spotsOf('brassQuartet')
+  const { scenes, group } = start('brassQuartet', at)
+  const heights = group.members.map(({ y }) => y - centre.city.terrain.walk(group.spot.x, group.spot.z, 1e3))
+  assert.ok(Math.max(...heights) > 0.75 && Math.min(...heights) > 0.2 && new Set(heights.map((y) => y.toFixed(1))).size === 2, heights.map((y) => y.toFixed(2)).join())
   const walker = walkerIn(centre.city)
   const world = (right, ahead) => {
     const { x, z } = group.place([right, ahead])
@@ -41,9 +41,9 @@ test('the choir stands on different steps and leaves both sides free for the way
   }
 })
 
-test('the player does not walk through the choir', () => {
-  const [{ at }] = spotsOf('choir')
-  const { scenes, group } = start('choir', at)
+test('the player does not walk through the quartet', () => {
+  const [{ at }] = spotsOf('brassQuartet')
+  const { scenes, group } = start('brassQuartet', at)
   const from = group.place([0.35, 2])
   const player = walkerIn(centre.city)(from.x, from.z, { collidersAround: () => scenes.colliders })
   const to = group.place([0.35, -4])
@@ -63,8 +63,8 @@ test('the tractor passes the musician and the open case', () => {
 
 test('nobody hears a scene in the market or two scenes at one place', () => {
   const market = place(63, 0)
-  const concerts = ['choir', 'musician'].flatMap((id) => spotsOf(id).map(({ at }) => ({ id, concert: start(id, at).group.story.concert })))
+  const concerts = ['brassQuartet', 'musician'].flatMap((id) => spotsOf(id).map(({ at }) => ({ id, concert: start(id, at).group.story.concert })))
   for (const { concert } of concerts) assert.equal(hear({ x: market[0], y: 1.7, z: market[1], yaw: 0 }, concert).gain, 0)
-  const [{ concert: choir }, ...violins] = concerts
-  for (const { concert } of violins) assert.ok(between(choir, concert) > choir.reach + concert.reach)
+  const [{ concert: brass }, ...violins] = concerts
+  for (const { concert } of violins) assert.ok(between(brass, concert) > brass.reach + concert.reach)
 })

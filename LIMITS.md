@@ -69,7 +69,7 @@ We know these limits and accept them for now. Repair one when you work on the sa
 - The eight children have only four faces, and their bodies have the proportions of older children
 - The picture sheet with the clothes is full. A 33rd person needs a higher sheet and a new build of all 32 people, see `tools/people/README.md`
 - Snowman family: it adds about 100,000 triangles and 7 draw calls near it. The candles at Jaani kirik light only the people who carry them, not the snow or the walls
-- Choir: it has one song, in English, because no free Estonian recording was found. It adds 13 draw calls near it. An open mouth is a dark shape that we made before the faces had a jaw. The singers don't use the jaw yet
+- Brass quartet: it has one piece. The slides of the trombones follow the notes that a program found in the recording, and some of these notes are wrong. A slide moves 31 cm and not the usual 60 cm, because the arms of the figures are short. The fingers on the valves of the trumpets do not move, and the cheeks do not either. The legs stay still during the piece
 - Violinist: a falling coin has no sound
 - Snowball fight: the place before the anatomical theatre is darker than the other two
 - The orange lamp of the tractor lights the ground, but not the walls, the trees and the people beside it

@@ -1,4 +1,4 @@
-import { choir } from './choir.js'
+import { brassQuartet } from './brassQuartet.js'
 import { churchgoers } from './churchgoers.js'
 import { couple } from './couple.js'
 import { dogWalker } from './dogWalker.js'
@@ -19,7 +19,7 @@ import { WAYS } from './ways.js'
 export const GROUPS = Object.entries({ folkDress, students, kindergarten, shoppers, treeCarriers, dogWalker }).map(([id, group]) => ({ id, ways: WAYS[id], ...group }))
 
 /** Groups that stand at one of their spots: { id, name, members, spots, room, story, isAlways }, see StandingGroup. One that is there `isAlways` does not take turns. */
-export const STANDING = Object.entries({ santa, couple, wedding, tour, snowballFight, musician, choir, snowmanFamily }).map(([id, group]) => ({ id, ...group }))
+export const STANDING = Object.entries({ santa, couple, wedding, tour, snowballFight, musician, brassQuartet, snowmanFamily }).map(([id, group]) => ({ id, ...group }))
 
 /** Groups that do not take turns, because something in the town calls them, see Scenes.call(). */
 export const CALLED = Object.entries({ churchgoers }).map(([id, group]) => ({ id, ...group }))

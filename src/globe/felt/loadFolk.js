@@ -6,6 +6,8 @@ import { bakeClips, boneTexture } from '../../people/clips.js'
 import { pivotOf } from '../../people/gaze.js'
 import { short } from '../../people/moves/Rig.js'
 import { movesFrom } from '../../people/moves/index.js'
+import { VIOLINIST } from '../../people/musicGestures.js'
+import { SINGERS } from './choir/gestures.js'
 import { FIGURES } from './figures/builds.js'
 import { castOf } from './figures/casting.js'
 import { loadFigure } from './figures/load.js'
@@ -17,6 +19,8 @@ import { parentsOf, softPoses, softRest } from './proportions.js'
 const STEPS = [8, 40]
 /** Short legs take quicker steps. */
 const HASTE = 1.3
+/** The town of felt has a choir at the town hall, and the city has a brass quartet there. */
+const MUSIC = { ...VIOLINIST, ...SINGERS }
 /** Its clips are for all figures with the clips of the men. */
 const MAN = 'm1'
 
@@ -67,7 +71,7 @@ export async function loadFolk(field, { folder = './people/', pause = () => {}, 
   }
   const { characters: entries } = await read('manifest.json', 'json')
   const man = entries.find(({ id }) => id === MAN)
-  const characters = entries.map((entry) => ({ ...describe(castOf(entry, man)), isFelt: true, steps: STEPS, haste: HASTE }))
+  const characters = entries.map((entry) => ({ ...describe(castOf(entry, man), MUSIC), isFelt: true, steps: STEPS, haste: HASTE }))
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const parse = async (file) => loader.parseAsync(await unpacked(await read(file)), folder)
   const [recordings, rigs, bodies] = [new Map(), new Map(), new Map()]

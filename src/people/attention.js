@@ -19,7 +19,7 @@ const [QUICK, SLOW] = [9, 6]
 /** Seconds of a blink and between two of them. */
 const [BLINKS, OPEN] = [0.17, [1.4, 6]]
 /** Clips in which the head is free. In the others people look at what they do. */
-const FREE = /^(walk|idle|talk|listen|drink|sit|dine|serve)/
+const FREE = /^(walk|idle|talk|listen|drink|sit|dine|serve|pose-tr(umpet|ombone)Rest)/
 const UPRIGHT = /^(walk|idle|talk|listen|drink)/
 /** The recording of the staff looks down at the table. Between two things people look up by this angle. */
 const LOOKS_UP = -0.5

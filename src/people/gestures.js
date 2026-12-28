@@ -1,4 +1,5 @@
-import { MUSIC } from './musicGestures.js'
+import { BRASS } from './brassGestures.js'
+import { VIOLINIST } from './musicGestures.js'
 
 // Poses of the arms that the recordings do not have. A place of a hand is [out from the middle, up, forward]. Upwards 1 is the height of the eyes,
 // and the two other numbers are metres on a grown-up. `out` moves the elbow to the side, and `closed` lists the hands that hold something.
@@ -40,7 +41,6 @@ const GESTURES = {
     pairGive: { sex: 'male', hands: (phase) => ({ L: HIS, R: GIVES(phase) }), out: 0.5, closed: 'LR' },
     pairLook: { sex: 'male', hands: () => ({ L: HIS, R: SHOWS }), out: 0.6, closed: 'LR', sees: [0.52, 0.68] },
     pairWave: { sex: 'male', hands: (phase) => ({ L: HIS, R: RIGHT_WAVES(phase) }), out: 1.2, closed: 'L' },
-    ...MUSIC,
     paired: { sex: 'female', hands: () => ({ R: HERS }), out: 0.5, closed: 'R' },
     pairedLook: { sex: 'female', hands: () => ({ R: HERS }), out: 0.5, closed: 'R', sees: [-1, 0.38] },
     groom: { sex: 'male', grips: () => ({ R: GROOM }), out: 0.4 },
@@ -83,10 +83,10 @@ function pose(rig, phase, eye, { hands, grips, out, closed = '', nod = 0, sees }
   rig.root.updateMatrixWorld(true)
 }
 
-/** The gestures of a character: { name, base, shape }, see moves/index.js. The legs and the back keep the recorded pose. */
-export function gesturesOf({ age, sex, eye, clips }) {
+/** The gestures of a character: { name, base, shape }, see moves/index.js. The legs and the back keep the recorded pose. `music` has those of the grown-ups who make music in this world. */
+export function gesturesOf({ age, sex, eye, clips }, music = { ...VIOLINIST, ...BRASS }) {
   if (!clips[STAND]) return []
-  const known = Object.entries(GESTURES[age === 'child' ? 'child' : 'adult']).filter(([, gesture]) => (gesture.sex ?? sex) === sex)
+  const known = Object.entries(age === 'child' ? GESTURES.child : { ...GESTURES.adult, ...music }).filter(([, gesture]) => (gesture.sex ?? sex) === sex)
   const shapeOf = (gesture) => (rig, phase) => (gesture.shape ? gesture.shape(rig, phase, eye) : pose(rig, phase, eye, gesture))
   return known.map(([name, gesture]) => ({ name: `pose-${name}`, base: STAND, isStill: gesture.isStill, shape: shapeOf(gesture) }))
 }

@@ -80,7 +80,8 @@ test('only those with a role skate and serve, and Santa does not come by chance'
 })
 
 test('the street scenes have only figures that exist and no clothes that were cut for real people', () => {
-  assert.deepEqual(SCENES.map(({ id }) => id).filter((id) => !FELT_SCENES.some((s) => s.id === id)).sort(), ['snowmanFamily', 'wedding'])
+  assert.deepEqual(SCENES.map(({ id }) => id).filter((id) => !FELT_SCENES.some((s) => s.id === id)).sort(), ['brassQuartet', 'snowmanFamily', 'wedding'])
+  assert.ok(FELT_SCENES.some(({ id }) => id === 'choir'))
   const kept = new Set(FELT_SCENES.flatMap(({ members }) => members.flatMap(({ dress = [] }) => dress)).map(({ name }) => name))
   for (const name of kept) assert.ok(!/coat|hat|cap|sash|veil|skirt|gown/i.test(name), name)
   for (const { members } of FELT_SCENES) for (const { id, animal } of members) assert.ok(animal || by(id), id)

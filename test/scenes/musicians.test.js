@@ -117,31 +117,65 @@ test('each note moves the bow the other way', () => {
   assert.equal(new Set(ways).size, 1)
 })
 
-test('the choir sings with the conductor, and rests after the song', () => {
-  const { scene, pass, concert } = setUp('choir', [0, 8], { lasts: 400 })
-  const [conductor, ...singers] = scene.members
-  assert.ok(scene.members.length >= 10 && scene.members.length <= 14)
-  while (concert.at === null) pass(0.1)
-  pass(3)
-  assert.equal(conductor.motion.clip, 'pose-conduct')
-  assert.ok(Math.abs(Math.abs(conductor.heading) - Math.PI) < 0.1)
-  const together = []
-  pass(20, () => {
-    for (const p of singers) assert.match(p.motion.clip, /^pose-sing(Up)?$/)
-    together.push(new Set(singers.map(({ motion }) => `${motion.clip} ${motion.time.toFixed(1)}`)).size)
-    assert.ok(singers.every(({ mouth }) => mouth >= 0 && mouth <= 1))
-  })
-  assert.ok(Math.min(...together) > singers.length / 2, 'too many singers move in the same way')
+/** Plays the quartet until its song begins. */
+function quartet() {
+  const made = setUp('brassQuartet', [0, 8], { lasts: 400 })
+  while (made.concert.at === null) made.pass(0.1)
+  return made
+}
+
+test('the quartet raises its instruments for a song, and lowers them after it', () => {
+  const { scene, pass, concert } = quartet()
+  assert.deepEqual(scene.members.map(({ plays }) => plays).sort(), ['trombone', 'trombone', 'trumpet', 'trumpet'])
+  pass(1.6)
+  for (const p of scene.members) assert.equal(p.motion.clip, `pose-${p.plays}`)
+  pass(2, () => assert.ok(scene.members.every(({ raised }) => raised > 0.9)))
   pass(concert.seconds)
   assert.equal(concert.at, null)
-  pass(1)
-  for (const p of singers) assert.deepEqual([p.motion.clip, p.mouth], ['pose-singRest', 0])
-  assert.notEqual(conductor.motion.clip, 'pose-conduct')
+  pass(2)
+  for (const p of scene.members) assert.deepEqual([p.motion.clip, p.raised < 0.05], [`pose-${p.plays}Rest`, true])
 })
 
-test('the bell does not ring over the first notes of the choir', () => {
+test('the instruments go down a little in a rest of the music, and are at the lips before the next note', () => {
+  const { scene, pass, concert } = quartet()
+  const [rest, note] = [61.2, 62.6]
+  while (concert.at < rest) pass(1 / 30)
+  assert.ok(scene.members.every(({ raised, slide }) => raised < 0.7 && slide < 0.05), scene.members.map(({ raised }) => raised.toFixed(2)).join())
+  while (concert.at < note) pass(1 / 30)
+  assert.ok(scene.members.every(({ raised }) => raised > 0.9), scene.members.map(({ raised }) => raised.toFixed(2)).join())
+})
+
+test('each slide is at the position of its note, and the two trombones do not move in the same way', () => {
+  const { scene, pass, concert } = quartet()
+  const [first, second] = scene.members.filter(({ plays }) => plays === 'trombone')
+  const wrong = []
+  let [apart, checked] = [0, 0]
+  while (concert.at < 60) {
+    pass(1 / 30)
+    const { note } = concert
+    // In the middle of a long note the slide has arrived.
+    if (!note || note.gap < 0.6 || Math.abs(note.share - 0.6) > 0.05 || concert.loud < 0.3) continue
+    checked++
+    if (Math.abs(first.slide - second.slide) > 0.1) apart++
+    for (const [row, p] of [first, second].entries()) {
+      const wanted = (Number(concert.slides[row][note.index]) - 1) / 6
+      if (Math.abs(p.slide - wanted) > 0.05) wrong.push(`${concert.at.toFixed(1)} s: ${p.slide.toFixed(2)} and not ${wanted.toFixed(2)}`)
+    }
+  }
+  assert.ok(checked > 40 && apart > checked / 3, `${checked} moments, ${apart} apart`)
+  assert.deepEqual(wrong, [])
+})
+
+test('the player does not walk through a slide', () => {
+  const { scene, story } = setUp('brassQuartet', [0, 8])
+  const trombones = scene.members.filter(({ plays }) => plays === 'trombone')
+  assert.equal(story.things.length, trombones.length)
+  for (const [i, { x, z }] of story.things.entries()) assert.ok(z - trombones[i].z > 0.5 && Math.abs(x - trombones[i].x) < 0.2)
+})
+
+test('the bell does not ring over the first notes of the brass quartet', () => {
   let left = 12
-  const { scene, pass, concert } = setUp('choir', [0, 8], { quiet: () => Math.max(0, left), lasts: 400 })
+  const { scene, pass, concert } = setUp('brassQuartet', [0, 8], { quiet: () => Math.max(0, left), lasts: 400 })
   pass(60)
   assert.equal(concert.at, null)
   left = 200
@@ -151,7 +185,7 @@ test('the bell does not ring over the first notes of the choir', () => {
 })
 
 test('a scene ends after its song and not in the middle of it, and begins no other one then', () => {
-  for (const id of ['choir', 'musician']) {
+  for (const id of ['brassQuartet', 'musician']) {
     const { scene, pass, concert } = setUp(id, [0, 8], { lasts: 40 })
     pass(45)
     assert.ok(concert.at !== null && !scene.isDone, id)

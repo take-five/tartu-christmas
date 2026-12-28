@@ -25,8 +25,8 @@ async function parse(name) {
 /** Everything that is known about the characters without their files. */
 export const known = new Map(manifest.characters.map((entry) => [entry.id, describe(entry)]))
 
-/** The real characters with these names, as the page has them. */
-export async function readCharacters(ids) {
+/** The real characters with these names, as the page has them. `music` is for gesturesOf(). */
+export async function readCharacters(ids, music) {
   const field = new LightField()
   const rigs = new Map()
   const found = new Map()
@@ -34,7 +34,7 @@ export async function readCharacters(ids) {
     const entry = manifest.characters.find((c) => c.id === id)
     const { animations } = await parse(entry.animations)
     const { scene } = await parse(entry.file)
-    found.set(id, await complete(describe(entry), scene, animations, field, { rigs }))
+    found.set(id, await complete(describe(entry, music), scene, animations, field, { rigs }))
   }
   return found
 }

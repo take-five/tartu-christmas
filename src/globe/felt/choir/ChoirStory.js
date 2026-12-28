@@ -1,4 +1,4 @@
-import { Performance } from '../music/Performance.js'
+import { Performance } from '../../../scenes/music/Performance.js'
 
 /** The bell of the church does not ring in the first seconds of a song. */
 const QUIET = 25
@@ -6,10 +6,8 @@ const SOUND = { near: 9, reach: 85, loudness: 0.42 }
 const SINGS = ['pose-sing', 'pose-sing', 'pose-singUp']
 /** The choir gets ready this many seconds before a song. After it the conductor looks at the people on the square. */
 const READY = 3
-/** Mouths open and close within about this many seconds. */
-const LIPS = 0.09
 
-/** A choir sings a carol, rests, and sings again. The first member conducts. `mouth` of a singer is for wear/folder.js, from 0 to 1. */
+/** A choir sings a carol, rests, and sings again. The first member conducts. */
 export class ChoirStory {
   offers = []
   #isReady = false
@@ -22,7 +20,6 @@ export class ChoirStory {
     this.concert = Object.assign(new Performance(group.piece, SOUND, { random, first: [6, 12], pause: [40, 70], mayStart: this.mayStart }), { x: 0, y: 0, z: 0 })
     for (const axis of ['x', 'y', 'z']) this.concert[axis] = singers.reduce((sum, p) => sum + p[axis], 0) / singers.length + (axis === 'y' ? 1.6 : 0)
     this.toChoir = conductor.facing
-    for (const p of singers) Object.assign(p, { mouth: 0, voice: random.range(0.7, 1) })
     this.#rest()
   }
 
@@ -42,7 +39,6 @@ export class ChoirStory {
     }
     for (const p of singers) {
       if (p.waits !== null && (p.waits -= dt) < 0) Object.assign(p, { waits: null, poses: SINGS, pose: this.group.random.pick(SINGS) })
-      p.mouth = this.isBusy ? p.mouth + (Math.min(1, concert.loud * p.voice * 1.3) - p.mouth) * Math.min(1, dt / LIPS) : 0
     }
     if (!this.isBusy) return
     conductor.pose = 'pose-conduct'

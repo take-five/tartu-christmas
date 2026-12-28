@@ -18,13 +18,13 @@ const actOf = (name) => name.split('_')[0]
 /**
  * What is known about a character before its file arrives, from an entry of manifest.json:
  * { id, file, face, sex, age, size, animations, clips: { walk_a: { speed, duration }, ... } }.
- * The part of a clip name before "_" is its act. The rest tells variants apart.
+ * The part of a clip name before "_" is its act. The rest tells variants apart. `music` is for gesturesOf().
  */
-export function describe(entry) {
+export function describe(entry, music) {
   const all = withMoves(entry)
   const names = Object.keys(all).filter((name) => ACTS.includes(actOf(name)))
   const clips = Object.fromEntries(names.map((name) => [name, { ...all[name] }]))
-  const held = [...heldMoves(entry), ...gesturesOf(entry), ...lightMoves(entry), ...talkingWalk(entry)]
+  const held = [...heldMoves(entry), ...gesturesOf(entry, music), ...lightMoves(entry), ...talkingWalk(entry)]
   for (const { name, base, cycles = 1 } of held) clips[name] = { ...entry.clips[base], duration: entry.clips[base].duration * cycles }
   return { ...entry, clips, acts: Object.groupBy(names, actOf), held }
 }
@@ -51,7 +51,7 @@ export async function loadCharacters(field, { folder = './people/', pause, talle
     return response[as]()
   }
   const { characters: entries, first = entries.length, sheet: images } = await read('manifest.json', 'json')
-  const characters = entries.map(describe)
+  const characters = entries.map((entry) => describe(entry))
   const files = new Map()
   const fetchFor = (list) => Promise.all(list.flatMap((c) => [c.file, c.animations]).map((name) => {
     if (!files.has(name)) files.set(name, read(name))

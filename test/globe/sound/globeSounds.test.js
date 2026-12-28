@@ -53,12 +53,12 @@ test('the globe plays no speech, no recording of music and no road, and fetches 
   delete globalThis.fetch
 })
 
-test('the choir and the fiddler of the globe have no recording, and those of the city keep theirs', () => {
-  const pieces = (scenes) => ['choir', 'musician'].map((id) => scenes.find((one) => one.id === id).piece)
-  assert.deepEqual(pieces(FELT_SCENES), [CHOIR, FIDDLE])
-  assert.deepEqual(pieces(SCENES), ['rose', 'bourree'])
+test('the choir and the fiddler of the globe have no recording, and the musicians of the city have one', () => {
+  const pieces = (scenes) => scenes.flatMap(({ piece }) => piece ?? [])
+  assert.deepEqual(pieces(FELT_SCENES), [FIDDLE, CHOIR])
+  assert.deepEqual(pieces(SCENES), ['bourree', 'roseBrass'])
   assert.equal(concert(CHOIR).file, null)
-  assert.equal(concert('rose').file, 'music/rose.mp4')
+  assert.equal(concert('roseBrass').file, 'music/roseBrass.mp4')
 })
 
 test('the city plays the same parts as before, with the murmur of the people and of the rooms', () => {

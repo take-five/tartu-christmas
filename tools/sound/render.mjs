@@ -1,5 +1,5 @@
 // node tools/sound/render.mjs <output directory> [places]
-// A place can be a name with one part of the mixer, for example choirWalk:Concerts.
+// A place can be a name with one part of the mixer, for example brassWalk:Concerts.
 // Renders places of the city with the real mixer in Chrome, faster than real time, and writes WAV files and their levels.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -11,7 +11,7 @@ import { wav } from './wav.mjs'
 const [output, ...wanted] = [resolve(process.argv[2]), ...process.argv.slice(3)]
 const RATE = 48000
 /** Seconds of the places that need more or less than 20. */
-const SECONDS = { busRide: 30, musicianWalk: 41, choirWalk: 30, choirToMarket: 48 }
+const SECONDS = { busRide: 30, musicianWalk: 41, brassWalk: 30, brassToMarket: 48 }
 
 /** Runs in the page. Returns the levels of a place and its samples as base64. */
 async function render({ name, seconds, rate, only: part }) {
@@ -44,11 +44,11 @@ async function render({ name, seconds, rate, only: part }) {
     flight: { at: [215, -122], to: [-200, 0], speed: 24, height: 46 },
     busPasses: { at: [230, -400], yaw: 0, vehicles: (t) => [bus('a', 224, -480 + 11 * t, { speed: 11 })] },
     busRide: { at: [230, -400], yaw: 0, seat: true, vehicles: (t) => [bus('a', 230, -400, { inside: true, speed: t < 4 ? 0 : t < 18 ? Math.min(12, (t - 4) * 1.1) : Math.max(0, 12 - (t - 18) * 2), doors: Math.max(0, Math.min(1, t < 3 ? 1 - (t - 1) / 1.4 : (t - 25) / 1.4)) })] },
-    // A walk past the violinist on Küüni and past the choir, a walk from the choir to the market, and one turn before the choir.
+    // A walk past the violinist on Küüni and past the brass quartet, a walk from the quartet to the market, and one turn before the quartet.
     musicianWalk: { at: [92, 121], to: [146, 184], speed: 2, concert: { id: 'musician', at: [115.7, 158.9], from: 8 } },
-    choirWalk: { at: [-20, 34], to: [-37, -22], speed: 1.9, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
-    choirToMarket: { at: place(-26, 12), to: place(66, 0), speed: 1.9, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
-    choirTurn: { at: [-21, 1], yaw: 0, turn: Math.PI / 10, concert: { id: 'choir', at: [-29.7, 6], from: 8 } },
+    brassWalk: { at: [-20, 34], to: [-37, -22], speed: 1.9, concert: { id: 'brassQuartet', at: [-29.7, 6], from: 8 } },
+    brassToMarket: { at: place(-26, 12), to: place(66, 0), speed: 1.9, concert: { id: 'brassQuartet', at: [-29.7, 6], from: 8 } },
+    brassTurn: { at: [-21, 1], yaw: 0, turn: Math.PI / 10, concert: { id: 'brassQuartet', at: [-29.7, 6], from: 8 } },
     // The horse walks past the player on stone and on snow.
     horseOnStone: { at: [sx, sz], yaw: 0, horse: 'paving' },
     horseOnSnow: { at: [sx, sz], yaw: 0, horse: 'snow' },

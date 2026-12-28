@@ -54,21 +54,3 @@ test('a nod lowers the head and leaves the hands in the same places to each othe
     assert.ok(Math.abs(plays.L.distanceTo(plays.R) - nods.L.distanceTo(nods.R)) < 0.01)
   }
 })
-
-test('a singer holds the two sides of an open folder before the chest', () => {
-  for (const id of MEN) for (const pose of ['pose-sing', 'pose-singUp']) for (const share of [0, 0.3, 0.7]) {
-    const { L, R, eye } = posed(id, pose, share)
-    assert.ok(Math.abs(L.distanceTo(R) - (0.4 * eye) / 1.65) < 0.03, `${id}: ${L.distanceTo(R)}`)
-    for (const p of [L, R]) assert.ok(p.y > eye * 0.7 && p.y < eye * 0.8 && p.z > 0.28, show(p))
-  }
-})
-
-test('both hands of the conductor are lowest at the start of a beat', () => {
-  for (const id of MEN) {
-    const heights = [0, 0.25, 0.5, 0.75].map((share) => posed(id, 'pose-conduct', share)).map(({ L, R }) => {
-      assert.ok(Math.abs(L.y - R.y) < 0.05)
-      return L.y
-    })
-    assert.ok(heights[0] < heights[1] - 0.05 && heights[1] < heights[2] && heights[3] > heights[0] + 0.05, heights.join())
-  }
-})

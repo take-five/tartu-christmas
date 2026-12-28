@@ -18,6 +18,13 @@ export const RIVER = [139, -43]
 export const KAARSILD_EAST = [224, -88]
 export const RAATUSE = [246, -98]
 
+/** The middle of the front of the town hall, where the wall meets the ground, and the direction out of the door. */
+const [DOOR, OUT] = [[-33.13, 7.54], Math.atan2(0.9104, -0.4137)]
+/** Metres from the wall to the ground before the steps. */
+const AWAY = 3.75
+/** People who make music at the town hall stand on the steps behind this place. */
+export const TOWN_HALL_STEPS = { at: [DOOR[0] + Math.sin(OUT) * AWAY, DOOR[1] + Math.cos(OUT) * AWAY], heading: OUT }
+
 const overSquare = (points, room) => ({ line: points.map(([u, v]) => place(u, v)), room })
 
 /** From Rüütli to Küüni, between the rink and the market. */
