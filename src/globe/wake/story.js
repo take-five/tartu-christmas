@@ -9,7 +9,7 @@ import { ropeFir } from '../festive/ropePost.js'
 import { standsFir } from '../festive/stands.js'
 import { sky } from '../glass.js'
 import { SUN } from '../light.js'
-import { tileSamples } from '../samples.js'
+import { roomSamples, tileSamples } from '../samples.js'
 import { Bird } from '../path/Bird.js'
 import { Glance } from '../path/Glance.js'
 import { Guide } from '../path/Guide.js'
@@ -59,7 +59,7 @@ export function createStory(wake, { scene, city, field, materials, walker, inter
   const glance = new Glance(walker)
   const fish = new Fish(terrain, [202, -72])
   const lanterns = new SkyLanterns(terrain, GREAT_BELL, points)
-  scene.add(...tileSamples(materials), ...firs, ...Object.values(places).flatMap(({ meshes }) => meshes), ...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, guideLight.mesh, trail.mesh, bird.mesh, fish.mesh, lanterns.mesh)
+  scene.add(...tileSamples(materials), ...roomSamples(field), ...firs, ...Object.values(places).flatMap(({ meshes }) => meshes), ...Object.values(sparks).map(({ mesh }) => mesh), shutters.mesh, guideLight.mesh, trail.mesh, bird.mesh, fish.mesh, lanterns.mesh)
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   interactions.add(() => {
