@@ -2,9 +2,11 @@ import * as THREE from 'three'
 import { slopeAt } from '../../../kassitoome/slope.js'
 import { Wearer } from '../../../scenes/wear/Wearer.js'
 import { UPHILL } from '../../festive/streets.js'
+import { sender } from '../../felt/heroes/sender.js'
+import { Sledges } from '../../felt/things/Sledges.js'
+import { BALE } from '../../felt/things/rest.js'
 import { Shine } from '../../places/Shine.js'
 import { act, face } from '../figures.js'
-import { SEAT, largeSledge, rope, stretch } from './sledge.js'
 
 const { low: [lx, lz], up: [ux, uz], aside: [ax, az] } = UPHILL
 const UP = Math.atan2(ux, uz)
@@ -57,15 +59,13 @@ export const uphill = {
     { ids: ['m12'], at: on(FIRST.s), to: on(FIRST.s + 5) },
     ...['c3', 'c1', 'c8', 'c5', 'c2'].map((id, k) => ({ ids: [id], child: true, at: waitOf(k), to: on(30) })),
   ],
-  prepare({ scene, materials, terrain: { ground } }) {
-    const [sledge, cord] = [largeSledge(MORE).mesh(materials.paint), rope(0.022).mesh(materials.fabric)]
+  prepare({ terrain: { ground }, ...world }) {
+    const sledges = new Sledges(world, sender(world), { large: true, more: MORE })
     const lamps = [new Shine([1, 0.6, 0.24], 1.1), new Shine([1, 0.6, 0.24], 0.9)]
-    const all = [sledge, cord, ...lamps.map(({ mesh }) => mesh)]
-    sledge.castShadow = true
-    scene.add(...all)
-    return { ground, sledge, cord, lamps, state: { stage: null, riders: 0 }, rest: () => { for (const mesh of all) mesh.visible = false } }
+    world.scene.add(...lamps.map(({ mesh }) => mesh))
+    return { ready: sledges.ready, ground, sledges, lamps, state: { stage: null, riders: 0 }, rest: () => { for (const { mesh } of lamps) mesh.visible = false; sledges.rest() } }
   },
-  play({ figures: [bear, ...children], seconds, isAwake, dt, wake, ground, sledge, cord, lamps, state }) {
+  play({ figures: [bear, ...children], seconds, isAwake, dt, wake, ground, sledges, lamps, state }) {
     const now = roundAt(FROZEN + seconds)
     const { stage, clock, s, riders } = now
     const step = isAwake ? dt : 1e-4
@@ -78,11 +78,8 @@ export const uphill = {
 
     const [mx, mz] = on(s - GAP)
     const slope = slopeAt(ground, mx, mz, UP, 1.6, 0.32)
-    sledge.position.set(mx, slope.y, mz)
-    sledge.rotation.set(slope.pitch, UP, slope.roll, 'YXZ')
-    sledge.visible = true
-    sledge.updateMatrixWorld()
-    const seat = (along, y, side = 0) => new THREE.Vector3(side, y, along).applyMatrix4(sledge.matrixWorld)
+    const large = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(slope.pitch, UP, slope.roll, 'YXZ')).setPosition(mx, slope.y, mz)
+    const seat = (along, y, side = 0) => new THREE.Vector3(side, y, along).applyMatrix4(large)
 
     this.pulls(bear, now, { seat, slope, ground, step, isCalm, isAwake })
     children.forEach((child, k) => {
@@ -107,19 +104,20 @@ export const uphill = {
       act(child, isRunning ? 'walk' : 'idle', step, moved)
     })
 
-    cord.visible = stage === 'pulls' || stage === 'looks' || stage === 'heaves'
-    if (cord.visible) {
+    let pull = null
+    if (stage === 'pulls' || stage === 'looks' || stage === 'heaves') {
       bear.wearer ??= new Wearer(bear)
       bear.wearer.follow()
-      stretch(cord, seat(0.82, 0.42), bear.wearer.grip('L').add(bear.wearer.grip('R')).multiplyScalar(0.5))
+      pull = { from: seat(0.82, 0.4), to: bear.wearer.grip('L').add(bear.wearer.grip('R')).multiplyScalar(0.5), thick: 2 }
     }
+    sledges.update({ large, pull })
     for (const [k, along] of [0.75, -2.6].entries()) {
       const at = seat(along, 0.75)
       lamps[k].put(at, ground(at.x, at.z), isAwake ? 0.3 : 0)
     }
   },
   pulls(bear, { stage, clock, s, riders, t }, { seat, slope, ground, step, isCalm, isAwake }) {
-    const place = seat(-0.22, SEAT)
+    const place = seat(-0.22, BALE)
     const onBale = stage === 'slides' ? 1 : stage === 'sits' ? smooth(share(t, 0.15, 0.75)) : stage === 'leaves' ? 1 - smooth(share(t, 0.1, 0.45)) : 0
     const [hx, hz] = on(s)
     const [x, z] = [hx + (place.x - hx) * onBale, hz + (place.z - hz) * onBale]

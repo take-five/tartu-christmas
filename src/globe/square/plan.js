@@ -19,10 +19,10 @@ export const BOOTHS = [
   { u: 98, v: -11, front: [0, 1], look: [2, 2, 0, 2], goods: ['Toys', 'Mittens'] },
 ].map((booth) => ({ ...booth, length: 3.3, width: 2.3 }))
 
-/** Glass balls from the giant tree of the room, which fell into the snow: { u, v, r }. */
+/** Glass balls from the giant tree of the room, which fell into the snow: { u, v, r, look }. */
 export const BAUBLES = [
-  { u: 109, v: -8.4, r: 1.25, colour: '#c0283c' }, { u: 107.2, v: -10.2, r: 0.75, colour: '#d99a2c' }, { u: 53, v: -12.4, r: 0.95, colour: '#3f62c0' },
-  { u: 6.5, v: 11.6, r: 1.1, colour: '#8a3aa0' }, { u: 146, v: -2.6, r: 1.6, colour: '#d99a2c' }, { u: 38, v: 13.2, r: 0.7, colour: '#c0283c' },
+  { u: 109, v: -8.4, r: 1.25, look: 1 }, { u: 107.2, v: -10.2, r: 0.75, look: 0 }, { u: 53, v: -12.4, r: 0.95, look: 2 },
+  { u: 6.5, v: 11.6, r: 1.1, look: 3 }, { u: 146, v: -2.6, r: 1.6, look: 0 }, { u: 38, v: 13.2, r: 0.7, look: 1 },
 ]
 export const BRAZIERS = [{ u: 24, v: -7.6 }, { u: 50.5, v: -6.6 }, { u: 92.5, v: -8.6 }, { u: 128, v: 12.4 }]
 /** Presents around the tree and beside some booths. */

@@ -47,10 +47,10 @@ const [DAWNS, SHINES, STAYS] = [1.6, 5.5, 0.7]
 
 /** Wakes the town place by place: the things of each place, what leads there, and what flies and opens while a wave runs. */
 export function createStory(wake, world) {
-  const { scene, city, field, materials, walker, interactions, shadow, life } = world
+  const { scene, camera, city, field, materials, walker, interactions, shadow, life } = world
   const { terrain, terrain: { ground, walk } } = city
   const prepare = sender(world)
-  const places = createPlaces({ city, field, materials, wake, prepare })
+  const places = createPlaces({ scene, camera, city, field, materials, wake, prepare })
   const feet = Object.fromEntries(Object.entries(places).map(([id, { foot }]) => [id, foot]))
   const firs = [city.magic.bend.moved(archFir(ground)), ropeFir(ground), lanternFir(ground), standsFir(ground), frameFir(ground), bridgeFir({ ring: city.landmarks.find(({ id }) => id === KAARSILD).ring, ground })].map((matrices) => firMesh(matrices, field))
   const shutters = new Shutters(ground, materials.wood)

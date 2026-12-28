@@ -55,7 +55,7 @@ test('the angel and the devil wake in any order, and the devil throws with and w
   const city = globe()
   for (const awake of [['devil'], ['angel'], ['angel', 'devil']]) {
     const told = []
-    const places = createPlaces({ city, field: {}, materials: new Proxy({}, { get: () => new THREE.MeshBasicMaterial() }), wake: { tell: (_, { name }) => told.push(name) }, prepare: async () => {} })
+    const places = createPlaces({ scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), city, field: {}, materials: new Proxy({}, { get: () => new THREE.MeshBasicMaterial() }), wake: { tell: (_, { name }) => told.push(name) }, prepare: async () => {} })
     const player = { x: -378, y: 24, z: 112.5 }
     for (let time = 0; time < 30; time += 0.05) for (const id of ['angel', 'devil']) {
       places[id].update({ since: awake.includes(id) ? time : null, isAwake: awake.includes(id), time, dt: 0.05, isCalm: false, player })

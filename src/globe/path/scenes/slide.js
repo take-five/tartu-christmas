@@ -1,6 +1,8 @@
-import { KINDS, Sleds } from '../../../kassitoome/sleds.js'
+import { KINDS } from '../../../kassitoome/sleds.js'
 import { slopeAt } from '../../../kassitoome/slope.js'
 import { SLIDES } from '../../festive/streets.js'
+import { sender } from '../../felt/heroes/sender.js'
+import { Sledges } from '../../felt/things/Sledges.js'
 import { Snowballs } from '../Snowballs.js'
 import { Shine } from '../../places/Shine.js'
 import { act, face } from '../figures.js'
@@ -42,8 +44,9 @@ export const slide = {
   at: [152.5, LANES[1]],
   sight: 110,
   cast: [['c5', 1, 0], ['c6', 3, 1], ['c7', 2, 3]].map(([id, kind, colour], k) => ({ ids: [id], child: true, kind, colour, at: [top + FIRST[k].s, LANES[k]], to: [foot, LANES[k]], first: FIRST[k] })),
-  prepare({ scene, field, materials, terrain: { ground } }) {
-    const sleds = new Sleds(scene, field, 9)
+  prepare({ terrain: { ground }, ...world }) {
+    const { scene, materials } = world
+    const sledges = new Sledges(world, sender(world), { small: LANES.length })
     const heaps = LANES.map((z) => {
       const mesh = mound(WIDE, HIGH).mesh(materials.snow)
       mesh.position.set(foot, ground(foot, z), z)
@@ -55,12 +58,12 @@ export const slide = {
     scene.add(...heaps, balls.mesh, ...lamps.map(({ mesh }) => mesh))
     const rest = () => {
       for (const mesh of [...heaps, ...lamps.map((lamp) => lamp.mesh)]) mesh.visible = false
-      sleds.update([])
+      sledges.rest()
       if (balls.flights.length) balls.rest()
     }
-    return { sleds, heaps, balls, lamps, ground, rest }
+    return { ready: sledges.ready, sledges, heaps, balls, lamps, ground, rest }
   },
-  play({ figures, isAwake, dt, player, wake, sleds, heaps, balls, lamps, ground }) {
+  play({ figures, isAwake, dt, player, wake, sledges, heaps, balls, lamps, ground }) {
     const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches
     figures.forEach((child, k) => {
       if (!isAwake || !child.way) child.way = { clock: 0, v: 2, ...child.first }
@@ -80,7 +83,7 @@ export const slide = {
       heaps[k].scale.y = stage === 'hidden' ? 1.1 : stage === 'laughs' ? 0.72 : 0.9
     })
     if (isAwake) balls.update(dt)
-    sleds.update(figures, ground, player)
+    sledges.update({ children: figures, ground, eye: player })
   },
   sits(child, z, now) {
     this.rides(child, z, now, 0)

@@ -90,6 +90,13 @@ export const sledGeometry = () => joinParts([
   { geometry: new THREE.CylinderGeometry(0.007, 0.007, 1, 4, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), colour: CORD, kind: ROPE },
 ])
 
+/** The place of the right hand of a person. */
+export function handOf(p, target) {
+  const { names, rest } = p.character.skeleton
+  const bone = names.indexOf('RHand')
+  return target.setFromMatrixPosition(rest[bone]).applyMatrix4(boneMatrix(p, bone)).applyMatrix4(placeOf(p, new THREE.Matrix4()))
+}
+
 /** Draws the sleds and their ropes in one draw call. */
 export class Sleds {
   constructor(scene, field, most = 28) {
@@ -108,7 +115,7 @@ export class Sleds {
       if (far > ROPE_RANGE || !(c.level >= 0) || !c.character.bake) continue
       const [up, ahead] = KINDS[c.kind].hitch
       end.set(0, up, ahead).applyMatrix4(at)
-      this.#handOf(c, hand)
+      handOf(c, hand)
       const way = hand.sub(end)
       const long = way.length()
       if (long < 0.05) continue
@@ -116,13 +123,6 @@ export class Sleds {
       this.gear.put(at.compose(end, turned, new THREE.Vector3(1, 1, long)), CORD, ROPE)
     }
     this.gear.finish()
-  }
-
-  /** The place of the right hand. */
-  #handOf(p, target) {
-    const { names, rest } = p.character.skeleton
-    const bone = names.indexOf('RHand')
-    return target.setFromMatrixPosition(rest[bone]).applyMatrix4(boneMatrix(p, bone)).applyMatrix4(placeOf(p, new THREE.Matrix4()))
   }
 }
 const FORWARD = new THREE.Vector3(0, 0, 1)

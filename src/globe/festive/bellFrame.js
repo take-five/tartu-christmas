@@ -1,17 +1,9 @@
-import * as THREE from 'three'
-import { rgb } from '../../geo/MeshBuilder.js'
 import { rng } from '../../random.js'
-import { beam } from '../../square/propFrame.js'
-import { lanternHead } from '../../city/lampPosts.js'
 import { GREAT_BELL } from '../wake/districts.js'
 import { wrapInFir } from './fir.js'
-import { COLOURS, bauble, berries, cone, crate, goldStar, mistletoe, ribbonBow, strawStar } from './trimmings.js'
+import { COLOURS, bauble, berries, cone, mistletoe, strawStar } from './trimmings.js'
 
-const PALE = rgb('#c99a62')
-const PINE = PALE.map((c) => c * 1.4)
-const SNOW = [0.8, 0.82, 0.92]
-const ball = new THREE.SphereGeometry(1, 12, 8)
-/** Half the width of the frame, the height of its beam, and how far its legs stand apart, in metres. */
+/** Half the width of the frame, the height of its beam, and how far its legs stand apart, in metres. tools/globe/figures/bell.py has the same sizes. */
 const [HALF, HIGH, APART] = [2.35, 4.75, 1.15]
 /** The frame stands across the nave, and the bell swings along it. */
 const [N, R] = [[0.9991, 0.0417], [0.0417, -0.9991]]
@@ -22,10 +14,15 @@ const frameOf = (ground) => {
   return { x, z, n: N, r: R, angle: Math.atan2(...N), at: (s, y, d = 0) => [x + R[0] * s + N[0] * d, floor + y, z + R[1] * s + N[1] * d] }
 }
 
-/** The place of the bell below the beam, and that of its rope, which hangs before the frame. */
+/** The place of the bell below the beam, and that of its rope, which hangs before the frame. `sides` are the two halves of the frame, and `bows` have the size of the model as a factor. */
 export function bellFramePlaces(ground) {
   const f = frameOf(ground)
-  return { bell: f.at(0, HIGH - 0.12), n: N, rope: f.at(1.62, HIGH - 0.35, 0.5) }
+  const turns = [f.angle, f.angle + Math.PI]
+  const bows = [1, -1].flatMap((d, i) => [
+    { at: f.at(0, HIGH + 0.24, 0.42 * d), turn: turns[i], size: 1.15 },
+    ...[-1, 1].map((k) => ({ at: f.at(k * HALF, HIGH - 0.72, 0.44 * d), turn: turns[i], size: 0.8 })),
+  ])
+  return { bell: f.at(0, HIGH - 0.12), n: N, rope: f.at(1.62, HIGH - 0.35, 0.5), sides: turns.map((turn) => ({ at: f.at(0, 0), turn })), bows }
 }
 
 export function frameFir(ground) {
@@ -39,28 +36,16 @@ export function frameFir(ground) {
   ]
 }
 
-/** A wooden frame for the great bell, put up in the ruins for Christmas. The bell and its rope are drawn by the page. */
+/** What hangs on the frame of the great bell, and its light. The frame, the bell and its rope are of felt and wood, see felt/things/Bell.js. */
 export function addBellFrame(ctx, ground, near) {
   const f = frameOf(ground)
   const random = rng(62)
-  const wood = (a, b, k, dim = 1) => beam(ctx.wood, f.at(...a), f.at(...b), k, PINE.map((c) => c * dim))
-  wood([-HALF - 0.55, HIGH], [HALF + 0.55, HIGH], 0.13)
-  for (const k of [-1, 1]) {
-    for (const d of [-1, 1]) {
-      wood([k * HALF, -0.2, d * APART], [k * HALF, HIGH, d * 0.1], 0.1)
-      ctx.colliders.push({ x: f.at(k * HALF, 0, d * APART)[0], z: f.at(k * HALF, 0, d * APART)[2], r: 0.42 })
-      crate(ctx, { ...f, at: (s, y, e) => f.at(k * HALF + s, y, d * APART + e) }, [-0.4, 0.4], [-0.4, 0.4], 0.46, random, PALE)
-      wood([k * HALF, HIGH - 1.5, d * 0.45], [k * (HALF - 1.1), HIGH - 0.08, 0], 0.055, 0.85)
-    }
-    wood([k * HALF, 1.5, -0.85], [k * HALF, 1.5, 0.85], 0.06, 0.9)
-    wood([k * HALF, 2.9, -0.5], [k * HALF, 2.9, 0.5], 0.05, 0.9)
+  for (const k of [-1, 1]) for (const d of [-1, 1]) {
+    const [x, , z] = f.at(k * HALF, 0, d * APART)
+    ctx.colliders.push({ x, z, r: 0.42 })
   }
-  wood([1.62, HIGH - 0.1, 0], [1.62, HIGH - 0.22, 0.62], 0.05)
-  const cushion = new THREE.Matrix4().makeRotationY(f.angle).scale(new THREE.Vector3(HALF + 0.5, 0.17, 0.28)).setPosition(...f.at(0, HIGH + 0.4))
-  ctx.laid.add(ball, cushion, SNOW)
   for (const k of [-1, 1]) for (const d of [-0.75, 0.75]) {
     const [x, y, z] = f.at(k * (HALF - 0.1), 1.98, d)
-    lanternHead(ctx, x, y, z, near, [4.4, 2.3, 0.8])
     ctx.field.add(x, y + 0.2, z + 0.01, '#ff9c48', 20, 11)
   }
   ctx.field.add(...f.at(0, 1.4, 1.7), '#ffb060', 22, 10)
@@ -69,12 +54,7 @@ export function addBellFrame(ctx, ground, near) {
   for (const d of [-1, 1]) {
     const facing = [N[0] * d, 0, N[1] * d]
     const p = (s, y, out = 0.42) => f.at(s, y, out * d)
-    ribbonBow(ctx, p(0, HIGH + 0.28, 0.46), facing, 0.62, { ends: 0.9 })
-    for (const k of [-1, 1]) {
-      ribbonBow(ctx, p(k * HALF, HIGH - 0.85), facing, 0.42, { ends: 2.2 })
-      strawStar(ctx, p(k * 1.35, HIGH + 0.06), facing, 0.3)
-      goldStar(ctx, p(k * HALF, HIGH + 0.75, 0.05), facing, 0.42)
-    }
+    for (const k of [-1, 1]) strawStar(ctx, p(k * 1.35, HIGH + 0.06), facing, 0.3)
     for (let i = 0; i < 26; i++) {
       const s = -HALF - 0.4 + (i / 25) * (2 * HALF + 0.8)
       const y = HIGH + random.range(-0.24, 0.24)

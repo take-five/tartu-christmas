@@ -7,9 +7,9 @@ const IRON = rgb('#1d2022')
 const STONE = rgb('#8b8882')
 const BRONZE = rgb('#4b4f45')
 
-/** A mapped bench with the direction from aimBenches. */
+/** A mapped bench with the direction from aimBenches. The globe has its own benches, see globe/felt/things/place.js. */
 export function addBench(ctx, { x, z, facing: n }, city, near) {
-  bench(ctx, wallFrame([x, z], [n[1], -n[0]], n, city.terrain.ground(x, z)), near)
+  bench(ctx, wallFrame([x, z], [n[1], -n[0]], n, city.terrain.ground(x, z)), near && !city.magic)
 }
 
 /** Simple stand-in for a statue until a landmark module has the real one. */

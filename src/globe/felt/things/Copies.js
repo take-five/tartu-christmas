@@ -4,8 +4,19 @@ import { dyesOf, figureMaterial } from '../figures/material.js'
 
 /** The simpler models are enough from these distances to the eye, in metres. */
 const LEVELS = [7, 26]
+/** A level of a model is one draw call. Some more triangles, at most this many for a model, are cheaper than one call for a few copies. */
+const SPARE = 10000
 /** Everything of a thing is within this distance of its middle, in metres of the model. */
 const RADIUS = 1.9
+/** The same for a thing that moves, because it can hang below its place or stand above it. */
+const AROUND = 3
+
+/** Several of these can use one file. */
+const files = new Map()
+function shared(file) {
+  if (!files.has(file)) files.set(file, loadFigure(file))
+  return files.get(file)
+}
 
 /** The triangles of each bone of a model. All of them use the same lists of points. */
 export function parted(geometry, count) {
@@ -31,14 +42,14 @@ const shadeMaterial = () => new THREE.ShaderMaterial({
 })
 
 /** The lamps of the town are brighter than the sun of the globe, so a thing without this stands on the snow like a sticker. */
-function shadeOf(matrices) {
+export function shadeOf(matrices) {
   const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry().rotateX(-Math.PI / 2), shadeMaterial(), matrices.length)
   matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
   return Object.assign(mesh, { renderOrder: 1 })
 }
 
 /**
- * Things of felt from Blender that stand still, such as presents and small firs. One file holds several models, and each model has many copies.
+ * Things of felt from Blender without bones, such as presents and small firs. One file holds several models, and each model has many copies. put() moves a copy.
  * It is an encounter as in encounters/loadEncounters.js, so everything is on the GPU before the cover of the page goes away.
  */
 export class Copies {
@@ -50,11 +61,11 @@ export class Copies {
    * `glow` is the light of flames, see material.js. `prepare(group, textures)` sends both to the GPU.
    */
   constructor({ scene, field, camera }, file, { rest, dyes, places, shades = [], glow, prepare }) {
-    Object.assign(this, { camera, group: new THREE.Group() })
-    this.kinds = Object.keys(rest).map((name) => {
+    Object.assign(this, { camera, group: new THREE.Group(), names: Object.keys(rest) })
+    this.kinds = this.names.map((name) => {
       const back = new THREE.Matrix4().makeTranslation(...rest[name].clone().negate().toArray())
       return (places[name] ?? []).map(({ at, turn = 0, size = 1, look = [0, 0, 0, 0], sight = Infinity, close = 1 }) => ({
-        matrix: new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(size, size, size)).setPosition(...at).multiply(back),
+        matrix: new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(size, size, size)).setPosition(...at).multiply(back), back,
         ball: new THREE.Sphere(new THREE.Vector3(at[0], at[1] + size * 0.8, at[2]), RADIUS * size), look, sight, close,
       }))
     })
@@ -62,11 +73,11 @@ export class Copies {
     this.view = new THREE.Matrix4()
     if (shades.length) this.group.add(shadeOf(shades))
     scene.add(this.group)
-    this.ready = this.#load(field, file, { dyes, glow }, prepare)
+    this.ready = this.#load(field, shared(file), { dyes, glow }, prepare)
   }
 
   async #load(field, file, { dyes, glow }, prepare) {
-    const { levels, colour, relief } = await loadFigure(file)
+    const { levels, colour, relief } = await file
     const material = figureMaterial(field, { colour, relief, dyes: dyesOf(dyes), glow, isStill: true })
     const meshes = levels.map((level) => parted(level, this.kinds.length).map((geometry, kind) => {
       const most = Math.max(1, this.kinds[kind].length)
@@ -78,6 +89,24 @@ export class Copies {
     this.group.add(...meshes.flat())
     await prepare(this.group, [colour, relief])
     this.meshes = meshes
+  }
+
+  /** Moves copy `i` of a model to a place in the world, a matrix, or hides it with null. */
+  put(name, i, matrix) {
+    const copy = this.kinds[this.names.indexOf(name)][i]
+    copy.isHidden = !matrix
+    if (!matrix) return
+    copy.matrix.multiplyMatrices(matrix, copy.back)
+    copy.ball.center.setFromMatrixPosition(matrix)
+    copy.ball.radius = AROUND * matrix.getMaxScaleOnAxis()
+  }
+
+  paint(name, i, look) {
+    this.kinds[this.names.indexOf(name)][i].look = look
+  }
+
+  has(name) {
+    return this.kinds[this.names.indexOf(name)].length > 0
   }
 
   prepare() {
@@ -93,15 +122,27 @@ export class Copies {
     const { camera, frustum, view } = this
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-    for (const mesh of this.meshes.flat()) mesh.count = 0
     this.kinds.forEach((copies, kind) => {
-      for (const { matrix, ball, look, sight, close } of copies) {
-        const far = ball.center.distanceTo(camera.position)
-        if (far > sight || !frustum.intersectsSphere(ball)) continue
-        const mesh = this.meshes[LEVELS.filter((from) => far > from * close).length][kind]
-        mesh.setMatrixAt(mesh.count, matrix)
-        mesh.geometry.attributes.look.setXYZW(mesh.count++, ...look)
+      const levels = this.meshes.map(() => [])
+      for (const copy of copies) {
+        if (copy.isHidden) continue
+        const far = copy.ball.center.distanceTo(camera.position)
+        if (far > copy.sight || !frustum.intersectsSphere(copy.ball)) continue
+        levels[LEVELS.filter((from) => far > from * copy.close).length].push(copy)
       }
+      const trianglesOf = (level) => this.meshes[level][kind].geometry.index.count / 3
+      for (let level = levels.length - 1; level > 0; level--) {
+        const [finer, own] = [levels[level - 1], levels[level]]
+        if (finer.length && own.length && own.length * (trianglesOf(level - 1) - trianglesOf(level)) < SPARE) finer.push(...own.splice(0))
+      }
+      levels.forEach((list, level) => {
+        const mesh = this.meshes[level][kind]
+        mesh.count = list.length
+        list.forEach(({ matrix, look }, i) => {
+          mesh.setMatrixAt(i, matrix)
+          mesh.geometry.attributes.look.setXYZW(i, ...look)
+        })
+      })
     })
     for (const mesh of this.meshes.flat()) {
       mesh.visible = mesh.count > 0

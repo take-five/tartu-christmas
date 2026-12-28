@@ -8,25 +8,17 @@ import { heap } from '../magic/drifts.js'
 import { icicle } from '../magic/icicles.js'
 import { BARRELS, BAUBLES, BRAZIERS, GLASS_HOUSES, LAMP_LINES, PRESENTS, SLEDS, SPRUCES } from './plan.js'
 
-const [IRON, GOLD, WOOD] = [rgb('#23242c'), rgb('#e0b060'), rgb('#8f6a50')]
+const [IRON, WOOD] = [rgb('#23242c'), rgb('#8f6a50')]
 const SNOW = [0.8, 0.82, 0.92]
 const ball = new THREE.SphereGeometry(1, 10, 8)
 const at = (x, y, z, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z)
 const spot = ({ u, v }, ground) => { const [x, z] = place(u, v); return [x, ground(x, z), z] }
 
-/** A glass ball as high as a person, half in the snow, with its cap and ring. */
+/** The snow and the room of a glass ball. The ball is of felt, see felt/things/place.js. */
 function bauble(ctx, item, ground) {
-  const [x, y, z] = spot(item, ground)
-  const { r, colour } = item
-  const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.5, item.u, 0.35)).setPosition(x, y + r * 0.62, z)
-  ctx.metal.add(new THREE.SphereGeometry(r, 40, 26), turn, rgb(colour))
-  // A painted band of gold dots and lines.
-  for (const h of [-0.24, 0.24]) ctx.metal.add(new THREE.TorusGeometry(r * Math.cos(h) * 1.003, r * 0.022, 5, 48).rotateX(Math.PI / 2).translate(0, r * Math.sin(h), 0), turn, GOLD)
-  for (let k = 0; k < 14; k++) ctx.metal.add(new THREE.SphereGeometry(r * 0.055, 7, 5).translate(Math.sin(k * 0.4488) * r, 0, Math.cos(k * 0.4488) * r), turn, GOLD)
-  ctx.metal.add(new THREE.CylinderGeometry(r * 0.2, r * 0.22, r * 0.24, 14).translate(0, r * 1.06, 0), turn, GOLD)
-  ctx.metal.add(new THREE.TorusGeometry(r * 0.14, r * 0.028, 6, 16).translate(0, r * 1.28, 0), turn, GOLD)
-  heap(ctx.snow, [x, z], ground, r * 1.7, r * 0.42)
-  ctx.colliders.push({ x, z, r: r * 0.95 })
+  const [x, , z] = spot(item, ground)
+  heap(ctx.snow, [x, z], ground, item.r * 1.7, item.r * 0.42)
+  ctx.colliders.push({ x, z, r: item.r * 0.95 })
 }
 
 function brazier(ctx, item, ground) {
@@ -59,19 +51,6 @@ function frozenFountain(ctx, ground, random) {
   }
   ring(26, 0.64, 1.56, 0.95)
   ring(110, FOUNTAIN.radius + 0.15, 0.72, 0.5)
-}
-
-function sled(ctx, item, ground) {
-  const [x, y, z] = spot(item, ground)
-  const f = propFrame(item.u, item.v, Math.cos(item.turn), Math.sin(item.turn))
-  const p = (s, h, d) => { const [a, , c] = f.at(s, 0, d); return [a, y + h, c] }
-  for (const s of [-0.24, 0.24]) {
-    const curve = [[-0.7, 0.05], [0.45, 0.05], [0.68, 0.14], [0.8, 0.34], [0.72, 0.48]]
-    for (let i = 1; i < curve.length; i++) beam(ctx.wood, p(s, curve[i - 1][1], curve[i - 1][0]), p(s, curve[i][1], curve[i][0]), 0.025, WOOD)
-    for (const d of [-0.5, 0.2]) beam(ctx.wood, p(s, 0.05, d), p(s, 0.3, d), 0.025, WOOD)
-  }
-  for (const s of [-0.24, -0.08, 0.08, 0.24]) ctx.wood.box({ ...f, at: p }, s - 0.07, s + 0.07, 0.3, 0.34, -0.72, 0.5, rgb('#c23a40'), { back: true })
-  ctx.colliders.push({ x, z, r: 0.5 })
 }
 
 function barrel(ctx, [u, v], ground) {
@@ -121,12 +100,12 @@ export function addProps(ctx, ground) {
   const random = rng(2412)
   for (const item of BAUBLES) bauble(ctx, item, ground)
   for (const item of BRAZIERS) brazier(ctx, item, ground)
-  for (const item of SLEDS) sled(ctx, item, ground)
   for (const item of BARRELS) barrel(ctx, item, ground)
   for (const line of LAMP_LINES) lampLine(ctx, line, ground, random)
   for (const house of GLASS_HOUSES) glassRoof(ctx, house, ground)
   frozenFountain(ctx, ground, rng(1998))
-  // The presents and the firs are of felt, see felt/things/place.js. Only their room belongs to the square.
+  // The presents, the sledges and the firs are of felt, see felt/things/place.js. Only their room belongs to the square.
+  for (const [x, , z] of SLEDS.map((item) => spot(item, ground))) ctx.colliders.push({ x, z, r: 0.5 })
   for (const [x, , z] of PRESENTS.map((item) => spot(item, ground))) ctx.colliders.push({ x, z, r: 0.75 })
   for (const [x, , z] of SPRUCES.map((item) => spot(item, ground))) ctx.colliders.push({ x, z, r: 0.45 })
   for (const lamp of LANTERNS) heap(ctx.snow, place(lamp.u, lamp.v), ground, 0.75, 0.3)

@@ -76,9 +76,8 @@ test('in two whole races nobody jumps, and no figure or sledge goes through anot
   const clips = new Proxy({}, { get: () => ({ duration: 1, length: 1, frames: 2, fps: 1 }) })
   const figures = race.cast.map(({ at: [x, z], ...own }) => ({ ...own, x, z, heading: 0, scale: 1, acts: {}, motion: createMotion('idle'), character: { clips } }))
   const state = { stage: null, clock: 0 }
-  const [sledge, cord] = [new THREE.Object3D(), new THREE.Object3D()]
-  const sleds = { update() {} }
-  const now = { figures, isAwake: true, dt: 1 / 30, player: { x: -151, z: 10 }, walk: ground, wake: { tell() {} }, ground, sleds, sledge, cord, lamps: LANES.map(() => ({ put() {} })), state }
+  const sledges = { update() {} }
+  const now = { figures, isAwake: true, dt: 1 / 30, player: { x: -151, z: 10 }, walk: ground, wake: { tell() {} }, ground, sledges, lamps: LANES.map(() => ({ put() {} })), state }
   const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
   const parties = new Set()
   for (let frame = 0; frame < 30 * 200; frame++) {
